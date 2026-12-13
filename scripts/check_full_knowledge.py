@@ -65,6 +65,14 @@ def main() -> int:
                 problems.append((k, "empty followup"))
             elif len(str(f["a"])) > 220:
                 problems.append((k, f"followup answer {len(str(f['a']))}"))
+            else:
+                a = str(f["a"])
+                if len(a) > 40 and a.count(a[:20]) > 1:
+                    problems.append((k, "self-repeating followup answer"))
+        for w in v.get("wrong") or []:
+            w = str(w)
+            if len(w) > 40 and w.count(w[:20]) > 1:
+                problems.append((k, "self-repeating wrong claim"))
         if v.get("wrong") and len(v["wrong"]) > 2:
             problems.append((k, "wrong >2"))
 
