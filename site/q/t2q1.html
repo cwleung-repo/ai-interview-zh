@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t2q1.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,11 +56,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>BM25 擅长精确词、型号、错误码、人名，稠密检索擅长同义改写和自然语言问法。技术文档、代码、客服工单这类“专有名词多 + 问法多样”的语料两者都要，用 hybrid（RRF 或加权融合）再加重排序。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两路各管一段</h3><p>稀疏检索按词频与逆文档频率打分，天然对齐型号、错误码、函数名这类罕见词，只要词面出现就能命中。稠密检索把 query 和文档映射到同一语义空间，能匹配忘了密码与重置凭据这种措辞差异。两者的失败模式几乎互补：稀疏怕改写，稠密怕生僻词。所以技术文档、工单、代码库这类语料通常需要双路召回，再交给重排收敛。</p><h3>RRF 为什么省心</h3><p>RRF 只用名次：每路给候选一个 1/(k+rank) 的分数再相加，不需要把 BM25 分数和余弦相似度归一化到同一尺度。加权分数融合看起来更可控，但权重要在标注集上调，换个领域或换嵌入模型就失效，而且很容易过拟合到几百条样本。候选集小、标注少时，RRF 几乎总是更稳的选择，代价是不能表达某一路更重要。</p><h3>中文分词的坑</h3><p>中文稀疏检索的效果很大程度取决于分词：粒度太粗会把退款申请和退款到账混为一谈，太细又让短语失去意义。常见做法是主索引用词典分词，另建字符级 n-gram 兜底，型号和编号按字符切，避免词典把它们切碎。同义词与别名表也要维护，否则用户的口语说法永远召不回，双路就退化成单路。</p><h3>融合后再重排</h3><p>双路融合输出的是几十到上百个候选，直接送模型会稀释注意力，通常还要过 cross-encoder 重排取前几。融合阶段的目标是别漏，重排阶段的目标是排准，两者职责分开调参才不会互相掩盖问题。若重排后仍然失败，就回头查是哪一路没召回。反过来，只调融合权重而不看重排，常常是在补一个本来不存在的召回问题。</p><h3>评估要分路看</h3><p>只看融合后的总召回，无法判断稀疏侧是否真的有用。按 query 类型分桶统计：型号类、错误码类、自然语言问法各看 recall@k，再对比单路与双路的差值。若某类 query 双路并无提升，就不必为它付双份索引与延迟成本。这种分桶看差值的方法，也能量出融合权重在哪个桶上开始伤害效果。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>纯稠密在罕见词上会失败（模型没见过内部代号）；纯稀疏在“怎么重置密码”和“密码忘了怎么办”之间匹配不上。</li><li>融合：RRF（按名次倒数求和）无需调权重，鲁棒；加权分数融合需要归一化，容易过拟合。</li><li>中文要配好分词（jieba/字符级 BM25），否则稀疏侧退化。</li><li>评估时分开看 recall@k：如果稀疏召回补上了稠密漏掉的 10–20%，就值得双路。</li></ul></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>RRF 里的 k 起什么作用？</strong></p><p class="iv-follow-a">它是平滑常数，压低头部名次的相对优势，让多路都排进前列的文档得分更高。取值偏大时融合更平缓，偏小则更看重单路的第一名，常用几十量级。</p></li><li><p class="iv-follow-q"><strong>只用稠密检索为什么会漏型号？</strong></p><p class="iv-follow-a">内部型号在预训练语料里罕见，会被切成无意义的子词，向量缺乏区分度。稀疏侧靠精确词频反而能直接命中，所以这类 query 不能只靠稠密。</p></li><li><p class="iv-follow-q"><strong>加权融合什么时候值得用？</strong></p><p class="iv-follow-a">有足够标注、两路分数分布稳定、且能定期回归时才值得。否则权重一换领域就偏，RRF 那种零调参的方式在多数团队更省心，也更容易解释。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只用稠密向量检索就够了，BM25 属于过时技术，做混合检索只是多花一份索引成本。</p></li><li><p class="iv-wrong-a">把 BM25 分数和余弦相似度直接相加做融合，不归一化也能得到稳定排序，因为两者都是分数。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/glean.html">Glean</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a><a class="iv-tag" href="../companies/jd.html">京东</a><a class="iv-tag" href="../companies/meituan.html">美团</a><a class="iv-tag" href="../companies/didi.html">滴滴</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -88,7 +92,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

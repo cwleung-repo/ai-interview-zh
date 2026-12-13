@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t9q3.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,15 +56,18 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>训练：统计相邻符号对频次，重复合并最高频对并记录 merge 规则，直到词表达标。编码：把文本拆成初始符号，按 merge 的先后顺序反复应用（用 rank 表贪心合并相邻对）。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点 + 公式）</summary>
+<details class="iv-answer"><summary>展开完整回答（4 节）</summary><div class="iv-answer-body iv-prose"><h3>训练</h3><p>先预分词，按空白与标点切词，统计词频；每轮统计所有相邻符号对的加权频次，合并最高频的一对，记录 <code>(a,b)</code> 与顺序，重复到词表达标。字节级初始词表是 256 个字节，保证任何文本都不会出现 UNK；统计必须按词频加权，否则罕见长词会被高频短词淹没。</p><h3>编码</h3><p>把文本拆成字符或字节序列，再按训练得到的 merge 优先级反复合并：维护 <code>rank[(a,b)]</code> 表，每轮找 rank 最小的相邻对合并，直到没有可合并的对。顺序不能乱，按任意顺序合并会拼出词表里不存在的 token，解码时再拼回去就对不上。</p><h3>复杂度与优化</h3><p>朴素训练每轮重扫全语料是 <code>O(V·N)</code>，编码一个词是 <code>O(n²)</code>。生产实现用优先队列维护 pair 计数、双向链表做合并，编码用按词的缓存加 rank 表贪心；同一个词在语料里重复出现时，缓存能把长文档编码降到接近线性。训练与编码必须用同一份 merges，版本不一致解码就会错乱。</p><h3>边界情况</h3><p>GPT-2 用正则预分词，避免跨词与跨数字合并；空格常作为前缀的一部分参与合并，否则词首与词中无法区分。中文按字节会被拆成多个 token，所以中文词表通常在字符级训练；emoji 与罕见文字靠字节兜底，不会报错但会多占 token。词表里要给特殊 token 留出位置，别让它们和合并出来的符号撞名。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>初始词表可以是字符，也可以是字节（GPT-2 用字节，保证无 UNK）。</li><li>编码时要按 merge rank 从小到大合并，不能按任意顺序。</li><li>中文按字节会被拆成 3 个 token，所以中文 BPE 常在字符级训练。</li><li>复杂度：朴素实现 O(V·N)；生产用优先队列/heap 优化。</li></ul><pre><code>merges = []
 for _ in range(vocab_size - 256):
     pairs = Counter(zip(word, word[1:]))
     (a, b), _ = pairs.most_common(1)[0]
     word = merge(word, a, b); merges.append((a, b))</code></pre></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么用字节而不是字符做初始词表？</strong></p><p class="iv-follow-a">字节只有 256 个，任何 Unicode 文本都能表示，永远不会出现 UNK；代价是中文等字符要多占几个 token。</p></li><li><p class="iv-follow-q"><strong>编码时为什么不能按任意顺序合并？</strong></p><p class="iv-follow-a">merge 顺序定义了词表里每个 token 的存在条件，先做训练时后合并的对，就会拼出词表里没有的符号。词表外的 token 解码时也还原不了原文，只能看到乱码。</p></li><li><p class="iv-follow-q"><strong>词表越大越好吗？</strong></p><p class="iv-follow-a">词表大，序列短、推理便宜，但嵌入矩阵与 softmax 变大，稀有 token 训练不足；要在压缩率与参数量之间取平衡。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为 BPE 是统计字符频率建词表，实际是按相邻符号对的频次迭代合并，字符频率只是间接结果。</p></li><li><p class="iv-wrong-a">编码时按任意顺序合并相邻对，结果会拼出训练词表里不存在的 token，解码后原文对不上。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
@@ -92,7 +96,7 @@ for _ in range(vocab_size - 256):
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

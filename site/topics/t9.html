@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/topics/t9.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -59,7 +60,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
         s = s.masked_fill(mask, float(&#x27;-inf&#x27;))
     p = s.softmax(dim=-1)
     return p @ v</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/math-behind-attention-qkv" target="_blank" rel="noopener">注意力背后的数学：Q、K、V</a> · <a href="https://outcomeschool.com/blog/causal-masking-in-attention" target="_blank" rel="noopener">注意力中的因果掩码</a></p></div></details>
-
+<details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把未来位置 mask 成 0 分再 softmax，以为 0 分就等于不参与注意力计算。</p></li><li><p class="iv-wrong-a">省掉 1/sqrt(d) 缩放，认为后面的 LayerNorm 能补偿，实际 softmax 已经饱和、梯度消失。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="实现多头注意力,然后把它改造成分组查询注意力。" data-cat="t9">
 <span class="q-num">02</span>
 <div class="q-body">
@@ -70,7 +71,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 k = k_proj(x).view(B, T, Hkv, dh).transpose(1, 2)
 k = k.repeat_interleave(H // Hkv, dim=1)   # GQA
 out = attention(q, k, v).transpose(1, 2).reshape(B, T, d)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/multi-head-attention-in-transformers" target="_blank" rel="noopener">Transformer 中的多头注意力</a> · <a href="https://outcomeschool.com/blog/grouped-query-attention" target="_blank" rel="noopener">分组查询注意力</a></p></div></details>
-
+<details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为 GQA 要把 Q 的头数也减少，其实 Q 仍是 H 个头，只是 K/V 按组共享，输出维度不变。</p></li><li><p class="iv-wrong-a">以为 repeat_interleave 之后 KV 缓存就变小了，repeat 本身是复制，省的是缓存份数不是运行时副本。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="实现一个 KV 缓存和单步解码。" data-cat="t9">
 <span class="q-num">03</span>
 <div class="q-body">
@@ -82,7 +83,7 @@ out = attention(q, k, v).transpose(1, 2).reshape(B, T, d)</code></pre><p class="
     nxt = sample(logits[:, -1])
     x = torch.cat([x, nxt[:, None]], dim=1)
     cur_len += 1</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什么是 LLM 中的 KV Cache？</a></p></div></details>
-
+<details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 KV 缓存理解成缓存每层的 hidden state，实际只存 attention 的 K 与 V 投影。</p></li><li><p class="iv-wrong-a">从缓存张量的 shape 推断当前长度，padding 或预分配会把长度算错，位置编码随之错位。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="从零实现 BPE 的训练与编码。" data-cat="t9">
 <span class="q-num">04</span>
 <div class="q-body">
@@ -94,7 +95,7 @@ for _ in range(vocab_size - 256):
     pairs = Counter(zip(word, word[1:]))
     (a, b), _ = pairs.most_common(1)[0]
     word = merge(word, a, b); merges.append((a, b))</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">字节对编码</a></p></div></details>
-
+<details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为 BPE 是统计字符频率建词表，实际是按相邻符号对的频次迭代合并，字符频率只是间接结果。</p></li><li><p class="iv-wrong-a">编码时按任意顺序合并相邻对，结果会拼出训练词表里不存在的 token，解码后原文对不上。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="在 logits 向量上实现 top-k、top-p 与温度采样。" data-cat="t9">
 <span class="q-num">05</span>
 <div class="q-body">
@@ -108,7 +109,7 @@ probs = logits.softmax(-1)
 cum = probs.cumsum(-1)
 logits = logits.masked_fill(cum - probs &gt; p, float(&#x27;-inf&#x27;))
 next_token = torch.multinomial(logits.softmax(-1), 1)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-temperature-control-llm-output" target="_blank" rel="noopener">温度如何控制 LLM 的输出？</a> · <a href="https://outcomeschool.com/blog/how-do-top-k-and-top-p-sampling-work" target="_blank" rel="noopener">Top-k 与 Top-p 采样是如何工作的？</a></p></div></details>
-
+<details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为温度越高输出越有创造力，超过适当范围后只是更随机，事实错误率同步上升，多样性应靠 top-p 调。</p></li><li><p class="iv-wrong-a">以为 top-p 的 p 越大输出越确定，实际 p 越大保留的候选集合越大、输出越随机。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="实现 O(1) get/put 的 LRU 缓存,然后加上 TTL。" data-cat="t9">
 <span class="q-num">06</span>
 <div class="q-body">
@@ -127,7 +128,7 @@ next_token = torch.multinomial(logits.softmax(-1), 1)</code></pre><p class="q-sr
         self.d[k] = (v, now() + self.ttl)
         self.d.move_to_end(k)
         if len(self.d) &gt; self.cap: self.d.popitem(last=False)</code></pre></div></details>
-
+<details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用 dict 存时间戳，淘汰时全表扫描找最旧项，get/put 就不再是 O(1)。</p></li><li><p class="iv-wrong-a">以为 TTL 到期 key 会自动消失，实际要惰性删除或定期清扫，否则内存只增不减。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="实现一个令牌桶限流器,然后让它分布式化。" data-cat="t9">
 <span class="q-num">07</span>
 <div class="q-body">
@@ -144,7 +145,7 @@ if tokens &lt; cost then return 0 end
 redis.call(&#x27;HSET&#x27;, KEYS[1], &#x27;tokens&#x27;, tokens - cost, &#x27;ts&#x27;, now)
 redis.call(&#x27;EXPIRE&#x27;, KEYS[1], 3600)
 return 1</code></pre></div></details>
-
+<details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用固定窗口计数替代令牌桶，窗口边界会出现双倍突发，跨窗口流量不受容量约束，突发保护形同虚设。</p></li><li><p class="iv-wrong-a">用客户端时间算补充量，时钟漂移会让桶多补或少补，跨地域部署时误差累积，限流就整体偏松。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="写一个针对 API 的异步批处理器,支持并发限制、带抖动的重试和错误隔离。" data-cat="t9">
 <span class="q-num">08</span>
 <div class="q-body">
@@ -160,7 +161,7 @@ async def call(item):
         await asyncio.sleep(min(30, 2**attempt) * random.uniform(.5, 1.5))
     raise
 res = await asyncio.gather(*(call(i) for i in items), return_exceptions=True)</code></pre></div></details>
-
+<details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">对所有错误一视同仁重试三次，4xx 参数错误会被反复放大，严重时会被对方风控直接封禁。</p></li><li><p class="iv-wrong-a">用固定 sleep 控制速率，慢请求会把整批拖住，也不构成真正的并发上限，高峰期该超的还是会超。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="写一个流式 SSE/JSON 解析器,能处理任意分块边界。" data-cat="t9">
 <span class="q-num">09</span>
 <div class="q-body">
@@ -174,24 +175,24 @@ async for chunk in resp.aiter_text():
         raw, buf = buf.split(&#x27;\n\n&#x27;, 1)
         data = &#x27;\n&#x27;.join(l[5:].lstrip() for l in raw.splitlines() if l.startswith(&#x27;data:&#x27;))
         if data and data != &#x27;[DONE]&#x27;: yield json.loads(data)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-token-streaming-work" target="_blank" rel="noopener">Token 流式输出是如何工作的？</a></p></div></details>
-
+<details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">每次 read 就直接 json.loads，跨块的事件必然解析失败，错误还会被当成服务端问题。</p></li><li><p class="iv-wrong-a">只按单个换行切分，多行 data 会被拆成多个残缺事件，JSON 永远拼不起来。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="实现一个带重叠、且绝不切断语义单元的文本分块器。" data-cat="t9">
 <span class="q-num">10</span>
 <div class="q-body">
 <h3><a class="q-link" href="../q/t9q9.html">实现一个带重叠、且绝不切断语义单元的文本分块器。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/harvey.html">Harvey</a><span class="iv-tag">1 条原文答案</span></div>
 <details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
-<div class="q-answer-body"><p>先按结构边界（标题、段落、列表、代码块）切，再对超长段落按句子切，最后在块之间加重叠。关键是“边界优先级”：语义单元 &gt; 句子 &gt; 字符，绝不从句子/代码块中间切断。</p><ul><li>用递归切分：分隔符列表从强到弱（\n\n → \n → 。→ 空格）。</li><li>块大小按 token 计（不是字符），因为嵌入模型有 token 上限。</li><li>重叠只加在相邻块之间，且不要跨越结构边界。</li><li>保留 metadata（来源、标题路径、页码），供引用与过滤。</li></ul><pre><code>def chunk(text, size=500, overlap=50):
-    out, cur = [], &quot;&quot;
+<div class="q-answer-body"><p>先按结构边界（标题、段落、列表、代码块）切，再对超长段落按句子切，最后在块之间加重叠。关键是“边界优先级”：语义单元 &gt; 句子 &gt; 字符，绝不从句子/代码块中间切断。</p><ul><li>用递归切分：分隔符列表从强到弱（\n\n → \n → 。→ 空格）。</li><li>块大小按 token 计（不是字符），因为嵌入模型有 token 上限。</li><li>重叠只加在相邻块之间，且不要跨越结构边界。</li><li>保留 metadata（来源、标题路径、页码），供引用与过滤。</li></ul><pre><code>def chunk(text, size=500, overlap=50):   # size/overlap 以 token 计
+    out, cur = [], []
     for p in split_by_structure(text):      # headings, code, tables
         for s in split_sentences(p):
-            if len(cur) + len(s) &gt; size:
+            if ntok(cur) + ntok(s) &gt; size:
                 out.append(cur)             # 先落盘完整块
-                cur = cur[-overlap:]        # 只保留尾部重叠
-            cur += s
+                cur = tail_tokens(cur, overlap)   # 只保留尾部 overlap 个 token
+            cur.append(s)
     if cur: out.append(cur)
     return out</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/chunking-strategies-for-rag" target="_blank" rel="noopener">RAG 的分块策略</a></p></div></details>
-
+<details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">按固定字符数硬切，句子、代码块、表格都会被从中间切断，检索到的片段不可读也没法引用。</p></li><li><p class="iv-wrong-a">以为块越小召回越准，实际块太小丢失上下文，答案需要的条件被切到隔壁块里，模型只能靠猜。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="在嵌入上实现余弦相似度检索,然后解释为什么你最终不会直接上线它。" data-cat="t9">
 <span class="q-num">11</span>
 <div class="q-body">
@@ -200,7 +201,7 @@ async for chunk in resp.aiter_text():
 <details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
 <div class="q-answer-body"><p>余弦相似度就是归一化点积，排序取 top-k。但它不该直接上线，因为：O(N·d) 暴力扫描撑不住规模、未归一化/维度不同会失真、以及语义相似不等于任务相关（需要 rerank 与业务过滤）。所以生产用 ANN 索引 + hybrid + rerank。</p><ul><li>归一化后 cosine = dot，省一次除法；批量用矩阵乘。</li><li>暴力检索在百万级就慢了，要 HNSW/IVF。</li><li>嵌入模型的训练目标与业务相关性有 gap，纯余弦会召回“像但不有用”的内容。</li><li>还要处理：空向量、NaN、维度不一致、多语言混检。</li></ul><pre><code>sims = (Q / Q.norm(dim=-1, keepdim=True)) @ (D / D.norm(dim=-1, keepdim=True)).T
 topk = sims.topk(k, dim=-1).indices</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-a-vector-database-work" target="_blank" rel="noopener">向量数据库是如何工作的？</a></p></div></details>
-
+<details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为向量检索总是精确最近邻，实际 ANN 索引用召回率换延迟，必须实测 recall@k。</p></li><li><p class="iv-wrong-a">把相似度当成相关性，嵌入相近但答不了问题的片段会被排到前面，缺了重排就会答偏，答案看着合理其实答非所问。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="实现一个最小 agent 循环,包含工具分发、错误处理和步数预算。" data-cat="t9">
 <span class="q-num">12</span>
 <div class="q-body">
@@ -216,7 +217,7 @@ topk = sims.topk(k, dim=-1).indices</code></pre><p class="q-src">原文答案：
         except Exception as e: out = {&#x27;error&#x27;: str(e)}
         messages.append(tool_msg(call.id, out))
 return fallback(&#x27;step budget exhausted&#x27;)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/ai-agent-loop" target="_blank" rel="noopener">AI Agent 循环</a></p></div></details>
-
+<details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把步数上限交给模型在 prompt 里自觉遵守，实际它会在失败时反复重试，必须由代码强制截断。</p></li><li><p class="iv-wrong-a">工具异常直接抛给用户，模型失去自我修正的机会，一次超时就打断整轮对话，体验比慢一点更差。</p></li></ul></div></details>
 </div></li></ol>
 </article>
 </main><footer class="iv-site-foot">
@@ -229,7 +230,7 @@ return fallback(&#x27;step budget exhausted&#x27;)</code></pre><p class="q-src">
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

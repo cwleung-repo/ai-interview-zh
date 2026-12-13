@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>什麼是分塊預填充(chunked prefill)？… · 推理服務與 GPU 效能 · AI 工程面試題庫</title>
+<meta name="description" content="什麼是分塊預填充(chunked prefill)？為什麼它能改善混合流量下的尾延遲？">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是分塊預填充(chunked prefill)？為什麼它能改善混合流量下的尾延遲？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是分塊預填充(chunked prefill)？為什麼它能改善混合流量下的尾延遲？", "acceptedAnswer": {"@type": "Answer", "text": "分塊預填充把長 prompt 切成固定 token 預算的塊，和 decode 請求混在同一批裡跑，避免一個 32k prompt 獨佔 GPU 造成其他請求的 ITL 尖刺。它把長 prefill 的延遲攤平，主要改善混合流量下的尾延遲。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t1q13.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t1)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
+<li aria-current="page">第 14 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">推理服務與 GPU 效能 · Question 14</p>
+<h1 class="q-title q-long">什麼是分塊預填充(chunked prefill)？為什麼它能改善混合流量下的尾延遲？</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">0 家公司出現</span>
+<span class="iv-min">0 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服務與 GPU 效能</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t1.html">推理服務與 GPU 效能</a></dd></div>
+<div><dt>出現於</dt><dd>0 家公司</dd></div>
+<div><dt>原文答案</dt><dd>0 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>分塊預填充把長 prompt 切成固定 token 預算的塊，和 decode 請求混在同一批裡跑，避免一個 32k prompt 獨佔 GPU 造成其他請求的 ITL 尖刺。它把長 prefill 的延遲攤平，主要改善混合流量下的尾延遲。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>長 prefill 獨佔 GPU</h3><p>一個幾萬 token 的 prefill 會連續佔用 GPU 若干步，正在 decode 的請求只能等，相鄰 token 間隔被拉長成尖刺。流量里長 prompt 佔比越高，p99 ITL 越難看，平均值卻可能正常。這種尖刺在監控上通常表現為週期性的鋸齒，而不是持續升高。</p><h3>按 token 預算切塊</h3><p>排程器每步設一個 token 預算，先滿足所有 decode 請求，再用剩餘預算推進 prefill 的一塊；一個長請求跨多步完成，KV 分塊寫入。這樣長 prefill 被攤到多步，decode 的節奏不被打斷。預算的單位必須是 token，而不是請求數，否則長短請求無法公平比較。</p><h3>代價落在 TTFT</h3><p>prefill 被切開後，長請求的首 token 要等更多步才能算完，TTFT 上升；預算越小，ITL 越平穩但 TTFT 越差。引數要根據 SLO 調：互動式產品優先 ITL，離線批次可以關掉分塊換 TTFT。兩個目標不能同時最優，必須明確哪個是硬約束。</p><h3>和其他機制的關係</h3><p>分塊預填充是單池內的折中，P/D 分離是結構性的解法，兩者可以疊加：prefill 池內部同樣可以分塊，避免單個長請求拖慢同池其它請求。與投機解碼同開時要重新算預算，否則 decode 的驗證前向會擠掉 prefill 的份額。預算是一個全域性資源，任何新機制都要從裡面分一塊。</p><h3>失敗模式</h3><p>預算按請求數而不是 token 數設定，長 prompt 仍能霸佔 GPU；分塊邊界與 attention tile 不對齊，重複計算或額外訪存；KV 分塊寫入與字首快取的塊雜湊不一致，命中率下降。這些問題的共同點是隻看排程層，沒有對齊底層 kernel 和快取的假設。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>排程器每步設一個 token 預算（如 2048），先滿足 decode，再用剩餘預算推進 prefill 塊。</li><li>代價：被切開的請求 TTFT 略增，但 p99 ITL 顯著下降。</li><li>與 chunked prefill 配套的是優先順序和搶佔策略，否則長請求仍可能餓死短請求。</li><li>注意與 FlashAttention 的塊大小、KV 寫入對齊，否則會有額外開銷。</li></ul></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>分塊預填充改善哪個指標？</strong></p><p class="iv-follow-a">主要是 p99 ITL：長 prefill 不再獨佔 GPU，decode 請求的相鄰 token 間隔更平穩；代價是長請求的 TTFT 略有上升。</p></li><li><p class="iv-follow-q"><strong>預算設太小會怎樣？</strong></p><p class="iv-follow-a">prefill 被切得太碎，長請求要很多步才能算完，TTFT 明顯變差，排程開銷和 kernel 啟動次數也上升，極端情況下長請求會一直排不上。</p></li><li><p class="iv-follow-q"><strong>為什麼它不能替代 P/D 分離？</strong></p><p class="iv-follow-a">它只是讓兩類負載共享同一張卡時更平滑，資源仍然互相擠佔；P/D 分離讓兩類負載各自按最優配置獨立擴容，是結構性的解法，代價是複雜度。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">分塊預填充能同時降低 TTFT 和 ITL，沒有任何代價，所以應該無條件預設開啟。</p></li><li><p class="iv-wrong-a">分塊預填充減少了總計算量，所以吞吐和延遲會一起改善，不需要調整任何預算引數設定。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><span class="iv-tag">未標註公司</span></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">源倉庫沒有標註具體公司，可按主題瀏覽相近的題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
+
+
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q10.html">什麼情況下你會選擇 vLLM、SGLang…</a></li><li><a href="../q/t1q11.html">你如何把 LLM 服務成本降低 10 倍？請列舉所有可用的手段並排序…</a></li><li><a href="../q/t1q12.html">一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。</a></li><li><a href="../q/t1q14.html">解釋預填充/解碼分離…</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t1q12.html" rel="prev"><span>上一題</span>一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。</a>
+<a class="iv-pager-up" href="../topics/t1.html"><span>主題</span>推理服務與 GPU 效能</a>
+<a href="../q/t1q14.html" rel="next"><span>下一題</span>解釋預填充/解碼分離…</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

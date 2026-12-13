@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/tesla.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -31,7 +32,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <header class="iv-q-head">
 <p class="iv-kicker">大型科技公司的 AI 组织</p>
 <h1>Tesla</h1>
-<p class="iv-meta"><span class="iv-kind">11 道专属题</span><span class="iv-min">7 个板块</span><span class="iv-min">0 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">11 道专属题</span><span class="iv-min">7 个板块</span><span class="iv-min">11 道有答题思路</span><span class="iv-min">0 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>AI / ML 工程师(Autopilot、Optimus)、深度学习工程师、计算机视觉工程师、数据工程师(Autopilot)、推理 / 芯片软件工程师。</p></div>
@@ -40,33 +41,33 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </div>
 
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">编码与数据结构</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>实现非极大值抑制(NMS)。然后把它向量化。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>为一个固定内存预算的高频传感器数据写一个高效的环形缓冲区。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>实现非极大值抑制(NMS)。然后把它向量化。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>NMS：按分数排序，取最高框，删掉 IoU 超阈值的其余框，重复。向量化就是每轮一次矩阵化 IoU 计算加布尔掩码剔除，复杂度 O(n²)，先 top-k 截断。</p><ul><li>IoU=交面积/并面积；评估口径要和 COCO 一致，注意 0-based 面积。</li><li>循环内 scores=scores[max_iou&lt;thr] 一次性剔除，或用 torchvision.ops.nms。</li><li>预过滤：分数阈值 + top-k（如 1000）是主要加速手段。</li><li>边界：空输入、同分框、恰好等于阈值；按类分别做 NMS。</li><li>两两 IoU 时间 O(n²)（top-k 后 n≤1000），空间 O(n) 存索引与分数；边界：零面积框除零、全重叠框退化。</li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>为一个固定内存预算的高频传感器数据写一个高效的环形缓冲区。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>固定阵列 + head/tail 单调递增序号，写覆盖最旧，容量取 2 的幂用 idx&amp;(N−1) 取模。SPSC 可无锁：生产者只写 tail、消费者只写 head，各自读对方指标，acquire/release 配对保证可见性。</p><ul><li>空满判定用序号差或保留一个空槽；64 位单调序号避免 ABA。</li><li>head/tail 分到不同 cache line 防伪共享；预分配不 malloc。</li><li>多生产者要加锁或 CAS；实时系统避免优先级反转。</li><li>每帧带 seq+timestamp，下游可检测丢帧与乱序。</li><li>复杂度：写/读均摊 O(1)，容量取 2 的幂；内存 O(N) 且零分配，覆盖最旧不额外拷贝。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">机器学习与深度学习基础</h2><p>4 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>在没有激光雷达的前提下，你会如何设计多摄像头 3D 目标检测的神经网络架构？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>在稀有事件检测(比如一个小孩跑到马路上)中，你如何处理极端的类别不均衡？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>讲讲你会如何为一个车队数据集做自动标注，以及你会加什么质量控制？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>你会如何检测并处理车队数据与训练集之间的分布漂移？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>在没有激光雷达的前提下，你会如何设计多摄像头 3D 目标检测的神经网络架构？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>只有图像就没有直接深度，靠多视角几何或数据驱动。主流是共享 backbone → 视图变换到 BEV（Lift-Splat 预测深度分布，或 BEVFormer 交叉注意力）→ BEV backbone → 3D 检测头。</p><ul><li>Lift-Splat 显式深度分布可解释，但深度监督弱；BEVFormer 靠 3D 真值监督。</li><li>远小目标要高分辨率 FPN；遮挡靠时序 BEV 按自车运动 warp 融合。</li><li>多相机内外参与时间同步误差直接变几何误差，是头号 bug 源。</li><li>真值靠激光雷达离线生成或伪标签；评估要分距离桶和时序稳定性。</li></ul></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>在稀有事件检测(比如一个小孩跑到马路上)中，你如何处理极端的类别不均衡？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>把它当代价敏感 + 高召回问题：漏检远贵于误报，目标是固定 FPR 下的最高 recall，而不是准确率或 AUC。手段是重加权、focal loss、级联粗筛加难负样本挖掘。</p><ul><li>正样本可能百万分之一，别过采样到 1:1，会破坏先验、抬高误报。</li><li>定义误报预算（每千公里几次），在该预算下优化 recall。</li><li>级联：轻量高召回粗筛 + 重模型复核；误报持续回灌做难负样本。</li><li>评估看 PR-AUC 与分场景 recall（夜间/雨天/儿童/遮挡）。</li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>讲讲你会如何为一个车队数据集做自动标注，以及你会加什么质量控制？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>自动标注 = 离线大模型或多模态融合产出伪标签，再用一致性规则和人工抽检把关。流程：触发筛片段 → 教师模型生成 3D 标签 → 自动 QC → 抽样人审 → 入库。</p><ul><li>按不确定性、接管、稀有场景、新区域筛片段，别随机采样浪费算力。</li><li>QC 四查：帧间时序一致、多相机重投影一致、物理 plausibility、多模型投票。</li><li>主动学习挑低置信高分歧样本送人审，双人标注算一致性。</li><li>验收：伪标签对人工真值的精度/召回，以及下游模型是否真的提升。</li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>你会如何检测并处理车队数据与训练集之间的分布漂移？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先分型：协变量漂移（新城/新季节/新车型）、标签漂移、概念漂移。检测靠线上统计加影子评估，处理靠重加权、定向采集和切片监控。</p><ul><li>检测：特征 PSI/KL、embedding MMD、置信度分布、OOD 检测。</li><li>按地理/时间/天气切片看下游指标，总体均值会掩盖长尾恶化。</li><li>按密度比重加权，主动采集缺失切片；保留黄金集防遗忘。</li><li>影子模式跑新旧模型对比，某切片掉 5% 就报警。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服务与 GPU 性能</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>车载算力预算是固定的。讲讲你如何在不损失小目标召回的前提下，对一个视觉模型做量化和剪枝。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-model-quantization-work" target="_blank" rel="noopener">模型量化是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>车载算力预算是固定的。讲讲你如何在不损失小目标召回的前提下，对一个视觉模型做量化和剪枝。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>先 profile 找瓶颈是算力还是带宽，再决定压哪。量化用 QAT 比 PTQ 保精度，剪枝用结构化才真省算力；小目标召回靠保留高分辨率浅层和检测头高位宽。</p><ul><li>先看每层延迟与带宽占比；车端常是带宽/功耗受限，INT8 省 4× 带宽。</li><li>PTQ 配代表性校准集；掉点就上 QAT，per-channel scale，敏感层留 FP16。</li><li>结构化剪通道后必须重训；别剪早期 stride 小的层，保住 P2/P3 分支。</li><li>验收看分距离 recall 与量化前后误差阈值，不只看总体 mAP。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-does-model-quantization-work" target="_blank" rel="noopener">模型量化是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系统设计</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>设计这个数据引擎：车队触发 → 上传 → 标注 → 重训 → 影子模式验证 → 发布。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>设计这个数据引擎：车队触发 → 上传 → 标注 → 重训 → 影子模式验证 → 发布。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先定影子门禁：新模型与线上模型在同一固定切片上并行跑，比较接管率、急刹、AEB 与舒适度；只有置信区间不劣于基线才进小车队，回滚阈值提前写死。</p><ul><li>触发与采集：按不确定性、接管、新区域触发；缓存最近多传感器片段，去重脱敏。</li><li>索引与版本：对象存储 + 元数据索引（时间/地理/车型/软件版本/触发原因）；数据集与标签版本化。</li><li>标注与训练：自动预标注 + 人审 + QC；按场景分层采样，坏 case 进下一轮训练。</li><li>门禁与发布：影子对比固定切片，接管/急刹/AEB 的置信区间不劣于基线；小车队→分区域→全量，回滚阈值与监控预先定义。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">评估与可观测性</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>接管率(disengagement rate)是个很弱的代理指标。你到底会如何衡量一次自动驾驶发布是否比上次更安全？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>接管率(disengagement rate)是个很弱的代理指标。你到底会如何衡量一次自动驾驶发布是否比上次更安全？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>接管率的分母不清、司机习惯差异大，系统越保守接管越多，分不清是系统不行还是人不敢用。更靠谱是反事实加分层：影子模式估模型本会犯的错，仿真重建关键场景，按 ODD 切片统计。</p><ul><li>定义事件阶梯：碰撞&gt;近碰撞(TTC&lt;2s)&gt;必须干预&gt;舒适性干预，每级可复现。</li><li>影子模式让新模型静默推理，比较新旧输出分歧，人工复核，不依赖司机。</li><li>接管片段重建成仿真场景回放，测新模型是否还犯。</li><li>按 ODD、距离、车型分层报，报置信下界而非点估计。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">多模态语音与音频 AI</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
-<div class="q-body"><h3>你会如何把摄像头、雷达与 IMU 的输入融合成一个感知栈？你会把它们融合在哪一层？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>你会如何把摄像头、雷达与 IMU 的输入融合成一个感知栈？你会把它们融合在哪一层？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>融合层次看标定与同步质量。主流是 BEV 特征级中间融合：各传感器独立 encoder，按外参投影到统一 BEV 再融合。IMU 主要做自车运动补偿和时序 warp，不进目标检测输入。</p><ul><li>前融合信息最多但要求像素级对齐和 μs 级同步，一个传感器坏了分布就变。</li><li>后融合各自检测再匈牙利匹配+卡尔曼，简单可解释，但漏检无法互补。</li><li>IMU 高频低延迟，提供姿态与运动先验，用于历史 BEV warp。</li><li>硬件触发/PTP 同步，在线标定漂移监控，每模态带健康度可降级。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行为与文化</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q11"><span class="q-num">11</span>
-<div class="q-body"><h3>讲讲你交付过的技术上最具挑战性的东西，以及你现在会怎么做不一样。</h3><div class="q-tags"><span class="iv-tag">行为与文化</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>讲讲你交付过的技术上最具挑战性的东西，以及你现在会怎么做不一样。</h3><div class="q-tags"><span class="iv-tag">行为与文化</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>选技术复杂度真实可讲的项目，不是 title 最大的。讲清难在哪（约束冲突）、你怎么分解验证、结果如何，最后说一个具体可操作的「现在会不一样」。</p><ul><li>选题要有跨团队依赖或性能/精度/时间三角约束，避免纯堆人力。</li><li>说出当时的约束和被否决的两三个方案，展示取舍而非技术栈。</li><li>讲验证：原型、离线基准、灰度、回滚；结果用延迟和精度数字。</li><li>不一样要具体：更早做端到端原型、先建评估集、先冻结接口。</li></ul></div></details></div></li></ol></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -79,7 +80,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

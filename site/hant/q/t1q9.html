@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>做一下 roofline 計算… · 推理服務與 GPU 效能 · AI 工程面試題庫</title>
+<meta name="description" content="做一下 roofline 計算：一張 H100 在 batch size 為 1 時，為一個 70B 模型每秒能產生多少 token？">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "做一下 roofline 計算：一張 H100 在 batch size 為 1 時，為一個 70B 模型每秒能產生多少 token？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "做一下 roofline 計算：一張 H100 在 batch size 為 1 時，為一個 70B 模型每秒能產生多少 token？", "acceptedAnswer": {"@type": "Answer", "text": "batch=1 的 decode 是純頻寬題：每 token 要把 140 GB 權重讀一遍，H100 的 3.35 TB/s 理論極限約 24 token/s，實際 15–20 token/s。算力根本不是瓶頸——這也說明為什麼量化能近乎線性提速。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t1q9.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t1)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
+<li aria-current="page">第 10 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">推理服務與 GPU 效能 · Question 10</p>
+<h1 class="q-title q-long">做一下 roofline 計算：一張 H100 在 batch size 為 1 時，為一個 70B 模型每秒能產生多少 token？</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">2 家公司出現</span>
+<span class="iv-min">1 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服務與 GPU 效能</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t1.html">推理服務與 GPU 效能</a></dd></div>
+<div><dt>出現於</dt><dd>2 家公司</dd></div>
+<div><dt>原文答案</dt><dd>1 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>batch=1 的 decode 是純頻寬題：每 token 要把 140 GB 權重讀一遍，H100 的 3.35 TB/s 理論極限約 24 token/s，實際 15–20 token/s。算力根本不是瓶頸——這也說明為什麼量化能近乎線性提速。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>頻寬除法</h3><p>batch=1 時每生成一個 token 要把全部權重從 HBM 讀一遍，bf16 下位元組數就是引數量的兩倍，所以 tok/s 約等於頻寬除以模型位元組數。算力在這個場景幾乎全程閒置，換更強的算力卡幫助有限。頻寬才是這個場景的硬上限，任何算力最佳化都改不了這條除法。</p><h3>實際為什麼打折</h3><p>除了權重，每步還要讀 KV 和做 attention，kernel launch 與 GEMV 的低 SM 佔用也會拉低效率；實測通常比理論上限低一截。序列越長，KV 讀取佔比越高，tok/s 越差，這也是長上下文對話變慢的直接原因。最佳化時要分別測權重讀取和 KV 讀取的佔比。</p><h3>量化為什麼近乎線性</h3><p>位元組數減半，理論上限就翻倍，因為瓶頸是讀而不是算；但反量化本身要花指令，kernel 也可能走非最優路徑，實測收益通常小於理論值。INT4 還要看是否支援融合反量化，否則收益會被額外訪存吃掉。所以量化選型要看 kernel 實現，而不只看位寬。</p><h3>batch 增大後轉向</h3><p>batch 變大，權重讀取被攤薄，每步算力需求線性上升，算術強度隨之提高，直到越過 roofline 拐點變成算力受限。拐點之後再加 batch，每 token 時間上升，單位時間產出不再增長，只增延遲。找拐點的辦法是掃 batch 畫吞吐-延遲曲線，而不是拍一個數。</p><h3>失敗模式</h3><p>用 batch=1 的 tok/s 推斷生產吞吐，往往差一個數量級；把首 token 時間算進 tok/s，數字虛高；忽略 KV 長度，用短上下文的結果代表長上下文；以及沒關掉後臺任務，GPU 被別的程序佔著頻寬。這些錯誤的共同點是拿單點資料外推到整條曲線。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單 + 公式</summary>
+<div class="iv-answer-body iv-prose"><ul><li>roofline：bf16 每引數讀 2 位元組、算 2 FLOP，算術強度 ≈ 1 FLOP/Byte，遠低於 H100 拐點 ~295，所以效能 = 頻寬 / 位元組數。</li><li>加上 KV 讀取和 kernel 開銷，實測通常再打 20–30% 折扣。</li><li>若權重量化到 INT8，位元組減半，理論上限翻倍到 ~48 token/s；INT4 約 ~96 token/s。</li><li>batch 增大後逐漸轉為算力受限，roofline 的點會向右移動。</li></ul><pre><code>tokens/s ≈ HBM_BW / model_bytes
+= 3.35e12 / 1.4e11 ≈ 24 tok/s (70B bf16)</code></pre></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>換更貴的算力卡為什麼幫助不大？</strong></p><p class="iv-follow-a">batch=1 的 decode 是頻寬受限，算力大量閒置；只有頻寬同步提升才有用，算力翻倍但頻寬不變，tok/s 幾乎不變。</p></li><li><p class="iv-follow-q"><strong>上下文變長為什麼 tok/s 下降？</strong></p><p class="iv-follow-a">每步除了權重還要讀全部歷史 KV，序列越長讀取量越大；KV 壓縮和量化能直接緩解，這也是 GQA 在長上下文下更有價值的原因。</p></li><li><p class="iv-follow-q"><strong>什麼時候 decode 會變成算力受限？</strong></p><p class="iv-follow-a">batch 大到每步的矩陣乘足以填滿 SM 時，算術強度越過 roofline 拐點；具體 batch 取決於模型大小、量化和 GPU 的算力頻寬比。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">batch=1 時推理慢是因為 GPU 算力不足，換一張更高 FLOPs 的卡就能線性提速。</p></li><li><p class="iv-wrong-a">量化只省視訊記憶體，對 batch=1 時單條請求的生成速度沒有任何幫助，基本可以忽略。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/prefill-vs-decode-llm-inference-optimization" target="_blank" rel="noopener">Prefill 與 Decode:LLM 推理最佳化</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+
+<section class="iv-related"><h2>相關視覺化</h2><ul><li><a href="../labs/roofline.html">吞吐 roofline</a></li></ul></section>
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q6.html">比較張量並行、流水線並行、資料並行、序列並行與專家並行。…</a></li><li><a href="../q/t1q7.html">估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取…</a></li><li><a href="../q/t1q8.html">什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？</a></li><li><a href="../q/t1q10.html">什麼情況下你會選擇 vLLM、SGLang…</a></li><li><a href="../q/t1q11.html">你如何把 LLM 服務成本降低 10 倍？請列舉所有可用的手段並排序…</a></li><li><a href="../q/t1q12.html">一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t1q8.html" rel="prev"><span>上一題</span>什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？</a>
+<a class="iv-pager-up" href="../topics/t1.html"><span>主題</span>推理服務與 GPU 效能</a>
+<a href="../q/t1q10.html" rel="next"><span>下一題</span>什麼情況下你會選擇 vLLM、SGLang…</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

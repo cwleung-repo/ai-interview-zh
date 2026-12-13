@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>實現一個令牌桶限流器，然後讓它分散式化。 · 編碼與資料結構 · AI 工程面試題庫</title>
+<meta name="description" content="實現一個令牌桶限流器，然後讓它分散式化。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現一個令牌桶限流器，然後讓它分散式化。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現一個令牌桶限流器，然後讓它分散式化。", "acceptedAnswer": {"@type": "Answer", "text": "令牌桶：桶容量 C，按速率 r 補充令牌，請求取 1 個令牌，取不到就拒絕或排隊。分散式版把桶狀態放 Redis，用 Lua 指令碼原子地“按時間差補桶 + 扣減”，避免併發競態。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t9q6.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t9)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t9.html">編碼與資料結構</a></li>
+<li aria-current="page">第 7 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">編碼與資料結構 · Question 07</p>
+<h1 class="q-title">實現一個令牌桶限流器，然後讓它分散式化。</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">4 家公司出現</span>
+<span class="iv-min">0 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">編碼與資料結構</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t9.html">編碼與資料結構</a></dd></div>
+<div><dt>出現於</dt><dd>4 家公司</dd></div>
+<div><dt>原文答案</dt><dd>0 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>令牌桶：桶容量 C，按速率 r 補充令牌，請求取 1 個令牌，取不到就拒絕或排隊。分散式版把桶狀態放 Redis，用 Lua 指令碼原子地“按時間差補桶 + 扣減”，避免併發競態。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>單機演算法</h3><p>桶容量 C，按速率 r 每秒補令牌，實際按時間差補而不是起定時器；請求取 cost 個令牌，夠就放行，不夠就拒絕或排隊。容量與速率分離，所以允許短時突發，這正是它比固定視窗計數更好的地方，視窗演算法在邊界會放過雙倍流量。補充量按單調時鐘算差值，不受系統時間調整影響。</p><h3>分散式實現</h3><p>把 tokens 與 last_ts 放同一個 Redis hash，用 Lua 指令碼一次完成按 <code>now - last_ts</code> 補桶、取 min(C, tokens)、扣減、寫回。指令碼在 Redis 內單執行緒執行，天然原子，避免讀改寫競態，也避免為了加鎖再多一次往返。</p><h3>時間與失敗</h3><p>時間必須在指令碼里取 <code>redis.call(&#x27;TIME&#x27;)</code>，用客戶端時間會因時鐘漂移多補或少補令牌。key 要設 TTL 防洩漏；Redis 不可用時明確選 fail-open 放行保可用，還是 fail-closed 拒絕保後端，兩種行為不能混著來，否則限流形同隨機。</p><h3>多級與成本</h3><p>三層桶各自獨立：全域性、租戶、單使用者，任一超限即拒絕並返回 <code>Retry-After</code>。對 LLM 來說 cost 應該是 token 數而不是請求數，否則一個超長上下文和一次短問答同等計價，限額形同虛設，成本卻全壓在長請求上。成本權重讓不同介面共用一個桶，卻按實際開銷計費，短請求不會被長請求擠死。</p><h3>其他演算法與坑</h3><p>漏桶把請求排隊勻速流出，平滑但不允許突發；滑動視窗日誌精確但要存每次請求，記憶體隨 QPS 增長。熱點租戶的桶 key 會成為 Redis 單點，可以本地預取一小批令牌減少往返，代價是精度略降、故障時可能多放一點流量。本地預取要設上限，否則 Redis 故障時會成倍放大突發流量。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單 + 公式</summary>
+<div class="iv-answer-body iv-prose"><ul><li>允許突發：桶裡有積累的令牌時可以短時超速。</li><li>Redis 實現：key 存 tokens 與 last_ts，Lua 裡計算 elapsed×rate，min(C, tokens+…) 後扣減並設過期。</li><li>多級限流：租戶、使用者、全域性；用不同 key 字首。</li><li>時鐘漂移用 Redis TIME（指令碼內取）而不是客戶端時間；key 設 TTL；失敗時按 fail-open 或 fail-closed 策略決定。</li></ul><pre><code>-- KEYS[1]=bucket, ARGV: rate, cap, cost
+local t = redis.call(&#x27;HMGET&#x27;, KEYS[1], &#x27;tokens&#x27;, &#x27;ts&#x27;)
+local now = tonumber(redis.call(&#x27;TIME&#x27;)[1])   -- 用服務端時鐘，避免客戶端漂移
+local tokens = tonumber(t[1]) or cap
+local ts = tonumber(t[2]) or now
+tokens = math.min(cap, tokens + (now - ts) * rate)
+if tokens &lt; cost then return 0 end
+redis.call(&#x27;HSET&#x27;, KEYS[1], &#x27;tokens&#x27;, tokens - cost, &#x27;ts&#x27;, now)
+redis.call(&#x27;EXPIRE&#x27;, KEYS[1], 3600)
+return 1</code></pre></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>令牌桶和漏桶的區別？</strong></p><p class="iv-follow-a">令牌桶按速率積累令牌、允許突發；漏桶把請求排隊後以固定速率流出，輸出恆定但沒有突發能力。漏桶更適合保護本身扛不住突發流量的下游服務。</p></li><li><p class="iv-follow-q"><strong>為什麼 Lua 指令碼能保證原子性？</strong></p><p class="iv-follow-a">Redis 執行指令碼時單執行緒且不處理其他命令，指令碼內的讀改寫不會被插入；限流邏輯必須放指令碼里也是這個原因，兩次往返之間本來就會產生競態。</p></li><li><p class="iv-follow-q"><strong>LLM 場景為什麼按 token 計而不是按請求計？</strong></p><p class="iv-follow-a">單請求成本差異可達幾個數量級，按請求計數會讓長上下文使用者免費佔滿預算；按 token 扣桶才和真實成本對齊，也自然限制了超長上下文請求。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用固定視窗計數替代令牌桶，視窗邊界會出現雙倍突發，跨視窗流量不受容量約束，突發保護形同虛設。</p></li><li><p class="iv-wrong-a">用客戶端時間算補充量，時鐘漂移會讓桶多補或少補，跨地域部署時誤差累積，限流就整體偏松。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/cohere.html">Cohere</a></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
+
+
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t9q3.html">從零實現 BPE 的訓練與編碼。</a></li><li><a href="../q/t9q4.html">在 logits 向量上實現 top-k、top-p 與溫度取樣。</a></li><li><a href="../q/t9q5.html">實現 O(1) get/put 的 LRU 快取，然後加上 TTL。</a></li><li><a href="../q/t9q7.html">寫一個針對 API 的非同步批處理器，支援併發限制…</a></li><li><a href="../q/t9q8.html">寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。</a></li><li><a href="../q/t9q9.html">實現一個帶重疊、且絕不切斷語義單元的文字分塊器。</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t9q5.html" rel="prev"><span>上一題</span>實現 O(1) get/put 的 LRU 快取，然後加上 TTL。</a>
+<a class="iv-pager-up" href="../topics/t9.html"><span>主題</span>編碼與資料結構</a>
+<a href="../q/t9q7.html" rel="next"><span>下一題</span>寫一個針對 API 的非同步批處理器，支援併發限制…</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

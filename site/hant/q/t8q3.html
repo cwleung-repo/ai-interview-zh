@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>為大型商品目錄設計語義搜尋。 · AI 系統設計 · AI 工程面試題庫</title>
+<meta name="description" content="為大型商品目錄設計語義搜尋。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為大型商品目錄設計語義搜尋。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為大型商品目錄設計語義搜尋。", "acceptedAnswer": {"@type": "Answer", "text": "商品語義搜尋 = 查詢理解（品類/屬性/意圖）+ 多路召回（BM25、向量、類目導航、行為協同）+ 排序（相關性 + 業務目標）+ 多樣化。關鍵是屬性結構化與 query-product 對齊，純向量搜不出“紅色 32G 防水”這種組合約束。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t8q3.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t8)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t8.html">AI 系統設計</a></li>
+<li aria-current="page">第 4 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">AI 系統設計 · Question 04</p>
+<h1 class="q-title">為大型商品目錄設計語義搜尋。</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">2 家公司出現</span>
+<span class="iv-min">1 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t8.html">AI 系統設計</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t8.html">AI 系統設計</a></dd></div>
+<div><dt>出現於</dt><dd>2 家公司</dd></div>
+<div><dt>原文答案</dt><dd>1 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>商品語義搜尋 = 查詢理解（品類/屬性/意圖）+ 多路召回（BM25、向量、類目導航、行為協同）+ 排序（相關性 + 業務目標）+ 多樣化。關鍵是屬性結構化與 query-product 對齊，純向量搜不出“紅色 32G 防水”這種組合約束。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>查詢理解</h3><p>先把 query 拆成硬約束與軟意圖：品類、品牌、價格區間、容量是可過濾的結構化條件，風格、場景、用途是軟偏好。屬性要規範化，紅色、大紅、正紅對映到同一色系，32G 與 32GB 等價，否則在向量空間裡它們就是三個不同的東西，召回全靠運氣。</p><h3>多路召回</h3><p>BM25 負責型號、SKU、專有名詞這類精確匹配；向量負責適合送女友的禮物這種語義；類目導航與行為協同（同 query 點選、同店共購）補長尾。多路各取幾十條再融合，單靠向量在組合約束上必然翻車，因為嵌入不會把紅色、防水、32G 當成三個必須同時滿足的條件。</p><h3>排序與業務目標</h3><p>粗排用小模型壓到幾百條，精排用 cross-encoder 或 GBDT 融合文字相關性、類目匹配、銷量、轉化率、退貨率與毛利。排序不是純相關性：低退貨率和高毛利的商品可以小幅上浮，但必須設上限，否則搜尋會慢慢退化成廣告位，相關性被業務分吃掉。</p><h3>零結果與魯棒性</h3><p>零結果走降級鏈：拼寫糾正、同義擴充套件、放寬價格與屬性、退到類目頁，並明確告訴使用者放寬了什麼。硬約束過多是零結果主因，所以查詢解析要區分使用者說的和系統推斷的，推斷屬性預設只做 boost 不做 filter，寧可選錯也不要不給結果。降級順序按使用者可接受度排，先放寬最不重要的屬性，再動價格。</p><h3>評估與冷啟動</h3><p>離線看 nDCG、recall@k 與零結果率，線上看 CTR、CVR、加購與退貨。位置偏差會讓點選日誌失真，訓練排序時用 IPS 或隨機曝光做無偏估計；新品沒有行為資料，靠內容特徵與類目先給保底分，再用探索流量收集反饋。新品要給固定的探索曝光位，否則永遠拿不到行為資料，冷啟動死迴圈。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>商品標題/屬性/圖片分別建索引；屬性做規範化（顏色、尺碼、容量）。</li><li>查詢解析出硬約束（品類、價格區間）做 filter，軟意圖（風格、場景）走向量。</li><li>排序特徵：文字相關性、類目匹配、銷量、轉化率、退貨率、多樣性懲罰。</li><li>評估：離線 nDCG/recall，線上 CTR/CVR/零結果率。</li></ul></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼純向量搜不出紅色 32G 防水？</strong></p><p class="iv-follow-a">嵌入把整句壓成一個向量，多個屬性互相稀釋，防水這類次要屬性常被品類詞主導；組合約束必須拆成可過濾欄位交給 filter，召回後再用重排補語義。</p></li><li><p class="iv-follow-q"><strong>零結果率高怎麼排查？</strong></p><p class="iv-follow-a">先看查詢解析日誌，多少硬約束是系統推斷出來的；再看索引覆蓋率，新品、下架、屬性缺失；最後才懷疑召回模型。三個訊號要分開看日誌，才知道是解析錯、索引缺，還是模型弱。</p></li><li><p class="iv-follow-q"><strong>有點選位置偏差的日誌怎麼用於訓練？</strong></p><p class="iv-follow-a">用隨機化曝光或在排序特徵裡顯式加位置作為偏差項，再做 IPS 加權；直接拿原始點選訓練會不斷強化已排在前面的商品。越訓越偏，排序會固化，探索流量需要長期保留。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用一個雙塔向量索引直接替代關鍵詞搜尋，型號、SKU、錯別字這類精確匹配會大面積漏召。</p></li><li><p class="iv-wrong-a">把每個推斷出來的屬性都當硬 filter，零結果率飆升，使用者搜不到就以為你沒貨，轉化直接流失。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/character-ai.html">Character.AI</a><a class="iv-tag" href="../companies/jd.html">京東</a></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-semantic-search-work" target="_blank" rel="noopener">語義搜尋是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+
+
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t8q0.html">設計一個面向 1000 萬文件、帶每使用者權限的企業級 RAG 助手。</a></li><li><a href="../q/t8q1.html">設計一個程式碼助手：倉庫索引、上下文組裝、編輯應用、評估。</a></li><li><a href="../q/t8q2.html">設計一個能執行真實動作、並可升級到人工的客服 agent。</a></li><li><a href="../q/t8q4.html">設計一個結合分類器與 LLM 的內容稽核系統。</a></li><li><a href="../q/t8q5.html">設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1…</a></li><li><a href="../q/t8q6.html">為擁有數千張表的數倉設計一個 Text-to-SQL 系統。</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t8q2.html" rel="prev"><span>上一題</span>設計一個能執行真實動作、並可升級到人工的客服 agent。</a>
+<a class="iv-pager-up" href="../topics/t8.html"><span>主題</span>AI 系統設計</a>
+<a href="../q/t8q4.html" rel="next"><span>下一題</span>設計一個結合分類器與 LLM 的內容稽核系統。</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -32,7 +32,8 @@
       var atag = it.a ? '<span class="iv-tag">' + it.a + " 条原文答案</span>" : "";
       return '<li class="q-item"><span class="q-num">' + String(i + 1).padStart(2, "0") + "</span>" +
         '<div class="q-body"><h3><a class="q-link" href="' + href + '">' + esc(it.q) + "</a></h3>" +
-        '<div class="q-tags"><span class="iv-tag">' + esc(it.t) + "</span>" + tags + atag + "</div></div></li>";
+        '<div class="q-tags"><span class="iv-tag">' + esc(it.t) + "</span>" + tags + atag + "</div>" +
+        (it.s ? '<p class="q-sum">' + esc(it.s) + "</p>" : "") + "</div></li>";
     }).join("");
     list.innerHTML = html;
     countEl.textContent = items.length + " 条结果" + (items.length > 60 ? "（显示前 60 条）" : "");

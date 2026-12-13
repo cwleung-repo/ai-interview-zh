@@ -1,0 +1,107 @@
+{
+ "huggingface-q1": {
+  "short": "先辩护：单文件自包含让社区贡献门槛最低，复制一个文件改结构即可提 PR，review 面小，废弃长尾模型不影响别人。再批评：同一 bug 要改几十处、实现漂移、无法统一融合 kernel。结论是默认模块化、长尾允许自包含。",
+  "points": [
+   "辩护：贡献者只需懂一个文件，社区并行加模型，维护者 review 成本可控。",
+   "辩护：架构差异大（位置编码、attention 变体、MoE），硬抽象会变 if-else 地狱。",
+   "批评：mask/dtype/device 的同一 bug 要在几十处重复修，历史上多次同步遗漏。",
+   "批评：难统一走融合 kernel 与编译，性能优化只能逐个打补丁，测试覆盖也难保证。"
+  ]
+ },
+ "huggingface-q2": {
+  "short": "pickle 反序列化会执行任意代码（__reduce__），加载陌生 checkpoint 等于远程代码执行；safetensors 是纯张量格式，只读 header，mmap 零拷贝加载，支持分片与惰性读取。",
+  "points": [
+   "安全：pickle 是通用对象序列化，可构造恶意 payload；weights_only 只是缓解。",
+   "格式：8 字节 header 长度+JSON header+连续 buffer，解析不需反序列化对象。",
+   "性能：mmap 按张量惰性加载，多进程共享页缓存，比 pickle 快且省内存。",
+   "限制：只能存张量，存不了任意 Python 对象与优化器状态结构。",
+   "时间取张量 O(1)（mmap），pickle 要 O(文件大小)；空间 O(1) 额外拷贝；边界：非张量对象、缺 index.json。"
+  ]
+ },
+ "huggingface-q3": {
+  "short": "靠 Arrow+内存映射+惰性转换：数据落成列式 Arrow 文件后按需 mmap，内存里只有页缓存可被 OS 回收；streaming=True 连下载都按 shard 流式做，不物化全量。",
+  "points": [
+   "load_dataset 转 Arrow 存 cache，查询时 mmap 分页读，不在堆上持全量。",
+   "streaming=True：按 shard/HTTP range 逐条拉，配 shuffle buffer 近似打散。",
+   "map 惰性写新 Arrow 文件，num_proc 分片并行，不改原数据。",
+   "会崩：to_pandas、全量 sort/groupby、随机索引、gzip 分片被迫全解压。",
+   "时间按需读 O(命中页数)，空间 O(页缓存) 不随数据集增；边界：to_pandas 全量爆内存、gzip 不能分片读。"
+  ]
+ },
+ "huggingface-q4": {
+  "short": "五步：读 config 定类→解析 checkpoint 索引与 dtype→meta 设备建模型→按 device_map 分片加载→tie weights 并 eval。torch_dtype=auto 读权重实际 dtype，非猜测。",
+  "points": [
+   "Auto 映射由 config.architectures/model_type 决定，trust_remote_code 才走自定义代码。",
+   "dtype=auto 读 safetensors header 的 dtype，避免默认 fp32 显存翻倍。",
+   "device_map=auto 由 accelerate 估每层参数与可用显存，贪心铺到 GPU/CPU/磁盘。",
+   "风险：跨卡推理无张量并行，层间激活搬运慢；估不准会 OOM，用 max_memory 限定。"
+  ]
+ },
+ "huggingface-q5": {
+  "short": "三者都是子词但目标不同：BPE 反复合并最高频相邻对（自底向上），WordPiece 合并似然增益最大的对并用 ## 续接，Unigram 从大词表按概率剪枝（自顶向下）。Rust 是把字符串处理移出 Python 循环，多线程零拷贝。",
+  "points": [
+   "BPE：GPT 系 byte-level，天然无 UNK；WordPiece：BERT 系贪心最长匹配。",
+   "Unigram：SentencePiece（T5），EM 学词表概率再剪枝，支持 subword 正则化。",
+   "坑 1：byte-level 对中文/emoji 效率低，一个汉字可能多 token，影响成本与外推。",
+   "坑 2：空白与数字切分差异、tokenizer 与模型不匹配、offset 错位致引用偏移。",
+   "Rust 实现：无 GIL、可并行预分词、零拷贝返回 offset；Python 只做调度与批处理。"
+  ]
+ },
+ "huggingface-q6": {
+  "short": "chat template 保证推理时的对话格式与训练一致：模型是在特定 role 标记上训的，必须用同一 Jinja 模板渲染 messages。忽略会角色混淆、不停生成、工具调用格式错。",
+  "points": [
+   "模板在 tokenizer_config.json，apply_chat_template(tokenize=False) 先看字符串再分词。",
+   "常见族：ChatML、Llama 3 header 标记、Mistral [INST]、Gemma start_of_turn。",
+   "缺 BOS/EOS 与 add_generation_prompt 会跑偏或不停；多轮要保 system、从最旧轮裁剪。",
+   "训练侧必须用同一模板造 labels，否则 SFT 学到错格式。"
+  ]
+ },
+ "huggingface-q7": {
+  "short": "先算账：8B 全参 bf16 权重 16GB，Adam 状态约 96GB（12 字节/参数），加梯度共 128GB 量级，24GB 单卡只能参数高效。选 QLoRA：4-bit 基座约 4-5GB+LoRA<1GB+激活 2-4GB。",
+  "points": [
+   "显存分解：权重、梯度、优化器状态、激活、临时 buffer、碎片。",
+   "QLoRA：4bit NF4+双量化+bf16 计算，target 全线性层，r=16/32。",
+   "激活控制：gradient checkpointing、micro-batch=1+累积、seq 先 2k。",
+   "栈：transformers+peft+bitsandbytes+trl；全参只能 ZeRO-3/FSDP 多卡加 offload。"
+  ],
+  "formula": "全参 Adam bf16 ≈ 16 B/param → 8B ≈ 128 GB\nQLoRA 4bit 权重 ≈ 0.5 B/param → ~4 GB"
+ },
+ "huggingface-q8": {
+  "short": "流水线：抓取→语言识别→去样板→质量过滤→去重→PII/安全→分片打包。过滤器是否保留不看“更干净”，而做小模型消融：固定算力训小模型看下游 benchmark，同时报保留率与去重率。",
+  "points": [
+   "抽取用 trafilatura 去标签，fastText 做语言识别，URL 白黑名单过滤。",
+   "质量：启发式（长度、符号比、重复行）+参考集训出的分类器保留 top 比例。",
+   "去重：MinHash/LSH 近似重复+行级去样板，全局与分片两级。",
+   "判据：同 token 预算的训练消融+评测集 n-gram 污染检测；记录数据版本与配比。"
+  ]
+ },
+ "huggingface-q9": {
+  "short": "拆两条路径：git 存 refs/commit 历史与 LFS pointer，大文件走对象存储加分块上传加 CDN；元数据进关系库，搜索走独立索引。核心是让 git 的版本语义与大文件成本解耦。",
+  "points": [
+   "每仓库一个 bare repo，大文件用 LFS pointer 提交，实体存 S3 兼容存储。",
+   "上传：多段上传+内容 hash 秒传+断点续传；下载走 CDN 签名 URL 与 range 请求。",
+   "元数据 Postgres 存卡片/标签/下载计数，搜索用 OpenSearch；私有库靠 token+ACL。",
+   "失败模式：超大文件中断、热门模型打爆带宽、恶意仓库滥用存储，需配额限流。",
+   "监控上传成功率、LFS 超时率、CDN 回源带宽成本与仓库配额占用，异常自动限流。"
+  ]
+ },
+ "huggingface-q10": {
+  "short": "核心矛盾是冷启动 vs 利用率：数千模型不能常驻，用按需加载+模型缓存池+分级预热。架构=路由→调度队列→worker 池（GPU 节点按 LRU 缓存模型）→推理运行时→计量。",
+  "points": [
+   "澄清：QPS 长尾分布、延迟 SLO、冷启动可接受时长、计费模型。",
+   "调度：节点内多模型共存分显存池，集群级按热度扩缩，scale-to-zero 加最小副本。",
+   "冷启动：权重预取本地 NVMe、CUDA context 与 kernel autotune 预热、小模型常驻。",
+   "隔离与背压：每请求超时与 token 上限、队列上限拒绝、多租户按 token 计量。",
+   "失败：冷启动超时或显存不足返回 503 并排队重试，扩容失败降级到邻近模型。"
+  ]
+ },
+ "huggingface-q11": {
+  "short": "检查分三层：正确性（与参考实现对齐、有测试、生成与 mask 都对）、仓库一致性（Auto 映射、导出、文档、复用组件）、合规（许可证、权重来源、是否重复已有架构）。互动上先肯定，给“阻塞项/建议项”两栏清单。",
+  "points": [
+   "正确性：小配置 logits 对齐、greedy 可复现、batch/padding/左填充、dtype 与 device。",
+   "工程：注册 auto mapping、__init__ 导出、dummy 测试、slow test 标记、文档页。",
+   "合规：许可证兼容、权重可再分发、训练数据声明；长尾可走 remote code。",
+   "维护约定：作者是否跟进 bug；拒绝时给替代路径，别留悬空 PR。"
+  ]
+ }
+}

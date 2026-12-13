@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/waymo.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -31,7 +32,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <header class="iv-q-head">
 <p class="iv-kicker">AI 原生应用公司</p>
 <h1>Waymo</h1>
-<p class="iv-meta"><span class="iv-kind">12 道专属题</span><span class="iv-min">6 个板块</span><span class="iv-min">0 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">12 道专属题</span><span class="iv-min">6 个板块</span><span class="iv-min">12 道有答题思路</span><span class="iv-min">0 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>软件工程师(感知、预测、规划)、研究科学家、ML 基础设施工程师、仿真工程师、安全工程师。</p></div>
@@ -40,32 +41,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </div>
 
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">编码与数据结构</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>用 NumPy 计算多模态轨迹预测、且真值长度可变时的 minADE 与 minFDE。不许用 Python 循环。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>用 NumPy 计算多模态轨迹预测、且真值长度可变时的 minADE 与 minFDE。不许用 Python 循环。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>形状先定：preds (B,M,T,2)，GT 变长则 pad 并带 mask。ADE 每个 mode 算逐步 L2、mask 后求均值再取 min；FDE 取最后有效步，用 cumsum/argmax 定位。</p><ul><li>形状：preds (B,M,T,2)，GT pad 到 T 加 mask；所有归约都带 mask。</li><li>ADE：逐步 L2 → mask 求和/有效步数 → (B,M) → min over M；FDE 取最后有效步。</li><li>末步不要写死索引：mask.cumsum(-1).argmax(-1) 再 take_along_axis。</li><li>先算平方距离、最后才 sqrt；中间张量是 (B,M,T)，别广播出 (B,M,T,N)。</li><li>复杂度：时间与显存均 O(B·M·T)；别广播成 O(B·M·T·N)，mask 归约只加常数。</li></ul><pre><code>d2 = ((pred - gt[:,None])**2).sum(-1)   # B,M,T
+ade = (sqrt(d2)*m).sum(-1)/m.sum(-1)    # B,M → min(-1)
+last = m.cumsum(-1).argmax(-1)         # 最后有效步</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">机器学习与深度学习基础</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>模块化的感知-预测-规划，还是端到端学习式驾驶？先论证，再告诉我你实际上会构建什么。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>设计一个行为预测模型的输出表示。你会用什么指标来卡住它？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>视觉语言模型与基础模型在自动驾驶栈里真正有帮助的地方在哪，又在哪里是负担？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>模块化的感知-预测-规划，还是端到端学习式驾驶？先论证，再告诉我你实际上会构建什么。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>模块化的价值是可验证与可归因，端到端的价值是少丢信息、少人为接口。论证两边后给实际方案：学习做感知预测与提议，规则/形式化约束做最终裁决，接口保留结构化场景图。</p><ul><li>模块化真价值是「可验证」：每层有独立指标、回归与失效归因，安全论证写得出来。</li><li>端到端真价值是「少丢信息」：感知不确定性与意图一起优化，长尾更自然。</li><li>端到端代价：错误不可归因、分布外无兜底、需要海量带标注驾驶数据。</li><li>实际方案混合：learned proposal + verified veto，接口用 agent 轨迹/地图/不确定度。</li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>设计一个行为预测模型的输出表示。你会用什么指标来卡住它？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>输出 K 条带概率的轨迹（anchor 化 + 采样保多样），逐步可带协方差。指标卡三件事：精度（minADE/minFDE/miss rate）、概率校准（NLL/Brier）、物理可行与安全。</p><ul><li>表示：K 条 anchor/聚类轨迹 + 概率 + 协方差；固定 K 易模式坍缩。</li><li>概率必须校准：NLL/Brier + 可靠性图，否则下游按错误权重选轨迹。</li><li>精度：minADE/minFDE、miss rate@阈值；安全：off-road、碰撞、曲率与加速度可行。</li><li>内部一致性：各 mode 不应既左转又直行还都高概率，需多样性约束与语义标签。</li></ul></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>视觉语言模型与基础模型在自动驾驶栈里真正有帮助的地方在哪，又在哪里是负担？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>有用的是数据侧与工程侧：开放词表预标注、文本检索稀有场景、生成仿真场景、地图质检、日志问答。负担在闭环：延迟、未校准置信度与幻觉、无法归因，所以不能做安全关键的唯一判据。</p><ul><li>有用：开放词表检测做预标注、文本描述检索稀有场景、生成仿真 corner case。</li><li>有用：地图质检、日志问答、把自然语言变成场景查询，省人时而非车上算力。</li><li>负担一：参数量与自回归结构不适合 10 Hz 以上的车端闭环。</li><li>负担二：幻觉与未校准置信度无法构成安全论证；只能做离线工具或冗余信号。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服务与 GPU 性能</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>为车载栈做算力与延迟预算。当模型变大时什么会崩？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>为车载栈做算力与延迟预算。当模型变大时什么会崩？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>预算由闭环决定：传感器 10–20 Hz 给出每帧几十毫秒，功耗与散热再压一层，冗余还要占一半。模型变大先崩的是 p99 与热降频，不是均值；靠蒸馏量化、分级调度、共享 backbone 换空间。</p><ul><li>预算是闭环的：10–20 Hz 决定每帧几十毫秒，功耗散热限制能上多大算力。</li><li>先崩的是 p99：均值还行，但内存竞争与队列抖动让最坏帧超时。</li><li>功耗热设计是硬墙：车端散热有限，持续满载降频，标称算力用不满。</li><li>冗余占预算：双通道/独立校验下实际可用算力约一半；靠蒸馏量化与分级调度。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系统设计</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>你有数亿英里的车队里程。你如何找到并利用那些真正重要的稀有场景？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>设计一个在整个车队归档中找出与给定片段相似的驾驶片段的系统。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>你们要在一个新城市开城。请组织这个安全论证。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>你有数亿英里的车队里程。你如何找到并利用那些真正重要的稀有场景？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先定义「重要」：安全相关（近碰撞、急刹、接管）与性能相关（OOD/新颖度高）分开挖。手段是不确定性打分+事件触发器+文本语义检索，再聚类成场景库量化覆盖缺口，产出回流仿真与定向采集。</p><ul><li>挖掘目标：安全相关与性能相关分开建库，分别定采样率、标签口径与保留周期。</li><li>挖掘三件套：集成方差/密度估计、事件触发器（TTC/加速度）、文本语义检索。</li><li>聚成场景 taxonomy，量化覆盖与缺口，而不是存一堆孤立片段。</li><li>利用三路：回放评测、仿真参数化变体、封闭场地定向采集；考核每小时产出率。</li><li>失败：触发器漏检或标注漂移就回看召回并补采；监控稀有场景覆盖率与每小时产出成本。</li></ul></div></details></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>设计一个在整个车队归档中找出与给定片段相似的驾驶片段的系统。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>把片段编码成定长向量（轨迹形状、agent 数量与相对位置、地图类型、速度统计），用场景标签/对比学习训练；检索两段式：ANN 粗召回 + agent 轨迹几何重排，元数据前置过滤。</p><ul><li>表示：轨迹形状、agent 数量与相对位置、路口类型、速度统计编码成向量；编码器要有监督信号，否则相似度无语义。</li><li>两段式：HNSW/IVF-PQ 粗召回，再用匈牙利匹配/Chamfer 距离重排。</li><li>元数据前置过滤（时间/城市/是否含行人）；返回结果给「为什么相似」的可解释字段。</li><li>索引重建期间查询走旧索引并标注可见延迟；向量服务超时降级到元数据过滤加轨迹距离粗排。</li><li>指标：召回@k、相似判定标注一致率、查询 p99 延迟、索引新鲜度与单查询成本。</li></ul></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>你们要在一个新城市开城。请组织这个安全论证。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>按安全论证组织：先写 ODD（道路/天气/时段/速度），再做地图与本地规则适配、城市专属场景仿真、封闭场地+安全员路测、与人类基准对比，最后是围栏/天气熔断/远程协助/监管沟通与分阶段放量。</p><ul><li>先写 ODD：道路类型、天气、时段、速度、施工与特殊事件——扩张是 ODD 的扩张。</li><li>地图与规则本地化：标志车道线、右转规则、校车施工区手势逐项核对。</li><li>证据链分层：城市场景库仿真→封闭场地→有安全员路测，每层有通过判据。</li><li>与人类同路段基准对比；运营侧围栏、天气熔断、远程协助、事故响应与监管沟通。</li><li>监控每千英里接管数、险情率与仿真通过率，未达门槛不进下一层。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">评估与可观测性</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>接管率是一个很弱的安全代理指标。你到底会如何衡量这个 Driver 是否安全到可以发布？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
-<div class="q-body"><h3>你如何构建一个你敢用它来卡发布门禁的仿真器？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
-<div class="q-body"><h3>在发布决策前两天，仿真显示在某个场景簇里急刹车事件增加了 15%。讲讲你怎么办。</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>接管率是一个很弱的安全代理指标。你到底会如何衡量这个 Driver 是否安全到可以发布？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>接管率有偏（依赖安全员警觉与上报），也不覆盖系统避免的近失。改测替代安全指标（TTC/PET、严重度加权冲突率）、用泊松/贝叶斯给稀有事件置信区间、反事实重建检验「人类会刹它是否也刹」，并与人类基准分场景对比。</p><ul><li>接管率有偏：安全员反应快就不接管，累了就多接管，跨城市跨人不可比。</li><li>改测近失：TTC/PET 类替代指标与严重度加权冲突率，仿真与日志都能算。</li><li>稀有事件讲区间：零事故≠安全，用泊松/贝叶斯给事故率上界，说明能排除多大风险。</li><li>反事实：真实片段扰动重建，看人类会刹的场景系统是否也刹；再分场景对比人类基准。</li></ul></div></details></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>你如何构建一个你敢用它来卡发布门禁的仿真器？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>可信的仿真要能「重建回放并复现真实结果」，再量化 sim-real 偏差持续校准。场景库版本化、可追溯、每个带预期结果；指标要有确定性 oracle；还要用真实路测回头检验仿真预测，否则是自我循环。</p><ul><li>可信度来自对齐：重建回放同一片段能复现真实结果，量化 sim-real 偏差并校准。</li><li>场景库治理：版本化、可追溯、每个带预期结果与来源，改动要评审防调参过门禁。</li><li>覆盖与难度并重：ODD 内常规 + 对抗生成/参数扫边，报新增覆盖不是总数。</li><li>指标要可判：碰撞/违规/舒适度/进度都有确定性 oracle；模糊指标不能当门禁。</li></ul></div></details></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>在发布决策前两天，仿真显示在某个场景簇里急刹车事件增加了 15%。讲讲你怎么办。</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先验伪：可能是场景库/指标/agent 模型版本漂移，用新旧管线跑同一批场景对比。再分桶看绝对次数与置信区间、二分定位最近变更；ODD 核心且可复现就卡发布，只在极稀有簇且更保守可带监控放量。</p><ul><li>先验伪：场景库版本、指标定义、agent 模型换了都会造成假回归，新旧对跑同一批。</li><li>分桶：涨幅是否集中在特定场景/城市/时段；15% 相对的绝对次数可能个位数。</li><li>归因：感知漏检、预测变保守、还是规划阈值改了；二分回滚最近变更。</li><li>决策预注册：ODD 核心+可复现就卡；极稀有且更保守可带监控放量，必须签字留档。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">多模态语音与音频 AI</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q12"><span class="q-num">12</span>
-<div class="q-body"><h3>为什么要同时带激光雷达、雷达和摄像头，而不是只用摄像头？你会在哪一层做融合？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>为什么要同时带激光雷达、雷达和摄像头，而不是只用摄像头？你会在哪一层做融合？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>物理互补：相机有语义无直接深度、强光黑夜雨雾失效；激光雷达几何精确黑夜可用但稀疏且怕雨雾粉尘；雷达有 Doppler 全天候但分辨率低。融合常在中层（BEV 特征）+ 目标级一致性校验，并做失效降级。</p><ul><li>相机：语义纹理丰富但无直接深度，逆光黑夜雨雾失效。</li><li>激光雷达：几何精确、黑夜可用，但稀疏、贵、怕雨雾粉尘。</li><li>雷达：Doppler 直接测速、全天候，但分辨率低噪声大。</li><li>融合层次：前融合信息多但要严格同步标定；BEV 中融合主流；后融合简单但丢信息。</li></ul></div></details></div></li></ol></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -78,7 +81,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

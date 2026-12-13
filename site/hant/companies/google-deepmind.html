@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google DeepMind 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Google DeepMind 的 AI 工程面試題：22 道，覆蓋 6 個板塊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../companies/google-deepmind.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article" style="--group:var(--ink)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Google DeepMind</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">前沿 AI 實驗室</p>
+<h1 class="q-long">Google DeepMind and Google AI</h1>
+<p class="iv-meta"><span class="iv-kind">22 道專屬題</span><span class="iv-min">6 個板塊</span><span class="iv-min">22 道有答題思路</span><span class="iv-min">6 道通用題</span></p>
+</header>
+<div class="notes">
+<div class="note"><h2>覆蓋崗位</h2><p>研究工程師、研究科學家、機器學習工程師、軟體工程師(ML)、前向部署工程師、應用 AI 工程師(Google Cloud / Vertex AI)、資料科學家。</p></div>
+<div class="note"><h2>公開報道的面試流程</h2><p>招聘官初篩 → 技術電話面(編碼，有時含 ML 基礎)→ onsite：兩輪編碼、一輪 ML 領域/廣度、一輪 ML 系統設計，以及 Googleyness/領導力。DeepMind 研究工程師流程還會加一輪研究深挖、數學/機率，以及從零實現的一輪；之後是招聘委員會與團隊匹配。</p></div>
+<div class="note"><h2>另外還要準備</h2><p><a href="../index.html">跨公司通用面試題</a>中標註 Google DeepMind 的題目，分佈在 <a href="../topics/t0.html">LLM 內部機制與架構</a>、<a href="../topics/t1.html">推理服務與 GPU 效能</a>、<a href="../topics/t8.html">AI 系統設計</a>、<a href="../topics/t9.html">編碼與資料結構</a>。</p></div>
+</div>
+<section class="iv-section"><h2 class="iv-label">這家公司會問的通用題（6）</h2>
+<div class="iv-related"><ul><li><a href="../q/t0q11.html">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。各自在什麼情況下會失效？</a></li><li><a href="../q/t1q6.html">比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？</a></li><li><a href="../q/t8q9.html">為面向數億使用者的消費級聊天助手設計服務棧。</a></li><li><a href="../q/t9q0.html">用 NumPy 或 PyTorch 從零實現帶因果掩碼的縮放點積注意力。</a></li><li><a href="../q/t9q1.html">實現多頭注意力，然後把它改造成分組查詢注意力。</a></li><li><a href="../q/t9q4.html">在 logits 向量上實現 top-k、top-p 與溫度取樣。</a></li></ul></div></section>
+<section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
+<p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">編碼與資料結構</h2><p>4 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
+<div class="q-body"><h3>你在接收一個無界的事件 ID 流。請任意時刻都能返回目前為止出現頻率最高的 k 個 ID，且記憶體有界。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>無界流上精確 top-k 不可能有界記憶體，所以答近似：Misra-Gries 維護 m≈2k 個計數器，未命中全體減一，誤差上界 O(N/m)。</p><ul><li>下界：精確解至少需 Ω(不同 ID 數) 記憶體，無界流下無解，必須接受近似。</li><li>機制：命中 +1；有空槽佔位；否則所有計數 −1，歸零項刪除，O(1) 攤銷。</li><li>誤差：f − N/m ≤ est ≤ f，取 m=2k 即誤差 ≤ N/(2k)；Space-Saving 變體更準。</li><li>工程：按視窗分段或指數衰減處理熱度遷移，否則老爆款永久佔坑。</li></ul><pre><code>m = 2k 個槽；未命中: 所有 count -= 1
+誤差上界: est(x) &gt;= f(x) - N/m
+精確解下界: Omega(不同 ID 數)</code></pre><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">用一個 dict 統計全部 ID 再排序取前 k——記憶體隨不同 ID 數無界增長，正是題目排除的做法。</p></li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>最近鍵：給定一個字典，鍵是字母、值是字母列表，找出最近的鍵。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先澄清「最近」：鍵是字母、值是字母列表，最自然讀作鄰接表，用 BFS 求最少跳數；若指字串相似則換 Trie + 編輯距離。</p><ul><li>鄰接表 BFS：O(V+E)；多目標用多源或反向 BFS，避免每個鍵各跑一次。</li><li>邊界：起點不在表、有向/無向、自環、重複鄰居、目標即起點（距離 0）。</li><li>若指字串相似：Trie 字首剪枝，或編輯距離 DP，每條候選 O(mn)。</li><li>先複述假設再寫十行內可跑版本，比猜一種硬寫更穩。</li></ul><pre><code>BFS: dist[v] = dist[u] + 1, 佇列 O(V+E)
+編輯距離: dp[i][j] = min(del, ins, sub), O(mn)</code></pre></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>寫一個函式，給定 y_pred 和 y_true 列表，計算均方根誤差。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先校驗長度與非空，再算平方誤差均值開根，用 fsum/float64 累加；補一句它對離群點敏感、單位同 y。</p><ul><li>RMSE = sqrt(mean((ŷ−y)²))，順序不能反：先平方和、除以 n、再開根。</li><li>長度不等或空列表顯式報錯；整數先轉 float，避免溢位與精度損失。</li><li>n 大時樸素 sum 誤差會累積，用 math.fsum 或 numpy 的 float64。</li><li>生產用 sklearn root_mean_squared_error，別手寫（squared=False 已棄用）。</li></ul><pre><code>def rmse(y_true, y_pred):
+    n = len(y_true)
+    return math.sqrt(math.fsum((a-b)**2 for a,b in zip(y_true,y_pred)) / n)
+時間 O(n)，額外空間 O(1)</code></pre></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>解析二元組(bigram)：從字串中提取兩詞短語，用於 NLP 特徵工程。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先定義「詞」：切分、小寫、剝標點，再用 zip(words, words[1:]) 配對；生產還要處理句邊界、頻次與中文分詞。</p><ul><li>核心：tokens = normalize(s).split()，pairs = zip(tokens, tokens[1:])，O(n)。</li><li>少於兩個 token 返回空；空串與純標點先過濾，否則出現 (&#x27;&#x27;,&#x27;&#x27;) 髒特徵。</li><li>先按句切再句內配對，否則 end-start 這類假 bigram 汙染統計。</li><li>頻次用 Counter（list.count 是 O(n²)）；中文無空格，必須先分詞。</li></ul><pre><code>for a, b in zip(tokens, tokens[1:]):
+    count[(a, b)] += 1
+時間 O(n)，空間 O(不同 bigram 數)</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">機器學習與深度學習基礎</h2><p>8 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>定義偏差-方差權衡，並討論二者之間的關係。</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先給分解式：誤差 = 偏差² + 方差 + 不可約噪聲，此消彼長即權衡；再用學習曲線診斷，末尾補 double descent。</p><ul><li>偏差是模型族表達不足的系統性誤差；方差是換一批訓練資料預測就抖。</li><li>高偏差：訓練與驗證都高（欠擬合）；高方差：訓練低、驗證高。</li><li>噪聲不可約，別把驗證誤差的下限當成模型不行。</li><li>學習曲線收斂同點=偏差問題，間隙大=方差問題；過引數化會 double descent。</li></ul><pre><code>E[(y - f_hat(x))^2] = bias^2 + variance + sigma^2
+bias = E[f_hat] - f;  var = E[(f_hat - E[f_hat])^2]</code></pre></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>線性迴歸有哪些假設？</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>分兩層：求解 OLS 只需 X 滿秩 + 誤差零均值；做統計推斷才額外要同方差、獨立、正態。</p><ul><li>線性於引數，誤差零均值 E[ε|X]=0，即無遺漏變數導致的內生性。</li><li>X 滿秩、無完全共線，否則 (XᵀX)⁻¹ 不存在；近似共線讓係數方差爆炸。</li><li>同方差 + 獨立：違反則仍無偏，但標準誤錯、t 檢驗與區間失效。</li><li>正態性隻影響小樣本檢驗；診斷看殘差圖、VIF、Durbin-Watson，補救用 WLS 或穩健標準誤。</li></ul><pre><code>y = Xw + eps,  E[eps|X] = 0,  rank(X) = d
+Var(eps) = sigma^2 I  (推斷所需，非點估計必需)</code></pre></div></details></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>區分正則化與驗證：什麼時候各自才是正確的工具？</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>驗證是估計泛化、選模型與超參，不改變假設空間；正則化把先驗寫進目標函式、直接壓複雜度。先問「在選東西還是在約束模型」。</p><ul><li>驗證回答「這配置在沒見過的資料上多好」，用於模型選擇、早停、調 λ。</li><li>正則回答「怎麼讓解更穩」，L1/L2 把稀疏、平滑先驗寫進損失。</li><li>資料少時驗證噪聲大，用 k 折或巢狀 CV；正則化是更穩的兜底。</li><li>有洩漏或漂移時驗證系統性樂觀，正則救不了；二者串聯，λ 由驗證選。</li></ul><pre><code>min_w  L(w) + λ R(w)   (λ 由驗證集選)
+驗證: 在 D_val 上比較配置的泛化誤差</code></pre><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/regularization-in-machine-learning" target="_blank" rel="noopener">機器學習中的正則化：L1 vs L2</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>推導 softmax 輸入下交叉熵損失的梯度，並解釋為什麼數值上要把它們融合在一起。</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>結論先給：交叉熵對 softmax 輸入的梯度就是 p − y，與 logits 同形。推一遍鏈式法則，再講框架為何把 log_softmax 與 NLL 融合。</p><ul><li>p_i = softmax(z)_i，L = −Σ y_i log p_i；one-hot 時即 −log p_t。</li><li>∂L/∂z_j = p_j − y_j：非目標類被壓低 p_j，目標類是 p_t − 1。</li><li>數值上先 softmax 再 log 會溢位且 log(0)=−inf，應先做 log_softmax。</li><li>融合後梯度有界 [−1,1]，無 1/p_t 爆炸；CrossEntropyLoss 內部即此。</li></ul><pre><code>p_i = exp(z_i) / sum_j exp(z_j)
+dL/dz_i = p_i - y_i
+L = logsumexp(z) - z_t</code></pre><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/math-behind-cross-entropy-loss" target="_blank" rel="noopener">交叉熵損失背後的數學</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/math-behind-backpropagation" target="_blank" rel="noopener">反向傳播背後的數學</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>解釋 SVD，並給出它在現代深度學習中出現的兩處位置。</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>SVD 把矩陣寫成 UΣVᵀ，截斷奇異值給最優低秩近似。深度學習裡最常提 LoRA 的低秩增量假設與 MLA 的低秩 KV 壓縮。</p><ul><li>A = UΣVᵀ，取前 r 項即秩 r 最優近似（Frobenius 範數意義）。</li><li>等價於中心化資料的 PCA 與推薦矩陣分解，是降維 + 去噪的通用工具。</li><li>LoRA：ΔW 假設低秩，引數化成 B·A，可訓引數從 d² 降到 2dr，推理可合併。</li><li>MLA 把 K/V 聯合壓成低秩潛向量，KV 按潛維度存，長上下文視訊記憶體大降。</li></ul><pre><code>A = U Σ V^T,  A_r = U_r Σ_r V_r^T  (rank-r 最優)
+LoRA: W&#x27; = W + B A,  B∈R^{d×r}, A∈R^{r×k}</code></pre></div></details></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>平均而言，擲一枚公平硬幣要多少次才能出現連續兩個正面？請講一遍推導。</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>答案是 6。狀態法：E0 不以 H 結尾、E1 末尾恰一個 H，列兩個方程解出；再用 2²+2¹=6 交叉驗證。</p><ul><li>E1 = 1 + ½·0 + ½·E0：再擲出 H 結束，擲出 T 退回 E0。</li><li>E0 = 1 + ½·E1 + ½·E0：擲出 H 進 E1，擲出 T 留在 E0。</li><li>聯立得 E0 = 6；四種兩連只有 HH 成功，但有重疊結構，所以不是 4 也不是 8。</li><li>通用等待期望 = 2^{k+1}−2；HH（k=2）得 6，k=3 得 14。</li></ul><pre><code>E0 = 1 + 0.5·E0 + 0.5·E1
+E1 = 1 + 0.5·0  + 0.5·E0
+=&gt; E0 = 6;  通用 HH(k=2): 2^{k+1}-2 = 6</code></pre></div></details></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>什麼時候你選 Q-learning 而不是策略梯度，反之呢？</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>判斷軸是動作空間與樣本來源：離散小動作、能線上互動、要複用資料 → Q-learning；連續動作或需隨機策略 → 策略梯度；中間用 actor-critic。</p><ul><li>Q 是 off-policy：可重用 replay，樣本效率高，但 max 過估計（Double 修）。</li><li>連續動作 argmax over Q 要先解最佳化，才有 DDPG/TD3/SAC 的 actor-critic。</li><li>PG 直接對回報求梯度，支援隨機策略與部分可觀測，代價是方差大、樣本效率低。</li><li>只有離線資料選 Q 系（CQL/IQL）；稠密獎勵小動作 Q 更省樣本。</li></ul><pre><code>Q:  L = E[(r + γ max_a&#x27; Q(s&#x27;,a&#x27;) - Q(s,a))^2]
+PG: ∇J = E[∇log π(a|s) · A(s,a)]</code></pre></div></details></div></li><li class="q-item" id="q12"><span class="q-num">12</span>
+<div class="q-body"><h3>你有一個貸款審批的二分類器，並且只能有限地訪問特徵權重。你如何解釋一次拒貸？</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先宣告約束：只有區域性解釋，而拒貸理由多為法定要求。用 SHAP 攤貢獻取前幾條做主因，再給反事實建議與申訴通道。</p><ul><li>區域性而非全域性：SHAP 可加，把這一筆拆成每個特徵推了多少分。</li><li>理由要可操作合規：兩到四條主因（負債收入比、近期逾期），別甩幾十個特徵。</li><li>相關特徵會分攤貢獻（收入/負債），按業務分組做 grouped SHAP。</li><li>反事實更實用：「首付提高 X 可透過」；受保護屬性及其代理絕不能寫進理由。</li></ul><pre><code>phi_i: SHAP value,  Σ phi_i = f(x) - E[f]
+解釋 = top-|phi| 的業務分組 + counterfactual</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">微調後訓練與對齊</h2><p>2 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q13"><span class="q-num">13</span>
+<div class="q-body"><h3>在一次長跑訓練中，預訓練損失在第 300k 步突然發散。請診斷並修復。</h3><div class="q-tags"><span class="iv-tag">微調後訓練與對齊</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>30 萬步突發發散多半是資料或數值被放大。順序：定位（哪個 shard、grad norm、loss scale）→ 回滾 → 跳髒資料、收緊 clip、調 β2 → 加監控。</p><ul><li>看形態：一步暴漲常對應壞 batch；漸進抬升多是 lr 偏高或數值漂移。</li><li>查資料：重複 shard、錯位 tokenize、超長序列、標籤錯亂；用 loss 與 shard 的相關性定位。</li><li>查數值：bf16 下 logits/norm 溢位、梯度尖峰、Adam 二階矩被極端 batch 打崩。</li><li>處置：回滾一兩千步、跳該資料、clip 0.5–1.0、β2=0.95、必要時加 z-loss；已 NaN 只能重啟。</li></ul><pre><code>監控: loss, grad_norm, update_norm, loss_scale
+處置: rollback -&gt; skip shard -&gt; clip↓ / β2↓ -&gt; 重跑</code></pre></div></details></div></li><li class="q-item" id="q14"><span class="q-num">14</span>
+<div class="q-body"><h3>為一個裝不進單張加速器的模型(比如在一個 pod 上訓 70B 引數)設計訓練方案。</h3><div class="q-tags"><span class="iv-tag">微調後訓練與對齊</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先算視訊記憶體賬（權重 140GB、Adam 狀態約 560GB）得出單卡放不下，於是 TP 節點內、PP 跨節點、DP 最外層 + ZeRO 切狀態，再用重計算補效率。</p><ul><li>70B bf16 權重 140GB；Adam fp32 m/v 約 560GB；單卡 80GB 不可能。</li><li>拓撲：TP 只在 NVLink 域（≤8 卡），PP 跨節點，DP 最外層，組成 3D 並行。</li><li>ZeRO-3/FSDP 切引數、梯度、最佳化器狀態，按層 all-gather；省視訊記憶體但通訊漲。</li><li>啟用靠重計算省（多一次前向）；千卡要非同步 checkpoint、elastic 重啟與 MFU 監控。</li></ul><pre><code>70B: 權重 140GB + Adam(fp32 m,v) 560GB ≈ 700GB
+8×80GB = 640GB -&gt; TP=8, PP&gt;=2, DP=剩餘</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系統設計</h2><p>5 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q15"><span class="q-num">15</span>
+<div class="q-body"><h3>為面向數億使用者的多模態助手設計服務系統(輸入文字 + 影象，輸出流式文字)。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先立約束：QPS、影象尺寸分佈、TTFT/TPOT 的 SLO、多區域與資料駐留。架構按接入→預處理→視覺編碼→LLM decode→流式回傳，異構池 + 字首快取 + 降級控成本。</p><ul><li>分層：閘道器（鑑權/限流/配額）→ 影象預處理 → 視覺編碼批處理 → LLM 池 → SSE 流式。</li><li>視覺塔算力密集可大批次，decode 頻寬密集怕尾延遲，拆兩個池各自擴縮容。</li><li>快取三層：影象 embedding、prompt/prefix KV、語義快取；命中率直接決定成本。</li><li>失敗：解壓炸彈、下載超時、長尾大圖拖垮 P99、快取擊穿；要佇列、超時、小模型兜底。</li></ul><pre><code>SLO: TTFT_p95, TPOT_p95, 錯誤率
+tokens ≈ 文字 + 影象 patch 數 × 每 patch token</code></pre></div></details></div></li><li class="q-item" id="q16"><span class="q-num">16</span>
+<div class="q-body"><h3>用人口統計資訊、房源後設資料、設施、價格、評論與位置，設計一個租房房源的個性化推薦系統。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>按四段答：多路召回（協同/地理/文字/硬約束）→ 特徵 → 多目標排序（點選/收藏/看房）→ 重排與公平性約束。租房特有之處是硬約束與歧視風險。</p><ul><li>召回：item2vec/協同、地理等時圈、描述向量，加價格與戶型硬過濾。</li><li>特徵：長短期偏好、房源後設資料與設施、位置、價格市場分位、評論情感。</li><li>排序多目標：點選/收藏/預約/成交分別建模再加權；成交稀疏，用預約代理並校準。</li><li>重排：去重、房東配額、探索多樣性；禁按受保護屬性定向，代理特徵要審計。</li><li>失敗模式：新城市/新房源冷啟動靠內容與地理先驗；反饋迴路留探索配額防馬太；看房預約鏈路壓 p99，庫存變化做硬過濾。</li></ul><pre><code>score = Σ_m w_m·p(m|u,i),  m ∈ {click, save, tour, lease}
+重排: 去重 + 房東配額 + 多樣性懲罰</code></pre></div></details></div></li><li class="q-item" id="q17"><span class="q-num">17</span>
+<div class="q-body"><h3>設計一個分類器，預測在影片中插入廣告的最佳時刻。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先定義可觀測代理：不流失、不跳過、不割裂內容。做成序列打分（鏡頭邊界、語音停頓、字幕句界、流失曲線），最後業務規則兜底。</p><ul><li>標籤：人工標註 + 行為代理（前後 3 秒流失、跳過、後續完播），衝突以行為為準。</li><li>特徵：鏡頭與場景邊界、靜音與語氣停頓、字幕句界、情緒曲線、歷史熱力圖。</li><li>建模：候選點打分 + 約束解碼——最小間隔、避開高潮與片頭、不切斷句中。</li><li>評估：線上看廣告完播/跳過率，同時監控影片完播與訂閱不降；規則保底 + 人工抽檢。</li><li>模型服務超時或置信度低時回退到規則與人工候選位；壞標籤或指標下滑回滾上一版模型，A/B 可一鍵關閉。</li></ul><pre><code>t* = argmax score(t)  s.t. 間隔&gt;=Δ, t ∉ 高潮區間
+score ≈ p(continue) × relevance(context)</code></pre></div></details></div></li><li class="q-item" id="q18"><span class="q-num">18</span>
+<div class="q-body"><h3>你會如何改進商品搜尋結果，重點關注檢索到的相關文件比例(recall)？</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>先問口徑：recall 相對什麼標註、@k 還是全庫。主攻多路召回（稀疏 + 稠密 + 改寫 + 類目擴充套件），並用池化標註避免只看現有排序。</p><ul><li>量化：人工相關性分級或點選弱標籤算 Recall@k；無標註先 pooling 多系統結果再人工判。</li><li>多路：BM25 + 雙塔向量 + RRF 融合，再疊 query 改寫、同義詞、拼寫糾正。</li><li>長尾與零結果 query 是主漏點，按 query 頻次分層看指標。</li><li>索引側 nprobe/ef 是換 recall 的成本槓桿；recall 升會拉低 precision，用重排收口。</li><li>零結果率突增即告警並回滾上一索引版本；新分析器先影子對比再切流量。</li></ul><pre><code>Recall@k = |相關且被召回| / |全部相關|
+融合: RRF(d) = Σ_r 1/(60 + rank_r(d))</code></pre><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/precision-vs-recall" target="_blank" rel="noopener">精確率 vs 召回率</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q19"><span class="q-num">19</span>
+<div class="q-body"><h3>論證在某個問題上使用神經網路的合理性：關於網路、資料集、時間線與業務背景，你需要了解什麼？</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>考的是「先證明需要 NN」：有沒有更簡單基線、資料是否高維非結構化且夠、延遲成本合規能否接受、時間線與失敗代價。都過再上 NN。</p><ul><li>網路：高維非結構化輸入（圖/文/語音）或有強序列結構；表格上 GBDT 常更划算。</li><li>資料：樣本量與標籤質量、類別覆蓋、漂移速度、能否持續採集；用學習曲線判斷。</li><li>業務：上線週期、迭代頻率、可解釋與審計要求、失敗代價與人工兜底。</li><li>句式：「先 X 基線拿到 Y，再論證 NN 帶來 Z」——給可比較指標，而非只誇模型先進。</li></ul><pre><code>判據: Δmetric(NN vs baseline) &gt; 可接受成本增量
+否則: 規則 / GBDT / 線性 + 特徵工程</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">評估與可觀測性</h2><p>2 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q20"><span class="q-num">20</span>
+<div class="q-body"><h3>為一個新的前沿模型釋出構建評估體系。它需要做到什麼？</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>四層：能力矩陣、安全與對齊、魯棒性與迴歸門禁、人類與線上偏好。核心是可復現 + 能阻斷髮布，而不是堆 benchmark 分數。</p><ul><li>能力：知識/推理/程式碼/多語言/長上下文/多模態，每維兩三個基準並做汙染檢查。</li><li>安全：紅隊、越獄、提示注入、有害內容、PII、拒答恰當性，應為否決門禁。</li><li>judge 要校準：與人工一致率、位置偏差、長度偏好；prompt 與 judge 版本化。</li><li>迴歸：與上版配對比較做顯著性；人類盲評 + 上線 A/B，按意圖切片歸因。</li></ul><pre><code>門禁: 安全指標回退 -&gt; block；能力回退 &gt; δ -&gt; 人工籤核
+報告: 均值 ± 95% CI, 配對顯著性檢驗</code></pre><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 評估</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q21"><span class="q-num">21</span>
+<div class="q-body"><h3>100 萬條西雅圖打車行程，夠不夠訓練一個準確的 ETA 預測模型？你會如何判斷？</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>結論：100 萬條對城市級中位 ETA 大機率夠，對 P99 與極端場景不夠。決定性因素是時空覆蓋與標籤質量，用學習曲線和分層誤差判斷。</p><ul><li>覆蓋：按起終點網格×時段×天氣分桶看樣本量，長尾桶常只有幾十條。</li><li>學習曲線：還陡說明資料不夠，已平臺說明瓶頸在特徵或標籤。</li><li>特徵比資料量關鍵：路網、實時交通、時段、天氣；缺這些再多行程也學不到。</li><li>驗證按時間切分防洩漏；清洗 GPS 漂移與異常停留，輸出分位數而非點估計。</li></ul><pre><code>分層評估: MAE / RMSE / P90, 按 區域×時段 分桶
+判據: error vs n_train 是否已平臺</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行為與文化</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q22"><span class="q-num">22</span>
+<div class="q-body"><h3>講一次你與某位研究員或技術負責人就優先順序產生分歧的經歷，以及後續發生了什麼。</h3><div class="q-tags"><span class="iv-tag">行為與文化</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>行為題按 STAR：選「技術路線 vs 交付優先順序」這種可量化分歧。重點是把分歧轉成可檢驗假設、用實驗收斂，並說明雙方都前進了。</p><ul><li>S/T：一句話交代雙方目標差異與約束，別把對方寫成不講理。</li><li>A：把分歧寫成兩個假設，設計低成本實驗，約定判定標準與時間盒。</li><li>A：約定升級規則「X 天內資料不支援我，就按你的走」，用 memo 留痕。</li><li>R：給結論與量化影響；自己錯了直說學到什麼。空泛答法是隻講「溝通好」。</li></ul><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">把故事講成自己永遠正確、對方被說服——缺反思，行為面最忌諱。</p></li></ul></div></details></div></li></ol></section>
+</article>
+<nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

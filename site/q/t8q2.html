@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t8q2.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,11 +56,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>客服 agent = 意图识别 + 知识检索 + 工具调用（查单/退款/改地址）+ 策略引擎（能不能做、要不要审批）+ 人工升级。所有写操作幂等并可撤销，高风险动作强制人工确认，失败时带着完整上下文转人工，而不是让用户重述。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>对话状态机</h3><p>把对话拆成识别、澄清、执行、确认、关闭五个状态，每步维护结构化槽位：订单号、诉求类型、金额、地址。模型只负责填槽与生成话术，能不能执行由状态机决定，这样同一句话在不同状态下走不同动作，也不会因为模型换了个说法就重复执行同一次退款。每次状态转移都写事件日志，事后能定位对话卡在哪一步。</p><h3>工具与幂等</h3><p>查询类工具直接调用；写入类走 prepare/commit 两阶段，先返回将要做什么让用户确认，再带幂等键提交，失败可补偿（改地址失败就回滚到原地址）。工具返回结构化结果与错误码，不返回自然语言，解释交给模型，判断留在代码里。每个工具都要有超时与重试上限，别让整轮对话挂在一个卡死的下游调用上。</p><h3>策略与审批</h3><p>策略层独立于 prompt：金额阈值、可退款窗口、地域限制、黑名单都写成规则，命中就强制人工或直接拒绝。让模型自己判断这笔能不能退，迟早会给出公司做不到的承诺，这类承诺外泄是客服 agent 最贵的故障，比多转几次人工贵得多。规则要能热更新，改一次退款政策不该等一次模型发版。</p><h3>升级到人工</h3><p>触发条件要写死：置信度低、金额超阈值、用户明确要求、连续两次工具失败、检测到情绪升级。转人工时把槽位、已执行动作、完整对话与检索到的政策一起带过去，用户不必重述，人工也不用重新查单；升级不是甩锅，是带上下文交接。交接摘要要标注哪些动作不可撤销，人工接手才不会重复执行。</p><h3>质量与评测</h3><p>指标分四类：解决率与一次解决率、转人工率、错误动作率（做错事比不做更贵）、CSAT。上线前用模拟用户跑场景集，覆盖退款、改地址、恶意套利、越权查询，每次策略变更都回归一遍，否则修好一个场景会悄悄弄坏另一个。线上再抽少量真实对话做人工复核，补齐模拟场景覆盖不到的长尾。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>对话状态机：识别 → 澄清 → 执行 → 确认 → 关闭；每步记录结构化槽位。</li><li>工具：查询类直接调，写入类走 prepare/commit 两阶段 + 幂等键。</li><li>升级：置信度低、涉及金额超阈值、用户要求人工、或连续两次失败。</li><li>质量：解决率、一次解决率、转人工率、CSAT、以及错误动作率。</li></ul></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么写入操作要两阶段提交？</strong></p><p class="iv-follow-a">对话里用户随时可能改主意，直接提交无法撤销；两阶段把打算做什么显式化，确认后才落库，配合幂等键还能安全重试。两阶段还能在提交失败后补偿回滚，不留半截状态。</p></li><li><p class="iv-follow-q"><strong>用户要求退款但不符合政策，怎么办？</strong></p><p class="iv-follow-a">说明规则与依据，给替代方案如换货、补偿券，必要时转人工；不要用模糊话术拖住用户，也不要让模型自行破例。破例一次就会被用户当成可以复制的先例，后面全是工单。</p></li><li><p class="iv-follow-q"><strong>错误动作率怎么衡量？</strong></p><p class="iv-follow-a">对每个写操作记录预期动作与实际动作，抽样人工核对；把不可逆动作、金额错误、对象错误分开统计，它们对业务的伤害不同。分母要用总写操作次数，而不是总会话数，否则口径对不上。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把所有退款规则塞进 system prompt，让模型自己判断能不能退，规则一多就漏且无法审计。</p></li><li><p class="iv-wrong-a">转人工时让用户重新描述问题、不传槽位与已执行动作，用户要重述一遍，人工还得从头查单。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/consumer-ml.html">消费级 ML 公司</a><a class="iv-tag" href="../companies/sierra.html">Sierra</a><a class="iv-tag" href="../companies/didi.html">滴滴</a><a class="iv-tag" href="../companies/jd.html">京东</a><a class="iv-tag" href="../companies/meituan.html">美团</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -87,7 +91,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

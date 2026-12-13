@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 系統設計 · 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="AI 系統設計：企業 RAG、程式碼助手、客服 agent、Text-to-SQL、LLM 閘道器。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../topics/t8.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article" style="--group:var(--t8)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li>主題</li><li aria-current="page">AI 系統設計</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">Topic · T8</p>
+<h1>AI 系統設計</h1>
+<p class="iv-meta"><span class="iv-kind">10 道題</span><span class="iv-min">4 道附原文答案</span><span class="iv-min">10 道有本站要點</span></p>
+</header>
+<p class="iv-lede" style="margin-bottom:26px">企業 RAG、程式碼助手、客服 agent、Text-to-SQL、LLM 閘道器。</p>
+<div class="iv-controls iv-controls-slim">
+<div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
+<div class="iv-toolbar">
+<button class="btn" id="expandAll" type="button">全部展開</button>
+<button class="btn" id="collapseAll" type="button">全部收起</button>
+<span class="iv-count" id="filterCount" role="status" aria-live="polite">10 / 10 道</span>
+</div>
+<p id="filterEmpty" class="iv-empty" hidden>沒有匹配的題目，換個關鍵詞試試。</p>
+</div>
+<h2 class="iv-label">題目</h2>
+<ol class="q-list"><li class="q-item" data-filter-item data-search="設計一個面向 1000 萬文件、帶每使用者權限的企業級 RAG 助手。" data-cat="t8">
+<span class="q-num">01</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t8q0.html">設計一個面向 1000 萬文件、帶每使用者權限的企業級 RAG 助手。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>分層：文件接入（解析/分塊/ACL 同步）→ 索引（向量 + 關鍵詞 + 後設資料）→ 檢索（pre-filter + hybrid + rerank）→ 生成（引用 + 拒答）→ 服務（快取、限流、trace）。每使用者權限在檢索前用 metadata filter 強制，10M 文件按租戶/密級分片，索引增量更新。</p><ul><li>接入：連接器拉取文件與權限，解析成塊，寫入 ACL 欄位（tenant_id、group_ids、classification），變更走 CDC。</li><li>索引：向量庫按 tenant 分割槽；ACL 用可過濾的欄位；為高頻過濾欄位建倒排。</li><li>檢索：query 改寫 → hybrid 召回 → ACL filter → rerank → 取 top 8，附帶來源與更新時間。</li><li>生成：要求逐句引用，證據不足時明確說“未找到”，並給出可點選的來源。</li><li>非功能：p95 延遲、每租戶 QPS、快取（答案 + 字首）、審計日誌、刪除傳播。</li></ul></div></details>
+
+</div></li><li class="q-item" data-filter-item data-search="設計一個程式碼助手:倉庫索引、上下文組裝、編輯應用、評估。" data-cat="t8">
+<span class="q-num">02</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t8q1.html">設計一個程式碼助手：倉庫索引、上下文組裝、編輯應用、評估。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/cursor.html">Cursor</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>程式碼助手分四塊：倉庫索引（AST/符號 + 嵌入 + 依賴圖）、上下文組裝（當前檔案 + 相關符號 + 檢索片段 + 編輯歷史）、編輯應用（結構化 diff/patch，校驗語法與測試）、評估（單測透過率 + 人工接受率）。關鍵是“給出可應用的編輯”，而不是隻聊天。</p><ul><li>索引：按函式/類切塊，保留簽名與 docstring；用 tree-sitter 做語法感知分塊。</li><li>上下文：優先游標附近與 import 圖上的鄰居，再補語義檢索；控制 token 預算。</li><li>編輯：讓模型輸出統一 diff 或 search/replace 塊，服務端校驗衝突後再落盤。</li><li>評估：倉庫級任務（修 bug、加測試）用單測透過率；互動指標看建議接受率與撤銷率。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a> · <a href="https://outcomeschool.com/blog/how-does-claude-code-work" target="_blank" rel="noopener">Claude Code 是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把整個倉庫或大量無關檔案拼進上下文，指望模型自己挑重點，結果既超窗又淹沒真正相關的片段。</p></li><li><p class="iv-wrong-a">讓模型直接輸出整檔案重寫，不做 diff 匹配與語法校驗，一處小錯就覆蓋掉使用者未提交的改動。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="設計一個能執行真實動作、並可升級到人工的客服 agent。" data-cat="t8">
+<span class="q-num">03</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t8q2.html">設計一個能執行真實動作、並可升級到人工的客服 agent。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/consumer-ml.html">消費級 ML 公司</a><a class="iv-tag" href="../companies/sierra.html">Sierra</a><a class="iv-tag" href="../companies/didi.html">滴滴</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/meituan.html">美團</a></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>客服 agent = 意圖識別 + 知識檢索 + 工具呼叫（查單/退款/改地址）+ 策略引擎（能不能做、要不要審批）+ 人工升級。所有寫操作冪等並可撤銷，高風險動作強制人工確認，失敗時帶著完整上下文轉人工，而不是讓使用者重述。</p><ul><li>對話狀態機：識別 → 澄清 → 執行 → 確認 → 關閉；每步記錄結構化槽位。</li><li>工具：查詢類直接調，寫入類走 prepare/commit 兩階段 + 冪等鍵。</li><li>升級：置信度低、涉及金額超閾值、使用者要求人工、或連續兩次失敗。</li><li>質量：解決率、一次解決率、轉人工率、CSAT、以及錯誤動作率。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把所有退款規則塞進 system prompt，讓模型自己判斷能不能退，規則一多就漏且無法審計。</p></li><li><p class="iv-wrong-a">轉人工時讓使用者重新描述問題、不傳槽位與已執行動作，使用者要重述一遍，人工還得從頭查單。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="為大型商品目錄設計語義搜尋。" data-cat="t8">
+<span class="q-num">04</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t8q3.html">為大型商品目錄設計語義搜尋。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/character-ai.html">Character.AI</a><a class="iv-tag" href="../companies/jd.html">京東</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>商品語義搜尋 = 查詢理解（品類/屬性/意圖）+ 多路召回（BM25、向量、類目導航、行為協同）+ 排序（相關性 + 業務目標）+ 多樣化。關鍵是屬性結構化與 query-product 對齊，純向量搜不出“紅色 32G 防水”這種組合約束。</p><ul><li>商品標題/屬性/圖片分別建索引；屬性做規範化（顏色、尺碼、容量）。</li><li>查詢解析出硬約束（品類、價格區間）做 filter，軟意圖（風格、場景）走向量。</li><li>排序特徵：文字相關性、類目匹配、銷量、轉化率、退貨率、多樣性懲罰。</li><li>評估：離線 nDCG/recall，線上 CTR/CVR/零結果率。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-semantic-search-work" target="_blank" rel="noopener">語義搜尋是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用一個雙塔向量索引直接替代關鍵詞搜尋，型號、SKU、錯別字這類精確匹配會大面積漏召。</p></li><li><p class="iv-wrong-a">把每個推斷出來的屬性都當硬 filter，零結果率飆升，使用者搜不到就以為你沒貨，轉化直接流失。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="設計一個結合分類器與 LLM 的內容稽核系統。" data-cat="t8">
+<span class="q-num">05</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t8q4.html">設計一個結合分類器與 LLM 的內容稽核系統。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/meta.html">Meta</a></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>兩級：便宜的分類器/規則處理高流量與明確違規（色情、暴力、垃圾廣告），LLM 處理語義複雜、需要解釋的案例（仇恨、隱晦誘導、上下文相關）；LLM 輸出結構化判定 + 理由 + 置信度，低置信度轉人工，並保留申訴通道。</p><ul><li>分類器：蒸餾的小模型，延遲毫秒級，負責召回大部分；LLM 負責難例與二審。</li><li>策略：按風險分級（刪除/限流/打標/放行），不同級別不同稽核強度。</li><li>一致性：給 LLM 明確 policy rubric 與 few-shot，定期用人工標註校準。</li><li> adversarial：使用者會改寫規避，需要持續更新樣本與對抗訓練。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用一個 LLM prompt 覆蓋所有稽核場景，沒有分級與閾值，成本和一致性都不可控。</p></li><li><p class="iv-wrong-a">只讓模型回答是否違規，不輸出命中的政策條目與證據，出了問題無法審計，申訴時也給不出理由。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="設計一個文件智慧流水線:輸入掃描版 PDF,輸出結構化欄位,規模 1000 萬文件。" data-cat="t8">
+<span class="q-num">06</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t8q5.html">設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1000 萬文件。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/palantir.html">Palantir</a></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>流水線：PDF 解析（版面分析 + OCR）→ 區域分類（表/圖/正文/印章）→ 欄位抽取（結構化 schema + LLM/規則）→ 校驗（跨欄位一致性、金額合計）→ 人工複核佇列 → 落庫。10M 規模靠批處理、去重、增量與失敗重試。</p><ul><li>先做文件分類與路由，不同模板走不同抽取器，別用一個 prompt 打天下。</li><li>表格用專用模型/庫抽取，保留單元格座標；掃描件質量差時先做影象增強。</li><li>置信度低的欄位進入人工複核，複核結果迴流做訓練資料。</li><li>吞吐：按頁計費與限流，任務佇列 + 冪等 + 斷點續跑。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把掃描 PDF 當純文字抽取，表格結構與印章位置全丟，整條流水線的輸入就是錯的。</p></li><li><p class="iv-wrong-a">對所有文件模板用同一個大 prompt 抽取，版式一變就整批失敗，也無法定位錯在哪個欄位。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="為擁有數千張表的數倉設計一個 Text-to-SQL 系統。" data-cat="t8">
+<span class="q-num">07</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t8q6.html">為擁有數千張表的數倉設計一個 Text-to-SQL 系統。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>Text-to-SQL 的難點不在生成 SQL，而在 schema 選擇與語義歧義。流程：檢索相關表/列（數千張表先裁剪到幾十張）→ 生成候選 SQL → 語法/權限校驗 → 沙箱執行 → 結果自檢（為空/異常時改寫）→ 返回帶解釋的結果。</p><ul><li>schema 檢索用表描述 + 列名 + 歷史 query 的嵌入；帶上主外來鍵與示例值。</li><li>few-shot 用相似問題的 (question, SQL) 對；方言（Spark/BigQuery）要固定。</li><li>安全：只讀賬號、行級權限、查詢超時與掃描量上限。</li><li>評估：執行準確率（EX）、結果集匹配、以及人工可用率。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">讓模型生成的 SQL 直接連生產庫執行，沒有隻讀賬號、超時與掃描量限制，一次誤查就可能拖垮數倉。</p></li><li><p class="iv-wrong-a">只比較 SQL 文字與標準答案是否一致，語義等價但寫法不同的正確查詢會被判錯，指標因此失真。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="設計一個會議助手:錄音、說話人分離、摘要、待辦事項、整合。" data-cat="t8">
+<span class="q-num">08</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t8q7.html">設計一個會議助手：錄音、說話人分離、摘要、待辦事項、整合。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>會議助手 = 採集（多軌音訊）→ ASR + 說話人分離 → 對齊與角色歸屬 → 分段摘要 + 待辦抽取 → 與日曆/文件/IM 整合。核心挑戰是長音訊、重疊說話、專有名詞，以及“誰承諾了什麼”的歸屬準確性。</p><ul><li>多軌（每人一路）比單軌混音好處理；單軌靠 diarization。</li><li>摘要分層：先分段摘要，再滾動彙總，避免超長上下文丟失細節。</li><li>待辦要帶 owner + deadline + 原文引用，方便核對。</li><li>隱私：錄音加密、保留策略、參會人同意、以及區域化儲存。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把整場會議的轉寫文字一次性塞進模型做摘要，超長上下文下中段的決議與數字最容易被丟掉。</p></li><li><p class="iv-wrong-a">只靠聲紋聚類確定說話人，短句與笑聲會聚錯，owner 歸屬跟著錯，待辦就派給了錯的人。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="設計一個 LLM 閘道器:跨供應商路由、故障轉移、快取、預算與限流。" data-cat="t8">
+<span class="q-num">09</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t8q8.html">設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/jd.html">京東</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>LLM 閘道器負責：統一 API、鑑權與配額、路由（按成本/能力/延遲）、故障轉移與重試、語義快取、限流、成本核算、以及可觀測。它是控制面，不承擔推理；關鍵設計是“降級鏈”和“預算硬上限”。</p><ul><li>路由：按任務難度/租戶等級選模型；小模型先試，失敗再升級。</li><li>快取：精確 hash + 語義快取，注意租戶隔離與失效。</li><li>限流：令牌桶按租戶/模型/全域性三層；超限返回 429 並帶 retry-after。</li><li>可觀測：每請求記錄模型、token、成本、延遲、快取命中、錯誤碼。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/llm-routing" target="_blank" rel="noopener">LLM 路由</a> · <a href="https://outcomeschool.com/blog/how-does-semantic-caching-work" target="_blank" rel="noopener">語義快取是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只在閘道器按 QPS 限流，忽略單請求 token 差異，一個長上下文請求就能吃掉一天的預算。</p></li><li><p class="iv-wrong-a">快取 key 只用 prompt 文字雜湊，不含模型版本與租戶，換模型或跨租戶時會返回錯誤答案。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="為面向數億使用者的消費級聊天助手設計服務棧。" data-cat="t8">
+<span class="q-num">10</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t8q9.html">為面向數億使用者的消費級聊天助手設計服務棧。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>消費級聊天棧分五層：接入（CDN/閘道器/WebSocket- SSE）→ 會話與鑑權 → 編排（路由、記憶、安全、工具）→ 推理（多模型池、連續批處理、KV/字首快取、P/D 分離）→ 資料（會話儲存、向量記憶、分析）。目標是 p99 首 token 與穩定流式。</p><ul><li>無狀態閘道器 + 有狀態會話儲存，便於水平擴充套件與故障遷移。</li><li>推理池按模型分叢集，獨立擴縮容；熱門模型做字首快取與預熱。</li><li>降級：模型過載時切小模型/排隊/限制長度，而不是直接 500。</li><li>成本：按會話與功能拆分，設定每使用者配額與濫用檢測。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.substack.com/p/inside-chatgpt-what-happens-after" target="_blank" rel="noopener">深入 ChatGPT：按下回車之後會發生什麼</a> · <a href="https://outcomeschool.com/blog/llm-inference-optimization" target="_blank" rel="noopener">LLM 推理最佳化</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">等模型把整段回答生成完再一次性返回，首 token 延遲變成總延遲，長回答的體驗直接崩掉。</p></li><li><p class="iv-wrong-a">把會話歷史存在閘道器程序記憶體裡，例項重啟或擴容後使用者就丟上下文，也沒法多副本分攤流量。</p></li></ul></div></details>
+</div></li></ol>
+</article>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+{
+ "apple-q1": {
+  "short": "手机上的约束不是算力小一点，而是内存带宽、功耗发热、和 OS 共享内存。3B 要 4-bit、单 batch、短上下文，并接受难题回云端的分层。",
+  "points": [
+   "内存：3B bf16 6GB 直接挤爆，4-bit 约 1.5GB 加 KV 才进得去，权重用 mmap 按页加载。",
+   "带宽：LPDDR 约 50–100GB/s，比 H100 低一到两个数量级，decode 上限由带宽定。",
+   "功耗：持续推理热降频，几十秒后 tokens/s 掉，要限单次生成长度，走 NPU 低功耗路径。",
+   "调度：无 batch，ANE/GPU/CPU 分工，避免每 token 同步，KV 用固定上限环形缓冲。"
+  ],
+  "wrong": [
+   "拿数据中心 3B 吞吐推算手机——带宽差 10 倍以上，实际常只有几到十几 tokens/s。"
+  ],
+  "formula": "3B 4-bit ≈ 1.5 GB\ndecode tps ≤ BW / weights ≈ 60 GB/s ÷ 1.5 GB\n热降频后 tokens/s 腰斩"
+ },
+ "apple-q2": {
+  "short": "PTQ 是训完再量化、用校准集定 scale，简单但 2–4 bit 会掉。QAT 训练时就模拟量化误差，让权重学会补偿，代价是要重训。",
+  "points": [
+   "PTQ：GPTQ/AWQ 用校准数据最小化重建误差，AWQ 保护显著通道，4-bit 通常可接受。",
+   "QAT：前向插 fake-quant、STE 反传，模型适应 rounding，2–4 bit 下通常比 PTQ 好一截。",
+   "2–4 bit 坏在：权重和激活离群值、embedding 与 lm-head 极敏感、softmax 前 logits。",
+   "找回：group-wise scale、首尾层保高精度、AWQ 缩放、旋转抹平离群值。"
+  ],
+  "wrong": [
+   "认为 4-bit 一定无损——困惑度只差 0.1，但长链推理和 JSON 格式会先崩。"
+  ],
+  "formula": "w_q = round(w/s)·s, s per group\nQAT: ŵ = w + sg(quant(w)-w)（STE）\n保留 embedding/lm_head 8-bit"
+ },
+ "apple-q3": {
+  "short": "按架构算：层数 × KV 头数 × head_dim × 2 × 2 字节 × 4096。GQA 的 3B 约几百 MB，MHA 会到 2GB，手机上都不能忽略。",
+  "points": [
+   "公式：2·L·H_kv·d_head·S·B·bytes，3B 常见 L=26–32、H_kv=8、d_head=128。",
+   "代入：32 层、8 头、128 维、bf16，每 token 128KB，4k 约 512MB；MHA 32 头约 2GB。",
+   "压缩：KV int8 减半、4-bit 再减半、滑动窗口只留最近 N token。",
+   "共享：system prompt 前缀复用，paged 分配避免按最大长度预留碎片。"
+  ],
+  "wrong": [
+   "只算权重不算 KV——4k 的 KV 可能和 4-bit 权重同量级，决定能否后台常驻。"
+  ],
+  "formula": "KV = 2·L·H_kv·d_head·S·B·2 bytes\n2·32·8·128·4096·2 = 512 MB (bf16, B=1)\nint8 → 256 MB; 4-bit → 128 MB"
+ },
+ "apple-q4": {
+  "short": "先把 1.8 秒拆成加载、tokenize、prefill、首 decode、UI 五段打点。端侧最常见元凶是冷启动加载权重和 prefill 跑在 CPU 上。",
+  "points": [
+   "打点：启动 → mmap 加载 → tokenize → prefill → 首 token → 首帧，每段单独计时。",
+   "加载：1.5GB 从闪存读就是几百毫秒到秒级；用 mmap 预取、启动预热、常驻不卸载。",
+   "prefill：prompt 太长或跑 CPU 会占大头；裁 system prompt、分块 prefill、矩阵乘放 ANE。",
+   "环境：低电量、热降频、内存压力换页都会翻倍，要在这些状态下也测。"
+  ],
+  "wrong": [
+   "只优化模型推理——冷启动加载和 UI 渲染常占一半以上，改 kernel 救不回来。"
+  ],
+  "formula": "TTFT = t_load + t_tokenize + t_prefill + t_first_decode + t_render\nprefill ∝ prompt_tokens × 2N"
+ },
+ "apple-q5": {
+  "short": "不靠 prompt 求它输出合法 JSON，而是解码时按 schema 做 logit mask，每步只允许语法合法的 token。语法过了再做语义校验。",
+  "points": [
+   "语法：JSON Schema 转 CFG/正则状态机，每步算 allowed set，非法 token 置 -inf。",
+   "tokenizer 坑：一个 token 可能跨语法边界，mask 要按实际字符串展开，不能按字符假设。",
+   "性能：150K 词表的 mask 不能每步重算，按状态缓存，用编译好的 FSM。",
+   "语义：schema 过后仍查工具白名单、参数范围、必填项、用户权限；失败就重试或追问。"
+  ],
+  "wrong": [
+   "有 JSON mode 就以为万事大吉——只保证能 parse，不保证字段对、工具存在。"
+  ],
+  "formula": "mask_t[v] = 0 if v ∈ allowed(state_t) else -inf\nstate_{t+1} = δ(state_t, str(v))\n再查 schema + 语义 + 权限"
+ },
+ "apple-q6": {
+  "short": "共享底座加每功能一个 LoRA：底座常驻，adapter 几十 MB 按功能热切换，训练和回滚都独立。比存十个模型省存储和带宽。",
+  "points": [
+   "结构：base 4-bit 常驻，每个功能一个 rank 8–32 的 LoRA，推理时合并或走独立 kernel。",
+   "批处理：同一 batch 只能用一个 adapter，按功能分组调度，别每请求切换。",
+   "训练：每功能独立数据互不干扰，通用能力留底座，adapter 只学风格和格式。",
+   "替代：多任务 SFT 加任务前缀 token，省切换但会任务间干扰；强隔离用 adapter。"
+  ],
+  "wrong": [
+   "给每个功能存一份完整模型——十几个 3B 在手机上放不下，更新也是灾难。"
+  ],
+  "formula": "y = Wx + (α/r)·BAx\nadapter ≈ r·(d_in+d_out)·2 B（几到几十 MB）\nbase 4-bit 1.5GB + 1 adapter 常驻"
+ },
+ "apple-q7": {
+  "short": "只用行为信号和聚合统计，不碰原文：接受率、编辑距离、重生成、停留时长，端侧算梯度或统计量，加 DP 噪声后聚合。原文不出设备。",
+  "points": [
+   "信号：建议接受率、编辑距离、撤销、重生成、点没用，这些是行为不是内容。",
+   "端侧：本地训小 adapter 或算梯度，只更新个性化，文本不离开设备。",
+   "聚合：DP-SGD 或本地 DP 加 secure aggregation，只传加噪梯度，设最小人数防反推。",
+   "验收：明确 opt-in、可删除；用离线代理指标验证提升，不用「数据更多」当论证。"
+  ],
+  "wrong": [
+   "说匿名日志就不算用户内容——文本日志去标识也可能重识别，口径是内容不出设备。"
+  ],
+  "formula": "Δθ = clip(∇L, C) + N(0, σ²C²)\nθ' = θ + mean_client(Δθ)\nmin_clients ≫ 1 防反推"
+ },
+ "apple-q8": {
+  "short": "路由是带约束的分类决策：输入特征 → 候选路径 → 成本、延迟、隐私打分 → 选择加兜底。每层都要有失败降级，第三方路径要单独同意。",
+  "points": [
+   "特征：任务类型与难度、隐私级别、语言地区、设备能力电量、网络、当前负载。",
+   "策略：硬约束优先（隐私只能端侧、法规禁第三方），再按质量和成本排序。",
+   "兜底：端侧失败转一方服务器；服务器不可用就缓存或明示失败，不静默转第三方。",
+   "第三方：单独同意、数据最小化、禁传 PII、可关闭；合同和地域限制进策略表。"
+  ],
+  "wrong": [
+   "只按模型能力路由——隐私、法规和网络才是硬约束，按能力排会直接违规。"
+  ],
+  "formula": "route = argmin cost s.t. quality≥τ, privacy ok, latency≤SLO\nfallback: device → first-party → cached/err"
+ },
+ "apple-q9": {
+  "short": "端侧做意图、槽位、实体解析。意图 send_media，槽位是 recipient/media/time，实体要落到本地 Contacts 和 Photos 的具体 ID，歧义就追问。",
+  "points": [
+   "链路：文本或语音 → 意图分类 → 槽位抽取 → 本地实体链接 → 结构化 action。",
+   "Maya：Contacts 模糊匹配，重名列 top-3 让用户选，别名走本地联系人图谱。",
+   "照片：按时间（上周六）、地点与场景（hiking）、人物过滤 Photos，得 asset ID 列表。",
+   "执行：生成 send_media 加 contact_id 和 asset_ids，展示预览确认后再发。",
+   "失败：联系人重名或照片为空就给候选与澄清，不静默猜测；监控槽位准确率与确认放弃率。"
+  ],
+  "wrong": [
+   "把整句丢给云端 LLM 生成动作——照片和联系人元数据出设备，违背端侧隐私前提。"
+  ],
+  "formula": "{intent: send_media, to: contact_id,\n media: [asset_id], at: saturday,\n app: messages} → confirm → execute"
+ },
+ "apple-q10": {
+  "short": "不能记录内容，就用分层离线集、端侧自动指标、隐私聚合的在线信号三件套。重点是把 30 多个 locale 分开评，并用实体和数字保真卡事实性。",
+  "points": [
+   "离线：每 locale 由母语者写参考摘要和对抗样本，覆盖长通知、群聊、emoji、混语言。",
+   "自动：实体、数字、否定是否保真，长度是否合规，是否漏关键动作，按语言设阈值。",
+   "端侧：设备上跑评测和埋点，只上报聚合计数，如点开、展开原文，不上报文本。",
+   "在线：小比例 canary 加分 locale 指标加序贯检验，某语言退化就自动回滚。"
+  ],
+  "wrong": [
+   "用英语结果推断所有 locale——分词、敬语、日期格式和群聊文化都不同。"
+  ],
+  "formula": "per-locale gate: fact_error ≤ ε_l, len ≤ L_l\nonline: canary 1%, sequential test, auto-rollback"
+ },
+ "apple-q11": {
+  "short": "这题考在 need-to-know 文化下如何推进。讲清你知道什么、假设什么、如何用最小可逆步骤验证，以及怎么不越界地问对问题。",
+  "points": [
+   "素材：目标明确但上下文被裁剪的项目，别选「我真的什么都不知道」的例子。",
+   "结构：已知约束 → 显式假设 → 主动求证的问题 → 最小可逆实验 → 结果与调整。",
+   "边界：不追问不该问的细节，但把「假设不成立会怎样」讲清，让知情者只需确认是/否。",
+   "量化：用早期指标证明方向，延迟、采纳率、缺陷率，而不是「后来做完了」。"
+  ],
+  "wrong": [
+   "把信息不完整讲成抱怨或邀功——重点是你如何在约束内决策。"
+  ]
+ }
+}

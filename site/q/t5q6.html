@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t5q6.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,11 +56,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>生产可观测性要覆盖：请求级 trace（每一步的 prompt、检索片段、工具调用、token 数、耗时、成本）、会话级上下文、质量信号（用户反馈、引用点击、重试）、以及系统指标（QPS、错误率、GPU 利用率、缓存命中）。核心是能把“一次坏回答”完整回放。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>请求级 trace</h3><p>一次请求要能拆成 span：gateway → 检索 → 重排 → LLM → 后处理，每段独立记录输入、耗时、token、成本与错误。只有最终输出的话，无法判断是召回错了还是生成跑偏。span 要带父子关系，否则并行的检索调用会乱成一团。每段还要能单独重放，才能做消融。</p><h3>回放所需字段</h3><p>回放要固定模型版本、prompt 版本、解码参数、检索快照与工具返回。少任何一项都复现不出同样的坏回答；这也是 prompt 与索引必须版本化的原因。回放能力要在设计时就留，事后补数据是补不回来的。抽样回放要常态化，别等到事故才第一次用；同时给回放加一个可分享的链接，排查时不必每个人自己拼参数。</p><h3>采样与隐私</h3><p>元数据全量保留，正文只按比例采样并在入库前脱敏，PII 一律先打码，保留期限按合规要求分级。存得太多是负债，存得不够则无法定位问题。含敏感字段的记录要能按租户策略整段丢弃。脱敏要保留结构，把实体替换成语义等价的占位符；脱敏规则也要按字段类型分档，手机号与邮箱不能用同一种打码方式。</p><h3>质量信号</h3><p>用户反馈、引用点击、改写与追问、评委抽样分，都是弱信号，需要聚合与基线对比才能看出漂移。单条差评不是问题，某切片差评率上升才是。弱信号要按会话聚合，单条请求上的反馈几乎不可解释。同时要防刷：同一账号的高频点踩要先剔除；同时记录反馈来源的渠道，不同入口的点击率天然不可比。</p><h3>成本与告警</h3><p>成本要按租户、功能、模型拆分归因，否则无法回答「谁在烧钱」。告警看错误率、p99、无答案率、缓存命中与评委分下滑，并对每个告警配一条可执行的排查路径。没有排查路径的告警只会被静音。告警阈值要随流量自适应，固定阈值在低峰期会误报；同时给每个告警标注负责人，否则它会一直停在「待确认」。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>trace/span 模型：gateway → retrieval → rerank → LLM → postprocess，每段独立计时与计费。</li><li>采样：全量存元数据，正文按比例采样或脱敏后存储。</li><li>成本要按租户/功能拆分，否则无法定位“谁在烧钱”。</li><li>告警：错误率、p99、无答案率、judge 分数下滑、缓存命中骤降。</li></ul></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么必须记录检索结果？</strong></p><p class="iv-follow-a">因为多数错误回答源于召回缺失或召回了错误文档；只存 prompt 与输出无法区分是模型幻觉还是证据不足，也无法复现同一上下文。</p></li><li><p class="iv-follow-q"><strong>全量存正文有什么问题？</strong></p><p class="iv-follow-a">存储成本随流量线性增长，正文还含 PII 与商业机密，合规风险高；通常做法是元数据全量、正文采样加密存储、按保留期自动清理。</p></li><li><p class="iv-follow-q"><strong>怎么看一条回答是贵还是便宜？</strong></p><p class="iv-follow-a">按 span 累加 token 与单价，拆出检索、重排、生成、评委各自占比；再按租户与功能聚合，才能定位是长上下文还是重试导致的成本。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只记录最终回答与总耗时，出问题时无法区分是检索缺失、prompt 变更还是生成幻觉。</p></li><li><p class="iv-wrong-a">把用户点踩率当成唯一质量指标，不做切片与基线对比，指标漂移了也发现不了原因。，而且沉默的大多数不会点踩。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
@@ -88,7 +92,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

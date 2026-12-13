@@ -1,0 +1,146 @@
+{
+ "zhipu-q1": {
+  "short": "GLM 挖掉连续 span，让模型在双向可见的上下文里自回归生成被挖内容。同一目标兼得 BERT 式理解和 GPT 式生成。",
+  "points": [
+   "输入分 A/B：A 是带 MASK 的残缺文本，内部双向；B 是待生成 span，自回归。",
+   "对比 BERT：BERT 独立预测单 token、不建模依赖；GLM 的 span 内部自回归。",
+   "对比 GPT：GPT 只有单向上下文；GLM 的 A 段双向，理解任务不用另加分类头。",
+   "代价：位置要分 span 内和 span 间两套；目标与纯 LM 推理不一致，后续模型多回归标准 AR。"
+  ],
+  "wrong": [
+   "说 GLM 就是 BERT 加 GPT 拼接——它是一个目标覆盖两种注意力。"
+  ],
+  "formula": "L = -Σ_s Σ_{t∈s} log p(x_t | x_<t, x_corrupt)\nPart A: bidirectional; Part B: causal"
+ },
+ "zhipu-q2": {
+  "short": "这笔账是用 32B 的算力买 355B 的容量：每 token 只走 32B 专家，FLOPs 和 decode 带宽接近 32B 稠密，容量在 355B。代价是显存、通信、路由都按 355B 算。",
+  "points": [
+   "FLOPs ≈ 6·32B·T，与 32B 稠密同量级，这是同预算下质量更高的来源。",
+   "bf16 权重 710GB，单卡 80GB 至少要 9 张；Adam 状态约 2.8TB。",
+   "decode 每 token 只读激活专家约 64GB，接近 32B 稠密，远小于 355B 稠密。",
+   "EP all-to-all 和路由不均衡带来尾延迟；量化要按专家做 scale。"
+  ],
+  "wrong": [
+   "把激活 32B 当成模型只有 32B 能力——容量和算力是两回事。"
+  ],
+  "formula": "FLOPs/token ≈ 2·N_act\nweights = 2·355B = 710 GB (bf16)\nAdam ≈ 8·355B = 2.84 TB"
+ },
+ "zhipu-q3": {
+  "short": "路由器是 gate 打分、top-k、权重归一化；难点在防少数专家吃满。辅助损失把均衡写进目标，loss-free 用路由 bias 纠偏、不动 LM 损失。",
+  "points": [
+   "前向：logits=x@W_g，取 top-k 分数归一化，加权求和专家输出，未选专家不计算。",
+   "辅助损失 L_aux=E·Σf_i·p_i，f 是派发比例、p 是平均 gate 概率。",
+   "aux 会干扰语言建模目标：系数大损质量、小则失衡，且管不住单序列内集中。",
+   "loss-free：给专家 bias b_i，只加在选 top-k 的 logits 上，按负载 ±γ 调整。"
+  ],
+  "wrong": [
+   "把 bias 乘进 gate 权重——bias 只决定选谁，权重仍用原始分数。"
+  ],
+  "formula": "logits = x @ W_g; topv, topi = softmax(logits).topk(k)\ny = Σ topv_i/Σtopv · Expert_i(x)\nL_aux = E · Σ f_i · p_i"
+ },
+ "zhipu-q4": {
+  "short": "MTP 在每个位置多预测未来一个 token，训练信号更密。推理时这个头当 draft 做投机解码，由主模型验证。",
+  "points": [
+   "结构：共享主干，MTP 头输入上一 token embedding 加当前 hidden，保持因果链。",
+   "训练：每个位置多一个监督，提高数据效率，迫使表示包含更远的规划信息。",
+   "推理：MTP 头草拟、主模型并行验证，接受率高时约 1.5–1.8 倍加速。",
+   "成本：多一个头的算力和显存占比小；接受率低时可选择不用。"
+  ],
+  "wrong": [
+   "说 MTP 是一次并行输出多个 token——它是串行链，推理时也只是 draft。"
+  ],
+  "formula": "h'_k = MTP_head(h'_{k-1}, emb(x_k))\nloss = CE(main) + λ·CE(mtp)"
+ },
+ "zhipu-q5": {
+  "short": "双语不是混语料：词表要在中英间分配压缩率，数据要防英语淹没中文，评估要分语言看。GLM 从 130B 起把中英当两个一等公民。",
+  "points": [
+   "分词：中文用 BPE 容易切碎，词表固定时中英零和，要按目标语言 fertility 调。",
+   "数据：中英配比、原生与翻译比例、代码数学共享，都会影响中文是否翻译腔。",
+   "训练：共享参数有跨语言迁移，也会在冲突 token 上互相干扰，embedding 是否共享要消融。",
+   "评估：分语言跑原生基准，另测中英混写和专有名词。"
+  ],
+  "wrong": [
+   "用英文基准翻译成中文评中文——翻译会抹掉语言特有难点，分数虚高。"
+  ],
+  "formula": "fertility = tokens / words（分语言统计）\nvocab 固定时 Σ_lang share_lang = 1（零和）"
+ },
+ "zhipu-q6": {
+  "short": "拆成感知、决策、执行、验证四层：截图转结构化元素，策略出原子动作，执行后用新截图验证，失败就回退重规划。50 步任务的关键是错误不累积。",
+  "points": [
+   "感知：截图加 OCR/元素检测得 (类型,文本,坐标)，再把最近几步屏幕压成文本状态。",
+   "动作：click/input/scroll/back/wait/done，坐标归一化到 0–1000 避免分辨率耦合。",
+   "决策：先出子目标，再逐步 ReAct；每步带预期屏幕变化，执行后 diff 验证。",
+   "恢复：无效果就重试或换路径，未知页面回检查点，连续 3 步无进展转人工。"
+  ],
+  "wrong": [
+   "只盯点得准不准，不做执行后验证——失败几乎都是错误累积。"
+  ],
+  "formula": "state_t = f(screenshot_t, OCR, history)\na_t = policy(state_t, goal)\nverify: diff(screen_{t+1}, expected_t)"
+ },
+ "zhipu-q7": {
+  "short": "把「思不思考」变成可控输入条件：训练时两种模式都见，用特殊 token 区分。服务时同一模型走两条模板，预算用最大 token 约束。",
+  "points": [
+   "SFT 混直接答和带推理链两类样本，用边界 token 标记；只学一种另一种会退化。",
+   "RL 主要对思考模式做可验证奖励，直接模式用偏好或蒸馏，两模式分开评。",
+   "预算：训练覆盖 0/短/长推理，推理时给上限，到限强制闭合思考段。",
+   "服务：两套 template 分开做前缀缓存；简单意图走直接模式省大量 decode。"
+  ],
+  "wrong": [
+   "以为关掉思考只是不显示推理——没学过直接答，关掉后质量会掉。"
+  ],
+  "formula": "prompt = tpl(mode) + user\ngen: [think]*n + answer, n ≤ B"
+ },
+ "zhipu-q8": {
+  "short": "rollout 是长尾、可变长、带工具调用的推理负载，训练是规整矩阵乘。共置同步会让 trainer 等最慢样本，GPU 大量空转。",
+  "points": [
+   "一条 50 步轨迹几十秒到几分钟，训练 step 是秒级，同步会被最慢样本拖住。",
+   "推理要小 TP、大 batch、分页 KV；训练要 ZeRO/FSDP、大 global batch，共置只能折中。",
+   "异步：rollout 写入 buffer，trainer 按 batch 消费，用 staleness 上限和截断 IS 控偏差。",
+   "权重同步：每步把权重推给推理引擎，延迟要和 step 时间匹配。"
+  ],
+  "wrong": [
+   "只说异步更快——真实代价是数据过期和 off-policy，不控就是赌。"
+  ],
+  "formula": "throughput ≈ min(rollout_tps, train_tps)\nbuffer age ≤ k steps; loss: min(π/π_beh, c)"
+ },
+ "zhipu-q9": {
+  "short": "多领域 RL 目标互相打架：数学要长链、代码要执行反馈、agent 要多轮工具，混训会互相拖累且配比难调。先各训专家拿到上限，再自蒸馏合并。",
+  "points": [
+   "冲突：reward 尺度、最优长度、探索行为不同，共享超参必有一方吃亏。",
+   "专家：每领域独立 SFT+RL，数据和 reward 可定制，收敛好、问题好定位。",
+   "合并：专家自生成答案，拒绝采样过滤后 SFT 到统一模型，本质 on-policy 蒸馏。",
+   "风险：学生容量有限会互相干扰，配比决定强弱项，要按能力维度回归。"
+  ],
+  "wrong": [
+   "把多领域 RL 数据直接混训，指望模型自己平衡——通常被某一领域主导。"
+  ],
+  "formula": "θ_d = RL(SFT(θ_0), D_d, R_d)\nD_distill = {y ~ θ_d(x) | pass filter}\nθ_final = SFT(θ_0, D_distill)"
+ },
+ "zhipu-q10": {
+  "short": "分接入、规划、执行、安全四块：端侧或云真机执行动作，云端做 VLM 策略和编排，任务状态机持久化。最大风险是不可逆动作和 UI 漂移。",
+  "points": [
+   "接入：App 发起、OAuth 授权，落到云真机或手机 accessibility，屏幕流与动作通道分离。",
+   "编排：任务拆子目标，每步存屏幕摘要和动作，支持断点续跑，设步数与超时上限。",
+   "安全：支付/删除/发消息强制确认；屏幕内容视为不可信输入，敏感字段脱敏。",
+   "失效：App 改版、登录验证码、网络抖动、意图歧义、循环；每类都要有降级到人工的路径。",
+   "指标：任务完成率、人工接管率、每步延迟、步数分布与单任务云机成本；失败按原因分类统计。"
+  ],
+  "wrong": [
+   "假设模型够强就能跑完 50 步——没有状态持久化和验证，一步失败就卡死。"
+  ],
+  "formula": "task = (goal, steps[], checkpoint, budget)\nperceive → plan → act → verify\nif no_progress(3): escalate"
+ },
+ "zhipu-q11": {
+  "short": "先承认两个榜都容易考「会考试」：SWE-bench 有仓库泄漏和改测试，τ-bench 有用户模拟器随机性。可信做法是控污染、控方差、控判定。",
+  "points": [
+   "污染：按仓库和时间切分，查 patch 与训练语料 n-gram 重叠，答案不能出现在上下文。",
+   "判定：SWE-bench 以仓库测试为准，审计是否改测试或 hardcode；τ-bench 看数据库终态。",
+   "方差：每题多次，报 pass@1 均值与置信区间；τ-bench 用 pass^k 衡量稳定性。",
+   "外部效度：加未公开真实 issue 和客服对话做留出集，和线上接管率做相关性校验。"
+  ],
+  "wrong": [
+   "直接拿论文或厂商分数对比——harness、prompt、重试次数不同，数字不可比。"
+  ],
+  "formula": "resolve_rate = resolved / total\npass^k = (1/N)Σ C(c_i,k)/C(n,k)\nCI = p̂ ± 1.96·√(p̂(1-p̂)/N)"
+ }
+}

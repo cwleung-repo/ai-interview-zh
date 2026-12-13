@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Groq 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Groq 的 AI 工程面試題：12 道，覆蓋 5 個板塊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../companies/groq.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article" style="--group:var(--ink)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Groq</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">AI 基礎設施與平臺公司</p>
+<h1>Groq</h1>
+<p class="iv-meta"><span class="iv-kind">12 道專屬題</span><span class="iv-min">5 個板塊</span><span class="iv-min">12 道有答題思路</span><span class="iv-min">1 道通用題</span></p>
+</header>
+<div class="notes">
+<div class="note"><h2>覆蓋崗位</h2><p>編譯器工程師、執行時 / 系統工程師、推理工程師、晶片軟體工程師、解決方案架構師。</p></div>
+<div class="note"><h2>公開報道的面試流程</h2><p>深度的系統與編譯器輪：針對一臺只有 SRAM 的機器做 roofline 與儲存層次推理、編譯器 IR 設計、host 執行時設計、一輪除錯，以及一輪客戶/單位經濟學。</p></div>
+<div class="note"><h2>另外還要準備</h2><p><a href="../index.html">跨公司通用面試題</a>中標註 Groq 的題目，見 <a href="../topics/t1.html">推理服務與 GPU 效能</a>。</p></div>
+</div>
+<section class="iv-section"><h2 class="iv-label">這家公司會問的通用題（1）</h2>
+<div class="iv-related"><ul><li><a href="../q/t1q14.html">解釋預填充/解碼分離(prefill/decode disaggregation)…</a></li></ul></div></section>
+<section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
+<p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">編碼與資料結構</h2><p>4 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
+<div class="q-body"><h3>我們的編譯器靜態排程每一條指令和每一次晶片間傳輸。相比 NVCC 風格的編譯器，它需要知道什麼？當它判斷錯了會出什麼問題？</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>靜態排程編譯器在編譯期就要定下每條指令的週期、功能單元和 SRAM 地址，所以需要精確 cycle 模型、張量 lifetime、片上容量和跨晶片鏈路。NVCC 靠硬體動態排程隱藏延遲，編譯器只給指令流。</p><ul><li>輸入：MAC 吞吐、SRAM 頻寬與 bank、NoC 跳數、張量 lifetime。</li><li>要做：融合、tiling、雙緩衝、指令流水、SRAM 分配、跨晶片切分。</li><li>判斷錯不是慢一點，而是 stall 或死鎖：資料沒到就執行、bank 衝突。</li><li>對 shape 變化、動態控制流、MoE 路由極敏感，需要特化編譯與 fallback。</li><li>時間：排程 NP-hard 用啟發式，執行 O(指令數)；空間受 SRAM 上限；邊界：shape 一變就重編譯、小規模跑不滿流水。</li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>為一個面向空間資料流加速器的編譯器設計 IR 與 pass 流水線。常駐記憶體的決策放在哪一層，為什麼？</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>IR 分三層：張量圖 IR → tile/迴圈層 → 指令與資源層。常駐記憶體的決策放在 tile/資源分配層，因為只有這一層同時看得到 lifetime、容量和排程。</p><ul><li>高層做合法性檢查、shape 推導、運算元融合（elementwise 融進 GEMM epilogue）。</li><li>中層做 tiling、dataflow 對映、雙緩衝、多面體依賴分析。</li><li>低層做 SRAM 分配、bank 防衝突、VLIW 槽位、DMA 描述符。</li><li>每層帶 verifier（容量與依賴斷言），失敗能定位到具體張量。</li><li>時間每 pass O(節點+邊)、全流水 O(層數×節點)，空間 O(圖規模)；邊界：超大圖記憶體爆、pass 非冪等。</li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>寫一個 host 側執行時，為跨多晶片的確定性加速器喂資料。其中真正難的是什麼？</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>Host 側不是發 kernel，而是按編譯期時間表喂資料：按 stage 分片、按週期視窗推入、DMA 批次提交、處理背壓。真正難的是跨晶片同步、I/O 與計算重疊、失敗後確定性恢復。</p><ul><li>介面是預編譯 program + 每 stage 描述符佇列；熱路徑不做記憶體分配。</li><li>用全域性 barrier/epoch 對齊各晶片，中斷或批次完成事件代替輪詢。</li><li>背壓：佇列與流控，明確 drop 還是阻塞；輸入不足時別空轉。</li><li>失敗要能重放同輸入得同結果：記錄 epoch、輸入 hash、韌體版本。</li><li>時間熱路徑每描述符 O(1)、零分配，空間 O(佇列深度)；邊界：佇列空時空轉、單 stage 拖停流水。</li></ul></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>一個模型在單晶片上對功能模擬器做到逐位元一致，但在機架規模上輸出錯誤。你怎麼定位？</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>分層二分定位：先看哪一層開始偏，再按晶片和鏈路二分。常見根因是跨晶片時序、SRAM 溢位走了不同編譯路徑、累加順序差異、host 提交亂序。</p><ul><li>固定輸入權重，逐層 dump 中間張量，和模擬器對齊到第一個偏差層。</li><li>確認兩邊是同一份編譯產物，模擬器可能沒建模真實 spill/重排。</li><li>查 barrier/epoch、鏈路 CRC、DMA 順序；機架多跳會暴露未建模延遲。</li><li>數值：累加順序、量化 rounding、NaN 處理，非結合性會放大。</li><li>時間 O(L) 次前向逐層 dump，空間 O(單層啟用)；邊界：只在多跳時錯、特定 shape 才復現。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服務與 GPU 效能</h2><p>5 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>一個 LPU 完全沒有 HBM，只有片上 SRAM。請為這臺機器重做一遍 decode 的 roofline 論證，並說明有什麼變化。</h3><div class="q-tags"><span class="iv-tag">推理服務與 GPU 效能</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>GPU 的 decode roofline 是讀權重+KV，算術強度約等於 batch，HBM 頻寬是瓶頸。SRAM-only 機器把容量變成硬約束：權重常駐或跨晶片流式，瓶頸從 HBM 頻寬轉成片上容量加互連頻寬。</p><ul><li>時間仍約 max(計算，搬運/頻寬)；權重來自片外時，鏈路頻寬是新的上界。</li><li>模型必須按層切到多晶片，每層傳啟用；batch 再大也減不了權重搬運。</li><li>優勢：SRAM 頻寬遠高於 HBM、無 cache miss，低延遲小 batch 強。</li><li>劣勢：容量限制模型規模與 KV，長上下文直接壓併發。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-does-an-lpu-work" target="_blank" rel="noopener">LPU 是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>一個 8 bit 權重的 70B 稠密模型，每張晶片約 230 MB SRAM。講講部署方案和單位經濟學。</h3><div class="q-tags"><span class="iv-tag">推理服務與 GPU 效能</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>70B 8-bit 權重約 70 GB，單晶片 230 MB SRAM，光權重就要 300 片上下（70 GB/230 MB≈304），加 KV 和雙緩衝更多。所以按層流水切分、權重常駐，經濟學看每片吞吐×片數。</p><ul><li>容量賬：70 GB 權重 → ≥300 片；KV 與啟用再壓併發。</li><li>並行：按層 pipeline，啟用跨晶片流；tensor parallel 受鏈路頻寬限制。</li><li>吞吐由最慢 stage 決定，batch 要大到能攤薄固定開銷。</li><li>成本=片數×晶片小時+電力+機架；小 batch 時單位成本極高。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-does-an-lpu-work" target="_blank" rel="noopener">LPU 是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>在 GPU 上你靠批處理來攤薄權重讀取。在一臺只有 SRAM 的機器上，批處理的演算法是什麼？這應該如何改變我們的定價？</h3><div class="q-tags"><span class="iv-tag">推理服務與 GPU 效能</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>GPU 批處理是攤薄 HBM 權重讀取；SRAM 機器權重常駐，batch 改為填滿流水線、攤薄跨晶片傳輸與啟用開銷，收益曲線更平。定價應按晶片時間與利用率，而非單純 token 數。</p><ul><li>GPU：每步權重讀取固定，batch B 把每 token 權重成本攤成 1/B。</li><li>SRAM：計算是主成本，batch 提 MAC 利用率，上限由剩餘 SRAM 定。</li><li>連續批處理仍有效（填 stage），但不同模型不混批。</li><li>定價按晶片秒/千 token，設最低計費單位；確定性與低 p99 可溢價。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-does-an-lpu-work" target="_blank" rel="noopener">LPU 是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>確定性是主打賣點。它在 p99 上到底換來了什麼？為什麼對 agentic 工作負載尤其重要？</h3><div class="q-tags"><span class="iv-tag">推理服務與 GPU 效能</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>確定性買到同樣輸入給同樣輸出，延遲沒有長尾抖動，p99 貼近 p50，容量按最壞情況算。Agent 多步串聯會把尾延遲複合放大，且工具呼叫依賴可復現輸出，所以確定性格外值錢。</p><ul><li>抖動源（動態排程、cache 爭用、GC、降頻）被編譯期排布消除。</li><li>10 步每步 p99 是 p50 三倍，端到端差距被複合放大。</li><li>可復現讓回放、迴歸、逐位元對比可行，減少詭異失敗。</li><li>確定性不等於正確；版本與輸入分佈變仍會改輸出。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-does-an-lpu-work" target="_blank" rel="noopener">LPU 是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>當專家選擇依賴於資料時，你如何在一個靜態排程的網路上服務一個大型 MoE 模型？</h3><div class="q-tags"><span class="iv-tag">推理服務與 GPU 效能</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>難點是 expert 選擇執行時才知道，而 SRAM 容量與指令排布編譯期就定。做法：路由做成小段動態邏輯，expert 程式靜態編譯，用全駐留+謂詞跳過，或固定分組交換把動態變可預測。</p><ul><li>權重必須全部或分組常駐，動態載入會破壞確定性。</li><li>謂詞/掩碼跳過未選中 expert，代價是算力浪費、利用率低。</li><li>all-to-all 用按 expert id 的固定 bucket 排序，轉成可預測批次。</li><li>取捨：延遲敏感選 dense 執行浪費算力，吞吐敏感才接受動態。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系統設計</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>我們把 LPX 的 decode 加速器與做 prefill 和注意力的 NVIDIA GPU 配對使用。請設計跨這兩類機器的服務路徑。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>這是 prefill/decode 分離的異構版：GPU 做計算密集的 prefill 與 attention，LPX 做延遲敏感的 decode。設計核心是 KV 怎麼跨機傳、請求怎麼路由、兩側節奏怎麼對齊。</p><ul><li>路徑：排程器按長度預估分配 → GPU prefill 出 KV → 傳 LPX → 逐 token decode。</li><li>KV 量 2·L·H_kv·d_head·S·bytes，長上下文 GB 級，要分塊傳並與計算重疊。</li><li>兩側佇列解耦，用「KV 就緒」事件驅動；chunked prefill 防一側空轉。</li><li>失敗：KV 傳輸超時重算或重路由；容量不匹配會互相等；長尾佔住 LPX。</li><li>指標：TTFT、tokens/s、KV 傳輸耗時佔比、LPX 利用率與每 token 成本；兩側排隊時長分開看。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/prefill-decode-disaggregation" target="_blank" rel="noopener">LLM 推理中的 Prefill-Decode 分離</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-an-lpu-work" target="_blank" rel="noopener">LPU 是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">應用與前向部署場景</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>一個潛在客戶的負載跑在 H100 上。講講什麼情況下你會勸他們別遷移。</h3><div class="q-tags"><span class="iv-tag">應用與前向部署場景</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先做負載畫像再談遷移：模型是否固定、shape 是否穩定、batch 與上下文分佈、延遲 SLO、是否依賴 CUDA 生態。總成本沒有優勢或負載形態不匹配時，應明確勸退。</p><ul><li>不適合：超大模型/超長上下文、MoE 動態路由、頻繁換模型需反覆編譯。</li><li>依賴自定義 CUDA kernel 或 FlashAttention 變體的棧，遷移成本高。</li><li>按每百萬 token 全成本算，含利用率、電力、機架、雙棧運維。</li><li>先小規模 POC 用真實流量比 p99 與單位成本，用資料說話。</li><li>遷移後若編譯失敗或長尾請求 p99 惡化即回滾，保留原 H100 路徑兜底。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行為與文化</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q12"><span class="q-num">12</span>
+<div class="q-body"><h3>講一個你交付過的效能最佳化。給我數字，並告訴我為什麼我應該相信它們。</h3><div class="q-tags"><span class="iv-tag">行為與文化</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>選一個瓶頸判斷→改動→可復現測量的最佳化故事。數字要給基線、測量方法、多輪中位數和 p50/p99，並講清機制為什麼有效；可信度來自別人能復現，不是數字大。</p><ul><li>選題：延遲、吞吐、頻寬、編譯時間；避免沒測就上線。</li><li>方法：固定輸入與版本、warmup、多輪中位數、報 p99、標註是否含 I/O。</li><li>機制對上數字：少讀一次權重、消 bank 衝突、提高流水填充。</li><li>給復現指令碼與硬體配置，承認只在該 shape/batch 下有效的邊界。</li></ul></div></details></div></li></ol></section>
+</article>
+<nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

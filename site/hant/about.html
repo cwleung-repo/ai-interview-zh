@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>關於 · AI 工程面試題庫</title>
+<meta name="description" content="站點說明、內容來源與免責宣告。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="index.html">目錄</a>
+<a href="companies.html">公司</a>
+<a href="search.html">搜尋</a>
+<a href="labs.html">視覺化</a>
+<a href="about.html" aria-current="page">關於</a>
+<a class="lang-switch" href="../about.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="index.html">目錄</a></li><li aria-current="page">關於</li></ol></nav>
+<header class="iv-q-head"><p class="iv-kicker">About</p><h1>關於這個站點</h1>
+<p class="iv-lede">把一份 41 家公司、782 道題的中文面經清單，做成可以按主題和公司兩邊翻的速查手冊。</p></header>
+
+<section class="iv-section"><h2 class="iv-label">內容從哪來</h2>
+<p>題目與公司資訊來自 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn</a>（Apache-2.0），它是 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">pallavi-shekhar/ai-engineering-interview-questions-company-wise</a> 的中文版。題目本身整理自公開報道的面試經歷，不包含機密內容。</p>
+<p>原文答案連結指向 <a href="https://outcomeschool.com/program/ai-and-machine-learning" target="_blank" rel="noopener">Outcome School</a> 的部落格、影片或 LinkedIn 帖，版權歸原作者所有，本站只做索引。</p>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">答題要點是什麼</h2>
+<p>10 大主題下的 119 道通用題，每題有一份本站整理的「簡短答案 + 完整回答 + 要點清單」，並附 2–3 個追問；多數題另有「常見錯誤說法」。它是學習用的自查材料，<strong>不是官方標準答案</strong>，也不代表任何公司的評分標準。面試裡請按自己的理解組織語言，並優先核對原始資料。</p>
+<p>663 道公司專屬題也各有一份「答題思路」：2–4 句答題主線、3–5 個可講的要點，部分題另附常見錯誤說法。它給的是通用工程判斷，不繫結具體團隊、業務背景或該公司內部流程；涉及公司-specific 做法時，只按公開資訊與一般實踐表述。這些題往往與團隊和產品強相關，答題時請結合崗位描述調整，不要把它當作該公司的標準答案。</p>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">適合的崗位</h2>
+<p>AI 工程師、生成式 AI 工程師、LLM 工程師、Agentic AI / AI Agent 工程師、機器學習工程師、研究工程師、應用科學家、前向部署工程師、AI 解決方案架構師、AI 平臺工程師、應用 AI 工程師、LLM 推理與效能工程師、MLOps / LLMOps 工程師。</p>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">怎麼讀</h2>
+<ol>
+<li><strong>先通用題</strong>：10 大主題覆蓋大多數公司的共同考點，每題先口述再展開。</li>
+<li><strong>再公司頁</strong>：看崗位、流程、專屬題，以及這家公司會問的通用題清單。</li>
+<li><strong>最後搜尋</strong>：用關鍵詞把散落的知識點串起來，回到主題頁系統複習。</li>
+</ol>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">站點怎麼做的</h2>
+<dl class="note" style="border:1px solid var(--rule-soft);background:var(--bg-surface);padding:14px 16px">
+<dt>生成方式</dt><dd>Python 靜態生成，Markdown → JSON → HTML，無前端框架、無追蹤指令碼。</dd>
+<dt>版式</dt><dd>參照 aiengineeringfromscratch.com/interviews 的藍圖風格：紙面點陣、硬陰影、畫素顯示字型、等寬元資訊。</dd>
+<dt>字型</dt><dd>Fusion Pixel（中文畫素）、VT323、Source Serif 4、JetBrains Mono，均本地託管。</dd>
+<dt>構建日期</dt><dd>2026-12-13</dd>
+</dl>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">由 Outcome School 整理與維護</h2>
+<p>英文原版與答案內容由 Outcome School 維護：<a href="https://outcomeschool.com/program/ai-and-machine-learning" target="_blank" rel="noopener">AI and Machine Learning Program</a> ·
+<a href="https://youtube.com/@OutcomeSchool" target="_blank" rel="noopener">YouTube</a> ·
+<a href="https://x.com/outcome_school" target="_blank" rel="noopener">X / Twitter</a> ·
+<a href="https://www.linkedin.com/company/outcomeschool" target="_blank" rel="noopener">LinkedIn</a> ·
+<a href="https://github.com/OutcomeSchool" target="_blank" rel="noopener">GitHub</a></p>
+<p>按主題組織的題庫另見 <a href="https://github.com/amitshekhariitbhu/ai-engineering-interview-questions" target="_blank" rel="noopener">AI Engineering Interview Questions and Answers</a>。</p>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">免責宣告</h2>
+<p>面試流程會隨團隊、級別、地區和時間變化，請把每個公司頁當作「這家公司關心什麼」的地圖，而不是「你一定會被問到什麼」的指令碼。發現翻譯或事實錯誤，歡迎到源倉庫提 Issue。</p>
+</section>
+</article>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="index.html">目錄</a>
+<a href="companies.html">公司</a>
+<a href="search.html">搜尋</a>
+<a href="about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

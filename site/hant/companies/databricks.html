@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Databricks 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Databricks 的 AI 工程面試題：9 道，覆蓋 4 個板塊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../companies/databricks.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article" style="--group:var(--ink)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Databricks</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">AI 基礎設施與平臺公司</p>
+<h1>Databricks</h1>
+<p class="iv-meta"><span class="iv-kind">9 道專屬題</span><span class="iv-min">4 個板塊</span><span class="iv-min">9 道有答題思路</span><span class="iv-min">5 道通用題</span></p>
+</header>
+<div class="notes">
+<div class="note"><h2>覆蓋崗位</h2><p>軟體工程師(ML Platform / Mosaic AI)、機器學習工程師、GenAI 解決方案架構師、前向部署 / 交付解決方案架構師、應用 AI 工程師。</p></div>
+<div class="note"><h2>公開報道的面試流程</h2><p>招聘官初篩 → 技術篩查(實操編碼，通常偏併發或資料密集)→ onsite：兩輪編碼、一輪分散式系統或 Spark 內部機制、一輪 GenAI/ML 設計，以及面向現場崗位的一輪客戶場景。</p></div>
+<div class="note"><h2>另外還要準備</h2><p><a href="../index.html">跨公司通用面試題</a>中標註 Databricks 的題目，分佈在 <a href="../topics/t1.html">推理服務與 GPU 效能</a>、<a href="../topics/t2.html">RAG 與檢索</a>、<a href="../topics/t4.html">微調後訓練與對齊</a>、<a href="../topics/t8.html">AI 系統設計</a>。</p></div>
+</div>
+<section class="iv-section"><h2 class="iv-label">這家公司會問的通用題（5）</h2>
+<div class="iv-related"><ul><li><a href="../q/t1q12.html">一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。</a></li><li><a href="../q/t2q7.html">設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。</a></li><li><a href="../q/t4q7.html">提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。</a></li><li><a href="../q/t8q0.html">設計一個面向 1000 萬文件、帶每使用者權限的企業級 RAG 助手。</a></li><li><a href="../q/t8q6.html">為擁有數千張表的數倉設計一個 Text-to-SQL 系統。</a></li></ul></div></section>
+<section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
+<p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">編碼與資料結構</h2><p>5 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
+<div class="q-body"><h3>實現一個執行緒安全的批式 logger：多個生產者執行緒呼叫 log(msg)；一個後臺執行緒每秒或寫滿時刷出最多 100 條訊息的批次。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>有界佇列+單消費者後臺執行緒+定時/滿批觸發：生產者加鎖入隊並計數，滿 100 或超 1s 喚醒後臺執行緒；後臺 swap 出來再寫 I/O，關閉時 drain。關鍵是持鎖不做 I/O，關閉時 drain 不丟日誌。</p><ul><li>deque/ArrayBlockingQueue(100) + mutex + condition_variable，別每條 fsync。</li><li>寫滿立即喚醒，否則 wait_for(1s) 超時刷；記距上次 flush 的時間。</li><li>flush 時整體 swap 到本地 list，釋放鎖後再做 I/O。</li><li>佇列滿要背壓或計丟棄數；異常保留重試，fork 後重初始化。</li><li>複雜度：log 入隊 O(1)，flush 每批 O(b) 且 b≤100；常駐記憶體 O(100) 條，I/O 按批攤銷。</li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>你有數十億條事件的流，需要記憶體有界地找出出現頻率最高的 top-K key。精確解是不可能的：你怎麼辦？</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>精確 top-K 在流式下不可能，必須給誤差界。方案：CMS（Count-Min Sketch）粗篩候選再精確計數；或 Space-Saving 直接給 freq&gt;N/K 的保證。記憶體 O(1/ε log 1/δ)。</p><ul><li>CMS 只高估，所以候選是超集；閾值取 N/K 下界。</li><li>候選進精確雜湊表，記憶體隨候選數而非基數。</li><li>Space-Saving 適合 K 很小、記憶體嚴格固定的場景，報告給上界。</li><li>分散式本地 sketch 可加合併；滑窗按時間片累加，防歷史熱點霸榜。</li><li>時間每事件 O(1)，空間 sketch O(寬度) 固定；邊界：候選近基數時精確表 O(N)、計數溢位。</li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>給定以 CIDR 表示的允許 IP 段，外加顯式的拒絕段，請高效實現 is_allowed(ip)，要支撐每秒數百萬次檢查。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>把 CIDR 做成字首結構：32 層二進位制 trie 或按字首長度分桶雜湊，最長字首匹配，deny 優先。百萬 QPS 要求 O(32) 查表、無分配、只讀快照。</p><ul><li>IPv4 32 位、IPv6 128 位，別假設只有 v4；CIDR 要規範化去重疊。</li><li>deny 覆蓋 allow 的語義要寫清，安全場景預設拒絕。</li><li>規則熱更新用不可變快照原子切換；RCU 或雙緩衝。</li><li>邊界：X-Forwarded-For 信任鏈、NAT、埠協議；統計命中率清腐爛規則。</li><li>時間線性掃 O(R)、二分 O(log R)，空間 O(R)；邊界：allow 全放行段與 deny 衝突、NAT 後源 IP 全同。</li></ul></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>一個 Spark 作業把一張 2 TB 的事實表與一張 50 GB 的維度表做 join，其中有一個拖後腿的 task 跑了其他 task 的 100 倍時間。請診斷並修復。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>典型 skew：熱點 key（NULL 或大 tenant）hash 後全落一個 task。先看 Spark UI 的 task 時長與 shuffle read 分佈，再按代價遞增修：AQE、加鹽、廣播、拆熱點。</p><ul><li>診斷：max/median task 時長差、groupBy(key).count() 找熱點、確認不是 key 膨脹。</li><li>先開 AQE skewJoin 並調高 shuffle 分割槽數，成本最低。</li><li>加鹽：熱點 key 加隨機字尾，維表 explode N 份，join 後再聚合。</li><li>50GB 維表超廣播閾值，強行廣播會 OOM；先裁列裁分割槽再考慮。</li><li>時間 shuffle join O(n log n)，熱點 task O(單 key 行數)；空間 O(shuffle)；邊界：熱點佔一成、維表重複扇出。</li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>一個 Structured Streaming 作業從 Kafka 讀、寫入 Delta 表。叢集在一個批次中途被殺掉並重啟。客戶會拿到重複行嗎？請從 checkpoint 和事務日誌的層面解釋。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>預設不會重複：checkpoint 的 offset/commit log 保證 micro-batch exactly-once，前提是 sink 事務化。Delta 按 batchId 冪等，重啟重跑不會追加重複行。</p><ul><li>offset log 記本批範圍，commit log 記已成功批次；重啟從最後提交後重跑。</li><li>Delta 用 txnAppId/txnVersion 做冪等，這是 exactly-once 的關鍵。</li><li>會重複：foreachBatch 裡非冪等外部寫、at-least-once sink、checkpoint 被換。</li><li>驗收用殺程序測試，重啟後 count 與源端一致；改 schema 常需新 checkpoint。</li><li>時間每批 O(批內記錄 + 一次提交)，空間為 checkpoint 狀態；邊界：首批發就掛無 commit log、換 checkpoint 重放。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">微調後訓練與對齊</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>什麼時候你會選擇微調而不是 RAG 或提示工程？如果要微調，LoRA 還是全量微調？</h3><div class="q-tags"><span class="iv-tag">微調後訓練與對齊</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>先看缺的是知識還是行為。知識新、私有、要引用→RAG；風格、格式、工具呼叫格式、領域推理→微調。資料少、視訊記憶體緊、要多版本→LoRA；資料大且要改能力分佈→全量。</p><ul><li>RAG：知識可更新可引用可權限控制；上限由檢索質量決定。</li><li>微調：改輸出分佈與格式、壓縮 prompt；知識會固化，更新要重訓。</li><li>LoRA r=8-64 只訓約 1% 引數，可熱插拔；QLoRA 4-bit 基座單卡可跑。</li><li>全量需萬級以上資料、多卡，小學習率+早停+混通用資料防遺忘。</li></ul><p class="q-src">原文答案：<li><a href="https://www.youtube.com/watch?v=lnfWvX66FUk" target="_blank" rel="noopener">AI 工程詳解：LLM、RAG、MCP、Agent、微調、量化</a><span class="iv-src">YouTube</span></li><li><a href="https://outcomeschool.com/blog/how-does-fine-tuning-work" target="_blank" rel="noopener">微調是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">評估與可觀測性</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>把一個能跑的 GenAI agent 原型推到企業生產環境。在 demo 與上線之間，你的檢查清單是什麼？</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>從 demo 到生產差在可靠、可觀測、可治理、可回滾。清單六塊：eval 迴歸、權限與工具安全、檢索質量、延遲成本、失敗處理、運維合規。</p><ul><li>建 100+ 條 gold 任務集含多輪與拒答，CI 跑回歸，judge 與人工對齊。</li><li>工具最小權限、引數白名單、寫操作二次確認、防檢索內容裡的注入。</li><li>超時重試冪等、最大步數與預算、失敗降級轉人工、會話狀態持久化。</li><li>prompt/模型/索引版本化，灰度回滾，trace 每步輸入輸出，成本告警。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">應用與前向部署場景</h2><p>2 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>客戶堅持要在他們的客服工單上微調一個開源模型，因為“我們想要自己的模型”。你認為 RAG 就能解決。你怎麼辦？</h3><div class="q-tags"><span class="iv-tag">應用與前向部署場景</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>別正面否決，先把「想要自己的模型」翻譯成可驗證需求：資料不出域、格式穩定、還是品牌風格。然後用客戶真實工單做三方對照：RAG、微調、兩者組合，讓指標裁決。</p><ul><li>澄清動機：合規/資料主權、延遲成本、輸出格式、還是感覺專屬。</li><li>抽 100-300 條真實工單，定義一次解決率、引用準確、人工修改率。</li><li>講清微調代價：知識更新要重訓、要標註、有遺忘風險、多一套版本。</li><li>折中：RAG+LoRA 管風格，或先 RAG 上線，用 bad case 積累再微調。</li><li>微調後知識過期或輸出退化即回滾到 RAG 基線；迴歸集守住一次解決率不掉。</li></ul></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>你四個月前交付的一個 agent 跑在一個 60 天后即將下線的基座模型上。你如何在不回退質量的前提下換模型？事先必須準備好什麼？</h3><div class="q-tags"><span class="iv-tag">應用與前向部署場景</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>考的是模型可替換性：前提是早已抽象成可配置並有評測與灰度。60 天分三段：建 eval 與 baseline、候選模型適配與迴歸、灰度加回滾演練。</p><ul><li>現在就該有：模型抽象層、prompt 配置化、離線 eval 集、線上 trace 取樣。</li><li>差異來源：tokenizer/chat template、工具呼叫格式、安全策略、上下文視窗。</li><li>用同一 eval 跑候選，diff 退化切片，做 prompt 適配或換候選。</li><li>1%→10%→50% 灰度，看成功率/格式合規/延遲/成本，設 kill switch。</li><li>失敗：候選在切片退化就回滾舊模型，灰度異常自動 kill switch 並雙跑對比。</li></ul></div></details></div></li></ol></section>
+</article>
+<nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

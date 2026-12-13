@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t9q0.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,7 +56,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>核心是四步：QKᵀ / √d → 加因果 mask（上三角 -inf）→ 按最后一维 softmax → 乘 V。用 PyTorch 的 masked_fill + softmax 即可，注意 dtype 与 mask 的广播形状。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点 + 公式）</summary>
+<details class="iv-answer"><summary>展开完整回答（4 节）</summary><div class="iv-answer-body iv-prose"><h3>形状与四步</h3><p>输入 q、k、v 形状为 <code>[B,H,T,d]</code>。四步：<code>s = q @ k.transpose(-2,-1) / sqrt(d)</code> 得到 <code>[B,H,T,T]</code>；加因果 mask；对最后一维 softmax；<code>p @ v</code> 得 <code>[B,H,T,d]</code>。d 用 <code>q.size(-1)</code> 取，不要硬编码，dropout 放在 softmax 之后、乘 v 之前。</p><h3>掩码与缩放</h3><p>mask 必须在 softmax 之前加到 scores 上，未来位置填 <code>-inf</code> 或 <code>torch.finfo(dtype).min</code>，填 0 等于让未来 token 正常参与加权。缩放除以 <code>sqrt(d)</code> 是因为点积方差随维度线性增长，不缩放会让 softmax 饱和成 one-hot，梯度几乎消失。</p><h3>数值与边界</h3><p>整行被 mask 掉时 softmax 会得到 NaN，<code>T=1</code> 和空序列要单独处理；fp16 下用 <code>-inf</code> 参与加法可能溢出，用 <code>finfo.min</code> 更稳。训练时关掉 causal mask 就是双向注意力；cross-attention 的 mask 来自另一端序列长度，形状是 <code>[T_q, T_k]</code>。</p><h3>复杂度与生产</h3><p>时间 <code>O(T²·d)</code>、显存 <code>O(T²)</code>，因为要物化注意力矩阵，T 到几万时既慢又爆显存。生产用 <code>F.scaled_dot_product_attention</code>，FlashAttention 后端分块计算、不落盘 T×T 矩阵，显存降到线性；手写版只用于理解与调试。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>mask 要在 softmax 之前加，且用 -inf 或极小值（-1e9），不能用 0。</li><li>缩放放在 QKᵀ 之后或预先缩放 Q 都可以，数值上等价。</li><li>批量维度：[B, H, T, d]；mask 形状 [T, T] 可广播。</li><li>生产环境用 F.scaled_dot_product_attention（FlashAttention 后端），手写只用于理解。</li></ul><pre><code>def attention(q, k, v, causal=True):
     d = q.size(-1)
     s = q @ k.transpose(-2, -1) / math.sqrt(d)   # [B,H,T,T]
@@ -65,9 +67,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
         s = s.masked_fill(mask, float(&#x27;-inf&#x27;))
     p = s.softmax(dim=-1)
     return p @ v</code></pre></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>mask 为什么不能用 0 填充？</strong></p><p class="iv-follow-a">softmax 里 0 是合法分数且会被正常加权；必须用 -inf 让它指数为 0，未来位置的概率质量才真正被排除，而不是只被分走一小部分。</p></li><li><p class="iv-follow-q"><strong>为什么除以 sqrt(d) 而不是 d？</strong></p><p class="iv-follow-a">点积是 d 个独立项之和，方差随 d 线性增长，除以 sqrt(d) 才把方差拉回 1 量级；除以 d 会让 logits 过小、分布过平。</p></li><li><p class="iv-follow-q"><strong>FlashAttention 数学结果不变为什么更快？</strong></p><p class="iv-follow-a">它把 Q/K/V 分块搬进片上 SRAM 逐块累加 softmax，避免 T×T 矩阵写回显存，瓶颈从带宽变成计算；结果是精确的，不是近似。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把未来位置 mask 成 0 分再 softmax，以为 0 分就等于不参与注意力计算。</p></li><li><p class="iv-wrong-a">省掉 1/sqrt(d) 缩放，认为后面的 LayerNorm 能补偿，实际 softmax 已经饱和、梯度消失。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/meituan.html">美团</a><a class="iv-tag" href="../companies/didi.html">滴滴</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -96,7 +100,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

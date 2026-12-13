@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t2q6.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,11 +56,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>语义漂移指嵌入空间里“看起来近但语义无关”的匹配，常见成因是领域语料与嵌入模型训练分布不匹配、长文档被截断、多语言混用、以及模型版本升级。检测靠人工标注的困难负样本、分桶召回率监控和嵌入分布漂移指标。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>近邻不等于相关</h3><p>嵌入空间里的距离只表示在训练分布下语义相近，不表示对当前任务有用。语义漂移就是这种错位：查询和文档向量很近，但文档答的不是这个问题。它通常不是模型坏了，而是语料分布和模型的训练分布对不上，所以换更大的模型往往也修不好，它更像数据与索引的问题，而不是模型容量问题。</p><h3>几个常见成因</h3><p>领域术语被模型当成通用词、长文档被截断后池化成一个大杂烩向量、多语言混在同一个索引、以及嵌入模型悄悄升级，都会造成漂移。最隐蔽的是长文档：一段里讲了五个主题，平均后的向量和任何一个主题都不接近，检索时既可能命中也可能完全不命中，表现为随机性。查询侧缺限定词同样会让向量落到宽泛区域。</p><h3>怎么发现</h3><p>离线靠困难负样本集：专门收集高分但不相关的配对，看新模型是否把它们压下去。线上按 query 类型分桶监控 recall、零结果率、引用点击率，再监控嵌入均值与协方差的变化。失败案例聚类常能直接暴露是哪一类语义被混淆，比看总均值有效得多，也能直接变成新的困难负样本。</p><h3>怎么缓解</h3><p>短期用混合检索和重排纠偏，让词面信号把跑偏的语义拉回来。中期做领域对比学习微调，用困难负样本训练，并保留通用集防退化。也可以按语言、产品线分索引，减少一个空间里塞太多主题。查询侧做实体扩展能补上缺失的限定词，这是最便宜的一招，不需要重训模型。</p><h3>版本要当变更管理</h3><p>换嵌入模型等于换整个向量空间，旧索引和新查询不可混用，必须全量重嵌并重跑评估集。稳妥做法是双写影子索引、并行对比一段时间再切流量。很多线上事故就发生在只升了模型没重建索引这种静默变更上，而且现象是相关性突然变差，很难第一时间归因，容易被当成数据问题排查很久。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>典型表现：查询“退款政策”召回“退货物流”，向量很近但答非所问。</li><li>检测：构造 hard negatives 评估集；线上按 query 类型分桶看 recall 与点击率；监控嵌入均值/协方差的漂移。</li><li>缓解：领域微调嵌入模型、加关键词混合检索、用 reranker 纠偏、按语言/领域分索引。</li><li>版本升级要重新跑评估集，嵌入模型换代常是“静默故障”的来源。</li></ul></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>升级嵌入模型为什么必须全量重嵌？</strong></p><p class="iv-follow-a">不同模型的向量空间不可比较，混用会让近邻关系完全错乱。旧向量留在库里就是一批随机噪声，查询再准也召不回正确文档，只能全量重建。</p></li><li><p class="iv-follow-q"><strong>线上怎么尽早发现漂移？</strong></p><p class="iv-follow-a">监控召回分数分布与零结果率的分桶变化，结合追问率和差评聚类。只看总均值会被热门 query 掩盖，长尾坏了也看不出来，分桶才看得出是哪类问题退化。</p></li><li><p class="iv-follow-q"><strong>微调嵌入模型有什么风险？</strong></p><p class="iv-follow-a">小数据集容易过拟合到评估集，通用语义能力退化。要留通用测试集和困难负样本，并监控跨领域召回是否下降，否则会换来领域内涨分、整体变差。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">向量距离近就说明语义相关，可以直接把相似度当相关性分数用，连重排都可以省掉，简单直接。</p></li><li><p class="iv-wrong-a">换嵌入模型只要接口兼容，旧索引可以继续用，不必全量重嵌，向量维度一样就行，不必重建。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cohere.html">Cohere</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -87,7 +91,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

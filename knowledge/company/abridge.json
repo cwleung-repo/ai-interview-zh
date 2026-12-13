@@ -1,0 +1,113 @@
+{
+ "abridge-q1": {
+  "short": "先给结论：编码没有单一门槛，要按码类分层——HCC/风险调整要求极高 precision，E&M 等级要文档支持。路径是证据抽取 → 候选码 → 规则校验 → 置信度分流，低置信不给码。",
+  "points": [
+   "链路：对话 → 证据 span（诊断/症状/药物/时间/严重度）→ ICD-10-CM 候选 → 编码规则校验。",
+   "门槛分层：HCC 错误带来审计与欺诈风险，precision 优先；漏码是收入损失，可靠提示医生补。",
+   "构建：规则 + 码表检索 + LLM 候选，再用独立校验器做蕴含；低置信交编码员或医生确认。",
+   "评估：与专业编码员按码类的一致性（precision/recall、Kappa）、拒付率；upcoding 比漏码严重得多。"
+  ],
+  "formula": "dialogue -> evidence spans -> ICD-10-CM candidates -> rule check -> confidence split\nmetric: per-code precision/recall, kappa, denial rate"
+ },
+ "abridge-q2": {
+  "short": "按「就诊结束到草稿可见」倒推：流式 ASR 在诊中就跑完大半，LLM 生成是主要成本，目标通常几十秒内。钱花在长上下文 prefill、ASR 的 GPU 小时与合规存储。",
+  "points": [
+   "预算链：音频流式上传 → ASR（RTF < 1，诊中完成）→ 分离 → LLM 生成 → 引用对齐 → EHR 写入。",
+   "目标：医生离开诊室前看到草稿；超时不如先给前几段再增量补全。",
+   "成本大头：LLM prefill（一次就诊几千到几万 token）× 就诊量，其次 ASR GPU 与音频存储。",
+   "优化：诊中流式转写、分段增量生成、小模型分诊 + 大模型关键段、模板缓存；失败是诊后批量跑。"
+  ],
+  "formula": "T_total = t_upload + t_asr + t_llm + t_align + t_write\ntarget: 草稿在医生离开诊室前可见（几十秒量级）"
+ },
+ "abridge-q3": {
+  "short": "把用药清单当 ASR 的偏置词表，只在「发音相近 + 上下文支持」时纠正拼写；绝不能因为清单里有就把没说的药补进去。冲突时保留原话并标记给医生。",
+  "points": [
+   "正向一：药名进 biasing 词表，提升声学层对生僻药名的识别；品牌名与通用名都覆盖。",
+   "正向二：作为后处理纠错候选约束——只在编辑距离近且剂量/频次吻合时才替换。",
+   "防反噬一：清单可能过期（停药换药），不能把「清单里有」当成「这次提到了」的证据。",
+   "防反噬二：不能把清单里的药插入转写或病历，那是幻觉；评估分开测药名 WER、误改率与漏改率。"
+  ],
+  "formula": "bias: hotwords = meds(chart)\nrewrite iff edit_dist(音似) 低 and context(剂量/频次) 支持"
+ },
+ "abridge-q4": {
+  "short": "草稿医嘱的链路是「对话 → 意图与实体 → 标准编码 → 校验 → EHR 工具调用 → 医生确认」。关键设计：只生成草稿、不自动提交，每个 order 能指回对话证据。",
+  "points": [
+   "抽取：order 类型（化验/影像/转诊/处方）、项目名、优先级、指征；映射 LOINC/SNOMED/NDC。",
+   "校验：过敏禁忌、重复用药、剂量范围、保险与事先授权；不通过降级为建议并提示原因。",
+   "工具：FHIR ServiceRequest/MedicationRequest，结构化 schema + 参数校验 + 幂等键。",
+   "人在环：医生逐条确认才能提交，系统绝不自动下单；评估看 order 准确率与医生修改率。"
+  ],
+  "formula": "dialogue -> {type, item, code, indication} -> validate -> FHIR draft -> clinician approve"
+ },
+ "abridge-q5": {
+  "short": "回写 Epic 的风险集中在接口形态、幂等与权限、医生编辑冲突三处。设计上要写草稿态 + 显式插入动作 + 全链路审计，避免覆盖医生修改或写出未签名文档。",
+  "points": [
+   "接口：FHIR DocumentReference 或 Note 编辑器插入；处理作者、时间、文档类型与签名状态映射。",
+   "幂等：同一就诊重复写入会产生重复笔记；用就诊 id + 版本号做幂等键，失败进死信队列。",
+   "冲突：医生已在 EHR 改过，回写会覆盖；要检测版本冲突提示合并，而不是盲写。",
+   "权限审计：服务账号最小权限、每次写入记录来源与操作者；格式长度与 HL7 版本差异也要验。",
+   "指标：回写成功率、冲突率、重复笔记率与 p99 时延；每次写入可审计追溯来源。"
+  ],
+  "formula": "idempotency_key = (encounter_id, note_version)\nwrite mode = draft + explicit insert, never overwrite"
+ },
+ "abridge-q6": {
+  "short": "两位好医生写出不同病历，说明不存在单一参考答案：评估拆成「事实一致性、完整性、准确性、可用性」四维，用 rubric + 多参考 + 盲评，而不是文本相似度。",
+  "points": [
+   "维度：与对话证据的事实一致性（最重要）、关键要素完整、无幻觉、可读与简洁。",
+   "方法：多份医生参考 + 结构化 rubric；LLM-judge 先与人工校准，再做 pairwise 盲评。",
+   "别用 BLEU/ROUGE：病历是自由文本，措辞差异大但都正确，n-gram 相似度会误判。",
+   "一致性检验：评分者间 Kappa 低说明 rubric 定义模糊，先修 rubric；下游看编辑距离与拒付率。"
+  ],
+  "formula": "score = Σ_d w_d · rubric_d,  d ∈ {fact, completeness, safety, style}\nKappa >= 0.6 才可用"
+ },
+ "abridge-q7": {
+  "short": "编辑率混合了「修正错误」与「个人风格」两种信号，还会被「不读直接签」拉低。要改埋分类化指标：编辑类型、编辑距离、签名前停留时间、逐句接受率、下游编码与拒付。",
+  "points": [
+   "掩盖一：整段删掉重写编辑率很高但病历可用；改标点也计入，噪声大。",
+   "掩盖二：低编辑率可能是没读就签，时间压力下尤其危险，比高编辑率更糟。",
+   "掩盖三：不同专科与医生的基线差异大，跨人群比较没意义，要按人做基线。",
+   "改埋：编辑类型分类（事实纠正/补充/删除/格式）、段落编辑距离、看到草稿到签名的时间、逐句接受。"
+  ],
+  "formula": "edit_rate = edited_chars / total_chars  (信息量低)\n替代: {fact_fix, omission, style, format} 计数 + 停留时间"
+ },
+ "abridge-q8": {
+  "short": "当成安全事件：展示前用「无依据断言检测」拦住——每个临床事实必须有对话 span 支持，药物实体要同时出现在对话或病历既有清单里，否则阻断或高亮待确认。",
+  "points": [
+   "生成侧：要求模型输出引用（turn id + span），做存在性校验，编造引用直接判失败。",
+   "生成后：抽取药物/剂量/频次实体，与对话实体集合比对；不在集合也不在既有清单 → 拦截。",
+   "独立校验：用 NLI/蕴含模型判断该句是否被引用片段支持，不要依赖生成模型自检。",
+   "处置与根因：阻断或红色高亮并记录事件与模型版本；查 ASR 幻觉、检索污染、prompt 注入并进回归集。"
+  ],
+  "formula": "unsupported(s) = not exists span: entail(span, s)\nmeds(note) ⊆ meds(dialogue) ∪ meds(chart)"
+ },
+ "abridge-q9": {
+  "short": "span 级出处要在生成时产出结构，而不是事后猜：每句带 turn id 与字符区间，UI 可反查音频。难点是摘要句跨多个 span、否定与时态、说话人归属。",
+  "points": [
+   "数据模型：note 段落 → 句子 → [turn_id, char_start, char_end, timestamp]；转写不可变且带词级时间戳。",
+   "生成：模型输出引用再校验存在性；不可靠时改后处理对齐（句与对话句做蕴含匹配取最佳 span）。",
+   "UI：hover 高亮原文并跳音频时间点；无出处句子必须显式标注「无直接依据」。",
+   "难点与指标：摘要跨多 turn、否定句、时态条件、重叠语音归属；看覆盖率、span 精确率、编造引用率。"
+  ],
+  "formula": "span* = argmax_span sim(emb(sent), emb(span)) s.t. entail(span, sent)\nstore: (note_id, sent_idx) -> [(turn_id, start, end)]"
+ },
+ "abridge-q10": {
+  "short": "PHI 影响的是架构边界，不只是加密：谁能接触数据、数据在哪处理、日志留什么。原则是能不出去就不出去——原始音频与完整转写留本地，第三方只接去标识化文本且有 BAA。",
+  "points": [
+   "范围：音频、转写、病历、时间戳与就诊元数据都可能构成 PHI；先做分类与最小化。",
+   "架构：区域内处理、传输与静态加密、密钥隔离、访问审计、留存删除策略；日志必须脱敏。",
+   "第三方：只有签 BAA 且零留存的企业端点能接触 PHI；能本地跑的（ASR、嵌入）就别外发。",
+   "去标识：姓名/DOB/MRN/地址/日期换占位符，输出后回填；小心间接标识（罕见病 + 邮编）。"
+  ],
+  "formula": "allowed: local ASR + de-identified text -> BAA-covered LLM\nnot allowed: raw audio / full transcript -> 无 BAA 的 API"
+ },
+ "abridge-q11": {
+  "short": "构建顺序是「采集与分层评测 → 领域适配 → 说话人分离 → 持续错误挖掘」。核心指标不是总体 WER，而是药名与剂量的召回，因为那才影响病历安全。",
+  "points": [
+   "数据：真实诊室采集（知情同意）、远场麦克风、2–3 人重叠语音、多口音与噪声，按场景分层。",
+   "适配：医疗词表与药名 biasing、领域微调、数字剂量格式；口音与语速做数据增广。",
+   "前端：VAD、去噪与回声消除、说话人分离与重叠处理；谁说的直接决定病历归属。",
+   "评测与闭环：分层 WER + 关键实体召回；错误挖掘、主动学习低置信片段、灰度 A/B，警惕总体好但药名差。"
+  ],
+  "formula": "WER = (S + D + I) / N\n关键: med_recall = 正确药名 / 总药名, 按口音/SNR 分层"
+ }
+}

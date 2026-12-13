@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harvey 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Harvey 的 AI 工程面試題：11 道，覆蓋 7 個板塊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../companies/harvey.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article" style="--group:var(--ink)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Harvey</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">AI 原生應用公司</p>
+<h1>Harvey</h1>
+<p class="iv-meta"><span class="iv-kind">11 道專屬題</span><span class="iv-min">7 個板塊</span><span class="iv-min">11 道有答題思路</span><span class="iv-min">3 道通用題</span></p>
+</header>
+<div class="notes">
+<div class="note"><h2>覆蓋崗位</h2><p>軟體工程師、ML / 應用 AI 工程師、前向部署工程師、研究工程師(法律領域)。</p></div>
+<div class="note"><h2>公開報道的面試流程</h2><p>招聘官初篩 → 結對編碼輪 → 一場關於法律工作流系統的架構彙報輪 → 一輪評估設計 → 一輪客戶/合作方場景。領域上的嚴謹與有據可依，比演算法謎題更重要。</p></div>
+<div class="note"><h2>另外還要準備</h2><p><a href="../index.html">跨公司通用面試題</a>中標註 Harvey 的題目，分佈在 <a href="../topics/t2.html">RAG 與檢索</a>、<a href="../topics/t5.html">評估與可觀測性</a>、<a href="../topics/t9.html">編碼與資料結構</a>。</p></div>
+</div>
+<section class="iv-section"><h2 class="iv-label">這家公司會問的通用題（3）</h2>
+<div class="iv-related"><ul><li><a href="../q/t2q11.html">如何把生成答案中的每一項主張都歸因到具體的檢索片段？</a></li><li><a href="../q/t5q1.html">當沒有標註真值、專家又很貴時，如何構建評估集？</a></li><li><a href="../q/t9q9.html">實現一個帶重疊、且絕不切斷語義單元的文字分塊器。</a></li></ul></div></section>
+<section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
+<p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">編碼與資料結構</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
+<div class="q-body"><h3>結對編碼：為一個法律文件寫一個分塊器，要求絕不切斷一個條款，並且帶上足夠上下文，使檢索出來的塊是自包含的。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>先解析成結構樹（標題/條款編號/段落），以條款為最小不可分單元；超長條款按子項或句子切，但每塊都要帶“協議名+章節路徑+定義引用”字首，保證脫離原文也能讀懂。</p><ul><li>解析用版面模型識別 Article/Section/Clause 與表格，保留 offset 以便回引原頁。</li><li>不可分：一個 clause 的 (a)-(f) 必須同塊；超上限按子項切並給每塊加條款頭。</li><li>自包含字首+跨條款引用時注入被引定義原文；表格單獨成塊並保留表頭。</li><li>目標 400-1200 token，只在條款邊界切、0 重疊；抽 50 份人工驗切點與可讀性。</li><li>複雜度：解析與切分 O(文件字元數) 單遍，記憶體 O(文件+輸出塊 token)；無二次全量掃描。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/chunking-strategies-for-rag" target="_blank" rel="noopener">RAG 的分塊策略</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">RAG 與檢索</h2><p>2 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>一位律師問的是一份 200 頁的信貸協議，其中第 140 頁的關鍵條款依賴於第 8 頁的一個定義術語。你如何構建檢索才能把這件事做對？</h3><div class="q-tags"><span class="iv-tag">RAG 與檢索</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>考定義回填+結構感知：把定義條款單獨建術語表索引；檢索到 p140 條款時解析其中的定義術語，去術語表取原文，作為附加上下文一起送模型，並保留章節路徑與交叉引用圖支援多跳。</p><ul><li>兩張表：條款塊索引+定義術語表（term→定義原文、頁碼、作用域）。</li><li>識別模式：“X” means…、as defined in Section Y，注意引號與大小寫變體。</li><li>先定位條款，再解析其術語引用並注入定義；按 doc_id 與 section 過濾作用域。</li><li>交叉引用建邊支援 2 跳；每個注入定義帶 § 與頁碼標籤可點回。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/chunking-strategies-for-rag" target="_blank" rel="noopener">RAG 的分塊策略</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>什麼時候你會把一整份合同放進上下文視窗，而不是在其上做檢索？請用數字為你的答案辯護。</h3><div class="q-tags"><span class="iv-tag">RAG 與檢索</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>判據是 token 預算與任務形態：單份合同 5k-100k token，若 ≤視窗 1/3 且要全域性一致性（交叉引用、條款衝突）就整份放；遠超視窗、只問區域性、或多文件比對就檢索。成本上用算式：整份每次付全量 prefill。</p><ul><li>量級：按 1.5k token/頁，50 頁≈7.5 萬 token，128k 視窗可放但已過半；200 頁≈30 萬裝不下。</li><li>整份適用：整體風險、條款衝突、生成摘要；檢索適用：某條怎麼規定、上限多少、兩版差異。</li><li>長上下文有 lost in the middle，關鍵條款在中間會掉；檢索能把證據放頭尾。</li><li>折中：先整份抽目錄與關鍵條款，再按問題檢索細節；多問用 prefix cache 攤薄。</li></ul><pre><code>200 頁 ≈ 1.5k token/頁 → 30 萬 token；128k 視窗裝不下
+成本 ∝ context_tokens × 單價 × QPS</code></pre><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms" target="_blank" rel="noopener">LLM 中的中間遺忘問題</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">Agent 與工具呼叫</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>設計一個 agent：輸入一份 NDA 草稿，輸出一份按事務所 playbook 修訂過的 Word 文件，而不是一段聊天回覆。</h3><div class="q-tags"><span class="iv-tag">Agent 與工具呼叫</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>這是文件生產不是聊天：解析 docx（含 tracked changes/批註）→按 playbook 逐條比對→生成帶修訂痕跡與批註的 .docx→回讀校驗。規則可確定性匹配的走規則，模糊語義用 LLM 判定並給理由與置信度。</p><ul><li>輸入解析用 python-docx/OOXML，保留段落 id 以定位修訂，tracked changes 要能讀寫。</li><li>playbook 每條=觸發條件+期望立場+可接受變體+升級條件。</li><li>輸出 w:ins/w:del（Word 修訂標記）加批註“依據 playbook 第 N 條”，保留原格式與編號。</li><li>校驗：回讀確認修訂位置正確；低置信或高風險（責任、賠償、管轄）標人工複核。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系統設計</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>請闡述一個工作流的架構：按一份 18 項問題的盡調清單審查 5,000 份合同，並輸出一張審查網格表。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>這是批次抽取+一致性比對，不是 5,000 次聊天。先給 18 題定 schema（型別、判定規則、缺失填什麼），文件解析一次、18 題共享上下文，分片並行冪等斷點續跑，最後彙總成網格帶引用與置信度。</p><ul><li>每題欄位型別：布林/列舉/金額/日期/文字，明確 N/A 與未知的區別。</li><li>抽取混合規則（條款定位）與 LLM（語義判定），強制輸出引用段落與置信度。</li><li>網格每格含值、頁碼條款、置信度、模型版本；按列排序與差異高亮。</li><li>質量：100 份金標算每題 P/R，低分題改 prompt/規則；人工只複核低置信+高風險格。</li><li>失敗：無引用或置信度低就標人工複核，整列失敗可回滾重跑；監控每題 P/R 與 p99。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">評估與可觀測性</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>一個新的前沿模型釋出了，在你們的基準上分數更高。在它到達客戶之前會發生什麼？</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>上線前過四關：基準之外的多維評估（真實任務、長文、引用、拒答）、迴歸與對抗（舊能力、注入、越獄）、法律專家評審與幻覺抽檢、成本延遲與部署形態。分數更高只說明在這套題上更好。</p><ul><li>評估擴容：held-out 集、脫敏客戶任務、長文件與表格、多語言。</li><li>迴歸：歷史失敗集與金標題，確認引用與拒答能力沒退。</li><li>安全：提示注入、越權工具呼叫、PII 洩漏的紅隊集；法律場景加錯誤建議檢測。</li><li>灰度 1-5% A-B 看任務完成率、引用點選、人工改寫率；保留舊模型可按租戶切換。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">安全安保與負責任 AI</h2><p>3 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>Harvey 答案裡的每一條斷言都要能鏈回具體段落。請設計這套落地(grounding)系統，並告訴我你會如何度量“無支援主張率”。</h3><div class="q-tags"><span class="iv-tag">安全安保與負責任 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>強制先證據後生成：檢索返回帶 span id 的段落，模型輸出結構化 claim+citation，再由獨立 NLI/校驗器判定每條 claim 是否被該段落支援；不支援的攔截、降級或標未證實。無支援主張率=未透過數/總 claim 數。</p><ul><li>citation 指向 paragraph_id+char span，不是文件級；claim 切到句或從句。</li><li>校驗：NLI（premise=段落，hypothesis=claim）+規則（數字、日期、否定極性）。</li><li>處置：unsupported 刪句，partial 加限定，矛盾換更權威段落重試。</li><li>每週 300-500 條人工雙標校準閾值；按 doc_type 與 claim 型別分桶報告。</li></ul><pre><code>unsupported_rate = |無有效支援的 claim| / |全部 claim|</code></pre></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>一次 agentic 研究查詢返回的備忘錄引用了一個已被推翻的判例。這個問題會在哪裡被攔住？</h3><div class="q-tags"><span class="iv-tag">安全安保與負責任 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>四道關卡：檢索層給判例掛狀態（good law/overruled/superseded，含後續歷史）、生成層約束只引 good law、校驗層做引用存在性+狀態+命題一致性三查、釋出前律師複核。靠模型“記得它被推翻”不可靠。</p><ul><li>狀態來源用官方 citator/法院更新，過期在排序裡降權或剔除；jurisdiction 過濾。</li><li>生成約束：只找到被推翻判例時必須顯式說明並提示現行法。</li><li>校驗三查：案號真實存在（防編造）、當前有效、該判例確實支援該命題。</li><li>對每個引用查 cited by/subsequent history；無法確認狀態一律降級“需人工核實”。</li></ul></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>同一家事務所的兩位合夥人正處在一筆交易的對立雙方。請在普通多租戶之上，為他們設計資料隔離。</h3><div class="q-tags"><span class="iv-tag">安全安保與負責任 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>普通多租戶是租戶間隔離，這裡同一租戶內還要事項級隔離：把邊界下沉到 matter/deal，權限、索引、快取、日誌、上下文都按 matter 分割槽，跨 matter 檢索由策略層預設拒絕。</p><ul><li>隔離鍵 (firm,matter_id,side)，使用者對每個 matter 單獨授權，可在不同事項扮買方或賣方。</li><li>ABAC：每次檢索/生成帶 matter_id，策略引擎校驗預設拒絕。</li><li>索引物理分割槽或行級過濾加強制注入；檢索、embedding、字首快取都按 matter 分鍵。</li><li>建倫理牆名單檢測同一 deal 雙方關聯；紅隊覆蓋雙角色、組權限重疊、matter_id 偽造。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">應用與前向部署場景</h2><p>2 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>估算在一個包含 5,000 份文件的資料室上跑一遍盡調工作流的成本與週期，並告訴我你會先拉哪個槓桿。</h3><div class="q-tags"><span class="iv-tag">應用與前向部署場景</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先算量：5,000 份×30-60 頁≈15-30 萬頁≈3-6 億 token。第一槓杆不是換便宜模型，而是“解析一次、18 題共享結構化表示”，把逐題全讀變成按題裁剪 2-4k token；再疊批處理與快取。</p><ul><li>口徑：文件×頁×每頁 1.5k token，加重試係數 1.2-1.5 與輸出 token。</li><li>若每題全文件送入=9 萬次長上下文呼叫，成本爆炸，這是要避免的基線。</li><li>槓桿順序：共享解析與檢索→按題裁剪上下文→批處理/快取/去重→小模型初篩。</li><li>週期瓶頸常在 OCR 解析與人工複核；複核只覆蓋低置信+高風險，按 10-20% 抽檢估工時。</li></ul><pre><code>5000 docs × 40 pages × 1.5k tok ≈ 3 億 token (input)
+18 題 × 5000 = 9 萬次呼叫（若每題全讀）</code></pre></div></details></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>一位合夥人反饋說，Harvey 在審查一份合同時漏掉了一個控制權變更條款。請排查。</h3><div class="q-tags"><span class="iv-tag">應用與前向部署場景</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>按漏檢漏斗倒查：解析是否丟該條款（掃描/表格/附件）→分塊是否切斷→檢索是否沒召回（同義表述）→schema 是否只匹配字面→輸出是否被置信度過濾→人審是否跳過。每層都要能單獨復現。</p><ul><li>復現：拿原文件與當時模型/prompt/索引版本重跑，能復現再定位。</li><li>change of control 常在定義條款或附件裡，檢查 OCR、表格、展品是否漏解析。</li><li>檢索要覆蓋同義：change in control、merger、sale of substantially all assets。</li><li>修復：同義詞表+定義回填+20 份各類寫法迴歸集；UI 把“未找到”改為“未檢出，建議人工確認”。</li><li>漏檢迴歸集失敗即回滾 prompt/索引版本；監控條款召回率、誤報率與人工複核耗時。</li></ul></div></details></div></li></ol></section>
+</article>
+<nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

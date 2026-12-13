@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t7q5.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,11 +56,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>ASR 除了 WER 还要看：实体/数字/专有名词准确率、标点与分段、时间戳对齐、延迟、以及下游任务成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韵律与情感、说话人相似度、以及流式首包延迟。没有唯一答案时用成对比较 + 人工评分校准自动指标。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>WER 不够用</h3><p>WER 会被文本归一化规则操纵：去标点、数字转写、繁简统一都能让数字变好看，报告时必须写清预处理。更重要的是错误分布：实体、数字、专有名词错一个，代价远高于虚词错三个，所以要单独报实体错误率，而不是只给一个总数。同一套系统换个归一化脚本，WER 就能差出好几个点。</p><h3>ASR 还要看什么</h3><p>标点与分段影响可读性与下游理解；时间戳对齐决定字幕与检索能不能用；流式场景要看部分结果的稳定度与延迟，而不只是最终 WER。最实用的是下游任务成功率：转写对了但答错了，对用户来说等于没用。标点与时间戳在字幕、会议记录这类产品里是硬指标，不是锦上添花。</p><h3>TTS 看什么</h3><p>自然度用 MOS 或 CMOS，可懂度用反向 ASR 的 WER，韵律与情感要看是否与语义匹配，说话人相似度用 SECS，流式还要报首包延迟。单一 MOS 高分掩盖不了“念数字时断句奇怪”这类问题，听感好坏往往是多个指标的组合。听测要覆盖数字、专名与长句三类难例。</p><h3>自动指标与人工</h3><p>UTMOS、SECS 这类自动指标与人工 MOS 相关性有限，适合做筛选，不适合做验收。关键决策要用成对比较加人工评分校准，并固定听测环境与设备；否则换个耳机，结论就会翻转。筛选用自动指标、验收用人工，是性价比最高的组合，反过来做成本会失控。</p><h3>端到端评估</h3><p>最终要评“语音进、语音出”的任务成功率，而不是把分段指标加权平均。典型失败是平均 WER 很好但领域词全错、MOS 很高但打断后接不上。端到端场景要覆盖打断、插话、噪声与弱网，这些只有整条链路一起测才暴露得出来。上线后再把打断率与重试率并入完成率。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>WER 会被正常化规则操纵（去标点、数字转写），报告时要说明预处理。</li><li>领域词表：医疗/法律术语错误代价远高于普通词，要单独统计。</li><li>TTS 自动指标（UTMOS、SECS）与人工 MOS 相关性有限，关键决策要人工。</li><li>端到端：用“语音进、语音出”的任务成功率评估，而不是分段指标。</li></ul></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 WER 相同的系统体验可能差很多？</strong></p><p class="iv-follow-a">错误落点不同：错在虚词几乎无感，错在金额、药名、人名就完全不可用；还要看错误是否集中在某类实体或某个口音上，所以报告要按实体类型分开。</p></li><li><p class="iv-follow-q"><strong>TTS 的 MOS 怎么测才可信？</strong></p><p class="iv-follow-a">固定设备与环境、足够多的听测者、随机化顺序并报置信区间；跨系统比较用 CMOS 更稳，单系统的绝对 MOS 容易被语境拉高。</p></li><li><p class="iv-follow-q"><strong>端到端任务成功率怎么设计？</strong></p><p class="iv-follow-a">从真实话术里抽任务，语音输入、语音输出，由人判断是否完成；同时记录轮次、打断次数与耗时，才能区分模型问题与流程问题，并保留原始录音。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只看 WER 平均值就判断 ASR 好坏，既不区分实体错误，也不按口音与语言对切片。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -87,7 +91,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -1,0 +1,329 @@
+{
+ "meituan-q1": {
+  "short": "先说结构：输入→多头注意力→残差+LN→FFN→残差+LN，再讲堆叠。FFN 是逐位置两层 MLP(d→4d→d)，注意力只做加权平均（凸组合），非线性与容量几乎全靠 FFN，约占每层参数 2/3，不能省。",
+  "points": [
+   "注意力是跨位置凸组合，权重非负且和为 1，做不了特征的非线性组合。",
+   "FFN 对每个 token 独立作用：升维 4d 再降回，等价于逐位置的小型键值记忆。",
+   "参数账：注意力约 4d²、FFN 约 8d²，FFN 占约 2/3，是容量主要位置。",
+   "现代用 pre-norm+残差、RMSNorm、RoPE、SwiGLU；post-norm 深层难训。"
+  ],
+  "formula": "每层参数 ≈ 4d² (QKVO) + 8d² (d→4d→d)，FFN 占比 2/3"
+ },
+ "meituan-q2": {
+  "short": "先写全 Attention=softmax(QKᵀ/√d_k+mask)V，说明按行 softmax、缩放防饱和；再按多头/共享 KV/稀疏/线性四条线分类，最后点明 FlashAttention 只改 IO 不改数学。",
+  "points": [
+   "公式三要素：1/√d_k 缩放、causal mask 置 -inf、softmax 沿最后一维。",
+   "多头：每头独立投影到 d_head 再拼回过 W_o，总计算量与单头 d_model 相当。",
+   "省 KV 一族：MQA 全共享、GQA 分组共享、MLA 低秩压缩，都为 decode 省带宽。",
+   "FlashAttention 分块+在线 softmax 省显存，结果与标准注意力等价，别当新机制。"
+  ],
+  "formula": "Attention(Q,K,V)=softmax(QKᵀ/√d_k+M)V\nMHA=Concat(head_1..head_h)W^O\n复杂度 O(n²·d)"
+ },
+ "meituan-q3": {
+  "short": "MLA 把 K、V 联合低秩压缩成 latent c，只缓存 c，另存一路解耦 RoPE key 保位置；每层每 token 缓存从 2·h·d_head 降到 (d_c+d_r)，效果通常优于 GQA。",
+  "points": [
+   "c 由输入降维得到，K=W_DK·c、V=W_UV·c，推理只需缓存 c 即可复原。",
+   "RoPE 与低秩矩阵不可交换，所以单独存 d_r 维 decoupled key。",
+   "推理可把 W_DK/W_UV 吸收进 W_q/W_o，省掉每次反投影。",
+   "代价是多一组投影、实现复杂；收益是长上下文高并发下 KV 显存大降。"
+  ],
+  "formula": "MHA: 2·h·d_head·bytes；MLA: (d_c+d_r)·bytes（每 token 每层）"
+ },
+ "meituan-q4": {
+  "short": "主线是改 RoPE 频率而非硬改位置：调大 base 让低频维度拉长、高频几乎不动（NTK-aware）；YaRN 加分频段插值与注意力温度。Qwen2.5 公开配置把 rope_theta 调到 1e6（1M 用 1e7），rope_scaling 为 null，并不是 dynamic NTK。",
+  "points": [
+   "位置插值 PI：pos 按 s 压缩，等价整体降频，简单但短上下文性能下降。",
+   "NTK-aware 不改 pos，按维度缩放频率，高频少动、低频多拉伸。",
+   "YaRN 低频插值、高频不动、中间平滑，再乘 1/√t 温度稳住 attention 熵。",
+   "外推不免费：超出训练长度太多仍退化，需长上下文继续预训练或 YaRN 微调。"
+  ],
+  "formula": "PI: pos'=pos/s\nNTK: theta_i'=theta_i·s^(d/(d-2))"
+ },
+ "meituan-q5": {
+  "short": "MoE 用路由器+N 个专家替换 FFN，每个 token 独立路由、只激活 top-k，是 token 维度稀疏，参数大但单 token 计算小；均衡靠 aux loss 或 capacity factor 加溢出丢弃。",
+  "points": [
+   "路由 g=softmax(x·W_r) 取 top-k，输出 Σ g_i·Expert_i(x)，权重再归一。",
+   "激活粒度是 token：同一 batch 不同 token 走不同专家，不是整批同专家。",
+   "均衡 aux=N·Σ f_i·P_i（系数 1e-2 量级），或 capacity factor≈1.25 加 drop。",
+   "常见故障：路由塌缩、专家并行 all-to-all 瓶颈；用 z-loss/jitter 缓解。"
+  ],
+  "formula": "g=softmax(x@Wr); w,idx=g.topk(k); w/=w.sum(); y=Σ w_i·E_i(x)"
+ },
+ "meituan-q6": {
+  "short": "都是 16 位：fp16 是 1+5+10，bf16 是 1+8+7。bf16 指数 8 位、范围同 fp32，不易溢出，训练首选；fp16 尾数更准但要 loss scaling。",
+  "points": [
+   "bf16 范围约 1e-38~3e38；fp16 最大 65504，小梯度直接下溢成 0。",
+   "fp16 需 GradScaler 放大 loss；bf16 不需要，累加仍建议 fp32。",
+   "主流混合精度：bf16 前后向 + fp32 主权重与 Adam m/v（12 字节/参数）。",
+   "A100/H100 两者同速，旧卡 fp16 更快；推理用 bf16 更稳且省一半显存。"
+  ],
+  "formula": "fp16:1+5+10 max65504；bf16:1+8+7 range≈1e-38~3e38"
+ },
+ "meituan-q7": {
+  "short": "分四层：算法层（MQA/GQA/MLA、滑窗稀疏）、kernel 层（FlashAttention 分块+在线 softmax）、缓存层（PagedAttention、KV 量化）、并行层（TP/SP）。",
+  "points": [
+   "朴素注意力要物化 n×n 分数矩阵；32k 单头 bf16 就 2GB，这是第一刀。",
+   "FlashAttention 显存从 O(n²) 降到 O(n)，还减少 HBM 读写。",
+   "decode 主开销是 KV：GQA/MLA 降维、KV 量化、PagedAttention 消碎片。",
+   "再往上：前缀缓存、滑窗+全局 token、KV offload；训练用 activation checkpointing。"
+  ],
+  "formula": "score 显存 = h·n²·bytes；n=32768 单头 bf16 ≈ 2 GiB"
+ },
+ "meituan-q8": {
+  "short": "ZeRO 逐级切分：stage-1 切优化器状态，stage-2 再切梯度，stage-3 连参数也切。区别在每卡是否持完整权重：stage-2 前向不通信，stage-3 每层前要 all-gather，通信约 1.5 倍。",
+  "points": [
+   "显存账：bf16 权重 2 + 梯度 2 + fp32 主权重与 Adam 12 = 16 字节/参数。",
+   "stage-2 每卡 ≈ 2Φ+14Φ/N，仍持完整权重；stage-3 ≈ 16Φ/N。",
+   "选型：放得下用 stage-2（快），放不下用 stage-3/FSDP，再不够叠 TP/PP。",
+   "FSDP 与 stage-3 同思路，按 layer all-gather，PyTorch 原生首选。"
+  ],
+  "formula": "总状态≈16Φ；stage-2≈2Φ+14Φ/N；stage-3≈16Φ/N"
+ },
+ "meituan-q9": {
+  "short": "流式不是算得更快，而是把感知延迟从“整段生成”降到“首 token”：自回归本来就逐 token 产出。协议主线 SSE(text/event-stream)，内部服务用 gRPC streaming，双向用 WebSocket。",
+  "points": [
+   "不流式则用户要等 decode 全部结束，TTFT 等于整段生成时长。",
+   "SSE：Content-Type text/event-stream，帧为 data: {...}，后空一行，浏览器自动重连。",
+   "工程坑：关代理缓冲、心跳保活、客户端断开要取消后端生成。",
+   "结构化输出流式要处理不完整 JSON，发增量字段事件而非整段对象。"
+  ],
+  "formula": "event: delta\ndata: {\"choices\":[{\"delta\":{\"content\":\"..\"}}]}"
+ },
+ "meituan-q10": {
+  "short": "LoRA 冻结原权重，只加低秩旁路 ΔW=BA（r≪d），B 初始化为 0 保证起点等价原模型；省的是梯度与优化器状态，可训练参数降到千分之几。",
+  "points": [
+   "参数量 r·(d_in+d_out)/层；r 取 8/16/64，α 按 α/r 缩放，常见 α=2r。",
+   "挂载：q/k/v/o 全挂 + MLP 三个线性层最好；只挂 q,v 省参数但上限低。",
+   "经验：lr 比全参大一个量级（1e-4~3e-4）、epoch 1-3、dropout 0~0.1。",
+   "QLoRA 4-bit NF4 可让 8B 在 24GB 训；容量有限，灌新知识不如全参。"
+  ],
+  "formula": "W'=W+(α/r)·B·A；params=r·(d_in+d_out)/层"
+ },
+ "meituan-q11": {
+  "short": "把 prompt 段 label 全置 -100（ignore_index），只对 answer token 算 loss；padding 同样置 -100，并做错位 shift（logits[:-1] 对 labels[1:]）。",
+  "points": [
+   "labels 与 input_ids 同形，system/user/模板标记都填 -100。",
+   "padding 也要 -100，否则模型学着预测 pad；attention_mask 同时置 0。",
+   "因果 LM 要错一位：loss=CE(logits[:,:-1], labels[:,1:])。",
+   "分母用有效 token 数；多轮只算 assistant 轮，packing 要隔离样本防串味。"
+  ],
+  "formula": "labels[:prompt_len]=-100; labels[input_ids==pad]=-100\nloss=CE(logits[:,:-1],labels[:,1:],ignore_index=-100)"
+ },
+ "meituan-q12": {
+  "short": "先讲定位：DPO 免 reward model 但只学相对偏好；PPO 要 critic、成本高；GRPO 用组内采样均值/方差当 baseline，去掉 critic，适合可验证奖励。",
+  "points": [
+   "GRPO：同 prompt 采 G 条，A=(r−mean)/std，KL 约束到参考模型，省 value net。",
+   "选用前提：奖励可程序化验证（答案对错、格式、单测、引用命中）。",
+   "奖励分层：正确性为主、格式/长度为 shaping、安全违规直接 0。",
+   "事实性用 golden 匹配+entailment，judge 只抽样校准；安全靠 guard 终审。"
+  ],
+  "formula": "GRPO: A_i=(r_i−mean)/std；DPO: −logσ(β[logπ_w/π_ref−logπ_l/π_ref])"
+ },
+ "meituan-q13": {
+  "short": "复读多因数据重复、训练过度或解码配置，不是模型坏了。先换 greedy、关 penalty 复现，再对比 base 模型同 prompt 的表现。",
+  "points": [
+   "数据：模板化样本反复出现、长文截成重复片段，模型学到复制上文。",
+   "训练：lr 过大、epoch 过多、只在 answer 上算 loss；packing 污染也会诱发。",
+   "解码：temperature 过低、top-p 太小、没有 presence/repetition penalty。",
+   "修法：去重、混通用数据 replay、降 lr/epoch、推理加 penalty，四件一起做。"
+  ]
+ },
+ "meituan-q14": {
+  "short": "按四段讲，每段说输入数据、目标、失败模式：预训练学语言与世界知识→SFT 学指令与格式→奖励建模→RL 优化偏好→领域适配(DAPT+领域 SFT)。最后补安全对齐与评估门禁。",
+  "points": [
+   "预训练：清洗去重的 web/code/书籍，token 量远超参数量（普遍 20 倍以上）。",
+   "SFT：指令-回答对，质量优先，学格式/工具/拒答，别指望灌知识。",
+   "RM 或可验证奖励→PPO/GRPO，KL 约束防跑偏，reward hacking 是主风险。",
+   "领域适配先 DAPT 注术语再领域 SFT；收尾做安全回归与灰度。"
+  ]
+ },
+ "meituan-q15": {
+  "short": "泛化下降与答案塌缩同源：奖励被过度优化。手段是 KL 约束+熵/温度下限+混 SFT replay+奖励集成与长度去偏；评估看 OOD 与 distinct-n，而非训练奖励均值。",
+  "points": [
+   "KL 罚到参考策略并用自适应系数，KL 超目标就加大。",
+   "熵 bonus 或温度下限，监控 entropy 曲线，塌到近 0 是前兆。",
+   "多 RM 集成+长度归一化，防越长分越高；建对抗集覆盖已知 hack。",
+   "混 SFT/PTX loss（token 占比 5-10%）保通用能力，这招最有效。"
+  ]
+ },
+ "meituan-q16": {
+  "short": "BM25 是词袋打分：IDF 加权的 TF 饱和项再按文档长度归一，逐词求和。强在精确词（型号、法条号、人名），弱在语义改写；稠密检索互补，用 RRF 融合再加 cross-encoder 重排。",
+  "points": [
+   "score=Σ IDF·tf(k1+1)/(tf+k1(1−b+b·|D|/avgdl))，k1≈1.2~2、b≈0.75。",
+   "IDF 抬罕见词、TF 饱和防堆词、长度归一防长文占优。",
+   "弱项：无同义跨语言能力、中文要分词、短 query 召回差。",
+   "混合用 RRF（1/(60+rank)）免分数归一；链路是并行召回→融合→重排。"
+  ],
+  "formula": "BM25=Σ IDF(q_i)·tf(k1+1)/(tf+k1(1−b+b·|D|/avgdl))\nRRF=Σ 1/(60+rank_i)"
+ },
+ "meituan-q17": {
+  "short": "摘要不是替代原文而是索引层：摘要负责召回与路由，命中后回原文段落做生成与引用；多级摘要按段落→评论→商户建树，每级绑 span id 保证可回溯。",
+  "points": [
+   "双写索引：摘要向量与原文 chunk 向量都入库，摘要召回后用 child id 定位原文。",
+   "保信息：抽取要点+生成压缩，强制留数字、时间、菜品名；NLI 查是否丢事实。",
+   "冲突观点并列并标样本量，别平均成一句“褒贬不一”。",
+   "评估：关键实体保留率、摘要一致性、下游引用准确率；标“基于 N 条、时间窗”。"
+  ]
+ },
+ "meituan-q18": {
+  "short": "先分层定位再谈修复：入口 QPS/错误率→网关队列→检索/DB→模型服务（排队 vs prefill vs decode）→下游依赖；按模型/供应商/版本/租户切 p95，看抬升集中在哪段。",
+  "points": [
+   "看板：QPS、p50/p95/p99、错误率、队列深度、GPU 利用率、KV 占用。",
+   "必须拆排队与生成：TTFT 涨多是排队/prefill，TPOT 涨多是 decode 带宽或 batch 过大。",
+   "发布常见原因：prompt 变长、top-k 变大、前缀缓存因模板改动失效。",
+   "先降级或回滚止血，再定位根因；别一上来就扩容。"
+  ]
+ },
+ "meituan-q19": {
+  "short": "先归因：把 gold 文档塞进上下文，能答对就是检索问题，仍错才是生成问题。召回不足按 query 侧、索引侧、排序侧修，分开报 recall@k 与答案分。",
+  "points": [
+   "逐条标“该文档是否在 top-k”，算 recall@k/MRR，别只看端到端分。",
+   "Query 侧：改写扩展、术语归一、多查询、HyDE、按意图路由。",
+   "索引侧：chunk 太小丢上下文、太大稀释向量；补父子块、metadata 过滤。",
+   "生成侧若丢已召回证据：强制引用、证据放头尾、减少无关 chunk。"
+  ]
+ },
+ "meituan-q20": {
+  "short": "function call 是把意图映射成结构化调用：注入工具 schema，模型出 tool_call，runtime 校验执行后回填。训练=多场景数据+SFT 学格式，再用执行结果做拒绝采样或 RL。",
+  "points": [
+   "链路：工具 schema→tool_call→schema 校验→执行→结果回填→继续生成。",
+   "数据：日志脱敏回放、专家标注、强模型合成后用执行结果过滤。",
+   "必须覆盖：多工具选择、缺参反问、不该调用的负样本、报错重试、并行调用。",
+   "评估：选择准确率、参数匹配、任务成功率、误调用率四条分开报。"
+  ]
+ },
+ "meituan-q21": {
+  "short": "两个工具都能用时，本质是偏好与优先级问题：数据保留歧义并标应选哪个及理由（更准/更新鲜/有权限/更省），让模型靠上下文线索选；线索不足时反问也算正确答案。",
+  "points": [
+   "造对照：同 query 配不同上下文（实时股价→行情 API，历史财报→文档库）。",
+   "标 pairwise 偏好+理由标签，便于 DPO 或 rubric 奖励。",
+   "留 hard negative：都能返回，但一个过期、一个无权限，考是否读元数据。",
+   "评估：歧义集选择准确率+误选代价加权（错调写操作最贵）。"
+  ]
+ },
+ "meituan-q22": {
+  "short": "主 Agent 是路由器+计划器：子 Agent 注册成带能力边界与 schema 的工具，先召回候选再决策，按依赖编排；有数据依赖串行，独立并行，最后汇总校验。",
+  "points": [
+   "注册元数据：name、能力、输入输出 schema、成本延迟、权限范围。",
+   "选择：先规则或向量召回 top-k，再让 LLM 在候选内决策，降误选与 token。",
+   "编排：DAG 表依赖，独立并行、依赖串行；设超时、重试、最大步数。",
+   "汇总做结构化 merge+冲突消解；失败模式是错误传播与 token 爆炸。"
+  ]
+ },
+ "meituan-q23": {
+  "short": "工具一多，塞满 prompt 既贵又降低选择准确率，所以先给目录、按需展开：常驻只有名称+一句话，命中后注入完整 schema，执行前才拉文档。",
+  "points": [
+   "成本：每工具 schema 几百 token，100 个就是几万 token，候选越多越易选错。",
+   "三层：L1 名称+一句话 → L2 完整 schema → L3 文档与示例。",
+   "实现：工具向量检索 top-5 schema、技能文件按需读、MCP server 分组挂载。",
+   "收益：前缀稳定命中 cache、成本延迟降；风险是披露太晚多一轮往返。"
+  ]
+ },
+ "meituan-q24": {
+  "short": "两者都是任务型 agent：给目标而非指令，自主规划调工具出交付物。OpenClaw 一般被理解为开源/自托管 agent 框架，接消息入口与本地工具；Manus 是云端托管产品。差别在部署形态、数据边界与计费。",
+  "points": [
+   "共同点：把多步工具链封装成一次交付，可见性强，模型能力刚跨过可用阈值。",
+   "自托管：数据留本地、扩展靠 skills 与插件、成本自有算力，但运维安全自扛。",
+   "云端 SaaS：开箱即用、托管 VM 与浏览器、按任务计费，但数据出境与权限不可控。",
+   "共同短板：长任务稳定性、成本不可预测、错误不可审计。"
+  ]
+ },
+ "meituan-q25": {
+  "short": "工具描述只是第一道，真正减少误调用靠运行时约束：schema 严格校验、权限与 scope 过滤、写操作 dry-run/确认、幂等与回滚；模型层再叠候选筛选与置信度阈值。",
+  "points": [
+   "描述层：写清何时用/何时不用，正反例，参数枚举化，相似工具划清边界。",
+   "候选层：按 query 召回 top-k 工具再注入，模型看不到无权限工具。",
+   "运行时：schema 校验、必填缺失反问、写操作 dry-run 或二次确认。",
+   "监控误调用率与副作用事故率，配结果校验、重试上限、幂等键。"
+  ]
+ },
+ "meituan-q26": {
+  "short": "按三点选：语料放不放得进窗口、要不要新鲜度/权限/引用、查询是语义还是精确符号。单份文档全局推理用长上下文；大语料多租户用 RAG；代码仓库优先 grep+AST。",
+  "points": [
+   "长上下文适合单份长文档全局任务，代价是每次付全量 prefill；RAG 适合大语料、增量、权限过滤，但有召回缺口。",
+   "grep/agentic search 对函数名、错误码、配置键比向量召回准且可解释。",
+   "现实是混合：grep 定位→读文件→需时才语义检索。",
+   "检索失败或召回为空时降级为长上下文直读或 grep 兜底；超预算则截取并标注，不静默丢证据。",
+   "指标：答案正确率、引用覆盖率、召回缺失率、p99 延迟与每问 token 成本，按语料规模分层。"
+  ]
+ },
+ "meituan-q27": {
+  "short": "拆成改写→检索（向量+BM25 并行）→重排→组 prompt/prefill→decode→后处理，按 p95 给预算。3 秒大约检索 400ms、重排 150ms、TTFT 700ms、decode 1.5s，留一成余量。",
+  "points": [
+   "用 trace span 拆，p50/p95 分开报；网关、序列化、网络常被漏算。",
+   "检索并行化+热门 query 缓存；重排只对 top-50 做 cross-encoder。",
+   "输出长度直接决定 decode：限 max_tokens，先给结论再展开。",
+   "超时降级阶梯：跳重排→减 top-k→换小模型→只给摘要加链接。",
+   "端到端成功率、p99 分段耗时、缓存命中率与降级触发次数同屏，按版本对比。"
+  ],
+  "formula": "3s ≈ 0.4+0.15+0.7+1.5+0.25(余量)"
+ },
+ "meituan-q28": {
+  "short": "先澄清商户维度、评论量级、更新频率、要问答还是列表摘要。架构：采集清洗→分层摘要（评论→商户→商圈）→索引（摘要+原文+标签）→检索生成带引用。",
+  "points": [
+   "写入：去重/广告过滤→按 aspect 抽观点→单条摘要→商户聚合（带样本量与时间窗）。",
+   "索引：摘要向量+原文向量+BM25+结构化字段（评分、时间、极性）。",
+   "查询按意图分流：总体评价走商户摘要，细节问题走原文检索。",
+   "冲突并列不平均；评估看摘要一致性、recall@k、引用准确率、更新延迟。",
+   "失败：样本不足或观点冲突时不给单一结论，标样本量；摘要过期即回滚到原文检索。"
+  ]
+ },
+ "meituan-q29": {
+  "short": "先划边界：能做查单/改地址/催单/退款申请/发券，不能做大额赔付与食品安全定责。架构=意图路由+工具（订单/履约/券）+政策引擎+人工兜底，指标分业务、体验、成本、安全。",
+  "points": [
+   "澄清：渠道、日订单量、动作清单、赔付上限、录音合规要求。",
+   "链路：意图→槽位→工具查询→政策校验→回复；写操作二次确认，超阈值转人工。",
+   "转人工触发：低置信、情绪激动、两轮未解决、涉食品安全。",
+   "指标：自助解决率、FCR、转人工率、处理时长、CSAT、资损、单均成本。",
+   "工具超时重试一次后转人工；写操作失败回滚并核对状态；政策接口故障时只读回复不下结论。"
+  ]
+ },
+ "meituan-q30": {
+  "short": "dummy 节点+每轮探测剩余是否够 k：够就地反转并接回，不够保持原序返回。O(n) 时间、O(1) 空间，边界是 k=1 与 k 超过长度。",
+  "points": [
+   "找组尾：从 pre 走 k 步得 end，走不到就 break。",
+   "就地反转：prev=nextGroup，cur=start，循环 k 次改指向。",
+   "接回：pre.next 指新头，原 start 成新尾指 nextGroup，pre 移到原 start。",
+   "边界：空链表、k=1、k 超过长度、最后一组不足 k；dummy 省头节点特判。",
+   "时间 O(n) 每节点只翻一次，空间 O(1) 就地；边界：k=0 非法、n 恰为 k 倍数时末组正好翻转。"
+  ],
+  "formula": "dummy.next=head; pre=dummy\nwhile end 存在: 反转[start,end] 并接回; pre=start"
+ },
+ "meituan-q31": {
+  "short": "BFS+队列，每轮先固定当前层长度再弹，避免下层混入；锯齿按层号决定头插或尾插。O(n) 时间，空间是最大层宽。",
+  "points": [
+   "关键：内层循环前先存 len(queue)，否则本层与下层混在一起。",
+   "锯齿：偶层尾插、奇层头插；用 deque.appendleft 避免 O(n) 插入。",
+   "变体：右视图取每层最后一个、层平均、最大宽度（完全二叉树编号）。",
+   "边界：空树、单节点、退化树；面试优先迭代写法防爆栈。"
+  ]
+ },
+ "meituan-q32": {
+  "short": "先声明维度约定（B,T,D；h 头；d_head=D/h），再按投影→reshape/transpose→缩放点积→mask→softmax→拼回→输出投影写；MoE 写 router+top-k+加权求和。",
+  "points": [
+   "形状链：x[B,T,D]→qkv→view[B,T,3,h,dh]→transpose[B,h,T,dh]。",
+   "打分 q@kᵀ/√dh，mask 在 softmax 前加（bf16 用 finfo.min）。",
+   "输出：attn@v→transpose+reshape→[B,T,D]→o_proj；可换 scaled_dot_product_attention。",
+   "写完主动报 O(T²d) 与显存，并说清 mask 方向；MoE 用 gather/scatter 分组。"
+  ],
+  "formula": "q,k,v=chunk(qkv(x),3,-1)\ns=q@k.T/sqrt(dk); s=masked_fill(s,~mask,-inf)\no=(softmax(s,-1)@v).transpose(1,2).reshape(B,T,D); o_proj(o)"
+ },
+ "meituan-q33": {
+  "short": "用 STAR，但重心在指标口径：先说基线是多少、怎么算出来的（数据源、分母、时间窗、去重），再做改动、灰度验证，最后同口径对比加置信区间。选有线上 before/after 的项目。",
+  "points": [
+   "选材：排序/RAG/客服自动化这类有线上前后对比的，别只涨离线指标。",
+   "基线可复现：埋点表、统计窗口、分母（曝光/会话）、去重与过滤规则。",
+   "指标分层：北极星+护栏（延迟/资损/投诉）+过程（召回/采纳）。",
+   "归因：灰度 5%→50% 或 switchback，量化点数、置信区间、样本量。"
+  ]
+ },
+ "meituan-q34": {
+  "short": "把剩余 1-2% 幻觉当漏检问题：分层抽样+双人标注+归因分类，再固化成探针集。无 A/B 时用配对离线评估、盲评与置信区间给结论，并说明不是因果证据。",
+  "points": [
+   "抽样：按类型/长度/语言分层，优先低置信、检索弱、长答案。",
+   "标注三态（有支持/部分/无支持），算无支持主张率，双标加仲裁。",
+   "归因：检索未召回、上下文冲突、先验覆盖、引用错配，分开统计。",
+   "可信度：同集配对比较+盲评+bootstrap CI；点踩率作旁证不作因果。"
+  ]
+ }
+}

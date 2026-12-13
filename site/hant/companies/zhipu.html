@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zhipu AI (GLM) 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Zhipu AI (GLM) 的 AI 工程面試題：11 道，覆蓋 5 個板塊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../companies/zhipu.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article" style="--group:var(--ink)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Zhipu AI (GLM)</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">前沿 AI 實驗室</p>
+<h1>Zhipu AI (GLM)</h1>
+<p class="iv-meta"><span class="iv-kind">11 道專屬題</span><span class="iv-min">5 個板塊</span><span class="iv-min">11 道有答題思路</span><span class="iv-min">4 道通用題</span></p>
+</header>
+<div class="notes">
+<div class="note"><h2>覆蓋崗位</h2><p>研究工程師、Agent 工程師、RL 基礎設施工程師、應用 AI 工程師。</p></div>
+<div class="note"><h2>公開報道的面試流程</h2><p>架構與後訓練深度、一輪 RL 基礎設施設計、一輪 GUI agent 設計，以及一輪 PyTorch 實現。</p></div>
+<div class="note"><h2>另外還要準備</h2><p><a href="../index.html">跨公司通用面試題</a>中標註 Zhipu AI 的題目，分佈在 <a href="../topics/t0.html">LLM 內部機制與架構</a>、<a href="../topics/t4.html">微調後訓練與對齊</a>、<a href="../topics/t5.html">評估與可觀測性</a>。</p></div>
+</div>
+<section class="iv-section"><h2 class="iv-label">這家公司會問的通用題（4）</h2>
+<div class="iv-related"><ul><li><a href="../q/t0q9.html">什麼是混合專家(mixture-of-experts)架構？它如何在不增加 FLOPs …</a></li><li><a href="../q/t4q9.html">什麼是 RLVR(可驗證獎勵的 RL)？它在哪些方面優於學習式獎勵模型？</a></li><li><a href="../q/t5q5.html">什麼是基準汙染(benchmark contamination)？如何防範？</a></li><li><a href="../q/t5q9.html">如何評估一個 agent(相對於單次模型回答)？</a></li></ul></div></section>
+<section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
+<p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">LLM 內部機制與架構</h2><p>5 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
+<div class="q-body"><h3>GLM 最初的預訓練目標是自迴歸的空白填充。它與 BERT 和 GPT 有何不同？為什麼團隊認為它統一了理解與生成？</h3><div class="q-tags"><span class="iv-tag">LLM 內部機制與架構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>GLM 挖掉連續 span，讓模型在雙向可見的上下文裡自迴歸生成被挖內容。同一目標兼得 BERT 式理解和 GPT 式生成。</p><ul><li>輸入分 A/B：A 是帶 MASK 的殘缺文字，內部雙向；B 是待生成 span，自迴歸。</li><li>對比 BERT：BERT 獨立預測單 token、不建模依賴；GLM 的 span 內部自迴歸。</li><li>對比 GPT：GPT 只有單向上下文；GLM 的 A 段雙向，理解任務不用另加分類頭。</li><li>代價：位置要分 span 內和 span 間兩套；目標與純 LM 推理不一致，後續模型多回歸標準 AR。</li></ul><pre><code>L = -Σ_s Σ_{t∈s} log p(x_t | x_&lt;t, x_corrupt)
+Part A: bidirectional; Part B: causal</code></pre><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">說 GLM 就是 BERT 加 GPT 拼接——它是一個目標覆蓋兩種注意力。</p></li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/encoder-vs-decoder-in-transformers" target="_blank" rel="noopener">Transformer 中的編碼器 vs 解碼器</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>GLM-4.5 是一個總引數 355B、啟用引數 32B 的 MoE。講講這筆賬：這樣的拆分換來了什麼，又付出了什麼？</h3><div class="q-tags"><span class="iv-tag">LLM 內部機制與架構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>這筆賬是用 32B 的算力買 355B 的容量：每 token 只走 32B 專家，FLOPs 和 decode 頻寬接近 32B 稠密，容量在 355B。代價是視訊記憶體、通訊、路由都按 355B 算。</p><ul><li>FLOPs ≈ 6·32B·T，與 32B 稠密同量級，這是同預算下質量更高的來源。</li><li>bf16 權重 710GB，單卡 80GB 至少要 9 張；Adam 狀態約 2.8TB。</li><li>decode 每 token 只讀啟用專家約 64GB，接近 32B 稠密，遠小於 355B 稠密。</li><li>EP all-to-all 和路由不均衡帶來尾延遲；量化要按專家做 scale。</li></ul><pre><code>FLOPs/token ≈ 2·N_act
+weights = 2·355B = 710 GB (bf16)
+Adam ≈ 8·355B = 2.84 TB</code></pre><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">把啟用 32B 當成模型只有 32B 能力——容量和算力是兩回事。</p></li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/mixture-of-experts" target="_blank" rel="noopener">混合專家(Mixture of Experts)詳解</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>用 PyTorch 實現一個 top-k MoE 路由器。然後對比帶輔助損失的負載均衡與無損失(loss-free)方案。</h3><div class="q-tags"><span class="iv-tag">LLM 內部機制與架構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>路由器是 gate 打分、top-k、權重歸一化；難點在防少數專家吃滿。輔助損失把均衡寫進目標，loss-free 用路由 bias 糾偏、不動 LM 損失。</p><ul><li>前向：logits=x@W_g，取 top-k 分數歸一化，加權求和專家輸出，未選專家不計算。</li><li>輔助損失 L_aux=E·Σf_i·p_i，f 是派發比例、p 是平均 gate 機率。</li><li>aux 會干擾語言建模目標：係數大損質量、小則失衡，且管不住單序列內集中。</li><li>loss-free：給專家 bias b_i，只加在選 top-k 的 logits 上，按負載 ±γ 調整。</li></ul><pre><code>logits = x @ W_g; topv, topi = softmax(logits).topk(k)
+y = Σ topv_i/Σtopv · Expert_i(x)
+L_aux = E · Σ f_i · p_i</code></pre><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">把 bias 乘進 gate 權重——bias 只決定選誰，權重仍用原始分數。</p></li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/mixture-of-experts" target="_blank" rel="noopener">混合專家(Mixture of Experts)詳解</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>什麼是多 token 預測(MTP)？為什麼加一個 MTP 層？它在推理時有什麼幫助？</h3><div class="q-tags"><span class="iv-tag">LLM 內部機制與架構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>MTP 在每個位置多預測未來一個 token，訓練訊號更密。推理時這個頭當 draft 做投機解碼，由主模型驗證。</p><ul><li>結構：共享主幹，MTP 頭輸入上一 token embedding 加當前 hidden，保持因果鏈。</li><li>訓練：每個位置多一個監督，提高資料效率，迫使表示包含更遠的規劃資訊。</li><li>推理：MTP 頭草擬、主模型並行驗證，接受率高時約 1.5–1.8 倍加速。</li><li>成本：多一個頭的算力和視訊記憶體佔比小；接受率低時可選擇不用。</li></ul><pre><code>h&#x27;_k = MTP_head(h&#x27;_{k-1}, emb(x_k))
+loss = CE(main) + λ·CE(mtp)</code></pre><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">說 MTP 是一次並行輸出多個 token——它是序列鏈，推理時也只是 draft。</p></li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>GLM 從 GLM-130B 起就是中英雙語的。當一個模型必須同時服務好兩種語言時，分詞、資料和評估上分別有什麼變化？</h3><div class="q-tags"><span class="iv-tag">LLM 內部機制與架構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>雙語不是混語料：詞表要在中英間分配壓縮率，資料要防英語淹沒中文，評估要分語言看。GLM 從 130B 起把中英當兩個一等公民。</p><ul><li>分詞：中文用 BPE 容易切碎，詞表固定時中英零和，要按目標語言 fertility 調。</li><li>資料：中英配比、原生與翻譯比例、程式碼數學共享，都會影響中文是否翻譯腔。</li><li>訓練：共享引數有跨語言遷移，也會在衝突 token 上互相干擾，embedding 是否共享要消融。</li><li>評估：分語言跑原生基準，另測中英混寫和專有名詞。</li></ul><pre><code>fertility = tokens / words（分語言統計）
+vocab 固定時 Σ_lang share_lang = 1（零和）</code></pre><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">用英文基準翻譯成中文評中文——翻譯會抹掉語言特有難點，分數虛高。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">Agent 與工具呼叫</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>AutoGLM 與 CogAgent 靠截圖在真實 GUI 上操作幾十步。請設計這個 agent：感知、動作空間，以及一個 50 步任務的錯誤恢復。</h3><div class="q-tags"><span class="iv-tag">Agent 與工具呼叫</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>拆成感知、決策、執行、驗證四層：截圖轉結構化元素，策略出原子動作，執行後用新截圖驗證，失敗就回退重規劃。50 步任務的關鍵是錯誤不累積。</p><ul><li>感知：截圖加 OCR/元素檢測得 (型別，文字，座標)，再把最近幾步螢幕壓成文字狀態。</li><li>動作：click/input/scroll/back/wait/done，座標歸一化到 0–1000 避免解析度耦合。</li><li>決策：先出子目標，再逐步 ReAct；每步帶預期螢幕變化，執行後 diff 驗證。</li><li>恢復：無效果就重試或換路徑，未知頁面回檢查點，連續 3 步無進展轉人工。</li></ul><pre><code>state_t = f(screenshot_t, OCR, history)
+a_t = policy(state_t, goal)
+verify: diff(screen_{t+1}, expected_t)</code></pre><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">只盯點得準不準，不做執行後驗證——失敗幾乎都是錯誤累積。</p></li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-do-computer-use-agents-work" target="_blank" rel="noopener">Computer-Use Agent 是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">微調後訓練與對齊</h2><p>3 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>GLM-4.5 是一個同時具備思考模式和直接回答模式的混合推理模型。你如何訓練出一個兩種模式都行的模型？訓練與服務上各有什麼影響？</h3><div class="q-tags"><span class="iv-tag">微調後訓練與對齊</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>把「思不思考」變成可控輸入條件：訓練時兩種模式都見，用特殊 token 區分。服務時同一模型走兩條模板，預算用最大 token 約束。</p><ul><li>SFT 混直接答和帶推理鏈兩類樣本，用邊界 token 標記；只學一種另一種會退化。</li><li>RL 主要對思考模式做可驗證獎勵，直接模式用偏好或蒸餾，兩模式分開評。</li><li>預算：訓練覆蓋 0/短/長推理，推理時給上限，到限強制閉合思考段。</li><li>服務：兩套 template 分開做字首快取；簡單意圖走直接模式省大量 decode。</li></ul><pre><code>prompt = tpl(mode) + user
+gen: [think]*n + answer, n ≤ B</code></pre><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">以為關掉思考只是不顯示推理——沒學過直接答，關掉後質量會掉。</p></li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/large-reasoning-models" target="_blank" rel="noopener">大型推理模型(LRMs)</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/decoding-deepseek-v4" target="_blank" rel="noopener">DeepSeek-V4 架構詳解</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>為什麼長時程的 agentic RL 需要像 slime 框架那樣分離、非同步的設計，而不是共置同步的？</h3><div class="q-tags"><span class="iv-tag">微調後訓練與對齊</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>rollout 是長尾、可變長、帶工具呼叫的推理負載，訓練是規整矩陣乘。共置同步會讓 trainer 等最慢樣本，GPU 大量空轉。</p><ul><li>一條 50 步軌跡幾十秒到幾分鐘，訓練 step 是秒級，同步會被最慢樣本拖住。</li><li>推理要小 TP、大 batch、分頁 KV；訓練要 ZeRO/FSDP、大 global batch，共置只能折中。</li><li>非同步：rollout 寫入 buffer，trainer 按 batch 消費，用 staleness 上限和截斷 IS 控偏差。</li><li>權重同步：每步把權重推給推理引擎，延遲要和 step 時間匹配。</li></ul><pre><code>throughput ≈ min(rollout_tps, train_tps)
+buffer age ≤ k steps; loss: min(π/π_beh, c)</code></pre><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">只說非同步更快——真實代價是資料過期和 off-policy，不控就是賭。</p></li></ul></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>GLM-4.5 的後訓練先按領域訓練專家模型，再用自蒸餾統一。講講為什麼要先訓專家再合併。</h3><div class="q-tags"><span class="iv-tag">微調後訓練與對齊</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>多領域 RL 目標互相打架：數學要長鏈、程式碼要執行反饋、agent 要多輪工具，混訓會互相拖累且配比難調。先各訓專家拿到上限，再自蒸餾合併。</p><ul><li>衝突：reward 尺度、最優長度、探索行為不同，共享超參必有一方吃虧。</li><li>專家：每領域獨立 SFT+RL，資料和 reward 可定製，收斂好、問題好定位。</li><li>合併：專家自生成答案，拒絕取樣過濾後 SFT 到統一模型，本質 on-policy 蒸餾。</li><li>風險：學生容量有限會互相干擾，配比決定強弱項，要按能力維度迴歸。</li></ul><pre><code>θ_d = RL(SFT(θ_0), D_d, R_d)
+D_distill = {y ~ θ_d(x) | pass filter}
+θ_final = SFT(θ_0, D_distill)</code></pre><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">把多領域 RL 資料直接混訓，指望模型自己平衡——通常被某一領域主導。</p></li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/decoding-deepseek-v4" target="_blank" rel="noopener">DeepSeek-V4 架構詳解</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-knowledge-distillation-work" target="_blank" rel="noopener">知識蒸餾是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系統設計</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>端到端設計 AutoGLM：一個讓使用者把多步手機任務(“幫我點常喝的那杯咖啡”)委託給自主 agent 的雲服務。講架構與失效模式。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>分接入、規劃、執行、安全四塊：端側或雲真機執行動作，雲端做 VLM 策略和編排，任務狀態機持久化。最大風險是不可逆動作和 UI 漂移。</p><ul><li>接入：App 發起、OAuth 授權，落到雲真機或手機 accessibility，螢幕流與動作通道分離。</li><li>編排：任務拆子目標，每步存螢幕摘要和動作，支援斷點續跑，設步數與超時上限。</li><li>安全：支付/刪除/發訊息強制確認；螢幕內容視為不可信輸入，敏感欄位脫敏。</li><li>失效：App 改版、登入驗證碼、網路抖動、意圖歧義、迴圈；每類都要有降級到人工的路徑。</li><li>指標：任務完成率、人工接管率、每步延遲、步數分佈與單任務雲機成本；失敗按原因分類統計。</li></ul><pre><code>task = (goal, steps[], checkpoint, budget)
+perceive → plan → act → verify
+if no_progress(3): escalate</code></pre><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">假設模型夠強就能跑完 50 步——沒有狀態持久化和驗證，一步失敗就卡死。</p></li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-do-computer-use-agents-work" target="_blank" rel="noopener">Computer-Use Agent 是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">評估與可觀測性</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>你會如何在 SWE-bench 和 τ-bench 這類基準上評估一個 agentic 編碼模型，而不自欺欺人？</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>先承認兩個榜都容易考「會考試」：SWE-bench 有倉庫洩漏和改測試，τ-bench 有使用者模擬器隨機性。可信做法是控汙染、控方差、控判定。</p><ul><li>汙染：按倉庫和時間切分，查 patch 與訓練語料 n-gram 重疊，答案不能出現在上下文。</li><li>判定：SWE-bench 以倉庫測試為準，審計是否改測試或 hardcode；τ-bench 看資料庫終態。</li><li>方差：每題多次，報 pass@1 均值與置信區間；τ-bench 用 pass^k 衡量穩定性。</li><li>外部效度：加未公開真實 issue 和客服對話做留出集，和線上接管率做相關性校驗。</li></ul><pre><code>resolve_rate = resolved / total
+pass^k = (1/N)Σ C(c_i,k)/C(n,k)
+CI = p̂ ± 1.96·√(p̂(1-p̂)/N)</code></pre><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">直接拿論文或廠商分數對比——harness、prompt、重試次數不同，數字不可比。</p></li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/ai-agent-evaluation" target="_blank" rel="noopener">AI Agent 評估</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section>
+</article>
+<nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -188,7 +188,7 @@
    "重叠只加在相邻块之间，且不要跨越结构边界。",
    "保留 metadata（来源、标题路径、页码），供引用与过滤。"
   ],
-  "formula": "def chunk(text, size=500, overlap=50):\n    out, cur = [], \"\"\n    for p in split_by_structure(text):      # headings, code, tables\n        for s in split_sentences(p):\n            if len(cur) + len(s) > size:\n                out.append(cur)             # 先落盘完整块\n                cur = cur[-overlap:]        # 只保留尾部重叠\n            cur += s\n    if cur: out.append(cur)\n    return out"
+  "formula": "def chunk(text, size=500, overlap=50):   # size/overlap 以 token 计\n    out, cur = [], []\n    for p in split_by_structure(text):      # headings, code, tables\n        for s in split_sentences(p):\n            if ntok(cur) + ntok(s) > size:\n                out.append(cur)             # 先落盘完整块\n                cur = tail_tokens(cur, overlap)   # 只保留尾部 overlap 个 token\n            cur.append(s)\n    if cur: out.append(cur)\n    return out"
  },
  "t9q10": {
   "short": "余弦相似度就是归一化点积，排序取 top-k。但它不该直接上线，因为：O(N·d) 暴力扫描撑不住规模、未归一化/维度不同会失真、以及语义相似不等于任务相关（需要 rerank 与业务过滤）。所以生产用 ANN 索引 + hybrid + rerank。",

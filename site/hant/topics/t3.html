@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 與工具呼叫 · 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Agent 與工具呼叫：ReAct、工具設計、MCP、記憶、終止條件與人在環路。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../topics/t3.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article" style="--group:var(--t3)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li>主題</li><li aria-current="page">Agent 與工具呼叫</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">Topic · T3</p>
+<h1>Agent 與工具呼叫</h1>
+<p class="iv-meta"><span class="iv-kind">12 道題</span><span class="iv-min">9 道附原文答案</span><span class="iv-min">12 道有本站要點</span></p>
+</header>
+<p class="iv-lede" style="margin-bottom:26px">ReAct、工具設計、MCP、記憶、終止條件與人在環路。</p>
+<div class="iv-controls iv-controls-slim">
+<div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
+<div class="iv-toolbar">
+<button class="btn" id="expandAll" type="button">全部展開</button>
+<button class="btn" id="collapseAll" type="button">全部收起</button>
+<span class="iv-count" id="filterCount" role="status" aria-live="polite">12 / 12 道</span>
+</div>
+<p id="filterEmpty" class="iv-empty" hidden>沒有匹配的題目，換個關鍵詞試試。</p>
+</div>
+<h2 class="iv-label">題目</h2>
+<ol class="q-list"><li class="q-item" data-filter-item data-search="解釋 ReAct 模式,以及相比單純的思維鏈(chain-of-thought)它解決了什麼。" data-cat="t3">
+<span class="q-num">01</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t3q0.html">解釋 ReAct 模式，以及相比單純的思維鏈(chain-of-thought)它解決了什麼。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>ReAct 把“思考”和“行動”交替起來：模型輸出 Thought → Action（調工具）→ Observation，再繼續推理。相比純 CoT，它能獲取外部事實、校驗中間結果，把只靠引數記憶的推理變成有證據的推理。</p><ul><li>CoT 的問題是“想得越多越可能編”，沒有與外界互動的糾錯機會。</li><li>ReAct 的關鍵是 observation 進入上下文後觸發重新規劃，形成閉環。</li><li>現代實現多用原生 function calling 而不是文字解析，但迴圈結構不變。</li><li>失敗模式：工具描述不清、observation 太長汙染上下文、迴圈不收斂。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/react-agent" target="_blank" rel="noopener">ReAct Agent</a> · <a href="https://outcomeschool.com/blog/how-does-chain-of-thought-prompting-work" target="_blank" rel="noopener">思維鏈(CoT)提示是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">ReAct 只是讓模型把思考過程寫出來再回答，本質上就是帶步驟的 CoT，不需要真的呼叫工具。</p></li><li><p class="iv-wrong-a">把 ReAct 當成純文字格式問題，只靠提示詞解析動作欄位，換一個模型就會解析失敗或死迴圈。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="在 agent 迴圈中,你如何處理工具呼叫錯誤、超時和重試?" data-cat="t3">
+<span class="q-num">02</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t3q1.html">在 agent 迴圈中，你如何處理工具呼叫錯誤、超時和重試？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/cognition.html">Cognition</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>把工具呼叫當成不可靠的遠端依賴：每個工具定義超時、重試（指數退避 + 抖動）、冪等鍵；錯誤分類處理——可重試（429/5xx/超時）、不可重試（400/引數錯）、需要人工（權限/業務拒絕）；把結構化錯誤返回給模型，讓它決定改寫引數還是換工具，並設總步數與預算上限。</p><ul><li>冪等：寫操作必須帶 idempotency key，重試不會重複下單/發郵件。</li><li>熔斷與降級：連續失敗就短路該工具，返回“暫不可用”，避免拖垮整個迴圈。</li><li>錯誤資訊要給模型可操作的內容（欄位名、合法值），不要只回“error”。</li><li>可觀測：每次呼叫記錄工具名、引數摘要、耗時、狀態碼、重試次數。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/ai-agent-loop" target="_blank" rel="noopener">AI Agent 迴圈</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有工具失敗都重試三次就能提高成功率，不必區分錯誤型別，重試總比不試要好，實際上只會把該放棄的錯誤拖到超時。</p></li><li><p class="iv-wrong-a">工具報錯時應該把原始堆疊完整回傳給模型，讓它自己判斷怎麼修，資訊給得越多越好，包括內部路徑和金鑰片段。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="結構化輸出與函式呼叫(function calling)有什麼區別?" data-cat="t3">
+<span class="q-num">03</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t3q2.html">結構化輸出與函式呼叫(function calling)有什麼區別？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/apple.html">Apple</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>結構化輸出約束的是“模型回覆的格式”（JSON Schema），函式呼叫是模型主動發起的一次帶名字和引數的工具請求，由宿主執行並把結果送回。前者是輸出格式問題，後者是控制流問題；實現上函式呼叫常借用結構化輸出能力，但語義不同。</p><ul><li>結構化輸出：response_format=json_schema，保證可解析，不涉及副作用。</li><li>函式呼叫：tool_calls 陣列 + tool_call_id，宿主執行後以 tool 角色回傳，模型繼續。</li><li>可靠性：結構化輸出可以 grammmar/CFG 約束解碼，函式呼叫還需要校驗引數語義（型別對不代表值合理）。</li><li>安全：函式呼叫必須在宿主側做權限和白名單校驗，不能信模型給的引數。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-function-calling-work-in-llms" target="_blank" rel="noopener">LLM 中的函式呼叫是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">結構化輸出和函式呼叫是同一件事，只是不同廠商的叫法不同，宿主拿到 JSON 就可以直接執行。</p></li><li><p class="iv-wrong-a">有了 JSON Schema 的約束解碼，引數就一定合法可用，宿主不需要再做語義和權限校驗。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="什麼是 MCP(Model Context Protocol)?它與傳統函式呼叫有何不同?" data-cat="t3">
+<span class="q-num">04</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t3q3.html">什麼是 MCP(Model Context Protocol)？它與傳統函式呼叫有何不同？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>MCP 是一個標準化的客戶端-伺服器協議：把工具、資源、提示以統一 schema 暴露給任意支援 MCP 的宿主，解決“每個模型/框架各寫一套工具適配”的碎片化。傳統函式呼叫是模型與宿主之間的呼叫約定，MCP 是宿主與外部能力之間的介面層，兩者互補。</p><ul><li>分層：模型 →（function calling）→ 宿主 →（MCP）→ server（資料庫、SaaS、檔案系統）。</li><li>MCP 提供 tools/list、tools/call、resources、prompts，以及傳輸層（stdio/HTTP+SSE）。</li><li>好處：工具一次實現、多宿主複用；權限與審計可以集中在宿主。</li><li>風險面變大：第三方 server 等於給 agent 開了新入口，要做來源稽核與最小權限。</li></ul><p class="q-src">原文答案：<a href="https://www.youtube.com/watch?v=lnfWvX66FUk" target="_blank" rel="noopener">AI 工程詳解：LLM、RAG、MCP、Agent、微調、量化</a> · <a href="https://outcomeschool.com/blog/what-is-mcp-model-context-protocol" target="_blank" rel="noopener">什麼是 MCP(Model Context Protocol)？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">有了 MCP 之後就不用再寫函式呼叫，模型可以直接連線 server 取資料並執行所有動作。</p></li><li><p class="iv-wrong-a">第三方 MCP server 只要能返回資料就可以直接接入，不必稽核它的來源、權限與出網行為。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="工具多到什麼程度算太多?如何設計 LLM 真的能正確使用的工具 schema?" data-cat="t3">
+<span class="q-num">05</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t3q4.html">工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 schema？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/cognition.html">Cognition</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>當工具多到模型選錯、或 schema 撐爆上下文時就算太多——經驗上單次可見工具超過 20–30 個，選擇準確率明顯下降。設計上要：名字動詞開頭、描述寫清何時用/不用、引數少而扁平、返回結果精簡且結構化、按任務動態裁剪工具集。</p><ul><li>一個工具只做一件事；把“查詢+修改”合成一個工具會讓模型誤用。</li><li>描述裡給正例和反例（“僅在使用者要取消訂單時使用，不要用於查詢狀態”）。</li><li>引數用 enum/範圍約束，避免自由文字；必填項越少越好。</li><li>工具多時用分層/檢索：先讓模型選工具組，再暴露組內工具；或按角色配置工具白名單。</li></ul><p class="q-src">原文答案：<a href="https://www.youtube.com/watch?v=lnfWvX66FUk" target="_blank" rel="noopener">AI 工程詳解：LLM、RAG、MCP、Agent、微調、量化</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">工具越多，模型能做的事越多，效果就一定越好，選擇準確率也不會因此下降，所以應該全量暴露。</p></li><li><p class="iv-wrong-a">工具描述越長越詳細越好，把實現細節全部寫進去，模型就能更準確地選對工具、填對引數。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="多 agent 編排是如何工作的?它在什麼時候會崩潰?" data-cat="t3">
+<span class="q-num">06</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t3q5.html">多 agent 編排是如何工作的？它在什麼時候會崩潰？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/cognition.html">Cognition</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>多 agent 通常是一個 orchestrator 拆任務、若干 worker 並行/序列執行、再彙總。它在任務可清晰分解、子任務相互獨立、且單 agent 上下文裝不下時有效；在需要緊密共享狀態、強一致性、或子任務高度耦合時會崩——通訊開銷和錯誤傳播會吃掉收益。</p><ul><li>常見拓撲：supervisor（中心排程）、handoff（轉交）、debate（多視角）、pipeline（流水線）。</li><li>崩潰點：上下文不同步、重複勞動、互相等待、錯誤被層層放大、成本隨 agent 數線性上升。</li><li>判斷標準：子任務能否用明確契約（輸入/輸出 schema）隔離；不能就別拆。</li><li>工程：共享黑板/檔案系統、明確的終止條件、每個 agent 的預算與超時。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/multi-agent-systems" target="_blank" rel="noopener">多 Agent 系統</a> · <a href="https://outcomeschool.com/blog/ai-orchestration" target="_blank" rel="noopener">AI 編排</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">多 agent 一定比單 agent 強，因為可以並行執行、互相檢查，成本再高也值得。</p></li><li><p class="iv-wrong-a">把任務拆給越多 agent，每個 agent 的上下文越小，整體就越可靠，也更省錢、更好調。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="為長時間執行的 agent 設計記憶:存什麼、存在哪裡、如何檢索?" data-cat="t3">
+<span class="q-num">07</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t3q6.html">為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>記憶分三層：工作記憶（當前上下文視窗）、情節記憶（歷史會話摘要與事件）、語義記憶（抽取的事實/偏好，存向量庫或 KV）。存“對未來決策有用且穩定”的內容，寫入時去重與置信度打分，檢索時按相關性 + 時間衰減召回，並允許使用者檢視/刪除。</p><ul><li>不要存原始全文：存摘要 + 指標（會話 id、訊息 id），需要時再回讀。</li><li>寫入策略：事件觸發（任務完成、使用者糾正）比每輪都寫更乾淨。</li><li>衝突處理：新事實覆蓋舊事實要帶時間戳與來源，否則記憶會自相矛盾。</li><li>隱私：記憶必須可審計、可刪除，跨使用者絕不共享。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/ai-agent-memory" target="_blank" rel="noopener">AI Agent 記憶</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把所有對話原文存進向量庫，就等於給 agent 做了長期記憶，不需要再做摘要和抽取。</p></li><li><p class="iv-wrong-a">記憶條目越多越好，反正檢索時會自動挑出最相關的那幾條，不會互相干擾或擠佔上下文。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="agent 如何決定是呼叫工具還是用自己的知識回答?" data-cat="t3">
+<span class="q-num">08</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t3q7.html">agent 如何決定是呼叫工具還是用自己的知識回答？</a></h3>
+<div class="q-tags"><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>靠提示與訓練共同決定：系統提示裡寫清“涉及實時/私有/精確資料必須查工具，常識和寫作可直接回答”；工具描述寫清適用條件；再用少量示例和評估集調優。模型本質上是在權衡“引數記憶的置信度”與“呼叫成本”，所以要讓不呼叫的代價可見（例如要求引用）。</p><ul><li>強制場景：時間、價格、庫存、使用者資料、內部文件——提示裡列成硬規則。</li><li>提示里加“先判斷是否需要外部資訊”這一步，比直接讓模型選工具更穩。</li><li>工具返回空/失敗時要有降級話術，不能編造。</li><li>評估：構造“該調/不該調”的二分類測試集，量化過度呼叫與漏呼叫。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-function-calling-work-in-llms" target="_blank" rel="noopener">LLM 中的函式呼叫是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">模型只要足夠強，就會自己知道什麼時候該調工具，寫硬規則反而是多餘的限制，模型會自己權衡呼叫成本。</p></li><li><p class="iv-wrong-a">為了降低延遲，應該預設不調工具，讓模型先用引數記憶回答，答錯了再補一次檢索，這樣平均延遲最低。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="什麼能讓 agent 迴圈正確終止?如何限制成本和步數?" data-cat="t3">
+<span class="q-num">09</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t3q8.html">什麼能讓 agent 迴圈正確終止？如何限制成本和步數？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>終止條件要顯式：任務完成訊號（模型輸出 final answer）、達到最大步數、預算耗盡、連續無進展、或觸發人工升級。成本控制靠步數上限 + token 預算 + 工具呼叫配額 + 超時，並在每一步檢查是否還值得繼續。</p><ul><li>沒有顯式 final 狀態的迴圈一定會出現“自問自答到死”。</li><li>無進展檢測：比較連續幾步的 observation 雜湊/計劃文字，重複即停。</li><li>預算按會話分配，而不是按請求——否則重試會繞過上限。</li><li>記錄終止原因，用於分析是模型能力問題還是工具/提示問題。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/ai-agent-loop" target="_blank" rel="noopener">AI Agent 迴圈</a> · <a href="https://www.linkedin.com/posts/pallavi-shekhar_ai-aiagents-machinelearning-share-7440257380707364864-5Ycc" target="_blank" rel="noopener">修復 AI agent 中的死迴圈</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">設一個最大步數就夠了，token 預算和工具呼叫配額不必單獨管，反正都是同一類限制。</p></li><li><p class="iv-wrong-a">只要把預算設得足夠大、步數給得足夠多，agent 最終一定能自己收斂到正確答案。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="在生產系統中,如何讓 agent 的動作可逆,或至少可審計?" data-cat="t3">
+<span class="q-num">10</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t3q9.html">在生產系統中，如何讓 agent 的動作可逆，或至少可審計？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>把動作分成可逆與不可逆：查詢、草稿、預演可自由執行；寫入、支付、刪除必須先落“意圖記錄”（誰、要做什麼、引數、依據），執行後寫“結果記錄”，並支援撤銷（軟刪、補償事務、版本回滾）。審計日誌要不可篡改、可追溯到具體模型版本與提示。</p><ul><li>兩階段：prepare（生成計劃與影響面）→ commit（人工或策略批准後執行）。</li><li>冪等鍵 + 補償操作（取消訂單、回滾部署）讓重試安全。</li><li>審計欄位：trace_id、actor、model、prompt_version、tool、params、diff、結果。</li><li>高風險工具預設關閉，按租戶/角色白名單開啟。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只要記了日誌，出了問題就能追責，並且能把所有操作恢復到原來的狀態，不需要軟刪、補償或版本回滾。</p></li><li><p class="iv-wrong-a">把不可逆操作也做成可重試的，就能靠重試解決失敗，不需要補償事務和版本回滾，也不會產生重複副作用。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)審批。" data-cat="t3">
+<span class="q-num">11</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t3q10.html">為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)審批。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>人工審批要設計成“有足夠上下文的一次決策”：展示待執行動作、影響範圍、依據與風險，給出批准/拒絕/修改三個選項，超時預設拒絕；審批結果回寫為結構化事件，agent 繼續或終止。高風險動作強制審批，低風險可抽樣審批。</p><ul><li>審批介面要能一鍵看到 diff 和受影響物件，不能讓審批人讀一屏 JSON。</li><li>批次操作要按批次審批，但每批要有明確上限。</li><li>審批人疲勞是最大風險：閾值分級 + 抽樣 + 事後審計，而不是所有動作都彈窗。</li><li>合規：記錄審批人、時間、理由，支援事後追責。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有 agent 動作都彈窗審批最安全，能徹底避免誤操作，審批越多整體風險就越低，哪怕人已經不看了。</p></li><li><p class="iv-wrong-a">審批只要記錄誰點了透過就夠了，理由和上下文都可以省略，不影響事後追責，也不影響審計質量。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="你的 agent 跑久了之後跑偏了,還很自信地在做錯的事。請診斷。" data-cat="t3">
+<span class="q-num">12</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t3q11.html">你的 agent 跑久了之後跑偏了，還很自信地在做錯的事。請診斷。</a></h3>
+<div class="q-tags"></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>“跑偏還自信”通常是上下文汙染 + 目標漂移：早期錯誤 observation 被當作事實反覆引用、記憶寫入錯誤、工具返回被誤讀、或子目標完成後沒有回到主目標。診斷要看 trace：從哪一步開始偏離、當時的 observation 與計劃是什麼、是否有未驗證的假設被固化。</p><ul><li>常見機制：錯誤摘要進入長期記憶 → 後續每輪都基於錯誤前提；或上下文被長工具輸出擠佔，原始目標被擠出視窗。</li><li>修復：每 N 步重述目標與已完成事項（scratchpad 重寫）、對關鍵事實要求引用來源、錯誤時回滾到最後可信狀態。</li><li>加“自我檢查”步驟：讓模型列出當前假設與證據，缺證據的假設標為待驗證。</li><li>工程：限制單步 observation 長度、定期壓縮並保留原始目標、關鍵決策寫外部狀態而非依賴上下文。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">agent 跑偏時通常會表現出猶豫，從回答的置信度高低就能直接看出它已經不可靠。</p></li><li><p class="iv-wrong-a">只要底層模型足夠強，長任務裡就不會把早期的錯誤前提一路帶下去，不需要外部狀態校驗。</p></li></ul></div></details>
+</div></li></ol>
+</article>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

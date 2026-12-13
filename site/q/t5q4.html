@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t5q4.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,11 +56,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>基准涨而用户说变差，常见原因：基准不代表性（污染/过易/分布偏移）、优化了错误目标（长度、格式分）、真实流量里的长尾/多语言退化、延迟或成本上升、以及交互层改动（引用消失、语气变化）。基准测的是能力，用户感受的是任务完成率与体验。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先排除非质量因素</h3><p>用户感知的「变差」常来自延迟、流式卡顿、格式变化导致前端解析失败、引用消失，这些都不体现在基准分上。先看 TTFT、p95、错误率与前端渲染，再谈模型能力。把体验问题误判成能力问题，会白训一版模型。发布记录要带上这些非质量指标，才能和投诉时间对上；发布说明要写清这次改的是模型还是链路。</p><h3>分群看退化</h3><p>平均分掩盖结构性变化：新模型可能在推理题大涨、在多语言或长尾意图上暴跌。按意图、语言、长度、租户拆开对比，找出涨的是哪群、跌的是哪群。没有分群报表，争论只能停留在个人体感。分群要细到能量出样本量的程度，太细的切片只会得到噪声；同时把投诉文本按主题聚类，才看得出是同一类问题在反复出现。</p><h3>基准不代表流量</h3><p>公开基准偏学术、题目干净、分布集中；真实流量短、口语化、带错别字、混多语言。基准涨只说明那类能力涨，与任务完成率之间还隔着检索、工具与交互。评估集要把线上真实输入原样搬进来一部分，包括那些看起来很脏的样本。否则基准永远测的是另一个产品；同时定期用线上新样本替换旧题，否则评估集会随产品演进而过期。</p><h3>优化了错误目标</h3><p>如果迭代一直在刷某个评委分或长度分，模型会朝那个方向演化，用户要的简洁与直接反而丢了。这类「指标涨、体验跌」是典型的代理目标错配。要定期用不带指标提示的盲评校准一次方向。指标优化越久，越要回到原始用户任务上验一次；同时把优化目标写进发布说明，让评审者看得见这次到底在换什么。</p><h3>怎么闭环</h3><p>把线上失败样本与投诉分类回流进评估集，建立离线分与用户感知指标的映射，并对每次发布做分群 diff。长期看，用户感知指标应进入发布门禁，而不只是离线基准。没有这条映射，基准分永远无法解释体验。映射本身要定期复核，业务变了它也会失效；同时保留一版人工抽检的原始记录，映射关系才有可核对的依据。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>先看分群指标：新模型可能在某类 query 上大涨、另一类上暴跌，平均分掩盖了问题。</li><li>检查非质量因素：TTFT 变慢、流式卡顿、格式变化导致前端解析失败。</li><li>用户的主观“变差”常来自风格变化（更啰嗦/更冷淡）而非正确率。</li><li>补救：把线上失败样本回流进评估集，建立“用户感知指标”与离线指标的映射。</li></ul></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>怎么判断是风格变化还是能力下降？</strong></p><p class="iv-follow-a">做 A/B 盲评并控制长度与格式，让评估者只判断内容正确性；若盲评无差异而用户仍不满，多半是语气、长度或交互层的问题。再让用户看两版并说出具体不满，比推断可靠。</p></li><li><p class="iv-follow-q"><strong>基准污染会导致这种落差吗？</strong></p><p class="iv-follow-a">会。训练数据里混进基准题或近似改写，分数虚高但真实分布没提升，上线自然对不上；需要做重叠检测并用私有 holdout 复核。</p></li><li><p class="iv-follow-q"><strong>分群退化怎么定位到具体原因？</strong></p><p class="iv-follow-a">按意图与语言切片跑评估，再对退化切片做人工抽检与检索命中率分析；区分是召回变差、prompt 变更还是模型本身，逐个回滚验证。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为基准涨了就等于模型更强，把用户不满当成主观感受，不去分群排查也不看延迟。，于是错过真正的退化点。</p></li><li><p class="iv-wrong-a">只看总体平均分决定是否回滚，不做分群对比，把「一边涨一边跌」误判成没变化。，回滚与否就失去依据。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cognition.html">Cognition</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -87,7 +91,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

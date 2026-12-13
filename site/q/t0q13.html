@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t0q13.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,12 +56,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>Pre-LN 把归一化放在子层之前，残差路径上是一条干净的恒等通路，梯度可以直达底层，因此训练稳定、对 warmup 不敏感，深层模型才能训得起来。RMSNorm 去掉均值中心化、只除以均方根，少一次减法和求均值，速度更快、效果相当。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点 + 公式）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>残差通路是主干</h3><p>Pre-LN 把归一化放在子层之前，残差相加的路径上没有归一化，梯度可以从输出一路恒等地回到 embedding，深层网络才训得动。代价是残差流的范数随深度累积增长，所以最后必须有一个 final norm，否则 logits 尺度会随层数漂移。</p><h3>warmup 为何不再必须</h3><p>Post-LN 在每次相加后归一化，初期子层输出方差大，梯度会被放大，必须靠 warmup 慢慢起步；Pre-LN 把子层输出压成增量，梯度范数与深度解耦，可以用更大学习率、更短 warmup。这不是绝对优劣，而是稳定性与表达力的交换，也是深层模型训练配方里 warmup 比例差别很大的原因。</p><h3>RMSNorm 省掉了什么</h3><p>RMSNorm 只除以均方根、不减均值、也不加偏置，少了一次求均值和一次减法，在带宽受限的归一化 kernel 上更快。代价是失去了对整体平移的消除能力，输入的整体偏移会保留下来，所以前置的 bias 或 embedding 缩放要相应调整。</p><h3>深模型为何还要 QK-Norm</h3><p>注意力 logits 的幅度会随训练漂移，过大时 softmax 饱和、注意力熵坍缩，过小时注意力近乎均匀。QK-Norm 在算分数前对 q、k 各自归一化，把 logits 尺度钉住，深模型、低精度训练和 MoE 里常用来换稳定性；它和缩放 √d_k 解决的是同一类问题。</p><h3>失败模式</h3><p>RMSNorm 的 ε 设得太小，fp16 下遇到接近零的输入会除出 inf；Pre-LN 忘了 final norm，logits 量级随深度增长，采样温度实际失效；Post-LN 直接上大学习率不做 warmup，前几百步就发散。这些都是配置级错误，但表现像模型能力问题。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>Post-LN（原版）在残差相加后归一化，深层时梯度容易爆炸，需要精心的 warmup。</li><li>Pre-LN 的代价是表达力略降（有研究用 Post-LN 初始化技巧追回），但工程上稳定优先。</li><li>RMSNorm：y = x / sqrt(mean(x²) + ε) · γ，不减均值、不加偏置；LLaMA 系列默认。</li><li>还有 QK-Norm（对 q、k 单独归一化）用于超深模型或低精度训练的稳定性。</li></ul><pre><code>LayerNorm: (x - μ) / √(σ² + ε) · γ + β
 RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>Pre-LN 的表达力损失体现在哪？</strong></p><p class="iv-follow-a">子层输出被归一化成增量，残差流的尺度不受控，深层模型的等效深度利用不如 Post-LN；有研究用更好的初始化和缩放来弥补。</p></li><li><p class="iv-follow-q"><strong>RMSNorm 不减均值为什么也没问题？</strong></p><p class="iv-follow-a">对 Transformer 的残差流来说，整体平移的信息量很低，减去均值主要影响数值稳定而非表达；去掉后效果相当，速度更快。</p></li><li><p class="iv-follow-q"><strong>QK-Norm 和 softmax 缩放有什么区别？</strong></p><p class="iv-follow-a">缩放是固定的 1/√d_k，针对维度带来的方差；QK-Norm 是对每个 q、k 向量做可学习归一化，能随训练动态控制 logits 幅度，二者可以叠加。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">RMSNorm 比 LayerNorm 多算一次均值，所以更慢，但数值上会更稳定一些。</p></li><li><p class="iv-wrong-a">Pre-LN 完全不需要 warmup，任何学习率和初始化组合下都不会出现发散。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
@@ -89,7 +93,7 @@ RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

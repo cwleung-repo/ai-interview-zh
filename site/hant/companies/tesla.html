@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tesla 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Tesla 的 AI 工程面試題：11 道，覆蓋 7 個板塊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../companies/tesla.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article" style="--group:var(--ink)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Tesla</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">大型科技公司的 AI 組織</p>
+<h1>Tesla</h1>
+<p class="iv-meta"><span class="iv-kind">11 道專屬題</span><span class="iv-min">7 個板塊</span><span class="iv-min">11 道有答題思路</span><span class="iv-min">0 道通用題</span></p>
+</header>
+<div class="notes">
+<div class="note"><h2>覆蓋崗位</h2><p>AI / ML 工程師(Autopilot、Optimus)、深度學習工程師、計算機視覺工程師、資料工程師(Autopilot)、推理 / 晶片軟體工程師。</p></div>
+<div class="note"><h2>公開報道的面試流程</h2><p>招聘官初篩 → 招聘經理 技術電話 → onsite：編碼(通常是 C++/Python)、聚焦視覺與訓練管線的深度學習深度、一輪資料/基礎設施，以及一輪動手除錯。流程很快，而且以實際工程為主。</p></div>
+
+</div>
+
+<section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
+<p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">編碼與資料結構</h2><p>2 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
+<div class="q-body"><h3>實現非極大值抑制(NMS)。然後把它向量化。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>NMS：按分數排序，取最高框，刪掉 IoU 超閾值的其餘框，重複。向量化就是每輪一次矩陣化 IoU 計算加布林掩碼剔除，複雜度 O(n²)，先 top-k 截斷。</p><ul><li>IoU=交面積/並面積；評估口徑要和 COCO 一致，注意 0-based 面積。</li><li>迴圈內 scores=scores[max_iou&lt;thr] 一次性剔除，或用 torchvision.ops.nms。</li><li>預過濾：分數閾值 + top-k（如 1000）是主要加速手段。</li><li>邊界：空輸入、同分框、恰好等於閾值；按類分別做 NMS。</li><li>兩兩 IoU 時間 O(n²)（top-k 後 n≤1000），空間 O(n) 存索引與分數；邊界：零面積框除零、全重疊框退化。</li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>為一個固定記憶體預算的高頻感測器資料寫一個高效的環形緩衝區。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>固定陣列 + head/tail 單調遞增序號，寫覆蓋最舊，容量取 2 的冪用 idx&amp;(N−1) 取模。SPSC 可無鎖：生產者只寫 tail、消費者只寫 head，各自讀對方指標，acquire/release 配對保證可見性。</p><ul><li>空滿判定用序號差或保留一個空槽；64 位單調序號避免 ABA。</li><li>head/tail 分到不同 cache line 防偽共享；預分配不 malloc。</li><li>多生產者要加鎖或 CAS；實時系統避免優先順序反轉。</li><li>每幀帶 seq+timestamp，下游可檢測丟幀與亂序。</li><li>複雜度：寫/讀均攤 O(1)，容量取 2 的冪；記憶體 O(N) 且零分配，覆蓋最舊不額外複製。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">機器學習與深度學習基礎</h2><p>4 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>在沒有鐳射雷達的前提下，你會如何設計多攝像頭 3D 目標檢測的神經網路架構？</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>只有影象就沒有直接深度，靠多視角幾何或資料驅動。主流是共享 backbone → 檢視變換到 BEV（Lift-Splat 預測深度分佈，或 BEVFormer 交叉注意力）→ BEV backbone → 3D 檢測頭。</p><ul><li>Lift-Splat 顯式深度分佈可解釋，但深度監督弱；BEVFormer 靠 3D 真值監督。</li><li>遠小目標要高解析度 FPN；遮擋靠時序 BEV 按自車運動 warp 融合。</li><li>多相機內外參與時間同步誤差直接變幾何誤差，是頭號 bug 源。</li><li>真值靠鐳射雷達離線生成或偽標籤；評估要分距離桶和時序穩定性。</li></ul></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>在稀有事件檢測(比如一個小孩跑到馬路上)中，你如何處理極端的類別不均衡？</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>把它當代價敏感 + 高召回問題：漏檢遠貴於誤報，目標是固定 FPR 下的最高 recall，而不是準確率或 AUC。手段是重加權、focal loss、級聯粗篩加難負樣本挖掘。</p><ul><li>正樣本可能百萬分之一，別過取樣到 1:1，會破壞先驗、抬高誤報。</li><li>定義誤報預算（每千公里幾次），在該預算下最佳化 recall。</li><li>級聯：輕量高召回粗篩 + 重模型複核；誤報持續回灌做難負樣本。</li><li>評估看 PR-AUC 與分場景 recall（夜間/雨天/兒童/遮擋）。</li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>講講你會如何為一個車隊資料集做自動標註，以及你會加什麼質量控制？</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>自動標註 = 離線大模型或多模態融合產出偽標籤，再用一致性規則和人工抽檢把關。流程：觸發篩片段 → 教師模型生成 3D 標籤 → 自動 QC → 抽樣人審 → 入庫。</p><ul><li>按不確定性、接管、稀有場景、新區域篩片段，別隨機取樣浪費算力。</li><li>QC 四查：幀間時序一致、多相機重投影一致、物理 plausibility、多模型投票。</li><li>主動學習挑低置信高分歧樣本送人審，雙人標註算一致性。</li><li>驗收：偽標籤對人工真值的精度/召回，以及下游模型是否真的提升。</li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>你會如何檢測並處理車隊資料與訓練集之間的分佈漂移？</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先分型：協變數漂移（新城/新季節/新車型）、標籤漂移、概念漂移。檢測靠線上統計加影子評估，處理靠重加權、定向採集和切片監控。</p><ul><li>檢測：特徵 PSI/KL、embedding MMD、置信度分佈、OOD 檢測。</li><li>按地理/時間/天氣切片看下游指標，總體均值會掩蓋長尾惡化。</li><li>按密度比重加權，主動採集缺失切片；保留黃金集防遺忘。</li><li>影子模式跑新舊模型對比，某切片掉 5% 就報警。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服務與 GPU 效能</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>車載算力預算是固定的。講講你如何在不損失小目標召回的前提下，對一個視覺模型做量化和剪枝。</h3><div class="q-tags"><span class="iv-tag">推理服務與 GPU 效能</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>先 profile 找瓶頸是算力還是頻寬，再決定壓哪。量化用 QAT 比 PTQ 保精度，剪枝用結構化才真省算力；小目標召回靠保留高解析度淺層和檢測頭高位寬。</p><ul><li>先看每層延遲與頻寬佔比；車端常是頻寬/功耗受限，INT8 省 4× 頻寬。</li><li>PTQ 配代表性校準集；掉點就上 QAT，per-channel scale，敏感層留 FP16。</li><li>結構化剪通道後必須重訓；別剪早期 stride 小的層，保住 P2/P3 分支。</li><li>驗收看分距離 recall 與量化前後誤差閾值，不只看總體 mAP。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-does-model-quantization-work" target="_blank" rel="noopener">模型量化是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系統設計</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>設計這個資料引擎：車隊觸發 → 上傳 → 標註 → 重訓 → 影子模式驗證 → 釋出。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先定影子門禁：新模型與線上模型在同一固定切片上並行跑，比較接管率、急剎、AEB 與舒適度；只有置信區間不劣於基線才進小車隊，回滾閾值提前寫死。</p><ul><li>觸發與採集：按不確定性、接管、新區域觸發；快取最近多感測器片段，去重脫敏。</li><li>索引與版本：物件儲存 + 後設資料索引（時間/地理/車型/軟體版本/觸發原因）；資料集與標籤版本化。</li><li>標註與訓練：自動預標註 + 人審 + QC；按場景分層取樣，壞 case 進下一輪訓練。</li><li>門禁與釋出：影子對比固定切片，接管/急剎/AEB 的置信區間不劣於基線；小車隊→分割槽域→全量，回滾閾值與監控預先定義。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">評估與可觀測性</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>接管率(disengagement rate)是個很弱的代理指標。你到底會如何衡量一次自動駕駛釋出是否比上次更安全？</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>接管率的分母不清、司機習慣差異大，系統越保守接管越多，分不清是系統不行還是人不敢用。更靠譜是反事實加分層：影子模式估模型本會犯的錯，模擬重建關鍵場景，按 ODD 切片統計。</p><ul><li>定義事件階梯：碰撞&gt;近碰撞(TTC&lt;2s)&gt;必須干預&gt;舒適性干預，每級可復現。</li><li>影子模式讓新模型靜默推理，比較新舊輸出分歧，人工複核，不依賴司機。</li><li>接管片段重建成模擬場景回放，測新模型是否還犯。</li><li>按 ODD、距離、車型分層報，報置信下界而非點估計。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">多模態語音與音訊 AI</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>你會如何把攝像頭、雷達與 IMU 的輸入融合成一個感知棧？你會把它們融合在哪一層？</h3><div class="q-tags"><span class="iv-tag">多模態語音與音訊 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>融合層次看標定與同步質量。主流是 BEV 特徵級中間融合：各感測器獨立 encoder，按外參投影到統一 BEV 再融合。IMU 主要做自車運動補償和時序 warp，不進目標檢測輸入。</p><ul><li>前融合資訊最多但要求畫素級對齊和 μs 級同步，一個感測器壞了分佈就變。</li><li>後融合各自檢測再匈牙利匹配+卡爾曼，簡單可解釋，但漏檢無法互補。</li><li>IMU 高頻低延遲，提供姿態與運動先驗，用於歷史 BEV warp。</li><li>硬體觸發/PTP 同步，線上標定漂移監控，每模態帶健康度可降級。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行為與文化</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>講講你交付過的技術上最具挑戰性的東西，以及你現在會怎麼做不一樣。</h3><div class="q-tags"><span class="iv-tag">行為與文化</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>選技術複雜度真實可講的專案，不是 title 最大的。講清難在哪（約束衝突）、你怎麼分解驗證、結果如何，最後說一個具體可操作的「現在會不一樣」。</p><ul><li>選題要有跨團隊依賴或效能/精度/時間三角約束，避免純堆人力。</li><li>說出當時的約束和被否決的兩三個方案，展示取捨而非技術棧。</li><li>講驗證：原型、離線基準、灰度、回滾；結果用延遲和精度數字。</li><li>不一樣要具體：更早做端到端原型、先建評估集、先凍結介面。</li></ul></div></details></div></li></ol></section>
+</article>
+<nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

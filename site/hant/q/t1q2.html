@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PagedAttention 是如何工作的？… · 推理服務與 GPU 效能 · AI 工程面試題庫</title>
+<meta name="description" content="PagedAttention 是如何工作的？它解決了 KV 快取的什麼碎片化問題？">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "PagedAttention 是如何工作的？它解決了 KV 快取的什麼碎片化問題？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "PagedAttention 是如何工作的？它解決了 KV 快取的什麼碎片化問題？", "acceptedAnswer": {"@type": "Answer", "text": "PagedAttention 把 KV 快取切成固定大小的塊（如 16 個 token），用塊表把邏輯位置對映到物理塊，像作業系統的虛擬記憶體。它消除了預留最大長度造成的內部碎片和變長分配造成的外部碎片，視訊記憶體浪費從 60–80% 降到 4% 以下。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t1q2.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t1)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
+<li aria-current="page">第 3 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">推理服務與 GPU 效能 · Question 03</p>
+<h1 class="q-title q-long">PagedAttention 是如何工作的？它解決了 KV 快取的什麼碎片化問題？</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">2 家公司出現</span>
+<span class="iv-min">2 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服務與 GPU 效能</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t1.html">推理服務與 GPU 效能</a></dd></div>
+<div><dt>出現於</dt><dd>2 家公司</dd></div>
+<div><dt>原文答案</dt><dd>2 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>PagedAttention 把 KV 快取切成固定大小的塊（如 16 個 token），用塊表把邏輯位置對映到物理塊，像作業系統的虛擬記憶體。它消除了預留最大長度造成的內部碎片和變長分配造成的外部碎片，視訊記憶體浪費從 60–80% 降到 4% 以下。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>兩種碎片</h3><p>按最大長度預留連續視訊記憶體會產生內部碎片：實際只用了預留的一小部分；變長請求各自分配又會產生外部碎片：空閒塊零散、拼不出大塊。PagedAttention 把 KV 切成固定大小的塊，按需分配，浪費被限制在最後一塊。省下的視訊記憶體直接換成更大的 batch，這是吞吐提升的來源。</p><h3>塊表怎麼翻譯地址</h3><p>每個請求維護一張塊表，把邏輯塊號對映到物理塊號；attention kernel 按表 gather K、V，訪存不再連續。塊大小是權衡：塊小則表大、訪存碎；塊大則最後一塊浪費多，常見取值在十幾個 token 量級。kernel 必須圍繞這個佈局重寫，否則收益會被訪存開銷吃掉。</p><h3>共享與寫時複製</h3><p>同一 prompt 的多次取樣、beam search 的多個分支，字首 KV 完全相同，可以讓塊表指向同一批物理塊；某個分支要寫新 token 時才複製那一塊。這把一次 prefill 多次 decode 變成現實，也讓字首快取有了儲存基礎。共享是省視訊記憶體的關鍵，但寫路徑必須嚴格。</p><h3>字首命中靠雜湊鏈</h3><p>塊內容做雜湊，並把父塊雜湊串進來，形成鏈式 key，只有真正相同的字首才會命中；不同租戶必須加名稱空間隔離。命中後直接複用物理塊，省掉 prefill 的算力與 TTFT。雜湊鏈還保證塊順序正確，避免不同字首拼出同一個 key。共享塊必須被視為不可變物件，任何寫入都要先走複製。</p><h3>失敗模式</h3><p>最後一塊的有效槽位沒清零，attention 把 padding 位置當成真實 token 讀進去，輸出會莫名漂移；共享塊被原地寫而沒有觸發寫時複製，多個取樣互相汙染；塊大小與 kernel 假設不一致，導致越界或命中率異常。這些 bug 的共同點是短請求正常、長請求才暴露。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>傳統做法按 max_len 預分配連續視訊記憶體，實際用量遠小於預留；PagedAttention 按需分配塊，最後一塊才可能有少量浪費。</li><li>塊表支援共享：同一條 prompt 的多個取樣、beam search、字首快取都可以 copy-on-write 共享物理塊。</li><li>代價是注意力 kernel 要按塊索引，訪存不連續，需要專門實現（vLLM 的核心）。</li><li>省下的視訊記憶體直接換成更大的 batch，這是 vLLM 吞吐優勢的主要來源。</li></ul></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>PagedAttention 省的是視訊記憶體還是算力？</strong></p><p class="iv-follow-a">主要是視訊記憶體：它消除預留和碎片，讓同樣視訊記憶體能裝更多請求，從而開更大 batch；算力本身沒有減少，吞吐提升來自 batch 變大。</p></li><li><p class="iv-follow-q"><strong>塊大小怎麼選？</strong></p><p class="iv-follow-a">塊小則塊表大、gather 更碎，塊大則尾部浪費多；要在 kernel 效率、表記憶體和內部碎片之間取平衡，通常按實測吞吐調，而不是按公式選。</p></li><li><p class="iv-follow-q"><strong>為什麼共享塊必須寫時複製？</strong></p><p class="iv-follow-a">多個請求的塊表指向同一物理塊，任何一方寫入都會改變另一方看到的歷史 KV；只有複製後再寫，才能保證各分支互不影響、結果可復現。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">PagedAttention 減少了注意力的 FLOPs，所以模型本身算得更快，和視訊記憶體管理無關。</p></li><li><p class="iv-wrong-a">分頁只是把 KV 換到 CPU 記憶體，和作業系統的換頁是一回事，命中率取決於記憶體大小。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/paged-attention-in-llms" target="_blank" rel="noopener">LLM 中的 Paged Attention</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-vllm-work" target="_blank" rel="noopener">vLLM 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+
+
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q0.html">解釋 prefill 和 decode 兩個階段。…</a></li><li><a href="../q/t1q1.html">什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？</a></li><li><a href="../q/t1q3.html">什麼是投機解碼(speculative decoding)…</a></li><li><a href="../q/t1q4.html">解釋字首快取 / 提示快取(prompt caching)。…</a></li><li><a href="../q/t1q5.html">在推理服務中比較 FP16、BF16、FP8、INT8…</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t1q1.html" rel="prev"><span>上一題</span>什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？</a>
+<a class="iv-pager-up" href="../topics/t1.html"><span>主題</span>推理服務與 GPU 效能</a>
+<a href="../q/t1q3.html" rel="next"><span>下一題</span>什麼是投機解碼(speculative decoding)…</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

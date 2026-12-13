@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取… · AI 系統設計 · AI 工程面試題庫</title>
+<meta name="description" content="設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。", "acceptedAnswer": {"@type": "Answer", "text": "LLM 閘道器負責：統一 API、鑑權與配額、路由（按成本/能力/延遲）、故障轉移與重試、語義快取、限流、成本核算、以及可觀測。它是控制面，不承擔推理；關鍵設計是“降級鏈”和“預算硬上限”。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t8q8.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t8)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t8.html">AI 系統設計</a></li>
+<li aria-current="page">第 9 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">AI 系統設計 · Question 09</p>
+<h1 class="q-title">設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">4 家公司出現</span>
+<span class="iv-min">2 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t8.html">AI 系統設計</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t8.html">AI 系統設計</a></dd></div>
+<div><dt>出現於</dt><dd>4 家公司</dd></div>
+<div><dt>原文答案</dt><dd>2 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>LLM 閘道器負責：統一 API、鑑權與配額、路由（按成本/能力/延遲）、故障轉移與重試、語義快取、限流、成本核算、以及可觀測。它是控制面，不承擔推理；關鍵設計是“降級鏈”和“預算硬上限”。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>統一介面</h3><p>閘道器對外只暴露一套內部 schema：訊息、工具呼叫、流式事件；各家供應商的差異在適配層消化，流式格式、工具呼叫協議、停止原因、token 計數口徑都不一樣。沒有這層抽象，換一次模型就等於改一遍業務程式碼，故障時也沒法快速切走。適配層要能表達能力差異，例如是否支援並行工具呼叫與結構化輸出。</p><h3>路由與降級</h3><p>按任務難度、租戶等級與實時健康度選模型：簡單分類走小模型，複雜推理走大模型，失敗再升級。降級鏈要預先定義並演練：主模型超時、備用同檔模型、小模型、排隊，而不是直接 500；熔斷要半開探測，避免恢復瞬間又被流量打滿。每次切換都記錄原因，方便事後覆盤路由策略是不是調歪了。</p><h3>快取</h3><p>精確 hash 快取最安全；語義快取只在同租戶、同模型版本、同權限域內命中，否則會把 A 部門的答案發給 B 部門，或返回已過期的政策。快取鍵要包含 prompt 模板版本與工具結果摘要，模板一改必須失效，這類錯誤往往來自沒有版本化的 key。</p><h3>限流與預算</h3><p>LLM 是長請求，只按 QPS 限流不夠，要同時限併發與 token 速率：三層令牌桶（全域性、租戶、單使用者）加在途請求訊號量。預算是硬上限，請求前按 max_tokens 預扣、結束後按實際用量回填，超預算直接拒絕，而不是月底對賬才發現超支。</p><h3>可觀測與故障</h3><p>每請求記錄模型、路由決策、token 進出、成本、首 token 與總延遲、快取命中、錯誤碼與重試次數，串成 trace。最常見的三類故障是重試風暴、配額算錯導致某租戶被擠爆、快取把個性化內容串了，三者都要獨立告警和獨立開關。trace 要能按租戶與請求 id 雙向檢索，排障時才能從一條失敗請求還原整條鏈路。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>路由：按任務難度/租戶等級選模型；小模型先試，失敗再升級。</li><li>快取：精確 hash + 語義快取，注意租戶隔離與失效。</li><li>限流：令牌桶按租戶/模型/全域性三層；超限返回 429 並帶 retry-after。</li><li>可觀測：每請求記錄模型、token、成本、延遲、快取命中、錯誤碼。</li></ul></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>語義快取為什麼危險？</strong></p><p class="iv-follow-a">相似問題可能權限不同、時效不同或指向不同實體；不做租戶與版本隔離就會串資料，寧可命中率低也不能錯命中，多調一次模型遠比串一次資料便宜。</p></li><li><p class="iv-follow-q"><strong>供應商大面積故障時怎麼處理？</strong></p><p class="iv-follow-a">預配同檔備用供應商並保持適配層可切換，熔斷後半開探測；同時降級為非流式或排隊，前端給明確等待提示，別讓使用者以為請求失敗了。</p></li><li><p class="iv-follow-q"><strong>預算硬上限怎麼實現不超支？</strong></p><p class="iv-follow-a">請求前按 max_tokens 預扣、結束後按 usage 回填並對賬，超額直接拒絕；非同步與批任務用獨立預算池，不擠佔線上流量。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只在閘道器按 QPS 限流，忽略單請求 token 差異，一個長上下文請求就能吃掉一天的預算。</p></li><li><p class="iv-wrong-a">快取 key 只用 prompt 文字雜湊，不含模型版本與租戶，換模型或跨租戶時會返回錯誤答案。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/jd.html">京東</a></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/llm-routing" target="_blank" rel="noopener">LLM 路由</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-semantic-caching-work" target="_blank" rel="noopener">語義快取是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+
+
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t8q5.html">設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1…</a></li><li><a href="../q/t8q6.html">為擁有數千張表的數倉設計一個 Text-to-SQL 系統。</a></li><li><a href="../q/t8q7.html">設計一個會議助手：錄音、說話人分離、摘要、待辦事項、整合。</a></li><li><a href="../q/t8q9.html">為面向數億使用者的消費級聊天助手設計服務棧。</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t8q7.html" rel="prev"><span>上一題</span>設計一個會議助手：錄音、說話人分離、摘要、待辦事項、整合。</a>
+<a class="iv-pager-up" href="../topics/t8.html"><span>主題</span>AI 系統設計</a>
+<a href="../q/t8q9.html" rel="next"><span>下一題</span>為面向數億使用者的消費級聊天助手設計服務棧。</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

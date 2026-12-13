@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic RAG 與標準 RAG 有何不同？… · RAG 與檢索 · AI 工程面試題庫</title>
+<meta name="description" content="Agentic RAG 與標準 RAG 有何不同？什麼時候值得引入這份額外複雜度？">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Agentic RAG 與標準 RAG 有何不同？什麼時候值得引入這份額外複雜度？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "Agentic RAG 與標準 RAG 有何不同？什麼時候值得引入這份額外複雜度？", "acceptedAnswer": {"@type": "Answer", "text": "標準 RAG 是“一次檢索 → 一次生成”；Agentic RAG 讓模型自己決定何時檢索、檢索什麼、是否要再查、是否呼叫其他工具，可以多輪迭代。它在多跳問題、需要跨源核對、或問題本身需要澄清時值得引入；代價是延遲、成本和不可控性大幅上升。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t2q5.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t2)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t2.html">RAG 與檢索</a></li>
+<li aria-current="page">第 6 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">RAG 與檢索 · Question 06</p>
+<h1 class="q-title q-long">Agentic RAG 與標準 RAG 有何不同？什麼時候值得引入這份額外複雜度？</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">0 家公司出現</span>
+<span class="iv-min">1 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 與檢索</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t2.html">RAG 與檢索</a></dd></div>
+<div><dt>出現於</dt><dd>0 家公司</dd></div>
+<div><dt>原文答案</dt><dd>1 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>標準 RAG 是“一次檢索 → 一次生成”；Agentic RAG 讓模型自己決定何時檢索、檢索什麼、是否要再查、是否呼叫其他工具，可以多輪迭代。它在多跳問題、需要跨源核對、或問題本身需要澄清時值得引入；代價是延遲、成本和不可控性大幅上升。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>控制權交給模型</h3><p>標準 RAG 的流程是固定的：改寫、檢索一次、生成。Agentic RAG 把檢索變成一個可選動作，由模型判斷是否需要查、查什麼、結果夠不夠、要不要再查或換工具。它本質上是在檢索外面套了一層 plan-act-observe 迴圈，控制流從程式碼轉移到了模型。</p><h3>什麼時候值得</h3><p>值得引入的訊號是問題本身需要多跳：第一跳的答案決定第二跳查什麼，或者需要跨文件、跨系統核對。問題含糊到需要先澄清、答案需要呼叫資料庫或 API 時也一樣。反之，答案在單篇文件裡的 FAQ，加迴圈只會更慢更貴，而且更容易因為多輪改寫把原問題弄丟。</p><h3>成本按輪數乘</h3><p>每一輪都要重新讀入累積的上下文並呼叫一次模型，所以延遲大致是輪數乘以單輪成本，p95 抖動遠大於標準 RAG。成本還隨上下文變長而超線性上升，因為每輪都在重複處理前面的 observation。預算必須按會話設上限，否則一次多跳查詢能把整天的配額吃掉。</p><h3>工程上要有剎車</h3><p>必須顯式定義證據充分性判據、最大輪數、單輪工具配額和降級路徑，否則模型會反覆檢索同一件事。中間結論要寫到外部狀態而不是隻留在上下文裡，否則輪數一多原始目標就被擠出去。子查詢分解也要落成結構化列表，便於核對哪一條還沒答、哪一條已經重複查過，這些欄位本身也是覆盤依據。</p><h3>典型失敗</h3><p>常見的是迴圈檢索：換個措辭查同一個問題，結果一樣卻繼續查，白燒預算。另一種是過早收斂，第一輪拿到邊緣證據就下結論。還有上下文汙染：多輪返回的長文件把關鍵約束淹沒，模型開始基於錯誤摘要推理，越查越偏且越自信。這三種都要靠外部狀態記錄和步數預算兜住，不能指望模型自省。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>典型形態：query 改寫 → 檢索 → 判斷證據是否足夠 → 不足則再檢索/換工具 → 生成並引用。</li><li>適合：研究型問答、合規審查、跨文件對比、需要呼叫資料庫/API 的場景。</li><li>不適合：高頻低延遲的 FAQ、答案在單篇文件裡的簡單查詢——直接 RAG 更便宜更穩。</li><li>工程上要設步數上限、證據充分性判據和降級路徑，否則會陷入無限檢索。</li></ul></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>怎麼判斷證據已經夠了？</strong></p><p class="iv-follow-a">先把問題拆成待答子問題，再逐條對映到檢索片段。有子問題沒有任何片段支援就繼續查，全覆蓋才進入生成，對映表本身也是可檢查的日誌。</p></li><li><p class="iv-follow-q"><strong>為什麼它的延遲抖動特別大？</strong></p><p class="iv-follow-a">輪數不固定，每輪上下文長度也不同。一次多跳查詢可能三輪也可能十輪，p95 由長尾決定，平均延遲幾乎沒有參考價值，容量規劃要按長尾算。</p></li><li><p class="iv-follow-q"><strong>多跳問題怎麼分解？</strong></p><p class="iv-follow-a">先抽實體和關係，拆成有依賴的子查詢；前一跳的答案作為下一跳的檢索條件，而不是一次並行發出去，否則第二跳會缺關鍵約束，查到的都是泛泛資料。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Agentic RAG 效果更好，所以所有問答場景都應該預設使用，標準 RAG 已經過時，延遲高一點也值得。</p></li><li><p class="iv-wrong-a">讓模型自己決定檢索幾次，不需要設步數上限，它總會自然收斂到答案，多花點預算換質量。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><span class="iv-tag">未標註公司</span></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">源倉庫沒有標註具體公司，可按主題瀏覽相近的題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/agentic-rag" target="_blank" rel="noopener">Agentic RAG</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+
+
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t2q2.html">什麼是重排序器(reranker)？何時該用它？交叉編碼器…</a></li><li><a href="../q/t2q3.html">你會如何評估 RAG 流水線的質量：分別評估檢索和生成？</a></li><li><a href="../q/t2q4.html">什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？</a></li><li><a href="../q/t2q6.html">嵌入檢索中的語義漂移(semantic drift)…</a></li><li><a href="../q/t2q7.html">設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。</a></li><li><a href="../q/t2q8.html">比較 HNSW、IVF-PQ 與扁平(flat)索引。…</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t2q4.html" rel="prev"><span>上一題</span>什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？</a>
+<a class="iv-pager-up" href="../topics/t2.html"><span>主題</span>RAG 與檢索</a>
+<a href="../q/t2q6.html" rel="next"><span>下一題</span>嵌入檢索中的語義漂移(semantic drift)…</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

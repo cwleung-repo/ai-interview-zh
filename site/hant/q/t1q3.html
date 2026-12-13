@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>什麼是投機解碼(speculative decoding)？… · 推理服務與 GPU 效能 · AI 工程面試題庫</title>
+<meta name="description" content="什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出質量？什麼情況下它沒有幫助？">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出質量？什麼情況下它沒有幫助？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出質量？什麼情況下它沒有幫助？", "acceptedAnswer": {"@type": "Answer", "text": "投機解碼用一個小 draft 模型先連續猜 k 個 token，再用目標模型一次前向並行驗證，按拒絕取樣規則接受字首。它不改變輸出分佈，因為驗證階段嚴格按目標模型的機率接受/拒絕；當 draft 命中率低、draft 本身太慢或目標模型已是算力受限（大 batch）時，收益會消失甚至變負。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t1q3.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t1)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
+<li aria-current="page">第 4 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">推理服務與 GPU 效能 · Question 04</p>
+<h1 class="q-title q-long">什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出質量？什麼情況下它沒有幫助？</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">3 家公司出現</span>
+<span class="iv-min">1 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服務與 GPU 效能</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t1.html">推理服務與 GPU 效能</a></dd></div>
+<div><dt>出現於</dt><dd>3 家公司</dd></div>
+<div><dt>原文答案</dt><dd>1 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>投機解碼用一個小 draft 模型先連續猜 k 個 token，再用目標模型一次前向並行驗證，按拒絕取樣規則接受字首。它不改變輸出分佈，因為驗證階段嚴格按目標模型的機率接受/拒絕；當 draft 命中率低、draft 本身太慢或目標模型已是算力受限（大 batch）時，收益會消失甚至變負。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先猜後驗的結構</h3><p>draft 模型自迴歸地連續猜 k 個 token，目標模型把這 k 個候選連同已有上下文一次性前向，得到每個位置的真實分佈。驗證是並行的，k 個 token 的成本接近一次普通 decode，所以只要接受率高，就攤薄了多次序列取樣的開銷。猜得越準，省下的步數越多。</p><h3>為什麼不改分佈</h3><p>每個候選 token 按 min(1, p_target/p_draft) 的機率被接受；一旦拒絕，就從 max(0, p_target − p_draft) 歸一化後的分佈重新取樣。這樣接受的 token 與直接從目標分佈取樣等價，最終輸出的邊緣分佈嚴格不變。所以它是加速而不是近似，任何改變接受規則的簡化都會破壞這個性質。</p><h3>收益何時消失</h3><p>加速比取決於接受率、每次驗證的 token 數和驗證本身的開銷。大 batch 下 decode 已從頻寬受限轉為算力受限，投機要額外算 draft 與驗證，反而擠佔算力；draft 與目標分佈差異大、或任務高度不確定時，接受率低，收益也會歸零。所以它最適合低併發、對延遲敏感的互動場景。</p><h3>變體與工程形態</h3><p>Medusa 在目標模型上加多個預測頭，免去獨立 draft 模型；EAGLE 在特徵層做 draft，接受率更高；樹形驗證讓一次前向覆蓋多條候選路徑。共同點是 draft 必須與目標共享 tokenizer，否則 token 邊界對不上。共享詞表也意味著 draft 的輸出頭可以直接複用目標模型的 embedding。</p><h3>失敗模式</h3><p>draft 與 target 的 tokenizer 或 chat 模板不一致，接受率極低卻看不出原因；temperature 大於 0 時驗證仍按貪心接受，分佈會偏移；只看平均接受率不看長尾，p99 可能因為連續拒絕而變差。上線前要用真實流量分佈測接受率，而不是用固定樣例。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>正確性來自 speculative sampling：對每個候選 token，以 min(1, p_target/p_draft) 接受，拒絕時從修正分佈重取樣。</li><li>加速比 ≈ 接受率 × 每次驗證的 token 數 / 驗證開銷；典型 1.5–3 倍。</li><li>不適合：高併發大 batch（decode 已變成算力受限）、draft 與目標分佈差異大、任務高度不確定（創意寫作）。</li><li>變體：Medusa/EAGLE 用額外頭或特徵預測，免去獨立 draft 模型；與量化、SGLang 的樹形驗證可疊加。</li></ul></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>投機解碼能保證分佈不變嗎？</strong></p><p class="iv-follow-a">能，前提是嚴格按接受機率 min(1,p/q) 並在拒絕時用修正分佈重取樣；任何簡化，比如直接取 draft 的 argmax，都會改變分佈。</p></li><li><p class="iv-follow-q"><strong>大 batch 下投機為什麼可能變慢？</strong></p><p class="iv-follow-a">大 batch 時 decode 已接近算力受限，投機額外的前向不再免費，而是直接與正常請求爭搶算力，吞吐和延遲都可能變差。</p></li><li><p class="iv-follow-q"><strong>EAGLE 和 Medusa 的區別？</strong></p><p class="iv-follow-a">Medusa 在輸出層加預測頭，猜的是 token；EAGLE 在特徵層預測下一層隱藏狀態再解碼，資訊更豐富、接受率通常更高，但實現更復雜。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">投機解碼屬於近似解碼，用輸出質量換取速度，所以開啟後整個輸出分佈都會出現明顯偏移。</p></li><li><p class="iv-wrong-a">任何場景下開啟投機解碼都能加速，大 batch 高併發時收益還會進一步變得更大。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/speculative-decoding" target="_blank" rel="noopener">投機解碼</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+
+
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q0.html">解釋 prefill 和 decode 兩個階段。…</a></li><li><a href="../q/t1q1.html">什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？</a></li><li><a href="../q/t1q2.html">PagedAttention 是如何工作的？它解決了 KV 快取的什…</a></li><li><a href="../q/t1q4.html">解釋字首快取 / 提示快取(prompt caching)。…</a></li><li><a href="../q/t1q5.html">在推理服務中比較 FP16、BF16、FP8、INT8…</a></li><li><a href="../q/t1q6.html">比較張量並行、流水線並行、資料並行、序列並行與專家並行。…</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t1q2.html" rel="prev"><span>上一題</span>PagedAttention 是如何工作的？它解決了 KV 快取的什…</a>
+<a class="iv-pager-up" href="../topics/t1.html"><span>主題</span>推理服務與 GPU 效能</a>
+<a href="../q/t1q4.html" rel="next"><span>下一題</span>解釋字首快取 / 提示快取(prompt caching)。…</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

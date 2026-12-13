@@ -1,0 +1,133 @@
+{
+ "alibaba-qwen-q1": {
+  "short": "FIM 把文档切成 prefix/suffix/middle 三段，用特殊 token 拼成「看前后补中间」的样本；仓库级再加 repo 名和路径。仓库级更强，因为真实补全依赖 import、类型和同仓 API。",
+  "points": [
+   "拼法：repo_name 与 file_sep 标路径，fim_prefix、fim_suffix、fim_middle 夹住三段。",
+   "采样：随机切点，middle 长度按分布采样，覆盖短补全和整函数，别只在换行切。",
+   "上下文：prefix 放相关文件 import/签名，但答案不能出现在上下文，否则学成复制。",
+   "仓库级为何强：文件内变量好猜，跨文件类名、API 签名、配置键才是真实难点。",
+   "时间 O(仓库字符数)、空间 O(样本长度)；边界：文件短于窗口切点越界、middle 为空要允许。"
+  ],
+  "wrong": [
+   "把整文件塞进 prefix、答案留在里面——模型学会复制，分数虚高。"
+  ],
+  "formula": "def fim(repo, path, pre, mid, suf):\n  return (f'<|repo_name|>{repo}<|file_sep|>{path}\\n'\n          f'<|fim_prefix|>{pre}<|fim_suffix|>{suf}<|fim_middle|>{mid}<|endoftext|>')"
+ },
+ "alibaba-qwen-q2": {
+  "short": "字节级 BPE 保证任何 Unicode 不 OOV；151K 词表用共享子词压低非英语 fertility；数字拆单字符让数值 token 化稳定可对齐。代价是词表大、数字序列变长。",
+  "points": [
+   "字节底座：任何语言、emoji、生僻字都能回退，不出现 unk；罕见文字被拆成多字节。",
+   "多语言词表：给 CJK、阿拉伯、印度语系留额度，英语压缩率略降是有意取舍。",
+   "数字拆字符：避免 1234 被切成 12+34，可逐位对齐、做进位和复制。",
+   "代价：数字日期序列变长；embedding 和 LM head 随词表线性涨，softmax 更贵。"
+  ],
+  "wrong": [
+   "认为词表越大越好——小模型上 embedding 和 softmax 开销会反噬。"
+  ],
+  "formula": "embed+head ≈ 2·V·d（未 tie 时）\nV=151K, d=3584 → ≈1.08B 参数\nfertility = tokens/word"
+ },
+ "alibaba-qwen-q3": {
+  "short": "训练把模式当条件：SFT 同时覆盖直接答和带推理链答，用模板/特殊 token 区分；RL 强化思考模式并教它服从预算。服务就是两套模板加一个 token 上限。",
+  "points": [
+   "数据：同一 prompt 准备两种答案，比例要够；只训一种会让另一种退化。",
+   "预算：样本覆盖 0、短、长三档推理长度，推理时给上限，到限强制闭合。",
+   "RL：思考模式用可验证奖励，直接模式用偏好或蒸馏，两套评估分开。",
+   "服务：按 enable_thinking 走不同 template，前缀缓存分桶，思考模式单设最大输出。"
+  ],
+  "wrong": [
+   "把非思考实现成不显示推理——token 照生成，延迟和成本没省。"
+  ],
+  "formula": "y ~ p(·|x, mode, budget B)\nthink tokens ≤ B → force close\ncost ≈ S_in + S_think + S_ans"
+ },
+ "alibaba-qwen-q4": {
+  "short": "要单卡放下、吞吐高、质量接近 32B，选 30B-A3B；要延迟可预测、微调简单、端侧部署，选 32B 稠密。MoE 用显存换算力，稠密用算力换简单。",
+  "points": [
+   "MoE：每 token 只算 3B，decode 带宽也按 3B 读，吞吐可达稠密数倍。",
+   "MoE 代价：权重仍 60GB，80GB 卡加 KV 就紧；EP 和路由带来尾延迟。",
+   "稠密：无路由无 all-to-all，batch=1 的 p99 稳，量化剪枝端侧都成熟。",
+   "判据：高 QPS 且显存足选 MoE；低 QPS 要稳延迟或消费级卡选稠密。"
+  ],
+  "wrong": [
+   "拿两者单 token 延迟比就下结论——要按同吞吐下的 GPU 数和总成本比。"
+  ],
+  "formula": "MoE: FLOPs/token ≈ 2·3B；weights ≈ 60GB\nDense: FLOPs/token ≈ 2·32B；weights ≈ 64GB"
+ },
+ "alibaba-qwen-q5": {
+  "short": "YaRN 改 RoPE 频率分配，让没见过的长位置落回训练过的相对距离；DCA 把长序列切块，块内正常 RoPE、块间重映射相对位置。两者都是推理期扩展，不改权重；32K 以上仍要长上下文数据或继续训练才稳。",
+  "points": [
+   "YaRN：低频插值外推，高频保留局部分辨率，再加温度系数补偿注意力熵。",
+   "DCA：块内用原始位置，跨块把 query 位置重映射，使相对距离不超训练范围。",
+   "吸引力：128K 预训练注意力平方成本、长文数据稀少；先训短再扩省大量算力。",
+   "代价：不继续训练时 32K 以上困惑度仍缓升；DCA 要改 mask 和 position id。"
+  ],
+  "wrong": [
+   "以为改了 RoPE 就无损——位置算得出不等于模型会用，超出分布仍要数据和评估兜底。"
+  ],
+  "formula": "YaRN: 分频段插值 + attention scale\nDCA: intra-chunk 原位置，inter-chunk 重映射"
+ },
+ "alibaba-qwen-q6": {
+  "short": "让旗舰当老师，对大量 prompt 生成答案或给学生 rollout 打分，小模型只学怎么答对，不用自己探索。比给每个小模型跑 RL 便宜一个数量级。",
+  "points": [
+   "数据：老师生成回答，按正确性和格式过滤后 SFT；也可 on-policy 让学生 rollout 由老师打分。",
+   "信号：可只学输出，也可加 logit 蒸馏，后者在分类和格式化任务更稳。",
+   "便宜在哪：RL 每样本多次 rollout 加验证，蒸馏一次前向产一条数据。",
+   "上限：学生容量决定接得住多少，老师长链塞不进 1B 模型；老师错误会被复制。"
+  ],
+  "wrong": [
+   "以为蒸馏一定优于 RL——它省基础设施不省老师成本，学生也超不过老师。"
+  ],
+  "formula": "D = {y ~ p_teacher(·|x) | verifier(y)=1}\nL = CE(student(x), y) [+ KL(p_t||p_s)]"
+ },
+ "alibaba-qwen-q7": {
+  "short": "数学和代码有天然 verifier：答案对错、测试过不过，奖励确定，不需要学一个会被 hack 的奖励模型。PPO 留给没有标准答案的开放任务。",
+  "points": [
+   "信号：单测和符号判等是 0/1 真值；RM 是近似，分布一漂就偏，模型很快学会骗它。",
+   "成本：RM 要偏好标注、单独训练托管；RLVR 只要一个沙箱执行器。",
+   "算法：有 verifier 可直接用 GRPO，组内归一化替代 critic，省 value network 显存。",
+   "局限：verifier 覆盖不到主观质量、安全和多轮 agent；测试弱时会过测试不过需求。"
+  ],
+  "wrong": [
+   "说 PPO 过时了——开放域对话和主观偏好仍需要学习式奖励。"
+  ],
+  "formula": "R = 1[verifier(y)] + λ·R_format\nGRPO: A_i = (r_i - mean(r))/std(r)\nPPO: A_t = r_t + γV(s') - V(s)"
+ },
+ "alibaba-qwen-q8": {
+  "short": "先假定分数一定有污染，再逐项排除：n-gram 重叠、prompt 格式泄露、harness 差异、只挑好种子。发布时把配置、方差和失败案例一起给。",
+  "points": [
+   "去污染：训练语料与评测题做 13-gram 比对，命中就剔除；代码题查仓库是否进过预训练。",
+   "固定 harness：同一 few-shot 数、同一 tokenizer 归一化；换 harness 的数字不和他家比。",
+   "方差：生成任务多次跑报均值和置信区间，单次满分可能只是种子运气。",
+   "防调参：prompt 只在 dev 选，test 一次过；反复按 test 错误改 prompt 就是手工过拟合。"
+  ],
+  "wrong": [
+   "只报最好一次的成绩、不报方差和 harness——一问就穿。"
+  ],
+  "formula": "contamination: 13-gram overlap > 0 → drop\nCI = 1.96·√(p(1-p)/n)\nreport: mean ± CI, n, temp, few-shot"
+ },
+ "alibaba-qwen-q9": {
+  "short": "原生分辨率按真实尺寸切 patch，不缩放不拉伸，文档小字和表格线才保得住；固定切块会在 resize 那步丢信息。MRoPE 把旋转位置拆成时间、高、宽三段。",
+  "points": [
+   "原生分辨率：按 patch size 动态切 token，长宽各自成序列，计算随信息量走。",
+   "窗口注意力：多数层局部窗口、少数层全局，避免大图 token 数的平方爆炸。",
+   "MRoPE：RoPE 维度分 t/h/w 三份，图像 t 固定、视频 t 递增，一套编码表达时空。",
+   "代价：变长序列 batching 难、负载不均，要按 token 数分桶；大图 KV 和延迟都涨。"
+  ],
+  "wrong": [
+   "把 MRoPE 说成加一个位置 id——它编码三维位置，缺一维视频和文档就错位。"
+  ],
+  "formula": "tokens ≈ (H/p)·(W/p)（原生切块）\nMRoPE: mrope_section=[16,24,24]（64/128 维给 t/h/w）\n多数层 window，少数层 global"
+ },
+ "alibaba-qwen-q10": {
+  "short": "开源和商业化不矛盾：权重用 Apache 2.0 换生态、信任和人才，收入放在云上的推理、微调和企业支持。开源是获客入口，云卖运维和合规。",
+  "points": [
+   "开源：允许商用修改，降低采用门槛，形成生态和事实标准，社区反馈反哺模型。",
+   "商业：卖托管推理、私有化部署、微调平台和 SLA，客户为合规稳定和省心付费。",
+   "风险：对手白嫖权重、开源版安全责任、开源与商用版能力差距的舆论。",
+   "个人故事：选信息不全但要拍板的决策，讲清假设、最小验证、量化结果和复盘。"
+  ],
+  "wrong": [
+   "把开源说成做慈善或纯营销；也别说开源必然拖累收入，收入本就不在权重上。"
+  ],
+  "formula": "open weights → adoption ↑ → cloud inference/finetune revenue\nrisk: free-ride, security liability"
+ }
+}

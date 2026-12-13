@@ -1,0 +1,132 @@
+{
+ "moonshot-q1": {
+  "short": "工程上最先崩的是 prefill 的 O(n²) 注意力和 KV 显存；质量上更早崩的是位置外推和注意力稀释。8K 模型直接喂 200K，往往读到了却用不上。",
+  "points": [
+   "prefill 计算随长度平方增长，200K 首 token 从百毫秒涨到数十秒；decode 带宽线性增长。",
+   "KV 显存：70B GQA 每 token 约 320KB，200K 单条 64GB，不压缩放不下一条。",
+   "位置：RoPE 没学过训练长度外的相对位置，外推会出现困惑度飙升和重复。",
+   "有效上下文：needle 过不代表推理过，lost-in-the-middle 让中段信息权重最低。"
+  ],
+  "wrong": [
+   "只答「显存放不下」，漏掉平方级 prefill 延迟和有效上下文。"
+  ],
+  "formula": "prefill FLOPs ≈ 2·N·S + 2·L·S²·d\nKV = 2·L·H_kv·d_head·S·B·2 (bf16)\n70B/GQA-8: ≈320 KB/token → 200K ≈ 64 GB"
+ },
+ "moonshot-q2": {
+  "short": "MLA 把 K/V 联合压成低秩潜向量，缓存只存潜向量加一份解耦 RoPE key。GQA 靠减少 KV 头数省显存，MLA 靠降每 token 维度省，压缩比更高且不牺牲头数。",
+  "points": [
+   "先 down-proj 到 d_c≈512 得 c_KV，再 up-proj 出每头 K/V；RoPE 走单独 64 维 key。",
+   "每 token 每层只存 576 个数值；GQA-8/128 要 2048 个，bf16 下约为其 1/3.5。",
+   "权重吸收：W_UK 折进 W_Q、W_UV 折进 W_O，decode 不必展开每头 K/V。",
+   "GQA 压缩比被头数卡住；MLA 可用满头数，代价是自定义 attention kernel。"
+  ],
+  "wrong": [
+   "把 MLA 当另一种 GQA，或说它缓存完整 K/V。"
+  ],
+  "formula": "c_KV = x·W_DKV (d_c=512); k_pe = x·W_KR (d_rope=64)\ncache/token/layer = (512+64)·2B ≈ 1.1 KB (bf16)"
+ },
+ "moonshot-q3": {
+  "short": "路由是 token 级 top-k：gate 打分选 8 个 routed expert 加 1 个 shared expert。成本关键不是 FLOPs，而是 1T 参数带来的显存、EP all-to-all 和负载均衡。",
+  "points": [
+   "1T 总参、32B 激活：每 token 计算按 32B，权重/优化器/通信按 1T 算。",
+   "bf16 权重 2TB，Adam 动量约 8TB；8×80GB 只有 640GB，规模由显存决定。",
+   "每层 all-to-all 把 token 发到专家所在 GPU；EP 组越大通信越重。",
+   "无负载均衡会让少数专家吃满、其余饿死，step 被最慢 expert 拖住。"
+  ],
+  "wrong": [
+   "把激活 32B 当成训练只需 32B 显存。"
+  ],
+  "formula": "compute ≈ 6·N_act·T (N_act=32B)\nweights bf16 = 2·N_total = 2TB\nAdam(fp32 m,v + master) ≈ 12–16 B/param"
+ },
+ "moonshot-q4": {
+  "short": "把扩上下文拆成位置外推、长文数据、推理实现三件事。只改 RoPE 参数通常撑到 2–4 倍训练长度，再往上必须继续预训练补分布。",
+  "points": [
+   "位置：线性插值把 128K 压回 32K 区间；YaRN 按频段插值，低频外推、高频保局部。",
+   "数据：长文档/代码仓库继续预训练，混 10–20% 短数据防短文本回退。",
+   "训练：ring/sequence parallel 加 activation checkpointing 才放得下长序列。",
+   "推理：chunked prefill 控 TTFT，PagedAttention 控碎片，KV 量化控显存。"
+  ],
+  "wrong": [
+   "只改 RoPE base 就宣称支持 128K，不做长文评测。"
+  ],
+  "formula": "PI: pos' = pos · (L_train / L_target)\nYaRN: 分频段插值 + attention 温度 1/√t\n无继续预训练的有效长度 ≈ 2–4× 训练长度"
+ },
+ "moonshot-q5": {
+  "short": "prefill 算力受限、decode 带宽受限，混跑时长 prompt 会阻塞别人的 decode。拆开后两类机器各选并行和量化，代价是要搬 KV。",
+  "points": [
+   "消除队头阻塞：32K prefill 不再占满 step，decode 的 ITL 稳定。",
+   "资源匹配：prefill 适合大 TP，decode 适合大 batch，甚至可用不同代 GPU。",
+   "KV 复用：前缀缓存放独立存储层，多轮和共享 system prompt 直接命中。",
+   "代价：70B 每 token 约 320KB，32K 即 10GB，400Gb IB 上约 0.2 秒。"
+  ],
+  "wrong": [
+   "说拆开是为省显存——主因是延迟隔离，KV 传输反而增加开销。"
+  ],
+  "formula": "transfer_time = KV_bytes / link_BW\n32K × 320KB ≈ 10GB → 400Gbps ≈ 0.2s\nprefill_time ≈ 2·N·S / (GPU_FLOPS·MFU)"
+ },
+ "moonshot-q6": {
+  "short": "核心是前缀缓存：历史 KV 只要 token 序列完全一致就复用，只对新轮 prefill。难点是「完全一致」和缓存隔离。",
+  "points": [
+   "命中要求 template、system prompt、tokenizer 归一化逐 token 一致。",
+   "复用后新 token 的 position id 要接在缓存长度后，RoPE 不能从 0 重算。",
+   "PagedAttention 按 block 管理，radix 树共享前缀，旧块按引用计数释放。",
+   "缓存 key 必须带 tenant/user，否则 A 的前缀会被 B 读到。"
+  ],
+  "wrong": [
+   "以为把历史拼进 prompt 就够——不共享 KV 每轮都在重算全部历史。"
+  ],
+  "formula": "TTFT ≈ prefill(新增 token) + read_cache\n无缓存: prefill(全部历史) ∝ 轮数\nhit_rate = 一致前缀 token / 总历史 token"
+ },
+ "moonshot-q7": {
+  "short": "看两点：回答是否需要跨全文联合推理，以及语料是否远大于窗口。整份合同/整仓代码用长窗口，海量常更新语料用检索。",
+  "points": [
+   "长窗口适合单篇长文理解、跨章节一致性、agent 长轨迹回放。",
+   "检索适合语料远大于窗口、要时效/引用/权限过滤、QPS 高到付不起 1M prefill。",
+   "成本：1M prefill 是平方级注意力加数十 GB KV，单次就是几十秒 GPU 时间。",
+   "质量：长窗口有 lost-in-the-middle，检索挡噪声但召回错就全错。"
+  ],
+  "wrong": [
+   "把「支持 1M」当成「应该用 1M」，窗口是上限不是默认值。"
+  ],
+  "formula": "prefill FLOPs ≈ 2·N·S + 2·L·S²·d\nS=1M, N=70B → ≈1.4×10^17 FLOPs\nKV ≈ 320KB/token × 1M ≈ 320GB (GQA-8)"
+ },
+ "moonshot-q8": {
+  "short": "q、k 范数持续增长，注意力 logits 逐层复合放大，softmax 饱和成 one-hot，梯度消失或爆掉。MuonClip 给 logits 设上限，超了按比例缩 W_q/W_k。",
+  "points": [
+   "logit=q·k/√d，范数变大后最大值指数上升，softmax 熵塌到 0。",
+   "Muon 步长更大、更会放大范数；万亿参数层数多，放大被逐层复合。",
+   "QK-Clip：每步统计每层最大 logit，超过阈值 t 就把 W_q、W_k 乘 √(t/max)。",
+   "配套 qk-norm、z-loss，并监控每层 max logit 和熵。"
+  ],
+  "wrong": [
+   "只说梯度爆炸、调小学习率——裁剪梯度管不住前向 logits。"
+  ],
+  "formula": "logit_max = max(q·k/√d)\nif logit_max > t: W_q,W_k ← W_q,W_k · √(t/logit_max)\n熵 → 0 时 attention 梯度 → 0 或 NaN"
+ },
+ "moonshot-q9": {
+  "short": "可验证的 outcome reward 已给出足够强信号，PRM 和树搜索是用工程复杂度换不确定收益。配方简单才能把算力花在 rollout 数量和长上下文上。",
+  "points": [
+   "PRM 要步级标注，贵且标准难统一，模型很快学会迎合 RM。",
+   "树搜索把每个样本 rollout 放大数倍，infra 复杂、样本效率未必更好。",
+   "奖励只有正确性和格式，超参少，出问题能定位到数据还是 reward。",
+   "边界：无 verifier 的开放任务仍需 RM 或偏好数据。"
+  ],
+  "wrong": [
+   "说「PRM 没用」——是当下不用，不是永远不用。"
+  ],
+  "formula": "R = R_verifier(答案) + λ·R_format\nA_t 由组内归一化得到（GRPO），不需要 critic\nobjective ≈ E[Σ_t logπ(a_t|s_t)·A_t]"
+ },
+ "moonshot-q10": {
+  "short": "基准分数只说明固定题集上能做对；agentic 要看多轮工具、错误恢复和成本。用真实环境、执行验证、轨迹指标三件套。",
+  "points": [
+   "真实仓库/终端任务来自未公开 issue，用仓库测试执行验证，不靠自评。",
+   "指标：成功率、步数、无效工具调用率、错误后恢复率、每任务 token 成本。",
+   "同题跑 5–10 次报均值和方差，temperature 与工具版本固定。",
+   "分层报单文件、跨文件、需跑命令、需读文档四类，避免平均掩盖短板。"
+  ],
+  "wrong": [
+   "只报一个 SWE-bench 数字，不报方差和成本，或让模型自评。"
+  ],
+  "formula": "pass@1 = 成功次数 / 尝试次数（k 次取平均）\ncost_per_task = token 成本 + 工具调用成本"
+ }
+}

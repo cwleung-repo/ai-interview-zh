@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>為什麼現代 Transformer 把 LayerNorm … · LLM 內部機制與架構 · AI 工程面試題庫</title>
+<meta name="description" content="為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？", "acceptedAnswer": {"@type": "Answer", "text": "Pre-LN 把歸一化放在子層之前，殘差路徑上是一條幹淨的恆等通路，梯度可以直達底層，因此訓練穩定、對 warmup 不敏感，深層模型才能訓得起來。RMSNorm 去掉均值中心化、只除以均方根，少一次減法和求均值，速度更快、效果相當。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t0q13.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t0)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
+<li aria-current="page">第 14 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">LLM 內部機制與架構 · Question 14</p>
+<h1 class="q-title q-long">為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">0 家公司出現</span>
+<span class="iv-min">1 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 內部機制與架構</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t0.html">LLM 內部機制與架構</a></dd></div>
+<div><dt>出現於</dt><dd>0 家公司</dd></div>
+<div><dt>原文答案</dt><dd>1 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>Pre-LN 把歸一化放在子層之前，殘差路徑上是一條幹淨的恆等通路，梯度可以直達底層，因此訓練穩定、對 warmup 不敏感，深層模型才能訓得起來。RMSNorm 去掉均值中心化、只除以均方根，少一次減法和求均值，速度更快、效果相當。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>殘差通路是主幹</h3><p>Pre-LN 把歸一化放在子層之前，殘差相加的路徑上沒有歸一化，梯度可以從輸出一路恆等地回到 embedding，深層網路才訓得動。代價是殘差流的範數隨深度累積增長，所以最後必須有一個 final norm，否則 logits 尺度會隨層數漂移。</p><h3>warmup 為何不再必須</h3><p>Post-LN 在每次相加後歸一化，初期子層輸出方差大，梯度會被放大，必須靠 warmup 慢慢起步；Pre-LN 把子層輸出壓成增量，梯度範數與深度解耦，可以用更大學習率、更短 warmup。這不是絕對優劣，而是穩定性與表達力的交換，也是深層模型訓練配方里 warmup 比例差別很大的原因。</p><h3>RMSNorm 省掉了什麼</h3><p>RMSNorm 只除以均方根、不減均值、也不加偏置，少了一次求均值和一次減法，在頻寬受限的歸一化 kernel 上更快。代價是失去了對整體平移的消除能力，輸入的整體偏移會保留下來，所以前置的 bias 或 embedding 縮放要相應調整。</p><h3>深模型為何還要 QK-Norm</h3><p>注意力 logits 的幅度會隨訓練漂移，過大時 softmax 飽和、注意力熵坍縮，過小時注意力近乎均勻。QK-Norm 在算分數前對 q、k 各自歸一化，把 logits 尺度釘住，深模型、低精度訓練和 MoE 裡常用來換穩定性；它和縮放 √d_k 解決的是同一類問題。</p><h3>失敗模式</h3><p>RMSNorm 的 ε 設得太小，fp16 下遇到接近零的輸入會除出 inf；Pre-LN 忘了 final norm，logits 量級隨深度增長，取樣溫度實際失效；Post-LN 直接上大學習率不做 warmup，前幾百步就發散。這些都是配置級錯誤，但表現像模型能力問題。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單 + 公式</summary>
+<div class="iv-answer-body iv-prose"><ul><li>Post-LN（原版）在殘差相加後歸一化，深層時梯度容易爆炸，需要精心的 warmup。</li><li>Pre-LN 的代價是表達力略降（有研究用 Post-LN 初始化技巧追回），但工程上穩定優先。</li><li>RMSNorm：y = x / sqrt(mean(x²) + ε) · γ，不減均值、不加偏置；LLaMA 系列預設。</li><li>還有 QK-Norm（對 q、k 單獨歸一化）用於超深模型或低精度訓練的穩定性。</li></ul><pre><code>LayerNorm: (x - μ) / √(σ² + ε) · γ + β
+RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>Pre-LN 的表達力損失體現在哪？</strong></p><p class="iv-follow-a">子層輸出被歸一化成增量，殘差流的尺度不受控，深層模型的等效深度利用不如 Post-LN；有研究用更好的初始化和縮放來彌補。</p></li><li><p class="iv-follow-q"><strong>RMSNorm 不減均值為什麼也沒問題？</strong></p><p class="iv-follow-a">對 Transformer 的殘差流來說，整體平移的資訊量很低，減去均值主要影響數值穩定而非表達；去掉後效果相當，速度更快。</p></li><li><p class="iv-follow-q"><strong>QK-Norm 和 softmax 縮放有什麼區別？</strong></p><p class="iv-follow-a">縮放是固定的 1/√d_k，針對維度帶來的方差；QK-Norm 是對每個 q、k 向量做可學習歸一化，能隨訓練動態控制 logits 幅度，二者可以疊加。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">RMSNorm 比 LayerNorm 多算一次均值，所以更慢，但數值上會更穩定一些。</p></li><li><p class="iv-wrong-a">Pre-LN 完全不需要 warmup，任何學習率和初始化組合下都不會出現發散。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><span class="iv-tag">未標註公司</span></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">源倉庫沒有標註具體公司，可按主題瀏覽相近的題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/rmsnorm-root-mean-square-layer-normalization" target="_blank" rel="noopener">RMSNorm(均方根層歸一化)</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+
+<section class="iv-related"><h2>相關視覺化</h2><ul><li><a href="../labs/attention.html">注意力熱力圖</a></li></ul></section>
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q10.html">解釋預訓練、監督微調與偏好最佳化之間的區別。</a></li><li><a href="../q/t0q11.html">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</a></li><li><a href="../q/t0q12.html">長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)…</a></li><li><a href="../q/t0q14.html">解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模…</a></li><li><a href="../q/t0q15.html">請逐張量地講一遍僅解碼器(decoder-only)…</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t0q12.html" rel="prev"><span>上一題</span>長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)…</a>
+<a class="iv-pager-up" href="../topics/t0.html"><span>主題</span>LLM 內部機制與架構</a>
+<a href="../q/t0q14.html" rel="next"><span>下一題</span>解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模…</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

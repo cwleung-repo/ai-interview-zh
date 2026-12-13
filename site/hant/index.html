@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 工程面試題庫 · 41 家公司 · 782 道題</title>
+<meta name="description" content="按公司分類的 AI 工程面試題庫中文版：41 家公司、782 道題、10 大主題，附原文答案連結與中文答題要點。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="index.html" aria-current="page">目錄</a>
+<a href="companies.html">公司</a>
+<a href="search.html">搜尋</a>
+<a href="labs.html">視覺化</a>
+<a href="about.html">關於</a>
+<a class="lang-switch" href="../index.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<section class="iv-hero">
+<div>
+<p class="iv-kicker">AI Engineering Interviews · 中文速查</p>
+<h1>AI 工程面試題庫</h1>
+<p class="iv-lede">41 家公司、782 道真實出現過的 AI 工程面試題，按公司與主題雙重索引。330 道附原文答案連結；782 道都另有本站整理的中文答題思路或要點。</p>
+</div>
+<dl class="iv-stats">
+<div><dt>公司</dt><dd>41</dd></div>
+<div><dt>題目</dt><dd>782</dd></div>
+<div><dt>主題</dt><dd>10</dd></div>
+<div><dt>附原文答案</dt><dd>330</dd></div>
+</dl>
+</section>
+
+<div class="iv-controls">
+<div class="iv-search"><label class="iv-search-label" for="filterInput">搜尋公司 / 崗位 / 主題</label><input id="filterInput" type="search" placeholder="輸入關鍵詞（按 / 聚焦）" aria-label="搜尋公司、崗位或主題"></div>
+<div class="iv-search-row">
+<fieldset class="iv-filter"><legend>篩選</legend>
+<label class="iv-chip"><input type="radio" name="cat" value="all" checked><span>全部</span></label>
+<label class="iv-chip"><input type="radio" name="cat" value="topic"><span>主題</span></label>
+<label class="iv-chip"><input type="radio" name="cat" value="前沿 AI 實驗室"><span>前沿實驗室</span></label>
+<label class="iv-chip"><input type="radio" name="cat" value="大型科技公司的 AI 組織"><span>大廠</span></label>
+<label class="iv-chip"><input type="radio" name="cat" value="中國網際網路公司"><span>中國網際網路</span></label>
+<label class="iv-chip"><input type="radio" name="cat" value="AI 基礎設施與平臺公司"><span>基礎設施</span></label>
+<label class="iv-chip"><input type="radio" name="cat" value="AI 原生應用公司"><span>AI 原生</span></label>
+<label class="iv-chip"><input type="radio" name="cat" value="前向部署與企業級 AI"><span>前向部署</span></label>
+</fieldset>
+<span class="iv-count" id="filterCount" role="status" aria-live="polite">51 / 51 項</span>
+</div>
+<p id="filterEmpty" class="iv-empty" hidden>沒有匹配的公司或主題，換個關鍵詞試試。</p>
+</div>
+
+<section class="iv-group" data-group-block style="--group:var(--blueprint)">
+<header class="iv-group-head"><h2>10 大主題速查</h2><p>跨公司反覆出現的題目只在這裡列一次，並標註會問它的公司。先把這 119 道吃透，再看目標公司。</p></header>
+<ul class="iv-grid"><li class="iv-card iv-topic-card" style="--topic:var(--t0)" data-filter-item data-search="LLM 內部機制與架構 注意力、KV 快取、位置編碼、MoE、縮放定律——所有後續問題的地基。" data-cat="topic">
+<div class="iv-card-top"><span class="iv-card-count">16 道題</span><span>15 附答案</span></div>
+<h3 class="iv-card-name"><a href="topics/t0.html">LLM 內部機制與架構</a></h3>
+<p class="iv-card-sum">注意力、KV 快取、位置編碼、MoE、縮放定律——所有後續問題的地基。</p>
+<ul class="iv-samples"><li>解釋縮放點積注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 縮放因子的作用。</li><li>什麼是 KV 快取？在大規模場景下它對視訊記憶體有什麼影響？請推導公式。</li></ul>
+</li><li class="iv-card iv-topic-card" style="--topic:var(--t1)" data-filter-item data-search="推理服務與 GPU 效能 prefill/decode、連續批處理、PagedAttention、量化與並行策略。" data-cat="topic">
+<div class="iv-card-top"><span class="iv-card-count">15 道題</span><span>12 附答案</span></div>
+<h3 class="iv-card-name"><a href="topics/t1.html">推理服務與 GPU 效能</a></h3>
+<p class="iv-card-sum">prefill/decode、連續批處理、PagedAttention、量化與並行策略。</p>
+<ul class="iv-samples"><li>解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？</li><li>什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？</li></ul>
+</li><li class="iv-card iv-topic-card" style="--topic:var(--t2)" data-filter-item data-search="RAG 與檢索 分塊、混合檢索、重排序、索引新鮮度與權限感知檢索。" data-cat="topic">
+<div class="iv-card-top"><span class="iv-card-count">12 道題</span><span>7 附答案</span></div>
+<h3 class="iv-card-name"><a href="topics/t2.html">RAG 與檢索</a></h3>
+<p class="iv-card-sum">分塊、混合檢索、重排序、索引新鮮度與權限感知檢索。</p>
+<ul class="iv-samples"><li>對大型技術文件語料，你會採用什麼分塊策略？為什麼？</li><li>如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇？什麼時候兩者都需要？</li></ul>
+</li><li class="iv-card iv-topic-card" style="--topic:var(--t3)" data-filter-item data-search="Agent 與工具呼叫 ReAct、工具設計、MCP、記憶、終止條件與人在環路。" data-cat="topic">
+<div class="iv-card-top"><span class="iv-card-count">12 道題</span><span>9 附答案</span></div>
+<h3 class="iv-card-name"><a href="topics/t3.html">Agent 與工具呼叫</a></h3>
+<p class="iv-card-sum">ReAct、工具設計、MCP、記憶、終止條件與人在環路。</p>
+<ul class="iv-samples"><li>解釋 ReAct 模式，以及相比單純的思維鏈(chain-of-thought)它解決了什麼。</li><li>在 agent 迴圈中，你如何處理工具呼叫錯誤、超時和重試？</li></ul>
+</li><li class="iv-card iv-topic-card" style="--topic:var(--t4)" data-filter-item data-search="微調後訓練與對齊 RLHF、DPO、GRPO、LoRA/QLoRA、災難性遺忘與蒸餾。" data-cat="topic">
+<div class="iv-card-top"><span class="iv-card-count">12 道題</span><span>11 附答案</span></div>
+<h3 class="iv-card-name"><a href="topics/t4.html">微調後訓練與對齊</a></h3>
+<p class="iv-card-sum">RLHF、DPO、GRPO、LoRA/QLoRA、災難性遺忘與蒸餾。</p>
+<ul class="iv-samples"><li>完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。</li><li>什麼是 DPO？為什麼它在許多實驗室取代了基於 PPO 的 RLHF？什麼時候線上 RL 仍然更好？</li></ul>
+</li><li class="iv-card iv-topic-card" style="--topic:var(--t5)" data-filter-item data-search="評估與可觀測性 LLM-as-judge、迴歸門禁、幻覺度量、基準汙染與線上實驗。" data-cat="topic">
+<div class="iv-card-top"><span class="iv-card-count">10 道題</span><span>4 附答案</span></div>
+<h3 class="iv-card-name"><a href="topics/t5.html">評估與可觀測性</a></h3>
+<p class="iv-card-sum">LLM-as-judge、迴歸門禁、幻覺度量、基準汙染與線上實驗。</p>
+<ul class="iv-samples"><li>設計一個 LLM-as-judge 評估。它有哪些已知偏差？如何校正？</li><li>當沒有標註真值、專家又很貴時，如何構建評估集？</li></ul>
+</li><li class="iv-card iv-topic-card" style="--topic:var(--t6)" data-filter-item data-search="安全安保與負責任 AI 提示注入、越獄、護欄、Constitutional AI 與紅隊。" data-cat="topic">
+<div class="iv-card-top"><span class="iv-card-count">10 道題</span><span>5 附答案</span></div>
+<h3 class="iv-card-name"><a href="topics/t6.html">安全安保與負責任 AI</a></h3>
+<p class="iv-card-sum">提示注入、越獄、護欄、Constitutional AI 與紅隊。</p>
+<ul class="iv-samples"><li>什麼是提示注入(直接與間接)？你的分層防禦是什麼？</li><li>講講 LLM 應用的 OWASP Top 10，以及哪些在實踐中真的會造成危害。</li></ul>
+</li><li class="iv-card iv-topic-card" style="--topic:var(--t7)" data-filter-item data-search="多模態語音與音訊 AI 視覺 token、實時語音延遲預算、打斷、說話人分離。" data-cat="topic">
+<div class="iv-card-top"><span class="iv-card-count">10 道題</span><span>5 附答案</span></div>
+<h3 class="iv-card-name"><a href="topics/t7.html">多模態語音與音訊 AI</a></h3>
+<p class="iv-card-sum">視覺 token、實時語音延遲預算、打斷、說話人分離。</p>
+<ul class="iv-samples"><li>視覺語言模型如何把影象送進 LLM：投影器、交叉注意力，還是原生 token？</li><li>從影象到影片，會有什麼變化？</li></ul>
+</li><li class="iv-card iv-topic-card" style="--topic:var(--t8)" data-filter-item data-search="AI 系統設計 企業 RAG、程式碼助手、客服 agent、Text-to-SQL、LLM 閘道器。" data-cat="topic">
+<div class="iv-card-top"><span class="iv-card-count">10 道題</span><span>4 附答案</span></div>
+<h3 class="iv-card-name"><a href="topics/t8.html">AI 系統設計</a></h3>
+<p class="iv-card-sum">企業 RAG、程式碼助手、客服 agent、Text-to-SQL、LLM 閘道器。</p>
+<ul class="iv-samples"><li>設計一個面向 1000 萬文件、帶每使用者權限的企業級 RAG 助手。</li><li>設計一個程式碼助手：倉庫索引、上下文組裝、編輯應用、評估。</li></ul>
+</li><li class="iv-card iv-topic-card" style="--topic:var(--t9)" data-filter-item data-search="編碼與資料結構 手寫注意力、KV 快取、取樣、LRU、限流器、SSE 解析。" data-cat="topic">
+<div class="iv-card-top"><span class="iv-card-count">12 道題</span><span>9 附答案</span></div>
+<h3 class="iv-card-name"><a href="topics/t9.html">編碼與資料結構</a></h3>
+<p class="iv-card-sum">手寫注意力、KV 快取、取樣、LRU、限流器、SSE 解析。</p>
+<ul class="iv-samples"><li>用 NumPy 或 PyTorch 從零實現帶因果掩碼的縮放點積注意力。</li><li>實現多頭注意力，然後把它改造成分組查詢注意力。</li></ul>
+</li></ul>
+</section>
+
+<section class="iv-group" data-group-block style="--group:var(--ink)">
+<header class="iv-group-head"><h2>前沿 AI 實驗室</h2><p>模型能力的定義者，面試最看重對底層機制的第一性理解與手寫實現。</p></header>
+<ul class="iv-grid"><li class="iv-card" data-filter-item data-search="Anthropic Member of Technical Staff(MTS)、軟體工程師(產品 / 基礎設施 / API 服務)、研究工程師、研究科學家、應用 AI 工程師、前向部署工程師(Applied AI)、效能工程師(推理與運算元)、產品工程師(Claude Code / Claude.ai)。 編碼與資料結構、LLM 內部機制與架構、推理服務與 GPU 效能" data-cat="前沿 AI 實驗室">
+<div class="iv-card-top"><span class="iv-card-count">37 道題</span><span>10 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/anthropic.html">Anthropic</a></h3>
+<p class="iv-card-sum">編碼與資料結構、LLM 內部機制與架構、推理服務與 GPU 效能…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:12" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:3" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:2" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:2" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:2" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:5" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="6" style="flex-grow:4" title="安全安保與負責任 AI"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="應用與前向部署場景"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:4" title="行為與文化"></span></div><span>10</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="OpenAI Member of Technical Staff、軟體工程師、機器學習工程師、研究工程師、研究科學家、應用 AI 工程師、前向部署工程師、解決方案架構師、資料科學家。 編碼與資料結構、機器學習與深度學習基礎、LLM 內部機制與架構" data-cat="前沿 AI 實驗室">
+<div class="iv-card-top"><span class="iv-card-count">31 道題</span><span>9 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/openai.html">OpenAI</a></h3>
+<p class="iv-card-sum">編碼與資料結構、機器學習與深度學習基礎、LLM 內部機制與架構…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:7" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:4" title="機器學習與深度學習基礎"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:3" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:1" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:5" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:2" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="6" style="flex-grow:2" title="安全安保與負責任 AI"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="應用與前向部署場景"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:5" title="行為與文化"></span></div><span>9</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Google DeepMind and Google AI 研究工程師、研究科學家、機器學習工程師、軟體工程師(ML)、前向部署工程師、應用 AI 工程師(Google Cloud / Vertex AI)、資料科學家。 編碼與資料結構、機器學習與深度學習基礎、微調後訓練與對齊" data-cat="前沿 AI 實驗室">
+<div class="iv-card-top"><span class="iv-card-count">22 道題</span><span>6 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/google-deepmind.html">Google DeepMind</a></h3>
+<p class="iv-card-sum">編碼與資料結構、機器學習與深度學習基礎、微調後訓練與對齊…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:4" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:8" title="機器學習與深度學習基礎"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:2" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:5" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:2" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="行為與文化"></span></div><span>6</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Meta (Superintelligence Labs, FAIR, Llama) 機器學習工程師(E4–E7)、研究工程師、研究科學家、AI 基礎設施工程師、軟體工程師(ML)、應用研究科學家。 編碼與資料結構、機器學習與深度學習基礎、LLM 內部機制與架構" data-cat="前沿 AI 實驗室">
+<div class="iv-card-top"><span class="iv-card-count">26 道題</span><span>11 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/meta.html">Meta</a></h3>
+<p class="iv-card-sum">編碼與資料結構、機器學習與深度學習基礎、LLM 內部機制與架構…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:8" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="機器學習與深度學習基礎"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:1" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:1" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:1" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:6" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="6" style="flex-grow:1" title="安全安保與負責任 AI"></span><span class="iv-mix-seg" data-topic="7" style="flex-grow:1" title="多模態語音與音訊 AI"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:3" title="行為與文化"></span></div><span>11</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="xAI Member of Technical Staff、AI 工程師、基礎設施工程師、研究工程師、產品工程師(Grok)、資料 / RL 環境工程師。 編碼與資料結構、推理服務與 GPU 效能、微調後訓練與對齊" data-cat="前沿 AI 實驗室">
+<div class="iv-card-top"><span class="iv-card-count">10 道題</span><span>5 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/xai.html">xAI</a></h3>
+<p class="iv-card-sum">編碼與資料結構、推理服務與 GPU 效能、微調後訓練與對齊…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:3" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:2" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:3" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:1" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="行為與文化"></span></div><span>5</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Mistral AI 研究工程師、機器學習工程師、應用 AI 工程師、解決方案架構師 / 前向部署工程師、推理工程師、平臺工程師。 編碼與資料結構、LLM 內部機制與架構、推理服務與 GPU 效能" data-cat="前沿 AI 實驗室">
+<div class="iv-card-top"><span class="iv-card-count">8 道題</span><span>6 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/mistral.html">Mistral AI</a></h3>
+<p class="iv-card-sum">編碼與資料結構、LLM 內部機制與架構、推理服務與 GPU 效能…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:1" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:2" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:1" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:1" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:1" title="AI 系統設計"></span></div><span>6</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Cohere Member of Technical Staff、機器學習工程師、應用 AI 工程師、解決方案架構師 / 前向部署工程師、平臺與推理工程師。 編碼與資料結構、LLM 內部機制與架構、RAG 與檢索" data-cat="前沿 AI 實驗室">
+<div class="iv-card-top"><span class="iv-card-count">10 道題</span><span>7 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/cohere.html">Cohere</a></h3>
+<p class="iv-card-sum">編碼與資料結構、LLM 內部機制與架構、RAG 與檢索…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:1" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:4" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:1" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:1" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="行為與文化"></span></div><span>7</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="DeepSeek 研究工程師、基礎設施 / 系統工程師、推理工程師、資料工程師、演算法工程師。 LLM 內部機制與架構、推理服務與 GPU 效能、微調後訓練與對齊" data-cat="前沿 AI 實驗室">
+<div class="iv-card-top"><span class="iv-card-count">10 道題</span><span>4 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/deepseek.html">DeepSeek</a></h3>
+<p class="iv-card-sum">LLM 內部機制與架構、推理服務與 GPU 效能、微調後訓練與對齊…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="0" style="flex-grow:4" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:1" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:4" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="行為與文化"></span></div><span>4</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Moonshot AI (Kimi) 研究工程師、基礎設施工程師、推理 / 服務工程師、Agent 工程師。 LLM 內部機制與架構、推理服務與 GPU 效能、RAG 與檢索" data-cat="前沿 AI 實驗室">
+<div class="iv-card-top"><span class="iv-card-count">10 道題</span><span>5 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/moonshot.html">Moonshot AI (Kimi)</a></h3>
+<p class="iv-card-sum">LLM 內部機制與架構、推理服務與 GPU 效能、RAG 與檢索…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="0" style="flex-grow:4" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:2" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:1" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:2" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span></div><span>5</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Zhipu AI (GLM) 研究工程師、Agent 工程師、RL 基礎設施工程師、應用 AI 工程師。 LLM 內部機制與架構、Agent 與工具呼叫、微調後訓練與對齊" data-cat="前沿 AI 實驗室">
+<div class="iv-card-top"><span class="iv-card-count">11 道題</span><span>5 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/zhipu.html">Zhipu AI (GLM)</a></h3>
+<p class="iv-card-sum">LLM 內部機制與架構、Agent 與工具呼叫、微調後訓練與對齊…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="0" style="flex-grow:5" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:1" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:3" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:1" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span></div><span>5</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Alibaba (Qwen) 演算法工程師(LLM)、研究工程師、推理工程師、多模態工程師、應用 AI 工程師(阿里雲 / 百鍊)。 編碼與資料結構、LLM 內部機制與架構、微調後訓練與對齊" data-cat="前沿 AI 實驗室">
+<div class="iv-card-top"><span class="iv-card-count">10 道題</span><span>6 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/alibaba-qwen.html">Alibaba (Qwen)</a></h3>
+<p class="iv-card-sum">編碼與資料結構、LLM 內部機制與架構、微調後訓練與對齊…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:1" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:4" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:2" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="7" style="flex-grow:1" title="多模態語音與音訊 AI"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="行為與文化"></span></div><span>6</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Sarvam AI 研究工程師(LLM / 語音)、機器學習工程師、應用 AI / 前向部署工程師、語音工程師、邊緣 / 推理工程師。 編碼與資料結構、LLM 內部機制與架構、推理服務與 GPU 效能" data-cat="前沿 AI 實驗室">
+<div class="iv-card-top"><span class="iv-card-count">12 道題</span><span>9 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/sarvam.html">Sarvam AI</a></h3>
+<p class="iv-card-sum">編碼與資料結構、LLM 內部機制與架構、推理服務與 GPU 效能…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:1" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:1" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:1" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:2" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:1" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="7" style="flex-grow:3" title="多模態語音與音訊 AI"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="應用與前向部署場景"></span></div><span>9</span></div></div>
+</li></ul></section><section class="iv-group" data-group-block style="--group:var(--ink)">
+<header class="iv-group-head"><h2>大型科技公司的 AI 組織</h2><p>平臺與產品規模大，系統設計、可靠性與跨團隊協作佔比高。</p></header>
+<ul class="iv-grid"><li class="iv-card" data-filter-item data-search="Microsoft AI 工程師、應用科學家、機器學習工程師、軟體工程師(AI Platform / Copilot)、Azure AI 解決方案架構師、首席應用 AI 工程師。 編碼與資料結構、推理服務與 GPU 效能、AI 系統設計" data-cat="大型科技公司的 AI 組織">
+<div class="iv-card-top"><span class="iv-card-count">10 道題</span><span>6 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/microsoft.html">Microsoft</a></h3>
+<p class="iv-card-sum">編碼與資料結構、推理服務與 GPU 效能、AI 系統設計…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:2" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:2" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:2" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="6" style="flex-grow:2" title="安全安保與負責任 AI"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="行為與文化"></span></div><span>6</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Amazon (AWS) 應用科學家(I/II/III)、機器學習工程師、資料科學家、軟體開發工程師(AI/ML)、GenAI 專家解決方案架構師、應用 AI 工程師(Bedrock、Q、SageMaker)。 編碼與資料結構、機器學習與深度學習基礎、LLM 內部機制與架構" data-cat="大型科技公司的 AI 組織">
+<div class="iv-card-top"><span class="iv-card-count">23 道題</span><span>8 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/amazon.html">Amazon (AWS)</a></h3>
+<p class="iv-card-sum">編碼與資料結構、機器學習與深度學習基礎、LLM 內部機制與架構…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:2" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:12" title="機器學習與深度學習基礎"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:1" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:1" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:2" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:3" title="行為與文化"></span></div><span>8</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Apple 機器學習工程師、AI/ML 研究工程師、端側 ML 工程師、軟體工程師(Apple Intelligence / Siri)、應用科學家。 推理服務與 GPU 效能、Agent 與工具呼叫、微調後訓練與對齊" data-cat="大型科技公司的 AI 組織">
+<div class="iv-card-top"><span class="iv-card-count">11 道題</span><span>6 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/apple.html">Apple</a></h3>
+<p class="iv-card-sum">推理服務與 GPU 效能、Agent 與工具呼叫、微調後訓練與對齊…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="1" style="flex-grow:4" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:1" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:2" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:2" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="行為與文化"></span></div><span>6</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="NVIDIA 深度學習軟體工程師(推理 / LLM 效能)、CUDA 運算元工程師、機器學習工程師、解決方案架構師、應用科學家、TensorRT-LLM / Dynamo 工程師。 編碼與資料結構、機器學習與深度學習基礎、推理服務與 GPU 效能" data-cat="大型科技公司的 AI 組織">
+<div class="iv-card-top"><span class="iv-card-count">13 道題</span><span>6 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/nvidia.html">NVIDIA</a></h3>
+<p class="iv-card-sum">編碼與資料結構、機器學習與深度學習基礎、推理服務與 GPU 效能…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:3" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:4" title="機器學習與深度學習基礎"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:3" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:1" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="應用與前向部署場景"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="行為與文化"></span></div><span>6</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Tesla AI / ML 工程師(Autopilot、Optimus)、深度學習工程師、計算機視覺工程師、資料工程師(Autopilot)、推理 / 晶片軟體工程師。 編碼與資料結構、機器學習與深度學習基礎、推理服務與 GPU 效能" data-cat="大型科技公司的 AI 組織">
+<div class="iv-card-top"><span class="iv-card-count">11 道題</span><span>7 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/tesla.html">Tesla</a></h3>
+<p class="iv-card-sum">編碼與資料結構、機器學習與深度學習基礎、推理服務與 GPU 效能…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:2" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:4" title="機器學習與深度學習基礎"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:1" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:1" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="7" style="flex-grow:1" title="多模態語音與音訊 AI"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="行為與文化"></span></div><span>7</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="消費級 ML 公司 (Uber, Netflix, LinkedIn, Airbnb, Pinterest, Spotify) 機器學習工程師、資深/Staff MLE、應用科學家、ML 平臺工程師、GenAI 工程師。 編碼與資料結構、機器學習與深度學習基礎、AI 系統設計" data-cat="大型科技公司的 AI 組織">
+<div class="iv-card-top"><span class="iv-card-count">14 道題</span><span>5 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/consumer-ml.html">消費級 ML 公司</a></h3>
+<p class="iv-card-sum">編碼與資料結構、機器學習與深度學習基礎、AI 系統設計…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:1" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:3" title="機器學習與深度學習基礎"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:8" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="行為與文化"></span></div><span>5</span></div></div>
+</li></ul></section><section class="iv-group" data-group-block style="--group:var(--ink)">
+<header class="iv-group-head"><h2>中國網際網路公司</h2><p>業務場景密集，工程落地、推理成本與中文/多模態資料是高頻考點。</p></header>
+<ul class="iv-grid"><li class="iv-card" data-filter-item data-search="位元組跳動 大模型演算法工程師(Seed / 豆包)、AI Agent 應用研發、推理最佳化與 Infra、搜尋推薦大模型、國際化 TikTok AI 工程師、AI Coding(Trae)相關工程。 LLM 內部機制與架構、推理服務與 GPU 效能、微調後訓練與對齊" data-cat="中國網際網路公司">
+<div class="iv-card-top"><span class="iv-card-count">38 道題</span><span>8 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/bytedance.html">位元組跳動</a></h3>
+<p class="iv-card-sum">LLM 內部機制與架構、推理服務與 GPU 效能、微調後訓練與對齊…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="0" style="flex-grow:5" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:5" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:6" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:5" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:6" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:4" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="9" style="flex-grow:4" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:3" title="行為與文化"></span></div><span>8</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="騰訊 混元大模型演算法工程師、AI Agent 應用開發(騰訊雲 / 廣告 / 會議)、多模態演算法工程師、LLM Infra 與推理工程、AIGC 應用工程。 LLM 內部機制與架構、推理服務與 GPU 效能、微調後訓練與對齊" data-cat="中國網際網路公司">
+<div class="iv-card-top"><span class="iv-card-count">37 道題</span><span>9 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/tencent.html">騰訊</a></h3>
+<p class="iv-card-sum">LLM 內部機制與架構、推理服務與 GPU 效能、微調後訓練與對齊…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="0" style="flex-grow:5" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:5" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:4" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:5" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:6" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="7" style="flex-grow:3" title="多模態語音與音訊 AI"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:4" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="9" style="flex-grow:3" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="行為與文化"></span></div><span>9</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="阿里巴巴(淘天、阿里雲) 淘天 / 淘寶閃購 Agent 演算法、阿里雲 AI 平臺與瓴羊 Runtime 工程、夸克與千問的應用開發、阿里國際(Accio)搜尋與雲沙箱、釘釘 AI 工程。 LLM 內部機制與架構、微調後訓練與對齊、RAG 與檢索" data-cat="中國網際網路公司">
+<div class="iv-card-top"><span class="iv-card-count">27 道題</span><span>7 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></h3>
+<p class="iv-card-sum">LLM 內部機制與架構、微調後訓練與對齊、RAG 與檢索…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="0" style="flex-grow:4" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:6" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:3" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:5" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:4" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="9" style="flex-grow:3" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="行為與文化"></span></div><span>7</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="滴滴 網約車平臺 AI 工程師、智慧客服與司機服務大模型演算法、大模型應用工程、資料與平臺工程。 LLM 內部機制與架構、RAG 與檢索、Agent 與工具呼叫" data-cat="中國網際網路公司">
+<div class="iv-card-top"><span class="iv-card-count">21 道題</span><span>6 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/didi.html">滴滴</a></h3>
+<p class="iv-card-sum">LLM 內部機制與架構、RAG 與檢索、Agent 與工具呼叫…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="0" style="flex-grow:4" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:5" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:4" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:3" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="9" style="flex-grow:3" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="行為與文化"></span></div><span>6</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="京東 大模型演算法工程師(零售 / 物流 / 科技)、AI Agent 應用開發、Agent Runtime 與平臺工程、商品理解與多模態。 微調後訓練與對齊、推理服務與 GPU 效能、RAG 與檢索" data-cat="中國網際網路公司">
+<div class="iv-card-top"><span class="iv-card-count">27 道題</span><span>7 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/jd.html">京東</a></h3>
+<p class="iv-card-sum">微調後訓練與對齊、推理服務與 GPU 效能、RAG 與檢索…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="4" style="flex-grow:5" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:3" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:5" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:5" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:4" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="9" style="flex-grow:3" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="行為與文化"></span></div><span>7</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="美團 大模型演算法(北斗 / 到店 / 到家)、Agent 應用開發、多模態與文件大模型、搜尋推薦大模型。 LLM 內部機制與架構、推理服務與 GPU 效能、微調後訓練與對齊" data-cat="中國網際網路公司">
+<div class="iv-card-top"><span class="iv-card-count">34 道題</span><span>8 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/meituan.html">美團</a></h3>
+<p class="iv-card-sum">LLM 內部機制與架構、推理服務與 GPU 效能、微調後訓練與對齊…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="0" style="flex-grow:5" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:4" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:6" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:4" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:6" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:4" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="9" style="flex-grow:3" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="行為與文化"></span></div><span>8</span></div></div>
+</li></ul></section><section class="iv-group" data-group-block style="--group:var(--ink)">
+<header class="iv-group-head"><h2>AI 基礎設施與平臺公司</h2><p>賣算力與工具，問題集中在推理效能、分散式與開發者體驗。</p></header>
+<ul class="iv-grid"><li class="iv-card" data-filter-item data-search="Databricks 軟體工程師(ML Platform / Mosaic AI)、機器學習工程師、GenAI 解決方案架構師、前向部署 / 交付解決方案架構師、應用 AI 工程師。 編碼與資料結構、微調後訓練與對齊、評估與可觀測性" data-cat="AI 基礎設施與平臺公司">
+<div class="iv-card-top"><span class="iv-card-count">9 道題</span><span>4 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/databricks.html">Databricks</a></h3>
+<p class="iv-card-sum">編碼與資料結構、微調後訓練與對齊、評估與可觀測性…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:5" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:1" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="應用與前向部署場景"></span></div><span>4</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Groq 編譯器工程師、執行時 / 系統工程師、推理工程師、晶片軟體工程師、解決方案架構師。 編碼與資料結構、推理服務與 GPU 效能、AI 系統設計" data-cat="AI 基礎設施與平臺公司">
+<div class="iv-card-top"><span class="iv-card-count">12 道題</span><span>5 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/groq.html">Groq</a></h3>
+<p class="iv-card-sum">編碼與資料結構、推理服務與 GPU 效能、AI 系統設計…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:4" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:5" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:1" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="應用與前向部署場景"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="行為與文化"></span></div><span>5</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Together AI 推理工程師、運算元工程師、ML 系統工程師、解決方案 / 前向部署工程師、平臺工程師。 編碼與資料結構、推理服務與 GPU 效能、微調後訓練與對齊" data-cat="AI 基礎設施與平臺公司">
+<div class="iv-card-top"><span class="iv-card-count">7 道題</span><span>5 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/together.html">Together AI</a></h3>
+<p class="iv-card-sum">編碼與資料結構、推理服務與 GPU 效能、微調後訓練與對齊…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:1" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:3" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:1" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:1" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="應用與前向部署場景"></span></div><span>5</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Hugging Face 機器學習工程師(開源維護者)、研究工程師、基礎設施工程師、開發者佈道工程師、推理工程師。 編碼與資料結構、LLM 內部機制與架構、微調後訓練與對齊" data-cat="AI 基礎設施與平臺公司">
+<div class="iv-card-top"><span class="iv-card-count">11 道題</span><span>5 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/huggingface.html">Hugging Face</a></h3>
+<p class="iv-card-sum">編碼與資料結構、LLM 內部機制與架構、微調後訓練與對齊…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:3" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:3" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:2" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:2" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="行為與文化"></span></div><span>5</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Scale AI 軟體工程師、機器學習工程師、研究工程師(SEAL 評估)、前向部署工程師、產品工程師(資料引擎、RL 環境)。 編碼與資料結構、微調後訓練與對齊、AI 系統設計" data-cat="AI 基礎設施與平臺公司">
+<div class="iv-card-top"><span class="iv-card-count">12 道題</span><span>6 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/scale.html">Scale AI</a></h3>
+<p class="iv-card-sum">編碼與資料結構、微調後訓練與對齊、AI 系統設計…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:2" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:2" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:2" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:3" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="6" style="flex-grow:1" title="安全安保與負責任 AI"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="應用與前向部署場景"></span></div><span>6</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Perplexity 軟體工程師(搜尋 / 基礎設施)、AI 工程師、研究科學家、機器學習工程師(排序與檢索)、產品工程師(Comet)。 編碼與資料結構、推理服務與 GPU 效能、RAG 與檢索" data-cat="AI 基礎設施與平臺公司">
+<div class="iv-card-top"><span class="iv-card-count">15 道題</span><span>7 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/perplexity.html">Perplexity</a></h3>
+<p class="iv-card-sum">編碼與資料結構、推理服務與 GPU 效能、RAG 與檢索…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:4" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:1" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:2" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:5" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="6" style="flex-grow:1" title="安全安保與負責任 AI"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="行為與文化"></span></div><span>7</span></div></div>
+</li></ul></section><section class="iv-group" data-group-block style="--group:var(--ink)">
+<header class="iv-group-head"><h2>AI 原生應用公司</h2><p>產品迭代快，考察端到端系統設計、評估閉環與成本控制。</p></header>
+<ul class="iv-grid"><li class="iv-card" data-filter-item data-search="Cursor (Anysphere) 軟體工程師(產品、基礎設施、模型服務)、機器學習工程師、研究工程師、基礎設施工程師。 編碼與資料結構、推理服務與 GPU 效能、RAG 與檢索" data-cat="AI 原生應用公司">
+<div class="iv-card-top"><span class="iv-card-count">17 道題</span><span>7 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/cursor.html">Cursor</a></h3>
+<p class="iv-card-sum">編碼與資料結構、推理服務與 GPU 效能、RAG 與檢索…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:5" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:1" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:1" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:2" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:5" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="行為與文化"></span></div><span>7</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Cognition (Devin, Windsurf) Member of Technical Staff、Agent 工程師、基礎設施工程師、外派工程師、研究工程師(agent RL)。 Agent 與工具呼叫、微調後訓練與對齊、AI 系統設計" data-cat="AI 原生應用公司">
+<div class="iv-card-top"><span class="iv-card-count">9 道題</span><span>6 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/cognition.html">Cognition</a></h3>
+<p class="iv-card-sum">Agent 與工具呼叫、微調後訓練與對齊、AI 系統設計…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="3" style="flex-grow:3" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="4" style="flex-grow:1" title="微調後訓練與對齊"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:2" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="6" style="flex-grow:1" title="安全安保與負責任 AI"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="應用與前向部署場景"></span></div><span>6</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Sierra Agent 工程師、軟體工程師、前向部署工程師、機器學習工程師、產品工程師。 編碼與資料結構、RAG 與檢索、Agent 與工具呼叫" data-cat="AI 原生應用公司">
+<div class="iv-card-top"><span class="iv-card-count">12 道題</span><span>7 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/sierra.html">Sierra</a></h3>
+<p class="iv-card-sum">編碼與資料結構、RAG 與檢索、Agent 與工具呼叫…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:1" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:1" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:3" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:3" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="6" style="flex-grow:1" title="安全安保與負責任 AI"></span><span class="iv-mix-seg" data-topic="7" style="flex-grow:1" title="多模態語音與音訊 AI"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="行為與文化"></span></div><span>7</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Harvey 軟體工程師、ML / 應用 AI 工程師、前向部署工程師、研究工程師(法律領域)。 編碼與資料結構、RAG 與檢索、Agent 與工具呼叫" data-cat="AI 原生應用公司">
+<div class="iv-card-top"><span class="iv-card-count">11 道題</span><span>7 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/harvey.html">Harvey</a></h3>
+<p class="iv-card-sum">編碼與資料結構、RAG 與檢索、Agent 與工具呼叫…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:1" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:2" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:1" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:1" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="6" style="flex-grow:3" title="安全安保與負責任 AI"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="應用與前向部署場景"></span></div><span>7</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Glean 軟體工程師(搜尋 / 排序)、機器學習工程師、AI 工程師(agent)、前向部署工程師、基礎設施工程師。 編碼與資料結構、推理服務與 GPU 效能、RAG 與檢索" data-cat="AI 原生應用公司">
+<div class="iv-card-top"><span class="iv-card-count">10 道題</span><span>6 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/glean.html">Glean</a></h3>
+<p class="iv-card-sum">編碼與資料結構、推理服務與 GPU 效能、RAG 與檢索…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:1" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:1" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:2" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:2" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:3" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span></div><span>6</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Character.AI 機器學習工程師(推理)、研究工程師、軟體工程師(產品 / 安全)、基礎設施工程師。 編碼與資料結構、LLM 內部機制與架構、推理服務與 GPU 效能" data-cat="AI 原生應用公司">
+<div class="iv-card-top"><span class="iv-card-count">12 道題</span><span>6 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/character-ai.html">Character.AI</a></h3>
+<p class="iv-card-sum">編碼與資料結構、LLM 內部機制與架構、推理服務與 GPU 效能…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:1" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="LLM 內部機制與架構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:4" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:1" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:2" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="6" style="flex-grow:3" title="安全安保與負責任 AI"></span></div><span>6</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="ElevenLabs 研究工程師(語音)、機器學習工程師、軟體工程師(實時音訊)、前向部署工程師、基礎設施工程師。 編碼與資料結構、推理服務與 GPU 效能、安全安保與負責任 AI" data-cat="AI 原生應用公司">
+<div class="iv-card-top"><span class="iv-card-count">8 道題</span><span>5 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/elevenlabs.html">ElevenLabs</a></h3>
+<p class="iv-card-sum">編碼與資料結構、推理服務與 GPU 效能、安全安保與負責任 AI…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:1" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:1" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="6" style="flex-grow:1" title="安全安保與負責任 AI"></span><span class="iv-mix-seg" data-topic="7" style="flex-grow:3" title="多模態語音與音訊 AI"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="應用與前向部署場景"></span></div><span>5</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Abridge 機器學習工程師(ASR / NLP)、研究科學家、軟體工程師(臨床產品)、前向部署 / 實施工程師。 機器學習與深度學習基礎、推理服務與 GPU 效能、RAG 與檢索" data-cat="AI 原生應用公司">
+<div class="iv-card-top"><span class="iv-card-count">11 道題</span><span>8 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/abridge.html">Abridge</a></h3>
+<p class="iv-card-sum">機器學習與深度學習基礎、推理服務與 GPU 效能、RAG 與檢索…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="0" style="flex-grow:1" title="機器學習與深度學習基礎"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:1" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:1" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:1" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:1" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:2" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="6" style="flex-grow:3" title="安全安保與負責任 AI"></span><span class="iv-mix-seg" data-topic="7" style="flex-grow:1" title="多模態語音與音訊 AI"></span></div><span>8</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Figure AI 機器人 AI 工程師、研究工程師(VLA / 操控)、控制工程師、資料工程師(遙操作)、部署工程師。 機器學習與深度學習基礎、推理服務與 GPU 效能、AI 系統設計" data-cat="AI 原生應用公司">
+<div class="iv-card-top"><span class="iv-card-count">12 道題</span><span>6 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/figure.html">Figure AI</a></h3>
+<p class="iv-card-sum">機器學習與深度學習基礎、推理服務與 GPU 效能、AI 系統設計…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="0" style="flex-grow:3" title="機器學習與深度學習基礎"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:1" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:2" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:2" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="6" style="flex-grow:1" title="安全安保與負責任 AI"></span><span class="iv-mix-seg" data-topic="7" style="flex-grow:3" title="多模態語音與音訊 AI"></span></div><span>6</span></div></div>
+</li><li class="iv-card" data-filter-item data-search="Waymo 軟體工程師(感知、預測、規劃)、研究科學家、ML 基礎設施工程師、模擬工程師、安全工程師。 編碼與資料結構、機器學習與深度學習基礎、推理服務與 GPU 效能" data-cat="AI 原生應用公司">
+<div class="iv-card-top"><span class="iv-card-count">12 道題</span><span>6 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/waymo.html">Waymo</a></h3>
+<p class="iv-card-sum">編碼與資料結構、機器學習與深度學習基礎、推理服務與 GPU 效能…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:1" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:3" title="機器學習與深度學習基礎"></span><span class="iv-mix-seg" data-topic="1" style="flex-grow:1" title="推理服務與 GPU 效能"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:3" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:3" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="7" style="flex-grow:1" title="多模態語音與音訊 AI"></span></div><span>6</span></div></div>
+</li></ul></section><section class="iv-group" data-group-block style="--group:var(--ink)">
+<header class="iv-group-head"><h2>前向部署與企業級 AI</h2><p>直接面對客戶，方案設計、權限合規與交付能力比模型細節更重要。</p></header>
+<ul class="iv-grid"><li class="iv-card" data-filter-item data-search="Palantir 前向部署工程師、前向部署軟體工程師、軟體工程師、資料工程師、部署策略師、AIP 工程師。 編碼與資料結構、RAG 與檢索、Agent 與工具呼叫" data-cat="前向部署與企業級 AI">
+<div class="iv-card-top"><span class="iv-card-count">20 道題</span><span>7 個板塊</span></div>
+<h3 class="iv-card-name"><a href="companies/palantir.html">Palantir</a></h3>
+<p class="iv-card-sum">編碼與資料結構、RAG 與檢索、Agent 與工具呼叫…</p>
+<div class="iv-card-foot"><div class="iv-plan"><div class="iv-mix-bar"><span class="iv-mix-seg" data-topic="9" style="flex-grow:7" title="編碼與資料結構"></span><span class="iv-mix-seg" data-topic="2" style="flex-grow:1" title="RAG 與檢索"></span><span class="iv-mix-seg" data-topic="3" style="flex-grow:2" title="Agent 與工具呼叫"></span><span class="iv-mix-seg" data-topic="8" style="flex-grow:1" title="AI 系統設計"></span><span class="iv-mix-seg" data-topic="5" style="flex-grow:1" title="評估與可觀測性"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:6" title="應用與前向部署場景"></span><span class="iv-mix-seg" data-topic="0" style="flex-grow:2" title="行為與文化"></span></div><span>7</span></div></div>
+</li></ul></section>
+
+<section class="iv-group">
+<header class="iv-group-head"><h2>怎麼用</h2><p>把它當成地圖，而不是指令碼。面試流程會隨團隊、級別和地區變化。</p></header>
+<div class="notes">
+<div class="note"><h3>1 · 先過通用題</h3><p>10 大主題裡的 119 道題覆蓋了大多數公司的共同考點。先自己口述答案，再展開對照要點。</p></div>
+<div class="note"><h3>2 · 再看目標公司</h3><p>公司頁給出公開報道的崗位與流程、按主題分組的專屬題，以及這家公司會問的通用題清單。</p></div>
+<div class="note"><h3>3 · 用搜尋補漏</h3><p>記住某個概念但想不起完整題目時，用題目與要點搜尋按關鍵詞定位，再回到主題頁系統複習。</p></div>
+</div></section>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="index.html">目錄</a>
+<a href="companies.html">公司</a>
+<a href="search.html">搜尋</a>
+<a href="about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

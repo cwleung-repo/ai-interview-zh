@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？ · 推理服務與 GPU 效能 · AI 工程面試題庫</title>
+<meta name="description" content="什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？", "acceptedAnswer": {"@type": "Answer", "text": "連續批處理在每一步 decode 時重新組批：誰生成完就立刻退出、新請求立刻補位，而不是等整批結束。它取代靜態批處理，因為靜態批要等最長序列、還要為 padding 浪費算力，GPU 利用率低、尾延遲差。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t1q1.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t1)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
+<li aria-current="page">第 2 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">推理服務與 GPU 效能 · Question 02</p>
+<h1 class="q-title">什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">5 家公司出現</span>
+<span class="iv-min">1 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服務與 GPU 效能</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t1.html">推理服務與 GPU 效能</a></dd></div>
+<div><dt>出現於</dt><dd>5 家公司</dd></div>
+<div><dt>原文答案</dt><dd>1 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>連續批處理在每一步 decode 時重新組批：誰生成完就立刻退出、新請求立刻補位，而不是等整批結束。它取代靜態批處理，因為靜態批要等最長序列、還要為 padding 浪費算力，GPU 利用率低、尾延遲差。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>靜態批的浪費</h3><p>靜態批把一組請求湊齊後一起跑到底，必須等到最長的那條生成完才能回收整批；短請求結束後槽位空轉，padding 還在佔算力。批內長度方差越大，浪費越明顯，這也是尾延遲差的根源。平均利用率看起來還行，p99 已經很難看，因為最慢的那條決定了整批的完成時間。</p><h3>迭代級排程</h3><p>連續批處理在每一個 decode step 前重新組批：已經生成 EOS 的請求立刻退出，新到達的請求立刻補位，排程器按 token 預算而不是請求數決定這一批放多少。這樣 GPU 在整段時間裡都保持接近滿載，短請求也不用陪跑。它最佳化的是併發利用率，而不是單條請求的絕對速度。</p><h3>為什麼要分頁 KV</h3><p>每次重新組批都會改變請求在批內的位置，如果 KV 必須連續存放，組批就得搬資料；PagedAttention 用塊表做非連續對映，請求進出批只是改指標。這也是連續批處理在工程上真正落地的前提，兩者是配套而非獨立最佳化。沒有分頁 KV 的連續批處理，通常只能在小規模上跑。</p><h3>視訊記憶體不足怎麼辦</h3><p>排程器發現 KV 預算不足時，要麼搶佔並換出到 CPU 記憶體，代價是 PCIe 往返；要麼直接丟棄 KV 重新計算，代價是算力。前者適合字首長、重算貴的請求，後者適合短字首；策略選錯會表現為延遲尖刺或吞吐驟降，而且從指標上看像是硬體抖動。這是 PagedAttention 之外的另一層排程決策。</p><h3>失敗模式</h3><p>只開連續批處理而不開 chunked prefill，長 prompt 仍會佔滿 GPU，其它請求的 ITL 照樣尖刺；排程器只按請求數限流而不按 token 預算，長短混雜時容易 OOM；優先順序設定不當，長請求還會被持續餓死。這些都不是引擎 bug，而是排程引數與負載不匹配。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>迭代級排程：每個 decode step 前，排程器按 token 預算選擇 running + waiting 請求組成新 batch。</li><li>靜態批的浪費：一個 8k 請求和一個 100 token 請求同批，短請求結束後槽位空轉。</li><li>配套機制：chunked prefill（把長 prompt 切塊混入 decode 批）、優先順序/公平排程、搶佔與重算。</li><li>效果：同等 GPU 下吞吐常見 2–10 倍提升，且 p99 更平穩。</li></ul></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>連續批處理為什麼能提升吞吐？</strong></p><p class="iv-follow-a">它消除了等待最長序列的空轉和 padding 浪費，讓每個 decode step 都裝滿有效 token，同一張卡單位時間產出更多。</p></li><li><p class="iv-follow-q"><strong>搶佔時選換出還是重算？</strong></p><p class="iv-follow-a">看字首長度和重算成本：長字首重算代價高，換出更划算；短字首直接丟棄重算更快，還能省下 PCIe 頻寬。選錯會讓搶佔變成主要開銷。</p></li><li><p class="iv-follow-q"><strong>請求數限流和 token 預算限流區別在哪？</strong></p><p class="iv-follow-a">請求數不反映實際負載，一個 32k prompt 抵幾十個短請求；token 預算直接約束每步的計算與視訊記憶體，才能避免長短混雜下的 OOM 和尖刺。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">連續批處理就是把請求按到達順序分批，一批全部跑完再換下一批，本質上和靜態批沒有區別。</p></li><li><p class="iv-wrong-a">連續批處理的收益來自單條推理變快，而不是 GPU 利用率提高，所以小流量下也一定有效。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/continuous-batching-in-llms" target="_blank" rel="noopener">LLM 中的連續批處理</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+
+<section class="iv-related"><h2>相關視覺化</h2><ul><li><a href="../labs/kv.html">KV 快取計算器</a></li></ul></section>
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q0.html">解釋 prefill 和 decode 兩個階段。…</a></li><li><a href="../q/t1q2.html">PagedAttention 是如何工作的？它解決了 KV 快取的什…</a></li><li><a href="../q/t1q3.html">什麼是投機解碼(speculative decoding)…</a></li><li><a href="../q/t1q4.html">解釋字首快取 / 提示快取(prompt caching)。…</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t1q0.html" rel="prev"><span>上一題</span>解釋 prefill 和 decode 兩個階段。…</a>
+<a class="iv-pager-up" href="../topics/t1.html"><span>主題</span>推理服務與 GPU 效能</a>
+<a href="../q/t1q2.html" rel="next"><span>下一題</span>PagedAttention 是如何工作的？它解決了 KV 快取的什…</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

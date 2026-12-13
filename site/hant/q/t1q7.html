@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重… · 推理服務與 GPU 效能 · AI 工程面試題庫</title>
+<meta name="description" content="估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。", "acceptedAnswer": {"@type": "Answer", "text": "70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t1q7.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t1)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
+<li aria-current="page">第 8 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">推理服務與 GPU 效能 · Question 08</p>
+<h1 class="q-title q-long">估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">2 家公司出現</span>
+<span class="iv-min">2 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服務與 GPU 效能</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t1.html">推理服務與 GPU 效能</a></dd></div>
+<div><dt>出現於</dt><dd>2 家公司</dd></div>
+<div><dt>原文答案</dt><dd>2 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先算權重再算 KV</h3><p>權重是固定項，按引數量乘 dtype 位元組直接得到；KV 是可變項，等於每 token 位元組乘併發乘序列長度。規劃時先減掉權重和框架開銷，剩下的才是 KV 預算，再用它反推能支援的最大上下文與併發組合。先算 KV 再算卡數，順序反了就會反覆返工。</p><h3>並行會改變每一項</h3><p>TP 把權重按矩陣切到各卡，每卡約 1/TP，但 KV 按頭切，KV 頭數少於 TP 度時只能複製，視訊記憶體不會按比例下降。embedding 和 lm_head 在詞表大時也是大頭，tied embedding 能省一份；核算要按卡而不是按模型總量。忽略複製，就會出現“加了卡反而沒多裝”的怪現象。</p><h3>餘量不是可選項</h3><p>CUDA context、NCCL buffer、kernel workspace、分頁塊的碎片都要佔視訊記憶體，通常按總量留出固定比例；把 gpu_memory_utilization 設到極限，反而會在長請求到來時 OOM。餘量的意義是吸收流量方差，不是浪費，留得太緊會把容量問題推遲到最壞時刻爆發。</p><h3>算例往哪個方向走</h3><p>70B bf16 權重約 140 GB，兩張 80 GB 卡只剩二十幾 GB 給 KV、啟用和餘量，短上下文單條能跑，32k 一條就要十 GB，併發幾乎沒有空間。要支援長上下文或併發，就得三到四張卡，或者把 KV 量化、換更小的模型。這張賬要在選卡之前算，而不是上線後再補。</p><h3>失敗模式</h3><p>只按權重估容量，上線後被長請求打爆；按平均長度而不是 p99 長度規劃；加了 TP 卻發現 KV 頭被複制，視訊記憶體沒降；忘記啟用峰值，prefill 一段長 prompt 時瞬間 OOM。這些錯誤的共同點是用了平均值，而視訊記憶體約束由最壞情況決定。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單 + 公式</summary>
+<div class="iv-answer-body iv-prose"><ul><li>權重：70e9 × 2 B = 140 GB；INT8 減半、INT4 約 35 GB。</li><li>KV：2 × 80 層 × 8 KV 頭 × 128 × 2 B = 320 KB/token；32k × 32 併發 ≈ 320 GB——通常先卡在 KV 上；單條 32k 的 170 GB 已經超過 2×80 GB。</li><li>啟用：prefill 時約 batch × seq × hidden × 層數 × 幾倍，FlashAttention 後大幅下降。</li><li>框架開銷：CUDA context、NCCL buffer、碎片，按 5–10% 預留，否則會出現“算著夠卻 OOM”。</li></ul><pre><code>總視訊記憶體 ≈ 權重 + KV×併發 + 啟用峰值 + 10% 餘量
+140 GB + 10 GB×B + ~20 GB</code></pre></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 KV 往往比權重先成為瓶頸？</strong></p><p class="iv-follow-a">權重是常數，KV 隨併發和長度線性增長；一旦開始接流量，KV 會持續逼近上限，而權重不會變，所以容量規劃的實際約束通常是 KV。</p></li><li><p class="iv-follow-q"><strong>TP=16 時 8 個 KV 頭會怎樣？</strong></p><p class="iv-follow-a">頭數不夠分，多出來的卡只能複製同一份 KV，每卡視訊記憶體不降，相對收益變差；這時要麼減 TP，要麼換 KV 頭更多的模型，這也是很多部署報告裡視訊記憶體對不上的原因。</p></li><li><p class="iv-follow-q"><strong>餘量留多少合適？</strong></p><p class="iv-follow-a">按框架和碎片實測，通常留固定比例並壓測最壞長度；餘量太小會在長請求上 OOM，太大則會浪費本可服務的併發，寧可保守一點。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只按引數量就能估算推理視訊記憶體，KV 快取和啟用峰值都可以忽略不計，誤差其實很小，基本夠用。</p></li><li><p class="iv-wrong-a">加了張量並行，每卡視訊記憶體一定會按 TP 的比例下降，KV 頭不夠時也不會有什麼例外。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什麼是 LLM 中的 KV Cache？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/paged-attention-in-llms" target="_blank" rel="noopener">LLM 中的 Paged Attention</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+
+<section class="iv-related"><h2>相關視覺化</h2><ul><li><a href="../labs/kv.html">KV 快取計算器</a></li></ul></section>
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q4.html">解釋字首快取 / 提示快取(prompt caching)。…</a></li><li><a href="../q/t1q5.html">在推理服務中比較 FP16、BF16、FP8、INT8…</a></li><li><a href="../q/t1q6.html">比較張量並行、流水線並行、資料並行、序列並行與專家並行。…</a></li><li><a href="../q/t1q8.html">什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？</a></li><li><a href="../q/t1q9.html">做一下 roofline 計算：一張 H100 在 batch si…</a></li><li><a href="../q/t1q10.html">什麼情況下你會選擇 vLLM、SGLang…</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t1q6.html" rel="prev"><span>上一題</span>比較張量並行、流水線並行、資料並行、序列並行與專家並行。…</a>
+<a class="iv-pager-up" href="../topics/t1.html"><span>主題</span>推理服務與 GPU 效能</a>
+<a href="../q/t1q8.html" rel="next"><span>下一題</span>什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

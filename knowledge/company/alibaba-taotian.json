@@ -1,0 +1,361 @@
+{
+ "alibaba-taotian-q1": {
+  "short": "MoE 用 router 给每个 token 打分取 top-k，只激活选中的 k 个专家，是 token 维度激活：参数放大而单 token 算力只随 k 涨。均衡靠 aux loss 加 capacity，瓶颈在 all-to-all。",
+  "points": [
+   "router 对每个 token 打 E 个分取 top-k，只算选中专家的 FFN，按 gate 权重加权回残差流。",
+   "激活粒度是 token：同 batch 不同 token 走不同专家，需 capacity factor 限容量，超出丢弃或走残差。",
+   "均衡靠 aux loss=E·Σf_i·P_i，让专家分到的 token 比例与路由概率都均匀，另加 router z-loss 防 logits 爆炸。",
+   "手撕：linear 打分→topk→softmax→按专家 gather 算 MLP→scatter 加权求和；实现瓶颈是 EP 的 all-to-all。"
+  ],
+  "wrong": [
+   "把 MoE 说成按 batch 选专家：那样整批走同一专家，只等于放大 FFN，没有稀疏收益。",
+   "用 0/1 硬路由且不回传梯度，router 学不动；要用 soft gate 或 straight-through。"
+  ],
+  "formula": "gate = softmax_topk(x @ W_r)          # [T, k]\ny = Σ_j gate[:,j] * Expert_{e_j}(x)\naux_loss = E * Σ_i f_i * P_i"
+ },
+ "alibaba-taotian-q2": {
+  "short": "timeout 只是症状。先分清整队卡死还是个别 rank 掉队：找第一个没进下一个 collective 的 rank。多数是控制流不一致，其次网络与资源；根治靠通信打点、异步报错与 flight recorder。",
+  "points": [
+   "按 rank 看最后日志与 GPU 利用率，第一个停在 collective 前的 rank 即根因。",
+   "NCCL_DEBUG=INFO 分 rank 落盘，比对 op 序列与计数：少一次 all-reduce 就是控制流不一致。",
+   "常见来源：按 rank 分支的 eval/save、变长 batch 跳过、梯度累积边界、dataloader 卡住；collective 必须无条件执行。",
+   "网络侧用 nccl-tests 测带宽，核对网卡、IB HCA 与 MTU，并排除 NVLink 关闭和 /dev/shm 不足。"
+  ],
+  "wrong": [
+   "一遇 timeout 就调大 NCCL_TIMEOUT，真 hang 只会拖更久。",
+   "只重启不留分 rank 日志，同一个 rank 下次还会挂。"
+  ],
+  "formula": "默认 watchdog 1800s（30 分钟）\n排查顺序：rank 掉队 → op 序列不一致 → 网络/HCA → 资源"
+ },
+ "alibaba-taotian-q3": {
+  "short": "融合把小算子合成一个 kernel 省 HBM 往返与 launch；变慢多是寄存器打掉 occupancy 或强融 GEMM 与 reduction 打断流水。Hopper 则按 producer/consumer 分工。",
+  "points": [
+   "变慢第一因是寄存器：看 ptxas 寄存器数与 ncu 的 achieved occupancy，spill 到 local memory 就白融。",
+   "收益评估：融合后用 ncu 看 achieved occupancy、spill bytes 与 L2 命中；occupancy 掉一档时，融合可能净亏。",
+   "第二因是模式冲突：tensor core 的 GEMM 和跨线程归约强融要加 barrier，流水被打断，不如拆开。",
+   "Hopper 上 producer/consumer/epilogue 三类 warp 用 mbarrier 逐 stage 同步，省整块 barrier。"
+  ],
+  "wrong": [
+   "把 fusion 说成算子等价替换（GELU 换 SiLU），那是换实现不是合 kernel。",
+   "不做前后 ncu 对比就上线，凭感觉判断快慢。"
+  ]
+ },
+ "alibaba-taotian-q4": {
+  "short": "prefill 一次算完 prompt 的 Q/K/V，是 L×L 大 GEMM、compute-bound，KV 只写一次。decode 每步 1 个 query 却要读全量 KV，算术强度极低、带宽受限。所以常做 PD 分离。",
+  "points": [
+   "量级：prefill attention 计算 O(L²d)、KV 写 O(Ld)；decode 单步读 O(Ld)、写 O(d)，随长度线性增长。",
+   "decode 每读一个 KV 元素只做约一次乘加，算力闲置，吞吐由 HBM 带宽与 KV 占用决定。",
+   "PD 分离的代价：KV 要跨池传输，调度与故障域更复杂；只有 prefill/decode 资源差异大且流量足够时才划算。",
+   "prefill 用 chunked prefill 与大 batch，decode 用 PagedAttention、连续批处理、KV 量化、GQA/MLA。"
+  ],
+  "wrong": [
+   "把 KV cache 说成 decode 才需要：prefill 阶段就要写入，否则 decode 无 KV 可读。"
+  ],
+  "formula": "prefill: attn FLOPs ≈ 2L²d\ndecode : 每步读 2·L·d·n_layers 个元素, 算 ≈ 2Ld\n→ decode 算术强度 ≈ 1 FLOP/byte, 带宽受限"
+ },
+ "alibaba-taotian-q5": {
+  "short": "SFT 只教会按指令照做，之后剩两个问题：相对偏好和难任务正确率上限。典型顺序是先偏好优化或可验证奖励 RL，再补安全对齐与蒸馏压缩。",
+  "points": [
+   "SFT 是 token 级极大似然，只能拉高已有好答案的似然，压不低坏答案，也学不会模型没有的能力。",
+   "偏好优化 PPO/DPO/IPO/KTO 用 pair 或单边偏好做相对优化；DPO 免 RM 与采样，性价比最高。",
+   "可验证奖励 RL：数学、代码、工具调用有确定性校验，用规则 reward 做在线 RL，突破 pass@k 上限。",
+   "收尾：拒绝采样自训练冷启动、安全对齐、蒸馏到可部署规模，最后跑回归评测。"
+  ],
+  "wrong": [
+   "把 post-training 等同于再跑一轮 SFT，那优化不了相对偏好。"
+  ]
+ },
+ "alibaba-taotian-q6": {
+  "short": "GRPO 的 loss 是 PPO-clip 去掉 value 网络：用同一 prompt 的 G 个采样做组内标准化当 advantage，加 KL 锚住 ref。选它而非 SFT，是因为 SFT 只拉高好答案，压不低采样出来的坏答案。",
+  "points": [
+   "ratio 是当前策略与采样时旧策略的 token 概率比，loss 取 min(rÂ, clip(r,1±ε)Â) 做保守更新。",
+   "advantage 来自组内 Â=(R-mean)/std，同一回答所有 token 共享这个标量，critic 被组内统计量替代。",
+   "KL 项 β·KL(π_θ‖π_ref) 防策略飘远与 reward hacking，实现常用 k3 估计且只算采样 token。",
+   "G 太小 advantage 方差大、太大采样成本线性涨，一般个位数到十几，并过滤全对/全错的组。"
+  ],
+  "wrong": [
+   "说 GRPO 就是去掉 KL 的 PPO：去掉的是 critic，KL 正则仍在。",
+   "把 advantage 说成 reward 本身，不同难度混在一起，梯度被简单题主导。"
+  ],
+  "formula": "r_t = π_θ(o_t|·) / π_old(o_t|·)\nÂ_i = (R_i - mean) / std     # 组内标准化, 全 token 共享\nL = -E[min(r_tÂ, clip(r_t,1±ε)Â)] + β·KL(π_θ‖π_ref)"
+ },
+ "alibaba-taotian-q7": {
+  "short": "advantage 是回报减基线：减 baseline 不改变梯度期望但大幅降方差，所以不能直接拿 reward 反传。重要性采样是把旧策略的数据折算到新策略的期望，ratio 方差随偏离指数增长，所以要 clip。",
+  "points": [
+   "baseline 三种：critic 的 V(s)、组内均值（GRPO）、leave-one-out（RLOO）；再除以 std 等于 z-score。",
+   "直接用 reward 的毛病：难题全错、易题全对时梯度互相抵消，且 reward 尺度不一让步长失控。",
+   "ratio 监控：训练中跟踪 ratio 分位与 KL；超过 2–5× 或 KL 突增就回滚或降 lr。",
+   "GAE 用 λ 折中偏差与方差；长文本生成常用接近 Monte Carlo 的回报，λ 取接近 1。"
+  ],
+  "wrong": [
+   "直接拿 reward 反传不做 baseline，等于方差极大的 REINFORCE，长序列学不动。",
+   "以为可以无限 off-policy，ratio 方差随策略偏离爆炸。"
+  ],
+  "formula": "A(s,a) = Q(s,a) - V(s)\nGAE: A_t = Σ(γλ)^l δ_{t+l}, δ_t = r_t + γV(s_{t+1}) - V(s_t)\nE_{π_new}[f] = E_{π_old}[(π_new/π_old)·f]"
+ },
+ "alibaba-taotian-q8": {
+  "short": "稀疏的序列级 reward 最常用做法是把 advantage 广播到该序列所有 token：无偏但方差高。更细的有 reward-to-go、过程奖励 PRM、按段落分权，以及 mask 掉非模型生成的 token。",
+  "points": [
+   "广播是标准做法：一条回答的所有 token 共享同一个 Â，PPO/GRPO 都这样，实现简单且无偏。",
+   "reward-to-go：token t 只用 t 之后的回报 R_{t:}，配 γ<1 让靠后的 token 权重更大；终端奖励下等价于全段同权。",
+   "过程奖励 PRM 给每步打分，能把信用分到具体推理步骤，但标注贵且容易被 reward hacking。",
+   "结构性做法：思考段、工具调用段、最终答案段分开加权；prompt、padding、工具返回全部 mask 掉。"
+  ],
+  "wrong": [
+   "把最终 reward 只给最后一个 token，等于放弃整条轨迹的信用。"
+  ],
+  "formula": "token t 的权重 ∝ R_{t:}（reward-to-go）\n稀疏终端奖励: R_{t:} = R_T ∀t → 退化为整段广播"
+ },
+ "alibaba-taotian-q9": {
+  "short": "DPO 把「先训 RM 再 RL」压成一步：用 β·log(π_θ/π_ref) 当隐式 reward，直接做 chosen 对 rejected 的分类，免采样与 value 网络。坑在长度偏置、β 取值与过拟合。",
+  "points": [
+   "DPO loss 是 -log σ(β[Δlogp_w - Δlogp_l])，两侧都要相对 ref 算 logprob，训练时两路前向都要跑。",
+   "优势：省掉 RM 与在线 rollout，显存和工程复杂度低、稳定易复现；适合偏好数据已固定的场景。",
+   "PPO 的优势在于在线：能对当前策略采样并用非可微 reward 打分，能探索、上限更高，代价是四模型与调参。",
+   "注意事项：长度与格式偏置会被直接学进去；β 决定偏离 ref 的程度；数据分布窄会掉多样性，可混 SFT loss 或迭代 DPO。"
+  ],
+  "wrong": [
+   "说 DPO 不需要 reference model：没有 π_ref 就没有 KL 锚点，隐式 reward 不成立。",
+   "认为 DPO 一定优于 PPO：它不能利用在线 reward，天花板受限。"
+  ],
+  "formula": "L = -log σ( β[ log π_θ(y_w)/π_ref(y_w) - log π_θ(y_l)/π_ref(y_l) ] )\nr(x,y) = β log(π_θ(y|x)/π_ref(y|x))"
+ },
+ "alibaba-taotian-q10": {
+  "short": "先分知识缺口还是行为缺口：知识会变、要引用就上 RAG；格式、语气、工具协议就走微调。先用 prompt 加 few-shot 做基线并量化差距，再决定是否投入训练。",
+  "points": [
+   "判断依据一：知识时效与是否可枚举文档。会变、要溯源 → RAG；模型根本没见过的私有知识也优先 RAG。",
+   "判断依据二：失败模式。答得对但格式乱、不会按协议调工具、语气不对 → 微调；答得不对且答案在文档里 → RAG。",
+   "成本量级：prompt 小时级迭代，RAG 天级，微调周级且要维护；SFT 至少要千级高质量样本才稳。",
+   "组合常见：微调教「怎么用检索结果回答并给引用」，RAG 供事实；客户项目先上 RAG，SFT 留给高频固定意图。"
+  ],
+  "wrong": [
+   "默认用微调解决知识问题，知识被固化、更新要重训还容易编。",
+   "靠不断堆 prompt 到几千字，上下文成本和指令冲突先到瓶颈。"
+  ]
+ },
+ "alibaba-taotian-q11": {
+  "short": "链路是解析清洗→结构切块→BM25 与向量双索引→query 改写→双路召回→RRF 融合→cross-encoder 精排→带引用生成。多跳靠「检索→抽实体或缺口→生成下一跳 query」的循环，并设 hop 上限。",
+  "points": [
+   "切块按文档结构走：标题层级、段落、表格整块保留，再按 token 上限切并留少量 overlap，别切断条件句。",
+   "混合检索互补：BM25 抓型号、专有名词、代码符号，向量抓同义改写，两路各取 top-k 后用 RRF 融合。",
+   "rerank 只精排融合后的几十条，cross-encoder 是延迟大头；最终给模型 5~10 条并带来源编号。",
+   "Query Rewrite 先做指代消解和子问题拆分，再扩同义词或 HyDE；多跳每轮判断信息够不够，不够才发新 query。"
+  ],
+  "wrong": [
+   "把 rewrite 放在检索之后，改写就是为了让检索命中，顺序不能反。",
+   "只比向量分数、跨库直接加权，忽略 BM25 与余弦量纲不同。"
+  ],
+  "formula": "RRF(d) = Σ_r 1/(k + rank_r(d)), k 常取 60"
+ },
+ "alibaba-taotian-q12": {
+  "short": "权限过滤必须放在检索层做 pre-filter，否则 top-k 被无权文档占满、召回塌陷。ACL 沿 chunk 继承，PII 在入库时识别脱敏，生成侧再兜一层 DLP 与审计。",
+  "points": [
+   "用 RBAC 管角色、ABAC 管部门/项目/密级，查询时把用户属性编译成向量库或 ES 的 filter 表达式。",
+   "ACL 随文档继承到每个 chunk，文档权限变更要能传播；缓存 key 与日志也要带租户和 ACL 版本。",
+   "PII 入库时用正则+NER+分类器识别，按字段 mask/tokenize/加密；检索命中后按密级再做输出侧 redaction。",
+   "生成侧只放已授权内容并带来源，输出过 DLP；宁可回答无权限，也不要靠模型自觉不泄露。"
+  ],
+  "wrong": [
+   "先取回 top-k 再在应用层过滤，权限严格时几乎检不出东西。",
+   "只做入口鉴权不管 chunk 级密级，同一文档不同段落密级可能不同。"
+  ]
+ },
+ "alibaba-taotian-q13": {
+  "short": "摘要只是视图，原始 transcript 是不可变事件日志，随时能重建。Harness 负责预算分配、在轮次边界触发压缩，保留最近几轮原文加结构化摘要，细节用检索回填。",
+  "points": [
+   "摘要里存目标、硬约束、已确认事实、待办与承诺，不存寒暄；最近若干轮原文保持不动。",
+   "预算要显式分配：system、工具 schema、摘要、近轮、检索预留、输出预留，超阈值才触发 compaction。",
+   "工具的大返回体单独裁剪并用 id 引用，不进摘要；否则摘要被工具输出淹没。",
+   "防漂移：摘要带必保留项清单并自动核对，多次压缩基于原始日志重算，不要摘要的摘要。"
+  ],
+  "wrong": [
+   "每轮把全 history 重新摘要一遍，成本高且误差累积，几轮后约束就丢了。"
+  ]
+ },
+ "alibaba-taotian-q14": {
+  "short": "Agent Loop 是模型决策、工具执行、观察回填的循环；Harness 是外面的运行时，管上下文、沙箱、预算、状态与日志。边界原则是语义决策给模型，权限与限额必须硬编码。",
+  "points": [
+   "循环本身：模型输出 tool_call → Harness 校验并执行 → 结果回填 → 模型继续，直到完成或触发停止。",
+   "边界：选哪个工具、参数填什么归模型；能不能调、调几次、超时多久、是否越权归 Harness，不能靠 prompt。",
+   "Early Stop 第一层是硬预算：最大步数、总 token、wall clock、单工具超时，到点输出最好结果加未完成说明。",
+   "第二层是进展检测与完成校验：调用指纹重复、连续无新信息就换策略；自报完成后由校验器确认，防假完成。"
+  ],
+  "wrong": [
+   "把停止条件写在 system prompt 让模型自己数步数，它数不准。",
+   "用固定最大轮数一刀切，简单任务浪费、复杂任务被砍断。"
+  ]
+ },
+ "alibaba-taotian-q15": {
+  "short": "MCP 是 agent 到工具的纵向协议，A2A 是 agent 之间的横向协议，两层不能互相替代，一个 agent 可以同时用两者。自研多 agent 协议先定能力发现、消息信封、任务状态机与幂等语义。",
+  "points": [
+   "MCP 走 JSON-RPC，server 声明 tools/resources/prompts，client 负责连接、授权并把结果灌进上下文。",
+   "A2A 用能力卡声明会什么，用带状态的 Task 承载跨团队委派，解决异构 agent 的发现与协作。",
+   "自研先定四件事：注册中心与能力声明、消息信封（task id/发送者/期望格式）、状态机、超时与幂等。",
+   "再补三件工程项：谁能调谁的鉴权、全链路 trace、能力声明的 schema 版本，否则多 agent 变黑盒。"
+  ],
+  "wrong": [
+   "把 MCP 当多 agent 通信协议，它是 agent 到工具的协议。",
+   "让 agent 之间自由文本聊天，无法路由、重试和审计。"
+  ]
+ },
+ "alibaba-taotian-q16": {
+  "short": "先分清格式错还是语义错：前者在解析层容错修复，后者要校验或回问，两者处理路径不同。预防靠严格 schema 与 constrained decoding，校验失败把错误路径回传让模型重发一次，不成转人工。",
+  "points": [
+   "预防优先：JSON Schema 收紧 enum/required/additionalProperties，工具描述写清单位与示例，能开约束解码就开。",
+   "解析层容错：剥 markdown 包裹、补引号、去尾逗号，再跑 schema 校验；类型做显式转换（数字串、日期、枚举大小写）。",
+   "校验失败把「哪个字段、期望什么、实际什么」作为 tool 结果回传，让模型重发；两次不成就澄清或拒绝。",
+   "写操作额外护栏：幂等键、金额与 ID 范围校验、二次确认；宁可拒绝执行，也不能猜关键参数。"
+  ],
+  "wrong": [
+   "解析失败就正则硬抠参数，嵌套结构一定出错还会静默改值。",
+   "无限重试让模型自己改，没有上限和换策略。"
+  ],
+  "formula": "1 parse: strip fence → json_repair → loads\n2 validate: schema → 类型归一化 → 枚举纠错\n3 on error: 回传 path/expected/got → 重发一次\n4 fallback: 问用户 / 只读降级 / 拒绝写"
+ },
+ "alibaba-taotian-q17": {
+  "short": "多 agent 的真实收益是上下文隔离、并行、权限与工具隔离，代价是成本翻倍和错误传播，任务不可分解时单 agent 更划算。主 agent 选子 agent 靠能力注册表加意图路由，再让 LLM 在候选内判定，并留兜底。",
+  "points": [
+   "上下文隔离最值钱：子任务只带自己的材料，避免单 agent 上下文爆掉或被无关信息干扰。",
+   "并行与权限隔离是另两项收益；代价是 token 翻倍、跨 agent 错误传播、状态一致性与调试变难。",
+   "选子 agent 第一层是能力路由：把每个 agent 的能力卡做成可检索注册表，用意图分类或向量检索缩小候选。",
+   "第二层让 LLM 在候选里选并填参数，给它能力边界、输入输出 schema、成本与延迟；不合格就重试换人或问用户。"
+  ],
+  "wrong": [
+   "为每个小步骤都开一个 agent，通信与上下文重建成本远超收益。",
+   "主 agent 用自由文本让子 agent 猜任务，必须结构化交接目标、输入、验收标准和预算。"
+  ]
+ },
+ "alibaba-taotian-q18": {
+  "short": "评估分三层：结果（任务成功率、答案正确性）、过程（工具选择与参数、计划可执行性、步数）、系统（P95、单任务成本、失败恢复）。planning 用步骤级指标，幻觉率要把回答拆成 claim 逐条比对证据。",
+  "points": [
+   "planning 指标：子目标覆盖率、计划可执行率（每步能否被工具 schema 接受）、冗余步数、顺序正确率。",
+   "有 golden plan 就算步骤 P/R，没有就用 LLM judge 加人工抽检；单看最终答案分不清是规划错还是执行错。",
+   "幻觉率先定义再算：把回答拆成原子 claim，逐条比对检索片段或工具返回，无支撑占比就是无依据率。",
+   "工具层单独建指标：工具选择准确率、参数正确率、无效调用与重试率，比端到端成功率更容易定位问题。"
+  ],
+  "wrong": [
+   "只看端到端成功率，分不清是规划、工具还是模型的问题。",
+   "用同一个模型自评且不给证据，judge 自己也会幻觉。"
+  ]
+ },
+ "alibaba-taotian-q19": {
+  "short": "保证只提意见靠能力边界而不是 prompt：工具集里没有写操作，凭据只给评论权限，输出是 finding schema，由人点应用。再靠限定 diff 范围和评估闭环控制噪声。",
+  "points": [
+   "工具层不提供写文件或 git 写命令，只有 read/search/diff/CI 日志/评论接口，物理上改不了代码。",
+   "凭据只授评论权限（pull-requests: write），不给 contents: write；分支保护把 agent 账号列入禁止直推。",
+   "输出是结构化 finding：文件、行号、严重级、依据、建议 diff 文本，人点应用才落地，不进 git 写路径。",
+   "质量靠上下文与评估：只给改动 diff 加必要片段，限制条数，用历史 PR 回放测召回与误报、统计采纳率。",
+   "agent 超时或 API 失败即放弃本轮并留评论说明；监控误报率、采纳率与单 PR 评审成本。"
+  ],
+  "wrong": [
+   "在 system prompt 写十遍不要改代码，一次工具误用就破防。",
+   "让 agent 直接 commit 再让人 review，评审对象变成它的改动，风险反转。"
+  ]
+ },
+ "alibaba-taotian-q20": {
+  "short": "分层是入口理解→计划→工具→策略引擎→沙箱执行→校验，模型只提案，策略引擎决定能不能执行。风险按金额、可逆性、影响面分级，配 HITL、熔断、幂等与全链路审计。",
+  "points": [
+   "只读查询全自动；限额内发券可自动；下单、退款要用户确认；大额、投诉、异常模式转人工。",
+   "熔断三层：单会话预算（步数/次数/金额）、全局健康度（工具错误率与延迟）触发降级、以及一键 kill switch。",
+   "沙箱用幂等键加 dry-run 加补偿事务：先预演价格库存再提交，失败按 Saga 回滚，资金只走账务接口。",
+   "审计记录每次工具入参与返回、策略判定、人工介入，不可篡改且能会话级回放；指标看任务成功率、人工接管率、事故率、每任务成本与审计回放 SLA。"
+  ],
+  "wrong": [
+   "把风控写成 prompt 规则让模型自觉遵守，金额和权限必须由代码判定。",
+   "只设计成功路径的沙箱，没有回滚与补偿，一次部分成功就产生脏数据。"
+  ]
+ },
+ "alibaba-taotian-q21": {
+  "short": "模糊需求先槽位化：品类、预算、场景、尺寸，缺哪个问哪个，用二选一代替开放提问。召不回走既定降级链并明说没有；价格库存只能来自工具，指标看一次解决率与转人工率。",
+  "points": [
+   "低门槛输入：图片搜索、选项卡片、场景快捷入口，让表达差的用户也能说清需求。",
+   "召不回降级链：放宽硬过滤→同义或上位类目→相似款→替代品类→明说没找到并给到货提醒或人工。",
+   "事实硬约束：价格、库存、优惠、时效只取工具返回，冲突时以工具为准并提示刷新，不得推断。",
+   "指标三层：一次解决率/转人工率/CSAT，澄清轮次与工具成功率，推荐点击与券核销。"
+  ],
+  "wrong": [
+   "用户说不清就一路猜着推荐，猜错的成本高于多问一句。",
+   "召不回时编一个不存在的商品或价格，这是最严重的幻觉。"
+  ]
+ },
+ "alibaba-taotian-q22": {
+  "short": "流水线是上传校验→解析→清洗去重→结构切块→元数据与 ACL→批量 embedding→双写索引→抽检→蓝绿切换。增量耗时大头在 OCR 解析与 embedding，索引写放大次之。",
+  "points": [
+   "解析是最大变量：扫描件 OCR 和复杂表格远贵于纯文本，GB 级文档这里是分钟到小时级，必须异步队列。",
+   "增量只重算内容哈希变化的块，未变块复用旧向量；按页或段 hash 判断，不要只看 mtime。",
+   "索引写入有写放大：倒排段合并、HNSW 插入随批量上升，分批提交并控制段合并策略。",
+   "级联更新要建依赖图：章节摘要、父子块、实体链接依赖被改的块，删除用 tombstone 加异步压实。",
+   "解析失败或队列积压即降级为仅文本索引并告警；看 p95 入库延迟、失败率与每页成本。"
+  ],
+  "wrong": [
+   "每次更新重建全量索引，成本随文档量线性涨且切换期召回不稳。",
+   "只比文件 mtime 判断更新，没改也重算或改了点东西漏更新。"
+  ]
+ },
+ "alibaba-taotian-q23": {
+  "short": "先让 AI 给计划和影响面，再小步 diff 落地；用测试当护栏，先跑绿基线，必要时先写复现失败的用例。读 diff 重点看边界、错误处理、并发、资源释放，以及有没有偷改公共接口。",
+  "points": [
+   "计划先行：要改哪些文件、哪些函数签名、影响哪些调用方，计划错了不看代码，直接改计划。",
+   "测试护栏：现有用例跑绿再改，能先写一个复现 bug 的失败用例，改完必须让它转绿。",
+   "控制爆炸半径：限定可改文件，公共模块、依赖、配置的改动单独拉出来评审，拒绝顺手重构。",
+   "最后自己验证：空输入、超长、异常、并发四类反例跑一遍，关键几行按自己的写法重写，确保讲得清。"
+  ],
+  "wrong": [
+   "只看 AI 写的变更说明就通过，说明和 diff 不一致很常见。",
+   "让 AI 顺手重构不相关代码，回归面扩大、评审成本反超收益。"
+  ]
+ },
+ "alibaba-taotian-q24": {
+  "short": "list 是连续数组：下标 O(1)、尾插均摊 O(1)、头部插删 O(n) 因为要整体后移。dict 是哈希表，平均 O(1)、最坏 O(n)，扩容 rehash 均摊 O(1)。",
+  "points": [
+   "list 尾插靠预留容量做到均摊 O(1)，尾部 pop 也是 O(1)；中间插入要 memmove 后续元素。",
+   "为什么头部 O(n)：连续内存必须整体后移一格，连续 n 次头插总代价是 O(n²)。",
+   "in list 是 O(n) 线性扫描，切片 O(k) 且复制，sort 是 Timsort、O(n log n) 且稳定。",
+   "dict 开放寻址、键要可哈希；两端操作要 O(1) 就用 deque，别用 list 当队列。"
+  ],
+  "wrong": [
+   "以为 list.insert(0) 是 O(1) 或常数级，n 次头插退化成平方。"
+  ],
+  "formula": "list: index O(1) | append 均摊 O(1) | insert(0)/pop(0) O(n) | in O(n)\ndict: get/set/del 平均 O(1), 最坏 O(n)\nn 次头插 = 1+2+...+n = O(n²)"
+ },
+ "alibaba-taotian-q25": {
+  "short": "联合索引 (a,b,c) 在 B+ 树里按 a→b→c 有序，所以必须从最左列连续使用，这就是最左前缀。范围条件会截断后续列，函数、隐式类型转换、前导百分号都会让索引失效。",
+  "points": [
+   "失效清单：跳最左列、列上套函数或运算、字符串列传数字、like '%x'、OR 混非索引列、选择性太低。",
+   "范围列之后的列无法用于定位，只能靠索引下推过滤；所以等值列放前、范围列放后。",
+   "explain 看 type 是否到 range/ref、key 是否命中、key_len 反推用了哪几列、rows 与 filtered 估扫描量。",
+   "Extra：Using index 是覆盖索引，Using filesort/Using temporary 说明排序分组没吃到索引。",
+   "时间命中 O(log n+k)、失效全表 O(n)，空间多一份索引；边界：前缀全等值才用满、!= 退化。"
+  ],
+  "wrong": [
+   "以为只要建了联合索引，任何 where 都能用上。"
+  ],
+  "formula": "KEY(a,b,c): 可用 a | a,b | a,b,c；a=? 且 b range → 只能用 a,b 定位\n不可用: b | b,c | c | a 上套函数 | a like '%x'"
+ },
+ "alibaba-taotian-q26": {
+  "short": "典型双轮：开源换开发者规模与事实标准，云承接训练推理、企业运维与合规的付费。张力在于开源越强、单模型溢价越低，收入必须往服务与平台移，而不是靠卖权重。",
+  "points": [
+   "开源的具体收益：降低试用门槛、形成生态与工具链适配、提升品牌与招聘，反过来给云导流。",
+   "云承接开源拿不到的部分：稳定推理、训练算力、企业权限与合规、SLA 与运维，这些才是付费点。",
+   "风险：开源版足够好会削弱单模型溢价，许可证与商业边界要清晰，否则生态碎片化。",
+   "落到岗位：做模型或平台要同时考虑开源可用性与云上可运营性——可观测、成本、权限、版本。"
+  ],
+  "wrong": [
+   "简单说开源是做慈善或赚名声，解释不了与云业务的资源关系。",
+   "把开源和闭源说成对立，实际是分层：能力开源、交付与规模化收费。"
+  ]
+ },
+ "alibaba-taotian-q27": {
+  "short": "用 STAR，重点讲「把模糊变可验收」：需求三问（谁用、成功长什么样、什么不能动）、假设清单、先验证最大不确定性、里程碑与止损点。结果量化，并带一个具体的复盘。",
+  "points": [
+   "背景 30 秒说清：原始需求那句话、涉及谁、硬约束（时间/预算/合规），让面试官知道难度在哪。",
+   "把不确定写成假设清单并排验证顺序，用原型或小流量先打掉最大的那个，用数据决定继续还是砍。",
+   "讲取舍：砍了什么、为什么砍、用什么替代，怎么用可验证证据让干系人接受，而不是靠说服。",
+   "结果量化：周期、覆盖量、核心指标变化、返工次数，最后说清下次会改的一个具体做法。"
+  ],
+  "wrong": [
+   "讲成流水账，先做 A 再做 B，没有判断点，听不出决策能力。",
+   "只说结果好，不说中途改过什么决定，一追问就露馅。"
+  ]
+ }
+}

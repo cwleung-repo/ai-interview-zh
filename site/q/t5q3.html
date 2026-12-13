@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t5q3.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,11 +56,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>回归门禁 = 固定评估集 + 明确阈值 + 自动跑批 + 人工复核。每次 prompt/模型/检索改动跑同一套离线评估（任务准确率、忠实度、安全、延迟、成本），任何一项跌破阈值就阻断；再做小流量灰度，对比在线指标后才全量。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>门禁的组成</h3><p>固定评估集、明确阈值、自动跑批、人工复核，四件缺一不可。评估集分层覆盖核心任务、边界与对抗样本、历史事故用例；阈值按业务定，并区分「必须不降」与「允许波动」。只设一个总分阈值，等于默认所有任务同等重要。阈值要写进配置文件并纳入评审，临时调低就等于取消门禁；阈值评审要有记录，谁改的、为什么改都要留痕。</p><h3>配对比较而非均分</h3><p>同一批样本上新旧版本逐条比较，用配对显著性检验（如 McNemar）判断差异是否真实，比看两个总分更可靠。总分持平可能是一边涨一边跌，必须输出逐条 diff 报告。报告要能点开每条样本，否则没人会认真看。差异还要按任务族聚合，避免个别长尾样本主导结论；显著性检验的前提是样本同分布，跨版本换题后不再成立。</p><h3>降方差</h3><p>生成有随机性，评估本身会 flaky：固定温度与解码策略、多次采样取聚合、缓存评委结果，并记录每次运行的模型与 prompt 版本。flaky 的门禁最终会被团队绕过，绕过之后就没有门禁了。先把方差测出来，再定阈值，否则阈值只是拍脑袋。评委缓存要按样本与 rubric 版本双键，避免错用旧结果。</p><h3>灰度与在线指标</h3><p>离线过关后先小流量灰度，把解决率、追问与投诉、p95 延迟与成本放在一起看；在线与离线不一致时以在线为准，并把失败样本回流进评估集。灰度要按用户哈希分流，避免同一用户体验两版。灰度比例与观察期要事先写清，否则会变成凭感觉放量；同时提前定好回滚条件，触线就立刻切回。</p><h3>门禁的自我腐化</h3><p>反复针对同一评估集调 prompt，评估集就变成了训练集，分数涨而泛化不涨。要留一份不参与调优的盲测集，并定期换题、加新事故用例。所有权也要分清：做迭代的人不应有权修改阈值。门禁报告要长期存档，才能看出标准是不是在悄悄放松；同时记录每次阈值调整的理由，否则门禁会变成事后追认的工具。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>评估集要覆盖：核心任务、边界/对抗样本、历史事故回归用例。</li><li>阈值按业务定，并区分“必须不降”和“允许波动”；用置信区间而不是单点。</li><li>把评估跑进 CI，输出 diff 报告（哪条变好/变坏），而不是一个总分。</li><li>灰度阶段看真实指标：任务成功率、追问率、投诉率、p95 延迟。</li></ul></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>阈值该定多严？</strong></p><p class="iv-follow-a">按业务容忍度与指标方差定：先测同一版本多次运行的波动，阈值至少大于这个噪声，再在其上留出回归余量；太紧会导致无法发布，太松则漏掉真实退化。</p></li><li><p class="iv-follow-q"><strong>评估跑得太慢怎么办？</strong></p><p class="iv-follow-a">分层抽样：核心集每次都跑，长尾与对抗集按发布节奏跑；评委结果按样本哈希缓存，只重跑受改动影响的子集，并把调用并行化。缓存要按模型版本失效，否则换模型后会拿到旧分。</p></li><li><p class="iv-follow-q"><strong>离线指标和在线指标打架听谁的？</strong></p><p class="iv-follow-a">以在线为准，但要先确认分流正确、样本足够；若在线无差异而离线大跌，多半是评估集不代表真实流量，应回流线上样本修评估集。两边都错时，先修评估集再谈模型。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把门禁简化成一个总分阈值，涨了就发，掩盖了分群退化与逐条回退，也让回滚失去依据。</p></li><li><p class="iv-wrong-a">用同一套评估集反复调 prompt 直到分数达标，等于把评估集当成训练集用了一遍。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -87,7 +91,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -1,0 +1,130 @@
+{
+ "xai-q1": {
+  "short": "嵌套事务用 savepoint 而不是真嵌套：最外层持有 undo log，BEGIN 记当前日志长度，ROLLBACK 回滚到该位置，COMMIT 只在最外层生效。",
+  "points": [
+   "store(dict) 加事务栈；写操作把 (key, old) 追加到共享 undo log。",
+   "BEGIN 压入 savepoint（日志长度）；ROLLBACK 逆序恢复并截断，然后 pop。",
+   "内层 COMMIT 只 pop savepoint 保留日志；最外层 COMMIT 清空并递增版本。",
+   "边界：内层回滚后外层可继续；已提交不能再回滚；跨线程每线程独立事务。",
+   "时间：SET/GET 均摊 O(1)，ROLLBACK O(k)，空间 O(键数+日志)；边界：空事务 COMMIT、删不存在的键。"
+  ],
+  "wrong": [
+   "每次 BEGIN 深拷贝整个 store，嵌套几层就 O(k·n) 内存；内层 commit 清日志。"
+  ],
+  "formula": "begin: stack.append(len(log))\nwrite: log.append((k, old)); store[k]=v\nrollback: while len(log)>stack[-1]: restore(pop); stack.pop()"
+ },
+ "xai-q2": {
+  "short": "把递归的调用栈搬进对象字段：栈里放待处理的迭代器，next() 循环弹层直到拿到 int；不用生成器也不用递归。",
+  "points": [
+   "stack=[iter(输入)]；取栈顶元素，是 list 就压入它的 iter，是 int 就返回。",
+   "空列表压入后立即弹出继续循环，不会误返回；栈空抛 StopIteration。",
+   "构造 O(1)，空间是嵌套深度 O(d)，每个元素均摊 O(1)。",
+   "字符串会被迭代成字符，需显式排除；__iter__ 返回 self。"
+  ],
+  "wrong": [
+   "用递归 yield from（题目禁用生成器）；或先全量展平成列表（不惰性）。"
+  ],
+  "formula": "while self.stack:\n  try: x=next(self.stack[-1])\n  except StopIteration: self.stack.pop(); continue\n  push(iter(x)) if isinstance(x,list) else return x"
+ },
+ "xai-q3": {
+  "short": "前三十分钟是补规格不是写代码：读调用点推出契约、写下不变量与失败语义、用测试锁住行为，再实现最小版本让测试变绿。",
+  "points": [
+   "0 到 10 分钟：读调用方、相邻调度逻辑、配置与日志，搞清输入输出。",
+   "10 到 20 分钟：写契约：等待队列、KV 预算、max_batch、token 预算，输出准入列表。",
+   "20 到 25 分钟：列边界（空队列、单请求超预算、prefill 与 decode 混合）并写成测试。",
+   "25 到 30 分钟：按预算累计 KV 与 token，超了停；拒绝原因写进结构化日志。",
+   "复杂度：每次准入扫等待队列 O(Q)，Q 为待准入数；批量后每请求摊销 O(1)，内存 O(Q)。"
+  ],
+  "wrong": [
+   "凭猜直接写实现不提假设；或把空壳任务做成周边代码重构。"
+  ]
+ },
+ "xai-q4": {
+  "short": "先给公式：每 token 为 2·L·H_kv·d_head·字节数；70B 级（80 层、8 个 KV 头、head_dim 128、bf16）约 320 KB 每 token，128k 一条约 40 GB。",
+  "points": [
+   "单条就吃掉半张 80GB 卡，并发必然装不下，问题变成压缩加调度。",
+   "不改模型：KV 量化、PagedAttention 减碎片、前缀共享只存一份系统提示。",
+   "调度：按剩余 KV 预算准入、chunked prefill、低优先级序列抢占换出。",
+   "架构：冷 KV 放 host 或分层缓存，超长上下文改检索而不是硬塞。"
+  ],
+  "wrong": [
+   "只算权重 140GB 忽略 KV；或说「加卡就行」不算每卡预算与带宽。"
+  ],
+  "formula": "per_token = 2·L·H_kv·d_head·2 bytes\n70B: 2·80·8·128·2 = 327,680 B ≈ 320 KiB\n128k: 131,072 × 320 KiB ≈ 40 GiB"
+ },
+ "xai-q5": {
+  "short": "把请求数限流换成 token 预算桶：按 org 给 TPM 与并发上限，准入时按 prompt 加 max_tokens 预扣，结束按实际用量结算退差额。",
+  "points": [
+   "两层：RPM 控洪峰、TPM 控成本；再加在飞并发上限，长请求会长期占 KV。",
+   "预扣 reserve=prompt+max_tokens，结束后按 usage reconcile，多扣退回。",
+   "桶用 Redis 加 Lua 保原子，capacity 给突发倍数、refill 按 TPM/60；超限 429 带 Retry-After。",
+   "单请求上限防一个 128k 请求耗尽配额；多租户加权公平留保底池。"
+  ],
+  "wrong": [
+   "只限 QPS 不看 token；或结束后才计费导致超支。"
+  ],
+  "formula": "reserve = prompt_tokens + max_tokens\nif tokens >= reserve: tokens -= reserve; allow"
+ },
+ "xai-q6": {
+  "short": "goodput 是有效训练时间占比，所以两条腿：缩短恢复时间（异步分片 checkpoint、弹性重启）与减少故障影响（慢节点摘除、容错算法）。",
+  "points": [
+   "先定义：有效 step 时间与墙钟时间之比，按故障类型统计 MTBF 与 MTTR。",
+   "检查点分片存（每 rank 只存自己那片），频率按 MTTR 与丢失工作量权衡。",
+   "弹性调度：故障节点摘除后剩余节点重组，别让全局 barrier 卡死。",
+   "straggler 检测看 step 时间分位，链路降级要能踢出 communicator。"
+  ],
+  "wrong": [
+   "只答多存 checkpoint 不量化频率；或忽略不宕机但拖慢全局的慢节点。"
+  ]
+ },
+ "xai-q7": {
+  "short": "分级定位：先确认是单步跳升还是持续、是否伴 grad norm 爆炸，再按 step 二分回放，落到具体层或数据分片。",
+  "points": [
+   "看现象：loss scale 是否归零（AMP）、是否单 rank 特有、是否伴随 NCCL 超时。",
+   "二分：从 checkpoint 回放窗口找第一个异常 step，按 rank 与层看梯度范数。",
+   "查数据：该 batch 的超长、乱码、重复、标签错样本；脏数据常是诱因。",
+   "修：grad clip、延长 warmup、bf16 配 fp32 master weights；小规模复现后再全量。"
+  ],
+  "wrong": [
+   "一见尖峰就全局降学习率；或跳过坏 batch 不记录，掩盖数据问题。"
+  ]
+ },
+ "xai-q8": {
+  "short": "三级去重：文档级精确哈希、近重复 MinHash 加 LSH 分带、段落级文档内哈希；流式要求每级有界内存加可淘汰索引。",
+  "points": [
+   "先规范化：去 HTML、统一空白与 Unicode、去模板导航，否则哈希大量漏。",
+   "精确：内容 sha256 加 URL 归一，用 Bloom filter 或按 hash 前缀分片落盘。",
+   "近重复：k-shingle 取最小哈希签名，banding LSH 只比候选桶内 Jaccard。",
+   "流式：按 shingle 前缀分区外部排序，每分区独立 LSH；留采样审计防过度去重。"
+  ],
+  "wrong": [
+   "只按 URL 去重（镜像与转载漏掉）；或全文哈希判近重复，空格差异就判不同。"
+  ],
+  "formula": "sig = min over k hashes of shingles\nLSH b bands, r rows: P ≈ 1-(1-s^r)^b"
+ },
+ "xai-q9": {
+  "short": "难点是实时加噪声加规模：搜索侧做秒级可见的近线索引与质量过滤，聊天侧把结果压成带来源与时间的证据，并处理信息反转。",
+  "points": [
+   "写入：社媒流→Kafka→过滤垃圾与机器人→倒排加向量加时间字段→秒级可见。",
+   "检索：实体与时间窗理解→多路召回→同事件聚类去重→rerank 看权威时效多样性。",
+   "生成：证据压成卡片（来源、时间、立场）并要求引用，矛盾并列；热门事件标截至时间与置信度，防注入。",
+   "Kafka 积压或索引写入失败时暂停该源可见性并告警；检索超时降级到已索引结果，无证据则拒答。",
+   "指标：端到端 p99 延迟、索引新鲜度、引用覆盖率、空结果率与单查询成本。"
+  ],
+  "wrong": [
+   "每次现爬（延迟与限流顶不住）；或让模型自由总结不标来源与时效。"
+  ]
+ },
+ "xai-q10": {
+  "short": "目标是能演示的闭环不是完整产品：20 分钟定窄场景与判据，100 分钟搭端到端，60 分钟加兜底，40 分钟演示脚本，留 20 分钟缓冲。",
+  "points": [
+   "选场景要输入真实、输出可判断、失败可兜底；避开需要大量数据或训练的任务。",
+   "技术选型：现成 API 加最少依赖，先跑通一个样例再谈 UI，能流式就加分。",
+   "每 30 分钟一个可运行里程碑，卡住 20 分钟就降级到规则或更小模型。",
+   "演示前用固定输入预跑防翻车；讲问题、做法、现场跑真实输入、结果与限制。"
+  ],
+  "wrong": [
+   "花三小时调 UI 或训练模型，最后一小时才跑端到端；演示只用完美输入。"
+  ]
+ }
+}

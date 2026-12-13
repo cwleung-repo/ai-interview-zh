@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t1q8.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,11 +56,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>TTFT 是首 token 延迟（排队 + prefill），TPOT 是每输出 token 的平均时间，ITL 是相邻 token 间隔（用户感知的“流畅度”），吞吐是单位时间服务的 token 数。核心权衡：batch 越大吞吐越高但 TPOT/ITL 越差；chunked prefill 用 TTFT 换 ITL 平稳。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>四个指标的测量点</h3><p>TTFT 从请求发出到首个 token，包含排队、prefill 和网络；TPOT 是首 token 之后平均每个 token 的时间；ITL 是相邻 token 的间隔分布，p99 比均值更能反映卡顿；吞吐则是单位时间产出的 token 或请求数。四个指标测的不是同一件事，混用会得出相反结论。</p><h3>吞吐要说清口径</h3><p>token/s、request/s 和 goodput 是三件事：前者受输出长度影响，中者受请求长度影响，只有 goodput（在满足 SLO 前提下完成的请求量）能反映真实服务能力。报吞吐不报 SLO，数字可以随便做大。对外承诺容量时，应该同时给出延迟约束和请求分布。</p><h3>排队让 p99 爆炸</h3><p>利用率接近饱和时，排队延迟按 1/(1−ρ) 增长，ρ 从 0.7 到 0.9，等待时间可能翻数倍。线上必须留 headroom，并用准入或限流把 ρ 压在安全区间；否则一次流量尖峰就会让 p99 失控。容量规划看的是峰值，而不是日均值，否则容量数字没有可比性。</p><h3>混合负载要分桶</h3><p>长短请求混在一起时，平均值会掩盖长请求的糟糕体验；按 prompt 长度、输出长度、是否命中缓存分桶报告，才能看出是哪一类在拖尾。压测也要用线上真实的长度分布，而不是固定长度。只报一个总体 p99，排查时几乎无法定位，分桶维度要提前定好，否则无法解释尾延迟。</p><h3>失败模式</h3><p>用平均 ITL 汇报，长尾卡顿被抹平；客户端不计流式首包与解析时间，服务端指标很好看但用户仍觉得慢；压测用固定短请求，容量被高估；以及把排队时间算进 prefill，定位错方向。指标口径要在网关、引擎和客户端三处对齐，否则数字互相打架，容量规划也会失真。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>TTFT 受 prompt 长度、排队深度、prefill 算力影响；TPOT 受 decode 带宽、batch、KV 长度影响。</li><li>SLO 通常写成 p95 TTFT &lt; X ms 且 p95 TPOT &lt; Y ms，再在这个约束下最大化吞吐。</li><li>吞吐与延迟不是单调关系：超过某个 batch 后，每 token 时间线性上升，单位时间产出反而下降。</li><li>测量要区分服务端与端到端（含网络、网关、流式解析），否则会低估真实体验。</li></ul></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>TPOT 和 ITL 有什么区别？</strong></p><p class="iv-follow-a">TPOT 是整段输出的平均每 token 时间，ITL 是相邻两个 token 的间隔；前者适合报总量，后者才能捕捉卡顿和尖刺。</p></li><li><p class="iv-follow-q"><strong>为什么 p99 比平均值重要？</strong></p><p class="iv-follow-a">用户体验由最慢的那部分请求决定，平均值好看但 1% 的请求等十秒，投诉照样集中；SLO 通常就写 p95 或 p99，这也是容量规划要留 headroom 的原因。</p></li><li><p class="iv-follow-q"><strong>goodput 怎么算？</strong></p><p class="iv-follow-a">在给定 SLO 下，单位时间内满足延迟约束的请求数或 token 数；它把吞吐和延迟合成一个数，比单独报 QPS 更难被糊弄。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">吞吐和延迟能同时无限提升，加大 batch 对两者都有好处，根本不需要权衡，这是常识。</p></li><li><p class="iv-wrong-a">TTFT 基本就是 prefill 的时间，排队、网关和网络传输都可以忽略不计，不影响结论。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/apple.html">Apple</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -88,7 +92,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

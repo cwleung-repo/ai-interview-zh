@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t1q5.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,12 +56,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>FP16 动态范围小、易溢出；BF16 与 FP32 同指数范围，训练首选；FP8（E4M3 权重/激活、E5M2 梯度）在 H100 上翻倍算力；INT8 需要逐通道 scale；INT4/NF4 一般只压权重、配 group scale；FP4（NVFP4）靠块级缩放，精度损失最大但显存最省。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点 + 公式）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>压权重与压激活</h3><p>只压权重省的是显存和 decode 的读取字节，几乎线性提速；同时压权重与激活才能用上低精度 tensor core，提速 prefill。把这两者混为一谈，就会出现“量化后显存降了但吞吐没变”的困惑，也会让评测结论互相矛盾。这也是很多量化报告看起来互相矛盾的原因。</p><h3>scale 粒度决定精度</h3><p>per-tensor 一个 scale 最省，但一个离群通道就能毁掉整层；per-channel 和 per-group 把粒度细化到通道或几十个元素一组，代价是反量化时多一次查表。激活侧常用 per-token，SmoothQuant 把激活的离群值迁移到权重，AWQ 则保护显著通道。粒度越细越准，也越吃 kernel 支持。</p><h3>精度梯队的取舍</h3><p>bf16 动态范围与 fp32 相同，训练默认；fp8 分 E4M3 与 E5M2，前者精度高但范围窄，需要缩放，后者范围大但尾数少；INT8 依赖整数张量核，INT4 与 NF4 通常只压权重，NF4 的量化网格按正态分布设计，比均匀 INT4 更省精度。选择哪一档，取决于硬件支持和任务容忍度。</p><h3>怎样验证没坏</h3><p>困惑度只能筛掉明显坏掉的配置，真实回归要看任务级指标：抽取、代码、多语言、长上下文各取一组固定样本对比。KV 量化还要单独测长上下文，因为误差会随序列累积，短文本上看不出来。校准集也要覆盖线上分布，否则量化参数会偏向训练语料，离线集上好看也没用。</p><h3>失败模式</h3><p>只压权重却期待 prefill 变快；INT4 用 per-tensor scale 导致整层精度塌陷；量化后忘了同步 draft 模型，投机解码的分布对不上；以及校准集与线上分布差异过大，离线指标正常、线上大量退化。量化的问题几乎都不是“精度低一点”，而是“错在某一类输入上”。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>每降一档的主要风险：激活离群值（需 per-token/per-channel scale 或 SmoothQuant）、累积误差、以及 kernel/硬件支持不完整。</li><li>权重-only 量化（INT4/NF4）对生成质量影响小，因为 decode 是带宽受限，收益直接体现在吞吐。</li><li>KV 缓存量化（FP8/INT8）能显著提升并发，但要小心长上下文下的误差累积。</li><li>训练侧：BF16 是默认；FP8 训练需要延迟缩放（delayed scaling）和 amax 历史，否则梯度下溢。</li></ul><pre><code>显存 ↓ 与算力 ↑ 不是同一件事
 H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 decode 更受益于权重量化？</strong></p><p class="iv-follow-a">decode 每步要把全部权重读一遍，字节数减半，理论上限就翻倍；算力本来就不是瓶颈，所以收益会直接体现在生成速度上，这就是量化的主要收益来源。</p></li><li><p class="iv-follow-q"><strong>FP8 的 E4M3 和 E5M2 怎么分工？</strong></p><p class="iv-follow-a">E4M3 尾数多、精度高，用于权重和激活；E5M2 范围大、精度低，用于梯度，避免反向时下溢。两者不能随意互换，混用会直接掉点。</p></li><li><p class="iv-follow-q"><strong>KV 量化为什么比权重量化更敏感？</strong></p><p class="iv-follow-a">KV 会在长上下文里累积误差，且 K 的离群值集中在少数通道、V 分布在 token 维，需要 per-channel 与 per-token 的不同粒度；粒度选错，长文会明显退化。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">量化一定能同时降低显存、提升算力，而且对输出质量几乎没有影响，可以无脑全量开启。</p></li><li><p class="iv-wrong-a">INT4 权重量化也能让 prefill 显著变快，因为权重字节数减半、算力翻倍。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/apple.html">Apple</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a><a class="iv-tag" href="../companies/character-ai.html">Character.AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -89,7 +93,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre></div></
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

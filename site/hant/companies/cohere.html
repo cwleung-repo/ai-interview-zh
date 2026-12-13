@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cohere 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Cohere 的 AI 工程面試題：10 道，覆蓋 7 個板塊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../companies/cohere.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article" style="--group:var(--ink)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Cohere</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">前沿 AI 實驗室</p>
+<h1>Cohere</h1>
+<p class="iv-meta"><span class="iv-kind">10 道專屬題</span><span class="iv-min">7 個板塊</span><span class="iv-min">10 道有答題思路</span><span class="iv-min">8 道通用題</span></p>
+</header>
+<div class="notes">
+<div class="note"><h2>覆蓋崗位</h2><p>Member of Technical Staff、機器學習工程師、應用 AI 工程師、解決方案架構師 / 前向部署工程師、平臺與推理工程師。</p></div>
+<div class="note"><h2>公開報道的面試流程</h2><p>招聘官初篩 → 技術篩查(實操 Python，偏流式/API 形態的問題)→ onsite：編碼、檢索/RAG 深度、企業部署設計、客戶場景輪，以及價值觀輪。全程遠端優先；自主性與主人翁意識是被明確考察的。</p></div>
+<div class="note"><h2>另外還要準備</h2><p><a href="../index.html">跨公司通用面試題</a>中標註 Cohere 的題目，分佈在 <a href="../topics/t0.html">LLM 內部機制與架構</a>、<a href="../topics/t2.html">RAG 與檢索</a>、<a href="../topics/t4.html">微調後訓練與對齊</a>、<a href="../topics/t5.html">評估與可觀測性</a>、<a href="../topics/t9.html">編碼與資料結構</a>。</p></div>
+</div>
+<section class="iv-section"><h2 class="iv-label">這家公司會問的通用題（8）</h2>
+<div class="iv-related"><ul><li><a href="../q/t0q9.html">什麼是混合專家(mixture-of-experts)架構？它如何在不增加 FLOPs …</a></li><li><a href="../q/t2q2.html">什麼是重排序器(reranker)？何時該用它？交叉編碼器(cross-encoder)…</a></li><li><a href="../q/t2q3.html">你會如何評估 RAG 流水線的質量：分別評估檢索和生成？</a></li><li><a href="../q/t2q6.html">嵌入檢索中的語義漂移(semantic drift)由什麼引起？如何檢測？</a></li><li><a href="../q/t4q7.html">提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。</a></li><li><a href="../q/t5q1.html">當沒有標註真值、專家又很貴時，如何構建評估集？</a></li><li><a href="../q/t9q6.html">實現一個令牌桶限流器，然後讓它分散式化。</a></li><li><a href="../q/t9q8.html">寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。</a></li></ul></div></section>
+<section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
+<p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">編碼與資料結構</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
+<div class="q-body"><h3>為一個多租戶 LLM API 設計基於 token 的限流器。先實現核心，再告訴我改成分散式之後有什麼變化。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>核心是 token bucket：每租戶一個桶，按 token 而非請求數計費，因為 32k prompt 與 100 token 的成本差兩個數量級。分散式用 Redis + Lua 原子執行，並區分預留與結算。</p><ul><li>核心：桶容量 B、速率 R（token/s），請求前惰性 refill 再扣減，不足返回 429 + Retry-After。</li><li>按 token 的必要性：請求數不反映成本；按預估輸入 + 最大輸出預留，生成完再結算。</li><li>分散式：Redis Lua 原子「讀-補-扣」或 GCRA；本地令牌 + 集中配額兩層，減少每請求 RTT。</li><li>難點：流式要生成完才知真實 token，預留須保守；時鐘漂移用服務端時間，熱點租戶要分片。</li><li>複雜度：本地桶判定 O(1)，記憶體 O(租戶數)；分散式 Lua 也 O(1)，但每請求多一次 RTT。</li></ul><pre><code>tokens = min(B, tokens + (now-last)*R); allow if tokens &gt;= cost
+reserve(est_in + max_out) -&gt; commit(actual)</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">LLM 內部機制與架構</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>我們的旗艦模型是一個稀疏 MoE，總引數量約為啟用引數量的 10 倍。為什麼這個架構適合私有化企業部署，它在哪些地方又難受？</h3><div class="q-tags"><span class="iv-tag">LLM 內部機制與架構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>MoE 對企業私有化其實很合適：視訊記憶體裝總引數、算力只付啟用引數，等於一臺機器的錢拿到接近大模型的容量。難受處是視訊記憶體下限、專家並行通訊、批內不均衡與垂直領域專家退化。</p><ul><li>好處一：每 token 只啟用約 1/10 引數，吞吐與延遲按啟用算，客戶固定硬體直接換更高併發。</li><li>好處二：容量隨總引數增長，長尾知識與多語言比同算力稠密模型更好。</li><li>痛點：權重必須全駐留，單機放不下就專家並行，跨機 all-to-all 很貴；批內不均可致 P99 抖動。</li><li>痛點：垂直微調資料單一，router 把流量集中到少數 expert，其餘欠訓練；專家小量化更難。</li></ul><pre><code>啟用 ≈ 總引數/10：FLOPs 降 10x，視訊記憶體不變
+EP: all-to-all 通訊量 ∝ batch × top_k × d</code></pre><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/mixture-of-experts" target="_blank" rel="noopener">混合專家(Mixture of Experts)詳解</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">RAG 與檢索</h2><p>4 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>你有一個嵌入模型和一個重排序器。為什麼兩個都賣？請設計兩階段檢索流水線，並告訴我重排序器在什麼情況下值它的那份延遲。</h3><div class="q-tags"><span class="iv-tag">RAG 與檢索</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>兩個都賣因為解決不同階段：嵌入負責從億級裡便宜召回，重排序負責在小候選集上精確判斷。流水線是召回 100~1000 → 重排 30~50 → 取 3~5 條進 prompt。</p><ul><li>嵌入是雙塔：doc 向量離線預計算，線上只算 query，成本 O(1)，可上 ANN 索引。</li><li>重排是 cross-encoder：query 與 doc 拼一起過模型，有互動更準，但每候選一次前向。</li><li>何時值：首跳 recall 夠、LLM 只讀前幾條時最值；候選多、延遲緊、文件短時收益遞減。</li><li>成本控制：蒸餾小重排器、批處理、只重排前 30、快取 query-doc 對；看 NDCG@5 與端到端答案。</li></ul><pre><code>recall(1000) -&gt; rerank -&gt; top50 -&gt; cut top5
+重排成本 ∝ 候選數 × 長度；召回成本 ∝ log N</code></pre><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-does-a-reranker-work" target="_blank" rel="noopener">Reranker 是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>一家企業要對約 1 億文件做語義搜尋，但對向量索引的成本猶豫不決。講講嵌入壓縮的幾種選擇以及背後的數學。</h3><div class="q-tags"><span class="iv-tag">RAG 與檢索</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>先給儲存賬：1 億 × 1024 維 × fp32 約 400GB，這才是客戶猶豫的原因。壓縮按「省多少/丟多少」排：int8、Matryoshka 降維、PQ、二值化，再配全精度重排補召回。</p><ul><li>儲存 = N × d × bytes；1 億×1024×4B≈400GB，int8 約 100GB，PQ(M=128,8bit) 約 12.8GB。</li><li>降維：Matryoshka 讓前 256/128 維可截斷使用，配 PCA 旋轉，省 4–8 倍且召回損失可控。</li><li>PQ：向量切 M 段、每段查 256 碼本（8 bit），壓縮約 32×；誤差隨 M 增大降，需 k-means 訓碼本。</li><li>二值化壓縮更高但召回掉得明顯，靠全精度重排補救；IVF/HNSW 減少距離計算，也是成本槓桿。</li></ul><pre><code>bytes = N·d·b/8
+100M×1024×4B=400GB; int8→100GB; PQ(128×8bit)=128B→12.8GB</code></pre><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-does-a-vector-database-work" target="_blank" rel="noopener">向量資料庫是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>當員工用法語和韓語查詢、而文件主要是英文時，你會如何評估多語言檢索質量？</h3><div class="q-tags"><span class="iv-tag">RAG 與檢索</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>跨語言評估要「按語言分層 + 建真跨語言標註集」：法語/韓語 query 人工標註到英文 doc 的相關性，或英文集翻譯後回譯校驗，再對比多語言 embedding、翻譯後檢索、混合三條基線。</p><ul><li>標註：母語者按 query-doc 相關性分級（0–3），覆蓋法語、韓語與混合語言 query；機翻只做初篩。</li><li>指標：nDCG@10、Recall@50 按語言分別報，再看跨語言一致性；一種好一種差說明覆蓋不均。</li><li>基線：多語言 embedding 直檢 vs 先翻英文再檢 vs 混合（雙語向量 + BM25）；翻譯漂移要量化。</li><li>失敗分析：韓語分詞/助詞、法語重音與縮寫、專名音譯、語言識別錯誤；端到端還要看回答語言。</li></ul><pre><code>nDCG@k = DCG@k / IDCG@k，按語言分層報告
+一致性: max_{i,j} |metric_i - metric_j|</code></pre></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>某客戶把索引文件量擴了 10 倍，反饋說答案質量“明顯變差”。請主導這次排查。</h3><div class="q-tags"><span class="iv-tag">RAG 與檢索</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先別接受「明顯變差」這個模糊結論，把它變成可復現指標。假設樹按分塊 → 召回競爭 → 排序重排 → 生成逐層排查，用固定 query 集在新舊索引上回放。</p><ul><li>先量化：哪類 query、哪個指標（recall@k/答案正確率/引用支撐率）、從哪天開始，抽 50–100 條人工判。</li><li>分塊假設：文件變多後切分沒調，碎片化導致單塊資訊不全、跨段語義被切斷。</li><li>召回競爭假設：大量近重複/低質文件擠佔 top-k，好文件排名下降；查重與來源加權可緩解。</li><li>管道假設：embedding 版本、規範化去重、權限過濾、構建漏索引；方案是調分塊、加重排、給可復現報告。</li></ul><pre><code>固定 query 集 -&gt; 新舊索引 top-k 對比 -&gt; recall@k, nDCG, 引用支撐率</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">Agent 與工具呼叫</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>設計一個自動化企業工作流的 agent，比如根據內部文件和 CRM 起草 RFP 應答。“企業級”到底多加了什麼？</h3><div class="q-tags"><span class="iv-tag">Agent 與工具呼叫</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>「企業級」加的不是模型能力，是權限、審計、確定性與可運維：權限感知檢索、每個斷言可回溯到文件版本、關鍵動作人在環、SLA 與降級。這些才是採購驗收點。</p><ul><li>權限感知檢索：索引帶 ACL/租戶標籤，檢索按身份過濾，絕不能把 A 客戶文件餵給 B 客戶會話。</li><li>可追溯：每個結論給引用（文件 + 版本 + 段落），無引用時拒答或標「無依據」，便於法務審計。</li><li>確認與審批：起草只是草稿，提交前人審；工具呼叫最小權限 + 操作日誌。</li><li>確定性運維：prompt/模型/索引版本化、可回滾、灰度、SLA、配額與成本歸集；整合用 OAuth 與增量同步。</li></ul><pre><code>retrieve(query, user) -&gt; filter(acl) -&gt; cite(doc_id, ver, span) -&gt; draft -&gt; human approve</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系統設計</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>一家銀行要求把整套棧(模型、RAG、agent)在自有的 GPU 上氣隙部署。相比你們的 SaaS，到底有什麼變化？</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>氣隙部署改變的是交付形態與運維模型，不是模型本身：離線交付、監控不出域、升級靠人工視窗、容量由客戶硬體決定。逐項對比 SaaS 就能答滿。</p><ul><li>交付：映象與權重的離線包 + 校驗和，無外網拉取；許可證與出口管制先過法務。</li><li>可觀測：Prometheus/Grafana 自託管，日誌指標不出客戶網路；診斷靠匯出脫敏日誌。</li><li>升級回滾：客戶維護視窗、版本凍結、灰度需客戶配合；不能熱修意味著預發驗證要更強。</li><li>容量與安全：由 GPU 型號數量決定，需量化/降併發取捨；客戶 IdP、金鑰託管、刪除與留存合規。</li></ul><pre><code>SaaS: 多租戶共享 GPU，按 token 計費
+氣隙: 單租戶獨佔硬體，容量 = 客戶 GPU × 每卡吞吐</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">評估與可觀測性</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>一家企業客戶想部署你們的 RAG 系統，但沒有任何標註資料。上線前後你如何評估它？</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>沒有標註時靠四條腿：合成 query、無標註代理指標、小樣本人工校準、線上訊號。上線前建可信代理與紅隊，上線後用採納率與編輯行為反推質量，再逐步把反饋變成標註。</p><ul><li>合成評測集：從文件生成問題（含多跳、否定、時間限定），人工抽檢 100–200 條修成金標。</li><li>代理指標：檢索命中率、引用支撐率（答案句能否被引用段蘊含）、拒答率、延遲與長度。</li><li>judge 先校準：與人工小樣本一致率達閾值再用，否則分差不可信。</li><li>上線訊號：採納率、複製/編輯、追問率、點踩、會話放棄；每週抽樣審計，越權與 PII 上線前必跑。</li></ul><pre><code>proxy: retrieval_hit, citation_support, abstain_rate
+校準: judge-human agreement &gt;= 閾值才可用</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行為與文化</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>講一次你在幾乎沒有指導的情況下，端到端負責一個模糊問題的經歷。</h3><div class="q-tags"><span class="iv-tag">行為與文化</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>行為題按 STAR 講「沒人給方向、你自己定義問題並交付」的例子。重點：怎麼界定範圍與成功標準、怎麼用最小驗證降風險、怎麼在沒有權限時拉資源。</p><ul><li>S/T：交代模糊在哪（目標不清、沒 owner、跨團隊），以及不做會怎樣——製造必要性。</li><li>A：先寫一頁問題定義與成功指標，和關鍵 stakeholder 對齊；再砍到 2–3 周能驗證的最小版本。</li><li>A：講一個你主動做的關鍵判斷（選方案、砍需求、拉人），以及怎麼處理反對意見。</li><li>R：量化指標、覆蓋與複用，並說明後來變成了什麼流程；反思重來會多做/少做什麼。</li></ul><p class="q-tags" style="margin:10px 0 2px">常見錯誤說法</p><ul class="iv-wrong"><li><p class="iv-wrong-a">把故事講成「我一個人搞定所有」——企業級場景更看重你如何借力與影響他人。</p></li></ul></div></details></div></li></ol></section>
+</article>
+<nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

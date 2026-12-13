@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t0q15.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,12 +56,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>token → embedding → 每层（RMSNorm → QKV 投影 → 分头 + RoPE → 因果注意力 → 输出投影 → 残差 → RMSNorm → SwiGLU → 残差）→ 最终 norm → lm_head → logits → 采样。要能说清每一步的张量形状和参数量来源。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点 + 公式）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>形状流水线</h3><p>输入是 [B,T] 的 token id，查表得到 [B,T,d]，这一步是 gather 而非矩阵乘，所以不受 GEMM 效率影响。每层先归一化，再分别投影出 Q、K、V，GQA 时 K、V 的头数少于 Q；注意力算完拼回 [B,T,d]，过输出投影后加回残差。</p><h3>参数量分布</h3><p>每层注意力约 4d² 的参数，GQA 下 K、V 投影按 KV 头数缩小；MLP 是三个 d × d_ff 的矩阵，通常占总参数的三分之二。embedding 与 lm_head 是 V × d，词表大时会成为不可忽略的一块，tied embedding 可以省掉一份但会限制两者独立演化。</p><h3>训练图与推理图</h3><p>训练要保存每层激活供反向使用，算的是整段序列的交叉熵；推理没有梯度，只保留 KV cache，并且按 prefill 与 decode 走不同 kernel：前者是大 GEMM，后者是 GEMV。同一个模型在这两种模式下的瓶颈、显存曲线和优化手段都不同。</p><h3>数值精度怎么放</h3><p>权重和激活用 bf16，softmax、归一化和累加通常留在 fp32，残差流也尽量保持高精度，避免多层误差累积。fp8 推理要把缩放因子放在线性层输入而不是输出，否则离群值会把整层的动态范围吃掉。混合精度不是全局开关，而是逐算子选择，否则某层的溢出会在几十层后放大成 NaN。</p><h3>失败模式</h3><p>最常见的三个：RoPE 在错误的位置应用，比如加在 embedding 上而不是 q、k 上；KV cache 存了未旋转的 K，训练与推理不一致；lm_head 与 embedding 共享权重时转置弄错，loss 看似下降但生成是乱码。形状对得上不代表语义对得上，必须做逐层数值比对。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>输入 [B,T] → embedding [B,T,d]；每层 QKV 投影产生 [B,T,H·d_head] 三份，GQA 时 K/V 只有 H_kv 份。</li><li>注意力：scores [B,H,T,T] = QKᵀ/√d + mask，softmax 后乘 V 得 [B,H,T,d_head]，拼回 [B,T,d]，再过 W_o。</li><li>MLP：升维到 8/3·d 或 4d，SwiGLU 门控后降回 d；整个 block 两次残差相加。</li><li>最后 lm_head [d,V]（常与 embedding 共享权重）得 logits [B,T,V]；训练时算交叉熵，推理时取最后一位采样。</li></ul><pre><code>params/layer ≈ 4d² (attn, GQA 更少) + 3·d·d_ff (SwiGLU)
 7B ≈ 32 层 × (attn 0.10B + mlp 0.11B) + embedding</code></pre></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 embedding 查表不算矩阵乘？</strong></p><p class="iv-follow-a">每个 token id 只取一行，是内存 gather，没有乘加；这也是大词表下 embedding 参数大、却不拖慢前向的原因。</p></li><li><p class="iv-follow-q"><strong>GQA 下 Q、K、V 的形状分别是什么？</strong></p><p class="iv-follow-a">Q 是 [B,T,H,d_head]，K、V 是 [B,T,H_kv,d_head]；算分数前把 K、V 在头维复制到 H 份，或用 kernel 内广播，避免实际复制。</p></li><li><p class="iv-follow-q"><strong>为什么 softmax 要留在 fp32？</strong></p><p class="iv-follow-a">exp 和求和在小数值上对精度敏感，bf16 只有 8 位尾数，长序列累加会明显偏差；fp32 累加再写回 bf16，是精度与速度的折中。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">embedding 查表是一次矩阵乘，所以它的成本必须按 FLOPs 和参数量来算。</p></li><li><p class="iv-wrong-a">推理时每层都要重新计算历史 token 的 K、V，KV cache 只是优化显存。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -89,7 +93,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -1,0 +1,174 @@
+{
+ "nvidia-q1": {
+  "short": "不跑也能先排高概率嫌疑：访存不合并、占用率被寄存器或 shared memory 压死、bank conflict、分支发散、launch 配置不对。先用 ptxas 和 SASS 静态排除，再上 ncu 定量。",
+  "points": [
+   "访存：全局访问是否按 128B 合并、是否跨步或随机；不合并会让有效带宽掉到 1/8–1/32。",
+   "占用率：-Xptxas -v 看寄存器与 spill；寄存器爆或 shared 超限，occupancy 直接掉。",
+   "shared：bank conflict、过多 __syncthreads、false sharing；用 padding 和合并访问修。",
+   "控制流与 host：warp 内发散、循环不展开、昂贵指令；kernel 太碎、隐式同步、H2D 拷贝。",
+   "时间下界 max(字节/带宽, FLOP/吞吐)，空间 = 寄存器 + shared；边界：规模小于 SM 数时启动开销主导。"
+  ],
+  "wrong": [
+   "一上来调 block size——访存不合并或寄存器溢出时，调 launch 只是挪噪声。"
+  ],
+  "formula": "BW_eff = 实际字节 / 理论带宽\noccupancy = active_warps / max_warps\n看 ptxas: registers, spill loads/stores"
+ },
+ "nvidia-q2": {
+  "short": "按固定大小 block 管理 KV。每条序列一张 block table，物理块从 free list 分配。前缀共享靠引用计数，写入前 copy-on-write。",
+  "points": [
+   "结构：free 栈、block_table、ref_count；alloc/free O(1)，append 均摊 O(1)；alloc 失败就驱逐或排队。",
+   "append：增长时按需分配新块，末块可有空位，用 num_tokens 记有效长度。",
+   "共享：相同前缀指向同一物理块并 ref++；prefix cache 用前 N token 的 hash 查。",
+   "COW 与释放：写共享块先复制再写；ref 归零才回 free list。"
+  ],
+  "wrong": [
+   "共享前缀原地写——没有 ref_count 和 COW，一个序列的 decode 会改掉别人的 KV。"
+  ],
+  "formula": "class BlockManager:\n  alloc: table[seq].append(free.pop())  # 空则驱逐\n  append: if block full: alloc 1 block\n  free/write: ref-=1, 0 才回收; ref>1 则 cow"
+ },
+ "nvidia-q3": {
+  "short": "最典型是溢出：FP16 上限 65504，attention logits、exp、未归一化中间值会变 inf/NaN；其次是 fp16 累加精度不够。先定位第一处分叉。",
+  "points": [
+   "范围：最大 65504、最小正规数 6e-5；softmax 前 logits 和 exp 很容易越界。",
+   "累加：attention、layernorm、matmul 的 K 维长 reduction 要用 fp32 accumulate。",
+   "定位：逐层对比 FP32/FP16 的 max abs diff，找第一次爆掉的层。",
+   "修法：softmax 减最大值、归一化层用 fp32、残差和 optimizer 保持 fp32，或换 bf16。",
+   "时间 O(L) 次前向（L 为层数），空间 O(单层激活)；边界：只在大 batch 溢出、首层即出 NaN。"
+  ],
+  "wrong": [
+   "直接全局 autocast 上线——溢出只在少数算子，混合精度要按算子白名单。"
+  ],
+  "formula": "fp16 max = 65504; min normal ≈ 6.1e-5\nbf16: 8 位指数（同 fp32），7 位尾数\nsoftmax: exp(x - max(x)) 在 fp32 里做"
+ },
+ "nvidia-q4": {
+  "short": "树模型过拟合主要是树太深、叶子太纯：先限深、限叶子样本、限特征，再用验证集早停和剪枝。单树靠正则，集成靠学习率和子采样。",
+  "points": [
+   "单树：max_depth、min_samples_leaf、min_samples_split、max_features，叶子要有足够样本。",
+   "剪枝：cost-complexity 用验证集选 ccp_alpha，或直接早停，别长到完全纯。",
+   "集成：降学习率加树数、行列子采样；随机森林靠 bagging 加特征随机。",
+   "验证：分层 K-fold、时间序列按时间切、group split 防同实体泄漏。"
+  ],
+  "wrong": [
+   "只看训练集准确率调参——树能把训练集背到 100%，这个数字没有泛化信息。"
+  ],
+  "formula": "min_samples_leaf ↑, max_depth ↓ → variance ↓\nGBDT: lr ↓ 且 n_trees ↑；subsample < 1\nccp_alpha 由 validation 选"
+ },
+ "nvidia-q5": {
+  "short": "Adam 用一阶二阶动量做逐参数自适应步长，收敛快、对学习率不敏感；SGD 加 momentum 在经典 CNN 上最终精度常略好但调参更贵。实践多用 AdamW。",
+  "points": [
+   "机制：m、v 估梯度一二阶矩，更新约 lr·m/(√v+ε)，梯度尺度差异大的层也能共用 lr。",
+   "优势：稀疏噪声梯度、Transformer、小 batch、快速原型，前期收敛明显快。",
+   "代价：每参数多两份状态，有时泛化略差；weight decay 要和自适应分母解耦。",
+   "选法：算力紧选 AdamW 加 cosine；追极致精度且有预算就两者都跑，按验证集定。"
+  ],
+  "wrong": [
+   "说 Adam 一定比 SGD 好或反过来——差异依赖模型、batch、schedule，要同预算对照。"
+  ],
+  "formula": "m_t = β1m + (1-β1)g; v_t = β2v + (1-β2)g²\nθ -= lr·m̂/(√v̂+ε)\nAdamW: θ -= lr·(m̂/(√v̂+ε) + λθ)"
+ },
+ "nvidia-q6": {
+  "short": "两件事分开：模型侧提升细粒度区分（分辨率、增广、预训练、hard example），数据侧找并修正错标（置信学习、top-loss 复核）。别用更复杂的模型去拟合噪声。",
+  "points": [
+   "审计：按 loss 排序看 top 1–5% 样本人工复核，用 cleanlab 估错标概率。",
+   "去重：近重复图跨 train/val 会虚高，先做 perceptual hash 去重再切分。",
+   "模型：更高分辨率、RandAugment、mixup/cutmix、ImageNet 预训练。",
+   "损失：label smoothing、symmetric CE 对噪声更鲁棒；别在噪声上长时间微调。"
+  ],
+  "wrong": [
+   "直接加大模型或加层——噪声下容量越大越容易记住错标，验证集更差。"
+  ],
+  "formula": "ℓ_sym = CE(y,x) + CE(x,y)\nlabel smoothing: y' = (1-ε)y + ε/K\n按 per-sample loss 排序复核"
+ },
+ "nvidia-q7": {
+  "short": "无标签时看三件事：簇内紧簇间离、跨种子稳定性、以及簇对下游是否有用。内部指标只能做相对比较，不能证明「对」。",
+  "points": [
+   "内部指标：silhouette、Davies-Bouldin、Calinski-Harabasz，对凸簇有效，长条簇会误判。",
+   "稳定性：换种子、子采样、扰动特征跑多次算 ARI/NMI，稳定比单次分数可信。",
+   "k 选择：elbow、gap statistic、silhouette 曲线一起看，别只取最大值。",
+   "外部效用：簇当特征喂下游看是否提升，或人工抽检每簇代表样本是否有共同主题。"
+  ],
+  "wrong": [
+   "拿 silhouette 最高的一组宣布效果好——它偏向凸簇，且和业务可用性无关。"
+  ],
+  "formula": "silhouette = (b-a)/max(a,b)\nARI: 跨运行一致性\nk: elbow + gap + silhouette"
+ },
+ "nvidia-q8": {
+  "short": "bf16 权重 140GB，单张 80GB 装不下；INT8 约 70GB 能塞但 KV 很紧，4-bit 约 35GB 才宽松。单流速度由显存带宽决定，每 token 读一遍权重。",
+  "points": [
+   "容量：bf16 140GB 超 80GB；INT8 约 70GB 加 KV 就爆；4-bit 约 35GB，留 45GB 给 KV。",
+   "带宽：H100 约 3.35TB/s，bf16 每 token 读 140GB，理论上限约 24 tok/s。",
+   "4-bit 35GB 理论上限约 95 tok/s，实际 kernel 开销和 KV 读取打 5–7 折。",
+   "装不下的正解：2×80GB TP=2，或 4-bit 加小上下文；offload 到 CPU 不会快。"
+  ],
+  "wrong": [
+   "说量化到 4-bit 就能在 80GB 跑满——能跑和跑得快是两回事，带宽是硬上限。"
+  ],
+  "formula": "tps_max ≈ BW / weight_bytes\nbf16: 3.35TB/s ÷ 140GB ≈ 24 tok/s\n4-bit: 3.35TB/s ÷ 35GB ≈ 95 tok/s（上限）"
+ },
+ "nvidia-q9": {
+  "short": "它把模型编译成针对特定 GPU 的引擎：层融合、精选 kernel、精度校准、显存规划，再加 in-flight batching 和 paged KV。省的是 kernel 启动、访存和框架开销。",
+  "points": [
+   "图优化：Conv/BN/ReLU 融合、常量折叠、消除冗余 transpose，减少 kernel 数和中间张量。",
+   "kernel：按 shape 自动选或调优 GEMM 与 attention，权重预排布，避免运行时转置。",
+   "精度：FP8/INT4 量化加校准、KV 量化，Tensor Core 利用率高于手写 PyTorch。",
+   "没帮助：batch=1 的 decode 已带宽受限，只能靠量化；动态 shape 多、算子不支持会回退。"
+  ],
+  "wrong": [
+   "以为 TensorRT 能突破显存带宽——它只能逼近 BW/权重大小的上限。"
+  ],
+  "formula": "speedup ≈ kernel 数 ↓ + 访存 ↓ + 精度 ↓\ndecode 上限 = BW / bytes_per_token"
+ },
+ "nvidia-q10": {
+  "short": "405B bf16 是 810GB，至少 11 张 80GB，实际 16 张起。TP 放 NVLink 域内 8 卡，PP 跨节点，DP 做吞吐副本；EP 对稠密模型不适用。",
+  "points": [
+   "容量：810GB，TP=8 每卡 101GB 仍超，需 PP=2 或 FP8。",
+   "TP：只走 NVLink，每层两次 all-reduce，跨 IB 会把 decode 延迟打爆，TP 度通常 ≤8。",
+   "PP：跨节点按层切，microbatch 要够填 pipeline，bubble 随 stage 数上升。",
+   "DP/SP 提吞吐、切长上下文激活；EP 只有 MoE 才有，稠密别硬套。"
+  ],
+  "wrong": [
+   "把 TP 开到 16 跨两台机器——每层 all-reduce 走 IB，decode 会慢一个量级。"
+  ],
+  "formula": "405B bf16 = 810 GB\nTP=8, PP=2 → 50 GB/GPU 权重\n每层 TP all-reduce 2 次（NVLink）"
+ },
+ "nvidia-q11": {
+  "short": "搜索侧是转写、分段索引、混合检索、时间戳定位；type-ahead 侧是前缀候选加热度排序，几十毫秒出结果。两题都考索引结构和延迟预算。",
+  "points": [
+   "入库：ASR 加说话人分离加分段，每段存 episode、start、end、text、embedding。",
+   "检索：BM25 加 dense 混合，段级召回后按 episode 聚合，返回可跳转时间戳。",
+   "排序：相关性、热度、新鲜度、个人偏好，用 CTR 和完播率做在线学习。",
+   "type-ahead：前缀 trie 加热门查询缓存，debounce 加请求取消，P99 控在 100ms。",
+   "type-ahead 进阶：前缀缓存按前缀失效，个性化排序用近期搜索，冷启动退回全局热度。"
+  ],
+  "wrong": [
+   "把整集播客当一个文档索引——用户要跳到第 37 分钟，段级索引才给得出时间戳。"
+  ],
+  "formula": "index: (episode, seg, start, end, text, emb)\nscore = α·BM25 + β·cos(q,emb) + γ·pop\ntype-ahead: trie prefix → top-k cache"
+ },
+ "nvidia-q12": {
+  "short": "先量再改：拿 TTFT、tokens/s、p95、GPU 利用率、batch、KV 占用、prompt 长度做基线。通常立刻看到没用连续批处理、没量化、上下文塞太多三类问题。",
+  "points": [
+   "基线：录一小时真实流量，算 p50/p95 TTFT、每请求 token、GPU 利用率、$/1k 请求。",
+   "快赢一：换 vLLM/TRT-LLM 开连续批处理加 paged KV，通常 2–5 倍吞吐。",
+   "快赢二：FP8/INT4 加 KV 量化，显存和带宽各降一半，先评质量再上线。",
+   "快赢三：砍 prompt，RAG 少喂、历史摘要、system prompt 精简，prefill 线性下降。",
+   "压测对比盯 p99 TTFT、吞吐与 $/1k 请求成本；掉精度或 OOM 就回滚量化版本。"
+  ],
+  "wrong": [
+   "一上来建议加卡——多数又慢又贵是配置问题，加卡只是把浪费放大。"
+  ],
+  "formula": "$/1k = GPU_hour_cost × GPU_h × 1000 / requests\ntput ≈ batch × tps_decode; prefill ∝ tokens"
+ },
+ "nvidia-q13": {
+  "short": "讲优先级冲突而非人际冲突。你如何把冲突翻译成可比较的代价（延迟 vs 上线 vs 成本），谁拍板，以及怎么让双方接受结果。",
+  "points": [
+   "素材：跨团队争资源或争排期的真实事件，别选「我和某同事关系不好」。",
+   "结构：冲突是什么 → 各方真实诉求 → 用数据量化取舍 → 决策机制 → 结果。",
+   "量化：延迟、成本、风险敞口、延期天数，把「我觉得」换成「选 A 则 p95 +200ms」。",
+   "沟通：先私下对齐再上会，给可选项而非二选一，决定后记录并复盘。"
+  ],
+  "wrong": [
+   "把冲突讲成「我说服了对方」——更想看你怎么让决策可比较、可复盘。"
+  ]
+ }
+}

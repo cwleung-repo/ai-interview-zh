@@ -880,6 +880,12 @@ pre code {
 
 .iv-wrong { list-style: none; padding: 0; margin: 0; }
 
+.iv-follow { list-style: none; padding: 0; margin: 0; }
+.iv-follow li { padding: 12px 0; border-bottom: 1px dashed var(--rule-soft); }
+.iv-follow li:last-child { border-bottom: 0; padding-bottom: 0; }
+.iv-follow-q { margin: 0 0 6px; font-weight: 600; }
+.iv-follow-a { margin: 0; color: var(--ink-soft); }
+
 .iv-wrong li {
   padding: 9px 0;
   border-bottom: 1px solid var(--rule-soft);
@@ -1077,13 +1083,22 @@ pre code {
 
 .q-answer[open] > summary::before { content: "−"; background: var(--ink); color: var(--bg); }
 .q-answer > summary:hover { color: var(--blueprint); }
-.q-answer-body { padding: 0 13px 12px; font-size: 1rem; line-height: 1.7; }
+.q-answer-body { padding: 0 13px 12px; font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; }
+
+.iv-answer-body, .iv-prose { overflow-wrap: anywhere; }
 
 .q-src {
   margin: 8px 0 0;
   padding-top: 8px;
   border-top: 1px dashed var(--rule-soft);
   font-size: 0.9rem;
+}
+
+.q-sum {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
 }
 
 .q-answer-body ul { padding-left: 1.2em; }

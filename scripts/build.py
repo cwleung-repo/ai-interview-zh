@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,12 +21,26 @@ KNOWLEDGE: dict[str, dict] = {}
 for f in sorted((ROOT / "knowledge").glob("*.json")):
     KNOWLEDGE.update(json.loads(f.read_text(encoding="utf-8")))
 
+# Long-form follow-up material keyed by question id; deep-merged into KNOWLEDGE.
+_full_dir = ROOT / "knowledge" / "full"
+if _full_dir.exists():
+    for f in sorted(_full_dir.glob("*.json")):
+        for qid, extra in json.loads(f.read_text(encoding="utf-8")).items():
+            KNOWLEDGE.setdefault(qid, {}).update(extra)
+
+# Company-specific answer guidance, keyed "<company-id>-q<n>" (n = page anchor q<n>).
+COMPANY_KNOWLEDGE: dict[str, dict] = {}
+_company_kdir = ROOT / "knowledge" / "company"
+if _company_kdir.exists():
+    for f in sorted(_company_kdir.glob("*.json")):
+        COMPANY_KNOWLEDGE.update(json.loads(f.read_text(encoding="utf-8")))
+
 SITE_NAME = "AI 工程面试题库"
 SITE_TAG = "中文版 · 按公司分类"
 REPO = "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"
 UPSTREAM = "https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise"
 SCHOOL = "https://outcomeschool.com/program/ai-and-machine-learning"
-BUILD_DATE = "2026-11-06"
+BUILD_DATE = date.today().isoformat()
 
 # --------------------------------------------------------------------------- meta
 
@@ -387,8 +402,25 @@ for t in TOPICS:
                 CROSS_FOR_COMPANY[cid].append(q)
 
 TOTAL_Q = sum(len(t["questions"]) for t in TOPICS) + sum(c["nq"] for c in COMPANIES)
+CQ_TOTAL = sum(c["nq"] for c in COMPANIES)
+KNOW_COVERED = len(KNOWLEDGE) + len(COMPANY_KNOWLEDGE)
+KNOW_LINE = (
+    f"{TOTAL_Q} 道都另有本站整理的中文答题思路或要点。"
+    if KNOW_COVERED >= TOTAL_Q
+    else f"{KNOW_COVERED} 道另有本站整理的中文答题思路或要点（其余仍在补充）。"
+)
+CQ_KNOW_LINE = (
+    f"{CQ_TOTAL} 道公司专属题也各有一份"
+    if len(COMPANY_KNOWLEDGE) >= CQ_TOTAL
+    else f"{CQ_TOTAL} 道公司专属题中，目前 {len(COMPANY_KNOWLEDGE)} 道已有"
+)
 TOTAL_ANSWERS = (sum(1 for t in TOPICS for q in t["questions"] if q.answers)
                  + sum(1 for c in COMPANIES for s in c["sections"] for q in s["questions"] if q["answers"]))
+TOTAL_KNOW = len(KNOWLEDGE) + len(COMPANY_KNOWLEDGE)
+
+
+def company_know(cid: str, n: int) -> dict | None:
+    return COMPANY_KNOWLEDGE.get(f"{cid}-q{n}")
 
 # --------------------------------------------------------------------------- components
 
@@ -471,7 +503,7 @@ def build_index():
 <div>
 <p class="iv-kicker">AI Engineering Interviews · 中文速查</p>
 <h1>AI 工程面试题库</h1>
-<p class="iv-lede">41 家公司、{TOTAL_Q} 道真实出现过的 AI 工程面试题，按公司与主题双重索引。{TOTAL_ANSWERS} 道附原文答案链接，其余保留原题与出处；119 道通用题另有本站整理的中文答题要点。</p>
+<p class="iv-lede">41 家公司、{TOTAL_Q} 道真实出现过的 AI 工程面试题，按公司与主题双重索引。{TOTAL_ANSWERS} 道附原文答案链接；{KNOW_LINE}</p>
 </div>
 {stats_box()}
 </section>
@@ -615,6 +647,21 @@ def build_question(q: Question):
     formula_html = f"<pre><code>{esc(k['formula'])}</code></pre>" if k.get("formula") else ""
     short_html = inline(k["short"]) if k.get("short") else "（暂无）"
 
+    full_html = ""
+    if k.get("full"):
+        secs = "".join(f"<h3>{inline(s['h'])}</h3><p>{inline(s['p'])}</p>" for s in k["full"])
+        full_html = (f'<details class="iv-answer"><summary>展开完整回答（{len(k["full"])} 节）</summary>'
+                     f'<div class="iv-answer-body iv-prose">{secs}</div></details>')
+
+    follow_html = ""
+    if k.get("followups"):
+        items = "".join(
+            f'<li><p class="iv-follow-q"><strong>{inline(f["q"])}</strong></p><p class="iv-follow-a">{inline(f["a"])}</p></li>'
+            for f in k["followups"]
+        )
+        follow_html = (f'<details class="iv-answer"><summary>追问（{len(k["followups"])}）</summary>'
+                       f'<div class="iv-answer-body"><ul class="iv-follow">{items}</ul></div></details>')
+
     related = "".join(
         f'<li><a href="{root}q/{r.id}.html">{inline(clip(r.text, 34))}</a></li>'
         for r in t["questions"][max(0, idx - 3): idx] + t["questions"][idx + 1: idx + 4]
@@ -665,8 +712,10 @@ def build_question(q: Question):
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>{short_html}</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点{ ' + 公式' if k.get('formula') else '' }）</summary>
+{full_html}
+<details class="iv-answer"><summary>展开要点清单{ ' + 公式' if k.get('formula') else '' }</summary>
 <div class="iv-answer-body iv-prose"><ul>{points_html}</ul>{formula_html}</div></details>
+{follow_html}
 </section>
 
 {wrong_block}
@@ -710,18 +759,36 @@ def build_company(c: dict):
     root = "../"
     sections = []
     n = 0
+    know_count = sum(1 for i in range(1, c["nq"] + 1) if company_know(c["id"], i))
     for s in c["sections"]:
         items = []
         for q in s["questions"]:
             n += 1
+            k = company_know(c["id"], n)
             links = "".join(
                 f'<li><a href="{esc(a["url"])}" target="_blank" rel="noopener">{inline(a["label"])}</a><span class="iv-src">{esc(domain_label(a["url"]))}</span></li>'
                 for a in q["answers"]
             )
-            detail = (f'<details class="q-answer"><summary>{len(q["answers"])} 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list">{links}</ul></div></details>'
-                      if links else '<p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p>')
+            if k:
+                points = "".join(f"<li>{inline(p)}</li>" for p in k.get("points", []))
+                formula = f"<pre><code>{esc(k['formula'])}</code></pre>" if k.get("formula") else ""
+                wrong = ""
+                if k.get("wrong"):
+                    witems = "".join(f'<li><p class="iv-wrong-a">{inline(w)}</p></li>' for w in k["wrong"])
+                    wrong = f'<p class="q-tags" style="margin:10px 0 2px">常见错误说法</p><ul class="iv-wrong">{witems}</ul>'
+                src = (f'<p class="q-src">原文答案：{links}</p>' if links else "")
+                summary = ("本站答题思路 + 原文答案" if links else "本站答题思路")
+                detail = (f'<details class="q-answer"><summary>{summary}</summary><div class="q-answer-body">'
+                          f'<p>{inline(k["short"])}</p><ul>{points}</ul>{formula}{wrong}{src}</div></details>')
+                badge = '<span class="iv-tag">答题思路</span>'
+            elif links:
+                detail = (f'<details class="q-answer"><summary>{len(q["answers"])} 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list">{links}</ul></div></details>')
+                badge = ""
+            else:
+                detail = '<p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p>'
+                badge = ""
             items.append(f"""<li class="q-item" id="q{n}"><span class="q-num">{num(n)}</span>
-<div class="q-body"><h3>{inline(q['text'])}</h3><div class="q-tags"><span class="iv-tag">{esc(s['name'])}</span></div>{detail}</div></li>""")
+<div class="q-body"><h3>{inline(q['text'])}</h3><div class="q-tags"><span class="iv-tag">{esc(s['name'])}</span>{badge}</div>{detail}</div></li>""")
         sections.append(f"""<section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">{esc(s['name'])}</h2><p>{len(s['questions'])} 道题</p></header>
 <ol class="q-list">{''.join(items)}</ol></section>""")
@@ -745,12 +812,12 @@ def build_company(c: dict):
 <header class="iv-q-head">
 <p class="iv-kicker">{esc(c['category'])}</p>
 <h1{' class="q-long"' if len(c['name']) > 18 else ''}>{esc(c['name'])}</h1>
-<p class="iv-meta"><span class="iv-kind">{c['nq']} 道专属题</span><span class="iv-min">{c['ntopics']} 个板块</span><span class="iv-min">{len(cross)} 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">{c['nq']} 道专属题</span><span class="iv-min">{c['ntopics']} 个板块</span><span class="iv-min">{know_count} 道有答题思路</span><span class="iv-min">{len(cross)} 道通用题</span></p>
 </header>
 {notes}
 {cross_html}
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 {''.join(sections)}
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="{root}companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
@@ -834,8 +901,10 @@ def build_search():
         for sec in c["sections"]:
             for q in sec["questions"]:
                 n += 1
+                ks = company_know(c["id"], n) or {}
                 data.append({"i": None, "q": zh(q["text"]), "t": sec["name"], "c": [c["short"]],
-                             "a": len(q["answers"]), "u": f"companies/{c['id']}.html#q{n}"})
+                             "a": len(q["answers"]), "u": f"companies/{c['id']}.html#q{n}",
+                             "s": zh(ks.get("short", ""))[:160]})
     (OUT / "assets" / "data").mkdir(exist_ok=True)
     (OUT / "assets" / "data" / "questions.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
@@ -854,8 +923,8 @@ def build_about():
 </section>
 
 <section class="iv-section"><h2 class="iv-label">答题要点是什么</h2>
-<p>10 大主题下的 119 道通用题，每题有一份本站整理的「简短答案 + 完整要点」，其中 4 道另附「常见错误说法」。它是学习用的自查材料，<strong>不是官方标准答案</strong>，也不代表任何公司的评分标准。面试里请按自己的理解组织语言，并优先核对原始资料。</p>
-<p>公司专属题只保留题目与原文答案链接，不代写答案——那些题往往绑定具体团队与业务背景，泛化的答案反而有害。</p>
+<p>10 大主题下的 119 道通用题，每题有一份本站整理的「简短答案 + 完整回答 + 要点清单」，并附 2–3 个追问；多数题另有「常见错误说法」。它是学习用的自查材料，<strong>不是官方标准答案</strong>，也不代表任何公司的评分标准。面试里请按自己的理解组织语言，并优先核对原始资料。</p>
+<p>{CQ_KNOW_LINE}「答题思路」：2–4 句答题主线、3–5 个可讲的要点，部分题另附常见错误说法。它给的是通用工程判断，不绑定具体团队、业务背景或该公司内部流程；涉及公司-specific 做法时，只按公开信息与一般实践表述。这些题往往与团队和产品强相关，答题时请结合岗位描述调整，不要把它当作该公司的标准答案。</p>
 </section>
 
 <section class="iv-section"><h2 class="iv-label">适合的岗位</h2>
@@ -920,6 +989,8 @@ def subset_font():
     from fontTools import subset as ftsubset
     chars = set()
     for f in OUT.rglob("*.html"):
+        if "hant" in f.parts:
+            continue
         chars |= set(f.read_text(encoding="utf-8"))
     chars |= set("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz，。、；：？！“”‘’（）《》—…·／")
     text = "".join(sorted(c for c in chars if c.isprintable() or c in "\n\t"))
@@ -962,6 +1033,8 @@ def main():
         "answers": TOTAL_ANSWERS,
         "question_pages": len(Q_BY_ID),
         "knowledge": len(KNOWLEDGE),
+        "company_knowledge": len(COMPANY_KNOWLEDGE),
+        "knowledge_total": TOTAL_KNOW,
     }
     (OUT / "build-meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(meta, ensure_ascii=False, indent=2))

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>吞吐 roofline · 視覺化 · AI 工程面試題庫</title>
+<meta name="description" content="給定模型與頻寬，算 batch 多大時從頻寬受限轉為算力受限。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html" aria-current="page">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../labs/roofline.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article lab">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../labs.html">視覺化</a></li><li aria-current="page">吞吐 roofline</li></ol></nav>
+<header class="iv-q-head"><p class="iv-kicker">Lab 04 · 推理效能</p><h1>吞吐 roofline</h1>
+<p class="iv-meta"><span class="iv-kind">互動</span><span class="iv-min">tokens/s = batch / max(頻寬時間, 算力時間)</span></p></header>
+<p class="iv-lede">decode 每步要把權重讀一遍：小 batch 時吞吐隨 batch 近似線性增長；只有模型與 batch 都足夠大，才會轉向算力受限。拖動 batch 與頻寬，看拐點在哪。</p>
+
+<section class="lab-panel" aria-label="吞吐估算">
+<div class="lab-controls">
+<label class="lab-field"><span>模型</span>
+<select id="rfN"><option value="7">7B</option><option value="70" selected>70B</option><option value="405">405B</option></select></label>
+<fieldset class="lab-field" style="border:0"><legend>精度</legend>
+<div class="lab-choices">
+<label><input type="radio" name="rfPrec" value="2" checked><span>BF16</span></label>
+<label><input type="radio" name="rfPrec" value="1"><span>FP8</span></label>
+<label><input type="radio" name="rfPrec" value="0.5"><span>INT4</span></label>
+</div></fieldset>
+<label class="lab-field"><span>HBM 頻寬 <output id="rfBWOut">3.35 TB/s</output></span><input id="rfBW" type="range" min="1" max="8" step="0.05" value="3.35"></label>
+<label class="lab-field"><span>batch <output id="rfBOut">1</output></span><input id="rfB" type="range" min="1" max="512" value="1"></label>
+<label class="lab-field"><span>上下文 <output id="rfSOut">2k</output></span><input id="rfS" type="range" min="1" max="32" value="2"></label>
+</div>
+<dl class="lab-stats">
+<div><dt>tokens/s</dt><dd id="rfTok">—</dd></div>
+<div><dt>每 token 讀取</dt><dd id="rfBytes">—</dd></div>
+<div><dt>算術強度</dt><dd id="rfAI">—</dd></div>
+<div><dt>瓶頸</dt><dd id="rfBound">—</dd></div>
+</dl>
+<div class="lab-chart"><svg class="lab-svg" id="rfSvg" viewBox="0 0 640 260" role="img" aria-label="吞吐隨 batch 變化曲線"></svg></div>
+<p class="lab-legend"><span><i class="k-a"></i>tokens/s</span><span><i class="k-b"></i>當前 batch</span></p>
+<p class="lab-note">峰值算力按 BF16 990 / FP8 1979 TFLOPS；INT4 權重仍以 BF16 計算，不提高算力峰值，只降頻寬。忽略 kernel 效率與網路開銷。</p>
+</section>
+
+<section class="lab-how"><h2>怎麼讀</h2><ul>
+<li>小 batch 時吞吐隨 batch 近似線性增長；70B 在 2k 上下文下到 batch 512 仍是頻寬受限。</li>
+<li>70B bf16、3.35 TB/s 的理論上限約 24 token/s；量化到 INT4 後約翻四倍。</li>
+<li>405B 才會在 batch≈360 之後切到算力受限；70B 的 KV 讀取隨 batch 線性增長，看不到拐點。</li>
+</ul></section>
+<section class="iv-related"><h2>相關題目</h2><ul>
+<li><a href="../q/t1q9.html">H100 上 70B、batch=1 的 roofline 計算</a></li>
+<li><a href="../q/t1q0.html">prefill 與 decode 為什麼一個算力受限、一個頻寬受限</a></li>
+</ul></section>
+</article></main>
+<script src="../assets/lab-roofline.js" defer></script>
+<footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

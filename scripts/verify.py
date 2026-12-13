@@ -83,7 +83,39 @@ def main():
 
     # --- question pages
     qpages = list((SITE / "q").glob("*.html"))
-    print(f"question pages: {len(qpages)} (expected {len(corpus['cross_topics']) and sum(len(t['questions']) for t in corpus['cross_topics'])})")
+    print(f"question pages: {len(qpages)} (expected {sum(len(t['questions']) for t in corpus['cross_topics'])})")
+
+    # --- company answer-approach coverage
+    kdir = ROOT / "knowledge" / "company"
+    cknow = {}
+    for f in sorted(kdir.glob("*.json")):
+        cknow.update(json.loads(f.read_text(encoding="utf-8")))
+    expected = []
+    page_mismatch = []
+    for c in corpus["companies"]:
+        cid = slug.get(c["name"], "")
+        n = 0
+        for s in c["sections"]:
+            for q in s["questions"]:
+                n += 1
+                expected.append(f"{cid}-q{n}")
+        page = SITE / "companies" / f"{cid}.html"
+        if page.exists():
+            got = page.read_text(encoding="utf-8").count("<summary>本站答题思路")
+            if got != n:
+                page_mismatch.append((cid, n, got))
+    exp_set = set(expected)
+    missing_k = [k for k in expected if k not in cknow]
+    extra_k = [k for k in cknow if k not in exp_set]
+    malformed = [k for k, v in cknow.items()
+                 if not str(v.get("short", "")).strip() or not (3 <= len(v.get("points") or []) <= 5)]
+    print(f"company answer-approach keys: {len(cknow)} / {len(expected)}  missing {len(missing_k)}  extra {len(extra_k)}  malformed {len(malformed)}")
+    for label, items in (("missing", missing_k), ("extra", extra_k), ("malformed", malformed)):
+        for k in items[:8]:
+            print(f"  - {label}: {k}")
+    print(f"company pages rendering every 答题思路: {len(corpus['companies']) - len(page_mismatch)}/{len(corpus['companies'])}")
+    for pm in page_mismatch[:8]:
+        print("  -", pm)
 
     # --- internal links
     bad = []
@@ -102,7 +134,8 @@ def main():
     no_h1 = [f.name for f in SITE.rglob("*.html") if f.read_text(encoding="utf-8").count("<h1") != 1]
     print(f"pages without exactly one h1: {len(no_h1)}")
     print(f"total pages: {len(list(SITE.rglob('*.html')))}")
-    print("OK" if not (missing or bad or no_h1 or problems) else "CHECK ABOVE")
+    ok = not (missing or bad or no_h1 or problems or missing_k or extra_k or malformed or page_mismatch)
+    print("OK" if ok else "CHECK ABOVE")
 
 
 if __name__ == "__main__":

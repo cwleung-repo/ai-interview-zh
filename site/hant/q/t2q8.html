@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>比較 HNSW、IVF-PQ 與扁平(flat)索引。… · RAG 與檢索 · AI 工程面試題庫</title>
+<meta name="description" content="比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？", "acceptedAnswer": {"@type": "Answer", "text": "Flat 是精確暴力檢索，recall 最高、延遲隨 N 線性；HNSW 是圖索引，高 recall、低延遲、記憶體佔用大；IVF-PQ 先聚類再量化，記憶體最省、適合十億級，但 recall 最低、需要調 nprobe。選型看資料規模、記憶體預算和 recall 要求。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t2q8.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t2)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t2.html">RAG 與檢索</a></li>
+<li aria-current="page">第 9 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">RAG 與檢索 · Question 09</p>
+<h1 class="q-title q-long">比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">3 家公司出現</span>
+<span class="iv-min">2 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 與檢索</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t2.html">RAG 與檢索</a></dd></div>
+<div><dt>出現於</dt><dd>3 家公司</dd></div>
+<div><dt>原文答案</dt><dd>2 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>Flat 是精確暴力檢索，recall 最高、延遲隨 N 線性；HNSW 是圖索引，高 recall、低延遲、記憶體佔用大；IVF-PQ 先聚類再量化，記憶體最省、適合十億級，但 recall 最低、需要調 nprobe。選型看資料規模、記憶體預算和 recall 要求。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>三種索引的本質</h3><p>Flat 遍歷全量算距離，結果精確、召回最高，但延遲隨向量數線性增長。HNSW 建多層可導航圖，查詢從上層貪心下降，用少量召回換數量級的速度。IVF-PQ 先聚類再做乘積量化壓縮，記憶體最省，但每一步近似都會累積誤差，nprobe 調小就明顯掉召回。</p><h3>旋鈕對應什麼</h3><p>HNSW 的 M 決定每個節點的連邊數，efConstruction 決定建圖時的搜尋廣度，efSearch 直接換查詢時的召回與延遲。IVF 的 nlist 是簇數、nprobe 是每次查幾個簇，量化段數決定壓縮比與精度損失。這些引數沒有通用最優值，要按資料分佈和過濾條件調，抄別人的配置常常翻車。</p><h3>記憶體怎麼估</h3><p>原始向量是維度乘位元組數乘條數，HNSW 還要額外的圖結構開銷，量級往往超過向量本身。量化能把記憶體壓下去一個檔次，但精度損失要靠重排或原始向量重打分補回來。先算清記憶體上限再選索引型別，不要反過來讓預算遷就實現，最後在十億級資料上被迫重寫，代價比多買記憶體大得多。</p><h3>過濾會破壞索引</h3><p>帶 metadata 過濾的查詢會讓圖索引退化：過濾後候選變稀疏，圖遍歷要多跳才能湊夠候選數，延遲和召回同時變差。常見解法是按租戶或類別分割槽、用點陣圖做前置裁剪，或對小候選集退化為暴力檢索。更糟的是過濾條件選擇性很高時，HNSW 可能連通不到任何合規節點，直接返回空。</p><h3>怎麼選</h3><p>從約束反推：資料規模、記憶體預算、延遲 SLA、可接受的 recall，四項一擺就能排除大部分選項。先建 Flat 基線測真實 recall 與延遲，再換近似索引看差多少。多數 RAG 場景 recall 在 0.9 上下就夠，因為後面還有重排，把 recall 推到 0.99 往往要翻倍延遲。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單 + 公式</summary>
+<div class="iv-answer-body iv-prose"><ul><li>經驗：&lt;100 萬向量用 HNSW；千萬級看記憶體；十億級用 IVF-PQ 或 DiskANN。</li><li>recall@10 從 0.95 提到 0.99 往往要翻倍延遲；多數 RAG 場景 0.9–0.95 足夠，因為後面還有 reranker。</li><li>HNSW 的 M、efConstruction、efSearch 是三個主要旋鈕；efSearch 直接換 recall 與延遲。</li><li>量化（PQ/SQ）會損失精度，配合重排或原始向量重打分可以補回來。</li></ul><pre><code>HNSW 查詢 ≈ O(log N) 跳數 × efSearch 次距離計算
+IVF-PQ: nlist 個簇，查 nprobe 個簇</code></pre></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>HNSW 刪除向量會怎樣？</strong></p><p class="iv-follow-a">多數實現只做標記刪除，圖結構不回退。長期刪除會讓記憶體和召回一起退化，因為遍歷時會經過大量已刪節點，需要定期重建或壓實才能恢復。</p></li><li><p class="iv-follow-q"><strong>帶過濾的查詢為什麼變慢？</strong></p><p class="iv-follow-a">過濾後候選稀疏，圖遍歷要更多跳才湊夠 efSearch。常見做法是分割槽索引，或先過濾再做小規模暴力檢索，別在圖上硬碰，那樣延遲會失控。</p></li><li><p class="iv-follow-q"><strong>recall 要推到多高？</strong></p><p class="iv-follow-a">取決於下游：有重排可以放寬，直接拿去生成要更高。用端到端評估定，而不是隻看索引指標，因為重排能補回一部分召回損失，而錯答補不回來。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">上了 HNSW 就一定比暴力檢索好：查詢更快、召回一樣高，記憶體也更省，所以預設選它。</p></li><li><p class="iv-wrong-a">recall 越高越好，所以應該把 efSearch 調到最大，延遲不是問題，反正有快取，使用者也不在意。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/jd.html">京東</a></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-approximate-nearest-neighbor-ann-search-work" target="_blank" rel="noopener">近似最近鄰(ANN)搜尋是如何工作的？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-a-vector-database-work" target="_blank" rel="noopener">向量資料庫是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+
+
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t2q5.html">Agentic RAG 與標準 RAG 有何不同？什麼時候值得引入這…</a></li><li><a href="../q/t2q6.html">嵌入檢索中的語義漂移(semantic drift)…</a></li><li><a href="../q/t2q7.html">設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。</a></li><li><a href="../q/t2q9.html">如何在檢索流水線中處理表格、圖和多欄 PDF？</a></li><li><a href="../q/t2q10.html">當底層語料持續變化時，如何保持索引新鮮？</a></li><li><a href="../q/t2q11.html">如何把生成答案中的每一項主張都歸因到具體的檢索片段？</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t2q7.html" rel="prev"><span>上一題</span>設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。</a>
+<a class="iv-pager-up" href="../topics/t2.html"><span>主題</span>RAG 與檢索</a>
+<a href="../q/t2q9.html" rel="next"><span>下一題</span>如何在檢索流水線中處理表格、圖和多欄 PDF？</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

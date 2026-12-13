@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>當底層語料持續變化時，如何保持索引新鮮？ · RAG 與檢索 · AI 工程面試題庫</title>
+<meta name="description" content="當底層語料持續變化時，如何保持索引新鮮？">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "當底層語料持續變化時，如何保持索引新鮮？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "當底層語料持續變化時，如何保持索引新鮮？", "acceptedAnswer": {"@type": "Answer", "text": "索引新鮮度靠變更資料捕獲 + 增量索引：源系統 webhook/CDC 觸發文件級 upsert，刪除要軟刪並定期壓實；對無事件的源做定期全量 diff；嵌入按內容雜湊去重，只重算變化的塊。再加版本號與時間戳，讓檢索能按新鮮度加權。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t2q10.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t2)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t2.html">RAG 與檢索</a></li>
+<li aria-current="page">第 11 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">RAG 與檢索 · Question 11</p>
+<h1 class="q-title">當底層語料持續變化時，如何保持索引新鮮？</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">3 家公司出現</span>
+<span class="iv-min">0 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 與檢索</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t2.html">RAG 與檢索</a></dd></div>
+<div><dt>出現於</dt><dd>3 家公司</dd></div>
+<div><dt>原文答案</dt><dd>0 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>索引新鮮度靠變更資料捕獲 + 增量索引：源系統 webhook/CDC 觸發文件級 upsert，刪除要軟刪並定期壓實；對無事件的源做定期全量 diff；嵌入按內容雜湊去重，只重算變化的塊。再加版本號與時間戳，讓檢索能按新鮮度加權。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>變更從哪捕獲</h3><p>新鮮度的起點是知道什麼變了：優先訂閱源系統的 webhook 或 CDC 事件，沒有事件源就用定期全量 diff 比對內容雜湊。事件要按文件 id 去重並保序，否則併發更新會產生互相覆蓋的中間狀態。索引側只接受帶版本號的寫入，亂序事件才不會把舊版本蓋回去。</p><h3>只重算變化的塊</h3><p>文件級雜湊不變就整體跳過；變了再按塊雜湊定位受影響的塊，只重嵌那幾塊。父文件改了但某塊內容沒變，那塊就不該重算，這一步能省掉大部分嵌入成本。嵌入模型本身升級時要全量重嵌，因為向量空間整體換了。增量補出來的新舊向量不可比，同一查詢在兩套空間裡會得到互相矛盾的近鄰。</p><h3>刪除最難</h3><p>刪除和撤權是最容易漏的一環：源系統刪了文件，向量庫裡可能還留著，快取和摘要裡也可能有副本。做法是寫 tombstone 並保留一段時間，查詢時按狀態過濾，再用定期對賬比較源清單與索引條數。孤兒塊要能被發現和清理，否則檢索會持續返回已不存在的文件。</p><h3>可見性視窗</h3><p>向量庫的更新通常是插入新版本再刪舊版本，兩者之間有一個視窗，可能同時查到新舊兩份，表現為同一段內容重複佔位。寫入時帶生效時間和版本號，查詢按版本過濾，能避免重複命中與舊內容迴流。快取鍵也要帶版本，否則舊答案會一直命中。使用者看到的仍是修改前的內容，會以為系統沒更新。</p><h3>監控什麼</h3><p>核心指標是索引滯後時間、事件積壓量、失敗重試數、孤兒塊比例，以及源文件數與索引文件數的差異。滯後要按百分位看，均值會掩蓋長尾。再抽查一批近期修改的文件，驗證檢索確實能拿到新版本。沒有這些指標，新鮮度只能等使用者反饋，而那時問題往往已經擴散到多個查詢。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>文件級：內容雜湊不變就跳過；變了只重嵌受影響的塊（按塊雜湊）。</li><li>刪除與權限回收是最容易漏的，必須有 tombstone 和定期對賬。</li><li>向量庫的更新是“插入新版本 + 刪舊版本”，要處理近實時可見性與 compaction。</li><li>監控：索引滯後時間、未處理事件數、孤兒塊數量。</li></ul></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼刪除比新增難做好？</strong></p><p class="iv-follow-a">新增有事件可依，刪除常常沒事件，且軟刪不物理移除、快取與摘要裡還留著副本。只能靠 tombstone 加定期對賬，沒有別的銀彈。</p></li><li><p class="iv-follow-q"><strong>塊級雜湊怎麼算才有效？</strong></p><p class="iv-follow-a">對規範化後的塊文字連同麵包屑一起雜湊。父文件變了但塊文字沒變就不用重嵌，能省掉大部分計算，也避免無意義地重新整理版本號觸發快取失效。</p></li><li><p class="iv-follow-q"><strong>近實時的視窗期怎麼處理？</strong></p><p class="iv-follow-a">寫入帶版本號與生效時間，查詢按版本過濾；或用雙索引切換，新索引追平後再切流量。這樣能避免新舊混讀，也便於回滾到上一個可用版本。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">每天全量重建索引是最穩妥的新鮮度方案，實現簡單也不會漏刪除，成本高點沒關係，可用性最重要。</p></li><li><p class="iv-wrong-a">文件更新後重建整個索引最省事，也不必單獨處理刪除和撤權，邏輯上最乾淨，反正一次跑完就能收斂。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/cursor.html">Cursor</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
+
+
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t2q7.html">設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。</a></li><li><a href="../q/t2q8.html">比較 HNSW、IVF-PQ 與扁平(flat)索引。…</a></li><li><a href="../q/t2q9.html">如何在檢索流水線中處理表格、圖和多欄 PDF？</a></li><li><a href="../q/t2q11.html">如何把生成答案中的每一項主張都歸因到具體的檢索片段？</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t2q9.html" rel="prev"><span>上一題</span>如何在檢索流水線中處理表格、圖和多欄 PDF？</a>
+<a class="iv-pager-up" href="../topics/t2.html"><span>主題</span>RAG 與檢索</a>
+<a href="../q/t2q11.html" rel="next"><span>下一題</span>如何把生成答案中的每一項主張都歸因到具體的檢索片段？</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

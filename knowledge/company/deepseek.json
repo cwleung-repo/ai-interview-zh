@@ -1,0 +1,106 @@
+{
+ "deepseek-q1": {
+  "short": "关键词是「细粒度专家」与「共享专家」：FFN 切成更多更小的 expert，每 token 选更多个，同时留 1–2 个始终激活的 shared expert 承接通用知识。Mixtral 则是 8 个大 expert 选 top-2。",
+  "points": [
+   "细粒度：专家数从 8 增到数十甚至数百，单个更窄，组合空间大，同激活参数下专精更强。",
+   "共享专家：始终激活、不参与路由，吸收通用与高频知识，减少多个 routed expert 重复学同一件事。",
+   "路由：每 token 选 top-k（k 大于 2）加权求和再叠 shared 输出；激活比例 ≈ (k+n_shared)/n_total。",
+   "代价：负载均衡更难、专家并行 all-to-all 消息更多更碎、调参与实现 overhead 大。"
+  ],
+  "formula": "y = Σ_{i∈TopK} g_i·E_i(x) + E_shared(x)\n激活比例 ≈ (k + n_shared) / n_total"
+ },
+ "deepseek-q2": {
+  "short": "辅助损失的毛病是与语言建模目标打架：权重小不均衡、权重大伤质量。V3 给每个 expert 一个只影响「选谁」不影响权重的 bias，按负载做符号式微调，不加损失项也接近均衡。",
+  "points": [
+   "痛点：均衡被当正则塞进总损失，超参敏感，序列级与全局均衡还经常冲突。",
+   "bias 技巧：bias 加到路由分数上仅用于 top-k 选择，选中后的 gating 权重仍用原始 affinity。",
+   "更新：每步统计负载，过载的 bias 减 γ、欠载的加 γ，γ 很小且不走梯度。",
+   "代价：引入启发式控制器，需监控利用率，极端偏斜时收敛慢；关键是「选择」与「加权」解耦。"
+  ],
+  "formula": "s_i = affinity_i + b_i  (b 仅用于 top-k 选择)\nb_i -= γ if overloaded;  b_i += γ if underloaded"
+ },
+ "deepseek-q3": {
+  "short": "MTP 在每个位置不只预测下一个 token，还额外预测第 2（乃至第 3）个：加轻量头共享 embedding 与输出层。训练信号更密、迫使模型规划，训好的头还能当投机解码 draft。",
+  "points": [
+   "结构：主头预测 t+1，额外头用上一位置隐状态 + 下一 token embedding 预测 t+2，可串行叠几层。",
+   "为什么训：同 token 数下提供更多监督，提升数据效率，要求模型做长程规划而非局部接龙。",
+   "推理收益：MTP 头作 draft 做投机解码，一次验证多 token，减少 decode 步数。",
+   "代价：额外头带来显存算力开销，必须严保因果性，别让 t+2 信息泄漏到 t+1；推理可丢弃。"
+  ],
+  "formula": "L = Σ_k λ_k · CE(y_{t+k} | y_{≤t})\n推理: MTP head 作 draft -> 主模型验证 -> 投机解码"
+ },
+ "deepseek-q4": {
+  "short": "三步：gate 打分 → top-k 选择与权重归一 → 按 expert 分派计算，最后叠加 shared expert。陷阱在 drop token 的权重归一、batch 内不均衡的 padding、路由精度与梯度路径。",
+  "points": [
+   "骨架：logits = x @ W_g；softmax 用 float32；topk 取 idx/weight，weight 再归一化。",
+   "分派：按 expert 排序后分组 GEMM 或循环；用 index_add 把结果散回原位置。",
+   "陷阱一：容量因子溢出时被 drop 的 token 必须重新归一化剩余权重，否则输出幅值塌陷。",
+   "陷阱二：不均衡导致 expert 满载/空转与 P99 抖动；shared 与 routed 别混一个 matmul，梯度要分开。"
+  ],
+  "formula": "logits = x @ Wg.float(); p = softmax(logits)\nw, idx = p.topk(k); w = w / w.sum()\nfor j in range(k):                    # k 个选中专家，不是 E\n    y += w[:, j:j+1] * experts[idx[:, j]](x)\ny += shared(x)"
+ },
+ "deepseek-q5": {
+  "short": "671B 的 bf16 权重约 1.34TB，单机 8×80GB 装不下。主线是专家并行 + 低精度 + KV 压缩：权重切多机、FP8/INT4、MLA 压 KV，再配 PD 分离与大 batch decode。",
+  "points": [
+   "显存账：671B × 2B ≈ 1.34TB；FP8 ≈ 671GB；4-bit ≈ 335GB，后者才可能进单机 8 卡。",
+   "EP：每卡放一部分 expert，token 按路由发远端，all-to-all 走 NVLink/IB；通信是主要延迟。",
+   "KV：用 MLA 低秩潜向量缓存，长上下文显存远低于 MHA，再叠 KV 量化。",
+   "调度：PD 分离、大 batch decode、连续批处理；失败是专家不均长尾、跨机带宽打满、热门 expert OOM。"
+  ],
+  "formula": "671B: bf16 ≈ 1.34TB, FP8 ≈ 671GB, INT4 ≈ 335GB\n8×80GB = 640GB -> 需 EP 或 4-bit"
+ },
+ "deepseek-q6": {
+  "short": "R1-Zero 说明纯 RL 加可验证奖励就能自发长出长链推理、自我检查与反思，不必先做 SFT 示范。R1 加回 SFT 是为了冷启动稳定、统一可读格式，并覆盖规则奖励覆盖不到的任务。",
+  "points": [
+   "证据：数学/代码这类有确定答案的任务，用规则奖励 + GRPO 直接训，模型自己学会延长 CoT 与回溯。",
+   "含义：推理行为可被奖励塑形，不必从人类示范模仿——挑战「先 SFT 再 RL」的默认路径。",
+   "加回 SFT 原因一：纯 RL 早期可读性差、语言混杂，冷启动 SFT 把分布拉进可用区间。",
+   "原因二：写作/开放问答没有可验证奖励，需 SFT 或偏好数据补；配方是少量 SFT + 大规模 RL。"
+  ],
+  "wrong": [
+   "「R1 证明 SFT 完全没用」——过度解读：R1-Zero 只在可验证任务上成立，R1 仍用了 SFT。"
+  ]
+ },
+ "deepseek-q7": {
+  "short": "FP8 坏在三处：E4M3 动态范围窄（±448）导致溢出下溢、离群值吃掉块内精度、累加精度不足。解法是分块缩放、高精度累加、关键算子保持高精度，并监控 loss 与梯度尖峰。",
+  "points": [
+   "表示：E4M3 尾数少范围窄，离群通道一旦超 ±448 就饱和，整块量化步长被拉粗。",
+   "分块缩放：按 1×128 之类 tile 求 amax 算 scale，逐块量化，避免一个离群值毁整行精度。",
+   "累加与状态：matmul 用 FP32 累加，master weights 与优化器状态保持 FP32/bf16 混合。",
+   "关键算子留高精度：embedding、LM head、norm、softmax、残差；用 loss scaling 与 amax 漂移监控。"
+  ],
+  "formula": "scale = amax(tile) / 448  (E4M3 max 448)\nx_q = round(x/scale) -> 反量化 x_q*scale\n累加 FP32；master weights FP32"
+ },
+ "deepseek-q8": {
+  "short": "合成数据的关键不是多，是不塌：混真实锚点、保多样性、做可验证过滤与去重，并留真实 held-out 测试集。最危险的是只用自己模型的输出自我循环，分布一轮轮收窄。",
+  "points": [
+   "混真实数据：保留人类语料/标注作锚点，防止模型只学自己的风格与偏差。",
+   "多样性：多生成器、多 prompt 模板、多温度；按主题/长度/句式统计覆盖度，别让某类占满。",
+   "可验证过滤：有确定答案的用执行/规则校验（跑测试、验算），开放的用 reward model + 去重。",
+   "监控塌缩：输出长度、词汇多样性、重复 n-gram 比例，以及 held-out 真实集表现。"
+  ],
+  "formula": "配比 real : synthetic ≈ 1 : k，随任务调\n过滤: verify(answer) -> keep；MinHash/embedding 去重"
+ },
+ "deepseek-q9": {
+  "short": "这个规模上通信与计算同量级，不重叠等于白扔一大块算力，所以重叠是能不能跑满的问题。DualPipe 让一个 micro-batch 的反向计算与另一个的前向通信成对并行，双向进流水压掉气泡。",
+  "points": [
+   "背景：PP 的 1F1B 有气泡，MoE 的 all-to-all 又插在每层中间，千卡下等待占比很高。",
+   "思路：前向/反向 chunk 拆细，计算与通信成对调度；从流水两端注入 micro-batch，减少首尾空闲。",
+   "代价一：显存要同时持两份激活/参数缓冲，对 671B 是实打实压力，要配重计算与 offload。",
+   "代价二：调度复杂，依赖、microbatch 数、专家负载不均都会让重叠失效；用 MFU 验证是否生效。"
+  ],
+  "formula": "bubble ↓: 双向流水 + 计算/通信成对调度\nMFU = 实际 FLOPs / (峰值 FLOPs × 时间)"
+ },
+ "deepseek-q10": {
+  "short": "这题考能否把「低成本」拆成可验证工程因素，而不是站队。分四块：架构效率、训练效率、数据效率、成本口径，最后给可检验判据与不确定处。",
+  "points": [
+   "架构：MoE 只激活部分参数、MLA 压 KV，同能力下 FLOPs 与显存需求都低。",
+   "训练：FP8、DualPipe 重叠通信、拓扑优化，把集群 MFU 拉高，同卡时产出更多 token。",
+   "数据：高质量筛选 + MTP 增加监督密度，用更少 token 到同样 loss。",
+   "口径与判据：报告常只算 GPU 小时；可检验的是同硬件同 token 的 loss、MFU 与第三方复现。"
+  ],
+  "wrong": [
+   "直接断言「不可能，肯定吹牛」或「人家就是天才」——两种都不是工程判断。"
+  ]
+ }
+}

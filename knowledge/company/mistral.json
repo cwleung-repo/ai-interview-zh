@@ -1,0 +1,84 @@
+{
+ "mistral-q1": {
+  "short": "先给主链路：HTTP 接入 → 并行取第三方数据（超时/缓存/熔断）→ 组装 prompt → 调 chat 模型流式返回。然后重点讲失败处理与可观测，面试官看的是可靠性。",
+  "points": [
+   "分层：接入（鉴权/限流/校验）、编排（取数 + prompt + 调模型）、适配（第三方客户端与重试）。",
+   "第三方并行化 + 单请求超时 + 熔断 + 结果缓存；任一 API 挂掉要降级（缓存或告知用户）。",
+   "prompt 里 API 结果作为结构化数据块并标来源，别把外部文本放进指令位（提示注入）。",
+   "流式用 SSE/WS 透传；客户端断开要取消上游，记录 trace id、token 用量与脱敏日志。",
+   "时间由最慢依赖决定（并行 O(1) 次调用），空间 O(上下文)；边界：第三方返回空、模型超时降级。"
+  ],
+  "formula": "auth → [api_a || api_b] (timeout, cache) → prompt → LLM stream → SSE\n单源失败 → 用缓存/部分结果，标 data_partial"
+ },
+ "mistral-q2": {
+  "short": "两个机制打不同瓶颈：GQA 压 KV 缓存与 decode 带宽，滑动窗口把注意力成本从 O(n²) 降到 O(n·W)。代价分别是表达力下降与长程信息只能靠层间传递。",
+  "points": [
+   "GQA：多个 query 头共享一组 KV，缓存按 H_kv/H_q 缩小，decode 每步读得更少，直接换并发。",
+   "GQA 代价：KV 表达力下降、训练早期不如 MHA 稳；换来显存与带宽，是划算交易。",
+   "SWA：每层只看最近 W 个 token，注意力与 KV 都 O(W)，长序列成本线性且缓存有上界。",
+   "SWA 代价：窗口外信息只能间接传播，精确检索远处原文变弱；要靠顶层全注意力兜底。"
+  ],
+  "formula": "GQA: KV ∝ H_kv/H_q    SWA: attn 成本 O(n·W) 而非 O(n²)\nMistral 7B: 32 层, 8 KV 头, head_dim 128, W=4096"
+ },
+ "mistral-q3": {
+  "short": "Mixtral 每层 8 个 expert、每 token 选 top-2：总参数约 47B，但每 token 只走约 13B。所以算力像 13B、显存要装 47B。",
+  "points": [
+   "结构：每层 FFN 换成 8 个 expert，router 打分取 top-2，输出按路由权重加权求和。",
+   "便宜在哪：FLOPs 与显存带宽按激活参数走（约 13B），吞吐与延迟接近 13B 模型。",
+   "贵在哪：47B 权重必须全驻留（bf16 约 94GB），单卡放不下，要 TP 或 CPU/NVMe 卸载。",
+   "训练加负载均衡损失防 router 只宠少数 expert；专家并行时 all-to-all 成为新瓶颈。"
+  ],
+  "formula": "47B bf16 权重 ≈ 94GB；激活 ≈ 13B ≈ 26GB\n每 token FLOPs ∝ 激活参数；显存 ∝ 总参数"
+ },
+ "mistral-q4": {
+  "short": "先算账：32 层、8 个 KV 头、head_dim 128、bf16，每 token 约 128 KiB；W=4096 下每序列约 512 MiB，全 32k 则 4 GiB。再讲 rolling buffer 用环形数组实现。",
+  "points": [
+   "公式：每 token 字节 = 2(K/V) × 层数 × KV 头数 × head_dim × 字节数。",
+   "代入 2×32×8×128×2 = 131072 B = 128 KiB/token；MHA 会是它的 4 倍。",
+   "SWA 只需保留最近 W 个位置：4096 × 128 KiB = 512 MiB；32k 全存是 4 GiB。",
+   "rolling buffer：按 pos % W 写入，slot 存绝对位置 + K/V；RoPE 已写入位置，搬 slot 不必重算。"
+  ],
+  "formula": "per_token = 2·L·H_kv·d_head·bytes = 2·32·8·128·2 = 128 KiB\nW=4096 → 512 MiB/序列；32k → 4 GiB/序列"
+ },
+ "mistral-q5": {
+  "short": "先问硬件与预算，再按「精度损失从低到高、成本从低到高」排：weight-only 4-bit（GPTQ/AWQ）→ KV 量化 → FP8/SmoothQuant → QAT。证明没回退不能只看 perplexity。",
+  "points": [
+   "约束：目标硬件的 kernel 支持（int4/fp8）、瓶颈在显存还是带宽、能否接受校准集与再训练。",
+   "weight-only 4-bit 最通用；激活也量化（W8A8/FP8）收益更大，但对离群值敏感：INT8 W8A8 常用 SmoothQuant，FP8 用 per-tensor/per-channel scaling。",
+   "QAT 精度最好但成本最高，适合长期大规模部署；PTQ 适合快速交付。",
+   "验证：任务指标（非只有 perplexity）、按层敏感度、长上下文与代码/数学难例、与 bf16 配对比较。"
+  ],
+  "formula": "存储: N·d·b/8；4-bit 权重 ≈ bf16 的 1/4\n误差: 任务指标 Δ 与 bf16 基线配对检验"
+ },
+ "mistral-q6": {
+  "short": "函数调用不是魔法：工具 schema 进上下文，模型输出结构化参数，运行时校验后执行，再把结果回填。可靠性靠 schema 约束 + 参数校验 + 幂等 + 步数上限。",
+  "points": [
+   "机制：工具签名（名、参数 JSON Schema、说明）作为受约束上下文；可用 constrained decoding 保证 JSON 合法。",
+   "执行层必须独立校验类型/范围/权限，不能信模型给的参数（它会把日期编成明天）。",
+   "结果回填要截断与结构化（错误码、摘要），否则一次大结果撑爆上下文并污染后续推理。",
+   "可靠性：超时重试、幂等键、最大步数、循环检测；高风险动作人在环确认 + 审计。"
+  ],
+  "formula": "LLM → tool_call(name, args) → validate → execute → observation → LLM\n终止: 无 tool_call / max_steps / 人工拒绝"
+ },
+ "mistral-q7": {
+  "short": "这是灾难性遗忘：窄任务微调把分布拉走。诊断先跑通用集确认退化范围，修复靠混回放数据 + 降容量/降 lr + 约束偏离基座，用目标集与通用集双指标验收。",
+  "points": [
+   "成因：任务数据分布窄、步数多、全参更新覆盖通用能力；lr 大时更快更狠。",
+   "诊断：在目标任务、通用指令集、安全集分别评测，区分遗忘与过拟合，并看数据配比。",
+   "修法一：混数据——目标任务 + 10%–30% 通用/回放数据，重新平衡配比通常最有效。",
+   "修法二：LoRA 只训 adapter、冻结底层、降 lr、少 epoch，再加 KL 正则拉近基座。"
+  ],
+  "formula": "L = L_task + α·KL(π_new || π_base) + β·L_general\nLoRA: 只更新 ΔW = BA，基座冻结"
+ },
+ "mistral-q8": {
+  "short": "欧洲银行不能出数据，核心是「开源权重 + 客户自有 GPU + 气隙运维」。要答全：硬件与机房、部署栈、许可与合规、安全隔离、离线升级与本地验收。",
+  "points": [
+   "模型与许可：选开源权重（Mistral 家族），核对许可证是否允许商用与再分发，法务先介入。",
+   "部署：vLLM/TensorRT-LLM + K8s，镜像与依赖走离线包；无外网意味着不能拉模型、不能远程 telemetry。",
+   "合规：GDPR 最小化与留存、数据驻留不出境、审计日志、模型卡与用途说明。",
+   "安全与运维：网络分段、租户隔离、RBAC、密钥客户托管；离线升级包 + 回滚 + 驻场式支持。",
+   "运维指标：p99 首token延迟、每请求 GPU 成本、OOM 与升级失败告警，看板可离线导出。"
+  ],
+  "formula": "SaaS: 数据出境 + 多租户\n气隙: 客户 GPU + 离线镜像 + 本地日志，容量由硬件决定"
+ }
+}

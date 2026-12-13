@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>編碼與資料結構 · 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="編碼與資料結構：手寫注意力、KV 快取、取樣、LRU、限流器、SSE 解析。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../topics/t9.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article" style="--group:var(--t9)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li>主題</li><li aria-current="page">編碼與資料結構</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">Topic · T9</p>
+<h1>編碼與資料結構</h1>
+<p class="iv-meta"><span class="iv-kind">12 道題</span><span class="iv-min">9 道附原文答案</span><span class="iv-min">12 道有本站要點</span></p>
+</header>
+<p class="iv-lede" style="margin-bottom:26px">手寫注意力、KV 快取、取樣、LRU、限流器、SSE 解析。</p>
+<div class="iv-controls iv-controls-slim">
+<div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
+<div class="iv-toolbar">
+<button class="btn" id="expandAll" type="button">全部展開</button>
+<button class="btn" id="collapseAll" type="button">全部收起</button>
+<span class="iv-count" id="filterCount" role="status" aria-live="polite">12 / 12 道</span>
+</div>
+<p id="filterEmpty" class="iv-empty" hidden>沒有匹配的題目，換個關鍵詞試試。</p>
+</div>
+<h2 class="iv-label">題目</h2>
+<ol class="q-list"><li class="q-item" data-filter-item data-search="用 NumPy 或 PyTorch 從零實現帶因果掩碼的縮放點積注意力。" data-cat="t9">
+<span class="q-num">01</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t9q0.html">用 NumPy 或 PyTorch 從零實現帶因果掩碼的縮放點積注意力。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/didi.html">滴滴</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>核心是四步：QKᵀ / √d → 加因果 mask（上三角 -inf）→ 按最後一維 softmax → 乘 V。用 PyTorch 的 masked_fill + softmax 即可，注意 dtype 與 mask 的廣播形狀。</p><ul><li>mask 要在 softmax 之前加，且用 -inf 或極小值（-1e9），不能用 0。</li><li>縮放放在 QKᵀ 之後或預先縮放 Q 都可以，數值上等價。</li><li>批次維度：[B, H, T, d]；mask 形狀 [T, T] 可廣播。</li><li>生產環境用 F.scaled_dot_product_attention（FlashAttention 後端），手寫只用於理解。</li></ul><pre><code>def attention(q, k, v, causal=True):
+    d = q.size(-1)
+    s = q @ k.transpose(-2, -1) / math.sqrt(d)   # [B,H,T,T]
+    if causal:
+        T = q.size(-2)
+        mask = torch.triu(torch.ones(T, T, dtype=torch.bool, device=q.device), 1)
+        s = s.masked_fill(mask, float(&#x27;-inf&#x27;))
+    p = s.softmax(dim=-1)
+    return p @ v</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/math-behind-attention-qkv" target="_blank" rel="noopener">注意力背後的數學：Q、K、V</a> · <a href="https://outcomeschool.com/blog/causal-masking-in-attention" target="_blank" rel="noopener">注意力中的因果掩碼</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把未來位置 mask 成 0 分再 softmax，以為 0 分就等於不參與注意力計算。</p></li><li><p class="iv-wrong-a">省掉 1/sqrt(d) 縮放，認為後面的 LayerNorm 能補償，實際 softmax 已經飽和、梯度消失。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="實現多頭注意力,然後把它改造成分組查詢注意力。" data-cat="t9">
+<span class="q-num">02</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t9q1.html">實現多頭注意力，然後把它改造成分組查詢注意力。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/meituan.html">美團</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>多頭就是把 d 維切成 H 份，各自做注意力再拼接投影。改成 GQA 只需把 K/V 的投影輸出改成 H_kv 份，前向時把 K/V 按組 repeat 到 H 份再算注意力，最後仍然拼回 d 維。</p><ul><li>Q: [B,T,d] → [B,T,H,dh] → [B,H,T,dh]；K/V 同理但頭數是 H_kv。</li><li>repeat_kv：把 [B,H_kv,T,dh] 沿 head 維重複 H/H_kv 次，再與 Q 對齊。</li><li>引數量從 4d² 降到 2d² + 2d·H_kv·dh，KV 快取降到 H_kv/H。</li><li>注意 repeat 會複製視訊記憶體，效能實現裡常用 stride/索引而不是真的 repeat。</li></ul><pre><code>q = q_proj(x).view(B, T, H, dh).transpose(1, 2)
+k = k_proj(x).view(B, T, Hkv, dh).transpose(1, 2)
+k = k.repeat_interleave(H // Hkv, dim=1)   # GQA
+out = attention(q, k, v).transpose(1, 2).reshape(B, T, d)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/multi-head-attention-in-transformers" target="_blank" rel="noopener">Transformer 中的多頭注意力</a> · <a href="https://outcomeschool.com/blog/grouped-query-attention" target="_blank" rel="noopener">分組查詢注意力</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 GQA 要把 Q 的頭數也減少，其實 Q 仍是 H 個頭，只是 K/V 按組共享，輸出維度不變。</p></li><li><p class="iv-wrong-a">以為 repeat_interleave 之後 KV 快取就變小了，repeat 本身是複製，省的是快取份數不是執行時副本。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="實現一個 KV 快取和單步解碼。" data-cat="t9">
+<span class="q-num">03</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t9q2.html">實現一個 KV 快取和單步解碼。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>KV 快取就是一個按層儲存的 K/V 張量，decode 時把新 token 的 K/V 追加進去，Q 只有當前 token，注意力對全部歷史 K/V 計算。關鍵是位置索引與快取長度要對齊。</p><ul><li>prefill：一次寫入 T 個位置的 K/V；decode：寫入第 T 個位置並只取最後一位輸出。</li><li>快取形狀 [B, H_kv, max_len, dh]，用 length 指標記錄有效長度。</li><li>取樣後把新 token 再喂回去，形成自迴歸迴圈。</li><li>真實實現要處理 block 分配（PagedAttention）、批次內不同長度與搶佔。</li></ul><pre><code>for step in range(max_new):
+    logits = model(x[:, -1:], kv_cache, pos=cur_len)
+    nxt = sample(logits[:, -1])
+    x = torch.cat([x, nxt[:, None]], dim=1)
+    cur_len += 1</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什麼是 LLM 中的 KV Cache？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 KV 快取理解成快取每層的 hidden state，實際只存 attention 的 K 與 V 投影。</p></li><li><p class="iv-wrong-a">從快取張量的 shape 推斷當前長度，padding 或預分配會把長度算錯，位置編碼隨之錯位。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="從零實現 BPE 的訓練與編碼。" data-cat="t9">
+<span class="q-num">04</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t9q3.html">從零實現 BPE 的訓練與編碼。</a></h3>
+<div class="q-tags"><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>訓練：統計相鄰符號對頻次，重複合併最高頻對並記錄 merge 規則，直到詞表達標。編碼：把文字拆成初始符號，按 merge 的先後順序反覆應用（用 rank 表貪心合併相鄰對）。</p><ul><li>初始詞表可以是字元，也可以是位元組（GPT-2 用位元組，保證無 UNK）。</li><li>編碼時要按 merge rank 從小到大合併，不能按任意順序。</li><li>中文按位元組會被拆成 3 個 token，所以中文 BPE 常在字元級訓練。</li><li>複雜度：樸素實現 O(V·N)；生產用優先佇列/heap 最佳化。</li></ul><pre><code>merges = []
+for _ in range(vocab_size - 256):
+    pairs = Counter(zip(word, word[1:]))
+    (a, b), _ = pairs.most_common(1)[0]
+    word = merge(word, a, b); merges.append((a, b))</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">位元組對編碼</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 BPE 是統計字元頻率建詞表，實際是按相鄰符號對的頻次迭代合併，字元頻率只是間接結果。</p></li><li><p class="iv-wrong-a">編碼時按任意順序合併相鄰對，結果會拼出訓練詞表裡不存在的 token，解碼後原文對不上。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="在 logits 向量上實現 top-k、top-p 與溫度取樣。" data-cat="t9">
+<span class="q-num">05</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t9q4.html">在 logits 向量上實現 top-k、top-p 與溫度取樣。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/apple.html">Apple</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>溫度先縮放 logits（T→0 趨近 argmax），top-k 保留前 k 個，top-p 按機率降序累加到 p 後截斷，最後重新歸一化並取樣。順序是：溫度 → top-k → top-p → softmax 取樣。</p><ul><li>溫度作用在 softmax 之前：logits / T；T&lt;1 更確定，T&gt;1 更隨機。</li><li>top-k 用 torch.topk 把其餘置 -inf；top-p 用 cumsum 找最小截斷集合。</li><li>兩者可疊加，但要先過濾再歸一化，否則機率和不為 1。</li><li>生產裡用編譯過的 sampler，並支援 per-request 引數與 seed 復現。</li></ul><pre><code>logits = logits / temperature
+kth = torch.topk(logits, k).values[..., -1:]
+logits = logits.masked_fill(logits &lt; kth, float(&#x27;-inf&#x27;))
+probs = logits.softmax(-1)
+cum = probs.cumsum(-1)
+logits = logits.masked_fill(cum - probs &gt; p, float(&#x27;-inf&#x27;))
+next_token = torch.multinomial(logits.softmax(-1), 1)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-temperature-control-llm-output" target="_blank" rel="noopener">溫度如何控制 LLM 的輸出？</a> · <a href="https://outcomeschool.com/blog/how-do-top-k-and-top-p-sampling-work" target="_blank" rel="noopener">Top-k 與 Top-p 取樣是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為溫度越高輸出越有創造力，超過適當範圍後只是更隨機，事實錯誤率同步上升，多樣性應靠 top-p 調。</p></li><li><p class="iv-wrong-a">以為 top-p 的 p 越大輸出越確定，實際 p 越大保留的候選集合越大、輸出越隨機。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="實現 O(1) get/put 的 LRU 快取,然後加上 TTL。" data-cat="t9">
+<span class="q-num">06</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t9q5.html">實現 O(1) get/put 的 LRU 快取，然後加上 TTL。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>LRU 用雜湊表 + 雙向連結串列：雜湊表 O(1) 定位節點，連結串列頭是最新、尾是最舊，get/put 都把節點移到頭部，超容量刪尾部。加 TTL 就在節點裡存過期時間，讀取時惰性刪除，並定期清理。</p><ul><li>Python 可以直接用 OrderedDict + move_to_end，但要自己處理 TTL。</li><li>併發：單鎖最簡單，高併發要分片（按 key hash 到多個 LRU）。</li><li>TTL 過期不等於淘汰：過期項在被訪問或清理執行緒掃到時刪除。</li><li>面試追問：如何做 LRU-K、LFU、或帶權重的淘汰。</li></ul><pre><code>class LRU:
+    def __init__(self, cap, ttl):
+        self.cap, self.ttl, self.d = cap, ttl, OrderedDict()
+    def get(self, k):
+        if k not in self.d: return None
+        v, exp = self.d[k]
+        if exp &lt; now(): self.d.pop(k); return None
+        self.d.move_to_end(k); return v
+    def put(self, k, v):
+        self.d[k] = (v, now() + self.ttl)
+        self.d.move_to_end(k)
+        if len(self.d) &gt; self.cap: self.d.popitem(last=False)</code></pre></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用 dict 存時間戳，淘汰時全表掃描找最舊項，get/put 就不再是 O(1)。</p></li><li><p class="iv-wrong-a">以為 TTL 到期 key 會自動消失，實際要惰性刪除或定期清掃，否則記憶體只增不減。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="實現一個令牌桶限流器,然後讓它分散式化。" data-cat="t9">
+<span class="q-num">07</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t9q6.html">實現一個令牌桶限流器，然後讓它分散式化。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/cohere.html">Cohere</a></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>令牌桶：桶容量 C，按速率 r 補充令牌，請求取 1 個令牌，取不到就拒絕或排隊。分散式版把桶狀態放 Redis，用 Lua 指令碼原子地“按時間差補桶 + 扣減”，避免併發競態。</p><ul><li>允許突發：桶裡有積累的令牌時可以短時超速。</li><li>Redis 實現：key 存 tokens 與 last_ts，Lua 裡計算 elapsed×rate，min(C, tokens+…) 後扣減並設過期。</li><li>多級限流：租戶、使用者、全域性；用不同 key 字首。</li><li>時鐘漂移用 Redis TIME（指令碼內取）而不是客戶端時間；key 設 TTL；失敗時按 fail-open 或 fail-closed 策略決定。</li></ul><pre><code>-- KEYS[1]=bucket, ARGV: rate, cap, cost
+local t = redis.call(&#x27;HMGET&#x27;, KEYS[1], &#x27;tokens&#x27;, &#x27;ts&#x27;)
+local now = tonumber(redis.call(&#x27;TIME&#x27;)[1])   -- 用服務端時鐘，避免客戶端漂移
+local tokens = tonumber(t[1]) or cap
+local ts = tonumber(t[2]) or now
+tokens = math.min(cap, tokens + (now - ts) * rate)
+if tokens &lt; cost then return 0 end
+redis.call(&#x27;HSET&#x27;, KEYS[1], &#x27;tokens&#x27;, tokens - cost, &#x27;ts&#x27;, now)
+redis.call(&#x27;EXPIRE&#x27;, KEYS[1], 3600)
+return 1</code></pre></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用固定視窗計數替代令牌桶，視窗邊界會出現雙倍突發，跨視窗流量不受容量約束，突發保護形同虛設。</p></li><li><p class="iv-wrong-a">用客戶端時間算補充量，時鐘漂移會讓桶多補或少補，跨地域部署時誤差累積，限流就整體偏松。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="寫一個針對 API 的非同步批處理器,支援併發限制、帶抖動的重試和錯誤隔離。" data-cat="t9">
+<span class="q-num">08</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t9q7.html">寫一個針對 API 的非同步批處理器，支援併發限制、帶抖動的重試和錯誤隔離。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>用 asyncio.Semaphore 限制併發，worker 池消費佇列；每個任務包一層重試（指數退避 + 抖動，只重試可重試錯誤），用 gather(return_exceptions=True) 做錯誤隔離，最後彙總成功/失敗並保證不丟任務。</p><ul><li>併發上限用 Semaphore，不要用固定 sleep 控制速率。</li><li>重試要區分 429/5xx/超時與 4xx 引數錯誤；429 要尊重 Retry-After。</li><li>抖動避免重試風暴：sleep = min(cap, base·2^n) × random(0.5, 1.5)。</li><li>背壓：佇列有界，生產快於消費時阻塞而不是無限堆記憶體。</li></ul><pre><code>sem = asyncio.Semaphore(100)
+async def call(item):
+  async with sem:
+    for attempt in range(5):
+      try: return await api(item)
+      except Retryable as e:
+        await asyncio.sleep(min(30, 2**attempt) * random.uniform(.5, 1.5))
+    raise
+res = await asyncio.gather(*(call(i) for i in items), return_exceptions=True)</code></pre></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">對所有錯誤一視同仁重試三次，4xx 引數錯誤會被反覆放大，嚴重時會被對方風控直接封禁。</p></li><li><p class="iv-wrong-a">用固定 sleep 控制速率，慢請求會把整批拖住，也不構成真正的併發上限，高峰期該超的還是會超。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="寫一個流式 SSE/JSON 解析器,能處理任意分塊邊界。" data-cat="t9">
+<span class="q-num">09</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t9q8.html">寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/didi.html">滴滴</a><a class="iv-tag" href="../companies/jd.html">京東</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>SSE 解析要維護一個緩衝區：每次 read 追加到 buffer，按 \n\n 切出完整事件，剩下的半截留在 buffer；每行按 <code>field: value</code> 解析，data 行拼接後用 \n 連線，遇到空行派發事件。不要假設一次 read 就是一個事件。</p><ul><li>處理 \r\n 與 \n 混用；註釋行（以：開頭）忽略。</li><li>JSON 跨塊時只在完整事件後 json.loads，否則會解析失敗。</li><li>要有最大緩衝上限，防止惡意服務端不發分隔符導致記憶體爆。</li><li>流結束時要 flush 最後一個未以空行結尾的事件（按規範可不派發，但要處理）。</li></ul><pre><code>buf = &#x27;&#x27;
+async for chunk in resp.aiter_text():
+    buf += chunk
+    while &#x27;\n\n&#x27; in buf:
+        raw, buf = buf.split(&#x27;\n\n&#x27;, 1)
+        data = &#x27;\n&#x27;.join(l[5:].lstrip() for l in raw.splitlines() if l.startswith(&#x27;data:&#x27;))
+        if data and data != &#x27;[DONE]&#x27;: yield json.loads(data)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-token-streaming-work" target="_blank" rel="noopener">Token 流式輸出是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">每次 read 就直接 json.loads，跨塊的事件必然解析失敗，錯誤還會被當成服務端問題。</p></li><li><p class="iv-wrong-a">只按單個換行切分，多行 data 會被拆成多個殘缺事件，JSON 永遠拼不起來。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="實現一個帶重疊、且絕不切斷語義單元的文字分塊器。" data-cat="t9">
+<span class="q-num">10</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t9q9.html">實現一個帶重疊、且絕不切斷語義單元的文字分塊器。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/harvey.html">Harvey</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>先按結構邊界（標題、段落、列表、程式碼塊）切，再對超長段落按句子切，最後在塊之間加重疊。關鍵是“邊界優先順序”：語義單元 &gt; 句子 &gt; 字元，絕不從句子/程式碼塊中間切斷。</p><ul><li>用遞迴切分：分隔符列表從強到弱（\n\n → \n → 。→ 空格）。</li><li>塊大小按 token 計（不是字元），因為嵌入模型有 token 上限。</li><li>重疊只加在相鄰塊之間，且不要跨越結構邊界。</li><li>保留 metadata（來源、標題路徑、頁碼），供引用與過濾。</li></ul><pre><code>def chunk(text, size=500, overlap=50):   # size/overlap 以 token 計
+    out, cur = [], []
+    for p in split_by_structure(text):      # headings, code, tables
+        for s in split_sentences(p):
+            if ntok(cur) + ntok(s) &gt; size:
+                out.append(cur)             # 先落盤完整塊
+                cur = tail_tokens(cur, overlap)   # 只保留尾部 overlap 個 token
+            cur.append(s)
+    if cur: out.append(cur)
+    return out</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/chunking-strategies-for-rag" target="_blank" rel="noopener">RAG 的分塊策略</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">按固定字元數硬切，句子、程式碼塊、表格都會被從中間切斷，檢索到的片段不可讀也沒法引用。</p></li><li><p class="iv-wrong-a">以為塊越小召回越準，實際塊太小丟失上下文，答案需要的條件被切到隔壁塊裡，模型只能靠猜。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="在嵌入上實現餘弦相似度檢索,然後解釋為什麼你最終不會直接上線它。" data-cat="t9">
+<span class="q-num">11</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t9q10.html">在嵌入上實現餘弦相似度檢索，然後解釋為什麼你最終不會直接上線它。</a></h3>
+<div class="q-tags"><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>餘弦相似度就是歸一化點積，排序取 top-k。但它不該直接上線，因為：O(N·d) 暴力掃描撐不住規模、未歸一化/維度不同會失真、以及語義相似不等於任務相關（需要 rerank 與業務過濾）。所以生產用 ANN 索引 + hybrid + rerank。</p><ul><li>歸一化後 cosine = dot，省一次除法；批次用矩陣乘。</li><li>暴力檢索在百萬級就慢了，要 HNSW/IVF。</li><li>嵌入模型的訓練目標與業務相關性有 gap，純餘弦會召回“像但不有用”的內容。</li><li>還要處理：空向量、NaN、維度不一致、多語言混檢。</li></ul><pre><code>sims = (Q / Q.norm(dim=-1, keepdim=True)) @ (D / D.norm(dim=-1, keepdim=True)).T
+topk = sims.topk(k, dim=-1).indices</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-a-vector-database-work" target="_blank" rel="noopener">向量資料庫是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為向量檢索總是精確最近鄰，實際 ANN 索引用召回率換延遲，必須實測 recall@k。</p></li><li><p class="iv-wrong-a">把相似度當成相關性，嵌入相近但答不了問題的片段會被排到前面，缺了重排就會答偏，答案看著合理其實答非所問。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="實現一個最小 agent 迴圈,包含工具分發、錯誤處理和步數預算。" data-cat="t9">
+<span class="q-num">12</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t9q11.html">實現一個最小 agent 迴圈，包含工具分發、錯誤處理和步數預算。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/cognition.html">Cognition</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>最小 agent 迴圈 = 訊息歷史 + 工具表 + while 迴圈：調模型 → 若返回 tool_calls 則逐個執行、把結果以 tool 訊息追加 → 否則輸出最終答案；同時維護步數預算、超時、錯誤處理與終止條件。</p><ul><li>工具分發表：name → callable + JSON schema 校驗 + 異常包裝。</li><li>錯誤要作為 observation 返回給模型，讓它自我修正，而不是直接拋給使用者。</li><li>終止：無 tool_calls、達到 max_steps、或連續重複相同呼叫。</li><li>安全：工具白名單、引數校驗、副作用操作需審批、全程 trace。</li></ul><pre><code>for step in range(max_steps):
+    resp = llm(messages, tools=schemas)
+    if not resp.tool_calls:
+        return resp.content
+    for call in resp.tool_calls:
+        try: out = dispatch[call.name](**validate(call.args))
+        except Exception as e: out = {&#x27;error&#x27;: str(e)}
+        messages.append(tool_msg(call.id, out))
+return fallback(&#x27;step budget exhausted&#x27;)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/ai-agent-loop" target="_blank" rel="noopener">AI Agent 迴圈</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把步數上限交給模型在 prompt 裡自覺遵守，實際它會在失敗時反覆重試，必須由程式碼強制截斷。</p></li><li><p class="iv-wrong-a">工具異常直接拋給使用者，模型失去自我修正的機會，一次超時就打斷整輪對話，體驗比慢一點更差。</p></li></ul></div></details>
+</div></li></ol>
+</article>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

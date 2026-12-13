@@ -1,0 +1,90 @@
+{
+ "databricks-q1": {
+  "short": "有界队列+单消费者后台线程+定时/满批触发：生产者加锁入队并计数，满 100 或超 1s 唤醒后台线程；后台 swap 出来再写 I/O，关闭时 drain。关键是持锁不做 I/O，关闭时 drain 不丢日志。",
+  "points": [
+   "deque/ArrayBlockingQueue(100) + mutex + condition_variable，别每条 fsync。",
+   "写满立即唤醒，否则 wait_for(1s) 超时刷；记距上次 flush 的时间。",
+   "flush 时整体 swap 到本地 list，释放锁后再做 I/O。",
+   "队列满要背压或计丢弃数；异常保留重试，fork 后重初始化。",
+   "复杂度：log 入队 O(1)，flush 每批 O(b) 且 b≤100；常驻内存 O(100) 条，I/O 按批摊销。"
+  ]
+ },
+ "databricks-q2": {
+  "short": "精确 top-K 在流式下不可能，必须给误差界。方案：CMS（Count-Min Sketch）粗筛候选再精确计数；或 Space-Saving 直接给 freq>N/K 的保证。内存 O(1/ε log 1/δ)。",
+  "points": [
+   "CMS 只高估，所以候选是超集；阈值取 N/K 下界。",
+   "候选进精确哈希表，内存随候选数而非基数。",
+   "Space-Saving 适合 K 很小、内存严格固定的场景，报告给上界。",
+   "分布式本地 sketch 可加合并；滑窗按时间片累加，防历史热点霸榜。",
+   "时间每事件 O(1)，空间 sketch O(宽度) 固定；边界：候选近基数时精确表 O(N)、计数溢出。"
+  ]
+ },
+ "databricks-q3": {
+  "short": "把 CIDR 做成前缀结构：32 层二进制 trie 或按前缀长度分桶哈希，最长前缀匹配，deny 优先。百万 QPS 要求 O(32) 查表、无分配、只读快照。",
+  "points": [
+   "IPv4 32 位、IPv6 128 位，别假设只有 v4；CIDR 要规范化去重叠。",
+   "deny 覆盖 allow 的语义要写清，安全场景默认拒绝。",
+   "规则热更新用不可变快照原子切换；RCU 或双缓冲。",
+   "边界：X-Forwarded-For 信任链、NAT、端口协议；统计命中率清腐烂规则。",
+   "时间线性扫 O(R)、二分 O(log R)，空间 O(R)；边界：allow 全放行段与 deny 冲突、NAT 后源 IP 全同。"
+  ]
+ },
+ "databricks-q4": {
+  "short": "典型 skew：热点 key（NULL 或大 tenant）hash 后全落一个 task。先看 Spark UI 的 task 时长与 shuffle read 分布，再按代价递增修：AQE、加盐、广播、拆热点。",
+  "points": [
+   "诊断：max/median task 时长差、groupBy(key).count() 找热点、确认不是 key 膨胀。",
+   "先开 AQE skewJoin 并调高 shuffle 分区数，成本最低。",
+   "加盐：热点 key 加随机后缀，维表 explode N 份，join 后再聚合。",
+   "50GB 维表超广播阈值，强行广播会 OOM；先裁列裁分区再考虑。",
+   "时间 shuffle join O(n log n)，热点 task O(单 key 行数)；空间 O(shuffle)；边界：热点占一成、维表重复扇出。"
+  ]
+ },
+ "databricks-q5": {
+  "short": "默认不会重复：checkpoint 的 offset/commit log 保证 micro-batch exactly-once，前提是 sink 事务化。Delta 按 batchId 幂等，重启重跑不会追加重复行。",
+  "points": [
+   "offset log 记本批范围，commit log 记已成功批次；重启从最后提交后重跑。",
+   "Delta 用 txnAppId/txnVersion 做幂等，这是 exactly-once 的关键。",
+   "会重复：foreachBatch 里非幂等外部写、at-least-once sink、checkpoint 被换。",
+   "验收用杀进程测试，重启后 count 与源端一致；改 schema 常需新 checkpoint。",
+   "时间每批 O(批内记录 + 一次提交)，空间为 checkpoint 状态；边界：首批发就挂无 commit log、换 checkpoint 重放。"
+  ]
+ },
+ "databricks-q6": {
+  "short": "先看缺的是知识还是行为。知识新、私有、要引用→RAG；风格、格式、工具调用格式、领域推理→微调。数据少、显存紧、要多版本→LoRA；数据大且要改能力分布→全量。",
+  "points": [
+   "RAG：知识可更新可引用可权限控制；上限由检索质量决定。",
+   "微调：改输出分布与格式、压缩 prompt；知识会固化，更新要重训。",
+   "LoRA r=8-64 只训约 1% 参数，可热插拔；QLoRA 4-bit 基座单卡可跑。",
+   "全量需万级以上数据、多卡，小学习率+早停+混通用数据防遗忘。"
+  ]
+ },
+ "databricks-q7": {
+  "short": "从 demo 到生产差在可靠、可观测、可治理、可回滚。清单六块：eval 回归、权限与工具安全、检索质量、延迟成本、失败处理、运维合规。",
+  "points": [
+   "建 100+ 条 gold 任务集含多轮与拒答，CI 跑回归，judge 与人工对齐。",
+   "工具最小权限、参数白名单、写操作二次确认、防检索内容里的注入。",
+   "超时重试幂等、最大步数与预算、失败降级转人工、会话状态持久化。",
+   "prompt/模型/索引版本化，灰度回滚，trace 每步输入输出，成本告警。"
+  ]
+ },
+ "databricks-q8": {
+  "short": "别正面否决，先把「想要自己的模型」翻译成可验证需求：数据不出域、格式稳定、还是品牌风格。然后用客户真实工单做三方对照：RAG、微调、两者组合，让指标裁决。",
+  "points": [
+   "澄清动机：合规/数据主权、延迟成本、输出格式、还是感觉专属。",
+   "抽 100-300 条真实工单，定义一次解决率、引用准确、人工修改率。",
+   "讲清微调代价：知识更新要重训、要标注、有遗忘风险、多一套版本。",
+   "折中：RAG+LoRA 管风格，或先 RAG 上线，用 bad case 积累再微调。",
+   "微调后知识过期或输出退化即回滚到 RAG 基线；回归集守住一次解决率不掉。"
+  ]
+ },
+ "databricks-q9": {
+  "short": "考的是模型可替换性：前提是早已抽象成可配置并有评测与灰度。60 天分三段：建 eval 与 baseline、候选模型适配与回归、灰度加回滚演练。",
+  "points": [
+   "现在就该有：模型抽象层、prompt 配置化、离线 eval 集、线上 trace 采样。",
+   "差异来源：tokenizer/chat template、工具调用格式、安全策略、上下文窗口。",
+   "用同一 eval 跑候选，diff 退化切片，做 prompt 适配或换候选。",
+   "1%→10%→50% 灰度，看成功率/格式合规/延迟/成本，设 kill switch。",
+   "失败：候选在切片退化就回滚旧模型，灰度异常自动 kill switch 并双跑对比。"
+  ]
+ }
+}

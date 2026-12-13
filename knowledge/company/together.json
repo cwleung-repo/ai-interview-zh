@@ -1,0 +1,69 @@
+{
+ "together-q1": {
+  "short": "用 SSE 或 chunked 逐步写出 token，关键是感知断连并停掉后端生成。写失败即断连，要取消推理、回收 KV 与批处理槽位，别让幽灵请求继续烧 GPU。",
+  "points": [
+   "首字节尽早发，关代理缓冲（X-Accel-Buffering: no），每 chunk flush。",
+   "注册 disconnect hook；EPIPE/ECONNRESET 视为断连，设心跳与超时。",
+   "取消要传到引擎，停止 decode 并释放 KV 与 batch slot。",
+   "LB idle timeout 要大于最长生成；按已生成 token 计费。",
+   "复杂度：每 token 写出 O(1)，总 O(生成 token 数)；单请求缓冲内存 O(1)，不缓存全量。"
+  ]
+ },
+ "together-q2": {
+  "short": "核心是 iteration-level 调度：每步 decode 后重组批，完成的让出槽位，新请求立即填入。调度器要同时管 KV 容量、prefill 与 decode 混合、优先级公平与碎片。",
+  "points": [
+   "准入按剩余 KV block 数决定，预留 max_tokens，超了排队或拒绝。",
+   "用 token budget 而非固定 batch size；chunked prefill 插空隙防饿死。",
+   "显存不足时抢占：重算或 swap 低优先级请求的 KV，设 aging 防饿死。",
+   "指标：tokens/s、TTFT、ITL p99、goodput；按 SLA 分级调度。"
+  ]
+ },
+ "together-q3": {
+  "short": "小 draft 模型先猜 k 个 token，大模型一次并行验证，接受最长匹配前缀，被拒位置由大模型纠正。decode 带宽受限、batch 不大、draft 质量高时有用；算力饱和或 draft 差时有害。",
+  "points": [
+   "用拒绝采样保证输出分布与大模型一致，不是近似；接受率 α 决定加速比。",
+   "有用条件：memory-bound、低中 batch、draft 同家族同 tokenizer。",
+   "有害：大 batch 算力饱和，验证的额外计算拖慢；draft 延迟本身计入。",
+   "变体：Medusa/EAGLE 多 head，n-gram 检索式 draft 适合 RAG 与代码。"
+  ]
+ },
+ "together-q4": {
+  "short": "成本=每小时硬件成本除以有效输出吞吐。70B bf16 权重约 140 GB，至少 2×80GB，实际常 4-8 卡做张量并行；算每百万 token 要固定卡型、batch、实测 tokens/s 三个假设。",
+  "points": [
+   "公式：每百万成本=卡数×卡时价/(tokens_per_s×3600)×1e6。",
+   "70B bf16 权重 140 GB，加 KV 与激活，2 卡起步，4-8 卡常见。",
+   "batch 大吞吐高但 ITL 长，batch 小延迟低但单位成本高。",
+   "专属端点要算预留未用容量，按承诺吞吐加突发定价。"
+  ],
+  "formula": "cost_per_M = (N_cards × price_card_hour) / (tokens_per_s × 3600) × 1e6"
+ },
+ "together-q5": {
+  "short": "55% 效率说明翻倍节点只拿到约 1.1 倍吞吐。诊断顺序：通信占比→不均衡→I/O→配置，用 profiler 拿计算/通信/空闲占比，别靠猜。",
+  "points": [
+   "先画 1/2/8/16/64 节点吞吐曲线，定位从哪一步开始掉。",
+   "通信：ring vs tree、ZeRO 分片、通信与反向重叠、IB/RoCE 拓扑。",
+   "不均衡：数据分片、变长 padding、专家热点，看各 rank 每步耗时。",
+   "I/O 与配置：checkpoint 写入、dataloader 预取、全局 batch 放大要调 LR。"
+  ]
+ },
+ "together-q6": {
+  "short": "矛盾是模型多、流量散、冷启动慢，而 GPU 贵。架构：模型仓库→按流量分层的池（常驻/按需/scale-to-zero）→队列与批处理→共享 GPU 隔离。关键在冷启动与容量调度。",
+  "points": [
+   "高频模型常驻副本，低频 scale-to-zero，按历史流量预热。",
+   "冷启动：权重从对象存储加载慢，用本地 NVMe/P2P 缓存与并行加载。",
+   "共享：大模型 MIG 硬隔离，小模型 MPS；同模型才混批。",
+   "路由按租户配额与优先级；超时降级同家族小模型；trace 驱动容量规划。",
+   "指标：冷启动 p99、排队时长、GPU 利用率与每百万 token 成本，按模型看错误率。"
+  ]
+ },
+ "together-q7": {
+  "short": "当成迁移项目：先量化动机（成本、数据主权、延迟、可控性），用真实流量做 baseline 对比，按任务切片找差距，再逐项补齐并灰度切换。成败要用客户自己的指标定义，别陷立场之争。",
+  "points": [
+   "澄清约束：成本目标、数据能否出域、延迟 SLO、是否要私有化与微调。",
+   "抽 200-500 条真实请求含边界与多轮，按客户成功标准对比闭源 baseline。",
+   "补差距：prompt 适配、结构化输出约束、RAG 补知识、LoRA 补风格。",
+   "混合路由把难例回闭源；双跑影子→灰度→全量，带回退与 eval 脚本。",
+   "灰度指标回退即自动切回闭源 baseline；影子比对不一致率超阈值时暂停放量并回滚 prompt 版本。"
+  ]
+ }
+}

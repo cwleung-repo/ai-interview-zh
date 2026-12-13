@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>注意力熱力圖 · 視覺化 · AI 工程面試題庫</title>
+<meta name="description" content="9 個 token 的 Q/K，拖動 d、溫度與掩碼，看每行如何分配注意力。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html" aria-current="page">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../labs/attention.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article lab">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../labs.html">視覺化</a></li><li aria-current="page">注意力熱力圖</li></ol></nav>
+<header class="iv-q-head"><p class="iv-kicker">Lab 05 · 注意力</p><h1>注意力熱力圖</h1>
+<p class="iv-meta"><span class="iv-kind">互動</span><span class="iv-min">softmax(QKᵀ / √d) + 因果掩碼</span></p></header>
+<p class="iv-lede">9 個 token 的 Q、K 固定，拖動 d、溫度，開關 1/√d 縮放與因果掩碼，看每一行如何分配注意力。點任意一行，下方給出該行的權重分佈。</p>
+
+<section class="lab-panel" aria-label="注意力矩陣">
+<div class="lab-controls">
+<label class="lab-field"><span>d<sub>k</sub> <output id="atDOut">64</output></span><input id="atD" type="range" min="8" max="128" step="8" value="64"></label>
+<label class="lab-field"><span>溫度 T <output id="atTOut">1.00</output></span><input id="atT" type="range" min="0.1" max="2" step="0.05" value="1"></label>
+<label class="lab-field" style="align-self:end"><span>縮放 1/√d<sub>k</sub></span>
+<div class="lab-choices"><label><input type="checkbox" id="atScale" checked><span>開啟</span></label></div></label>
+<label class="lab-field"><span>選中行</span>
+<select id="atRowSel" aria-label="選中行"><option value="0">1 · 貓</option><option value="1">2 · 坐</option><option value="2">3 · 在</option><option value="3">4 · 墊子</option><option value="4" selected>5 · 上</option><option value="5">6 · 因為</option><option value="6">7 · 它</option><option value="7">8 · 很</option><option value="8">9 · 累</option></select></label>
+<label class="lab-field" style="align-self:end"><span>因果掩碼</span>
+<div class="lab-choices"><label><input type="checkbox" id="atCausal" checked><span>開啟</span></label></div></label>
+</div>
+
+<dl class="lab-stats" aria-live="polite">
+<div><dt>選中行</dt><dd id="atRowLabel">—</dd></div>
+<div><dt>最大權重</dt><dd id="atMax">—</dd></div>
+<div><dt>行熵</dt><dd id="atEnt">—</dd></div>
+<div><dt>有效鍵數</dt><dd id="atN">—</dd></div>
+<div><dt>logit 標準差</dt><dd id="atSig">—</dd></div>
+</dl>
+
+<div class="lab-chart">
+<div id="atGrid" class="att-grid" role="img" aria-label="9×9 注意力權重矩陣，選中行的數值見下方條形圖"></div>
+<div id="atRowBars" class="att-bars"></div>
+</div>
+<p class="lab-legend"><span><i class="k-a"></i>權重（越深越高）</span><span><i class="k-b"></i>選中行</span><span><i class="k-hatch"></i>被掩碼</span></p>
+<p class="lab-note">Q、K 是為演示合成的隨機向量（固定種子），只呈現分佈形狀，不代表訓練後的語義注意力；單個樣本有隨機波動。關掉縮放後 logit 方差隨 d 增大，這正是 1/√d<sub>k</sub> 要解決的問題。</p>
+</section>
+
+<section class="lab-how"><h2>怎麼讀</h2><ul>
+<li>因果掩碼開啟時，矩陣是下三角：每個 token 只能看自己和左邊。</li>
+<li>關掉縮放：整行權重都會變尖（第 9 行：最大權重 15%→43%，熵 2.16→1.43 nats）；再把 T 調到 0.1 才會出現 98% 的飽和。</li>
+<li>溫度升高會把權重攤平；溫度降低則更像 argmax。d 只改變 logit 的方差（∝√d），單個樣本會有隨機波動。</li>
+<li>點第 1 行與最後一行：最後一行要彙總全部前文，第一行只有自己。</li>
+</ul></section>
+<section class="iv-related"><h2>相關題目</h2><ul>
+<li><a href="../q/t0q0.html">解釋縮放點積注意力與 1/√d_k 的作用</a></li>
+<li><a href="../q/t0q15.html">逐張量講一遍 decoder-only 前向傳播</a></li>
+<li><a href="../q/t9q0.html">用 PyTorch 實現帶因果掩碼的注意力</a></li>
+</ul></section>
+</article></main>
+<script src="../assets/lab-attention.js" defer></script>
+<footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

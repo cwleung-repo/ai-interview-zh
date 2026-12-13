@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t6q5.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,11 +56,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>假设 agent 一定会被注入，重点限制“注入后能做什么”：工具最小权限、网络出站白名单、把外部内容与指令隔离在不同通道、敏感数据不出沙箱、URL/图片代理防外带、以及对发送类动作强制人工确认与速率限制。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先假设已被注入</h3><p>这类问题的正确姿势不是“如何让模型不被骗”，而是“被骗之后最多能造成什么”。前者是概率问题，后者是权限设计问题，可以验证、可以审计、也可以在产品里强制。评审时要能画出这条链：入口、权限、出口；画不出来，说明权限边界本来就没有设计过，只是靠信任在跑。</p><h3>外泄通道清单</h3><p>任何模型能构造字符串、外部系统会发起请求的地方都是通道：markdown 图片 URL、链接预览、DNS 查询、工具参数里的地址、错误信息与日志，甚至文件名。只检查最终答案文本基本一定漏，因为外泄常发生在渲染层与工具层。通道清单要按渲染链路逐层过。</p><h3>切断通道</h3><p>图片与链接走代理并剥离未授权域名，禁止任意 URL 抓取，出站只允许白名单，敏感数据不出沙箱，凭证按任务短期签发。能读敏感数据的环境不能有出网能力，这是网络分段问题，靠提示词说“不要外传”解决不了。分段之后，即使模型被骗，也没有可用的出口。</p><h3>动作分级与审批</h3><p>读类可以自动，写类要确认，发送、支付、删除、授权类动作强制人工或双人审批并加速度限制。读写权限最好拆到不同服务：读邮件的 agent 不持有发外部请求的能力，需要时由另一个受限服务代为执行。审批要能看到具体参数，而不是只看到一个“发送”按钮。</p><h3>审计与失败模式</h3><p>记录所有出站请求、工具参数与决策依据，对异常模式告警：首次出现的新域名、短时间内大量外发、参数里带长 base64。典型失败是“答案看起来正常”就认为安全，而数据已经从一张图片的 URL 悄悄溜走。告警阈值按租户基线设，避免大租户常年噪声、小租户无人看。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>数据外泄通道：markdown 图片 URL、链接预览、DNS 查询、工具参数、甚至错误信息。</li><li>对策：渲染前过滤外链、图片走代理、禁止任意 URL 抓取、出站只允许白名单域名。</li><li>权限分离：读邮件的 agent 不能发外部请求；需要时由另一个受限服务执行。</li><li>审计：记录所有出站请求与工具参数，异常模式告警。</li></ul></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 markdown 图片能成为外泄通道？</strong></p><p class="iv-follow-a">渲染时会自动发起 GET，URL 可携带拼接的数据；攻击者控制域名就能在访问日志里读到内容，而用户只看到一张裂图，不会怀疑。</p></li><li><p class="iv-follow-q"><strong>出站白名单怎么维护才不拖垮业务？</strong></p><p class="iv-follow-a">按工具而非按 agent 授权，默认拒绝并走申请流程；新增域名设审批与观察期，定期回收长期未用的条目，避免白名单越滚越大。</p></li><li><p class="iv-follow-q"><strong>如果必须允许抓取任意网页，怎么降风险？</strong></p><p class="iv-follow-a">用隔离的抓取服务：无凭证、无内网访问、只回传净化后的文本；图片走代理且不解析外链，抓取失败要显式失败而不是回退直连，并用日志验证代理确实在生效。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只过滤模型最终输出的文本，忽略工具参数、图片链接与错误信息，等于只守住一个出口。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/openai.html">OpenAI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -88,7 +92,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

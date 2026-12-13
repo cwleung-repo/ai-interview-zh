@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cognition 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Cognition 的 AI 工程面試題：9 道，覆蓋 6 個板塊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../companies/cognition.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article" style="--group:var(--ink)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Cognition</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">AI 原生應用公司</p>
+<h1 class="q-long">Cognition (Devin, Windsurf)</h1>
+<p class="iv-meta"><span class="iv-kind">9 道專屬題</span><span class="iv-min">6 個板塊</span><span class="iv-min">9 道有答題思路</span><span class="iv-min">6 道通用題</span></p>
+</header>
+<div class="notes">
+<div class="note"><h2>覆蓋崗位</h2><p>Member of Technical Staff、Agent 工程師、基礎設施工程師、外派工程師、研究工程師(agent RL)。</p></div>
+<div class="note"><h2>公開報道的面試流程</h2><p>偏重動手構建的快速流程：一輪實操的 agent 構建或除錯、一輪基礎設施設計、一輪 agent 評估，以及面向客戶崗位的一輪外派工程場景。</p></div>
+<div class="note"><h2>另外還要準備</h2><p><a href="../index.html">跨公司通用面試題</a>中標註 Cognition 的題目，分佈在 <a href="../topics/t3.html">Agent 與工具呼叫</a>、<a href="../topics/t5.html">評估與可觀測性</a>、<a href="../topics/t9.html">編碼與資料結構</a>。</p></div>
+</div>
+<section class="iv-section"><h2 class="iv-label">這家公司會問的通用題（6）</h2>
+<div class="iv-related"><ul><li><a href="../q/t3q1.html">在 agent 迴圈中，你如何處理工具呼叫錯誤、超時和重試？</a></li><li><a href="../q/t3q4.html">工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 schema？</a></li><li><a href="../q/t3q5.html">多 agent 編排是如何工作的？它在什麼時候會崩潰？</a></li><li><a href="../q/t5q4.html">為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。</a></li><li><a href="../q/t5q9.html">如何評估一個 agent(相對於單次模型回答)？</a></li><li><a href="../q/t9q11.html">實現一個最小 agent 迴圈，包含工具分發、錯誤處理和步數預算。</a></li></ul></div></section>
+<section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
+<p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">Agent 與工具呼叫</h2><p>3 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
+<div class="q-body"><h3>你有八小時從零構建一個編碼 agent。講講你會構建什麼，更重要的是，你會砍掉什麼。</h3><div class="q-tags"><span class="iv-tag">Agent 與工具呼叫</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>八小時只能做閉環：讀檔案→改→跑測試→讀錯誤→再改，加四五個工具和一個強模型。砍掉多 agent、向量庫、自研 UI、微調；約束是上下文管理與驗證，不是功能數量。</p><ul><li>先定閉環：在真實倉庫上端到端跑通才算有產品，demo 不算。</li><li>工具只留 bash、讀、寫/patch、grep/glob；工具越多選錯機率越高。</li><li>砍 RAG：先讓模型用 grep/ls 自己找，檢索能力來自工具而非向量庫。</li><li>必須留軌跡與 20–50 個真實任務的迴歸集，否則做出來的是演示不是工具。</li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>Cognition 發表過一個反對多 agent 系統的論點，後來又發表了什麼真正有效。請把這兩種立場調和起來。</h3><div class="q-tags"><span class="iv-tag">Agent 與工具呼叫</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>那篇反多 agent 的核心是上下文不共享 + 隱式決策衝突；後來有效的不是加 agent，而是把並行限制在只讀、可驗證、上下文可隔離的子任務上，並由單一 owner 整合。</p><ul><li>公開資訊：反多 agent 的論點是兩個 agent 各自做了對方不知道的假設，最後拼不起來。</li><li>判據一：子任務之間要來回協商就別拆，拆了就是分散式一致性問題。</li><li>判據二：介面能用工件表達（patch、測試結果、摘要），而不是自然語言對話傳狀態。</li><li>判據三：必須有單一 owner 做整合與衝突裁決；並行是吞吐工具不是能力工具。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/multi-agent-systems" target="_blank" rel="noopener">多 Agent 系統</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/ai-subagents" target="_blank" rel="noopener">AI 子 Agent</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>你的 agent 在第一輪裡有超過一半時間只是用來找相關程式碼。你如何修這個問題？</h3><div class="q-tags"><span class="iv-tag">Agent 與工具呼叫</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>這是檢索/導航問題不是模型問題。先量化「首次有效編輯前的工具呼叫數」，再給倉庫地圖、ripgrep 與 LSP 工具、issue 裡的檔案種子、以及探索結果快取。</p><ul><li>先量化：首次有效編輯前的工具呼叫數與耗時，否則改完不知道有沒有用。</li><li>給倉庫地圖：檔案樹 + 頂層符號 + 最近改動，先窄化到幾十個候選檔案。</li><li>工具升級：ripgrep 正則、glob、LSP go-to-def/find-refs，比反覆 cat 快一個數量級。</li><li>從 issue/報錯棧抽路徑與符號做第一輪種子；已讀摘要進 scratchpad 防重複搜。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-does-claude-code-work" target="_blank" rel="noopener">Claude Code 是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">微調後訓練與對齊</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>你在自己的 harness 裡用端到端 RL 訓練一個 agent 模型。講講環境與獎勵的設計。</h3><div class="q-tags"><span class="iv-tag">微調後訓練與對齊</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>環境是真實 harness 跑在沙箱倉庫裡，可重置、判分只看測試與編譯；獎勵=稀疏終局（測試透過）+ 塑形項（新增透過測試、無迴歸、diff 小、步數懲罰）。用 GRPO 類方法並過濾零方差組。</p><ul><li>環境可重置：每 episode 從乾淨 commit 起，容器隔離，判分不看模型自述。</li><li>獎勵兩層：稀疏終局 + 塑形（新增透過測試數、是否迴歸、diff 大小、步數懲罰）。</li><li>防刷：禁止改測試/CI 來透過，用 held-out 測試與禁改路徑檢測。</li><li>GRPO 省 critic 但要過濾全對/全錯組；課程按 30–70% 成功率取樣。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系統設計</h2><p>2 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>為數千個併發的雲端編碼 agent 設計執行環境。它必須能扛住 agent 等 CI 等上四十分鐘這種情況。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>控制面/執行面分離：排程器管排隊限額，sandbox 無狀態可丟；等 CI 是掛起狀態 + 回撥而不是佔著資源；狀態機、軌跡、快照外接持久化，可從 commit 續跑；冷啟動靠預熱池。</p><ul><li>控制面管排隊/親和/配額，執行面是無狀態 sandbox，隨時可重建。</li><li>等 CI 變掛起 + 事件回撥，sandbox 可休眠/快照，回撥到了再喚起。</li><li>狀態外接：任務狀態機、軌跡、檔案快照持久化，掛了能從 checkpoint 續跑。</li><li>預熱池 + 映象分層快取把起容器壓到秒級；每租戶獨立網路/憑據/資源上限。</li><li>失敗：sandbox 掛掉從 checkpoint 重建，回撥丟失靠對賬補救；監控 p99 排隊、恢復率與成本。</li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>Devin 在雲端非同步執行；Windsurf 的 Cascade 在編輯器裡緊挨著使用者執行。這兩個產品在技術上到底有什麼不同？</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>雲端非同步是分鐘級回合、無人在場、必須自帶完整驗證閉環與持久狀態；編輯器內是秒級回合、能看見未儲存緩衝區和游標、人在環可隨時打斷撤銷。技術重心完全不同。</p><ul><li>時間尺度：雲端回合以分鐘計可跑構建/瀏覽器/等 CI；編輯器內以秒計，首 token 要快。</li><li>上下文：雲端靠 clone + 自檢索；編輯器內直接拿未儲存緩衝、游標、開啟檔案。</li><li>驗證：雲端必須自己裝依賴跑測試，環境是最大失敗源；本地可複用使用者跑通的環境。</li><li>互動：雲端交作業（PR + 非同步 review），編輯器內結對（每步可見可撤銷）。</li><li>指標：雲端任務成功率與平均回合時長、環境準備失敗率；編輯器內首 token 延遲與建議接受率。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">評估與可觀測性</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>你會如何評估一個自主軟體工程 agent？解釋為什麼 SWE-bench 的透過率會誤導人。</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>SWE-bench 是 12 個 Python 倉庫上的測試透過率，覆蓋窄、易汙染、判分弱；真實使用是多輪有反饋的。改測私有 held-out 倉庫、每任務成本、迴歸率與人工 review 透過率。</p><ul><li>公開資料：原始集 2,294 條、12 個 Python 倉庫，Verified 是 500 條人工篩過的子集。</li><li>汙染與時間：題目來自公開 issue，模型可能見過修復；要時間切分 + 私有倉庫複測。</li><li>判分弱：只跑指定測試，刪測試、寫死期望值、修表面症狀都能騙過。</li><li>單次 vs 迭代：真實是多輪有測試反饋；只報 pass@1 會掩蓋「要 10 次才成」的成本。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/ai-agent-evaluation" target="_blank" rel="noopener">AI Agent 評估</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">安全安保與負責任 AI</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>一個自主 agent 擁有客戶程式碼倉庫的寫權限、CI 憑據和網路訪問。你的威脅模型是什麼？</h3><div class="q-tags"><span class="iv-tag">安全安保與負責任 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>威脅模型：資產是原始碼 + CI 憑據 + 製品 + 客戶資料，入口主要是倉庫/issue/依賴/網頁裡的間接注入。控制：短期最小權限令牌、出網白名單、分支保護+人工 review、改 CI/lockfile 單獨審批、全命令審計與熔斷。</p><ul><li>資產盤點：最值錢的是「能改 CI」而不是「能讀程式碼」。</li><li>主要入口是間接注入：issue 正文、依賴 README、網頁、註釋都進上下文，一律當不可信輸入。</li><li>憑據最小化：短期、按倉庫、只讀優先；生產憑據永不下發；出網走白名單代理。</li><li>變更控制：分支保護 + 必須人工 review + 簽名提交；改 CI/lockfile/依賴源單獨審批。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">應用與前向部署場景</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>作為外派工程師，你要把 Devin 推廣到一個 2000 人工程師的組織裡。前九十天是什麼樣子？</h3><div class="q-tags"><span class="iv-tag">應用與前向部署場景</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>30-60-90：前 30 天選 3 個 ROI 明確的用例並量化基線，同時啟動安全合規評審；30–60 天用小範圍試點和他們自己的 issue 做評測集；60–90 天固化 playbook、配額與內部 champion。</p><ul><li>0–30 天：選依賴升級/測試補齊/小 bug 修復三個用例，先量化基線（每週多少小時）。</li><li>同期啟動安全評審：SSO、倉庫權限對映、資料留存——拖到第 60 天就會卡上線。</li><li>30–60 天：10–30 人試點，用真實 issue 做評測集，每週看成功率/PR 接受率/節省時間。</li><li>60–90 天：固化 playbook 與配額看板，培訓內部 champion 接手；成功標準提前寫死。</li><li>試點 PR 接受率跌破基線或出現越權寫入即暫停擴量並回滾權限變更。</li></ul></div></details></div></li></ol></section>
+</article>
+<nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

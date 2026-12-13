@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t1q10.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,11 +56,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>vLLM 是通用默认选项（PagedAttention、生态最广）；SGLang 在前缀复用、结构化输出和高并发 agent 负载上更强；TensorRT-LLM 在固定模型、固定 GPU 上性能最好但要编译、灵活性差；自研只在极端规模或有特殊 kernel 需求时考虑。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先看模型支持</h3><p>选型的第一道门槛是架构支持：MLA、MoE、混合注意力、新位置编码，跟进速度差别很大；引擎不支持就只能回退到慢路径或自己写 kernel。新模型上线前先用目标引擎跑通精度对齐，再谈性能。跑不通的引擎，benchmark 再高也没有意义，这是排他性的硬条件。</p><h3>再看负载形态</h3><p>多轮对话和 agent 负载前缀命中率高，前缀树复用强的引擎收益明显；离线大批量与固定长度适合编译型引擎；高并发短请求则看重调度与连续批处理。脱离负载谈引擎性能没有意义，同一个引擎在不同流量形态下可能差出数倍。选型报告至少要把长度分布和缓存命中率写清楚。</p><h3>编译型引擎的取舍</h3><p>TensorRT-LLM 在固定模型、固定 GPU、固定精度下能压出最好的 kernel，但每次改模型或换卡都要重新编译，长尾模型支持慢。它适合稳定的大规模部署，不适合快速迭代的研究或小团队。编译时间本身就是迭代成本，上线节奏会被构建流水线绑住。</p><h3>自研的隐性成本</h3><p>自研引擎的账不能只算开发，还要算持续跟进：每出一个新架构就要重写 attention 和量化 kernel，每换一代 GPU 就要重新调。除非规模足够大或有不规则负载，否则用开源引擎加网关路由更划算。自研最贵的部分是两年后还在维护它的人，人走了代码就成了负债。</p><h3>失败模式</h3><p>只看公开 benchmark 选型，忽略自己的 prompt 长度分布与缓存命中率；混用多引擎但网关没有统一 tokenizer 与计费，统计对不上；以及低估升级成本，模型换代时被引擎卡住。选型失败的代价通常不是慢一点，而是新模型上不了线，或者要重写整个服务层。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>选型先看模型支持：新架构（MLA、MoE、混合注意力）通常 vLLM/SGLang 跟进最快。</li><li>看负载形态：多轮/agent（前缀命中高）偏 SGLang；离线大批量偏 TensorRT-LLM/vLLM。</li><li>看团队：自研栈的隐性成本是持续跟进新模型和 kernel，通常不划算。</li><li>可以组合：网关层做路由，后端按模型/负载选不同引擎。</li></ul></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>什么负载适合 SGLang？</strong></p><p class="iv-follow-a">多轮对话、agent、结构化输出这类前缀重复高、需要约束解码的负载；它的前缀树复用和压缩状态机能明显降低重复 prefill。</p></li><li><p class="iv-follow-q"><strong>为什么编译型引擎灵活性差？</strong></p><p class="iv-follow-a">它在编译期就把层融合、切分和精度固定下来，模型结构或并行配置一变就要重新编译，无法像运行时引擎那样动态适配新模型和硬件。</p></li><li><p class="iv-follow-q"><strong>网关路由多引擎有什么代价？</strong></p><p class="iv-follow-a">要统一 tokenizer、计费口径和监控指标，还要维护多套部署与版本；好处是按负载选最优引擎，坏处是运维复杂度和一致性风险上升。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">TensorRT-LLM 一定比 vLLM 快，所以任何场景都应该选它，编译成本可以忽略。</p></li><li><p class="iv-wrong-a">引擎选型只看公开的吞吐 benchmark 数字就够了，模型支持和运维成本都是次要问题。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -88,7 +92,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perplexity 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Perplexity 的 AI 工程面試題：15 道，覆蓋 7 個板塊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../companies/perplexity.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article" style="--group:var(--ink)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Perplexity</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">AI 基礎設施與平臺公司</p>
+<h1>Perplexity</h1>
+<p class="iv-meta"><span class="iv-kind">15 道專屬題</span><span class="iv-min">7 個板塊</span><span class="iv-min">15 道有答題思路</span><span class="iv-min">11 道通用題</span></p>
+</header>
+<div class="notes">
+<div class="note"><h2>覆蓋崗位</h2><p>軟體工程師(搜尋 / 基礎設施)、AI 工程師、研究科學家、機器學習工程師(排序與檢索)、產品工程師(Comet)。</p></div>
+<div class="note"><h2>公開報道的面試流程</h2><p>招聘官初篩 → 技術篩查 → onsite：一輪 web 規模的檢索/排序系統設計、一輪 ML/搜尋深挖、一輪實操編碼、一輪產品/手藝，以及行為面。對他們自家 App 的產品品味是被明確評估的。</p></div>
+<div class="note"><h2>另外還要準備</h2><p><a href="../index.html">跨公司通用面試題</a>中標註 Perplexity 的題目，分佈在 <a href="../topics/t0.html">LLM 內部機制與架構</a>、<a href="../topics/t1.html">推理服務與 GPU 效能</a>、<a href="../topics/t2.html">RAG 與檢索</a>、<a href="../topics/t5.html">評估與可觀測性</a>、<a href="../topics/t8.html">AI 系統設計</a>、<a href="../topics/t9.html">編碼與資料結構</a>。</p></div>
+</div>
+<section class="iv-section"><h2 class="iv-label">這家公司會問的通用題（11）</h2>
+<div class="iv-related"><ul><li><a href="../q/t0q11.html">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。各自在什麼情況下會失效？</a></li><li><a href="../q/t1q8.html">什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？</a></li><li><a href="../q/t1q12.html">一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。</a></li><li><a href="../q/t2q1.html">如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇？什麼時候兩者都需要？</a></li><li><a href="../q/t2q2.html">什麼是重排序器(reranker)？何時該用它？交叉編碼器(cross-encoder)…</a></li><li><a href="../q/t2q10.html">當底層語料持續變化時，如何保持索引新鮮？</a></li><li><a href="../q/t2q11.html">如何把生成答案中的每一項主張都歸因到具體的檢索片段？</a></li><li><a href="../q/t5q0.html">設計一個 LLM-as-judge 評估。它有哪些已知偏差？如何校正？</a></li><li><a href="../q/t5q8.html">設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？</a></li><li><a href="../q/t8q8.html">設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。</a></li><li><a href="../q/t9q7.html">寫一個針對 API 的非同步批處理器，支援併發限制、帶抖動的重試和錯誤隔離。</a></li></ul></div></section>
+<section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
+<p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">編碼與資料結構</h2><p>4 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
+<div class="q-body"><h3>實現一個跨多個 LLM 供應商的客戶端池，帶故障轉移：供應商會失敗、超時或限流，而呼叫方只應該拿到一個 completion。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>做統一介面+供應商介面卡+健康狀態+重試預算：按優先順序/權重選可用供應商，失敗按錯誤分類重試或切換，呼叫方只看到一個 completion 或明確的聚合錯誤。</p><ul><li>抽象 Provider.complete，統一錯誤分類：timeout/rate_limit/server/client/overflow。</li><li>每供應商熔斷器（連續失敗開啟、半開探測）+並發訊號量+令牌桶限流。</li><li>只對可重試錯誤退避加 jitter，總 deadline 內切換；流式中途斷則從頭重放。</li><li>冪等鍵防重複計費；暴露每供應商成功率、延遲分位、熔斷狀態到 metrics。</li><li>複雜度：選擇遍歷 O(供應商數)，重試封頂 A 次即 O(A)；熔斷狀態記憶體 O(供應商數)。</li></ul><pre><code>pick: sorted(healthy, weight, inflight)
+for attempt within deadline: try provider.call(req)</code></pre><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/llm-routing" target="_blank" rel="noopener">LLM 路由</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>你每天要攝入數百萬個網頁。請高效地檢測近似重複(同一篇文章，不同的樣板程式碼/版式)。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>兩級：先廉價指紋篩候選再精確比對。SimHash 64 位海明距離≤3，或 MinHash+LSH 分桶；樣板差異靠先去模板只對正文做指紋，規模化用分片+倒排桶+布隆過濾。</p><ul><li>預處理是關鍵：先去導航/頁尾/廣告，否則同模板頁面全被判重。</li><li>SimHash 按 4 段 16 位分桶（距離≤3 必有一段相同），桶內比對。</li><li>MinHash 用 band/row 調閾值；粒度上文件級與段落級都要做。</li><li>評估：人工標 200 對報 P/R；樣板變化、多語言、短文字是主要漏檢源。</li><li>複雜度：每篇指紋 O(正文長度)，16 段分桶後桶內比對近似 O(1)；指紋記憶體 O(文件數×64 位)。</li></ul><pre><code>SimHash 64bit, hamming&lt;=3; 16bit×4 分桶
+MinHash LSH 閾值 ≈ (1/b)^(1/r)</code></pre></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>你需要為數百萬文字塊做嵌入。嵌入服務按批接收，有最大批次大小和最大總 token 限制。請寫這個批處理器，並讓它夠快。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>這是雙約束裝箱：每批 ≤max_items 且 ≤max_tokens。按 token 數降序貪心裝箱，併發提交多批並用訊號量控 in-flight，結果按原索引寫回，超長單條單獨成批或切分。</p><ul><li>排序降序+貪心：放不下就開新批，雙限取先觸發者。</li><li>併發 8-16 批，限流退避；有界佇列做背壓，防把服務打爆。</li><li>單條超上限要切塊再池化；token 計數必須用與服務一致的 tokenizer。</li><li>複雜度 O(n log n) 排序+O(n) 裝箱；最優裝箱 NP-hard，貪心夠用。</li></ul><pre><code>sort desc; if len(cur)==max_items or used+tok&gt;max_tokens: flush</code></pre></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>為一個自迴歸模型實現束搜尋。一個答案引擎什麼時候真的會用它？</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>維護 k 條候選與累計 log prob，每步擴充套件取 top-k 再保留全域性 top-k，用長度懲罰防偏短。答案引擎基本不用——要多樣與低延遲用 top-p；確定性抽取、SQL 生成才用。</p><ul><li>複雜度每步 k×V 打分，記憶體 O(k·len)；k=5 延遲約 k 倍，可批處理攤薄。</li><li>長度懲罰 score=logP/lp(len)，常用 ((5+len)/6)^α，否則偏向短答案。</li><li>不用它的理由：開放問答要長尾資訊與不同表述，流式要等 k 條都完。</li><li>該用時：輸出空間受限且答案唯一（SQL、實體抽取）、離線批次、需可復現。</li></ul><pre><code>score_t = logP(seq)/lp(len); lp=((5+len)/6)^α</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服務與 GPU 效能</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>一次釋出之後，p95 首 token 時間從 1.2 秒退化到 3 秒。講講你如何定位並修復。</h3><div class="q-tags"><span class="iv-tag">推理服務與 GPU 效能</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>TTFT 由排隊+prefill+首 token 決定。釋出後變差先查 prompt 是否變長、字首快取是否因模板改動失效、批處理引數、以及長請求造成隊頭阻塞；用 trace 把排隊與 prefill 分開。</p><ul><li>分指標：排隊時長、prefill 時長、首 token 網路與序列化，只有一個是元兇。</li><li>高頻原因：system 段變長、檢索 top-k 變大、max_num_batched_tokens 調小。</li><li>對比釋出前後輸入 token 分佈 p50/p95，再看 prefix cache 命中率。</li><li>修復：穩定字首、開 chunked prefill、長請求單獨池；TTFT 進發布門禁。</li></ul><p class="q-src">原文答案：<li><a href="https://www.youtube.com/watch?v=XD8DD4cEHu0" target="_blank" rel="noopener">LLM 中的首 token 延遲問題</a><span class="iv-src">YouTube</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">RAG 與檢索</h2><p>2 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>討論重排序器的架構選擇：交叉編碼器、ColBERT、基於 LLM 的。</h3><div class="q-tags"><span class="iv-tag">RAG 與檢索</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>三者是準確率/成本/延遲的取捨：cross-encoder 拼 query+doc 過一次模型最準但每對一次前向；ColBERT 預存 token 向量做 MaxSim；LLM listwise 靈活但貴且不穩。</p><ul><li>cross-encoder：top-50 精排，延遲百毫秒級，不能全庫。</li><li>ColBERT：doc 側 token 向量離線存；儲存放大取決於 token/文件，原始 ColBERT 常見 10–30×，ColBERTv2 殘差壓縮後約 2–4×。</li><li>LLM listwise：一次給 10-20 候選排序，能利用指令，但有位置偏置、分數難校準。</li><li>組合：召回→ColBERT/小 CE 精排→LLM 只校準 top-10；訓練要相關性標註。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-does-a-reranker-work" target="_blank" rel="noopener">Reranker 是如何工作的？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/decoding-colbert" target="_blank" rel="noopener">ColBERT——晚互動檢索詳解</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>你檢索到了 50 個候選片段，但模型有用的上下文預算只有約 10 個。你如何選擇，又如何知道自己的選擇是好的？</h3><div class="q-tags"><span class="iv-tag">RAG 與檢索</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>把選擇定義成帶約束的最佳化：最大化證據覆蓋（子問題/實體/時間）同時控冗餘與長度。用 MMR 或子模最大化，再按位置排（重要證據放頭尾）。驗證靠離線 gold evidence 集算 recall 與下游答案分。</p><ul><li>打分=相關性×權威性×新鮮度，別隻用向量相似度。</li><li>去冗餘用 MMR 或聚類，同一事實只留最權威一條。</li><li>先分解子問題，保證每個至少一條證據；按 token 預算裝箱而非條數。</li><li>評估：evidence recall@10、冗餘率、答案 EM/judge；做去重與 MMR λ 的消融。</li></ul><pre><code>MMR = argmax[rel(d) − λ·max sim(d, 已選)]</code></pre><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-does-a-reranker-work" target="_blank" rel="noopener">Reranker 是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系統設計</h2><p>5 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>設計一個答案引擎：使用者輸入問題，得到一個帶引用、流式返回的答案。端到端預算是 3 秒內給出完整的簡短答案。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先澄清問題型別、語言、是否要最新、3 秒指首字還是完整答案。架構：改寫→混合檢索（並行）→重排→打包→流式生成帶 citation id→引用校驗；預算檢索 500ms、TTFT 700ms、decode 1.5s。</p><ul><li>檢索並行 BM25+向量+實時源，RRF 融合，熱門 query 與實體快取。</li><li>重排只對 top-30 做小 cross-encoder，預算 150-300ms。</li><li>生成：候選編號注入，要求逐句帶 [n]，限制 3-5 句先給結論。</li><li>引用校驗：每個 id 在上下文且 entailment 透過；超時降級為摘要加連結。</li><li>分階段埋點 p99、引用校驗透過率、超時率與每答案成本；超預算即走降級分支。</li></ul></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>設計一個從 1000 億網頁中檢索的流水線，要求亞秒級延遲與新鮮度保證。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>核心是分層索引+只對小候選做昂貴計算：全庫倒排+量化向量召回，按熱度/新鮮度分層（記憶體/SSD/物件儲存），查詢並行 scatter-gather；新鮮度靠流式抓取+增量索引+時間衰減。</p><ul><li>100B 文件向量全放記憶體不現實，用 IVF/PQ 或二值量化，或倒排優先再向量精排。</li><li>分片：doc id 雜湊+主題/語言分割槽，每片獨立索引，查詢並行合併。</li><li>分層：熱文件進記憶體索引、冷文件按需載入；query→結果快取。</li><li>預算：理解 50ms+召回 150ms+融合 50ms+精排 200ms；陳舊度與刪除可見性要監控。</li><li>失敗：分片超時或刪除未生效就返回部分結果並標註；降級走快取與前 N 片。</li></ul></div></details></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>設計一個跨多個索引、融合 BM25、稠密檢索與 LLM 重排序的排序系統。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>三段式：多路召回（BM25、稠密、可加稀疏）→融合（RRF 或學習權重，避免分數不可比）→重排（cross-encoder/LLM 只對 top-k）。跨索引先按 URL 與內容指紋去重，再按權威性與新鮮度加權。</p><ul><li>分數不可比：BM25 無界、cosine 0-1，直接加權被量綱支配，RRF 只看排名最穩。</li><li>去重：URL 規範化+SimHash 合併同文件多 chunk；chunk 級召回、doc 級聚合（max/sum），防長文刷分。</li><li>訓練用點選弱監督+人工相關性驗證；評估 NDCG@10、MRR，分查詢型別看。</li><li>任一路召回超時則用其餘路繼續並標註覆蓋不全；rerank 模型失敗回退 RRF 分數，不返回空。</li><li>指標：NDCG@10、MRR、無結果率、檢索 p99 延遲與每查詢成本，分查詢型別看。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-does-hybrid-search-work" target="_blank" rel="noopener">混合檢索(Hybrid Search)是如何工作的？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-a-reranker-work" target="_blank" rel="noopener">Reranker 是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>設計 Comet 的混合瀏覽器架構，把端側隱私與雲端 AI 輔助結合起來。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>原則是預設本地、按需上雲、可審計：瀏覽器端做解析/索引/敏感資訊識別與本地小模型，只有使用者顯式授權的片段加密上傳雲端重推理；權限、日誌、撤銷都在本地控制面。</p><ul><li>端側加密索引書籤/歷史/頁面，敏感實體（卡號、身份證）本地脫敏後再上行。</li><li>分層推理：摘要與表單填充走端側小模型，長文件問答走雲端只發最小片段。</li><li>權限：瀏覽器權限對映到 agent 動作，讀頁面/寫表單/發請求分級確認。</li><li>審計：本地記錄每次雲呼叫目的與資料摘要，可一鍵清除。</li><li>雲端不可達即降級端側小模型並提示能力受限；監控雲呼叫失敗率、端側 p95 延遲與流量成本。</li></ul></div></details></div></li><li class="q-item" id="q12"><span class="q-num">12</span>
+<div class="q-body"><h3>一個答案引擎如何處理突發新聞：一個關於 20 分鐘前剛發生的事情的查詢？</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>三層：先判是否時效敏感並路由到新聞通道；並行查實時源（通訊社、站點 sitemap、社交訊號）與常規索引；實時源不足就明確“資訊有限/截至 X 時刻”，降低斷言強度、只引已核實來源。</p><ul><li>查詢理解：識別時間詞與事件、實體消歧，生成“事件+時間窗”檢索式。</li><li>新鮮度：常規索引滯後，另建近 24h 小索引，寫入即可搜。</li><li>生成：只陳述多源一致事實，衝突並列，不確定寫“尚無確認”。</li><li>引用優先一手源；社交帖只作線索；評估看時效命中率與事實準確率。</li><li>失敗：實時索引未就緒或多源衝突就明示不確定並給時間戳；監控時效命中率與錯誤率。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">評估與可觀測性</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q13"><span class="q-num">13</span>
+<div class="q-body"><h3>你會如何持續、大規模地評估一個答案引擎的答案質量，同時用上自動化訊號和人工訊號？</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>三層漏斗：全量自動訊號（引用可驗證性、檢索一致性、格式、延遲、使用者行為）→抽樣 LLM judge（rubric+配對比較）→小樣本人工專家校準。關鍵是持續標定 judge 與人工一致性並把失敗固化成迴歸集。</p><ul><li>全量：無引用句比例、citation entailment 透過率、點踩率、追問率、TTFT。</li><li>抽樣 judge 按查詢型別分層 1-5%，定期與人工算 κ，judge 版本與 prompt 鎖定。</li><li>人工每週數百條雙盲評審含陷阱題；分歧樣本回爐定義標準。</li><li>新策略用 interleaving/A-B 看真實指標，別隻看 judge 分。</li></ul><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 評估</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/llm-as-a-judge" target="_blank" rel="noopener">LLM 作為裁判(LLM as a Judge)</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">安全安保與負責任 AI</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q14"><span class="q-num">14</span>
+<div class="q-body"><h3>設計引用驗證系統，以減少生成答案中的幻覺。你如何確保每一條主張都真的被它所引用的來源支援？</h3><div class="q-tags"><span class="iv-tag">安全安保與負責任 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>生成後逐句核驗：把答案切成原子 claim，用 NLI 或 judge 判斷是否被所引段落支援，輸出 supported/partial/unsupported；不支援的刪除、加限定或補檢索。引用要綁到 span 而非文件。</p><ul><li>切分要處理指代與省略（“該條款”回填實體），否則判定必然錯。</li><li>生成時強制輸出 span id；引用錯配是主要幻覺來源。</li><li>判定：NLI+規則（數字精確匹配、否定極性、實體一致），judge 只做二次確認。</li><li>度量：無支援主張率=unsupported/總 claim，按文件與 claim 型別分桶。</li></ul><pre><code>unsupported_rate = 無支援 claim 數 / 總 claim 數</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行為與文化</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q15"><span class="q-num">15</span>
+<div class="q-body"><h3>一個 Perplexity 答案“好”與“平庸”的差別在哪？Perplexity 在哪些地方輸給傳統搜尋，又在哪些地方贏？你顯然在用這個產品：它哪裡有問題，你會上線什麼來修？</h3><div class="q-tags"><span class="iv-tag">行為與文化</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>好答案=直接給結論+可核驗引用+覆蓋追問；平庸=堆連結、繞圈、引用與主張不匹配。對傳統搜尋贏在多步推理與整合、輸在導航型與強本地/實時商業查詢。挑一個真實缺陷深講，並給可落地修法與指標。</p><ul><li>好的訊號：首句即答案、引用落到段落、承認不確定、按對比/步驟/條件組織。</li><li>贏的場景：需要綜合多源或多步推理、要解釋而非連結。</li><li>輸的場景：導航型、營業時間與排隊、比價下單、20 分鐘內的突發事件。</li><li>缺陷例：引用是文件級而非段落級→span 級引用+NLI 校驗+前端高亮，指標看引用精確率。</li></ul></div></details></div></li></ol></section>
+</article>
+<nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

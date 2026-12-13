@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>解釋 prefill 和 decode 兩個階段。… · 推理服務與 GPU 效能 · AI 工程面試題庫</title>
+<meta name="description" content="解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？", "acceptedAnswer": {"@type": "Answer", "text": "prefill 一次並行處理整段 prompt，矩陣乘規模大、算術強度高，是算力受限；decode 每步只處理一個新 token，卻要把全部權重和 KV 快取從視訊記憶體讀一遍，算術強度極低，是視訊記憶體頻寬受限。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t1q0.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t1)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
+<li aria-current="page">第 1 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">推理服務與 GPU 效能 · Question 01</p>
+<h1 class="q-title q-long">解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">5 家公司出現</span>
+<span class="iv-min">1 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服務與 GPU 效能</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t1.html">推理服務與 GPU 效能</a></dd></div>
+<div><dt>出現於</dt><dd>5 家公司</dd></div>
+<div><dt>原文答案</dt><dd>1 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>prefill 一次並行處理整段 prompt，矩陣乘規模大、算術強度高，是算力受限；decode 每步只處理一個新 token，卻要把全部權重和 KV 快取從視訊記憶體讀一遍，算術強度極低，是視訊記憶體頻寬受限。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>兩個階段兩張圖</h3><p>prefill 把整段 prompt 當成一次大矩陣乘，T 越大越能填滿 GPU；decode 每步只處理一個新 token，是 GEMV，算力大量閒置。所以同一張卡跑 prefill 時接近算力上限，跑 decode 時只用到頻寬的一小部分。這也是為什麼同一個模型、同一張卡，兩個階段的效能數字完全不能互相推斷。</p><h3>roofline 決定方向</h3><p>算術強度是 FLOPs 與位元組數之比：prefill 隨 T 增長，落在算力受限區；decode 每步都要讀一遍權重，算術強度約等於 batch，落在頻寬受限區。前者該用更大的 tile、FP8 和 FlashAttention，後者該用 GQA、KV 量化、更大 batch 和投機解碼。手段用反了，投入越多效果越差。</p><h3>指標怎樣對應</h3><p>TTFT 近似等於排隊時間加 prefill 時間，prompt 越長、佇列越深，首字越慢；TPOT 由每步的權重讀取和 KV 讀取決定，序列越長越慢。混合流量下，一個長 prefill 會插進 decode 的節奏，造成其它請求的 ITL 尖刺。這正是 chunked prefill 與 P/D 分離要解決的問題。</p><h3>batch 紅利</h3><p>decode 每步的算力需求隨 batch 線性增長，而權重讀取量幾乎不變，所以加 batch 相當於把同一份權重攤給更多請求，單位 token 成本下降。直到算術強度越過拐點、變成算力受限，繼續加 batch 就只增延遲不增吞吐。拐點的位置取決於模型大小、量化精度和 GPU 的算力頻寬比。</p><h3>失敗模式</h3><p>拿離線吞吐 benchmark 來評估互動式產品，結論會完全錯：離線是大 batch 長輸出，線上是短請求高併發。另一個常見錯誤是隻看 TTFT 不看 ITL，首字很快但吐字卡頓，體驗同樣不合格。小 batch 下還要算上 kernel launch 開銷，否則實測會明顯低於頻寬上限。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單 + 公式</summary>
+<div class="iv-answer-body iv-prose"><ul><li>算術強度（FLOPs / Byte）決定落在 roofline 的哪一段：prefill 約為 O(T)，decode 約為 O(batch)。</li><li>decode 每生成一個 token 都要讀一遍權重，所以 batch=1 時 GPU 算力利用率通常只有個位數百分比。</li><li>這解釋了兩條最佳化主線：prefill 用 FlashAttention、更大 tile、FP8；decode 用 GQA/MLA、量化、連續批處理、投機解碼。</li><li>服務指標上：prefill 決定 TTFT，decode 決定 TPOT/ITL。</li></ul><pre><code>decode 算術強度 ≈ 2·B·N_params / (2·N_params + KV_bytes)
+B=1 時 ≈ 1 FLOP/Byte，遠低於 H100 的 ~295 FLOP/Byte 拐點</code></pre></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 decode 是頻寬受限？</strong></p><p class="iv-follow-a">每生成一個 token 要把全部權重讀一遍，浮點運算只有每個引數兩次，算術強度接近 1，遠低於 GPU 的算力與頻寬比，所以瓶頸在 HBM。</p></li><li><p class="iv-follow-q"><strong>prefill 為什麼適合 FP8？</strong></p><p class="iv-follow-a">prefill 是算力受限的大矩陣乘，FP8 在支援的硬體上算力翻倍，且大矩陣對量化誤差不更敏感；decode 的收益則主要來自讀取位元組數減少。</p></li><li><p class="iv-follow-q"><strong>混合流量為什麼造成 ITL 尖刺？</strong></p><p class="iv-follow-a">長 prefill 會獨佔 GPU 若干毫秒，正在 decode 的請求被迫等待，相鄰 token 間隔被拉長；按 token 預算切塊並把 decode 優先，才能把尖刺攤平。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">prefill 和 decode 都是視訊記憶體頻寬受限，所以最佳化手段可以直接互換、不用區分。</p></li><li><p class="iv-wrong-a">decode 慢是因為 GPU 算力不夠，換一張 FLOPs 更高的卡就能線性提速。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/prefill-vs-decode-llm-inference-optimization" target="_blank" rel="noopener">Prefill 與 Decode:LLM 推理最佳化</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+
+<section class="iv-related"><h2>相關視覺化</h2><ul><li><a href="../labs/roofline.html">吞吐 roofline</a></li></ul></section>
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q1.html">什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？</a></li><li><a href="../q/t1q2.html">PagedAttention 是如何工作的？它解決了 KV 快取的什…</a></li><li><a href="../q/t1q3.html">什麼是投機解碼(speculative decoding)…</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<span class="iv-pager-empty" aria-hidden="true"></span>
+<a class="iv-pager-up" href="../topics/t1.html"><span>主題</span>推理服務與 GPU 效能</a>
+<a href="../q/t1q1.html" rel="next"><span>下一題</span>什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t1q2.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,11 +56,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>PagedAttention 把 KV 缓存切成固定大小的块（如 16 个 token），用块表把逻辑位置映射到物理块，像操作系统的虚拟内存。它消除了预留最大长度造成的内部碎片和变长分配造成的外部碎片，显存浪费从 60–80% 降到 4% 以下。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两种碎片</h3><p>按最大长度预留连续显存会产生内部碎片：实际只用了预留的一小部分；变长请求各自分配又会产生外部碎片：空闲块零散、拼不出大块。PagedAttention 把 KV 切成固定大小的块，按需分配，浪费被限制在最后一块。省下的显存直接换成更大的 batch，这是吞吐提升的来源。</p><h3>块表怎么翻译地址</h3><p>每个请求维护一张块表，把逻辑块号映射到物理块号；attention kernel 按表 gather K、V，访存不再连续。块大小是权衡：块小则表大、访存碎；块大则最后一块浪费多，常见取值在十几个 token 量级。kernel 必须围绕这个布局重写，否则收益会被访存开销吃掉。</p><h3>共享与写时复制</h3><p>同一 prompt 的多次采样、beam search 的多个分支，前缀 KV 完全相同，可以让块表指向同一批物理块；某个分支要写新 token 时才复制那一块。这把一次 prefill 多次 decode 变成现实，也让前缀缓存有了存储基础。共享是省显存的关键，但写路径必须严格。</p><h3>前缀命中靠哈希链</h3><p>块内容做哈希，并把父块哈希串进来，形成链式 key，只有真正相同的前缀才会命中；不同租户必须加命名空间隔离。命中后直接复用物理块，省掉 prefill 的算力与 TTFT。哈希链还保证块顺序正确，避免不同前缀拼出同一个 key。共享块必须被视为不可变对象，任何写入都要先走复制。</p><h3>失败模式</h3><p>最后一块的有效槽位没清零，attention 把 padding 位置当成真实 token 读进去，输出会莫名漂移；共享块被原地写而没有触发写时复制，多个采样互相污染；块大小与 kernel 假设不一致，导致越界或命中率异常。这些 bug 的共同点是短请求正常、长请求才暴露。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>传统做法按 max_len 预分配连续显存，实际用量远小于预留；PagedAttention 按需分配块，最后一块才可能有少量浪费。</li><li>块表支持共享：同一条 prompt 的多个采样、beam search、前缀缓存都可以 copy-on-write 共享物理块。</li><li>代价是注意力 kernel 要按块索引，访存不连续，需要专门实现（vLLM 的核心）。</li><li>省下的显存直接换成更大的 batch，这是 vLLM 吞吐优势的主要来源。</li></ul></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>PagedAttention 省的是显存还是算力？</strong></p><p class="iv-follow-a">主要是显存：它消除预留和碎片，让同样显存能装更多请求，从而开更大 batch；算力本身没有减少，吞吐提升来自 batch 变大。</p></li><li><p class="iv-follow-q"><strong>块大小怎么选？</strong></p><p class="iv-follow-a">块小则块表大、gather 更碎，块大则尾部浪费多；要在 kernel 效率、表内存和内部碎片之间取平衡，通常按实测吞吐调，而不是按公式选。</p></li><li><p class="iv-follow-q"><strong>为什么共享块必须写时复制？</strong></p><p class="iv-follow-a">多个请求的块表指向同一物理块，任何一方写入都会改变另一方看到的历史 KV；只有复制后再写，才能保证各分支互不影响、结果可复现。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">PagedAttention 减少了注意力的 FLOPs，所以模型本身算得更快，和显存管理无关。</p></li><li><p class="iv-wrong-a">分页只是把 KV 换到 CPU 内存，和操作系统的换页是一回事，命中率取决于内存大小。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -88,7 +92,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

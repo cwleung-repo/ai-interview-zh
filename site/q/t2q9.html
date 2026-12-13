@@ -21,6 +21,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../search.html">搜索</a>
 <a href="../labs.html">可视化</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t2q9.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
 </nav></div></header>
@@ -55,11 +56,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>表格、图和多栏 PDF 不能当纯文本切：先做版面分析（检测栏、表、图、标题），按阅读顺序重排；表格转成 Markdown/HTML 并保留表头，图用多模态模型生成描述或直接走视觉检索；多栏要按栏切分再拼接，避免左右栏串行。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先版面再文本</h3><p>多栏 PDF、报表和幻灯片不能按字符流抽：先做版面分析，检测栏、表、图、标题的包围框，再按阅读顺序重新串接。多栏如果不先分栏，左右两栏会被交错读成一句话，语义完全错乱。分块边界要对齐版面边界，而不是页码或字符数，否则再好的嵌入也救不回来，因为语义单元已经被打散。</p><h3>表格怎么入库</h3><p>表格转成 Markdown 或 HTML 并保留表头，让表头和数据行在同一块里；行数太多就按行分组，每组重复表头。另一种做法是把每行转成一句自然语言描述，便于语义检索。单元格要保留行列坐标，追问某季度数值时才能定位。没有表头的续页是典型陷阱，数字看起来完整其实列含义已经丢了。</p><h3>图片与图表</h3><p>插图、流程图、截图要靠多模态模型生成描述，并把图注和周围正文一起写入索引，单靠图注常常太短、检索命中率很低。查询时可以同时检索文本嵌入与图像嵌入，命中后把原图放进上下文。图表读数不可靠，能取到底层数据表就不要靠模型看图，视觉模型对坐标轴和刻度的误读非常常见。</p><h3>聚合问题不是 RAG</h3><p>求和、比较、排名这类问题需要看全表而不是几个片段，检索式 RAG 天然做不到。这类查询应走 Text-to-SQL 或代码执行，让模型生成查询再计算。把整张表硬塞进上下文既超预算又容易算错，还会让模型编出数字。区分问题类型是设计检索层时就要做的事，而不是等答错了再补。</p><h3>常见故障</h3><p>扫描件 OCR 错字会让专有名词和数字失真，跨页表格断成两半后第二页没有表头，页眉页脚被当成正文混进块里。图片里的数值被语言模型读出来时最容易出错，看起来精确，实际全是猜的。这些错误往往不影响答案流畅度，所以只能靠结构化校验和抽样人工核对发现。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>工具：PyMuPDF/pdfplumber 取文字与坐标，LayoutLM/版面模型判区域，Camelot 抽表格，OCR 兜底扫描件。</li><li>表格检索：保留表头 + 行上下文，或把每行转成一句自然语言；聚合类问题需要 Text-to-SQL 而非 RAG。</li><li>图：生成 caption + 周围文字一起索引，查询时同时检索文本与图像嵌入。</li><li>面试加分：说明“分块边界要跟版面边界对齐”，否则再好的嵌入也救不回来。</li></ul></div></details>
+<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>跨页表格怎么处理？</strong></p><p class="iv-follow-a">按表头加续页标记合并成一张逻辑表，保留页码锚点。无法合并时每段都重复表头，避免第二段失去列语义，检索到的片段才可能被正确解读。</p></li><li><p class="iv-follow-q"><strong>为什么聚合问题不该走 RAG？</strong></p><p class="iv-follow-a">检索只返回局部片段，求和与比较需要全表扫描和计算。应交给 SQL 或代码执行，而不是让模型在片段上心算，那样数字几乎必错。</p></li><li><p class="iv-follow-q"><strong>图表里的数字怎么保证可靠？</strong></p><p class="iv-follow-a">优先取底层数据表或结构化导出。只能读图时要求模型输出数值并标注不确定，再用规则或人工核对，不要直接把视觉读数写进最终答案。</p></li></ul></div></details>
 </section>
 
-
+<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">PDF 抽出文本后按段落切块就行，版面信息对检索没有影响，反正嵌入模型能理解，缺失的版面信息它会自己补全。</p></li><li><p class="iv-wrong-a">多栏 PDF 直接按字符流的顺序读就行，反正文字都在文件里，切块时也不会丢内容。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
@@ -87,7 +91,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

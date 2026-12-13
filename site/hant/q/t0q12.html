@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>長上下文中的&quot;中間遺忘&quot;… · LLM 內部機制與架構 · AI 工程面試題庫</title>
+<meta name="description" content="長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)問題是什麼？如何緩解？">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "長上下文中的\"中間遺忘\"(lost-in-the-middle)問題是什麼？如何緩解？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "長上下文中的\"中間遺忘\"(lost-in-the-middle)問題是什麼？如何緩解？", "acceptedAnswer": {"@type": "Answer", "text": "長上下文模型對開頭和結尾的資訊召回好，對中間段落明顯變差，呈 U 形曲線，這就是 lost-in-the-middle。緩解靠把關鍵資訊放在首尾、先檢索重排再截斷、以及針對長上下文做訓練和位置魯棒性評估。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">視覺化</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t0q12.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-question" style="--group:var(--t0)">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
+<li aria-current="page">第 13 題</li></ol></nav>
+<header class="iv-q-head">
+<p class="iv-kicker">LLM 內部機制與架構 · Question 13</p>
+<h1 class="q-title q-long">長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)問題是什麼？如何緩解？</h1>
+<p class="iv-meta">
+<span class="iv-kind">有答題要點</span>
+<span class="iv-min">1 家公司出現</span>
+<span class="iv-min">1 條原文答案</span>
+</p>
+<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 內部機制與架構</a></p>
+</header>
+
+<section class="iv-section" aria-labelledby="spec">
+<h2 id="spec" class="iv-label">本題資訊</h2>
+<dl class="iv-spec">
+<div><dt>主題</dt><dd><a href="../topics/t0.html">LLM 內部機制與架構</a></dd></div>
+<div><dt>出現於</dt><dd>1 家公司</dd></div>
+<div><dt>原文答案</dt><dd>1 條連結</dd></div>
+</dl>
+<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>長上下文模型對開頭和結尾的資訊召回好，對中間段落明顯變差，呈 U 形曲線，這就是 lost-in-the-middle。緩解靠把關鍵資訊放在首尾、先檢索重排再截斷、以及針對長上下文做訓練和位置魯棒性評估。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>現象怎麼測出來</h3><p>把同一份關鍵文件放在長上下文的不同相對位置，測模型能否召回，得到的曲線是兩頭高、中間低的 U 形。單針檢索會高估能力，因為它只要求找到一句話；多文件問答、多跳和帶干擾項的設定下，中間位置的資訊損失更明顯。想讓曲線可信，必須固定干擾項數量和位置分佈。</p><h3>為什麼會發生</h3><p>訓練資料裡關鍵資訊常出現在開頭（標題、摘要）或結尾（問題、結論），中間多是背景敘述，模型學到的是位置先驗而不是均勻利用。注意力又被 softmax 歸一化，大量無關 token 會攤薄中間段落的權重；位置編碼在長距離上的解析度下降進一步放大了這個問題。</p><h3>工程上的緩解</h3><p>最有效的是減少無關上下文：先檢索重排，只放最相關的幾篇，再截斷到預算內；把問題和指令放在最後，利用近因效應；給片段編號並要求引用，強迫模型逐段使用。分段摘要適合超長文件，但會丟失跨段細節，需要再用原始片段核對關鍵結論，否則摘要會退化成另一層資訊丟失。</p><h3>評估要按位置分桶</h3><p>報告平均分沒有意義，要按文件位置、上下文長度、干擾項數量分桶畫曲線；同時測“應當拒答”的負樣本，避免模型在資訊缺失時編造。只測 128k 的 needle 透過率，不能說明模型在真實長文任務上的可用性。評估集要覆蓋不同長度，否則一條曲線會被單點拉平。</p><h3>失敗模式</h3><p>產品側最常見的錯誤是把檢索到的十幾篇文件按時間順序堆進 prompt，最相關的那篇恰好在中間；另一個是把系統指令放在最前面，長對話後被徹底稀釋。長上下文模型宣稱支援的長度和穩定可用的長度往往不是一回事，容量規劃要按後者算。上線後按實際上下文長度做 SLO，比按標稱視窗做更安全。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>成因與訓練資料的位置分佈、注意力衰減、以及位置編碼在長距離上的解析度下降都有關。</li><li>產品側最有效：把問題與關鍵文件放在 prompt 末尾，檢索結果按相關性排序而不是按時間堆疊。</li><li>評估要用“大海撈針”之外的多人稱、多跳任務，單針檢索會高估長上下文能力。</li><li>結構化提示（先給提綱再給細節）、顯式引用編號，也能顯著降低中間資訊丟失。</li></ul></div></details>
+<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>把關鍵文件放最後為什麼有效？</strong></p><p class="iv-follow-a">模型對末尾內容有近因偏好，且末尾離生成位置最近，注意力與位置編碼的路程都最短；但指令也容易被最後的長文件淹沒，需要分段或重複指令。</p></li><li><p class="iv-follow-q"><strong>RAG 裡怎麼避免中間丟失？</strong></p><p class="iv-follow-a">先重排再截斷，只保留 top 幾篇；按相關性而非時間排序；給每段編號並要求引用；必要時分段摘要再彙總，而不是把全部原文塞進去。</p></li><li><p class="iv-follow-q"><strong>為什麼 needle 測試不足以說明長上下文能力？</strong></p><p class="iv-follow-a">它只要求定位一句顯式事實，不涉及多文件整合、指代消解和干擾項排除；模型可以靠區域性匹配透過，卻在需要跨段推理時失敗，真實任務恰恰需要後者。</p></li></ul></div></details>
+</section>
+
+<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只要上下文視窗夠大，模型就能均勻利用其中的全部內容，中間段落和首尾一樣可靠、一樣重要。</p></li><li><p class="iv-wrong-a">把所有文件塞進 prompt 一定優於檢索，因為模型能看到的資訊更多、更不容易漏。</p></li></ul></div></div></section>
+
+<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a></p>
+<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
+
+<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms" target="_blank" rel="noopener">LLM 中的中間遺忘問題</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+
+
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q9.html">什麼是混合專家(mixture-of-experts)…</a></li><li><a href="../q/t0q10.html">解釋預訓練、監督微調與偏好最佳化之間的區別。</a></li><li><a href="../q/t0q11.html">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</a></li><li><a href="../q/t0q13.html">為什麼現代 Transformer 把 LayerNorm 放在每個…</a></li><li><a href="../q/t0q14.html">解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模…</a></li><li><a href="../q/t0q15.html">請逐張量地講一遍僅解碼器(decoder-only)…</a></li></ul></section>
+
+<button class="btn" id="copyLink" type="button">複製本頁連結</button>
+</article>
+<nav class="iv-pager" aria-label="同主題翻頁">
+<a href="../q/t0q11.html" rel="prev"><span>上一題</span>比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</a>
+<a class="iv-pager-up" href="../topics/t0.html"><span>主題</span>LLM 內部機制與架構</a>
+<a href="../q/t0q13.html" rel="next"><span>下一題</span>為什麼現代 Transformer 把 LayerNorm 放在每個…</a>
+</nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
