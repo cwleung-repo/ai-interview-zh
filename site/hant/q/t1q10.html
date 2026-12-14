@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服務與 GPU 效能</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t1.html">推理服務與 GPU 效能</a></dd></div>
-<div><dt>出現於</dt><dd>4 家公司</dd></div>
-<div><dt>原文答案</dt><dd>3 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>什麼情況下你會選擇 vLLM、SGLang、TensorRT-LLM 還是自研棧？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先看模型支援</h3><p>選型的第一道門檻是架構支援：MLA、MoE、混合注意力、新位置編碼，跟進速度差別很大；引擎不支援就只能回退到慢路徑或自己寫 kernel。新模型上線前先用目標引擎跑通精度對齊，再談效能。跑不通的引擎，benchmark 再高也沒有意義，這是排他性的硬條件。</p><h3>再看負載形態</h3><p>多輪對話和 agent 負載字首命中率高，字首樹複用強的引擎收益明顯；離線大批次與固定長度適合編譯型引擎；高併發短請求則看重排程與連續批處理。脫離負載談引擎效能沒有意義，同一個引擎在不同流量形態下可能差出數倍。選型報告至少要把長度分佈和快取命中率寫清楚。</p><h3>編譯型引擎的取捨</h3><p>TensorRT-LLM 在固定模型、固定 GPU、固定精度下能壓出最好的 kernel，但每次改模型或換卡都要重新編譯，長尾模型支援慢。它適合穩定的大規模部署，不適合快速迭代的研究或小團隊。編譯時間本身就是迭代成本，上線節奏會被構建流水線綁住。</p><h3>自研的隱性成本</h3><p>自研引擎的賬不能只算開發，還要算持續跟進：每出一個新架構就要重寫 attention 和量化 kernel，每換一代 GPU 就要重新調。除非規模足夠大或有不規則負載，否則用開源引擎加閘道器路由更划算。自研最貴的部分是兩年後還在維護它的人，人走了程式碼就成了負債。</p><h3>失敗模式</h3><p>只看公開 benchmark 選型，忽略自己的 prompt 長度分佈與快取命中率；混用多引擎但閘道器沒有統一 tokenizer 與計費，統計對不上；以及低估升級成本，模型換代時被引擎卡住。選型失敗的代價通常不是慢一點，而是新模型上不了線，或者要重寫整個服務層。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>選型先看模型支援：新架構（MLA、MoE、混合注意力）通常 vLLM/SGLang 跟進最快。</li><li>看負載形態：多輪/agent（字首命中高）偏 SGLang；離線大批次偏 TensorRT-LLM/vLLM。</li><li>看團隊：自研棧的隱性成本是持續跟進新模型和 kernel，通常不划算。</li><li>可以組合：閘道器層做路由，後端按模型/負載選不同引擎。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>什麼負載適合 SGLang？</strong></p><p class="iv-follow-a">多輪對話、agent、結構化輸出這類字首重複高、需要約束解碼的負載；它的字首樹複用和壓縮狀態機能明顯降低重複 prefill。</p></li><li><p class="iv-follow-q"><strong>為什麼編譯型引擎靈活性差？</strong></p><p class="iv-follow-a">它在編譯期就把層融合、切分和精度固定下來，模型結構或並行配置一變就要重新編譯，無法像執行時引擎那樣動態適配新模型和硬體。</p></li><li><p class="iv-follow-q"><strong>閘道器路由多引擎有什麼代價？</strong></p><p class="iv-follow-a">要統一 tokenizer、計費口徑和監控指標，還要維護多套部署與版本；好處是按負載選最優引擎，壞處是運維複雜度和一致性風險上升。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>什麼負載適合 SGLang？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">多輪對話、agent、結構化輸出這類字首重複高、需要約束解碼的負載；它的字首樹複用和壓縮狀態機能明顯降低重複 prefill。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼編譯型引擎靈活性差？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它在編譯期就把層融合、切分和精度固定下來，模型結構或並行配置一變就要重新編譯，無法像執行時引擎那樣動態適配新模型和硬體。</p></div></details></li><li><p class="iv-follow-q"><strong>閘道器路由多引擎有什麼代價？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">要統一 tokenizer、計費口徑和監控指標，還要維護多套部署與版本；好處是按負載選最優引擎，壞處是運維複雜度和一致性風險上升。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">TensorRT-LLM 一定比 vLLM 快，所以任何場景都應該選它，編譯成本可以忽略。</p></li><li><p class="iv-wrong-a">引擎選型只看公開的吞吐 benchmark 數字就夠了，模型支援和運維成本都是次要問題。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

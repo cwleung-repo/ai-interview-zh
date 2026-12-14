@@ -3,7 +3,7 @@
   "full": [
    {
     "h": "两个阶段两张图",
-    "p": "prefill 把整段 prompt 当成一次大矩阵乘，T 越大越能填满 GPU；decode 每步只处理一个新 token，是 GEMV，算力大量闲置。所以同一张卡跑 prefill 时接近算力上限，跑 decode 时只用到带宽的一小部分。这也是为什么同一个模型、同一张卡，两个阶段的性能数字完全不能互相推断。"
+    "p": "prefill 把整段 prompt 当成一次大矩阵乘，T 越大越能填满 GPU；decode 每步只处理一个新 token，是 GEMV，算力大量闲置。所以同一张卡跑 prefill 时接近算力上限，跑 decode 时只用到算力的一小部分，带宽接近饱和。这也是为什么同一个模型、同一张卡，两个阶段的性能数字完全不能互相推断。"
    },
    {
     "h": "roofline 决定方向",
@@ -141,7 +141,7 @@
    },
    {
     "h": "变体与工程形态",
-    "p": "Medusa 在目标模型上加多个预测头，免去独立 draft 模型；EAGLE 在特征层做 draft，接受率更高；树形验证让一次前向覆盖多条候选路径。共同点是 draft 必须与目标共享 tokenizer，否则 token 边界对不上。共享词表也意味着 draft 的输出头可以直接复用目标模型的 embedding。"
+    "p": "Medusa 在目标模型上加多个预测头，免去独立 draft 模型；EAGLE 在特征层做 draft，接受率更高；树形验证让一次前向覆盖多条候选路径。共同点是 draft 必须与目标共享 tokenizer，否则 token 边界对不上。共享词表保证 token 边界一致，但 draft 仍需自己的 embedding 与输出头，权重复用是额外设计选择。"
    },
    {
     "h": "失败模式",

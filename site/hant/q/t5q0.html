@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t5.html">評估與可觀測性</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t5.html">評估與可觀測性</a></dd></div>
-<div><dt>出現於</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>設計一個 LLM-as-judge 評估。它有哪些已知偏差？如何校正？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,11 +55,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>pairwise 優於打分</h3><p>絕對打分要模型自己定義量表，跨樣本不可比，同一段文字在不同批次裡可能得到不同分數。pairwise 只判斷相對好壞，方差更小、與人工一致性更高，代價是比較次數隨候選數平方增長。候選多時先分桶粗排、再在桶內做 pairwise，可把呼叫量壓回線性，跨桶用共享基線對齊。真正要盯的是與人工的一致率，而不是分數的絕對值。</p><h3>三類系統性偏差</h3><p>位置偏置讓評委偏好先出現的一方，長度偏置讓它把囉嗦當細緻，自我偏好讓它偏向同族模型的措辭。校正方式是交換位置取平均、長度分層比較，以及用不同家族的評委做整合。這些偏差不會互相抵消，疊加後可能把明顯更好的回答判輸。上線前要用一批帶已知優劣的對照樣本驗證評委方向是否正確。</p><h3>rubric 怎麼寫</h3><p>評分項要可觀察、可判定，比如「是否引用了給定文件」「數字是否與表格一致」，而不是「回答得好不好」。每檔給錨點示例，讓評委做的是識別而不是審美判斷，分歧才會下降。維度控制在五六個以內，太多會讓評委在各項之間自相矛盾。rubric 要隨任務迭代，但每次改動都要重新校準。</p><h3>校準與驗收</h3><p>用一批人工標註樣本算與評委的一致率或 Cohen&#x27;s kappa，低於閾值就不能上線當門禁。還要測魯棒性：被評輸出裡藏指令、超長截斷、空答案，都會讓評委給出離譜分數。評委模型換代也要重新校準，評分標準可能已經悄悄變了。最容易忽略的是空輸入，它常被評成「簡潔」；空答案與拒答要分開評，二者含義完全不同。</p><h3>成本與位置</h3><p>評委呼叫本身就是 token 開銷，離線評估要快取結果、按樣本雜湊複用，線上只能抽樣。評委適合做篩選與迴歸門禁，不適合作為唯一驗收，高風險場景仍需人工複核。把評委分當唯一指標，很快會演化出針對評委的最佳化。評委的輸出也要留存原文，否則分歧無法覆盤；快取命中率也應計入評委成本，否則預算會失真。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>pairwise 比 absolute 打分更穩；必須隨機交換 A/B 位置並統計一致性。</li><li>rubric 要可觀察（“是否引用了給定文件”），避免“回答得好不好”這種主觀維度。</li><li>用 Cohen&#x27;s kappa / 與人工的一致率驗證評委，而不是假設它可信。</li><li>成本：評委呼叫也是 token，離線評估要快取；線上只能抽樣。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼評委會有自我偏好？</strong></p><p class="iv-follow-a">評委在預訓練與對齊中見到的同族輸出更多，措辭與結構更「順眼」，於是把熟悉度誤當成質量。用不同家族的評委整合，或在 rubric 裡明確風格中性，能削掉一部分。</p></li><li><p class="iv-follow-q"><strong>pairwise 的結果怎麼彙總？</strong></p><p class="iv-follow-a">用 Bradley-Terry 或 Elo 把兩兩勝負擬合成全域性排名，並給出置信區間；樣本少時排名不穩，需要保證每條對比被多次、換位地評。</p></li><li><p class="iv-follow-q"><strong>評委能不能替代人工評估？</strong></p><p class="iv-follow-a">不能作為唯一依據。它能做高通量篩選與迴歸告警，但標準模糊、主觀維度以及對抗性輸出上仍需人工抽檢與仲裁，那正是評委最不可靠的地方。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼評委會有自我偏好？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">評委在預訓練與對齊中見到的同族輸出更多，措辭與結構更「順眼」，於是把熟悉度誤當成質量。用不同家族的評委整合，或在 rubric 裡明確風格中性，能削掉一部分。</p></div></details></li><li><p class="iv-follow-q"><strong>pairwise 的結果怎麼彙總？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用 Bradley-Terry 或 Elo 把兩兩勝負擬合成全域性排名，並給出置信區間；樣本少時排名不穩，需要保證每條對比被多次、換位地評。</p></div></details></li><li><p class="iv-follow-q"><strong>評委能不能替代人工評估？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能作為唯一依據。它能做高通量篩選與迴歸告警，但標準模糊、主觀維度以及對抗性輸出上仍需人工抽檢與仲裁，那正是評委最不可靠的地方。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為換成更強的模型當評委就能消除偏差，實際位置、長度與自我偏好依然存在，只是幅度變化。</p></li><li><p class="iv-wrong-a">只跑一次 A/B 順序就下結論，不做位置交換與一致性統計，把噪聲當成了差距。，結論往往在下一次復現時就翻轉。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為換成更強的模型當評委就能消除偏差，實際位置、長度與自我偏好依然存在，只是幅度變化。</p></li><li><p class="iv-wrong-a">只跑一次 A/B 順序就下結論，不做位置交換與一致性統計，把噪聲當成了差距。結論往往在下一次復現時就翻轉。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/didi.html">滴滴</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 与检索</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t2.html">RAG 与检索</a></dd></div>
-<div><dt>出现于</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>控制权交给模型</h3><p>标准 RAG 的流程是固定的：改写、检索一次、生成。Agentic RAG 把检索变成一个可选动作，由模型判断是否需要查、查什么、结果够不够、要不要再查或换工具。它本质上是在检索外面套了一层 plan-act-observe 循环，控制流从代码转移到了模型。</p><h3>什么时候值得</h3><p>值得引入的信号是问题本身需要多跳：第一跳的答案决定第二跳查什么，或者需要跨文档、跨系统核对。问题含糊到需要先澄清、答案需要调用数据库或 API 时也一样。反之，答案在单篇文档里的 FAQ，加循环只会更慢更贵，而且更容易因为多轮改写把原问题弄丢。</p><h3>成本按轮数乘</h3><p>每一轮都要重新读入累积的上下文并调用一次模型，所以延迟大致是轮数乘以单轮成本，p95 抖动远大于标准 RAG。成本还随上下文变长而超线性上升，因为每轮都在重复处理前面的 observation。预算必须按会话设上限，否则一次多跳查询能把整天的配额吃掉。</p><h3>工程上要有刹车</h3><p>必须显式定义证据充分性判据、最大轮数、单轮工具配额和降级路径，否则模型会反复检索同一件事。中间结论要写到外部状态而不是只留在上下文里，否则轮数一多原始目标就被挤出去。子查询分解也要落成结构化列表，便于核对哪一条还没答、哪一条已经重复查过，这些字段本身也是复盘依据。</p><h3>典型失败</h3><p>常见的是循环检索：换个措辞查同一个问题，结果一样却继续查，白烧预算。另一种是过早收敛，第一轮拿到边缘证据就下结论。还有上下文污染：多轮返回的长文档把关键约束淹没，模型开始基于错误摘要推理，越查越偏且越自信。这三种都要靠外部状态记录和步数预算兜住，不能指望模型自省。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>典型形态：query 改写 → 检索 → 判断证据是否足够 → 不足则再检索/换工具 → 生成并引用。</li><li>适合：研究型问答、合规审查、跨文档对比、需要调用数据库/API 的场景。</li><li>不适合：高频低延迟的 FAQ、答案在单篇文档里的简单查询——直接 RAG 更便宜更稳。</li><li>工程上要设步数上限、证据充分性判据和降级路径，否则会陷入无限检索。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>怎么判断证据已经够了？</strong></p><p class="iv-follow-a">先把问题拆成待答子问题，再逐条映射到检索片段。有子问题没有任何片段支持就继续查，全覆盖才进入生成，映射表本身也是可检查的日志。</p></li><li><p class="iv-follow-q"><strong>为什么它的延迟抖动特别大？</strong></p><p class="iv-follow-a">轮数不固定，每轮上下文长度也不同。一次多跳查询可能三轮也可能十轮，p95 由长尾决定，平均延迟几乎没有参考价值，容量规划要按长尾算。</p></li><li><p class="iv-follow-q"><strong>多跳问题怎么分解？</strong></p><p class="iv-follow-a">先抽实体和关系，拆成有依赖的子查询；前一跳的答案作为下一跳的检索条件，而不是一次并行发出去，否则第二跳会缺关键约束，查到的都是泛泛资料。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎么判断证据已经够了？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先把问题拆成待答子问题，再逐条映射到检索片段。有子问题没有任何片段支持就继续查，全覆盖才进入生成，映射表本身也是可检查的日志。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么它的延迟抖动特别大？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">轮数不固定，每轮上下文长度也不同。一次多跳查询可能三轮也可能十轮，p95 由长尾决定，平均延迟几乎没有参考价值，容量规划要按长尾算。</p></div></details></li><li><p class="iv-follow-q"><strong>多跳问题怎么分解？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先抽实体和关系，拆成有依赖的子查询；前一跳的答案作为下一跳的检索条件，而不是一次并行发出去，否则第二跳会缺关键约束，查到的都是泛泛资料。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Agentic RAG 效果更好，所以所有问答场景都应该默认使用，标准 RAG 已经过时，延迟高一点也值得。</p></li><li><p class="iv-wrong-a">让模型自己决定检索几次，不需要设步数上限，它总会自然收敛到答案，多花点预算换质量。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

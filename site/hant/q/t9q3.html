@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">編碼與資料結構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t9.html">編碼與資料結構</a></dd></div>
-<div><dt>出現於</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>從零實現 BPE 的訓練與編碼。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,12 +55,18 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（4 節）</summary><div class="iv-answer-body iv-prose"><h3>訓練</h3><p>先預分詞，按空白與標點切詞，統計詞頻；每輪統計所有相鄰符號對的加權頻次，合併最高頻的一對，記錄 <code>(a,b)</code> 與順序，重複到詞表達標。位元組級初始詞表是 256 個位元組，保證任何文字都不會出現 UNK；統計必須按詞頻加權，否則罕見長詞會被高頻短詞淹沒。</p><h3>編碼</h3><p>把文字拆成字元或位元組序列，再按訓練得到的 merge 優先順序反覆合併：維護 <code>rank[(a,b)]</code> 表，每輪找 rank 最小的相鄰對合並，直到沒有可合併的對。順序不能亂，按任意順序合併會拼出詞表裡不存在的 token，解碼時再拼回去就對不上。</p><h3>複雜度與最佳化</h3><p>樸素訓練每輪重掃全語料是 <code>O(V·N)</code>，編碼一個詞是 <code>O(n²)</code>。生產實現用優先佇列維護 pair 計數、雙向連結串列做合併，編碼用按詞的快取加 rank 表貪心；同一個詞在語料裡重複出現時，快取能把長文件編碼降到接近線性。訓練與編碼必須用同一份 merges，版本不一致解碼就會錯亂。</p><h3>邊界情況</h3><p>GPT-2 用正則預分詞，避免跨詞與跨數字合併；空格常作為字首的一部分參與合併，否則詞首與詞中無法區分。中文按位元組會被拆成多個 token，所以中文詞表通常在字元級訓練；emoji 與罕見文字靠位元組兜底，不會報錯但會多佔 token。詞表裡要給特殊 token 留出位置，別讓它們和合並出來的符號撞名。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>初始詞表可以是字元，也可以是位元組（GPT-2 用位元組，保證無 UNK）。</li><li>編碼時要按 merge rank 從小到大合併，不能按任意順序。</li><li>中文按位元組會被拆成 3 個 token，所以中文 BPE 常在字元級訓練。</li><li>複雜度：樸素實現 O(V·N)；生產用優先佇列/heap 最佳化。</li></ul><pre><code>merges = []
+word_freq = {tuple(chars(w)): c for w, c in corpus_freq.items()}
 for _ in range(vocab_size - 256):
-    pairs = Counter(zip(word, word[1:]))
+    pairs = Counter()
+    for w, c in word_freq.items():
+        for p in zip(w, w[1:]): pairs[p] += c
     (a, b), _ = pairs.most_common(1)[0]
-    word = merge(word, a, b); merges.append((a, b))</code></pre></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼用位元組而不是字元做初始詞表？</strong></p><p class="iv-follow-a">位元組只有 256 個，任何 Unicode 文字都能表示，永遠不會出現 UNK；代價是中文等字元要多佔幾個 token。</p></li><li><p class="iv-follow-q"><strong>編碼時為什麼不能按任意順序合併？</strong></p><p class="iv-follow-a">merge 順序定義了詞表裡每個 token 的存在條件，先做訓練時後合併的對，就會拼出詞表裡沒有的符號。詞表外的 token 解碼時也還原不了原文，只能看到亂碼。</p></li><li><p class="iv-follow-q"><strong>詞表越大越好嗎？</strong></p><p class="iv-follow-a">詞表大，序列短、推理便宜，但嵌入矩陣與 softmax 變大，稀有 token 訓練不足；要在壓縮率與引數量之間取平衡。</p></li></ul></div></details>
+    nxt = Counter()
+    for w, c in word_freq.items(): nxt[merge(w, a, b)] += c
+    word_freq = nxt; merges.append((a, b))</code></pre></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼用位元組而不是字元做初始詞表？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">位元組只有 256 個，任何 Unicode 文字都能表示，永遠不會出現 UNK；代價是中文等字元要多佔幾個 token。</p></div></details></li><li><p class="iv-follow-q"><strong>編碼時為什麼不能按任意順序合併？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">merge 順序定義了詞表裡每個 token 的存在條件，先做訓練時後合併的對，就會拼出詞表裡沒有的符號。詞表外的 token 解碼時也還原不了原文，只能看到亂碼。</p></div></details></li><li><p class="iv-follow-q"><strong>詞表越大越好嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">詞表大，序列短、推理便宜，但嵌入矩陣與 softmax 變大，稀有 token 訓練不足；要在壓縮率與引數量之間取平衡。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 BPE 是統計字元頻率建詞表，實際是按相鄰符號對的頻次迭代合併，字元頻率只是間接結果。</p></li><li><p class="iv-wrong-a">編碼時按任意順序合併相鄰對，結果會拼出訓練詞表裡不存在的 token，解碼後原文對不上。</p></li></ul></div></div></section>
@@ -96,7 +98,7 @@ for _ in range(vocab_size - 256):
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

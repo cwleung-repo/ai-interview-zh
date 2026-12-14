@@ -60,7 +60,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-tags"><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><a class="iv-tag" href="../companies/meituan.html">美團</a><span class="iv-tag">1 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
 <div class="q-answer-body"><p>DPO 把 RLHF 的約束最優解解析出來，直接用偏好對做分類損失：增大 chosen 相對參考模型的 log 機率、壓低 rejected。它不需要獎勵模型和線上取樣，訓練穩定、成本低，因此在多數場景取代了 PPO。線上 RL 仍更好的情況：需要探索、獎勵可驗證且稀疏、或要最佳化多輪/工具使用的軌跡。</p><ul><li>損失：-log σ(β[log π(y_w)/π_ref(y_w) - log π(y_l)/π_ref(y_l)])，β 控制偏離參考的強度。</li><li>DPO 是離線方法：資料分佈固定，無法發現策略自己生成的新錯誤（沒有 on-policy 探索）。</li><li>PPO/GRPO 線上取樣可以最佳化“模型自己會犯的錯”，在數學、程式碼等可驗證任務上更強。</li><li>實踐：SFT → DPO 是價效比最高的對齊配方；要進一步提升推理能力再上 RLVR/GRPO。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/direct-preference-optimization-dpo" target="_blank" rel="noopener">直接偏好最佳化(DPO)</a></p></div></details>
-<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 DPO 與 PPO 等價、也能線上探索發現新錯誤，實際它只是離線擬合固定偏好集。</p></li><li><p class="iv-wrong-a">把 β 當成固定超參直接照搬論文值，不隨資料量、基座與學習率重掃。，換了基座或資料量後原值往往不再適用。</p></li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 DPO 與 PPO 等價、也能線上探索發現新錯誤，實際它只是離線擬合固定偏好集。</p></li><li><p class="iv-wrong-a">把 β 當成固定超參直接照搬論文值，不隨資料量、基座與學習率重掃。換了基座或資料量後原值往往不再適用。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="解釋 GRPO,以及為什麼在大規模下去掉價值網路很重要。" data-cat="t4">
 <span class="q-num">03</span>
 <div class="q-body">
@@ -69,7 +69,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
 <div class="q-answer-body"><p>GRPO 對同一個 prompt 取樣一組（G 個）回答，用組內獎勵的均值/標準差做歸一化得到優勢，從而去掉價值網路。省掉一個與策略同規模的模型，視訊記憶體和訓練穩定性都大幅改善，適合可驗證獎勵（對錯、透過率）的大規模 RL。</p><ul><li>優勢 Â_i = (r_i - mean(r)) / std(r)，組內比較，天然適配“同一題多個解”的設定。</li><li>沒有 critic 就不用訓練價值函式，也不用 GAE；代價是每組必須取樣多次，rollout 成本上升。</li><li>DeepSeek-R1 用它做 RLVR：獎勵是答案是否正確 + 格式，訓練出長鏈推理。</li><li>變體：Dr.GRPO（去長度偏置）、DAPO（解耦裁剪、動態取樣）等，解決長度與難度偏置。</li></ul><pre><code>Â_i = (r_i - mean(r_1..r_G)) / std(r_1..r_G)
 L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/group-relative-policy-optimization-grpo" target="_blank" rel="noopener">組相對策略最佳化(GRPO)</a></p></div></details>
-<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 GRPO 不需要取樣多條回答，可以像 DPO 一樣直接用離線偏好資料訓練，省掉 rollout。</p></li><li><p class="iv-wrong-a">把組內標準差歸一化當成無害的細節：它會放大簡單題與長答案，訓練後期更明顯，導致長度與難度雙重偏置。</p></li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 GRPO 不需要取樣多條回答，可以像 DPO 一樣直接用離線偏好資料訓練，省掉 rollout。</p></li><li><p class="iv-wrong-a">把組內標準差歸一化當成無害細節，忽略它會放大簡單題；同時把長度偏置也算到 std 頭上——長度偏置來自 token 級 1/|o_i|，兩者要分開歸因。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="從數學上解釋 LoRA 的分解。它為什麼有效?如何選擇秩 r?" data-cat="t4">
 <span class="q-num">04</span>
 <div class="q-body">
@@ -78,7 +78,7 @@ L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre><p class="q-src">原文答�
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
 <div class="q-answer-body"><p>LoRA 把權重更新約束成低秩分解 ΔW = BA，B∈R^{d×r}、A∈R^{r×k}，只訓練 A、B，凍結 W。它的依據是微調的權重更新具有低內在秩；r 通常 8–64，任務越複雜、資料越多，r 越大，但超過某個點收益遞減。</p><ul><li>引數量從 d·k 降到 r·(d+k)；7B 模型 r=16 時介面卡只有幾百萬引數。</li><li>初始化：A 高斯、B 為零，保證訓練開始時 ΔW=0，不破壞基座。</li><li>縮放 α/r 控制更新幅度；常用 α=2r。</li><li>推理可合併回 W（無額外延遲），也可保留介面卡做多工切換。</li></ul><pre><code>W&#x27; = W + (α/r)·BA,  B ∈ R^{d×r}, A ∈ R^{r×k}
 params = r·(d+k)  vs  全量 d·k</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/lora-low-rank-adaptation-of-llms" target="_blank" rel="noopener">LoRA——LLM 的低秩適配</a></p></div></details>
-<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 LoRA 介面卡可以脫離原基座單獨載入推理，實際它只是疊加在凍結權重上的增量。</p></li><li><p class="iv-wrong-a">把 r 當成效果開關，認為調大 r 一定漲點，實際只增加引數與過擬合風險。，驗證集不漲就說明只是白加引數。</p></li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 LoRA 介面卡可以脫離原基座單獨載入推理，實際它只是疊加在凍結權重上的增量。</p></li><li><p class="iv-wrong-a">把 r 當成效果開關，認為調大 r 一定漲點，實際只增加引數與過擬合風險。驗證集不漲就說明只是白加引數。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="QLoRA 是如何實現視訊記憶體降低的?它的量化權衡是什麼?" data-cat="t4">
 <span class="q-num">05</span>
 <div class="q-body">
@@ -86,7 +86,7 @@ params = r·(d+k)  vs  全量 d·k</code></pre><p class="q-src">原文答案：<
 <div class="q-tags"><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a><span class="iv-tag">2 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
 <div class="q-answer-body"><p>QLoRA 把凍結的基座量化到 4-bit NF4，只訓練半精度的 LoRA 介面卡，再用雙重量化和分頁最佳化器壓掉額外開銷，於是 7B 微調從 ~56 GB 降到 ~6 GB。權衡是反量化帶來的額外計算（約慢 20–40%）、4-bit 的精度損失，以及實現/核心依賴。</p><ul><li>NF4：16 個量化電平放在正態分佈的分位點上，比均勻 4-bit 更適合權重分佈。</li><li>雙重量化：對每 64 個權重一組的 scale 再做 8-bit 量化，7B 模型省約 0.3 GB。</li><li>分頁最佳化器：視訊記憶體不足時把最佳化器狀態換到 CPU，避免 OOM（吞吐換穩定）。</li><li>質量：原論文在多項基準上 QLoRA r=64 追平全量微調；r=16 略低但差距很小。</li></ul><p class="q-src">原文答案：<a href="https://www.youtube.com/watch?v=lnfWvX66FUk" target="_blank" rel="noopener">AI 工程詳解：LLM、RAG、MCP、Agent、微調、量化</a> · <a href="https://outcomeschool.com/blog/how-does-model-quantization-work" target="_blank" rel="noopener">模型量化是如何工作的？</a></p></div></details>
-<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 QLoRA 的介面卡可以直接合並進 4-bit 權重而無損，實際會二次量化掉精度。</p></li><li><p class="iv-wrong-a">把 NF4 說成均勻 4-bit 量化，忽略它按正態分位點放置電平的關鍵設計。，它按正態分位點放電平，量化誤差因此更接近下界。</p></li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 QLoRA 的介面卡可以直接合並進 4-bit 權重而無損，實際會二次量化掉精度。</p></li><li><p class="iv-wrong-a">把 NF4 說成均勻 4-bit 量化，忽略它按正態分位點放置電平的關鍵設計。它按正態分位點放電平，量化誤差因此更接近下界。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="比較 LoRA、prefix tuning、prompt tuning 與全量微調。分別何時選用?" data-cat="t4">
 <span class="q-num">06</span>
 <div class="q-body">
@@ -102,7 +102,7 @@ params = r·(d+k)  vs  全量 d·k</code></pre><p class="q-src">原文答案：<
 <div class="q-tags"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><span class="iv-tag">1 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
 <div class="q-answer-body"><p>災難性遺忘是微調把引數推離預訓練分佈，導致通用能力（推理、寫作、其他語言）下降。緩解：小學習率 + 少 epoch、LoRA 等引數高效方法、混入 5–20% 通用資料回放、KL 正則約束偏離、以及按能力分層的評估集。</p><ul><li>最容易被忽略的是評估：只看目標任務漲點，沒測通用能力，上線後才發現變笨。</li><li>資料配比：領域資料 + 通用指令資料混合，比純領域資料更穩。</li><li>LoRA 的低秩約束天然起到正則作用，遺忘通常小於全量微調。</li><li>已經遺忘可以用模型融合（task arithmetic）或回放部分預訓練資料恢復。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/continual-learning-in-llms" target="_blank" rel="noopener">LLM 中的持續學習</a></p></div></details>
-<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把微調後通用能力下降當成評估噪聲，實際是引數漂移造成的系統性遺忘，需要分層探針確認。</p></li><li><p class="iv-wrong-a">以為 LoRA 凍結基座所以完全不會災難性遺忘，忽略了低秩約束只是減緩漂移。，低秩約束只是減緩漂移，r 大、步數多時照樣會忘。</p></li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把微調後通用能力下降當成評估噪聲，實際是引數漂移造成的系統性遺忘，需要分層探針確認。</p></li><li><p class="iv-wrong-a">以為 LoRA 凍結基座所以完全不會災難性遺忘，忽略了低秩約束只是減緩漂移。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="提示、RAG 還是微調:請給出你的決策框架,並附上成本與延遲。" data-cat="t4">
 <span class="q-num">08</span>
 <div class="q-body">
@@ -120,7 +120,7 @@ params = r·(d+k)  vs  全量 d·k</code></pre><p class="q-src">原文答案：<
 <div class="q-answer-body"><p>bf16 全量微調 7B：權重 14 GB、梯度 14 GB、Adam 一階二階各 14 GB（bf16）或各 28 GB（fp32），合計 56 GB（bf16 狀態）、84 GB（Adam 狀態用 fp32）到約 112 GB（保留 fp32 主權重），還沒算啟用。LoRA r=16：權重 14 GB + 介面卡引數與狀態不到 0.2 GB，加上啟用約 18–20 GB。</p><ul><li>公式：每引數位元組 = 權重 2 + 梯度 2 + 最佳化器 2×狀態精度；混合精度訓練通常主權重還是 fp32，會再多 4 位元組。</li><li>7B × 16 B/引數 ≈ 112 GB（fp32 master weights + Adam m/v），所以實際全量微調往往要 8×80 GB 或 ZeRO。</li><li>LoRA 只對介面卡算梯度和最佳化器狀態，凍結部分只需權重。</li><li>啟用隨 batch×seq 增長，gradient checkpointing 用算力換視訊記憶體。</li></ul><pre><code>全量: 7e9 × (2+2+2+2) = 56 GB (bf16 states)
       7e9 × (2+2+4+4+4) ≈ 112 GB (fp32 master)
 LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
-<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 LoRA 的視訊記憶體佔用只有介面卡那麼小，忘了凍結的基座權重仍要常駐十幾 GB。</p></li><li><p class="iv-wrong-a">按每引數 4 位元組粗算全量微調視訊記憶體，漏掉梯度與最佳化器狀態，結果低估一半以上。，實際全量微調還要加上啟用與通訊緩衝。</p></li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 LoRA 的視訊記憶體佔用只有介面卡那麼小，忘了凍結的基座權重仍要常駐十幾 GB。</p></li><li><p class="iv-wrong-a">按每引數 4 位元組粗算全量微調視訊記憶體，漏掉梯度與最佳化器狀態，結果低估一半以上。實際全量微調還要加上啟用與通訊緩衝。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="什麼是 RLVR(可驗證獎勵的 RL)?它在哪些方面優於學習式獎勵模型?" data-cat="t4">
 <span class="q-num">10</span>
 <div class="q-body">
@@ -128,7 +128,7 @@ LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
 <div class="q-tags"><a class="iv-tag" href="../companies/zhipu.html">Zhipu AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a><span class="iv-tag">1 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
 <div class="q-answer-body"><p>RLVR 用可程式化驗證的獎勵（數學答案對錯、程式碼單測透過、格式合法）替代學出來的獎勵模型，訊號客觀、不可作弊、可大規模生成。它在數學、程式碼、工具呼叫等有明確判定器的任務上顯著優於獎勵模型，但對開放性寫作、主觀質量無能為力。</p><ul><li>獎勵 = 規則/執行結果，不需要人工標註偏好對，成本極低。</li><li>天然抗獎勵駭客（答案對就是對），但會誘導模型鑽規則空子（如只輸出格式正確的廢話）。</li><li>適合：競賽數學、程式碼生成、SQL 執行、結構化抽取、agent 任務成功與否。</li><li>侷限：獎勵稀疏（全錯時無梯度），需要課程學習/難度篩選；開放任務仍需人類或模型評判。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/group-relative-policy-optimization-grpo" target="_blank" rel="noopener">組相對策略最佳化(GRPO)</a></p></div></details>
-<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為規則獎勵客觀就不會被鑽空子，實際模型會攻擊答案提取正則與單測的覆蓋漏洞。，模型會專門去攻擊答案提取正則與單測覆蓋的薄弱處。</p></li><li><p class="iv-wrong-a">把 RLVR 直接用在開放式寫作上，用關鍵詞匹配當獎勵，結果模型只學會堆詞。，模型只會學會堆砌關鍵詞，評分漲而質量不漲。</p></li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為規則獎勵客觀就不會被鑽空子，實際模型會攻擊答案提取正則與單測的覆蓋漏洞。</p></li><li><p class="iv-wrong-a">把 RLVR 直接用在開放式寫作上，用關鍵詞匹配當獎勵，結果模型只學會堆詞。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="解釋 RLHF 中的獎勵駭客(reward hacking),以及各實驗室如何應對。" data-cat="t4">
 <span class="q-num">11</span>
 <div class="q-body">
@@ -136,7 +136,7 @@ LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
 <div class="q-tags"><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><span class="iv-tag">1 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
 <div class="q-answer-body"><p>獎勵駭客是策略找到獎勵模型的漏洞、拿到高分卻不符合真實意圖，典型如堆砌關鍵詞、無腦變長、討好式回答、偽造引用。應對：獎勵模型整合與定期重訓、KL 懲罰、長度歸一化、用可驗證獎勵替代主觀獎勵、以及紅隊式對抗評估。</p><ul><li>Goodhart 定律：指標一旦成為目標就不再是好指標。</li><li>長度偏置最常見：獎勵模型偏好長答案，策略就學會囉嗦；用長度歸一化或成對比較控制。</li><li>開放式任務可用“憲法式”原則 + AI 反饋，但仍需人工抽檢。</li><li>監控：訓練中定期用未見過的評估集和人工盲評，別隻看 reward 曲線。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/reinforcement-learning-from-human-feedback-rlhf" target="_blank" rel="noopener">基於人類反饋的強化學習(RLHF)</a></p></div></details>
-<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為只有人工偏好模型會被黑、規則獎勵安全，實際模型會去攻擊判定器與測試用例。，規則獎勵同樣會被鑽空子，只是攻擊面從偏好模型換成了判定器。</p></li><li><p class="iv-wrong-a">看到 reward 曲線穩步上升就認為對齊訓練成功，不查留出集勝率與長度分佈。，還要同時看留出集勝率與長度分佈是否同步漂移。</p></li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為只有人工偏好模型會被黑、規則獎勵安全，實際模型會去攻擊判定器與測試用例。規則獎勵同樣會被鑽空子，只是攻擊面從偏好模型換成了判定器。</p></li><li><p class="iv-wrong-a">看到 reward 曲線穩步上升就認為對齊訓練成功，不查留出集勝率與長度分佈。還要同時看留出集勝率與長度分佈是否同步漂移。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="什麼是蒸餾?如何用大模型構建一個強的小模型?" data-cat="t4">
 <span class="q-num">12</span>
 <div class="q-body">
@@ -157,7 +157,7 @@ LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

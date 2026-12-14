@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">编码与数据结构</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t9.html">编码与数据结构</a></dd></div>
-<div><dt>出现于</dt><dd>2 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>在 logits 向量上实现 top-k、top-p 与温度采样。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -62,11 +58,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 kth = torch.topk(logits, k).values[..., -1:]
 logits = logits.masked_fill(logits &lt; kth, float(&#x27;-inf&#x27;))
 probs = logits.softmax(-1)
-cum = probs.cumsum(-1)
-logits = logits.masked_fill(cum - probs &gt; p, float(&#x27;-inf&#x27;))
-next_token = torch.multinomial(logits.softmax(-1), 1)</code></pre></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>温度能改变 token 的排序吗？</strong></p><p class="iv-follow-a">不能，温度是单调变换，只改分布的陡峭程度；两个 token 的相对大小不变，变的是采样落到谁头上的概率，排序本身不动，所以别指望靠降温把错 token 排到第一。</p></li><li><p class="iv-follow-q"><strong>top-p 和 top-k 一起用，先做哪个？</strong></p><p class="iv-follow-a">先 top-k 再 top-p，两者都作用在分数上、互不冲突；反过来也行，但 top-p 阈值会因 k 截断而改变含义，需重新归一化。</p></li><li><p class="iv-follow-q"><strong>温度设为 0 还走采样会怎样？</strong></p><p class="iv-follow-a"><code>logits/0</code> 得到 inf 或 NaN，softmax 后是 NaN 或全零；正确做法是直接 argmax，或用极小正数接受近贪心行为。</p></li></ul></div></details>
+sorted_probs, sorted_idx = probs.sort(descending=True)
+cum = sorted_probs.cumsum(-1)
+sorted_probs = sorted_probs.masked_fill(cum - sorted_probs &gt; p, 0)
+sorted_probs = sorted_probs / sorted_probs.sum(-1, keepdim=True)
+choice = torch.multinomial(sorted_probs, 1)
+next_token = sorted_idx.gather(-1, choice)</code></pre></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>温度能改变 token 的排序吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能，温度是单调变换，只改分布的陡峭程度；两个 token 的相对大小不变，变的是采样落到谁头上的概率，排序本身不动，所以别指望靠降温把错 token 排到第一。</p></div></details></li><li><p class="iv-follow-q"><strong>top-p 和 top-k 一起用，先做哪个？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先 top-k 再 top-p，两者都作用在分数上、互不冲突；反过来也行，但 top-p 阈值会因 k 截断而改变含义，需重新归一化。</p></div></details></li><li><p class="iv-follow-q"><strong>温度设为 0 还走采样会怎样？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a"><code>logits/0</code> 得到 inf 或 NaN，softmax 后是 NaN 或全零；正确做法是直接 argmax，或用极小正数接受近贪心行为。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为温度越高输出越有创造力，超过适当范围后只是更随机，事实错误率同步上升，多样性应靠 top-p 调。</p></li><li><p class="iv-wrong-a">以为 top-p 的 p 越大输出越确定，实际 p 越大保留的候选集合越大、输出越随机。</p></li></ul></div></div></section>
@@ -98,7 +98,7 @@ next_token = torch.multinomial(logits.softmax(-1), 1)</code></pre></div></detail
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

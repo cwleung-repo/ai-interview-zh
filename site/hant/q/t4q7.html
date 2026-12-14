@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微調後訓練與對齊</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t4.html">微調後訓練與對齊</a></dd></div>
-<div><dt>出現於</dt><dd>10 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先問問題型別</h3><p>先判斷缺的是知識還是行為：知識會變、要引用、要權限，選 RAG；格式、語氣、術語、拒答策略這類行為，微調更划算。兩者都有就先 RAG 保證事實，再用 LoRA 調行為，別指望一個手段全包。判斷不清時先做提示基線，一週內就能看出瓶頸在哪。反過來，若問題是「模型不懂我們的縮寫」，那多半是術語與行為，檢索層解決不了。</p><h3>成本的排序</h3><p>提示工程最便宜，只有 token 成本；RAG 要索引、嵌入與檢索服務；LoRA 要標註、訓練與評估；全量或繼續預訓練要 GPU 叢集與重新對齊。總擁有成本還要算每次呼叫 token 與長期維護評估集的投入。訓練成本常被高估，維護成本常被低估。算總成本時把評估集的維護人力算進去，往往比訓練卡時更貴。</p><h3>延遲的排序</h3><p>合併後的 LoRA 與基座同價，延遲最低；RAG 多一次檢索與重排，通常增加幾十到幾百毫秒；超長 few-shot 提示最貴，prefill 隨時長線性增長。延遲預算緊時，微調常比堆提示更省。RAG 的尾延遲波動也更大，因為依賴外部檢索系統。若檢索與生成序列，端到端延遲是兩者之和，快取只能壓掉重複查詢。</p><h3>混合的常見形態</h3><p>生產裡多是組合：RAG 提供證據，LoRA 教會模型「只用給定證據作答並輸出引用」。這種組合把知識更新留給檢索，把行為穩定性交給微調，兩邊可獨立迭代，故障也能分開歸因，代價是評估要同時覆蓋檢索與生成兩層。評估時要能分別關掉檢索或介面卡做消融，否則說不清收益來自哪一層；上線後索引與介面卡版本也要各自可回滾。</p><h3>最容易踩的坑</h3><p>用微調灌知識：模型記住的是措辭而不是事實，問法一變就錯，還會自信地編造；反過來用 RAG 解決格式問題，會把複雜度堆到 prompt 上，長尾一多就崩。判斷辦法很簡單：把同一批問題換個問法，若微調模型明顯退化，就是記住了措辭。選錯手段比選錯模型更常見，也更容易在專案後期才暴露，用一組改寫樣本就能提前發現。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>判斷標準：知識型 → RAG；能力型（遵循複雜格式、特定推理風格）→ 微調；兩者都有 → 先 RAG 再 LoRA。</li><li>RAG 的優勢是可更新、可引用、可權限控制；微調的知識更新要重訓，且容易幻覺。</li><li>成本要算總擁有成本：資料標註、訓練、評估、部署、以及每次呼叫的 token。</li><li>常見錯誤：用微調灌知識——模型記住的是措辭不是事實，問法一變就錯。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼微調不適合灌知識？</strong></p><p class="iv-follow-a">引數裡存的是分佈與措辭關聯，不是可檢索的事實條目；知識更新要重訓，模型也給不出處，問法一變就答錯，還會把鄰近知識混成幻覺。</p></li><li><p class="iv-follow-q"><strong>RAG 延遲太高，能用微調替代嗎？</strong></p><p class="iv-follow-a">如果問題真是缺知識，微調替代不了，只能最佳化檢索鏈路：快取、並行、減少重排。微調能替代的是行為部分，比如讓模型更會用短上下文。</p></li><li><p class="iv-follow-q"><strong>什麼時候值得做繼續預訓練？</strong></p><p class="iv-follow-a">當領域語料規模足夠大、術語與語法差異明顯、且有算力重做對齊時。否則 LoRA 加領域指令資料就夠，繼續預訓練容易沖掉原有能力且成本高。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼微調不適合灌知識？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">微調能把片段記進引數，但更新不可靠、無法溯源、換問法易失敗、會與舊知識衝突；知識更新要重訓，模型也給不出處，問法一變就答錯，還會把鄰近知識混成幻覺。</p></div></details></li><li><p class="iv-follow-q"><strong>RAG 延遲太高，能用微調替代嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">如果問題真是缺知識，微調替代不了，只能最佳化檢索鏈路：快取、並行、減少重排。微調能替代的是行為部分，比如讓模型更會用短上下文。</p></div></details></li><li><p class="iv-follow-q"><strong>什麼時候值得做繼續預訓練？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">當領域語料規模足夠大、術語與語法差異明顯、且有算力重做對齊時。否則 LoRA 加領域指令資料就夠，繼續預訓練容易沖掉原有能力且成本高。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為把企業文件拿來微調就等於讓模型記住了這些知識，可以不用檢索，問法一變就露餡。</p></li><li><p class="iv-wrong-a">把 RAG 當成解決格式與風格問題的手段，不斷往 prompt 裡堆規則，長尾一多就崩。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

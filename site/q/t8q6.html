@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t8.html">AI 系统设计</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t8.html">AI 系统设计</a></dd></div>
-<div><dt>出现于</dt><dd>2 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>为拥有数千张表的数仓设计一个 Text-to-SQL 系统。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>schema 检索</h3><p>几千张表不可能全塞进 prompt，先做 schema linking：用表描述、列名与历史 query 的嵌入召回几十张候选表，再补上主外键与常用 join 路径。同时索引列值，枚举、城市、产品名往往不在列名里而在数据里，WHERE 条件的正确性高度依赖这层值检索。</p><h3>生成与候选</h3><p>固定方言，Spark、BigQuery、DuckDB 的语法差异不能靠模型猜；用相似问题的 (question, SQL) 对做 few-shot，采样多条候选而不是只取一条。候选之间用执行结果投票比字符串相似度投票可靠，因为同一语义可以写出完全不同的 SQL，文本比对会把正确查询判错。</p><h3>校验与执行</h3><p>生成后先过语法解析与表列存在性检查，再用只读账号在沙箱执行，带超时与扫描量上限。结果为空或行数异常时不要直接返回，先判断是条件写错、时间范围错，还是数据本身为空，再决定改写或如实解释，否则用户会以为查询功能坏了。改写次数要设上限，避免自我修正把 token 预算烧光。</p><h3>安全</h3><p>权限做在数据库侧：只读账号、行级权限视图、禁止跨库 join，而不是靠 prompt 写一句不要查工资表。查询要限扫描量与超时，防止一个笛卡尔积拖垮数仓；结果附带生成的 SQL 与口径说明，方便用户核对，也让越权尝试留下审计记录。返回行数也要有上限，防止一次导出把前端或下游拖垮。</p><h3>评估</h3><p>执行准确率 EX 是主指标，但要看结果集匹配而不只是 SQL 文本相同；再分层统计单表、多表 join、嵌套聚合的通过率，找出系统性弱点。线上用人工可用率与追问率补充，因为有些 SQL 能跑通，口径却对业务没有意义。跨表 join 的错法要单独统计，它多半源于 schema linking 而不是模型能力。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>schema 检索用表描述 + 列名 + 历史 query 的嵌入；带上主外键与示例值。</li><li>few-shot 用相似问题的 (question, SQL) 对；方言（Spark/BigQuery）要固定。</li><li>安全：只读账号、行级权限、查询超时与扫描量上限。</li><li>评估：执行准确率（EX）、结果集匹配、以及人工可用率。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么不能把全部 schema 放进 prompt？</strong></p><p class="iv-follow-a">几千张表加列描述会远超上下文，注意力也会分散到无关表；先检索候选表再拼，既省 token、也提高选表准确率，单次调用成本更可控。</p></li><li><p class="iv-follow-q"><strong>结果为空时怎么判断是 SQL 错还是没数据？</strong></p><p class="iv-follow-a">去掉一个过滤条件做对照查询，或先对基础表跑 count 看有没有数据；两者结合能区分条件过严与数据缺失，再决定改写还是如实告知。</p></li><li><p class="iv-follow-q"><strong>怎么防止 Text-to-SQL 被用来越权查询？</strong></p><p class="iv-follow-a">权限落在数据库视图与只读账号上，网关只允许查白名单表；prompt 层的劝阻只能防误操作，越权拦截必须由数据库完成，网关只负责记录审计日志。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么不能把全部 schema 放进 prompt？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">几千张表加列描述会远超上下文，注意力也会分散到无关表；先检索候选表再拼，既省 token、也提高选表准确率，单次调用成本更可控。</p></div></details></li><li><p class="iv-follow-q"><strong>结果为空时怎么判断是 SQL 错还是没数据？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">去掉一个过滤条件做对照查询，或先对基础表跑 count 看有没有数据；两者结合能区分条件过严与数据缺失，再决定改写还是如实告知。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么防止 Text-to-SQL 被用来越权查询？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">权限落在数据库视图与只读账号上，网关只允许查白名单表；prompt 层的劝阻只能防误操作，越权拦截必须由数据库完成，网关只负责记录审计日志。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">让模型生成的 SQL 直接连生产库执行，没有只读账号、超时与扫描量限制，一次误查就可能拖垮数仓。</p></li><li><p class="iv-wrong-a">只比较 SQL 文本与标准答案是否一致，语义等价但写法不同的正确查询会被判错，指标因此失真。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

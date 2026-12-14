@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t3.html">Agent 與工具呼叫</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t3.html">Agent 與工具呼叫</a></dd></div>
-<div><dt>出現於</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>你的 agent 跑久了之後跑偏了，還很自信地在做錯的事。請診斷。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>漂移怎麼發生</h3><p>跑偏通常不是突然的，而是某一步的結論超出了當時證據，之後每輪都把它當前提。常見起點是誤讀工具返回、把摘要當成原文、或子目標完成後沒有回到主目標。模型越自信，往往說明錯誤前提已經被反覆引用固化，而不是它對答案真有把握。這時追問也很難問出問題，因為它已經把錯誤前提當成了已知事實。</p><h3>從 trace 定位</h3><p>沿 trace 逐步對照計劃與觀察，找第一步結論強於證據的位置，那之後基本都是連鎖錯誤。看當時的上下文是否被截斷、觀察是否被誤解析、有沒有未驗證的假設被寫進狀態。定位到起點再談修復，否則改提示只是治標，換個任務又會以同樣方式跑偏，同一個 bug 會反覆出現。</p><h3>線上糾偏</h3><p>每若干步重述一次目標與已完成事項，讓模型重新對齊；關鍵事實要求附來源，沒有來源的標為待驗證。發現偏離時回滾到最後可信狀態重跑，而不是在錯誤前提上繼續修補。必要時中斷並升級人工，繼續跑只會讓錯誤前提被更多輪引用，修復成本更高，而且錯誤前提可能已經寫進外部狀態。</p><h3>架構層預防</h3><p>把目標和已完成清單寫到外部狀態，每次從那裡重讀，不依賴上下文記憶；限制單步觀察長度並做壓縮，壓縮時必須保留原始目標。關鍵決策落盤而不是隻存在對話裡，這樣回滾才有錨點可退。目標是讓跑偏可檢測、可回退，而不是假設它不會發生，這也是長任務能夠收斂的前提。</p><h3>用測試暴露</h3><p>構造長鏈任務並注入干擾：無關的長文件、偶發失敗的工具、前後矛盾的兩份資料，看它是否仍收斂到正確結果。迴歸集要覆蓋中途被糾正後能否改回來，這一類最容易退化。只看單輪問答測不出漂移，必須放到多步任務上跑。等線上暴露時，往往已經執行了錯誤動作，代價遠不止延遲。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>常見機制：錯誤摘要進入長期記憶 → 後續每輪都基於錯誤前提；或上下文被長工具輸出擠佔，原始目標被擠出視窗。</li><li>修復：每 N 步重述目標與已完成事項（scratchpad 重寫）、對關鍵事實要求引用來源、錯誤時回滾到最後可信狀態。</li><li>加“自我檢查”步驟：讓模型列出當前假設與證據，缺證據的假設標為待驗證。</li><li>工程：限制單步 observation 長度、定期壓縮並保留原始目標、關鍵決策寫外部狀態而非依賴上下文。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>怎麼找第一步偏離？</strong></p><p class="iv-follow-a">沿 trace 對照每步計劃與證據，找結論強於證據的那一步；其後多為連鎖錯誤，修後面沒用。回到起點重跑，才知道原計劃是否本身就錯了。</p></li><li><p class="iv-follow-q"><strong>為什麼要週期性重述目標？</strong></p><p class="iv-follow-a">長上下文裡原始指令會被擠出，或被後續摘要改寫成另一個版本。週期性重述目標能把注意力拉回主目標，也順便暴露已完成與未完成之間的差異。</p></li><li><p class="iv-follow-q"><strong>怎麼測長程任務的魯棒性？</strong></p><p class="iv-follow-a">構造含干擾文件、偶發工具失敗、矛盾資料的長鏈任務，看是否仍收斂，並測被糾正後能否改回。單輪問答測不出這類問題，必須在多步任務上跑。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎麼找第一步偏離？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">沿 trace 對照每步計劃與證據，找結論強於證據的那一步；其後多為連鎖錯誤，修後面沒用。回到起點重跑，才知道原計劃是否本身就錯了。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼要週期性重述目標？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">長上下文裡原始指令會被擠出，或被後續摘要改寫成另一個版本。週期性重述目標能把注意力拉回主目標，也順便暴露已完成與未完成之間的差異。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼測長程任務的魯棒性？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">構造含干擾文件、偶發工具失敗、矛盾資料的長鏈任務，看是否仍收斂，並測被糾正後能否改回。單輪問答測不出這類問題，必須在多步任務上跑。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">agent 跑偏時通常會表現出猶豫，從回答的置信度高低就能直接看出它已經不可靠。</p></li><li><p class="iv-wrong-a">只要底層模型足夠強，長任務裡就不會把早期的錯誤前提一路帶下去，不需要外部狀態校驗。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

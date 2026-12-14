@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服務與 GPU 效能</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t1.html">推理服務與 GPU 效能</a></dd></div>
-<div><dt>出現於</dt><dd>4 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>你如何把 LLM 服務成本降低 10 倍？請列舉所有可用的手段並排序。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先建成本模型</h3><p>成本大致等於輸入 token 數與輸出 token 數分別乘以單價，再按請求數累加；快取命中相當於把輸入單價打折。沒有這個模型，最佳化就只能憑感覺，容易在佔比很小的項上花大力氣。先把賬單拆到每類請求，再決定動哪裡，否則省下來的錢可能來自最不重要的那一項。</p><h3>按投入產出排槓桿</h3><p>最先做的通常是減少 token：壓縮 prompt、限制輸出長度、提高快取命中，成本幾乎線性下降且不改模型。其次是量化和提高 GPU 利用率，兩者疊加常見數倍收益；路由到小模型和投機解碼再往後，因為會引入質量與複雜度風險。順序反了，就會先做最難、收益最小的事。</p><h3>利用率是最便宜的槓桿</h3><p>GPU 利用率從三成提到七成，等於同樣的錢多出一倍多產能，通常比換硬體或改模型更快見效。做法是連續批處理、字首快取、合理的 max_num_seqs 和混部；但要留 headroom，否則 p99 會先崩。利用率提升有上限，超過拐點後延遲成本增長得比省錢快。</p><h3>隱性成本在尾部</h3><p>失敗重試、超時重發、agent 的無效迴圈、超長上下文，這些在平均值裡看不出來，卻可能是賬單的大頭。給每個請求打上 token 與重試計數，按租戶和場景拆開看，才能定位真正的成本來源。只看 GPU 小時數，會漏掉這些成倍放大的部分，而它們才是賬單裡增長最快的項。</p><h3>失敗模式</h3><p>只壓 GPU 單價不看 token 量，結果 prompt 變長、總成本反升；為了省錢降精度導致質量回歸，重試和人工兜底更貴；只最佳化峰值吞吐而忽略 goodput，賬單降了但 SLO 破了。降本的目標是單位有效產出的成本，而不是某一張卡的小時價。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>先測量：把成本拆成 prefill token、decode token、快取命中率、GPU 空閒率，否則最佳化會打空。</li><li>最快見效的往往是“少發 token”：提示壓縮、快取、結構化輸出限制長度，成本直接按 token 線性下降。</li><li>量化 + 連續批處理通常就能拿到 3–5 倍；再疊加路由與蒸餾才能到 10 倍。</li><li>不要忽略尾部和重試：失敗重試、超長上下文、無效 agent 迴圈是隱性成本大頭。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼減少 token 通常比換硬體有效？</strong></p><p class="iv-follow-a">成本對 token 數近似線性，壓掉三成輸入就直接省三成；換硬體受限於利用率和頻寬，且要遷移與驗證，投入產出往往更差，而且不需要改模型。</p></li><li><p class="iv-follow-q"><strong>快取命中如何折算成錢？</strong></p><p class="iv-follow-a">命中部分省掉 prefill 的算力與時間，相當於這部分輸入 token 按更低單價計費；命中率越高，同樣的 GPU 能服務的請求越多。</p></li><li><p class="iv-follow-q"><strong>為什麼 goodput 更適合做成本指標？</strong></p><p class="iv-follow-a">峰值吞吐可以在犧牲延遲的前提下刷出來，實際能交付的請求更少；按滿足 SLO 的請求折算單位成本，才反映真實的經濟性與服務能力。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼減少 token 通常比換硬體有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">成本對 token 數近似線性，壓掉三成輸入就直接省三成；換硬體受限於利用率和頻寬，且要遷移與驗證，投入產出往往更差，而且不需要改模型。</p></div></details></li><li><p class="iv-follow-q"><strong>快取命中如何折算成錢？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">命中部分省掉 prefill 的算力與時間，相當於這部分輸入 token 按更低單價計費；命中率越高，同樣的 GPU 能服務的請求越多。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 goodput 更適合做成本指標？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">峰值吞吐可以在犧牲延遲的前提下刷出來，實際能交付的請求更少；按滿足 SLO 的請求折算單位成本，才反映真實的經濟性與服務能力。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">降本只能靠換更便宜的 GPU，token 數、快取命中率和利用率這些因素影響都不大。</p></li><li><p class="iv-wrong-a">量化後成本一定按位寬比例下降，INT4 的成本應該就是 bf16 成本的四分之一。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

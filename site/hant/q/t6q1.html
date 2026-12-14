@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t6.html">安全安保與負責任 AI</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t6.html">安全安保與負責任 AI</a></dd></div>
-<div><dt>出現於</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>講講 LLM 應用的 OWASP Top 10，以及哪些在實踐中真的會造成危害。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先排序再背清單</h3><p>OWASP LLM Top 10 是分類框架，不是檢查表。答題時按“影響 × 可能性”排序：提示注入疊加過度代理、輸出未淨化、供應鏈、敏感資訊洩露通常排在最前，因為它們已經在真實產品裡造成過事故。順序比完整性重要，能把清單講成優先順序，才說明你參加過上線評審。</p><h3>組合風險最致命</h3><p>單條往往可控，組合起來才出事：能讀郵件加能發 HTTP 請求等於資料外洩通道；能檢索外部網頁加能呼叫寫介面等於間接注入落地。評估時要看權限的組合矩陣，而不是逐條打勾。這張矩陣畫不出來，通常說明權限邊界本來就沒有設計過，只是靠流程裡的默契在維持。</p><h3>每條配一個可測控制</h3><p>注入對應指令層級與工具白名單；敏感資訊洩露對應輸入最小化與日誌寫入前脫敏；供應鏈對應依賴鎖定、SBOM 與模型來源校驗；不當輸出處理對應按上下文編碼與引數化查詢；無邊界消耗對應 token、步數與併發配額。控制必須能被測試驗證，否則只是一段文件。這一條在評審裡最容易被追問到具體配置與責任人。</p><h3>常被低估的兩項</h3><p>系統提示洩露本身危害有限，但它暴露護欄邏輯與內部工具名，等於給攻擊者一張地圖，後續攻擊可以精準繞開。向量與嵌入弱點包括跨租戶檢索串資料與嵌入反演，必須在索引層做租戶隔離與欄位過濾。這兩項在檢查表裡權重低，出事時卻最難收場，也最難向業務方解釋。</p><h3>答題結構</h3><p>一句威脅模型、三條最高優先順序風險、每條的控制與驗證方法，最後說殘餘風險怎麼監控。這個結構比把十個英文條目念一遍更能體現判斷力，也能自然帶出你實際卡過的上線取捨。面試官追問時，你答的是為什麼這樣排、代價是什麼，而不是背下來的英文名詞與教科書定義。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>過度代理（excessive agency）常和注入組合：能讀郵件 + 能發請求 = 資料外洩。</li><li>不當輸出處理：把模型輸出直接拼進 SQL/HTML/shell，等於把 LLM 變成注入入口。</li><li>無邊界消耗：沒有 token/步數上限，被刷或死迴圈會直接燒錢。</li><li>答題時按“影響 × 可能性”排序，並給出對應控制，而不是背清單。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼“過度代理”經常排在注入之後？</strong></p><p class="iv-follow-a">注入是入口，過度代理是放大器。沒有過寬權限，注入最多騙出一段錯文字；有了寫介面與出網能力，同樣的注入就變成資料外洩或破壞動作，危害等級直接跳一檔。</p></li><li><p class="iv-follow-q"><strong>輸出未淨化具體會造成什麼？</strong></p><p class="iv-follow-a">把模型輸出直接拼進 SQL、HTML、shell 或模板，等於讓模型成為注入入口。使用者可透過被投毒的檢索內容影響輸出，進而讀寫資料庫、執行命令或竊取會話。</p></li><li><p class="iv-follow-q"><strong>如果只能先修一項，你選哪個？</strong></p><p class="iv-follow-a">先收緊工具與出站權限，它能一次性切斷多條危害鏈；過濾與分類器可以迭代，權限事故往往不可逆，修復成本也最高，且常牽涉架構改動。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼“過度代理”經常排在注入之後？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">注入是入口，過度代理是放大器。沒有過寬權限，注入最多騙出一段錯文字；有了寫介面與出網能力，同樣的注入就變成資料外洩或破壞動作，危害等級直接跳一檔。</p></div></details></li><li><p class="iv-follow-q"><strong>輸出未淨化具體會造成什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">把模型輸出直接拼進 SQL、HTML、shell 或模板，等於讓模型成為注入入口。使用者可透過被投毒的檢索內容影響輸出，進而讀寫資料庫、執行命令或竊取會話。</p></div></details></li><li><p class="iv-follow-q"><strong>如果只能先修一項，你選哪個？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先收緊工具與出站權限，它能一次性切斷多條危害鏈；過濾與分類器可以迭代，權限事故往往不可逆，修復成本也最高，且常牽涉架構改動。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 OWASP LLM Top 10 當成合規清單一次性打勾，而不按影響與可能性排序。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

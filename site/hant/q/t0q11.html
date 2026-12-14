@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 內部機制與架構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t0.html">LLM 內部機制與架構</a></dd></div>
-<div><dt>出現於</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。各自在什麼情況下會失效？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -58,9 +54,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>貪婪每步取 argmax，確定但易復讀；束搜尋保留 k 條候選，適合翻譯等有唯一答案的任務，開放生成會平淡；top-k 固定截斷 k 個候選；top-p 按累積機率截斷，隨分佈形狀自適應；溫度縮放 logits 改變分佈陡峭度。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>取樣與搜尋不同目標</h3><p>最大似然解碼追求整句機率最高，但開放生成裡機率最高的句子往往平淡、重複；取樣則從分佈裡抽，犧牲確定性換多樣性。翻譯、抽取這類有唯一答案的任務適合搜尋，創作和對話適合取樣。選錯方向比調參更致命，因為引數只能在既定解碼目標內微調，這也是產品與研究的常見分歧點。</p><h3>溫度與截斷的作用</h3><p>溫度是給 logits 除以 T 再 softmax：T&lt;1 讓分佈更尖，T&gt;1 更平；top-k 固定保留前 k 個，top-p 保留累積機率達到 p 的最小集合，後者隨分佈形狀自適應。repetition penalty 一類是在 logits 上做後處理，和截斷策略正交，疊在一起調很容易互相抵消。</p><h3>約束解碼更可靠</h3><p>要求模型輸出 JSON 時，靠 prompt 請求格式會偶發失敗；約束解碼把語法或 schema 編譯成狀態機，在每一步把非法 token 的 logit 置為負無窮，從而保證結構合法。代價是每步多一次掩碼計算，且約束過嚴會讓模型無法表達必要內容。</p><h3>投機與取樣的相容</h3><p>投機取樣能保持目標分佈，前提是 draft 與 target 使用同一 tokenizer/詞表，並嚴格按 target 的機率做接受/拒絕；同一套截斷規則只是效率上的便利。若 target 用了 top-p 而 draft 沒截斷，接受率會下降，但只要驗證按 target 分佈計算 min(1,p/q)，目標分佈不會變。溫度大於 0 時，驗證也要按同一溫度做拒絕取樣。</p><h3>失敗模式</h3><p>溫度設為 0 也不保證可復現：batch 組成、kernel 非確定性、MoE 路由都會讓結果漂移。約束解碼與 top-p 同時開啟時，合法 token 可能全被截掉，出現空輸出或卡死；重複懲罰過強則會讓模型刻意迴避常用詞，句子變得彆扭。這類問題只能靠固定種子和小步對比復現。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>貪婪/溫度為 0：可復現，但容易迴圈、缺乏多樣性，不適合創作。</li><li>束搜尋：最大化序列機率，BLEU 類指標好，但開放對話會退化成安全廢話，且成本 ×k。</li><li>top-k：k 固定，分佈平坦時截掉合理候選、分佈尖銳時引入垃圾；top-p（nucleus）按累積機率 p 截斷，更自適應，通常 p=0.9–0.95。</li><li>溫度與 top-p 會互相影響：高溫 + 低 top-p 常常等於把尾部噪聲放大後再硬截斷，調參要一起看。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>top-p 和 top-k 哪個更好？</strong></p><p class="iv-follow-a">沒有絕對優劣。top-p 隨分佈自適應，適合開放生成；top-k 行為可預測，適合需要穩定多樣性的場景。兩者疊加時先截斷再歸一化，順序會影響結果。</p></li><li><p class="iv-follow-q"><strong>為什麼 beam search 在對話裡效果差？</strong></p><p class="iv-follow-a">它最佳化的是整句機率，容易選出最安全、最泛化的回答，缺乏具體資訊；beam 之間多樣性也低，多輪對話會顯得敷衍，尤其在開放話題上。</p></li><li><p class="iv-follow-q"><strong>約束解碼會影響模型質量嗎？</strong></p><p class="iv-follow-a">合法但機率低的 token 被強行保留時，模型可能被迫在不自然的位置繼續；約束越複雜，質量損失越明顯，通常只在結構化抽取這類任務上用。</p></li></ul></div></details>
+<div class="iv-answer-body iv-prose"><ul><li>貪婪/溫度為 0：可復現，但容易迴圈、缺乏多樣性，不適合創作。</li><li>束搜尋：最大化序列機率，BLEU 類指標好，但開放對話會退化成安全廢話，且成本 ×k。</li><li>top-k：k 固定，分佈平坦時截掉合理候選、分佈尖銳時引入垃圾；top-p（nucleus）按累積機率 p 截斷，更自適應，通常 p=0.9–0.95。</li><li>溫度與 top-p 會互相影響：高溫先把分佈拉平、抬高尾部機率，低 top-p 再把尾部截掉，調參要一起看。</li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>top-p 和 top-k 哪個更好？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">沒有絕對優劣。top-p 隨分佈自適應，適合開放生成；top-k 行為可預測，適合需要穩定多樣性的場景。兩者疊加時先截斷再歸一化，順序會影響結果。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 beam search 在對話裡效果差？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它最佳化的是整句機率，容易選出最安全、最泛化的回答，缺乏具體資訊；beam 之間多樣性也低，多輪對話會顯得敷衍，尤其在開放話題上。</p></div></details></li><li><p class="iv-follow-q"><strong>約束解碼會影響模型質量嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">合法但機率低的 token 被強行保留時，模型可能被迫在不自然的位置繼續；約束越複雜，質量損失越明顯，通常只在結構化抽取這類任務上用。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">溫度越高模型越準確、創造力越好，所以開放生成應該把溫度調到最高值，以激發更多靈感。</p></li><li><p class="iv-wrong-a">設定 temperature=0 就能完全復現同一輸出，與 batch 和 kernel 無關。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

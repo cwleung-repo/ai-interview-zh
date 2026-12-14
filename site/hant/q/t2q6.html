@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 與檢索</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t2.html">RAG 與檢索</a></dd></div>
-<div><dt>出現於</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>嵌入檢索中的語義漂移(semantic drift)由什麼引起？如何檢測？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>近鄰不等於相關</h3><p>嵌入空間裡的距離只表示在訓練分佈下語義相近，不表示對當前任務有用。語義漂移就是這種錯位：查詢和文件向量很近，但文件答的不是這個問題。它通常不是模型壞了，而是語料分佈和模型的訓練分佈對不上，所以換更大的模型往往也修不好，它更像資料與索引的問題，而不是模型容量問題。</p><h3>幾個常見成因</h3><p>領域術語被模型當成通用詞、長文件被截斷後池化成一個大雜燴向量、多語言混在同一個索引、以及嵌入模型悄悄升級，都會造成漂移。最隱蔽的是長文件：一段裡講了五個主題，平均後的向量和任何一個主題都不接近，檢索時既可能命中也可能完全不命中，表現為隨機性。查詢側缺限定詞同樣會讓向量落到寬泛區域。</p><h3>怎麼發現</h3><p>離線靠困難負樣本集：專門收集高分但不相關的配對，看新模型是否把它們壓下去。線上按 query 型別分桶監控 recall、零結果率、引用點選率，再監控嵌入均值與協方差的變化。失敗案例聚類常能直接暴露是哪一類語義被混淆，比看總均值有效得多，也能直接變成新的困難負樣本。</p><h3>怎麼緩解</h3><p>短期用混合檢索和重排糾偏，讓詞面訊號把跑偏的語義拉回來。中期做領域對比學習微調，用困難負樣本訓練，並保留通用集防退化。也可以按語言、產品線分索引，減少一個空間裡塞太多主題。查詢側做實體擴充套件能補上缺失的限定詞，這是最便宜的一招，不需要重訓模型。</p><h3>版本要當變更管理</h3><p>換嵌入模型等於換整個向量空間，舊索引和新查詢不可混用，必須全量重嵌並重跑評估集。穩妥做法是雙寫影子索引、並行對比一段時間再切流量。很多線上事故就發生在只升了模型沒重建索引這種靜默變更上，而且現象是相關性突然變差，很難第一時間歸因，容易被當成資料問題排查很久。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>典型表現：查詢“退款政策”召回“退貨物流”，向量很近但答非所問。</li><li>檢測：構造 hard negatives 評估集；線上按 query 型別分桶看 recall 與點選率；監控嵌入均值/協方差的漂移。</li><li>緩解：領域微調嵌入模型、加關鍵詞混合檢索、用 reranker 糾偏、按語言/領域分索引。</li><li>版本升級要重新跑評估集，嵌入模型換代常是“靜默故障”的來源。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>升級嵌入模型為什麼必須全量重嵌？</strong></p><p class="iv-follow-a">不同模型的向量空間不可比較，混用會讓近鄰關係完全錯亂。舊向量留在庫裡就是一批隨機噪聲，查詢再準也召不回正確文件，只能全量重建。</p></li><li><p class="iv-follow-q"><strong>線上怎麼儘早發現漂移？</strong></p><p class="iv-follow-a">監控召回分數分佈與零結果率的分桶變化，結合追問率和差評聚類。只看總均值會被熱門 query 掩蓋，長尾壞了也看不出來，分桶才看得出是哪類問題退化。</p></li><li><p class="iv-follow-q"><strong>微調嵌入模型有什麼風險？</strong></p><p class="iv-follow-a">小資料集容易過擬合到評估集，通用語義能力退化。要留通用測試集和困難負樣本，並監控跨領域召回是否下降，否則會換來領域內漲分、整體變差。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>升級嵌入模型為什麼必須全量重嵌？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不同模型的向量空間不可比較，混用會讓近鄰關係完全錯亂。舊向量留在庫裡就是一批隨機噪聲，查詢再準也召不回正確文件，只能全量重建。</p></div></details></li><li><p class="iv-follow-q"><strong>線上怎麼儘早發現漂移？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">監控召回分數分佈與零結果率的分桶變化，結合追問率和差評聚類。只看總均值會被熱門 query 掩蓋，長尾壞了也看不出來，分桶才看得出是哪類問題退化。</p></div></details></li><li><p class="iv-follow-q"><strong>微調嵌入模型有什麼風險？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">小資料集容易過擬合到評估集，通用語義能力退化。要留通用測試集和困難負樣本，並監控跨領域召回是否下降，否則會換來領域內漲分、整體變差。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">向量距離近就說明語義相關，可以直接把相似度當相關性分數用，連重排都可以省掉，簡單直接。</p></li><li><p class="iv-wrong-a">換嵌入模型只要介面相容，舊索引可以繼續用，不必全量重嵌，向量維度一樣就行，不必重建。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -43,24 +43,21 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t8.html">AI 系统设计</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t8.html">AI 系统设计</a></dd></div>
-<div><dt>出现于</dt><dd>7 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>分层：文档接入（解析/分块/ACL 同步）→ 索引（向量 + 关键词 + 元数据）→ 检索（pre-filter + hybrid + rerank）→ 生成（引用 + 拒答）→ 服务（缓存、限流、trace）。每用户权限在检索前用 metadata filter 强制，10M 文档按租户/密级分片，索引增量更新。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先框定约束</h3><p>1000 万文档、逐用户权限、企业级，三个条件同时成立才难：检索不能越权、答案必须可引用、索引要跟得上源系统。先问清文档类型与更新频率、租户数量、单租户最大文档量、p95 延迟与并发，它们决定分片粒度和缓存策略；答不上来说明需求还没到能设计的程度。</p><h3>接入与 ACL 建模</h3><p>连接器拉文档时同步拉权限：文档继承目录 ACL，再叠加个人例外，落成 tenant_id、group_ids、classification、updated_at 四个可过滤字段。解析按结构分块，表格与代码不切断。全量建库后走 CDC 增量，按内容哈希去重；删除必须软删并传播到向量库、答案缓存与引用快照，否则用户还能看到已撤权的旧答案。</p><h3>索引与分片</h3><p>按租户或密级分索引，而不是一个全局索引靠 filter 兜底：HNSW 这类图索引在过滤率高时连通性变差，召回会掉，分片后每次查询只在自己分片里搜。向量与关键词分开建，元数据字段建倒排供 hard filter。嵌入只重算内容变化的块，冷租户放对象存储按需加载，不为长尾付常驻内存。</p><h3>检索与重排</h3><p>查询先改写（同义、实体、时间范围），再 hybrid 召回 BM25 与向量各取几十条，在召回阶段用 ACL pre-filter 剪掉无权文档，最后 cross-encoder 重排取 top 8。过滤太激进会误杀、太松又浪费算力，常见顺序是先宽召回再严格过滤再重排。片段带来源、页码、更新时间，供生成层引用。</p><h3>生成与验收</h3><p>prompt 里给片段编号，要求逐句引用，证据不足时明确说未找到并给下一步，而不是自由发挥。服务层做答案缓存、前缀缓存、每租户限流与全链路 trace。验收分三层：检索看 recall@k 与 ACL 违规率（应为 0），生成看引用准确率与忠实度，系统看 p95、缓存命中与删除传播时延，并常备一组应当拒答的负样本。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先框定约束</h3><p>1000 万文档、逐用户权限、企业级，三个条件同时成立才难：检索不能越权、答案必须可引用、索引要跟得上源系统。先问清文档类型与更新频率、租户数量、单租户最大文档量、p95 延迟与并发，它们决定分片粒度和缓存策略；答不上来说明需求还没到能设计的程度。</p><h3>接入与 ACL 建模</h3><p>连接器拉文档时同步拉权限：文档继承目录 ACL，再叠加个人例外，落成 tenant_id、group_ids、classification、updated_at 四个可过滤字段。解析按结构分块，表格与代码不切断。全量建库后走 CDC 增量，按内容哈希去重；删除必须软删并传播到向量库、答案缓存与引用快照，否则用户还能看到已撤权的旧答案。</p><h3>索引与分片</h3><p>按租户或密级分索引，而不是一个全局索引靠 filter 兜底：HNSW 这类图索引在过滤率高时连通性变差，召回会掉，分片后每次查询只在自己分片里搜。向量与关键词分开建，元数据字段建倒排供 hard filter。嵌入只重算内容变化的块，冷租户放对象存储按需加载，不为长尾付常驻内存。按每篇 5 页、每页 500 token、每块 500 token 估，10M 文档约 50M 块；1200 维 fp32 向量约 4.8 KB/块，原始向量约 240 GB，加 HNSW 图约两成、两副本约 600 GB，这决定分片与冷热分层。</p><h3>检索与重排</h3><p>查询先改写（同义、实体、时间范围），再 hybrid 召回 BM25 与向量各取几十条，在召回阶段用 ACL pre-filter 剪掉无权文档，最后 cross-encoder 重排取 top 8。过滤太激进会误杀、太松又浪费算力；ACL 过滤要与召回在同一次查询里下推（filter-aware ANN / 分区索引），不要先宽召回再事后过滤，后者会漏候选并把无权内容带进重排。片段带来源、页码、更新时间，供生成层引用。</p><h3>生成与验收</h3><p>prompt 里给片段编号，要求逐句引用，证据不足时明确说未找到并给下一步，而不是自由发挥。服务层做答案缓存、前缀缓存、每租户限流与全链路 trace。验收分三层：检索看 recall@k 与 ACL 违规率（应为 0），生成看引用准确率与忠实度，系统看 p95、缓存命中与删除传播时延，并常备一组应当拒答的负样本。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>接入：连接器拉取文档与权限，解析成块，写入 ACL 字段（tenant_id、group_ids、classification），变更走 CDC。</li><li>索引：向量库按 tenant 分区；ACL 用可过滤的字段；为高频过滤字段建倒排。</li><li>检索：query 改写 → hybrid 召回 → ACL filter → rerank → 取 top 8，附带来源与更新时间。</li><li>生成：要求逐句引用，证据不足时明确说“未找到”，并给出可点击的来源。</li><li>非功能：p95 延迟、每租户 QPS、缓存（答案 + 前缀）、审计日志、删除传播。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>ACL 在源系统里变了，索引怎么跟上？</strong></p><p class="iv-follow-a">优先订阅权限变更事件，把 ACL 当独立字段做增量更新；没有事件源就定期全量 diff，查询时再按用户身份校验一次，用双层防线容忍索引滞后。</p></li><li><p class="iv-follow-q"><strong>为什么不在生成后再过滤无权内容？</strong></p><p class="iv-follow-a">内容一旦进上下文就可能被改写、摘要或跨句泄露，事后过滤只能删可见文本，收不回模型已经看到的信息；权限必须在召回前生效。生成层只做第二道校验，不能当成唯一防线。</p></li><li><p class="iv-follow-q"><strong>10M 文档怎么控成本？</strong></p><p class="iv-follow-a">按租户与热度分层：热数据常驻内存索引，冷数据按需加载；只对变化块重算嵌入；缓存优先给命中率高的租户，其余走更小的重排模型。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>ACL 在源系统里变了，索引怎么跟上？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">优先订阅权限变更事件，把 ACL 当独立字段做增量更新；没有事件源就定期全量 diff，查询时再按用户身份校验一次，用双层防线容忍索引滞后。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么不在生成后再过滤无权内容？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">内容一旦进上下文就可能被改写、摘要或跨句泄露，事后过滤只能删可见文本，收不回模型已经看到的信息；权限必须在召回前生效。生成层只做第二道校验，不能当成唯一防线。</p></div></details></li><li><p class="iv-follow-q"><strong>10M 文档怎么控成本？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按租户与热度分层：热数据常驻内存索引，冷数据按需加载；只对变化块重算嵌入；缓存优先给命中率高的租户，其余走更小的重排模型。</p></div></details></li></ol></section>
 
 
 
@@ -90,7 +87,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

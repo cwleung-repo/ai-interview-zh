@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">编码与数据结构</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t9.html">编码与数据结构</a></dd></div>
-<div><dt>出现于</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>实现一个带重叠、且绝不切断语义单元的文本分块器。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -61,15 +57,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-answer-body iv-prose"><ul><li>用递归切分：分隔符列表从强到弱（\n\n → \n → 。→ 空格）。</li><li>块大小按 token 计（不是字符），因为嵌入模型有 token 上限。</li><li>重叠只加在相邻块之间，且不要跨越结构边界。</li><li>保留 metadata（来源、标题路径、页码），供引用与过滤。</li></ul><pre><code>def chunk(text, size=500, overlap=50):   # size/overlap 以 token 计
     out, cur = [], []
     for p in split_by_structure(text):      # headings, code, tables
+        if cur: out.append(cur); cur = []   # 结构边界不跨块重叠
         for s in split_sentences(p):
+            if ntok(s) &gt; size:              # 超长句必须硬切，不能死循环
+                out.extend(hard_split(s, size)); continue
             if ntok(cur) + ntok(s) &gt; size:
                 out.append(cur)             # 先落盘完整块
-                cur = tail_tokens(cur, overlap)   # 只保留尾部 overlap 个 token
+                cur = tail_tokens(cur, overlap)
             cur.append(s)
     if cur: out.append(cur)
     return out</code></pre></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么块大小按 token 而不是字符？</strong></p><p class="iv-follow-a">嵌入模型与生成窗口都有 token 上限，中英文的字符 token 比差异很大；按字符切会在中文上严重超限，英文反而留下大量空余。</p></li><li><p class="iv-follow-q"><strong>重叠会不会造成重复召回？</strong></p><p class="iv-follow-a">会，所以检索后要去重，同文档相邻块合并或取更高分那块；重叠比例也要小，否则 top-k 会被同一段内容占满，有效召回数下降。</p></li><li><p class="iv-follow-q"><strong>标题路径拼进块里有什么用？</strong></p><p class="iv-follow-a">块被单独检索出来时，标题提供这是哪一节、讲什么的语境，能明显改善短块与跨节问题的召回质量。引用时也能定位到具体小节，而不是只给一个文件名。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么块大小按 token 而不是字符？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">嵌入模型与生成窗口都有 token 上限，中英文的字符 token 比差异很大；按字符切会在中文上严重超限，英文反而留下大量空余。</p></div></details></li><li><p class="iv-follow-q"><strong>重叠会不会造成重复召回？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会，所以检索后要去重，同文档相邻块合并或取更高分那块；重叠比例也要小，否则 top-k 会被同一段内容占满，有效召回数下降。</p></div></details></li><li><p class="iv-follow-q"><strong>标题路径拼进块里有什么用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">块被单独检索出来时，标题提供这是哪一节、讲什么的语境，能明显改善短块与跨节问题的召回质量。引用时也能定位到具体小节，而不是只给一个文件名。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">按固定字符数硬切，句子、代码块、表格都会被从中间切断，检索到的片段不可读也没法引用。</p></li><li><p class="iv-wrong-a">以为块越小召回越准，实际块太小丢失上下文，答案需要的条件被切到隔壁块里，模型只能靠猜。</p></li></ul></div></div></section>
@@ -101,7 +101,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

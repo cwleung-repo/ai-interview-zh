@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 內部機制與架構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t0.html">LLM 內部機制與架構</a></dd></div>
-<div><dt>出現於</dt><dd>9 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>什麼是混合專家(mixture-of-experts)架構？它如何在不增加 FLOPs 的前提下擴充套件模型容量？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>稀疏啟用的賬</h3><p>稠密模型裡，引數量同時決定視訊記憶體和每 token 的 FLOPs；MoE 把 FFN 拆成多個專家，每個 token 只走 top-k 個，於是總引數決定視訊記憶體，啟用引數決定算力。這讓“更大容量”不再等於“更貴的前向”，代價是視訊記憶體必須裝下所有專家，視訊記憶體成了新的門檻。</p><h3>路由與負載均衡</h3><p>gate 給每個專家打分，取 top-k 後按權重加權求和；如果某些專家持續被選中，其它專家訓練不足，所以需要輔助負載均衡損失，或給每個專家設容量上限。容量滿了之後溢位的 token 會被丟棄或繞過，訓練時這種丟棄是靜默的，必須監控。只報一個總引數字，會誤導容量規劃。</p><h3>all-to-all 才是成本</h3><p>專家放在不同 GPU 上時，token 要跨卡傳送到對應專家再發回來，通訊量與 batch × hidden 成正比，且是 many-to-many 的 all-to-all。專家並行組越大，通訊越貴；decode 小 batch 時通訊固定開銷佔比更高，MoE 反而可能比同啟用量的稠密模型更慢。這是 MoE 推理比訓練更難排程的主要原因。</p><h3>訓練與微調的問題</h3><p>MoE 在同等啟用 FLOPs 下通常質量更好，但路由是離散選擇，梯度只流向被選中的專家，訓練更容易不穩定。微調階段如果資料分佈單一，路由會塌縮到少數專家，有效容量下降；監控路由熵和專家負載分佈，比看總 loss 更能提前發現問題。這兩件事在日誌裡通常沒有現成指標，需要自己埋點。</p><h3>失敗模式</h3><p>宣傳總引數、實際按啟用引數執行，容量和成本被混為一談；推理框架不支援專家並行，單卡裝不下全部專家只能降精度；batch 太小時專家利用率低，吞吐不如稠密模型。還有就是負載均衡損失權重調太大，模型為了均衡犧牲質量，這類質量損失通常要過幾周才在業務指標上顯現。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>路由：gate 打分 → top-k（常用 k=2）→ 加權求和專家輸出；負載均衡靠 aux loss 或 capacity factor 約束。</li><li>收益：同等 FLOPs 下質量更好（Mixtral 8×7B 總參 47B、啟用 13B）；代價是視訊記憶體要裝下全部專家。</li><li>工程難點：專家並行帶來的 all-to-all 通訊、負載不均導致的熱點專家、batch 小時專家利用不足。</li><li>推理時的 batch 越大越划算，單條低併發場景反而不如稠密模型。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>top-k 裡的 k 一般取多少？</strong></p><p class="iv-follow-a">常見是 2，兼顧質量與通訊量；k 越大啟用算力越高、路由越穩，但 all-to-all 和頻寬壓力也上升，需要按硬體實測。</p></li><li><p class="iv-follow-q"><strong>為什麼 MoE 推理時 batch 越大越划算？</strong></p><p class="iv-follow-a">每個 token 只走少數專家，batch 小時被選中的專家各自分不到多少 token，權重讀取攤不薄；batch 大了每個專家的矩陣乘才填得滿。</p></li><li><p class="iv-follow-q"><strong>輔助損失和容量因子各自解決什麼？</strong></p><p class="iv-follow-a">輔助損失鼓勵路由機率均勻，避免少數專家過載；容量因子限制單專家能接收的 token 數，防止視訊記憶體和算力尖峰。前者管訓練質量，後者管工程穩定。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>top-k 裡的 k 一般取多少？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">常見是 2，兼顧質量與通訊量；k 越大啟用算力越高、路由越穩，但 all-to-all 和頻寬壓力也上升，需要按硬體實測。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 MoE 推理時 batch 越大越划算？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每個 token 只走少數專家，batch 小時被選中的專家各自分不到多少 token，權重讀取攤不薄；batch 大了每個專家的矩陣乘才填得滿。</p></div></details></li><li><p class="iv-follow-q"><strong>輔助損失和容量因子各自解決什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">輔助損失鼓勵路由機率均勻，避免少數專家過載；容量因子限制單專家能接收的 token 數，防止視訊記憶體和算力尖峰。前者管訓練質量，後者管工程穩定。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">MoE 的總引數量就是每 token 的計算量，所以 47B 的模型每步要算 47B。</p></li><li><p class="iv-wrong-a">MoE 在同啟用量下一定比稠密模型推理更快，因為它每步只啟用少數專家，通訊可以忽略。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

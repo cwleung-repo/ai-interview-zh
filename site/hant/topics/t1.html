@@ -101,7 +101,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre><p class
 <h3><a class="q-link" href="../q/t1q6.html">比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
-<div class="q-answer-body"><p>張量並行切矩陣、走 NVLink，適合節點內；流水線並行切層、跨節點，有氣泡；資料並行複製模型、同步梯度，最外層；序列並行切序列維，配合長上下文；專家並行切 MoE 專家，靠 all-to-all。真實訓練是 TP×PP×DP（×EP）的組合。</p><ul><li>TP 通訊量最大，一般 ≤8（單機 NVLink 域）；PP 通訊少但有 bubble，用 interleaved/1F1B 緩解；DP 通訊是梯度 all-reduce，可用 ZeRO/FSDP 分片。</li><li>選擇順序：先讓單層放得下（TP），再讓模型層數鋪開（PP），最後用 DP 擴吞吐。</li><li>序列並行（SP/Ring Attention）在長上下文時把序列切到多卡，避免單卡啟用爆炸。</li><li>EP 用於 MoE，專家放不同卡，需要高速 all-to-all；通訊規劃不好會成為瓶頸。</li></ul></div></details>
+<div class="q-answer-body"><p>張量並行切矩陣、走 NVLink，適合節點內；流水線並行切層、跨節點，有氣泡；資料並行複製模型、同步梯度，最外層；序列並行切序列維，配合長上下文；專家並行切 MoE 專家，靠 all-to-all。真實訓練是 TP×PP×DP（×EP）的組合。</p><ul><li>TP 通訊量最大，一般 ≤8（單機 NVLink 域）；PP 通訊少但有 bubble，用 interleaved/1F1B 緩解；DP 通訊是梯度 all-reduce，可用 ZeRO/FSDP 分片。</li><li>選擇順序：先讓單層放得下（TP），再讓模型層數鋪開（PP），最後用 DP 擴吞吐。</li><li>序列/上下文並行（SP/CP，含 Ring Attention）在長上下文時把序列切到多卡，避免單卡啟用爆炸。</li><li>EP 用於 MoE，專家放不同卡，需要高速 all-to-all；通訊規劃不好會成為瓶頸。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">張量並行可以隨便跨節點部署，只要跨機網路頻寬足夠高，通訊延遲就不會成為訓練瓶頸。</p></li><li><p class="iv-wrong-a">資料並行會讓每張卡多存一份完整模型，所以並行規模越大，單卡視訊記憶體就越緊張，越難訓。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="估算服務一個 70B 模型所需的 GPU 視訊記憶體:權重、KV 快取、啟用值、碎片。" data-cat="t1">
 <span class="q-num">08</span>
@@ -109,7 +109,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre><p class
 <h3><a class="q-link" href="../q/t1q7.html">估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><span class="iv-tag">2 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
-<div class="q-answer-body"><p>70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。</p><ul><li>權重：70e9 × 2 B = 140 GB；INT8 減半、INT4 約 35 GB。</li><li>KV：2 × 80 層 × 8 KV 頭 × 128 × 2 B = 320 KB/token；32k × 32 併發 ≈ 320 GB——通常先卡在 KV 上；單條 32k 的 170 GB 已經超過 2×80 GB。</li><li>啟用：prefill 時約 batch × seq × hidden × 層數 × 幾倍，FlashAttention 後大幅下降。</li><li>框架開銷：CUDA context、NCCL buffer、碎片，按 5–10% 預留，否則會出現“算著夠卻 OOM”。</li></ul><pre><code>總視訊記憶體 ≈ 權重 + KV×併發 + 啟用峰值 + 10% 餘量
+<div class="q-answer-body"><p>70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。</p><ul><li>權重：70e9 × 2 B = 140 GB；INT8 減半、INT4 約 35 GB。</li><li>KV：2 × 80 層 × 8 KV 頭 × 128 × 2 B = 320 KB/token；32k × 32 併發 ≈ 320 GB——通常先卡在 KV 上；單條 32k 的總視訊記憶體約 170 GB（權重 140 + KV 10 + 啟用/餘量 20），已經超過 2×80 GB。</li><li>啟用：prefill 時約 batch × seq × hidden × 層數 × 幾倍，FlashAttention 後大幅下降。</li><li>框架開銷：CUDA context、NCCL buffer、碎片，按 5–10% 預留，否則會出現“算著夠卻 OOM”。</li></ul><pre><code>總視訊記憶體 ≈ 權重 + KV×併發 + 啟用峰值 + 10% 餘量
 140 GB + 10 GB×B + ~20 GB</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什麼是 LLM 中的 KV Cache？</a> · <a href="https://outcomeschool.com/blog/paged-attention-in-llms" target="_blank" rel="noopener">LLM 中的 Paged Attention</a></p></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只按引數量就能估算推理視訊記憶體，KV 快取和啟用峰值都可以忽略不計，誤差其實很小，基本夠用。</p></li><li><p class="iv-wrong-a">加了張量並行，每卡視訊記憶體一定會按 TP 的比例下降，KV 頭不夠時也不會有什麼例外。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="什麼是 TTFT、TPOT、ITL 和吞吐?它們之間如何相互權衡?" data-cat="t1">
@@ -181,7 +181,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre><p class
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

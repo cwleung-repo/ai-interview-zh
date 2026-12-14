@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t3.html">Agent 与工具调用</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t3.html">Agent 与工具调用</a></dd></div>
-<div><dt>出现于</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>为长时间运行的 agent 设计记忆：存什么、存在哪里、如何检索？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三层各管什么</h3><p>工作记忆就是当前上下文窗口，容量有限、随会话消失；情节记忆是历史会话的摘要与关键事件，用来回答上次我们改了什么；语义记忆是从交互中抽出的事实与偏好，通常存成键值或向量。三层的写入频率和生命周期完全不同，混成一个库会让短期噪声污染长期事实，而且删除时无法只删其中一层。</p><h3>写什么</h3><p>只写对未来决策有用且相对稳定的内容：用户偏好、已确认的约束、任务结论。按事件触发写入比每轮都写干净得多，比如任务完成、用户纠正、明确要求记住。写入前要去重并与已有记忆比对，冲突时带时间戳和来源，否则同一件事会存出几个互相矛盾的版本，后续召回时无法判断该信哪一条。</p><h3>怎么取</h3><p>召回要综合相关性、重要性和时间衰减：旧的偏好可能仍然有效，但旧的任务状态通常已经过期。注入要有预算上限，只取少量高置信条目，而不是把所有命中都塞进上下文。检索分数接近时宁可不注入，也不要注入互相矛盾的记忆，因为模型没有依据判断该信哪一条，行为会变得不可复现。</p><h3>冲突与遗忘</h3><p>同一事实出现新版本时按时间和来源覆盖旧值，并保留历史版本以便回滚。要有 TTL 和显式遗忘机制，否则错误记忆会永久影响行为，而且越用越像真的。用户必须能查看、纠正和删除自己的记忆，这是合规要求也是质量要求，缺了它记忆就是个黑箱，用户也就不会信任它记住的东西。</p><h3>常见故障</h3><p>最危险的是记忆污染：一次错误的摘要被写入后，后续每轮都基于错误前提，而且看起来很有依据。其次是隐私泄露，跨用户共享记忆库、或把敏感字段写进可召回条目。还有上下文挤占，记忆条目太多反而挤掉当前任务信息，让回答变泛，用户会感觉助手在敷衍，然后就不再使用它。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>不要存原始全文：存摘要 + 指针（会话 id、消息 id），需要时再回读。</li><li>写入策略：事件触发（任务完成、用户纠正）比每轮都写更干净。</li><li>冲突处理：新事实覆盖旧事实要带时间戳与来源，否则记忆会自相矛盾。</li><li>隐私：记忆必须可审计、可删除，跨用户绝不共享。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>记忆和 RAG 有什么不同？</strong></p><p class="iv-follow-a">RAG 读外部语料，是只读的知识源；记忆读系统自己积累的用户与任务状态，有写入路径、冲突合并和删除问题，治理成本比 RAG 高得多。</p></li><li><p class="iv-follow-q"><strong>为什么不要每轮都写记忆？</strong></p><p class="iv-follow-a">噪声和重复太多，成本高，错误也会被固化。按事件和显著性触发写入，质量比数量重要，少而准的记忆才敢注入，否则模型会被自己的旧笔记带偏。</p></li><li><p class="iv-follow-q"><strong>记忆冲突怎么处理？</strong></p><p class="iv-follow-a">新事实带时间与来源覆盖旧值并保留版本；无法判断时降权而不是删除，避免误删正确信息，也让冲突可回溯，不会悄悄丢掉用户早期提过的约束。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>记忆和 RAG 有什么不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">RAG 读外部语料，是只读的知识源；记忆读系统自己积累的用户与任务状态，有写入路径、冲突合并和删除问题，治理成本比 RAG 高得多。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么不要每轮都写记忆？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">噪声和重复太多，成本高，错误也会被固化。按事件和显著性触发写入，质量比数量重要，少而准的记忆才敢注入，否则模型会被自己的旧笔记带偏。</p></div></details></li><li><p class="iv-follow-q"><strong>记忆冲突怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">新事实带时间与来源覆盖旧值并保留版本；无法判断时降权而不是删除，避免误删正确信息，也让冲突可回溯，不会悄悄丢掉用户早期提过的约束。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把所有对话原文存进向量库，就等于给 agent 做了长期记忆，不需要再做摘要和抽取。</p></li><li><p class="iv-wrong-a">记忆条目越多越好，反正检索时会自动挑出最相关的那几条，不会互相干扰或挤占上下文。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

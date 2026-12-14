@@ -43,24 +43,21 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t3.html">Agent 與工具呼叫</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t3.html">Agent 與工具呼叫</a></dd></div>
-<div><dt>出現於</dt><dd>5 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>多 agent 編排是如何工作的？它在什麼時候會崩潰？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>多 agent 通常是一個 orchestrator 拆任務、若干 worker 並行/序列執行、再彙總。它在任務可清晰分解、子任務相互獨立、且單 agent 上下文裝不下時有效；在需要緊密共享狀態、強一致性、或子任務高度耦合時會崩——通訊開銷和錯誤傳播會吃掉收益。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>成立的條件</h3><p>多 agent 有效的前提是任務能分解成契約清晰的子任務：每個子任務有明確的輸入輸出 schema，彼此不依賴隱式狀態。這樣上下文可以隔離，一個 agent 的長文件不會汙染另一個。任務高度耦合時拆分會反覆搬運狀態，通訊成本蓋過並行收益，最終比單 agent 更慢也更難調。</p><h3>幾種拓撲</h3><p>中心排程由一個 orchestrator 拆任務、分派、彙總，控制清晰但它是單點；handoff 把控制權整體交給下一個 agent，鏈路更難觀測；流水線適合階段明確的流程；多視角辯論適合需要交叉驗證的判斷。拓撲選擇取決於耦合度與可觀測性需求，而不是哪個聽起來更先進。</p><h3>為什麼會崩</h3><p>通訊開銷隨 agent 數上升，每個 agent 都要重讀一遍共享上下文；狀態不同步會導致重複勞動或互相等待；早期錯誤會被下游當成事實層層放大。成本近似線性增長，而質量提升常常在第二個 agent 之後就不再明顯。多數多 agent 專案的失敗原因是協調成本，不是子 agent 不夠強。</p><h3>工程約束</h3><p>要有顯式的任務契約、共享的外部狀態（黑板或檔案）、明確的終止條件和每個 agent 的預算與超時。彙總階段不能只拼文字，要按契約校驗每個子任務的產出是否齊全。沒有終止條件時，agent 會互相等待到超時，表現為任務卡住而不是報錯，排查成本很高。</p><h3>先試單 agent</h3><p>多 agent 是架構選擇，不是預設答案。多數任務用單 agent 加更多工具、或加一個子任務分解步驟就能做，鏈路短、除錯容易、成本低。只有在上下文確實裝不下、或子任務可真正並行時才值得拆。拆之前先用單 agent 跑出基線，否則無法判斷多出來的複雜度換到了什麼。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>成立的條件</h3><p>多 agent 有效的前提是任務能分解成契約清晰的子任務：每個子任務有明確的輸入輸出 schema，彼此不依賴隱式狀態。這樣上下文可以隔離，一個 agent 的長文件不會汙染另一個。任務高度耦合時拆分會反覆搬運狀態，通訊成本蓋過並行收益，最終比單 agent 更慢也更難調。</p><h3>幾種拓撲</h3><p>中心排程由一個 orchestrator 拆任務、分派、彙總，控制清晰但它是單點；handoff 把控制權整體交給下一個 agent，鏈路更難觀測；流水線適合階段明確的流程；多視角辯論適合需要交叉驗證的判斷。拓撲選擇取決於耦合度與可觀測性需求，而不是哪個聽起來更先進。</p><h3>為什麼會崩</h3><p>通訊開銷隨 agent 數上升，每個 agent 都要重讀一遍共享上下文；狀態不同步會導致重複勞動或互相等待；早期錯誤會被下游當成事實層層放大。成本近似線性增長，而Anthropic 實測多 agent 比單 agent 高約 90%、token 約 15×；收益取決於可分解性與並行度，協調成本是常見失敗原因之一，不是第二個 agent 後收益消失。</p><h3>工程約束</h3><p>要有顯式的任務契約、共享的外部狀態（黑板或檔案）、明確的終止條件和每個 agent 的預算與超時。彙總階段不能只拼文字，要按契約校驗每個子任務的產出是否齊全。沒有終止條件時，agent 會互相等待到超時，表現為任務卡住而不是報錯，排查成本很高。</p><h3>先試單 agent</h3><p>多 agent 是架構選擇，不是預設答案。多數任務用單 agent 加更多工具、或加一個子任務分解步驟就能做，鏈路短、除錯容易、成本低。只有在上下文確實裝不下、或子任務可真正並行時才值得拆。拆之前先用單 agent 跑出基線，否則無法判斷多出來的複雜度換到了什麼。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>常見拓撲：supervisor（中心排程）、handoff（轉交）、debate（多視角）、pipeline（流水線）。</li><li>崩潰點：上下文不同步、重複勞動、互相等待、錯誤被層層放大、成本隨 agent 數線性上升。</li><li>判斷標準：子任務能否用明確契約（輸入/輸出 schema）隔離；不能就別拆。</li><li>工程：共享黑板/檔案系統、明確的終止條件、每個 agent 的預算與超時。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>supervisor 和 handoff 差在哪？</strong></p><p class="iv-follow-a">supervisor 保留中心控制並負責彙總，鏈路可觀測；handoff 把控制權整體移交，原 agent 退出，出錯後很難回溯是誰做的決定。</p></li><li><p class="iv-follow-q"><strong>多 agent 的成本怎麼估？</strong></p><p class="iv-follow-a">近似 agent 數乘單 agent 輪數乘上下文長度，彙總輪還要重讀全部結果。上下文重複是最主要的浪費，也是延遲的主要來源。</p></li><li><p class="iv-follow-q"><strong>什麼時候單 agent 更合適？</strong></p><p class="iv-follow-a">任務耦合、需要共享隱式狀態、或延遲敏感時。拆分只會增加上下文搬運和同步成本，收益卻要等子任務真正獨立之後才出現，先跑單 agent 基線再判斷。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>supervisor 和 handoff 差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">supervisor 保留中心控制並負責彙總，鏈路可觀測；handoff 把控制權整體移交，原 agent 退出，出錯後很難回溯是誰做的決定。</p></div></details></li><li><p class="iv-follow-q"><strong>多 agent 的成本怎麼估？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">近似 agent 數乘單 agent 輪數乘上下文長度，彙總輪還要重讀全部結果。上下文重複是最主要的浪費，也是延遲的主要來源。</p></div></details></li><li><p class="iv-follow-q"><strong>什麼時候單 agent 更合適？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">任務耦合、需要共享隱式狀態、或延遲敏感時。拆分只會增加上下文搬運和同步成本，收益卻要等子任務真正獨立之後才出現，先跑單 agent 基線再判斷。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">多 agent 一定比單 agent 強，因為可以並行執行、互相檢查，成本再高也值得。</p></li><li><p class="iv-wrong-a">把任務拆給越多 agent，每個 agent 的上下文越小，整體就越可靠，也更省錢、更好調。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

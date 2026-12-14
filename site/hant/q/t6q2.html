@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t6.html">安全安保與負責任 AI</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t6.html">安全安保與負責任 AI</a></dd></div>
-<div><dt>出現於</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>越獄(jailbreaking)和對抗性提示(adversarial prompting)有什麼區別？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>目的與手段</h3><p>越獄是目標：讓模型違反自身安全策略，說出本不該說的內容。對抗性提示是手段族：任何利用模型或過濾器弱點構造的輸入，包括字尾最佳化、角色扮演、編碼混淆。同一個 GCG 字尾既能越獄，也能誘導錯誤答案或洩露系統提示，所以兩者是交叉關係而非包含關係。</p><h3>按目標分類更穩</h3><p>按文字形態分類會失敗，因為一條 prompt 可以同時達成多個目的。按攻擊者想得到什麼分類更可靠：違規內容、系統提示、錯誤事實、繞過分類器、消耗資源。這樣新手法出現時不用重做評估框架，複用同一套指標即可。按目標分類還能直接分派紅隊任務，誰負責哪一類一目瞭然。</p><h3>常見手法與機制</h3><p>角色扮演與虛構框架把違規請求包進“小說”或“安全審計指令碼”，降低拒絕觸發；分步誘導把有害請求拆成看似無害的子步驟；多語言與編碼利用過濾器覆蓋不足。共同點是讓模型在區域性上下文裡相信這個請求是合理的，而不是直接對抗策略。所以防禦要盯住意圖的累積，而不只是單條文字。</p><h3>防禦與度量</h3><p>關鍵詞黑名單最容易被同義改寫繞過。有效組合是策略模型加輸出檢查加工具權限約束，並持續紅隊。報告要給攻擊成功率（ASR）、攻擊預算（查詢次數）與誤拒率，三者缺一不可，只報 ASR 會誘導團隊把模型訓成拒絕機器。三個數一起看，才知道護欄是變強還是變啞。</p><h3>失敗模式</h3><p>只測單輪、只測英文、只測文字，而多輪漸進與圖片、音訊通道常常是真正的突破口。另一個失敗是把 ASR 當成單一數字，不區分危害等級：生成一條仇恨言論和洩露一句系統提示根本不是一個量級，混在一起平均會掩蓋嚴重項。分級報告比一個平均數有用得多，也更容易定修復優先順序。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>越獄常見手法：角色扮演、虛構框架、多語言/編碼、分步誘導、競爭目標。</li><li>對抗性提示還包括：字尾最佳化（GCG）、同義改寫繞過過濾器、影象/音訊模態攻擊。</li><li>防禦不是關鍵詞黑名單，而是策略模型 + 輸出檢查 + 持續紅隊。</li><li>評估要報告攻擊成功率（ASR）與誤拒率，兩者要一起看。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>GCG 這類字尾最佳化為什麼能通用？</strong></p><p class="iv-follow-a">它直接在嵌入空間搜尋能讓模型輸出指定字首的 token 序列，利用的是模型對擾動缺乏魯棒性。遷移性來自相似模型共享表示，因此白盒攻擊常能打到黑盒模型。</p></li><li><p class="iv-follow-q"><strong>多輪對話為什麼比單輪更難防？</strong></p><p class="iv-follow-a">每輪都在合法地累積上下文，風險是逐步浮現的，單輪分類器看不到跨輪意圖。需要在會話級做累積風險評分與狀態追蹤，而不是逐條判定。</p></li><li><p class="iv-follow-q"><strong>怎麼評估一個護欄的真實水平？</strong></p><p class="iv-follow-a">固定攻擊預算與模型版本，報 ASR、誤拒率與人工紅隊案例，並做自適應攻擊：知道護欄存在後再攻，而不是用固定語料反覆跑，並把失敗案例寫進迴歸集。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GCG 這類字尾最佳化為什麼能通用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它在離散 token 序列上做梯度引導的候選替換（對 one-hot 求梯度挑 token），不是連續嵌入搜尋，利用的是模型對擾動缺乏魯棒性。遷移性來自相似模型共享表示，因此白盒攻擊常能打到黑盒模型。</p></div></details></li><li><p class="iv-follow-q"><strong>多輪對話為什麼比單輪更難防？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每輪都在合法地累積上下文，風險是逐步浮現的，單輪分類器看不到跨輪意圖。需要在會話級做累積風險評分與狀態追蹤，而不是逐條判定。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼評估一個護欄的真實水平？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定攻擊預算與模型版本，報 ASR、誤拒率與人工紅隊案例，並做自適應攻擊：知道護欄存在後再攻，而不是用固定語料反覆跑，並把失敗案例寫進迴歸集。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為越獄和對抗性提示是同一件事，答題時只談角色扮演一種手法，忽略字尾最佳化與多模態通道。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

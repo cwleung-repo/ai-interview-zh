@@ -43,24 +43,21 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t8.html">AI 系統設計</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t8.html">AI 系統設計</a></dd></div>
-<div><dt>出現於</dt><dd>7 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>為面向數億使用者的消費級聊天助手設計服務棧。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>消費級聊天棧分五層：接入（CDN/閘道器/WebSocket- SSE）→ 會話與鑑權 → 編排（路由、記憶、安全、工具）→ 推理（多模型池、連續批處理、KV/字首快取、P/D 分離）→ 資料（會話儲存、向量記憶、分析）。目標是 p99 首 token 與穩定流式。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>接入與流式</h3><p>入口是 CDN 加無狀態閘道器，流式用 SSE 走單向文字，需要上行、打斷或語音時再換 WebSocket。首 token 延遲是體驗的核心指標，閘道器不能等整段生成完再轉發，必須邊收邊推並處理背壓，否則使用者看到的是轉圈而不是逐字出現。流式還要處理客戶端斷開後的取消，否則推理還在跑，成本照燒。</p><h3>會話與狀態</h3><p>會話是有狀態資料，放按 user_id 分片的儲存，KV 加文件庫，閘道器本身無狀態以便水平擴充套件和故障遷移。要保證讀己之寫：剛發的訊息立刻能在歷史裡看到，多副本用主從或單寫多讀；訊息表按會話分割槽，長曆史分頁載入而不是整段拉回。訊息體單獨存來支援引用與編輯，不要只存拼好的 prompt 快照。</p><h3>編排層</h3><p>編排負責模型路由、記憶檢索、安全過濾、工具呼叫與配額，是唯一知道這個使用者能做什麼的地方。它不該承擔推理，也不該成為唯一狀態源，否則擴容、灰度與故障遷移都會卡在這一層，改一個安全規則要發一次全量版本。編排層的提示詞與工具配置要能按使用者分桶釋出，出問題單獨回滾。</p><h3>推理池</h3><p>推理按模型分池獨立擴縮容：連續批處理提高吞吐，字首快取複用系統提示，P/D 分離讓長 prompt 的 prefill 不阻塞 decode。熱門模型預熱常駐，冷門模型按需拉起並留冷啟動排隊預算，否則一次模型切換會讓長尾請求集體超時。冷啟動排隊要能降級到備用模型，別讓使用者等一個正在載入的池。</p><h3>容量與降級</h3><p>按區域部署，佇列長度與排隊時間對使用者可見，顯示位置或預估等待；超出容量時降級為小模型、縮短上下文或限制併發，而不是直接報錯。成本按會話與功能拆分，配合濫用檢測，多賬號與指令碼化請求是單位經濟被打穿的主要原因。降級要有開關和指標驅動，不能靠值班的人臨場判斷該切哪個模型。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>接入與流式</h3><p>入口是 CDN 加無狀態閘道器，流式用 SSE 走單向文字，需要上行、打斷或語音時再換 WebSocket。首 token 延遲是體驗的核心指標，閘道器不能等整段生成完再轉發，必須邊收邊推並處理背壓，否則使用者看到的是轉圈而不是逐字出現。流式還要處理客戶端斷開後的取消，否則推理還在跑，成本照燒。</p><h3>會話與狀態</h3><p>會話是有狀態資料，放按 user_id 分片的儲存，KV 加文件庫，閘道器本身無狀態以便水平擴充套件和故障遷移。要保證讀己之寫：剛發的訊息立刻能在歷史裡看到，多副本用主從或單寫多讀；訊息表按會話分割槽，長曆史分頁載入而不是整段拉回。訊息體單獨存來支援引用與編輯，不要只存拼好的 prompt 快照。</p><h3>編排層</h3><p>編排負責模型路由、記憶檢索、安全過濾、工具呼叫與配額，是唯一知道這個使用者能做什麼的地方。它不該承擔推理，也不該成為唯一狀態源，否則擴容、灰度與故障遷移都會卡在這一層，改一個安全規則要發一次全量版本。編排層的提示詞與工具配置要能按使用者分桶釋出，出問題單獨回滾。</p><h3>推理池</h3><p>推理按模型分池獨立擴縮容：連續批處理提高吞吐，字首快取複用系統提示，P/D 分離讓長 prompt 的 prefill 不阻塞 decode。熱門模型預熱常駐，冷門模型按需拉起並留冷啟動排隊預算，否則一次模型切換會讓長尾請求集體超時。冷啟動排隊要能降級到備用模型，別讓使用者等一個正在載入的池。</p><h3>容量與降級</h3><p>按區域部署，佇列長度與排隊時間對使用者可見，顯示位置或預估等待。容量估算先給假設：1 億 DAU、人均 10 次/天，平均 QPS ≈ 1e8×10/86400 ≈ 1.16 萬，峰值按 4× ≈ 4.6 萬；每會話 1 MB 歷史、10 副本 ≈ 10 TB；按每卡 1000 token/s、峰值 5 萬 token/s 估約 50 卡，再留 2× 冗餘。超出容量時降級為小模型、縮短上下文或限制併發，而不是直接報錯。成本按會話與功能拆分，配合濫用檢測，多賬號與指令碼化請求是單位經濟被打穿的主要原因。降級要有開關和指標驅動，不能靠值班的人臨場判斷該切哪個模型。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>無狀態閘道器 + 有狀態會話儲存，便於水平擴充套件與故障遷移。</li><li>推理池按模型分叢集，獨立擴縮容；熱門模型做字首快取與預熱。</li><li>降級：模型過載時切小模型/排隊/限制長度，而不是直接 500。</li><li>成本：按會話與功能拆分，設定每使用者配額與濫用檢測。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼用 SSE 而不是 WebSocket？</strong></p><p class="iv-follow-a">文字流是單向的，SSE 走普通 HTTP 更容易過代理與 CDN，也好做限流與快取；需要上行、打斷或語音時才值得上 WebSocket。</p></li><li><p class="iv-follow-q"><strong>會話狀態放閘道器記憶體有什麼問題？</strong></p><p class="iv-follow-a">例項一被回收或有狀態就無法水平擴充套件，故障時會話直接丟失；外接到按 user_id 分片的儲存，閘道器才能無狀態滾動升級與多副本分攤。</p></li><li><p class="iv-follow-q"><strong>數億使用者下怎麼控推理成本？</strong></p><p class="iv-follow-a">分層：免費使用者走小模型與更短上下文，付費使用者走大模型；快取高頻問答，並按功能拆預算，盯住單會話成本的長尾而不是均值，均值會掩蓋極端使用者。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼用 SSE 而不是 WebSocket？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">文字流是單向的，SSE 走普通 HTTP 更容易過代理與 CDN，也好做限流與快取；需要上行、打斷或語音時才值得上 WebSocket。</p></div></details></li><li><p class="iv-follow-q"><strong>會話狀態放閘道器記憶體有什麼問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">例項一被回收或有狀態就無法水平擴充套件，故障時會話直接丟失；外接到按 user_id 分片的儲存，閘道器才能無狀態滾動升級與多副本分攤。</p></div></details></li><li><p class="iv-follow-q"><strong>數億使用者下怎麼控推理成本？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">分層：免費使用者走小模型與更短上下文，付費使用者走大模型；快取高頻問答，並按功能拆預算，盯住單會話成本的長尾而不是均值，均值會掩蓋極端使用者。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">等模型把整段回答生成完再一次性返回，首 token 延遲變成總延遲，長回答的體驗直接崩掉。</p></li><li><p class="iv-wrong-a">把會話歷史存在閘道器程序記憶體裡，例項重啟或擴容後使用者就丟上下文，也沒法多副本分攤流量。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

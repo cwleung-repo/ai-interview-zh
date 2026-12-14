@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t8.html">AI 系统设计</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t8.html">AI 系统设计</a></dd></div>
-<div><dt>出现于</dt><dd>5 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（4 节）</summary><div class="iv-answer-body iv-prose"><h3>索引：语法感知切块</h3><p>用 tree-sitter 按函数、类、方法切块，保留签名、docstring 与文件路径，而不是按行数硬切；一个块几百 token 为宜，太大稀释嵌入、太小丢上下文。除嵌入外还要建符号表与引用图：谁定义、谁调用、被哪些测试覆盖，这层结构化信息在补全时比向量更准。索引按 git commit 增量更新，文件内容哈希做缓存键，删文件要同时删符号。</p><h3>上下文组装</h3><p>上下文按优先级拼：光标附近的代码、import 图上的邻居、当前失败的测试、最近编辑过的文件，最后才是语义检索片段；再用仓库地图（签名压缩成的树）给模型一个全局视图。总预算按模型窗口分配，超出就按距离光标越远越先丢，而不是随机截断。跨文件任务里，被调用方的函数体比调用点更重要。</p><h3>可应用的编辑</h3><p>让模型输出 search/replace 块或统一 diff，服务端按原文精确匹配定位，不依赖行号，因为行号会随用户编辑漂移。落盘前做语法与类型检查，落盘后在隔离分支跑相关单测，失败就回滚并把错误回灌给模型重试。代码助手与聊天机器人的分界线在这里：交付的是可应用的补丁，不是建议。</p><h3>评估与反馈闭环</h3><p>仓库级任务（修 bug、加测试）用单测通过率或 pass@1 衡量，交互质量看建议接受率、撤销率与补全的首字延迟。日志要能还原三段：给了什么上下文、模型改了什么、用户接受还是撤销，这三段数据才是后续微调与检索调参的训练集。离线基准涨了但接受率不涨，通常说明上下文组装与真实仓库分布不匹配。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>索引：按函数/类切块，保留签名与 docstring；用 tree-sitter 做语法感知分块。</li><li>上下文：优先光标附近与 import 图上的邻居，再补语义检索；控制 token 预算。</li><li>编辑：让模型输出统一 diff 或 search/replace 块，服务端校验冲突后再落盘。</li><li>评估：仓库级任务（修 bug、加测试）用单测通过率；交互指标看建议接受率与撤销率。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么按函数切块而不是按行切？</strong></p><p class="iv-follow-a">按行切会把签名和函数体分到两个块，检索到的片段缺参数与返回类型，模型只能猜；按函数切保证语义单元完整，符号名还能支撑跨文件跳转，比向量更可靠。</p></li><li><p class="iv-follow-q"><strong>编辑应用为什么不用行号？</strong></p><p class="iv-follow-a">模型看到的行号来自它读到的旧版本，用户或工具可能已经改过文件，行号会偏移；用原文 search/replace 精确匹配，匹配不到就拒绝而不是猜。</p></li><li><p class="iv-follow-q"><strong>怎么防止助手改坏仓库？</strong></p><p class="iv-follow-a">写入前过 linter 与类型检查，写入后在隔离分支跑相关单测，失败回滚；迁移、配置、依赖这类高风险改动要求人工确认 diff。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么按函数切块而不是按行切？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按行切会把签名和函数体分到两个块，检索到的片段缺参数与返回类型，模型只能猜；按函数切保证语义单元完整，符号名还能支撑跨文件跳转，比向量更可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>编辑应用为什么不用行号？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模型看到的行号来自它读到的旧版本，用户或工具可能已经改过文件，行号会偏移；用原文 search/replace 精确匹配，匹配不到就拒绝而不是猜。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么防止助手改坏仓库？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">写入前过 linter 与类型检查，写入后在隔离分支跑相关单测，失败回滚；迁移、配置、依赖这类高风险改动要求人工确认 diff。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把整个仓库或大量无关文件拼进上下文，指望模型自己挑重点，结果既超窗又淹没真正相关的片段。</p></li><li><p class="iv-wrong-a">让模型直接输出整文件重写，不做 diff 匹配与语法校验，一处小错就覆盖掉用户未提交的改动。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

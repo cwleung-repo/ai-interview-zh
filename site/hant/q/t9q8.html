@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">編碼與資料結構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t9.html">編碼與資料結構</a></dd></div>
-<div><dt>出現於</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -61,12 +57,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-answer-body iv-prose"><ul><li>處理 \r\n 與 \n 混用；註釋行（以：開頭）忽略。</li><li>JSON 跨塊時只在完整事件後 json.loads，否則會解析失敗。</li><li>要有最大緩衝上限，防止惡意服務端不發分隔符導致記憶體爆。</li><li>流結束時要 flush 最後一個未以空行結尾的事件（按規範可不派發，但要處理）。</li></ul><pre><code>buf = &#x27;&#x27;
 async for chunk in resp.aiter_text():
     buf += chunk
+    buf = buf.replace(&#x27;\r\n&#x27;, &#x27;\n&#x27;).replace(&#x27;\r&#x27;, &#x27;\n&#x27;)   # 先歸一換行
     while &#x27;\n\n&#x27; in buf:
         raw, buf = buf.split(&#x27;\n\n&#x27;, 1)
         data = &#x27;\n&#x27;.join(l[5:].lstrip() for l in raw.splitlines() if l.startswith(&#x27;data:&#x27;))
         if data and data != &#x27;[DONE]&#x27;: yield json.loads(data)</code></pre></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不能假設一次 read 就是一個事件？</strong></p><p class="iv-follow-a">TCP 與 gzip 都按位元組切，一個事件可能被拆到多個 chunk，幾個事件也可能擠在一個 chunk，只有緩衝加分隔符匹配可靠。</p></li><li><p class="iv-follow-q"><strong>多行 data 怎麼處理？</strong></p><p class="iv-follow-a">按規範把多行 data 用換行拼成一個字串再解析；JSON 被拆成多行時正是靠這條規則重新組裝。JSON 跨行時逐行解析一定會失敗。</p></li><li><p class="iv-follow-q"><strong>斷線重連怎麼不丟訊息？</strong></p><p class="iv-follow-a">服務端給每個事件帶 id，客戶端記住最後收到的 id，重連時用 <code>Last-Event-ID</code> 請求續傳，服務端從該 id 之後重放。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不能假設一次 read 就是一個事件？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">TCP 與 gzip 都按位元組切，一個事件可能被拆到多個 chunk，幾個事件也可能擠在一個 chunk，只有緩衝加分隔符匹配可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>多行 data 怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按規範把多行 data 用換行拼成一個字串再解析；JSON 被拆成多行時正是靠這條規則重新組裝。JSON 跨行時逐行解析一定會失敗。</p></div></details></li><li><p class="iv-follow-q"><strong>斷線重連怎麼不丟訊息？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">服務端給每個事件帶 id，客戶端記住最後收到的 id，重連時用 <code>Last-Event-ID</code> 請求續傳，服務端從該 id 之後重放。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">每次 read 就直接 json.loads，跨塊的事件必然解析失敗，錯誤還會被當成服務端問題。</p></li><li><p class="iv-wrong-a">只按單個換行切分，多行 data 會被拆成多個殘缺事件，JSON 永遠拼不起來。</p></li></ul></div></div></section>
@@ -98,7 +96,7 @@ async for chunk in resp.aiter_text():
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

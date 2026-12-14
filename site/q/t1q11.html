@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服务与 GPU 性能</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t1.html">推理服务与 GPU 性能</a></dd></div>
-<div><dt>出现于</dt><dd>4 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>你如何把 LLM 服务成本降低 10 倍？请列举所有可用的手段并排序。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先建成本模型</h3><p>成本大致等于输入 token 数与输出 token 数分别乘以单价，再按请求数累加；缓存命中相当于把输入单价打折。没有这个模型，优化就只能凭感觉，容易在占比很小的项上花大力气。先把账单拆到每类请求，再决定动哪里，否则省下来的钱可能来自最不重要的那一项。</p><h3>按投入产出排杠杆</h3><p>最先做的通常是减少 token：压缩 prompt、限制输出长度、提高缓存命中，成本几乎线性下降且不改模型。其次是量化和提高 GPU 利用率，两者叠加常见数倍收益；路由到小模型和投机解码再往后，因为会引入质量与复杂度风险。顺序反了，就会先做最难、收益最小的事。</p><h3>利用率是最便宜的杠杆</h3><p>GPU 利用率从三成提到七成，等于同样的钱多出一倍多产能，通常比换硬件或改模型更快见效。做法是连续批处理、前缀缓存、合理的 max_num_seqs 和混部；但要留 headroom，否则 p99 会先崩。利用率提升有上限，超过拐点后延迟成本增长得比省钱快。</p><h3>隐性成本在尾部</h3><p>失败重试、超时重发、agent 的无效循环、超长上下文，这些在平均值里看不出来，却可能是账单的大头。给每个请求打上 token 与重试计数，按租户和场景拆开看，才能定位真正的成本来源。只看 GPU 小时数，会漏掉这些成倍放大的部分，而它们才是账单里增长最快的项。</p><h3>失败模式</h3><p>只压 GPU 单价不看 token 量，结果 prompt 变长、总成本反升；为了省钱降精度导致质量回归，重试和人工兜底更贵；只优化峰值吞吐而忽略 goodput，账单降了但 SLO 破了。降本的目标是单位有效产出的成本，而不是某一张卡的小时价。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>先测量：把成本拆成 prefill token、decode token、缓存命中率、GPU 空闲率，否则优化会打空。</li><li>最快见效的往往是“少发 token”：提示压缩、缓存、结构化输出限制长度，成本直接按 token 线性下降。</li><li>量化 + 连续批处理通常就能拿到 3–5 倍；再叠加路由与蒸馏才能到 10 倍。</li><li>不要忽略尾部和重试：失败重试、超长上下文、无效 agent 循环是隐性成本大头。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么减少 token 通常比换硬件有效？</strong></p><p class="iv-follow-a">成本对 token 数近似线性，压掉三成输入就直接省三成；换硬件受限于利用率和带宽，且要迁移与验证，投入产出往往更差，而且不需要改模型。</p></li><li><p class="iv-follow-q"><strong>缓存命中如何折算成钱？</strong></p><p class="iv-follow-a">命中部分省掉 prefill 的算力与时间，相当于这部分输入 token 按更低单价计费；命中率越高，同样的 GPU 能服务的请求越多。</p></li><li><p class="iv-follow-q"><strong>为什么 goodput 更适合做成本指标？</strong></p><p class="iv-follow-a">峰值吞吐可以在牺牲延迟的前提下刷出来，实际能交付的请求更少；按满足 SLO 的请求折算单位成本，才反映真实的经济性与服务能力。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么减少 token 通常比换硬件有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">成本对 token 数近似线性，压掉三成输入就直接省三成；换硬件受限于利用率和带宽，且要迁移与验证，投入产出往往更差，而且不需要改模型。</p></div></details></li><li><p class="iv-follow-q"><strong>缓存命中如何折算成钱？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">命中部分省掉 prefill 的算力与时间，相当于这部分输入 token 按更低单价计费；命中率越高，同样的 GPU 能服务的请求越多。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 goodput 更适合做成本指标？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">峰值吞吐可以在牺牲延迟的前提下刷出来，实际能交付的请求更少；按满足 SLO 的请求折算单位成本，才反映真实的经济性与服务能力。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">降本只能靠换更便宜的 GPU，token 数、缓存命中率和利用率这些因素影响都不大。</p></li><li><p class="iv-wrong-a">量化后成本一定按位宽比例下降，INT4 的成本应该就是 bf16 成本的四分之一。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

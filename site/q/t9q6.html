@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">编码与数据结构</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t9.html">编码与数据结构</a></dd></div>
-<div><dt>出现于</dt><dd>4 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>实现一个令牌桶限流器，然后让它分布式化。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -60,7 +56,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>允许突发：桶里有积累的令牌时可以短时超速。</li><li>Redis 实现：key 存 tokens 与 last_ts，Lua 里计算 elapsed×rate，min(C, tokens+…) 后扣减并设过期。</li><li>多级限流：租户、用户、全局；用不同 key 前缀。</li><li>时钟漂移用 Redis TIME（脚本内取）而不是客户端时间；key 设 TTL；失败时按 fail-open 或 fail-closed 策略决定。</li></ul><pre><code>-- KEYS[1]=bucket, ARGV: rate, cap, cost
 local t = redis.call(&#x27;HMGET&#x27;, KEYS[1], &#x27;tokens&#x27;, &#x27;ts&#x27;)
-local now = tonumber(redis.call(&#x27;TIME&#x27;)[1])   -- 用服务端时钟，避免客户端漂移
+local now = tonumber(redis.call(&#x27;TIME&#x27;)[1]) + tonumber(redis.call(&#x27;TIME&#x27;)[2]) / 1e6   -- 秒+微秒，避免整秒边界突发
 local tokens = tonumber(t[1]) or cap
 local ts = tonumber(t[2]) or now
 tokens = math.min(cap, tokens + (now - ts) * rate)
@@ -68,8 +64,9 @@ if tokens &lt; cost then return 0 end
 redis.call(&#x27;HSET&#x27;, KEYS[1], &#x27;tokens&#x27;, tokens - cost, &#x27;ts&#x27;, now)
 redis.call(&#x27;EXPIRE&#x27;, KEYS[1], 3600)
 return 1</code></pre></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>令牌桶和漏桶的区别？</strong></p><p class="iv-follow-a">令牌桶按速率积累令牌、允许突发；漏桶把请求排队后以固定速率流出，输出恒定但没有突发能力。漏桶更适合保护本身扛不住突发流量的下游服务。</p></li><li><p class="iv-follow-q"><strong>为什么 Lua 脚本能保证原子性？</strong></p><p class="iv-follow-a">Redis 执行脚本时单线程且不处理其他命令，脚本内的读改写不会被插入；限流逻辑必须放脚本里也是这个原因，两次往返之间本来就会产生竞态。</p></li><li><p class="iv-follow-q"><strong>LLM 场景为什么按 token 计而不是按请求计？</strong></p><p class="iv-follow-a">单请求成本差异可达几个数量级，按请求计数会让长上下文用户免费占满预算；按 token 扣桶才和真实成本对齐，也自然限制了超长上下文请求。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>令牌桶和漏桶的区别？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">令牌桶按速率积累令牌、允许突发；漏桶把请求排队后以固定速率流出，输出恒定但没有突发能力。漏桶更适合保护本身扛不住突发流量的下游服务。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 Lua 脚本能保证原子性？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Redis 执行脚本时单线程且不处理其他命令，脚本内的读改写不会被插入；限流逻辑必须放脚本里也是这个原因，两次往返之间本来就会产生竞态。</p></div></details></li><li><p class="iv-follow-q"><strong>LLM 场景为什么按 token 计而不是按请求计？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">单请求成本差异可达几个数量级，按请求计数会让长上下文用户免费占满预算；按 token 扣桶才和真实成本对齐，也自然限制了超长上下文请求。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用固定窗口计数替代令牌桶，窗口边界会出现双倍突发，跨窗口流量不受容量约束，突发保护形同虚设。</p></li><li><p class="iv-wrong-a">用客户端时间算补充量，时钟漂移会让桶多补或少补，跨地域部署时误差累积，限流就整体偏松。</p></li></ul></div></div></section>
@@ -100,7 +97,7 @@ return 1</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

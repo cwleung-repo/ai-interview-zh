@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微調後訓練與對齊</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t4.html">微調後訓練與對齊</a></dd></div>
-<div><dt>出現於</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>什麼是蒸餾？如何用大模型構建一個強的小模型？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>三種蒸餾路徑</h3><p>logit 蒸餾對齊教師的完整分佈，含負類機率即暗知識；推理蒸餾還要學中間思維鏈；序列蒸餾只學教師取樣出的答案。資訊量 logit &gt; 推理 &gt; 序列；對教師介面的要求則相反，黑盒 API 只能做後兩種。選擇取決於能否拿到 logits 與是否有可用的推理軌跡；若教師與學生詞表不同，還要先對齊詞表或改用序列蒸餾。</p><h3>溫度與軟標籤</h3><p>軟標籤在高溫下更平坦，能暴露類間相似性，但高溫也放大教師噪聲，還會把長尾機率填成噪聲，學生學到的其實是教師的不確定性。通常蒸餾時用中等溫度，再用硬標籤損失兜底。學生容量遠小於教師時，過度追求分佈匹配反而學成四不像。溫度要與學生規模一起調，小模型適合更高溫度，也有做法只用 top-k logits 蒸餾來避開長尾。</p><h3>資料質量優先</h3><p>蒸餾的瓶頸是覆蓋與正確性：按任務型別與難度分層取樣，過濾教師答錯的軌跡，並控制長度分佈。資料量翻倍前，先把題型覆蓋補齊更划算，只堆同質資料收益很快飽和。學生學到的是複述而不是推理，所以軌跡要按步驟檢查，而不只看最終答案。教師答對但過程跳步的軌跡也不應保留，學生學不到可複用的推理。</p><h3>on-policy 更強</h3><p>純離線模仿只能學到教師走過的路徑；讓學生自己生成、再由教師打分或糾錯，能覆蓋學生自己的錯誤狀態，通常比離線蒸餾更穩，但需要教師線上參與，成本更高。蒸餾與 RL 可以交替，用蒸餾保底、用 RL 提上限。線上蒸餾的成本主要是教師呼叫與延遲，可以用批次打分攤薄。學生太弱時，教師糾錯會變成重寫，退化成序列蒸餾。</p><h3>怎麼評估</h3><p>要在教師沒覆蓋的分佈上測，否則只是測記憶；同時看長度、拒答率與通用能力是否保持，還要測學生是否在長尾輸入上過度自信，蒸餾常把教師的語氣一起搬過來。蒸餾常與量化、剪枝組合做壓縮，但每步都會疊加損失，需要端到端迴歸。壓縮後應重跑安全與拒答評估，量化會放大格式漂移。教師在某項能力上本身弱，學生不會憑空變強。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>logit 蒸餾資訊量更大（暗知識），但需要教師 logits 與同詞表；黑盒 API 只能做序列蒸餾。</li><li>推理蒸餾：只學最終答案學不到過程，要學完整 CoT，並過濾掉錯誤軌跡。</li><li>on-policy 蒸餾（學生自己生成、教師打分/糾錯）通常優於純離線模仿。</li><li>評估要包含教師沒覆蓋的分佈，否則只是學會了複述。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>沒有教師 logits 怎麼辦？</strong></p><p class="iv-follow-a">只能做序列蒸餾：用教師生成的答案與推理鏈做 SFT。資訊量少一截，但可用更多樣的取樣、更嚴的資料篩選與更長的高質量軌跡來彌補。</p></li><li><p class="iv-follow-q"><strong>蒸餾會讓學生學到教師的壞習慣嗎？</strong></p><p class="iv-follow-a">會，包括囉嗦、過度 hedging、錯誤的自信表達。要過濾低質量軌跡、約束長度與風格，並人工抽檢確認學生不是照搬句式。</p></li><li><p class="iv-follow-q"><strong>蒸餾和繼續預訓練怎麼選？</strong></p><p class="iv-follow-a">蒸餾適合把已有能力搬到更小的模型，成本低、目標明確；繼續預訓練適合注入新領域語料。兩者可疊加，但繼續預訓練後仍需重新對齊或蒸餾。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>沒有教師 logits 怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">只能做序列蒸餾：用教師生成的答案與推理鏈做 SFT。資訊量少一截，但可用更多樣的取樣、更嚴的資料篩選與更長的高質量軌跡來彌補。</p></div></details></li><li><p class="iv-follow-q"><strong>蒸餾會讓學生學到教師的壞習慣嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會，包括囉嗦、過度 hedging、錯誤的自信表達。要過濾低質量軌跡、約束長度與風格，並人工抽檢確認學生不是照搬句式。</p></div></details></li><li><p class="iv-follow-q"><strong>蒸餾和繼續預訓練怎麼選？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">蒸餾適合把已有能力搬到更小的模型，成本低、目標明確；繼續預訓練適合注入新領域語料。兩者可疊加，但繼續預訓練後仍需重新對齊或蒸餾。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為蒸餾等同於用教師答案做 SFT，忽略了軟標籤裡類間相似性攜帶的額外資訊。</p></li><li><p class="iv-wrong-a">把教師的所有輸出不加篩選直接拿去訓練：錯誤軌跡與超長樣本會被一併學進去，蒸餾後很難糾回來。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

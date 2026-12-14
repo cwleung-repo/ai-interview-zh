@@ -43,29 +43,26 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微調後訓練與對齊</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t4.html">微調後訓練與對齊</a></dd></div>
-<div><dt>出現於</dt><dd>2 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU 視訊記憶體計算。再算用 LoRA 的情況。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>bf16 全量微調 7B：權重 14 GB、梯度 14 GB、Adam 一階二階各 14 GB（bf16）或各 28 GB（fp32），合計 56 GB（bf16 狀態）、84 GB（Adam 狀態用 fp32）到約 112 GB（保留 fp32 主權重），還沒算啟用。LoRA r=16：權重 14 GB + 介面卡引數與狀態不到 0.2 GB，加上啟用約 18–20 GB。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>逐項拆解</h3><p>訓練視訊記憶體 = 權重 + 梯度 + 最佳化器狀態 + 啟用。bf16 下權重與梯度各 2 位元組/引數，Adam 一階二階各 2 位元組，合計 8 位元組；若保留 fp32 主權重與 fp32 最佳化器狀態則到 16 位元組，7B 就是 112 GB 量級。這還沒算啟用，所以全量微調通常要多卡或 ZeRO。</p><h3>全量與 LoRA</h3><p>LoRA 凍結基座，只需存權重（bf16 約 14 GB），梯度與最佳化器狀態只覆蓋介面卡，引數少到可忽略，所以同樣的卡能開更大 batch。省的是狀態不是權重，這也是 LoRA 視訊記憶體下限仍被基座卡住的原因。QLoRA 再把權重壓到 4-bit，下限才真正降下來。啟用之外，通訊緩衝在多卡下也會吃掉幾個 GB 的餘量。</p><h3>啟用與 checkpoint</h3><p>啟用隨層數、batch、序列長度線性增長，長上下文時常成為主要開銷。gradient checkpointing 只存層邊界、反向時重算，用約三成算力換數倍啟用視訊記憶體，是長序列訓練的預設選項。開啟後 batch 能開大，端到端吞吐未必下降。反過來，序列短、batch 小時啟用佔比很低，開 checkpointing 只是白慢。</p><h3>並行與分片</h3><p>單卡放不下就上 ZeRO：階段一分片最佳化器狀態，階段二分片梯度，階段三分片權重，通訊量依次上升，可以逐級加，先看視訊記憶體缺口再決定分到哪一級。再不夠就模型並行或 offload 到 CPU 與 NVMe，代價是頻寬受限、吞吐下降。分片越多，卡間頻寬越成為瓶頸；多機時通訊拓撲比演算法選擇更影響吞吐。</p><h3>別忽略的餘量</h3><p>框架還有臨時緩衝、通訊桶與碎片化開銷，實測常比理論值高出一兩成；估視訊記憶體要按最壞 batch 與最長序列算，並留出評估和儲存 checkpoint 的峰值。OOM 往往發生在儲存而不是前向。碎片化嚴重時重啟程序比調 batch 更有效。視訊記憶體估算最好用一次真實 step 的峰值校準，而不是純理論推導。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>逐項拆解</h3><p>訓練視訊記憶體 = 權重 + 梯度 + 最佳化器狀態 + 啟用。bf16 下權重與梯度各 2 位元組/引數，Adam 的 m/v 若用 bf16 各 2 位元組，加權重與梯度合計 8 位元組；預設混合精度下 m/v 為 fp32，加 fp32 主權重則為 16 位元組，7B 就是 112 GB 量級。這還沒算啟用，所以全量微調通常要多卡或 ZeRO。</p><h3>全量與 LoRA</h3><p>LoRA 凍結基座，只需存權重（bf16 約 14 GB），梯度與最佳化器狀態只覆蓋介面卡，引數少到可忽略，所以同樣的卡能開更大 batch。省的是狀態不是權重，這也是 LoRA 視訊記憶體下限仍被基座卡住的原因。QLoRA 再把權重壓到 4-bit，下限才真正降下來。啟用之外，通訊緩衝在多卡下也會吃掉幾個 GB 的餘量。</p><h3>啟用與 checkpoint</h3><p>啟用隨層數、batch、序列長度線性增長，長上下文時常成為主要開銷。gradient checkpointing 只存層邊界、反向時重算，用約三成算力換數倍啟用視訊記憶體，是長序列訓練的預設選項。開啟後 batch 能開大，端到端吞吐未必下降。反過來，序列短、batch 小時啟用佔比很低，開 checkpointing 只是白慢。</p><h3>並行與分片</h3><p>單卡放不下就上 ZeRO：階段一分片最佳化器狀態，階段二分片梯度，階段三分片權重，通訊量依次上升，可以逐級加，先看視訊記憶體缺口再決定分到哪一級。再不夠就模型並行或 offload 到 CPU 與 NVMe，代價是頻寬受限、吞吐下降。分片越多，卡間頻寬越成為瓶頸；多機時通訊拓撲比演算法選擇更影響吞吐。</p><h3>別忽略的餘量</h3><p>框架還有臨時緩衝、通訊桶與碎片化開銷，實測常比理論值高出一兩成；估視訊記憶體要按最壞 batch 與最長序列算，並留出評估和儲存 checkpoint 的峰值。OOM 往往發生在儲存而不是前向。碎片化嚴重時重啟程序比調 batch 更有效。視訊記憶體估算最好用一次真實 step 的峰值校準，而不是純理論推導。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>公式：每引數位元組 = 權重 2 + 梯度 2 + 最佳化器 2×狀態精度；混合精度訓練通常主權重還是 fp32，會再多 4 位元組。</li><li>7B × 16 B/引數 ≈ 112 GB（fp32 master weights + Adam m/v），所以實際全量微調往往要 8×80 GB 或 ZeRO。</li><li>LoRA 只對介面卡算梯度和最佳化器狀態，凍結部分只需權重。</li><li>啟用隨 batch×seq 增長，gradient checkpointing 用算力換視訊記憶體。</li></ul><pre><code>全量: 7e9 × (2+2+2+2) = 56 GB (bf16 states)
       7e9 × (2+2+4+4+4) ≈ 112 GB (fp32 master)
 LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼混合精度還要 fp32 主權重？</strong></p><p class="iv-follow-a">bf16 尾數位少，直接累加小梯度會丟更新；保留 fp32 副本做引數更新再轉回 bf16，能保住數值精度，代價是每引數多 4 位元組。</p></li><li><p class="iv-follow-q"><strong>LoRA 視訊記憶體為什麼降不到很小？</strong></p><p class="iv-follow-a">凍結的基座權重仍要常駐視訊記憶體，7B bf16 就是約 14 GB；只有把基座量化到 4-bit（QLoRA）才能把這一塊壓到幾 GB。</p></li><li><p class="iv-follow-q"><strong>gradient checkpointing 有什麼代價？</strong></p><p class="iv-follow-a">反向時要重算前向，訓練慢約三成，且會打斷部分融合 kernel；小模型上收益不明顯，通常只在長序列或大 batch 時才開。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼混合精度還要 fp32 主權重？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">bf16 尾數位少，直接累加小梯度會丟更新；保留 fp32 副本做引數更新再轉回 bf16，能保住數值精度，代價是每引數多 4 位元組。</p></div></details></li><li><p class="iv-follow-q"><strong>LoRA 視訊記憶體為什麼降不到很小？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">凍結的基座權重仍要常駐視訊記憶體，7B bf16 就是約 14 GB；只有把基座量化到 4-bit（QLoRA）才能把這一塊壓到幾 GB。</p></div></details></li><li><p class="iv-follow-q"><strong>gradient checkpointing 有什麼代價？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">反向時要重算前向，訓練慢約三成，且會打斷部分融合 kernel；小模型上收益不明顯，通常只在長序列或大 batch 時才開。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 LoRA 的視訊記憶體佔用只有介面卡那麼小，忘了凍結的基座權重仍要常駐十幾 GB。</p></li><li><p class="iv-wrong-a">按每引數 4 位元組粗算全量微調視訊記憶體，漏掉梯度與最佳化器狀態，結果低估一半以上。，實際全量微調還要加上啟用與通訊緩衝。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 LoRA 的視訊記憶體佔用只有介面卡那麼小，忘了凍結的基座權重仍要常駐十幾 GB。</p></li><li><p class="iv-wrong-a">按每引數 4 位元組粗算全量微調視訊記憶體，漏掉梯度與最佳化器狀態，結果低估一半以上。實際全量微調還要加上啟用與通訊緩衝。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -93,7 +90,7 @@ LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

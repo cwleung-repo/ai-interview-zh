@@ -43,24 +43,21 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t8.html">AI 系統設計</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t8.html">AI 系統設計</a></dd></div>
-<div><dt>出現於</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>設計一個結合分類器與 LLM 的內容稽核系統。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>兩級：便宜的分類器/規則處理高流量與明確違規（色情、暴力、垃圾廣告），LLM 處理語義複雜、需要解釋的案例（仇恨、隱晦誘導、上下文相關）；LLM 輸出結構化判定 + 理由 + 置信度，低置信度轉人工，並保留申訴通道。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>分層路由</h3><p>按風險與流量分層：已知的色情、暴力、垃圾廣告模板交給毫秒級分類器；語義複雜、需要解釋的隱晦仇恨、反諷、上下文相關案例交給 LLM；中間地帶用分類器打分，只有落在灰區才升級。這樣絕大多數流量走便宜路徑，預算和延遲都留給難例。分流閾值用離線標註集調，不能照抄別人給的比例。</p><h3>分類器與 LLM 分工</h3><p>分類器從大模型蒸餾而來，負責高吞吐與穩定閾值；LLM 輸出結構化判定：命中的 policy 條目、嚴重級別、證據片段、置信度，而不是一句違規。有了證據片段，人審只需看爭議處，這些欄位也才能與分類器分數做校準；否則申訴時連命中哪條政策都說不清。</p><h3>策略與閾值</h3><p>同一套分數按風險分檔處置：刪除、限流、打標、放行，各檔閾值不同，誤殺代價也不同，誤刪正常內容通常比漏放一條廣告貴。閾值要按業務的 precision/recall 曲線選，而不是拍一個 0.5；不同語種、不同內容形態要分別校準。閾值上調要看誤殺投訴，下調要看漏放事故，兩邊都得有數。</p><h3>一致性與對抗</h3><p>給 LLM 明確 rubric 與 few-shot，定期用人工標註集測一致性；使用者會不斷改寫規避，同音字、拆字、圖片化層層升級，所以樣本要持續迴流，分類器做對抗訓練，規則要能熱更新而不發版，否則永遠追在攻擊者後面。新變體要能在小時級進入樣本集，否則規則永遠滯後於攻擊。</p><h3>申訴與人審</h3><p>人審佇列按風險排序，優先處理高曝光、高金額、創作者申訴的案例；每次人審結果迴流成標註，形成模型判、人複核、再訓練的閉環。申訴通道要有時限承諾，誤殺拖久了就從技術問題變成公關事件，處理成本遠高於當時多審一條。申訴處理時長本身也要監控，它是誤殺成本的直接體現。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>分層路由</h3><p>按風險與流量分層：已知的色情、暴力、垃圾廣告模板交給毫秒級分類器；語義複雜、需要解釋的隱晦仇恨、反諷、上下文相關案例交給 LLM；中間地帶用分類器打分，只有落在灰區才升級。這樣絕大多數流量走便宜路徑，預算和延遲都留給難例。分流閾值用離線標註集調，不能照抄別人給的比例。</p><h3>分類器與 LLM 分工</h3><p>分類器從大模型蒸餾而來，負責高吞吐與穩定閾值；LLM 輸出結構化判定：命中的 policy 條目、嚴重級別、證據片段、置信度，而不是一句違規。有了證據片段，人審只需看爭議處，這些欄位也才能與分類器分數做校準；否則申訴時連命中哪條政策都說不清。</p><h3>策略與閾值</h3><p>同一套分數按風險分檔處置：刪除、限流、打標、放行，各檔閾值不同，誤殺代價也不同，誤殺與漏放的代價要按風險分檔，不能一概而論：兒童安全、法律內容漏放可能遠高於誤刪一條普通廣告。閾值要按業務的 precision/recall 曲線選，而不是拍一個 0.5；不同語種、不同內容形態要分別校準。閾值上調要看誤殺投訴，下調要看漏放事故，兩邊都得有數。</p><h3>一致性與對抗</h3><p>給 LLM 明確 rubric 與 few-shot，定期用人工標註集測一致性；使用者會不斷改寫規避，同音字、拆字、圖片化層層升級，所以樣本要持續迴流，分類器做對抗訓練，規則要能熱更新而不發版，否則永遠追在攻擊者後面。新變體要能在小時級進入樣本集，否則規則永遠滯後於攻擊。</p><h3>申訴與人審</h3><p>人審佇列按風險排序，優先處理高曝光、高金額、創作者申訴的案例；每次人審結果迴流成標註，形成模型判、人複核、再訓練的閉環。申訴通道要有時限承諾，誤殺拖久了就從技術問題變成公關事件，處理成本遠高於當時多審一條。申訴處理時長本身也要監控，它是誤殺成本的直接體現。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>分類器：蒸餾的小模型，延遲毫秒級，負責召回大部分；LLM 負責難例與二審。</li><li>策略：按風險分級（刪除/限流/打標/放行），不同級別不同稽核強度。</li><li>一致性：給 LLM 明確 policy rubric 與 few-shot，定期用人工標註校準。</li><li> adversarial：使用者會改寫規避，需要持續更新樣本與對抗訓練。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不讓 LLM 直接審所有內容？</strong></p><p class="iv-follow-a">成本和延遲都撐不住，且大模型對模板化違規並不比小分類器準；分層讓 LLM 只處理灰區與難例，難例準確率與整體成本都更好。</p></li><li><p class="iv-follow-q"><strong>稽核系統的一致性怎麼衡量？</strong></p><p class="iv-follow-a">固定一批人工標註樣本，定期跑模型算與人的一致率和分檔混淆矩陣；分歧集中在哪一檔，就補那一檔的 rubric 與樣本。一致率低於人工之間的一致率，說明 rubric 本身有歧義。</p></li><li><p class="iv-follow-q"><strong>使用者用同音字和拆字規避怎麼辦？</strong></p><p class="iv-follow-a">送入模型前做歸一化，諧音對映、拆字還原、圖片 OCR，並把新變體持續加入訓練集；只靠規則列表永遠追不上，樣本回流才是主線。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不讓 LLM 直接審所有內容？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">成本和延遲都撐不住，且大模型對模板化違規並不比小分類器準；分層讓 LLM 只處理灰區與難例，難例準確率與整體成本都更好。</p></div></details></li><li><p class="iv-follow-q"><strong>稽核系統的一致性怎麼衡量？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定一批人工標註樣本，定期跑模型算與人的一致率和分檔混淆矩陣；分歧集中在哪一檔，就補那一檔的 rubric 與樣本。一致率低於人工之間的一致率，說明 rubric 本身有歧義。</p></div></details></li><li><p class="iv-follow-q"><strong>使用者用同音字和拆字規避怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">送入模型前做歸一化，諧音對映、拆字還原、圖片 OCR，並把新變體持續加入訓練集；只靠規則列表永遠追不上，樣本回流才是主線。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用一個 LLM prompt 覆蓋所有稽核場景，沒有分級與閾值，成本和一致性都不可控。</p></li><li><p class="iv-wrong-a">只讓模型回答是否違規，不輸出命中的政策條目與證據，出了問題無法審計，申訴時也給不出理由。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

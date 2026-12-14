@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t5.html">評估與可觀測性</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t5.html">評估與可觀測性</a></dd></div>
-<div><dt>出現於</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>生產級 LLM 系統需要哪些可觀測性：traces、spans、成本、反饋？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,11 +55,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>請求級 trace</h3><p>一次請求要能拆成 span：gateway → 檢索 → 重排 → LLM → 後處理，每段獨立記錄輸入、耗時、token、成本與錯誤。只有最終輸出的話，無法判斷是召回錯了還是生成跑偏。span 要帶父子關係，否則並行的檢索呼叫會亂成一團。每段還要能單獨重放，才能做消融。</p><h3>回放所需欄位</h3><p>回放要固定模型版本、prompt 版本、解碼引數、檢索快照與工具返回。少任何一項都復現不出同樣的壞回答；這也是 prompt 與索引必須版本化的原因。回放能力要在設計時就留，事後補資料是補不回來的。抽樣回放要常態化，別等到事故才第一次用；同時給回放加一個可分享的連結，排查時不必每個人自己拼引數。</p><h3>取樣與隱私</h3><p>後設資料全量保留，正文只按比例取樣並在入庫前脫敏，PII 一律先打碼，保留期限按合規要求分級。存得太多是負債，存得不夠則無法定位問題。含敏感欄位的記錄要能按租戶策略整段丟棄。脫敏要保留結構，把實體替換成語義等價的佔位符；脫敏規則也要按欄位型別分檔，手機號與郵箱不能用同一種打碼方式。</p><h3>質量訊號</h3><p>使用者反饋、引用點選、改寫與追問、評委抽樣分，都是弱訊號，需要聚合與基線對比才能看出漂移。單條差評不是問題，某切片差評率上升才是。弱訊號要按會話聚合，單條請求上的反饋幾乎不可解釋。同時要防刷：同一賬號的高頻點踩要先剔除；同時記錄反饋來源的渠道，不同入口的點選率天然不可比。</p><h3>成本與告警</h3><p>成本要按租戶、功能、模型拆分歸因，否則無法回答「誰在燒錢」。告警看錯誤率、p99、無答案率、快取命中與評委分下滑，並對每個告警配一條可執行的排查路徑。沒有排查路徑的告警只會被靜音。告警閾值要隨流量自適應，固定閾值在低峰期會誤報；同時給每個告警標註負責人，否則它會一直停在「待確認」。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>trace/span 模型：gateway → retrieval → rerank → LLM → postprocess，每段獨立計時與計費。</li><li>取樣：全量存後設資料，正文按比例取樣或脫敏後儲存。</li><li>成本要按租戶/功能拆分，否則無法定位“誰在燒錢”。</li><li>告警：錯誤率、p99、無答案率、judge 分數下滑、快取命中驟降。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼必須記錄檢索結果？</strong></p><p class="iv-follow-a">因為多數錯誤回答源於召回缺失或召回了錯誤文件；只存 prompt 與輸出無法區分是模型幻覺還是證據不足，也無法復現同一上下文。</p></li><li><p class="iv-follow-q"><strong>全量存正文有什麼問題？</strong></p><p class="iv-follow-a">儲存成本隨流量線性增長，正文還含 PII 與商業機密，合規風險高；通常做法是後設資料全量、正文采樣加密儲存、按保留期自動清理。</p></li><li><p class="iv-follow-q"><strong>怎麼看一條回答是貴還是便宜？</strong></p><p class="iv-follow-a">按 span 累加 token 與單價，拆出檢索、重排、生成、評委各自佔比；再按租戶與功能聚合，才能定位是長上下文還是重試導致的成本。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼必須記錄檢索結果？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因為多數錯誤回答源於召回缺失或召回了錯誤文件；只存 prompt 與輸出無法區分是模型幻覺還是證據不足，也無法復現同一上下文。</p></div></details></li><li><p class="iv-follow-q"><strong>全量存正文有什麼問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">儲存成本隨流量線性增長，正文還含 PII 與商業機密，合規風險高；通常做法是後設資料全量、正文采樣加密儲存、按保留期自動清理。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼看一條回答是貴還是便宜？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按 span 累加 token 與單價，拆出檢索、重排、生成、評委各自佔比；再按租戶與功能聚合，才能定位是長上下文還是重試導致的成本。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只記錄最終回答與總耗時，出問題時無法區分是檢索缺失、prompt 變更還是生成幻覺。</p></li><li><p class="iv-wrong-a">把使用者點踩率當成唯一質量指標，不做切片與基線對比，指標漂移了也發現不了原因。，而且沉默的大多數不會點踩。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只記錄最終回答與總耗時，出問題時無法區分是檢索缺失、prompt 變更還是生成幻覺。</p></li><li><p class="iv-wrong-a">把使用者點踩率當成唯一質量指標，不做切片與基線對比，指標漂移了也發現不了原因。而且沉默的大多數不會點踩。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><span class="iv-tag">未標註公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源倉庫沒有標註具體公司，可按主題瀏覽相近的題。</p></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

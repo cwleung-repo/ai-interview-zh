@@ -43,27 +43,24 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微調後訓練與對齊</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t4.html">微調後訓練與對齊</a></dd></div>
-<div><dt>出現於</dt><dd>5 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>什麼是 DPO？為什麼它在許多實驗室取代了基於 PPO 的 RLHF？什麼時候線上 RL 仍然更好？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>DPO 把 RLHF 的約束最優解解析出來，直接用偏好對做分類損失：增大 chosen 相對參考模型的 log 機率、壓低 rejected。它不需要獎勵模型和線上取樣，訓練穩定、成本低，因此在多數場景取代了 PPO。線上 RL 仍更好的情況：需要探索、獎勵可驗證且稀疏、或要最佳化多輪/工具使用的軌跡。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>隱含獎勵的形式</h3><p>DPO 把帶 KL 約束的最優策略解出閉式：最優策略的 log 機率比等於獎勵減常數，於是偏好機率可直接寫成 chosen 與 rejected 的 log-ratio 之差。這樣就不需要顯式 RM，也不需要線上取樣，一步監督式分類即可。代價是它只擬合資料裡出現過的對比，對策略自己會生成的錯誤沒有任何約束。</p><h3>β 在控制什麼</h3><p>β 決定允許策略偏離參考模型多遠：β 大，更新保守、接近 SFT；β 小，模型更敢動，但容易擬合偏好對裡的噪聲與表面風格。β 與學習率、資料量強相關，換基座或換資料量都要重新掃。經驗上先固定 β 再掃學習率，比兩者一起調更容易看清訊號。β 太小時模型甚至會利用偏好對裡的長度差異，把「更長」當成「更好」學進去。</p><h3>梯度權重</h3><p>損失對每個樣本的梯度帶一個 σ(錯誤 margin) 權重：模型已把 chosen 排對且 margin 很大時權重趨零，難例權重高。這相當於自動聚焦難樣本，也意味著標註噪聲大時，錯標樣本會持續拉高權重。所以資料清洗對 DPO 的收益往往大於調 β。反過來，若資料裡難例極少，σ 權重會讓大部分樣本幾乎不產生梯度，訓練明顯變慢。</p><h3>已知失效模式</h3><p>最典型的是 likelihood displacement：chosen 的機率也一起下降，只是比 rejected 降得少，模型並沒變強而是整體變鈍。緩解是混入 SFT loss、限制 β、過濾低質量對，並監控 chosen 的絕對 logprob。另一個訊號是回答長度驟降，通常說明模型在壓縮輸出以換取 margin。</p><h3>何時還要線上 RL</h3><p>DPO 只用離線資料，學不到策略自己新犯的錯；需要探索、獎勵可驗證、或要最佳化多輪工具軌跡時，線上取樣仍明顯更強。常見配方是 SFT → DPO 打行為底子，再在可驗證任務上上 GRPO。反過來說，若偏好資料覆蓋足夠廣，DPO 的價效比幾乎沒有對手。判斷依據不是方法新舊，而是獎勵能否可靠判定、以及是否需要多輪探索。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>隱含獎勵的形式</h3><p>DPO 把帶 KL 約束的最優策略解出閉式：最優策略滿足 log(π*/π_ref) = (r − β·logZ)/β，即 r = β·log(π*/π_ref) + β·logZ；偏好機率是 σ(β·[chosen 與 rejected 的 log-ratio 之差])，β=1 時才退化成裸 log-ratio。這樣就不需要顯式 RM，也不需要線上取樣，一步監督式分類即可。代價是它只擬合資料裡出現過的對比，對策略自己會生成的錯誤沒有任何約束。</p><h3>β 在控制什麼</h3><p>β 決定允許策略偏離參考模型多遠：β 大，更新保守、接近 SFT；β 小，模型更敢動，但容易擬合偏好對裡的噪聲與表面風格。β 與學習率、資料量強相關，換基座或換資料量都要重新掃。經驗上先固定 β 再掃學習率，比兩者一起調更容易看清訊號。β 太小時模型甚至會利用偏好對裡的長度差異，把「更長」當成「更好」學進去。</p><h3>梯度權重</h3><p>損失對每個樣本的梯度帶一個 σ(錯誤 margin) 權重：模型已把 chosen 排對且 margin 很大時權重趨零，難例權重高。這相當於自動聚焦難樣本，也意味著標註噪聲大時，錯標樣本會持續拉高權重。所以資料清洗對 DPO 的收益往往大於調 β。反過來，若資料裡難例極少，σ 權重會讓大部分樣本幾乎不產生梯度，訓練明顯變慢。</p><h3>已知失效模式</h3><p>最典型的是 likelihood displacement：chosen 的機率也一起下降，只是比 rejected 降得少，模型並沒變強而是整體變鈍。緩解是混入 SFT loss、限制 β、過濾低質量對，並監控 chosen 的絕對 logprob。另一個訊號是回答長度驟降，通常說明模型在壓縮輸出以換取 margin。</p><h3>何時還要線上 RL</h3><p>DPO 只用離線資料，學不到策略自己新犯的錯；需要探索、獎勵可驗證、或要最佳化多輪工具軌跡時，線上取樣仍明顯更強。常見配方是 SFT → DPO 打行為底子，再在可驗證任務上上 GRPO。反過來說，若偏好資料覆蓋足夠廣，DPO 的價效比幾乎沒有對手。判斷依據不是方法新舊，而是獎勵能否可靠判定、以及是否需要多輪探索。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>損失：-log σ(β[log π(y_w)/π_ref(y_w) - log π(y_l)/π_ref(y_l)])，β 控制偏離參考的強度。</li><li>DPO 是離線方法：資料分佈固定，無法發現策略自己生成的新錯誤（沒有 on-policy 探索）。</li><li>PPO/GRPO 線上取樣可以最佳化“模型自己會犯的錯”，在數學、程式碼等可驗證任務上更強。</li><li>實踐：SFT → DPO 是價效比最高的對齊配方；要進一步提升推理能力再上 RLVR/GRPO。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>DPO 的參考模型必須和 SFT 起點一致嗎？</strong></p><p class="iv-follow-a">應該一致：參考模型就是 SFT 結束時的快照，用它定義「不偏離」的基線。換成別的模型等於把約束中心挪走，β 的含義也隨之改變，損失曲線不可比。</p></li><li><p class="iv-follow-q"><strong>為什麼 DPO 之後還要再做 SFT？</strong></p><p class="iv-follow-a">DPO 會壓低 chosen 的絕對機率，長期訓下去輸出變短變鈍。在 DPO 後補一小段高質量 SFT 或混入 SFT loss，可以恢復流暢度與長度分佈。</p></li><li><p class="iv-follow-q"><strong>KTO、ORPO 這些變體解決什麼？</strong></p><p class="iv-follow-a">KTO 只要「好/壞」的單點反饋而非成對比較，適合線上點贊資料；ORPO 把 SFT 與偏好合成一個損失、省掉參考模型，視訊記憶體開銷更低。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>DPO 的參考模型必須和 SFT 起點一致嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">應該一致：參考模型就是 SFT 結束時的快照，用它定義「不偏離」的基線。換成別的模型等於把約束中心挪走，β 的含義也隨之改變，損失曲線不可比。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 DPO 之後還要再做 SFT？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">DPO 會壓低 chosen 的絕對機率，長期訓下去輸出變短變鈍。在 DPO 後補一小段高質量 SFT 或混入 SFT loss，可以恢復流暢度與長度分佈。</p></div></details></li><li><p class="iv-follow-q"><strong>KTO、ORPO 這些變體解決什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KTO 只要「好/壞」的單點反饋而非成對比較，適合線上點贊資料；ORPO 把 SFT 與偏好合成一個損失、省掉參考模型，視訊記憶體開銷更低。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 DPO 與 PPO 等價、也能線上探索發現新錯誤，實際它只是離線擬合固定偏好集。</p></li><li><p class="iv-wrong-a">把 β 當成固定超參直接照搬論文值，不隨資料量、基座與學習率重掃。，換了基座或資料量後原值往往不再適用。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 DPO 與 PPO 等價、也能線上探索發現新錯誤，實際它只是離線擬合固定偏好集。</p></li><li><p class="iv-wrong-a">把 β 當成固定超參直接照搬論文值，不隨資料量、基座與學習率重掃。換了基座或資料量後原值往往不再適用。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><a class="iv-tag" href="../companies/meituan.html">美團</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

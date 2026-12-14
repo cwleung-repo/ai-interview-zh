@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">編碼與資料結構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t9.html">編碼與資料結構</a></dd></div>
-<div><dt>出現於</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>在嵌入上實現餘弦相似度檢索，然後解釋為什麼你最終不會直接上線它。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -60,8 +56,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>歸一化後 cosine = dot，省一次除法；批次用矩陣乘。</li><li>暴力檢索在百萬級就慢了，要 HNSW/IVF。</li><li>嵌入模型的訓練目標與業務相關性有 gap，純餘弦會召回“像但不有用”的內容。</li><li>還要處理：空向量、NaN、維度不一致、多語言混檢。</li></ul><pre><code>sims = (Q / Q.norm(dim=-1, keepdim=True)) @ (D / D.norm(dim=-1, keepdim=True)).T
 topk = sims.topk(k, dim=-1).indices</code></pre></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>歸一化之後為什麼可以直接用點積？</strong></p><p class="iv-follow-a">cosine 的定義就是點積除以兩個模長，先歸一化把模長變成 1，點積就等於餘弦值，也省掉每對的除法與開方，批次時可直接矩陣乘。</p></li><li><p class="iv-follow-q"><strong>HNSW 的召回率為什麼不是 100%？</strong></p><p class="iv-follow-a">它是圖上的貪心搜尋，ef 引數控制候選集大小；ef 小則快但可能錯過真近鄰，屬於用召回換延遲。召回率和延遲要一起實測，引數不能憑經驗拍。</p></li><li><p class="iv-follow-q"><strong>精確詞檢索為什麼不能只靠向量？</strong></p><p class="iv-follow-a">型號、錯誤碼、合同編號在嵌入空間裡幾乎無法區分，且訓練資料裡罕見；關鍵詞倒排對這些 token 才是精確匹配，向量只能當補充。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>歸一化之後為什麼可以直接用點積？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">cosine 的定義就是點積除以兩個模長，先歸一化把模長變成 1，點積就等於餘弦值，也省掉每對的除法與開方，批次時可直接矩陣乘。</p></div></details></li><li><p class="iv-follow-q"><strong>HNSW 的召回率為什麼不是 100%？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它是圖上的貪心搜尋，ef 引數控制候選集大小；ef 小則快但可能錯過真近鄰，屬於用召回換延遲。召回率和延遲要一起實測，引數不能憑經驗拍。</p></div></details></li><li><p class="iv-follow-q"><strong>精確詞檢索為什麼不能只靠向量？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">型號、錯誤碼、合同編號在嵌入空間裡幾乎無法區分，且訓練資料裡罕見；關鍵詞倒排對這些 token 才是精確匹配，向量只能當補充。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為向量檢索總是精確最近鄰，實際 ANN 索引用召回率換延遲，必須實測 recall@k。</p></li><li><p class="iv-wrong-a">把相似度當成相關性，嵌入相近但答不了問題的片段會被排到前面，缺了重排就會答偏，答案看著合理其實答非所問。</p></li></ul></div></div></section>
@@ -93,7 +90,7 @@ topk = sims.topk(k, dim=-1).indices</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

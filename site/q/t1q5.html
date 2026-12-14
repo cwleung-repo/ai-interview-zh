@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服务与 GPU 性能</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t1.html">推理服务与 GPU 性能</a></dd></div>
-<div><dt>出现于</dt><dd>5 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>在推理服务中比较 FP16、BF16、FP8、INT8、INT4 与 FP4。每往下降一档会坏在哪里？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -60,8 +56,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>每降一档的主要风险：激活离群值（需 per-token/per-channel scale 或 SmoothQuant）、累积误差、以及 kernel/硬件支持不完整。</li><li>权重-only 量化（INT4/NF4）对生成质量影响小，因为 decode 是带宽受限，收益直接体现在吞吐。</li><li>KV 缓存量化（FP8/INT8）能显著提升并发，但要小心长上下文下的误差累积。</li><li>训练侧：BF16 是默认；FP8 训练需要延迟缩放（delayed scaling）和 amax 历史，否则梯度下溢。</li></ul><pre><code>显存 ↓ 与算力 ↑ 不是同一件事
 H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 decode 更受益于权重量化？</strong></p><p class="iv-follow-a">decode 每步要把全部权重读一遍，字节数减半，理论上限就翻倍；算力本来就不是瓶颈，所以收益会直接体现在生成速度上，这就是量化的主要收益来源。</p></li><li><p class="iv-follow-q"><strong>FP8 的 E4M3 和 E5M2 怎么分工？</strong></p><p class="iv-follow-a">E4M3 尾数多、精度高，用于权重和激活；E5M2 范围大、精度低，用于梯度，避免反向时下溢。两者不能随意互换，混用会直接掉点。</p></li><li><p class="iv-follow-q"><strong>KV 量化为什么比权重量化更敏感？</strong></p><p class="iv-follow-a">KV 会在长上下文里累积误差，且 K 的离群值集中在少数通道、V 分布在 token 维，需要 per-channel 与 per-token 的不同粒度；粒度选错，长文会明显退化。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 decode 更受益于权重量化？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">decode 每步要把全部权重读一遍，字节数减半，理论上限就翻倍；算力本来就不是瓶颈，所以收益会直接体现在生成速度上，这就是量化的主要收益来源。</p></div></details></li><li><p class="iv-follow-q"><strong>FP8 的 E4M3 和 E5M2 怎么分工？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">E4M3 尾数多、精度高，用于权重和激活；E5M2 范围大、精度低，用于梯度，避免反向时下溢。两者不能随意互换，混用会直接掉点。</p></div></details></li><li><p class="iv-follow-q"><strong>KV 量化为什么比权重量化更敏感？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KV 会在长上下文里累积误差，且 K 的离群值集中在少数通道、V 分布在 token 维，需要 per-channel 与 per-token 的不同粒度；粒度选错，长文会明显退化。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">量化一定能同时降低显存、提升算力，而且对输出质量几乎没有影响，可以无脑全量开启。</p></li><li><p class="iv-wrong-a">INT4 权重量化也能让 prefill 显著变快，因为权重字节数减半、算力翻倍。</p></li></ul></div></div></section>
@@ -93,7 +90,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre></div></
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 內部機制與架構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t0.html">LLM 內部機制與架構</a></dd></div>
-<div><dt>出現於</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>位元組對編碼(Byte Pair Encoding)是如何工作的？它有哪些失效場景(數字、程式碼、非拉丁文字)？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -58,9 +54,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>BPE 從字元（或位元組）出發，反覆合併語料中最高頻的相鄰符號對，直到詞表達到目標大小；編碼時按學到的合併順序貪心應用。失效點在數字切分不一致、程式碼縮排與識別符號、以及非拉丁文字（每字元消耗多個 token）。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>合併順序就是詞表</h3><p>訓練從字元或位元組的初始符號表開始，每輪統計相鄰 pair 的頻次，合併最高頻的一對，再把語料裡的該 pair 替換成新符號，重複直到達到目標詞表。合併表本身就是詞表，順序不可交換：先合併誰決定了後續統計到的 pair，所以換語料或換順序都會得到不同的切分。</p><h3>編碼不是最長匹配</h3><p>編碼時並不是找詞表裡最長的匹配串，而是按學到的合併優先順序反覆合併：先處理 rank 最小的 pair，直到沒有可合併的為止。用最長匹配去近似會在邊界情況上切錯，尤其是同一子串在不同上下文裡被合併成不同符號時，分詞結果會偏離訓練分佈。常用最長匹配做近似，理由只是快，但它和訓練時的切分邏輯並不一致。</p><h3>詞表大小的兩頭代價</h3><p>詞表大，embedding 和 lm_head 的引數量 V×d 隨之變大，低頻 token 訓練不足；詞表小，同樣的文字被切成更多 token，序列變長，注意力的平方成本上升。所以在多語言或程式碼場景裡擴詞表，本質是在引數、序列長度和單 token 資訊量之間重新分配預算。</p><h3>數字與跨語言的弱點</h3><p>BPE 只看頻次，不看語義：數字串會被切成不規則的片段，模型難以對齊數位，算術容易錯；中文、日文等非拉丁文字每字常佔多個 token，等於變相縮短可用上下文、抬高單價。位元組級 BPE 保證任何輸入都能編碼、沒有 UNK，但 UTF-8 多位元組字元仍可能被拆開。</p><h3>失敗模式</h3><p>最常見的是訓練語料與線上分佈不一致：模型主要在英文上訓練，線上中文和程式碼就被切得極碎，成本和延遲同步上升。另一類是 tokenizer 與權重不匹配，換分詞器卻不重訓 embedding，模型會把新 token 當成隨機初始化的向量；微調時特殊 token 被當普通文字截斷也是高頻事故。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>訓練：統計相鄰 pair 頻次 → 合併最高頻 pair → 更新語料 → 重複 V 次；合併表就是詞表，順序不能亂。</li><li>數字：&#x27;1234&#x27; 與 &#x27;1235&#x27; 可能切成不同片段，模型學不到位值關係，算術容易錯；緩解是數字逐位切分或加分隔符。</li><li>程式碼：縮排空格、下劃線命名、長識別符號被切碎；中文/泰文等每字常佔 1–3 個 token，等於變相縮短上下文、抬高成本。</li><li>位元組級 BPE（GPT-2 起）保證任何輸入都可編碼、無 UNK，但 UTF-8 多位元組字元仍會被切成多個 token。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>BPE 和 WordPiece 的區別？</strong></p><p class="iv-follow-a">BPE 按頻次合併任意相鄰 pair；WordPiece 按似然增益挑選合併，更偏向能提升語言模型機率的組合。兩者編碼時都按學到的順序貪心合併。</p></li><li><p class="iv-follow-q"><strong>為什麼中文每字常佔多個 token？</strong></p><p class="iv-follow-a">訓練語料以英文為主時，中文字元在位元組層面出現頻次低，學不到整字合併；擴詞表或補中文語料能緩解，但詞表變大會抬高 embedding 引數。</p></li><li><p class="iv-follow-q"><strong>換 tokenizer 為什麼必須重訓？</strong></p><p class="iv-follow-a">詞表 id 與權重裡的 embedding 行一一對應，換分詞器等於換了座標系；不重訓的話舊向量對不上新 token，效果會斷崖式下降。</p></li></ul></div></details>
+<div class="iv-answer-body iv-prose"><ul><li>訓練：統計相鄰 pair 頻次 → 合併最高頻 pair → 更新語料 → 重複 V − |Σ₀| 次；合併表就是詞表，順序不能亂。</li><li>數字：&#x27;1234&#x27; 與 &#x27;1235&#x27; 可能切成不同片段，模型學不到位值關係，算術容易錯；緩解是數字逐位切分或加分隔符。</li><li>程式碼：縮排空格、下劃線命名、長識別符號被切碎；中文/泰文等每字常佔 1–3 個 token，等於變相縮短上下文、抬高成本。</li><li>位元組級 BPE（GPT-2 起）保證任何輸入都可編碼、無 UNK，但 UTF-8 多位元組字元仍會被切成多個 token。</li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>BPE 和 WordPiece 的區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">BPE 按頻次合併任意相鄰 pair；WordPiece 按似然增益挑選合併，更偏向能提升語言模型機率的組合。兩者編碼時都按學到的順序貪心合併。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼中文每字常佔多個 token？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">訓練語料以英文為主時，中文字元在位元組層面出現頻次低，學不到整字合併；擴詞表或補中文語料能緩解，但詞表變大會抬高 embedding 引數。</p></div></details></li><li><p class="iv-follow-q"><strong>換 tokenizer 為什麼必須重訓？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">詞表 id 與權重裡的 embedding 行一一對應，換分詞器等於換了座標系；不重訓的話舊向量對不上新 token，效果會斷崖式下降。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">BPE 編碼就是取詞表裡最長的匹配子串，合併順序隻影響訓練速度，不影響切分結果。</p></li><li><p class="iv-wrong-a">位元組級 BPE 完全消除了多位元組字元被拆開的問題，只是不再有 UNK 這一個限制。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

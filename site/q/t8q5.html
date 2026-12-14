@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t8.html">AI 系统设计</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t8.html">AI 系统设计</a></dd></div>
-<div><dt>出现于</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>设计一个文档智能流水线：输入扫描版 PDF，输出结构化字段，规模 1000 万文档。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>解析与版面</h3><p>扫描件先做图像增强，去噪、纠偏、去阴影，再做版面分析：分出正文、表格、图、印章、页眉页脚，按区域类型分别处理。OCR 只跑需要文字的区域，表格单独走结构还原，行列线检测加合并单元格，别指望 OCR 直接吐出可用的表格。解析失败的页要留原图与区域坐标，方便人工比对而不是重跑整批。</p><h3>字段抽取</h3><p>为每类文档定义 schema：字段名、类型、是否必填、取值范围；抽取时把 schema 与版面文本一起给模型，输出带原文位置的 JSON。不同模板走不同抽取器，先用文档分类路由再决定 prompt 与规则，一个 prompt 打天下会在版式变化时整批失效。</p><h3>校验</h3><p>机器校验比模型自信更可靠：金额合计等于明细之和、日期先后合理、税号校验位、跨页字段一致。校验不过的字段降置信度进人审，而不是直接丢弃；置信度要按字段校准，模型自报的概率通常偏乐观，拿它当阈值会漏掉大量错值。阈值按字段分别定，金额与日期的宽容度本来就不一样。</p><h3>人审闭环</h3><p>复核界面把原图区域高亮，审核员只确认有争议的字段，一次点击完成；复核结果回流成标注，用于微调抽取器与校准阈值。人审吞吐是瓶颈，所以哪些字段值得人看也要做成模型决策，否则所有低置信字段都涌进队列，等于没筛。队列要能看到每类字段的积压量与平均处理时长，才知道瓶颈在哪。</p><h3>规模与运维</h3><p>千万级文档按文件哈希去重，任务队列分片、幂等、断点续跑；按页计成本与限流，单页重试三次后进死信队列，不阻塞整批。增量按源系统变更拉取，全量重建要能灰度切换，避免一次性重跑打爆配额与下游库。重跑前先在小样本上 dry run，确认下游 schema 兼容再放开。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>先做文档分类与路由，不同模板走不同抽取器，别用一个 prompt 打天下。</li><li>表格用专用模型/库抽取，保留单元格坐标；扫描件质量差时先做图像增强。</li><li>置信度低的字段进入人工复核，复核结果回流做训练数据。</li><li>吞吐：按页计费与限流，任务队列 + 幂等 + 断点续跑。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>表格为什么不能直接用 OCR 文本？</strong></p><p class="iv-follow-a">OCR 只给字符与坐标，丢失行列关系与合并单元格；财务与合同字段常跨格，必须先还原表格结构，再按单元格取值并做合计校验。</p></li><li><p class="iv-follow-q"><strong>模型自报的置信度能直接当阈值吗？</strong></p><p class="iv-follow-a">通常偏乐观且未校准，要在验证集上做温度缩放或分桶校准；再用跨字段校验结果做第二信号，两者都低才进人审，别只看模型自报的数。</p></li><li><p class="iv-follow-q"><strong>人审积压怎么处理？</strong></p><p class="iv-follow-a">按金额、截止日期、客户等级排优先级，低风险字段用规则自动通过；同时把高频错误类型回流，从源头减少进入人审的比例。长期看要把高频错误直接固化成规则或模板，而不是一直靠人。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>表格为什么不能直接用 OCR 文本？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">OCR 只给字符与坐标，丢失行列关系与合并单元格；财务与合同字段常跨格，必须先还原表格结构，再按单元格取值并做合计校验。</p></div></details></li><li><p class="iv-follow-q"><strong>模型自报的置信度能直接当阈值吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">通常偏乐观且未校准，要在验证集上做温度缩放或分桶校准；再用跨字段校验结果做第二信号，两者都低才进人审，别只看模型自报的数。</p></div></details></li><li><p class="iv-follow-q"><strong>人审积压怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按金额、截止日期、客户等级排优先级，低风险字段用规则自动通过；同时把高频错误类型回流，从源头减少进入人审的比例。长期看要把高频错误直接固化成规则或模板，而不是一直靠人。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把扫描 PDF 当纯文本抽取，表格结构与印章位置全丢，整条流水线的输入就是错的。</p></li><li><p class="iv-wrong-a">对所有文档模板用同一个大 prompt 抽取，版式一变就整批失败，也无法定位错在哪个字段。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

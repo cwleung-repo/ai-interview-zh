@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t8.html">AI 系统设计</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t8.html">AI 系统设计</a></dd></div>
-<div><dt>出现于</dt><dd>4 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>设计一个 LLM 网关：跨供应商路由、故障转移、缓存、预算与限流。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>统一接口</h3><p>网关对外只暴露一套内部 schema：消息、工具调用、流式事件；各家供应商的差异在适配层消化，流式格式、工具调用协议、停止原因、token 计数口径都不一样。没有这层抽象，换一次模型就等于改一遍业务代码，故障时也没法快速切走。适配层要能表达能力差异，例如是否支持并行工具调用与结构化输出。</p><h3>路由与降级</h3><p>按任务难度、租户等级与实时健康度选模型：简单分类走小模型，复杂推理走大模型，失败再升级。降级链要预先定义并演练：主模型超时、备用同档模型、小模型、排队，而不是直接 500；熔断要半开探测，避免恢复瞬间又被流量打满。每次切换都记录原因，方便事后复盘路由策略是不是调歪了。</p><h3>缓存</h3><p>精确 hash 缓存最安全；语义缓存只在同租户、同模型版本、同权限域内命中，否则会把 A 部门的答案发给 B 部门，或返回已过期的政策。缓存键要包含 prompt 模板版本与工具结果摘要，模板一改必须失效，这类错误往往来自没有版本化的 key。</p><h3>限流与预算</h3><p>LLM 是长请求，只按 QPS 限流不够，要同时限并发与 token 速率：三层令牌桶（全局、租户、单用户）加在途请求信号量。预算是硬上限，请求前按 max_tokens 预扣、结束后按实际用量回填，超预算直接拒绝，而不是月底对账才发现超支。</p><h3>可观测与故障</h3><p>每请求记录模型、路由决策、token 进出、成本、首 token 与总延迟、缓存命中、错误码与重试次数，串成 trace。最常见的三类故障是重试风暴、配额算错导致某租户被挤爆、缓存把个性化内容串了，三者都要独立告警和独立开关。trace 要能按租户与请求 id 双向检索，排障时才能从一条失败请求还原整条链路。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>路由：按任务难度/租户等级选模型；小模型先试，失败再升级。</li><li>缓存：精确 hash + 语义缓存，注意租户隔离与失效。</li><li>限流：令牌桶按租户/模型/全局三层；超限返回 429 并带 retry-after。</li><li>可观测：每请求记录模型、token、成本、延迟、缓存命中、错误码。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>语义缓存为什么危险？</strong></p><p class="iv-follow-a">相似问题可能权限不同、时效不同或指向不同实体；不做租户与版本隔离就会串数据，宁可命中率低也不能错命中，多调一次模型远比串一次数据便宜。</p></li><li><p class="iv-follow-q"><strong>供应商大面积故障时怎么处理？</strong></p><p class="iv-follow-a">预配同档备用供应商并保持适配层可切换，熔断后半开探测；同时降级为非流式或排队，前端给明确等待提示，别让用户以为请求失败了。</p></li><li><p class="iv-follow-q"><strong>预算硬上限怎么实现不超支？</strong></p><p class="iv-follow-a">请求前按 max_tokens 预扣、结束后按 usage 回填并对账，超额直接拒绝；异步与批任务用独立预算池，不挤占在线流量。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>语义缓存为什么危险？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">相似问题可能权限不同、时效不同或指向不同实体；不做租户与版本隔离就会串数据，宁可命中率低也不能错命中，多调一次模型远比串一次数据便宜。</p></div></details></li><li><p class="iv-follow-q"><strong>供应商大面积故障时怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">预配同档备用供应商并保持适配层可切换，熔断后半开探测；同时降级为非流式或排队，前端给明确等待提示，别让用户以为请求失败了。</p></div></details></li><li><p class="iv-follow-q"><strong>预算硬上限怎么实现不超支？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">请求前按 max_tokens 预扣、结束后按 usage 回填并对账，超额直接拒绝；异步与批任务用独立预算池，不挤占在线流量。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只在网关按 QPS 限流，忽略单请求 token 差异，一个长上下文请求就能吃掉一天的预算。</p></li><li><p class="iv-wrong-a">缓存 key 只用 prompt 文本哈希，不含模型版本与租户，换模型或跨租户时会返回错误答案。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

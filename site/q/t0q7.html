@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 内部机制与架构</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t0.html">LLM 内部机制与架构</a></dd></div>
-<div><dt>出现于</dt><dd>5 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>解释 RoPE，以及位置插值 / YaRN 如何把上下文扩展到训练长度之外。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -58,10 +54,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>RoPE 把 q、k 按位置旋转一个角度，使内积只与相对位置有关。要超出训练长度，位置插值把位置索引按 1/s 压缩进训练区间；YaRN 进一步做 NTK-aware 的基频调整、分段缩放和注意力温度修正，少量微调即可扩到 32k–128k。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>旋转的复数视角</h3><p>把每对维度看成复数，RoPE 就是乘以单位复数 e^{i m θ}，模长不变、只改相位。模长不变意味着注意力分数的尺度不会被位置放大；相位差对应相对距离，模型看到的是 n−m 而不是两个绝对位置。这两条性质是它取代绝对编码、并能在长上下文里做插值扩展的基础。</p><h3>插值为什么伤高频</h3><p>位置插值把所有位置索引按 1/s 压缩，等价于把所有频率等比降低，长距离对上了，但相邻 token 的角度差也变小，局部顺序变得难分辨。表现是短文本尚可、长文本里实体顺序和指代开始错乱；这在需要精确引用位置的检索任务上尤其明显。理解这一点，才能解释为什么缩放位置索引和缩放 base 的效果不同。</p><h3>NTK-aware 与分段策略</h3><p>NTK-aware 不动位置索引，而是调大 base，让频率分配整体右移：高频几乎不变、低频被拉长，从而在不损失局部分辨率的前提下扩长。YaRN 在此基础上按波长分段，短波长维度不插值、长波长维度插值，再补一个注意力温度修正，因为频率改变后 logits 分布会变尖或变平。</p><h3>扩长度要动四处配置</h3><p>位置扩展不是改一个数字：模型 config 的 rope_scaling、tokenizer 的最大长度、推理引擎的对应参数、以及微调数据的长度分布必须一致。任何一处不同步，位置就会算错；实践中建议把整套配置固化在模型目录里，由服务端直接读取，而不是在部署脚本里手写。</p><h3>失败模式</h3><p>只扩位置不扩训练，困惑度在训练长度内就开始劣化；scaling factor 设得比实际需要更大，短文本质量先被牺牲；温度修正漏掉，长文注意力会过于平坦或过于尖锐。评测不能只看 needle 命中，要加上多跳、顺序依赖和长文摘要，否则会高估扩展效果。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
-<div class="iv-answer-body iv-prose"><ul><li>旋转角 θ_i = base^(-2i/d)，base 默认 10000；每对维度转一个频率，低频维度负责长距离。</li><li>直接外推会在训练长度之外崩掉：未见过的角度导致注意力分布失控；位置插值（PI）线性压缩位置，代价是高频分辨率下降。</li><li>YaRN：NTK-aware 改 base（如 10000 → 500000）保住高频、分段插值保住低频、再按 √t 调整注意力温度；通常还需几百步微调。</li><li>工程上要同时改 tokenizer 的最大长度、RoPE scaling 配置和推理框架参数，改错一处就会出现复读或胡言乱语。</li></ul><pre><code>q&#x27;_m = R(θ, m) q,  k&#x27;_n = R(θ, n) k
+<div class="iv-answer-body iv-prose"><ul><li>旋转角 θ_i = base^(-2i/d)，base 默认 10000；每对维度转一个频率，低频维度负责长距离。</li><li>直接外推会在训练长度之外崩掉：未见过的角度导致注意力分布失控；位置插值（PI）线性压缩位置，代价是高频分辨率下降。</li><li>YaRN：NTK-aware 改 base（如 10000 → 500000）保住高频、分段插值保住低频、再按 1/√t 缩放 q、k（等价于把注意力温度调到 t）；通常还需几百步微调。</li><li>工程上要同时改 tokenizer 的最大长度、RoPE scaling 配置和推理框架参数，改错一处就会出现复读或胡言乱语。</li></ul><pre><code>q&#x27;_m = R(θ, m) q,  k&#x27;_n = R(θ, n) k
 q&#x27;ᵀk&#x27; = qᵀ R(θ, n-m) k   → 只依赖相对位置 n-m</code></pre></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>位置插值和直接外推的差别？</strong></p><p class="iv-follow-a">直接外推让模型见到训练时从未出现的角度，分布漂移；插值把新位置压回训练区间，代价是高频分辨率下降，需要少量微调恢复，只做外推不微调通常不够。</p></li><li><p class="iv-follow-q"><strong>YaRN 为什么要调注意力温度？</strong></p><p class="iv-follow-a">频率改变后 q、k 的内积分布随之变化，softmax 的陡峭程度也变了；按长度补一个温度系数，能让注意力熵回到训练时的范围。</p></li><li><p class="iv-follow-q"><strong>动态 NTK 是什么？</strong></p><p class="iv-follow-a">按当前实际序列长度实时调 base：短请求保持原始频率，长请求自动拉伸；好处是不用为每个长度准备一套权重，代价是实现和缓存策略更复杂。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>位置插值和直接外推的差别？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">直接外推让模型见到训练时从未出现的角度，分布漂移；插值把新位置压回训练区间，代价是高频分辨率下降，需要少量微调恢复，只做外推不微调通常不够。</p></div></details></li><li><p class="iv-follow-q"><strong>YaRN 为什么要调注意力温度？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">频率改变后 q、k 的内积分布随之变化，softmax 的陡峭程度也变了；按长度补一个温度系数，能让注意力熵回到训练时的范围。</p></div></details></li><li><p class="iv-follow-q"><strong>动态 NTK 是什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按当前实际序列长度实时调 base：短请求保持原始频率，长请求自动拉伸；好处是不用为每个长度准备一套权重，代价是实现和缓存策略更复杂。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 max_position_embeddings 调大就能支持长上下文，不需要改 rope scaling。</p></li><li><p class="iv-wrong-a">位置插值能提升所有频率的分辨率，所以扩长之后局部顺序会变得更清楚、更可靠，不需要微调。</p></li></ul></div></div></section>
@@ -93,7 +90,7 @@ q&#x27;ᵀk&#x27; = qᵀ R(θ, n-m) k   → 只依赖相对位置 n-m</code></pr
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

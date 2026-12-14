@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服务与 GPU 性能</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t1.html">推理服务与 GPU 性能</a></dd></div>
-<div><dt>出现于</dt><dd>5 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>什么是连续批处理(在途批处理)？它为什么取代了静态批处理？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>静态批的浪费</h3><p>静态批把一组请求凑齐后一起跑到底，必须等到最长的那条生成完才能回收整批；短请求结束后槽位空转，padding 还在占算力。批内长度方差越大，浪费越明显，这也是尾延迟差的根源。平均利用率看起来还行，p99 已经很难看，因为最慢的那条决定了整批的完成时间。</p><h3>迭代级调度</h3><p>连续批处理在每一个 decode step 前重新组批：已经生成 EOS 的请求立刻退出，新到达的请求立刻补位，调度器按 token 预算而不是请求数决定这一批放多少。这样 GPU 在整段时间里都保持接近满载，短请求也不用陪跑。它优化的是并发利用率，而不是单条请求的绝对速度。</p><h3>为什么要分页 KV</h3><p>每次重新组批都会改变请求在批内的位置，如果 KV 必须连续存放，组批就得搬数据；PagedAttention 用块表做非连续映射，请求进出批只是改指针。这也是连续批处理在工程上真正落地的前提，两者是配套而非独立优化。没有分页 KV 的连续批处理，通常只能在小规模上跑。</p><h3>显存不足怎么办</h3><p>调度器发现 KV 预算不足时，要么抢占并换出到 CPU 内存，代价是 PCIe 往返；要么直接丢弃 KV 重新计算，代价是算力。前者适合前缀长、重算贵的请求，后者适合短前缀；策略选错会表现为延迟尖刺或吞吐骤降，而且从指标上看像是硬件抖动。这是 PagedAttention 之外的另一层调度决策。</p><h3>失败模式</h3><p>只开连续批处理而不开 chunked prefill，长 prompt 仍会占满 GPU，其它请求的 ITL 照样尖刺；调度器只按请求数限流而不按 token 预算，长短混杂时容易 OOM；优先级设置不当，长请求还会被持续饿死。这些都不是引擎 bug，而是调度参数与负载不匹配。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>迭代级调度：每个 decode step 前，调度器按 token 预算选择 running + waiting 请求组成新 batch。</li><li>静态批的浪费：一个 8k 请求和一个 100 token 请求同批，短请求结束后槽位空转。</li><li>配套机制：chunked prefill（把长 prompt 切块混入 decode 批）、优先级/公平调度、抢占与重算。</li><li>效果：同等 GPU 下吞吐常见 2–10 倍提升，且 p99 更平稳。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>连续批处理为什么能提升吞吐？</strong></p><p class="iv-follow-a">它消除了等待最长序列的空转和 padding 浪费，让每个 decode step 都装满有效 token，同一张卡单位时间产出更多。</p></li><li><p class="iv-follow-q"><strong>抢占时选换出还是重算？</strong></p><p class="iv-follow-a">看前缀长度和重算成本：长前缀重算代价高，换出更划算；短前缀直接丢弃重算更快，还能省下 PCIe 带宽。选错会让抢占变成主要开销。</p></li><li><p class="iv-follow-q"><strong>请求数限流和 token 预算限流区别在哪？</strong></p><p class="iv-follow-a">请求数不反映实际负载，一个 32k prompt 抵几十个短请求；token 预算直接约束每步的计算与显存，才能避免长短混杂下的 OOM 和尖刺。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>连续批处理为什么能提升吞吐？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它消除了等待最长序列的空转和 padding 浪费，让每个 decode step 都装满有效 token，同一张卡单位时间产出更多。</p></div></details></li><li><p class="iv-follow-q"><strong>抢占时选换出还是重算？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">看前缀长度和重算成本：长前缀重算代价高，换出更划算；短前缀直接丢弃重算更快，还能省下 PCIe 带宽。选错会让抢占变成主要开销。</p></div></details></li><li><p class="iv-follow-q"><strong>请求数限流和 token 预算限流区别在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">请求数不反映实际负载，一个 32k prompt 抵几十个短请求；token 预算直接约束每步的计算与显存，才能避免长短混杂下的 OOM 和尖刺。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">连续批处理就是把请求按到达顺序分批，一批全部跑完再换下一批，本质上和静态批没有区别。</p></li><li><p class="iv-wrong-a">连续批处理的收益来自单条推理变快，而不是 GPU 利用率提高，所以小流量下也一定有效。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

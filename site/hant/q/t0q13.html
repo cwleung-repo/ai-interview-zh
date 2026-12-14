@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 內部機制與架構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t0.html">LLM 內部機制與架構</a></dd></div>
-<div><dt>出現於</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -60,8 +56,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>Post-LN（原版）在殘差相加後歸一化，深層時梯度容易爆炸，需要精心的 warmup。</li><li>Pre-LN 的代價是表達力略降（有研究用 Post-LN 初始化技巧追回），但工程上穩定優先。</li><li>RMSNorm：y = x / sqrt(mean(x²) + ε) · γ，不減均值、不加偏置；LLaMA 系列預設。</li><li>還有 QK-Norm（對 q、k 單獨歸一化）用於超深模型或低精度訓練的穩定性。</li></ul><pre><code>LayerNorm: (x - μ) / √(σ² + ε) · γ + β
 RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>Pre-LN 的表達力損失體現在哪？</strong></p><p class="iv-follow-a">子層輸出被歸一化成增量，殘差流的尺度不受控，深層模型的等效深度利用不如 Post-LN；有研究用更好的初始化和縮放來彌補。</p></li><li><p class="iv-follow-q"><strong>RMSNorm 不減均值為什麼也沒問題？</strong></p><p class="iv-follow-a">對 Transformer 的殘差流來說，整體平移的資訊量很低，減去均值主要影響數值穩定而非表達；去掉後效果相當，速度更快。</p></li><li><p class="iv-follow-q"><strong>QK-Norm 和 softmax 縮放有什麼區別？</strong></p><p class="iv-follow-a">縮放是固定的 1/√d_k，針對維度帶來的方差；QK-Norm 是對每個 q、k 向量做可學習歸一化，能隨訓練動態控制 logits 幅度，二者可以疊加。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>Pre-LN 的表達力損失體現在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">子層輸出被歸一化成增量，殘差流的尺度不受控，深層模型的等效深度利用不如 Post-LN；有研究用更好的初始化和縮放來彌補。</p></div></details></li><li><p class="iv-follow-q"><strong>RMSNorm 不減均值為什麼也沒問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">對 Transformer 的殘差流來說，整體平移的資訊量很低，減去均值主要影響數值穩定而非表達；去掉後效果相當，速度更快。</p></div></details></li><li><p class="iv-follow-q"><strong>QK-Norm 和 softmax 縮放有什麼區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">縮放是固定的 1/√d_k，針對維度帶來的方差；QK-Norm 是對每個 q、k 向量做可學習歸一化，能隨訓練動態控制 logits 幅度，二者可以疊加。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">RMSNorm 比 LayerNorm 多算一次均值，所以更慢，但數值上會更穩定一些。</p></li><li><p class="iv-wrong-a">Pre-LN 完全不需要 warmup，任何學習率和初始化組合下都不會出現發散。</p></li></ul></div></div></section>
@@ -93,7 +90,7 @@ RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

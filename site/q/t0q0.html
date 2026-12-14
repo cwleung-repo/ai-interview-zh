@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 内部机制与架构</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t0.html">LLM 内部机制与架构</a></dd></div>
-<div><dt>出现于</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>解释缩放点积注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 缩放因子的作用。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -61,8 +57,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-answer-body iv-prose"><ul><li>若 q、k 各分量独立、均值 0 方差 1，则 q·k 的方差是 d_k，标准差随 √d_k 增长；不缩放时 d_k=128 的 logits 量级约 ±11，softmax 会接近 one-hot。</li><li>softmax 饱和后最大概率接近 1，梯度 ∂p/∂z 接近 0，反向传播几乎学不动，且对权重初始化极其敏感。</li><li>除以 √d_k 后方差恒为 1，logits 落在 softmax 的敏感区间，训练稳定、可用较大学习率。</li><li>工程上还要乘 causal mask（上三角置 -inf），以及按 1/√d_k 预先缩放 q 以省一次除法。</li></ul><pre><code>Attention(Q,K,V) = softmax(QKᵀ / √d_k + M) V
 Var(q·k) = d_k  →  Var((q·k)/√d_k) = 1
 d_k=128 时未缩放 logits 标准差 ≈ 11.3</code></pre></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 softmax 前要先减行最大值？</strong></p><p class="iv-follow-a">exp 在正数区间增长极快，logits 稍大就会溢出成 inf；减去行最大值后最大指数为 0，权重不变但数值稳定，这就是 log-sum-exp 技巧。</p></li><li><p class="iv-follow-q"><strong>注意力权重可以为负吗？</strong></p><p class="iv-follow-a">不能。softmax 输出非负且和为 1，注意力是凸组合；要抑制某处信息时，模型只能把权重压到接近 0，而不能取负值去相减。</p></li><li><p class="iv-follow-q"><strong>head_dim 加倍、头数减半，表达能力会变吗？</strong></p><p class="iv-follow-a">总维度不变时，头数减少让并行视角变少但每个头覆盖更宽的子空间；同时 logits 方差随 head_dim 增大，缩放必须同步调整，否则 softmax 更早饱和。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 softmax 前要先减行最大值？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">exp 在正数区间增长极快，logits 稍大就会溢出成 inf；减去行最大值后最大指数为 0，权重不变但数值稳定，这就是 log-sum-exp 技巧。</p></div></details></li><li><p class="iv-follow-q"><strong>注意力权重可以为负吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能。softmax 输出非负且和为 1，注意力是凸组合；要抑制某处信息时，模型只能把权重压到接近 0，而不能取负值去相减。</p></div></details></li><li><p class="iv-follow-q"><strong>head_dim 加倍、头数减半，表达能力会变吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">总维度不变时，头数减少让并行视角变少但每个头覆盖更宽的子空间；同时 logits 方差随 head_dim 增大，缩放必须同步调整，否则 softmax 更早饱和。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">为了数值稳定把 softmax 前的 logits 直接截断——会改变分布，正确答案是减最大值（log-sum-exp 技巧）。</p></li></ul></div></div></section>
@@ -94,7 +91,7 @@ d_k=128 时未缩放 logits 标准差 ≈ 11.3</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

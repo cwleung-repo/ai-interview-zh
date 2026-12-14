@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">編碼與資料結構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t9.html">編碼與資料結構</a></dd></div>
-<div><dt>出現於</dt><dd>5 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>實現多頭注意力，然後把它改造成分組查詢注意力。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -61,9 +57,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-answer-body iv-prose"><ul><li>Q: [B,T,d] → [B,T,H,dh] → [B,H,T,dh]；K/V 同理但頭數是 H_kv。</li><li>repeat_kv：把 [B,H_kv,T,dh] 沿 head 維重複 H/H_kv 次，再與 Q 對齊。</li><li>引數量從 4d² 降到 2d² + 2d·H_kv·dh，KV 快取降到 H_kv/H。</li><li>注意 repeat 會複製視訊記憶體，效能實現裡常用 stride/索引而不是真的 repeat。</li></ul><pre><code>q = q_proj(x).view(B, T, H, dh).transpose(1, 2)
 k = k_proj(x).view(B, T, Hkv, dh).transpose(1, 2)
 k = k.repeat_interleave(H // Hkv, dim=1)   # GQA
+v = v.repeat_interleave(H // Hkv, dim=1)   # V 也要對齊到 H 個頭
 out = attention(q, k, v).transpose(1, 2).reshape(B, T, d)</code></pre></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>GQA 和 MQA 的區別？</strong></p><p class="iv-follow-a">MQA 是 GQA 的極端，H_kv=1，所有 Q 頭共享一份 KV，快取最省但質量損失最大；GQA 取中間值，按組共享。</p></li><li><p class="iv-follow-q"><strong>為什麼少讀 KV 比少算 FLOPs 重要？</strong></p><p class="iv-follow-a">decode 每步只算一個 token，算力利用率低，瓶頸是讀 KV 的視訊記憶體頻寬；少讀一半 KV 就接近快一倍，算力本來不是瓶頸。</p></li><li><p class="iv-follow-q"><strong>repeat_interleave 和 repeat 有什麼區別？</strong></p><p class="iv-follow-a">repeat 整體複製序列得到 k0,k1,k0,k1；repeat_interleave 按元素重複得到 k0,k0,k1,k1，後者才和 Q 的分組順序對上。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GQA 和 MQA 的區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">MQA 是 GQA 的極端，H_kv=1，所有 Q 頭共享一份 KV，快取最省但質量損失最大；GQA 取中間值，按組共享。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼少讀 KV 比少算 FLOPs 重要？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">decode 每步只算一個 token，算力利用率低，瓶頸是讀 KV 的視訊記憶體頻寬；少讀一半 KV 只減少 KV 那部分頻寬；端到端加速取決於 KV 在總讀取量裡的佔比，權重讀取仍然固定，算力本來不是瓶頸。</p></div></details></li><li><p class="iv-follow-q"><strong>repeat_interleave 和 repeat 有什麼區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">repeat 整體複製序列得到 k0,k1,k0,k1；repeat_interleave 按元素重複得到 k0,k0,k1,k1，後者才和 Q 的分組順序對上。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 GQA 要把 Q 的頭數也減少，其實 Q 仍是 H 個頭，只是 K/V 按組共享，輸出維度不變。</p></li><li><p class="iv-wrong-a">以為 repeat_interleave 之後 KV 快取就變小了，repeat 本身是複製，省的是快取份數不是執行時副本。</p></li></ul></div></div></section>
@@ -95,7 +93,7 @@ out = attention(q, k, v).transpose(1, 2).reshape(B, T, d)</code></pre></div></de
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t6.html">安全安保与负责任 AI</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t6.html">安全安保与负责任 AI</a></dd></div>
-<div><dt>出现于</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>什么是 Constitutional AI？它与 RLHF 有何不同？什么是 RLAIF？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两阶段流程</h3><p>SL 阶段让模型对自己可能有害的回答做自我批评，再按一组书面原则改写，用改写后的数据做监督微调；RL 阶段用 AI 偏好模型对成对回答打分，替代人类排序，也就是 RLAIF。人类只写原则与抽检，不逐条标注。第一阶段的数据质量，直接决定后续 RL 能达到的上限。</p><h3>与 RLHF 的差别</h3><p>差别在反馈来源而非优化算法：RLHF 用人类偏好，CAI 用模型按原则评判。好处是可扩展、原则可审计、迭代快，标注者不必长期接触有害内容；代价是评判质量受模型自身能力与盲点限制。所以它通常先在强基座上跑通，再谈迁移到小模型，弱基座上的自评几乎不可用。</p><h3>原则设计才是核心</h3><p>原则要可判定、彼此少交叉、有冲突优先级，否则模型会在“有帮助”和“无害”之间摇摆。实践里要用少量人类抽检校准 AI 评判，并单独测过度拒答，不然很容易训出一个什么都不肯说、但看起来非常安全的模型。原则写得好不好，直接决定训练信号的质量，比 RL 阶段调参更关键。</p><h3>收益与代价</h3><p>CAI 能显著降低有害输出，但会继承模型自身的偏差与盲区：模型判断不了自己不知道的事。原则冲突时行为不确定，不同版本之间可能出现拒答率漂移。这类漂移往往要到两次发布对比时才看得出来，所以必须有回归集与人工抽检，并固定同一批冲突样本做版本基线。</p><h3>别当成充分条件</h3><p>CAI 是对齐的一种方法，不替代红队、权限控制与输出过滤。它优化的是模型想不想配合，而注入、越权工具调用、数据外泄问的是模型被允许做什么，属于系统层，再多的偏好训练也解决不了。把两者混为一谈，是安全方案评审里最常见的概念错误，会导致该修的权限一直没修。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>两阶段：SFT 阶段做自我批评与修订（SL-CAI），RL 阶段用 AI 偏好模型（RLAIF）。</li><li>优点：减少人类接触有害内容、原则可审计、迭代快。</li><li>风险：模型自我评判会继承自身偏差；原则冲突时行为不确定。</li><li>RLAIF 泛指用 AI 反馈替代人类反馈，Constitutional AI 是其代表实现。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>CAI 会不会让模型过度拒答？</strong></p><p class="iv-follow-a">会，如果无害原则压过有用性原则且缺少校准。缓解是给原则设优先级、保留有用性样本，并把拒答率作为独立指标监控，而不是只看有害率。</p></li><li><p class="iv-follow-q"><strong>RLAIF 和 CAI 是什么关系？</strong></p><p class="iv-follow-a">RLAIF 泛指用 AI 反馈替代人类反馈，CAI 是它的代表实现：用一组书面原则驱动 AI 评判。两者不是同义词，CAI 更具体，也包含 SL 与 RL 两个阶段。</p></li><li><p class="iv-follow-q"><strong>原则冲突时应该怎么处理？</strong></p><p class="iv-follow-a">在原则里写明优先级与例外，例如生命安全高于隐私、隐私高于有用性；冲突案例单独建评估集，观察模型的实际取舍在不同版本间是否稳定。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>CAI 会不会让模型过度拒答？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会，如果无害原则压过有用性原则且缺少校准。缓解是给原则设优先级、保留有用性样本，并把拒答率作为独立指标监控，而不是只看有害率。</p></div></details></li><li><p class="iv-follow-q"><strong>RLAIF 和 CAI 是什么关系？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">RLAIF 泛指用 AI 反馈替代人类反馈，CAI 是它的代表实现：用一组书面原则驱动 AI 评判。两者不是同义词，CAI 更具体，也包含 SL 与 RL 两个阶段。</p></div></details></li><li><p class="iv-follow-q"><strong>原则冲突时应该怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在原则里写明优先级与例外，例如生命安全高于隐私、隐私高于有用性；冲突案例单独建评估集，观察模型的实际取舍在不同版本间是否稳定。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 Constitutional AI 描述成用人类标注替代 RLHF，混淆了两者的反馈来源。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

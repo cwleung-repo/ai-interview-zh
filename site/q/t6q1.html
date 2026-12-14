@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t6.html">安全安保与负责任 AI</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t6.html">安全安保与负责任 AI</a></dd></div>
-<div><dt>出现于</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>讲讲 LLM 应用的 OWASP Top 10，以及哪些在实践中真的会造成危害。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先排序再背清单</h3><p>OWASP LLM Top 10 是分类框架，不是检查表。答题时按“影响 × 可能性”排序：提示注入叠加过度代理、输出未净化、供应链、敏感信息泄露通常排在最前，因为它们已经在真实产品里造成过事故。顺序比完整性重要，能把清单讲成优先级，才说明你参加过上线评审。</p><h3>组合风险最致命</h3><p>单条往往可控，组合起来才出事：能读邮件加能发 HTTP 请求等于数据外泄通道；能检索外部网页加能调用写接口等于间接注入落地。评估时要看权限的组合矩阵，而不是逐条打勾。这张矩阵画不出来，通常说明权限边界本来就没有设计过，只是靠流程里的默契在维持。</p><h3>每条配一个可测控制</h3><p>注入对应指令层级与工具白名单；敏感信息泄露对应输入最小化与日志写入前脱敏；供应链对应依赖锁定、SBOM 与模型来源校验；不当输出处理对应按上下文编码与参数化查询；无边界消耗对应 token、步数与并发配额。控制必须能被测试验证，否则只是一段文档。这一条在评审里最容易被追问到具体配置与责任人。</p><h3>常被低估的两项</h3><p>系统提示泄露本身危害有限，但它暴露护栏逻辑与内部工具名，等于给攻击者一张地图，后续攻击可以精准绕开。向量与嵌入弱点包括跨租户检索串数据与嵌入反演，必须在索引层做租户隔离与字段过滤。这两项在检查表里权重低，出事时却最难收场，也最难向业务方解释。</p><h3>答题结构</h3><p>一句威胁模型、三条最高优先级风险、每条的控制与验证方法，最后说残余风险怎么监控。这个结构比把十个英文条目念一遍更能体现判断力，也能自然带出你实际卡过的上线取舍。面试官追问时，你答的是为什么这样排、代价是什么，而不是背下来的英文名词与教科书定义。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>过度代理（excessive agency）常和注入组合：能读邮件 + 能发请求 = 数据外泄。</li><li>不当输出处理：把模型输出直接拼进 SQL/HTML/shell，等于把 LLM 变成注入入口。</li><li>无边界消耗：没有 token/步数上限，被刷或死循环会直接烧钱。</li><li>答题时按“影响 × 可能性”排序，并给出对应控制，而不是背清单。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么“过度代理”经常排在注入之后？</strong></p><p class="iv-follow-a">注入是入口，过度代理是放大器。没有过宽权限，注入最多骗出一段错文本；有了写接口与出网能力，同样的注入就变成数据外泄或破坏动作，危害等级直接跳一档。</p></li><li><p class="iv-follow-q"><strong>输出未净化具体会造成什么？</strong></p><p class="iv-follow-a">把模型输出直接拼进 SQL、HTML、shell 或模板，等于让模型成为注入入口。用户可通过被投毒的检索内容影响输出，进而读写数据库、执行命令或窃取会话。</p></li><li><p class="iv-follow-q"><strong>如果只能先修一项，你选哪个？</strong></p><p class="iv-follow-a">先收紧工具与出站权限，它能一次性切断多条危害链；过滤与分类器可以迭代，权限事故往往不可逆，修复成本也最高，且常牵涉架构改动。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么“过度代理”经常排在注入之后？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">注入是入口，过度代理是放大器。没有过宽权限，注入最多骗出一段错文本；有了写接口与出网能力，同样的注入就变成数据外泄或破坏动作，危害等级直接跳一档。</p></div></details></li><li><p class="iv-follow-q"><strong>输出未净化具体会造成什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">把模型输出直接拼进 SQL、HTML、shell 或模板，等于让模型成为注入入口。用户可通过被投毒的检索内容影响输出，进而读写数据库、执行命令或窃取会话。</p></div></details></li><li><p class="iv-follow-q"><strong>如果只能先修一项，你选哪个？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先收紧工具与出站权限，它能一次性切断多条危害链；过滤与分类器可以迭代，权限事故往往不可逆，修复成本也最高，且常牵涉架构改动。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 OWASP LLM Top 10 当成合规清单一次性打勾，而不按影响与可能性排序。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

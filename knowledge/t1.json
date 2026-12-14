@@ -60,7 +60,7 @@
   "points": [
    "TP 通信量最大，一般 ≤8（单机 NVLink 域）；PP 通信少但有 bubble，用 interleaved/1F1B 缓解；DP 通信是梯度 all-reduce，可用 ZeRO/FSDP 分片。",
    "选择顺序：先让单层放得下（TP），再让模型层数铺开（PP），最后用 DP 扩吞吐。",
-   "序列并行（SP/Ring Attention）在长上下文时把序列切到多卡，避免单卡激活爆炸。",
+   "序列/上下文并行（SP/CP，含 Ring Attention）在长上下文时把序列切到多卡，避免单卡激活爆炸。",
    "EP 用于 MoE，专家放不同卡，需要高速 all-to-all；通信规划不好会成为瓶颈。"
   ]
  },
@@ -68,7 +68,7 @@
   "short": "70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。",
   "points": [
    "权重：70e9 × 2 B = 140 GB；INT8 减半、INT4 约 35 GB。",
-   "KV：2 × 80 层 × 8 KV 头 × 128 × 2 B = 320 KB/token；32k × 32 并发 ≈ 320 GB——通常先卡在 KV 上；单条 32k 的 170 GB 已经超过 2×80 GB。",
+   "KV：2 × 80 层 × 8 KV 头 × 128 × 2 B = 320 KB/token；32k × 32 并发 ≈ 320 GB——通常先卡在 KV 上；单条 32k 的总显存约 170 GB（权重 140 + KV 10 + 激活/余量 20），已经超过 2×80 GB。",
    "激活：prefill 时约 batch × seq × hidden × 层数 × 几倍，FlashAttention 后大幅下降。",
    "框架开销：CUDA context、NCCL buffer、碎片，按 5–10% 预留，否则会出现“算着够却 OOM”。"
   ],

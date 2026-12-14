@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微調後訓練與對齊</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t4.html">微調後訓練與對齊</a></dd></div>
-<div><dt>出現於</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>三段各自學什麼</h3><p>SFT 把「按指令作答」的格式與基礎能力裝進去，偏好資料只提供同一 prompt 內的排序訊號，PPO 才真正最佳化期望獎勵。三段資料分佈要接近：SFT 全是短答、偏好資料全是長文時，策略先被拉長再被 KL 拽回，獎勵與 KL 會來回震盪。更隱蔽的是 SFT 只覆蓋單輪、偏好資料卻是多輪，PPO 會把多輪的禮貌套話遷移到單輪上。</p><h3>獎勵模型為何失真</h3><p>獎勵模型是在 SFT 策略的分佈上訓練的，PPO 一旦把策略推離該分佈，RM 給出的分數就是外推，策略會去鑽外推區的空子。所以 RM 要隨策略迭代重訓，並用留出 prompt 監控它與人工評分的相關性，而不是隻看訓練 loss。最省的做法是每輪 RL 用新策略取樣一批比較資料，人工只標其中分歧大的部分。</p><h3>四個模型與視訊記憶體</h3><p>視訊記憶體裡同時放策略、參考、獎勵、價值四個模型：參考只做前向，可用低精度甚至放 CPU；價值網路與策略同規模，是最大開銷。常見做法是共享主幹、把 value head 掛在策略上，或用 GRPO 這類無 critic 的方法直接把這份視訊記憶體省掉。代價是參考模型的前向也要算力，長序列時它佔總計算的比例並不低。</p><h3>KL 與裁剪的取捨</h3><p>KL 係數大，策略保守、學得慢但不容易退化；係數小則獎勵佔主導，容易出現囉嗦與堆砌關鍵詞。裁剪限制單步策略比率，防止一次更新把分佈推太遠；訓練中還要看 KL 是否自適到目標值、entropy 是否驟降。二者要一起調：只調 KL 不調裁剪，更新仍可能在單步內過沖。實踐中先固定裁剪範圍，再用 KL 自適應控制偏離；裁剪過窄會讓有效學習率驟降，表現為獎勵長時間不動。</p><h3>上線前看什麼</h3><p>只看 reward 曲線會漏掉真實退化：要同時看留出集的人類偏好勝率、長度分佈、拒答率與通用能力抽測。若獎勵漲而勝率不漲、長度持續膨脹，基本可判定為獎勵駭客，應換更可驗證的獎勵或加長度歸一化。驗收還應包含一組對抗 prompt，專門檢驗模型是否學會討好式作答。同時要留一版舊模型的輸出做盲評對照，避免「都差不多」的錯覺。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>獎勵模型通常在 SFT 模型上用 pairwise loss：-log σ(r(chosen) - r(rejected))，資料是同一 prompt 的多條排序。</li><li>PPO 目標：E[r(x,y)] - β·KL(π‖π_ref)，還要用 GAE 估優勢、clip 比率限制更新幅度。</li><li>四個模型同時在視訊記憶體裡：策略、參考、獎勵、價值；視訊記憶體約為 SFT 的 3–4 倍，取決於 critic 與獎勵模型的規模。</li><li>失敗模式：獎勵駭客、長度偏置（獎勵模型偏好長答案）、KL 坍塌或發散。</li></ul><pre><code>max_π E_{x~D, y~π(·|x)} [ r(x,y) - β·KL(π(y|x) ‖ π_ref(y|x)) ]</code></pre></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼獎勵模型不能一直用同一個？</strong></p><p class="iv-follow-a">策略在變，RM 看到的輸入分佈也在變，不重訓就會在外推區給出失真分數，策略轉而最佳化這些假高分。做法是定期用新策略的取樣重訓，並保留一批人工評分做校準。</p></li><li><p class="iv-follow-q"><strong>PPO 裡的參考模型能不能省掉？</strong></p><p class="iv-follow-a">可以用固定 SFT checkpoint 的 logprob 做 KL 估計來省一個線上模型，但完全去掉 KL 約束後策略很快偏離語言模型分佈、輸出退化，所以至少要保留一個輕量參考。</p></li><li><p class="iv-follow-q"><strong>KL 已經很小了還要繼續訓嗎？</strong></p><p class="iv-follow-a">KL 小但勝率不漲，說明獎勵訊號本身沒有資訊量，繼續訓只會過最佳化。此時應回去檢查偏好資料的覆蓋與標註一致性，而不是繼續調 PPO 超參。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼獎勵模型不能一直用同一個？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">策略在變，RM 看到的輸入分佈也在變，不重訓就會在外推區給出失真分數，策略轉而最佳化這些假高分。做法是定期用新策略的取樣重訓，並保留一批人工評分做校準。</p></div></details></li><li><p class="iv-follow-q"><strong>PPO 裡的參考模型能不能省掉？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以用固定 SFT checkpoint 的 logprob 做 KL 估計來省一個線上模型，但完全去掉 KL 約束後策略很快偏離語言模型分佈、輸出退化，所以至少要保留一個輕量參考。</p></div></details></li><li><p class="iv-follow-q"><strong>KL 已經很小了還要繼續訓嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KL 小但勝率不漲，說明獎勵訊號本身沒有資訊量，繼續訓只會過最佳化。此時應回去檢查偏好資料的覆蓋與標註一致性，而不是繼續調 PPO 超參。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為去掉 KL 懲罰能讓模型更充分地被獎勵塑形，實際會迅速退化成重複、囉嗦的刷分文字。</p></li><li><p class="iv-wrong-a">僅憑獎勵模型分數上升就判斷回答變好，忽略了 RM 會隨策略漂移而失真，需要人工盲評複核。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

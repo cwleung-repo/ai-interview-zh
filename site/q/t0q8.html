@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 内部机制与架构</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t0.html">LLM 内部机制与架构</a></dd></div>
-<div><dt>出现于</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>Chinchilla 缩放定律讲了什么？它与早期关于缩放的直觉有何不同？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>固定算力下的分配</h3><p>训练算力大致是 6 × 参数 × token，所以给定预算，参数和数据是可以互相替换的两种资源。Chinchilla 用一组不同规模的小模型画出等算力曲线，取每条曲线的最低点再拟合幂律，得出参数量和数据量应同步增长的结论，而不是只把模型做大。</p><h3>结论与当时的反例</h3><p>70B 配 1.4T token 在同等算力下超过 280B 的 Gopher，说明此前的大模型普遍训练不足：参数堆上去了，数据没跟上。这个结论改的是配方而不是架构，但它直接改变了此后几年的模型尺寸选择，也让“更大一定更好”的直觉失效。所以 Chinchilla 的贡献常被概括为“把数据补上”，而不是提出新架构。</p><h3>为什么今天过度训练</h3><p>训练是一次性成本，推理是持续成本：模型上线后每生成一个 token 都要付钱，所以把模型做小、把数据喂多，往往在总拥有成本上更划算。这就是“推理最优”取代“训练最优”的原因，也解释了为什么小模型的数据参数比远高于 20。这也是为什么现在的开源小模型动辄训练上万亿 token。</p><h3>缩放律的边界</h3><p>缩放律假设数据充足、架构与分词器不变、训练配方一致；数据枯竭或大量重复时，增加参数的边际收益下降，最优点会向小模型偏移。MoE 还要区分总参数和激活参数，用总参算数据比会低估所需 token，用激活参算又会高估容量。忽略这些边界，缩放律会被当成万能公式，做出错误的外推。</p><h3>失败模式</h3><p>把 20 倍当成硬规则，会在该多训的时候不敢训，或者反过来在小模型上无限堆数据导致收益饱和。另一个常见错误是用不同分词器、不同评测口径的曲线直接对比，结论完全不可比；缩放实验必须固定评测集和训练配方，并显式记录数据重复轮次，否则不同实验之间无法公平比较。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>Chinchilla 70B 用 1.4T token 训练，在同等算力下全面超过 280B 的 Gopher，说明当时的大模型“饿着”训练。</li><li>结论修正了缩放配方：算力 C 下，N_opt ∝ C^0.5，D_opt ∝ C^0.5，比例约 D/N ≈ 20。</li><li>今天实际训练普遍“过度训练”（Llama 3 8B 用 15T token，远超 20×8B），因为推理成本远大于训练成本，小模型多喂数据更划算。</li><li>面试延伸：这是“训练最优”与“推理最优”的区别，答题时要主动说出后者。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么是 6ND？</strong></p><p class="iv-follow-a">前向每个参数每个 token 约 2 次乘加，反向约 4 次，合计约 6 次浮点运算；这是粗略但够用的估算，实际会受注意力部分影响。</p></li><li><p class="iv-follow-q"><strong>过度训练有上限吗？</strong></p><p class="iv-follow-a">有。数据重复到一定轮次后收益迅速衰减，小模型容量也有限，loss 会先饱和；所以过度训练通常伴随数据清洗和配比优化，而不是单纯堆量。</p></li><li><p class="iv-follow-q"><strong>MoE 的数据参数比怎么算？</strong></p><p class="iv-follow-a">用激活参数算 FLOPs、用总参数算显存，两者不是一回事；按总参套 20 倍会高估数据需求，按激活参套又低估容量，实践中以实测 loss 曲线为准。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么是 6ND？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">前向每个参数每个 token 约 2 次乘加，反向约 4 次，合计约 6 次浮点运算；这是粗略但够用的估算，实际会受注意力部分影响。</p></div></details></li><li><p class="iv-follow-q"><strong>过度训练有上限吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">有。数据重复到一定轮次后收益迅速衰减，小模型容量也有限，loss 会先饱和；所以过度训练通常伴随数据清洗和配比优化，而不是单纯堆量。</p></div></details></li><li><p class="iv-follow-q"><strong>MoE 的数据参数比怎么算？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用激活参数算 FLOPs、用总参数算显存，两者不是一回事；按总参套 20 倍会高估数据需求，按激活参套又低估容量，实践中以实测 loss 曲线为准。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Chinchilla 证明模型越大越好、数据量不重要，所以应该优先把参数堆上去。</p></li><li><p class="iv-wrong-a">每参数 20 token 是通用硬规则，任何规模、任何部署场景都应当照这个比例配比。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">编码与数据结构</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t9.html">编码与数据结构</a></dd></div>
-<div><dt>出现于</dt><dd>2 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>写一个针对 API 的异步批处理器，支持并发限制、带抖动的重试和错误隔离。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -67,8 +63,9 @@ async def call(item):
         await asyncio.sleep(min(30, 2**attempt) * random.uniform(.5, 1.5))
     raise
 res = await asyncio.gather(*(call(i) for i in items), return_exceptions=True)</code></pre></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么重试要加抖动？</strong></p><p class="iv-follow-a">固定退避会让所有失败 worker 在同一时刻重试，形成同步脉冲；抖动把重试打散、削平尖峰，也避免把刚恢复的下游再次打挂。</p></li><li><p class="iv-follow-q"><strong>Semaphore 和队列各自解决什么？</strong></p><p class="iv-follow-a">Semaphore 控制同时在途数量，有界队列控制待处理积压；只限并发不设队列上限，生产快于消费时内存会一直涨，最后被 OOM 杀掉。</p></li><li><p class="iv-follow-q"><strong>怎么保证批处理不丢任务？</strong></p><p class="iv-follow-a">先用幂等键记录已完成项，失败项写入持久队列再重跑；进程崩溃后从检查点恢复，不必整批从头再来，也不会对同一个请求计费两次。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么重试要加抖动？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定退避会让所有失败 worker 在同一时刻重试，形成同步脉冲；抖动把重试打散、削平尖峰，也避免把刚恢复的下游再次打挂。</p></div></details></li><li><p class="iv-follow-q"><strong>Semaphore 和队列各自解决什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Semaphore 控制同时在途数量，有界队列控制待处理积压；只限并发不设队列上限，生产快于消费时内存会一直涨，最后被 OOM 杀掉。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么保证批处理不丢任务？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先用幂等键记录已完成项，失败项写入持久队列再重跑；进程崩溃后从检查点恢复，不必整批从头再来，也不会对同一个请求计费两次。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">对所有错误一视同仁重试三次，4xx 参数错误会被反复放大，严重时会被对方风控直接封禁。</p></li><li><p class="iv-wrong-a">用固定 sleep 控制速率，慢请求会把整批拖住，也不构成真正的并发上限，高峰期该超的还是会超。</p></li></ul></div></div></section>
@@ -99,7 +96,7 @@ res = await asyncio.gather(*(call(i) for i in items), return_exceptions=True)</c
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

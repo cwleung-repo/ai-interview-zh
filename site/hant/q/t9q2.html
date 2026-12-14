@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">編碼與資料結構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t9.html">編碼與資料結構</a></dd></div>
-<div><dt>出現於</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>實現一個 KV 快取和單步解碼。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -63,8 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
     nxt = sample(logits[:, -1])
     x = torch.cat([x, nxt[:, None]], dim=1)
     cur_len += 1</code></pre></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼只快取 K/V 不快取 Q？</strong></p><p class="iv-follow-a">Q 只用於當前 token 查詢，用完即棄；K/V 會被之後每個 token 反覆讀取，快取它們才真正省掉重複計算。字首越長，快取帶來的節省越明顯。</p></li><li><p class="iv-follow-q"><strong>batch 內長度不同怎麼處理？</strong></p><p class="iv-follow-a">padding 加 attention mask 最直觀但浪費；PagedAttention 按 block 分配並維護每序列的邏輯塊表，碎片很少。</p></li><li><p class="iv-follow-q"><strong>快取量化有什麼風險？</strong></p><p class="iv-follow-a">K/V 量化誤差會隨每個 decode 步累積，長生成更明顯；通常只量化 V 或用 per-channel scale，並單獨做質量回歸。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼只快取 K/V 不快取 Q？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Q 只用於當前 token 查詢，用完即棄；K/V 會被之後每個 token 反覆讀取，快取它們才真正省掉重複計算。字首越長，快取帶來的節省越明顯。</p></div></details></li><li><p class="iv-follow-q"><strong>batch 內長度不同怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">padding 加 attention mask 最直觀但浪費；PagedAttention 按 block 分配並維護每序列的邏輯塊表，碎片很少。</p></div></details></li><li><p class="iv-follow-q"><strong>快取量化有什麼風險？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">K/V 量化誤差會隨每個 decode 步累積，長生成更明顯；通常只量化 V 或用 per-channel scale，並單獨做質量回歸。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 KV 快取理解成快取每層的 hidden state，實際只存 attention 的 K 與 V 投影。</p></li><li><p class="iv-wrong-a">從快取張量的 shape 推斷當前長度，padding 或預分配會把長度算錯，位置編碼隨之錯位。</p></li></ul></div></div></section>
@@ -96,7 +93,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

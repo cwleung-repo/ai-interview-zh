@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微調後訓練與對齊</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t4.html">微調後訓練與對齊</a></dd></div>
-<div><dt>出現於</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>QLoRA 是如何實現視訊記憶體降低的？它的量化權衡是什麼？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,11 +55,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>NF4 為什麼有效</h3><p>預訓練權重近似正態分佈，NF4 把 16 個量化電平放在正態分位點上，讓每個電平覆蓋等機率質量而非等間距。同樣 4 bit 預算下量化誤差更接近資訊理論下界，比均勻 int4 的困惑度損失更小。對已經偏離正態的權重，分位點會錯配，這也是量化前要做異常值處理的原因。異常值通常集中在少數通道，按通道縮放比全域性分位點更穩。</p><h3>雙重量化省什麼</h3><p>每個 block 的 scale 本身也是浮點數，塊越小 scale 越多，開銷不可忽略。雙重量化把這些 scale 再按 8 bit 量化並分塊，7B 規模能省下零點幾 GB，對小視訊記憶體卡是實打實的餘量。塊大小是精度與開銷的折中，塊太小收益會被 scale 吃掉。省下的這點視訊記憶體對 7B 不算多，到 65B 級別的模型才有明顯意義。</p><h3>計算路徑</h3><p>前向時 4-bit 權重在 kernel 內反量化到 bf16 再參與矩陣乘，所以省的是視訊記憶體容量與頻寬，不是算力；反量化有額外開銷，訓練通常比 bf16 LoRA 慢兩三成。梯度只回傳到 bf16 介面卡，基座不更新。推理若也走 4-bit kernel，加速才明顯。所以 QLoRA 的收益是「能跑起來」，而不是「跑得更快」。</p><h3>質量邊界</h3><p>基座壓到 4 bit 後，長尾 token 與需要精確 logit 的任務損失更明顯，比如依賴校準機率或 logprob 特徵的下游。普通指令微調差異很小，但別指望量化基座在精細判別任務上追平 bf16。需要機率校準的場景應在反量化後的權重上做。要做偏好打分或不確定性估計時，優先用 bf16 基座而不是量化版本。</p><h3>踩坑清單</h3><p>分頁最佳化器能防 OOM，但視訊記憶體緊張時頻繁換頁、吞吐驟降；把介面卡直接合並進 4-bit 權重會二次量化掉精度，應先合併到反量化後的 bf16 權重再另存。還要確認 kernel 與 flash-attention 版本匹配。長序列訓練時啟用往往比權重更先撞上限。另外，量化基座上的介面卡收斂更慢，早停要看驗證集而不是固定步數。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>NF4：16 個量化電平放在正態分佈的分位點上，比均勻 4-bit 更適合權重分佈。</li><li>雙重量化：對每 64 個權重一組的 scale 再做 8-bit 量化，7B 模型省約 0.3 GB。</li><li>分頁最佳化器：視訊記憶體不足時把最佳化器狀態換到 CPU，避免 OOM（吞吐換穩定）。</li><li>質量：原論文在多項基準上 QLoRA r=64 追平全量微調；r=16 略低但差距很小。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>QLoRA 和 LoRA 的視訊記憶體差在哪？</strong></p><p class="iv-follow-a">差在凍結基座的儲存：LoRA 放 bf16 全量權重，QLoRA 只放 4-bit 權重加少量 scale。梯度與最佳化器狀態兩者都只覆蓋介面卡，差距基本就是權重從 2 位元組降到約 0.5 位元組。</p></li><li><p class="iv-follow-q"><strong>4-bit 基座能做全量微調嗎？</strong></p><p class="iv-follow-a">不行。全量微調要對權重求梯度並更新，4-bit 表示承載不了這種更新；量化基座只能配引數高效方法，梯度寫在獨立的介面卡上。</p></li><li><p class="iv-follow-q"><strong>為什麼訓練變慢還要用 QLoRA？</strong></p><p class="iv-follow-a">因為瓶頸是視訊記憶體而不是時間。單卡放不下 bf16 基座時，QLoRA 是唯一能跑起來的方案，慢兩三成換來能訓通常划算，多卡場景則不必要。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>QLoRA 和 LoRA 的視訊記憶體差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">差在凍結基座的儲存：LoRA 放 bf16 全量權重，QLoRA 只放 4-bit 權重加少量 scale。梯度與最佳化器狀態兩者都只覆蓋介面卡，差距基本就是權重從 2 位元組降到約 0.5 位元組。</p></div></details></li><li><p class="iv-follow-q"><strong>4-bit 基座能做全量微調嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不行。全量微調要對權重求梯度並更新，4-bit 表示承載不了這種更新；量化基座只能配引數高效方法，梯度寫在獨立的介面卡上。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼訓練變慢還要用 QLoRA？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因為瓶頸是視訊記憶體而不是時間。單卡放不下 bf16 基座時，QLoRA 是唯一能跑起來的方案，慢兩三成換來能訓通常划算，多卡場景則不必要。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 QLoRA 的介面卡可以直接合並進 4-bit 權重而無損，實際會二次量化掉精度。</p></li><li><p class="iv-wrong-a">把 NF4 說成均勻 4-bit 量化，忽略它按正態分位點放置電平的關鍵設計。，它按正態分位點放電平，量化誤差因此更接近下界。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 QLoRA 的介面卡可以直接合並進 4-bit 權重而無損，實際會二次量化掉精度。</p></li><li><p class="iv-wrong-a">把 NF4 說成均勻 4-bit 量化，忽略它按正態分位點放置電平的關鍵設計。它按正態分位點放電平，量化誤差因此更接近下界。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

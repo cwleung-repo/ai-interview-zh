@@ -32,6 +32,8 @@ LANG_RE = re.compile(r'<a class="lang-switch".*?</a>\n?')
 HANT_FIXES = (
     ("許可權", "權限"),
     ("聯結器", "連接器"),
+    ("投影后", "投影後"),
+    ("60 天后", "60 天後"),
 )
 
 

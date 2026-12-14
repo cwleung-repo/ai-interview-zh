@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t5.html">評估與可觀測性</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t5.html">評估與可觀測性</a></dd></div>
-<div><dt>出現於</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,11 +55,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先排除非質量因素</h3><p>使用者感知的「變差」常來自延遲、流式卡頓、格式變化導致前端解析失敗、引用消失，這些都不體現在基準分上。先看 TTFT、p95、錯誤率與前端渲染，再談模型能力。把體驗問題誤判成能力問題，會白訓一版模型。釋出記錄要帶上這些非質量指標，才能和投訴時間對上；釋出說明要寫清這次改的是模型還是鏈路。</p><h3>分群看退化</h3><p>平均分掩蓋結構性變化：新模型可能在推理題大漲、在多語言或長尾意圖上暴跌。按意圖、語言、長度、租戶拆開對比，找出漲的是哪群、跌的是哪群。沒有分群報表，爭論只能停留在個人體感。分群要細到能量出樣本量的程度，太細的切片只會得到噪聲；同時把投訴文字按主題聚類，才看得出是同一類問題在反覆出現。</p><h3>基準不代表流量</h3><p>公開基準偏學術、題目乾淨、分佈集中；真實流量短、口語化、帶錯別字、混多語言。基準漲只說明那類能力漲，與任務完成率之間還隔著檢索、工具與互動。評估集要把線上真實輸入原樣搬進來一部分，包括那些看起來很髒的樣本。否則基準永遠測的是另一個產品；同時定期用線上新樣本替換舊題，否則評估集會隨產品演進而過期。</p><h3>最佳化了錯誤目標</h3><p>如果迭代一直在刷某個評委分或長度分，模型會朝那個方向演化，使用者要的簡潔與直接反而丟了。這類「指標漲、體驗跌」是典型的代理目標錯配。要定期用不帶指標提示的盲評校準一次方向。指標最佳化越久，越要回到原始使用者任務上驗一次；同時把最佳化目標寫進發布說明，讓評審者看得見這次到底在換什麼。</p><h3>怎麼閉環</h3><p>把線上失敗樣本與投訴分類迴流進評估集，建立離線分與使用者感知指標的對映，並對每次釋出做分群 diff。長期看，使用者感知指標應進入釋出門禁，而不只是離線基準。沒有這條對映，基準分永遠無法解釋體驗。對映本身要定期複核，業務變了它也會失效；同時保留一版人工抽檢的原始記錄，對映關係才有可核對的依據。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>先看分群指標：新模型可能在某類 query 上大漲、另一類上暴跌，平均分掩蓋了問題。</li><li>檢查非質量因素：TTFT 變慢、流式卡頓、格式變化導致前端解析失敗。</li><li>使用者的主觀“變差”常來自風格變化（更囉嗦/更冷淡）而非正確率。</li><li>補救：把線上失敗樣本回流進評估集，建立“使用者感知指標”與離線指標的對映。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>怎麼判斷是風格變化還是能力下降？</strong></p><p class="iv-follow-a">做 A/B 盲評並控制長度與格式，讓評估者只判斷內容正確性；若盲評無差異而使用者仍不滿，多半是語氣、長度或互動層的問題。再讓使用者看兩版並說出具體不滿，比推斷可靠。</p></li><li><p class="iv-follow-q"><strong>基準汙染會導致這種落差嗎？</strong></p><p class="iv-follow-a">會。訓練資料裡混進基準題或近似改寫，分數虛高但真實分佈沒提升，上線自然對不上；需要做重疊檢測並用私有 holdout 複核。</p></li><li><p class="iv-follow-q"><strong>分群退化怎麼定位到具體原因？</strong></p><p class="iv-follow-a">按意圖與語言切片跑評估，再對退化切片做人工抽檢與檢索命中率分析；區分是召回變差、prompt 變更還是模型本身，逐個回滾驗證。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎麼判斷是風格變化還是能力下降？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">做 A/B 盲評並控制長度與格式，讓評估者只判斷內容正確性；若盲評無差異而使用者仍不滿，多半是語氣、長度或互動層的問題。再讓使用者看兩版並說出具體不滿，比推斷可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>基準汙染會導致這種落差嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會。訓練資料裡混進基準題或近似改寫，分數虛高但真實分佈沒提升，上線自然對不上；需要做重疊檢測並用私有 holdout 複核。</p></div></details></li><li><p class="iv-follow-q"><strong>分群退化怎麼定位到具體原因？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按意圖與語言切片跑評估，再對退化切片做人工抽檢與檢索命中率分析；區分是召回變差、prompt 變更還是模型本身，逐個回滾驗證。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為基準漲了就等於模型更強，把使用者不滿當成主觀感受，不去分群排查也不看延遲。，於是錯過真正的退化點。</p></li><li><p class="iv-wrong-a">只看總體平均分決定是否回滾，不做分群對比，把「一邊漲一邊跌」誤判成沒變化。，回滾與否就失去依據。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為基準漲了就等於模型更強，把使用者不滿當成主觀感受，不去分群排查也不看延遲。於是錯過真正的退化點。</p></li><li><p class="iv-wrong-a">只看總體平均分決定是否回滾，不做分群對比，把「一邊漲一邊跌」誤判成沒變化。回滾與否就失去依據。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cognition.html">Cognition</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

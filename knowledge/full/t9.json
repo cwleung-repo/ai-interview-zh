@@ -11,7 +11,7 @@
    },
    {
     "h": "数值与边界",
-    "p": "整行被 mask 掉时 softmax 会得到 NaN，`T=1` 和空序列要单独处理；fp16 下用 `-inf` 参与加法可能溢出，用 `finfo.min` 更稳。训练时关掉 causal mask 就是双向注意力；cross-attention 的 mask 来自另一端序列长度，形状是 `[T_q, T_k]`。"
+    "p": "整行被 mask 掉时 softmax 会得到 NaN（`-inf − -inf`），`T=1` 和空序列要单独处理；`-inf` 本身在 fp16 里可表示，不是溢出。用 `finfo.min` 并检测全 mask 行返回零，更稳。训练时关掉 causal mask 就是双向注意力；cross-attention 的 mask 来自另一端序列长度，形状是 `[T_q, T_k]`。"
    },
    {
     "h": "复杂度与生产",
@@ -63,7 +63,7 @@
    },
    {
     "q": "为什么少读 KV 比少算 FLOPs 重要？",
-    "a": "decode 每步只算一个 token，算力利用率低，瓶颈是读 KV 的显存带宽；少读一半 KV 就接近快一倍，算力本来不是瓶颈。"
+    "a": "decode 每步只算一个 token，算力利用率低，瓶颈是读 KV 的显存带宽；少读一半 KV 只减少 KV 那部分带宽；端到端加速取决于 KV 在总读取量里的占比，权重读取仍然固定，算力本来不是瓶颈。"
    },
    {
     "q": "repeat_interleave 和 repeat 有什么区别？",

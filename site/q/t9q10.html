@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">编码与数据结构</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t9.html">编码与数据结构</a></dd></div>
-<div><dt>出现于</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>在嵌入上实现余弦相似度检索，然后解释为什么你最终不会直接上线它。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -60,8 +56,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>归一化后 cosine = dot，省一次除法；批量用矩阵乘。</li><li>暴力检索在百万级就慢了，要 HNSW/IVF。</li><li>嵌入模型的训练目标与业务相关性有 gap，纯余弦会召回“像但不有用”的内容。</li><li>还要处理：空向量、NaN、维度不一致、多语言混检。</li></ul><pre><code>sims = (Q / Q.norm(dim=-1, keepdim=True)) @ (D / D.norm(dim=-1, keepdim=True)).T
 topk = sims.topk(k, dim=-1).indices</code></pre></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>归一化之后为什么可以直接用点积？</strong></p><p class="iv-follow-a">cosine 的定义就是点积除以两个模长，先归一化把模长变成 1，点积就等于余弦值，也省掉每对的除法与开方，批量时可直接矩阵乘。</p></li><li><p class="iv-follow-q"><strong>HNSW 的召回率为什么不是 100%？</strong></p><p class="iv-follow-a">它是图上的贪心搜索，ef 参数控制候选集大小；ef 小则快但可能错过真近邻，属于用召回换延迟。召回率和延迟要一起实测，参数不能凭经验拍。</p></li><li><p class="iv-follow-q"><strong>精确词检索为什么不能只靠向量？</strong></p><p class="iv-follow-a">型号、错误码、合同编号在嵌入空间里几乎无法区分，且训练数据里罕见；关键词倒排对这些 token 才是精确匹配，向量只能当补充。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>归一化之后为什么可以直接用点积？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">cosine 的定义就是点积除以两个模长，先归一化把模长变成 1，点积就等于余弦值，也省掉每对的除法与开方，批量时可直接矩阵乘。</p></div></details></li><li><p class="iv-follow-q"><strong>HNSW 的召回率为什么不是 100%？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它是图上的贪心搜索，ef 参数控制候选集大小；ef 小则快但可能错过真近邻，属于用召回换延迟。召回率和延迟要一起实测，参数不能凭经验拍。</p></div></details></li><li><p class="iv-follow-q"><strong>精确词检索为什么不能只靠向量？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">型号、错误码、合同编号在嵌入空间里几乎无法区分，且训练数据里罕见；关键词倒排对这些 token 才是精确匹配，向量只能当补充。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为向量检索总是精确最近邻，实际 ANN 索引用召回率换延迟，必须实测 recall@k。</p></li><li><p class="iv-wrong-a">把相似度当成相关性，嵌入相近但答不了问题的片段会被排到前面，缺了重排就会答偏，答案看着合理其实答非所问。</p></li></ul></div></div></section>
@@ -93,7 +90,7 @@ topk = sims.topk(k, dim=-1).indices</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

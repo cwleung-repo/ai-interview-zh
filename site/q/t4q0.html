@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微调后训练与对齐</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t4.html">微调后训练与对齐</a></dd></div>
-<div><dt>出现于</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>完整讲一遍 RLHF：奖励模型、策略优化、KL 惩罚。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三段各自学什么</h3><p>SFT 把「按指令作答」的格式与基础能力装进去，偏好数据只提供同一 prompt 内的排序信号，PPO 才真正优化期望奖励。三段数据分布要接近：SFT 全是短答、偏好数据全是长文时，策略先被拉长再被 KL 拽回，奖励与 KL 会来回震荡。更隐蔽的是 SFT 只覆盖单轮、偏好数据却是多轮，PPO 会把多轮的礼貌套话迁移到单轮上。</p><h3>奖励模型为何失真</h3><p>奖励模型是在 SFT 策略的分布上训练的，PPO 一旦把策略推离该分布，RM 给出的分数就是外推，策略会去钻外推区的空子。所以 RM 要随策略迭代重训，并用留出 prompt 监控它与人工评分的相关性，而不是只看训练 loss。最省的做法是每轮 RL 用新策略采样一批比较数据，人工只标其中分歧大的部分。</p><h3>四个模型与显存</h3><p>显存里同时放策略、参考、奖励、价值四个模型：参考只做前向，可用低精度甚至放 CPU；价值网络与策略同规模，是最大开销。常见做法是共享主干、把 value head 挂在策略上，或用 GRPO 这类无 critic 的方法直接把这份显存省掉。代价是参考模型的前向也要算力，长序列时它占总计算的比例并不低。</p><h3>KL 与裁剪的取舍</h3><p>KL 系数大，策略保守、学得慢但不容易退化；系数小则奖励占主导，容易出现啰嗦与堆砌关键词。裁剪限制单步策略比率，防止一次更新把分布推太远；训练中还要看 KL 是否自适到目标值、entropy 是否骤降。二者要一起调：只调 KL 不调裁剪，更新仍可能在单步内过冲。实践中先固定裁剪范围，再用 KL 自适应控制偏离；裁剪过窄会让有效学习率骤降，表现为奖励长时间不动。</p><h3>上线前看什么</h3><p>只看 reward 曲线会漏掉真实退化：要同时看留出集的人类偏好胜率、长度分布、拒答率与通用能力抽测。若奖励涨而胜率不涨、长度持续膨胀，基本可判定为奖励黑客，应换更可验证的奖励或加长度归一化。验收还应包含一组对抗 prompt，专门检验模型是否学会讨好式作答。同时要留一版旧模型的输出做盲评对照，避免「都差不多」的错觉。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>奖励模型通常在 SFT 模型上用 pairwise loss：-log σ(r(chosen) - r(rejected))，数据是同一 prompt 的多条排序。</li><li>PPO 目标：E[r(x,y)] - β·KL(π‖π_ref)，还要用 GAE 估优势、clip 比率限制更新幅度。</li><li>四个模型同时在显存里：策略、参考、奖励、价值；显存约为 SFT 的 3–4 倍，取决于 critic 与奖励模型的规模。</li><li>失败模式：奖励黑客、长度偏置（奖励模型偏好长答案）、KL 坍塌或发散。</li></ul><pre><code>max_π E_{x~D, y~π(·|x)} [ r(x,y) - β·KL(π(y|x) ‖ π_ref(y|x)) ]</code></pre></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么奖励模型不能一直用同一个？</strong></p><p class="iv-follow-a">策略在变，RM 看到的输入分布也在变，不重训就会在外推区给出失真分数，策略转而优化这些假高分。做法是定期用新策略的采样重训，并保留一批人工评分做校准。</p></li><li><p class="iv-follow-q"><strong>PPO 里的参考模型能不能省掉？</strong></p><p class="iv-follow-a">可以用固定 SFT checkpoint 的 logprob 做 KL 估计来省一个在线模型，但完全去掉 KL 约束后策略很快偏离语言模型分布、输出退化，所以至少要保留一个轻量参考。</p></li><li><p class="iv-follow-q"><strong>KL 已经很小了还要继续训吗？</strong></p><p class="iv-follow-a">KL 小但胜率不涨，说明奖励信号本身没有信息量，继续训只会过优化。此时应回去检查偏好数据的覆盖与标注一致性，而不是继续调 PPO 超参。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么奖励模型不能一直用同一个？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">策略在变，RM 看到的输入分布也在变，不重训就会在外推区给出失真分数，策略转而优化这些假高分。做法是定期用新策略的采样重训，并保留一批人工评分做校准。</p></div></details></li><li><p class="iv-follow-q"><strong>PPO 里的参考模型能不能省掉？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以用固定 SFT checkpoint 的 logprob 做 KL 估计来省一个在线模型，但完全去掉 KL 约束后策略很快偏离语言模型分布、输出退化，所以至少要保留一个轻量参考。</p></div></details></li><li><p class="iv-follow-q"><strong>KL 已经很小了还要继续训吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KL 小但胜率不涨，说明奖励信号本身没有信息量，继续训只会过优化。此时应回去检查偏好数据的覆盖与标注一致性，而不是继续调 PPO 超参。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为去掉 KL 惩罚能让模型更充分地被奖励塑形，实际会迅速退化成重复、啰嗦的刷分文本。</p></li><li><p class="iv-wrong-a">仅凭奖励模型分数上升就判断回答变好，忽略了 RM 会随策略漂移而失真，需要人工盲评复核。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

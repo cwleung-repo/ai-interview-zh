@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 与检索</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t2.html">RAG 与检索</a></dd></div>
-<div><dt>出现于</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>如何把生成答案中的每一项主张都归因到具体的检索片段？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>片段编号与格式</h3><p>把检索到的片段按顺序编号后放进上下文，要求每个事实性主张后面标注对应编号。结构化输出比自由文本可靠：直接要 JSON，每条包含主张和引用字段，解析后逐条校验，避免正文里漏标或标错。编号要稳定，不能中途重排，否则模型引用的编号和最终展示的片段对不上。</p><h3>生成时就约束</h3><p>提示里明确只能使用给定片段，无法支持就输出不知道，并给出引用格式与示例。更稳的做法是先让模型抽取证据句，再基于证据写答案，减少自由发挥的空间。片段之间冲突时要显式指出，而不是悄悄选一个。生成时就约束比事后修补有效，因为事后无法判断某句话到底从哪来。</p><h3>生成后做校验</h3><p>后校验是硬约束：检查引用的编号是否存在、被引片段是否真的蕴含该句，不支持的句子删除或标为不确定。逐句做蕴含判断比整体打分更能定位问题，也便于统计引用准确率。校验失败时宁可重新生成，也不要放行。校验器本身也会误判，所以阈值和人工抽检要一起用。</p><h3>展示要能核对</h3><p>引用要能点回原文的具体位置：页码、段落锚点或句子偏移，最好高亮被引的那一句。只给文档标题的引用等于没有引用，用户无法判断是原文说的还是模型编的。多句共用一个引用时，要点出每句各自的支撑片段，否则表面引用齐全，实际只有一句有依据，这类问题最难靠人眼发现。</p><h3>常见失败</h3><p>引用编号正确但支持很弱是典型问题：片段只是提到了关键词，并没有给出结论，模型却当成依据。还有引用错位，标了第二段而实际依据来自第三段；以及一句话引了五个片段，实际只有第一个相关。这些都能通过逐句蕴含校验抓出来，前提是校验器按句而不是按段工作。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>提示层：明确“只能使用给定片段，无法支持就说不知道”，并给引用格式。</li><li>校验层：用小模型或 NLI 模型逐句验蕴含；引用不存在的编号直接判失败。</li><li>展示层：点击引用跳到原文位置（页码/段落锚点），让用户能核对。</li><li>评估：引用准确率（引用的片段确实支持该句）与覆盖率（有主张没引用）分开统计。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>引用准确率和覆盖率怎么权衡？</strong></p><p class="iv-follow-a">强校验会删掉弱支持的句子，覆盖率下降。宁可少说也不要错引，缺口通过追问或补充检索解决，而不是靠放宽校验换一个好看的覆盖率数字。</p></li><li><p class="iv-follow-q"><strong>模型引用了不存在的编号怎么办？</strong></p><p class="iv-follow-a">编号存在性检查是最廉价的硬约束，直接判失败并重新生成。不要试图修补编号，那通常意味着整段内容是编的，而不是把标错了位置。</p></li><li><p class="iv-follow-q"><strong>怎么定位到具体句子？</strong></p><p class="iv-follow-a">入库时存块内句子 id 或字符偏移，展示时按偏移高亮。只存文档链接无法证明这句话出自原文，用户也就无法真正核对，引用就退回成装饰。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>引用准确率和覆盖率怎么权衡？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">强校验会删掉弱支持的句子，覆盖率下降。宁可少说也不要错引，缺口通过追问或补充检索解决，而不是靠放宽校验换一个好看的覆盖率数字。</p></div></details></li><li><p class="iv-follow-q"><strong>模型引用了不存在的编号怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">编号存在性检查是最廉价的硬约束，直接判失败并重新生成。不要试图修补编号，那通常意味着整段内容是编的，而不是把标错了位置。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么定位到具体句子？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">入库时存块内句子 id 或字符偏移，展示时按偏移高亮。只存文档链接无法证明这句话出自原文，用户也就无法真正核对，引用就退回成装饰。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">让模型自己保证引用正确就够了，加后校验反而会降低答案完整度，也没必要多花一次调用。</p></li><li><p class="iv-wrong-a">只要句子里引用了编号，就说明这句话有原文支持，不必逐句核对，编号本身就是证据，用户看到编号就信了。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

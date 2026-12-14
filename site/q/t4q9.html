@@ -43,27 +43,24 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微调后训练与对齐</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t4.html">微调后训练与对齐</a></dd></div>
-<div><dt>出现于</dt><dd>4 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>什么是 RLVR(可验证奖励的 RL)？它在哪些方面优于学习式奖励模型？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>RLVR 用可程序化验证的奖励（数学答案对错、代码单测通过、格式合法）替代学出来的奖励模型，信号客观、不可作弊、可大规模生成。它在数学、代码、工具调用等有明确判定器的任务上显著优于奖励模型，但对开放性写作、主观质量无能为力。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>奖励从哪来</h3><p>RLVR 的奖励由程序判定：数学比对最终答案、代码跑单测、SQL 比对执行结果、格式用解析器校验。判定器可重复、可大规模生成，数据成本远低于人工偏好标注，也不存在标注者口味漂移，但覆盖不到的能力训练信号就是零。所以奖励设计要先问一句：判定器能否稳定复现同一个结论。不能复现的判定器只会让训练信号变成噪声。</p><h3>正确性与格式</h3><p>常见做法是奖励相加：正确性给主分，格式给少量分，并区分「可解析」与「好看」，前者是硬性要求，后者容易变成审美偏好。格式分太高会诱导模型输出格式完美的废话，太低则答案无法被解析、判定器拿不到信号，配比要用采样统计来调。先小规模试跑，看奖励分布是否分层。正确性判定要覆盖多种等价写法，否则模型会去猜标准答案的格式。</p><h3>稀疏与课程</h3><p>难题上整组采样全错时优势为零，等于白算；所以要按当前通过率筛题，保持「有对有错」的难度区间，或用拒绝采样把通过的轨迹转成 SFT 数据做冷启动。难度是动态的，同一题库训到后期会整体变简单，要持续换题。课程不必手工设计，按当前 pass rate 排序取中间难度即可。保留一部分简单题能稳住格式与长度，避免后期全变难题导致熵塌。</p><h3>判定器的漏洞</h3><p>奖励一旦接上判定器，模型就会攻击判定器：答案提取正则的漏洞、单测覆盖不足、等价形式判错。要像对待安全边界一样对判定器做对抗测试，并定期换题、换测试用例，正式训练前先用强模型试着作弊一遍。判定器还要能拒绝「答案对但过程是猜的」样本，否则会鼓励短路径。对抗测试应作为发布门禁的一部分，随题库一起版本化。</p><h3>能力边界</h3><p>开放写作、主观有用性、多轮对话体验无法用规则判定，硬套 RLVR 只会优化到格式与长度，所以规则奖励适合做底座而不是最终目标。这类目标仍需偏好数据或模型评判，且必须保留人工抽检作为兜底。可以先用模型评判粗筛，再由人工复核边界样本，成本可控。关键是评判标准写成可观察的条目，而不是「写得好」。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>奖励从哪来</h3><p>RLVR 的奖励由程序判定：数学比对最终答案、代码跑单测、SQL 比对执行结果、格式用解析器校验。判定器可重复、可大规模生成，数据成本远低于人工偏好标注，也不存在标注者口味漂移，但覆盖不到的能力训练信号就是零。所以奖励设计要先问一句：判定器能否稳定复现同一个结论。不能复现的判定器只会让训练信号变成噪声。</p><h3>正确性与格式</h3><p>常见做法是奖励相加：正确性给主分，格式给少量分，并区分「可解析」与「好看」，前者是硬性要求，后者容易变成审美偏好。格式分太高会诱导模型输出格式完美的废话，太低则答案无法被解析、判定器拿不到信号，配比要用采样统计来调。先小规模试跑，看奖励分布是否分层。正确性判定要覆盖多种等价写法，否则模型会去猜标准答案的格式。</p><h3>稀疏与课程</h3><p>难题上整组采样全错时优势为零，等于白算；所以要按当前通过率筛题，保持「有对有错」的难度区间，或用拒绝采样把通过的轨迹转成 SFT 数据做冷启动。难度是动态的，同一题库训到后期会整体变简单，要持续换题。课程不必手工设计，按当前 pass rate 排序取中间难度即可。保留一部分简单题能稳住格式与长度，避免后期全变难题导致熵塌。</p><h3>判定器的漏洞</h3><p>奖励一旦接上判定器，模型就会攻击判定器：答案提取正则的漏洞、单测覆盖不足、等价形式判错。要像对待安全边界一样对判定器做对抗测试，并定期换题、换测试用例，正式训练前先用强模型试着作弊一遍。答案级判定器分不出猜中与推理；要另加过程奖励模型或对中间步骤做单测，只做答案校验就必须承认这条漏洞。对抗测试应作为发布门禁的一部分，随题库一起版本化。</p><h3>能力边界</h3><p>开放写作、主观有用性、多轮对话体验无法用规则判定，硬套 RLVR 只会优化到格式与长度，所以规则奖励适合做底座而不是最终目标。这类目标仍需偏好数据或模型评判，且必须保留人工抽检作为兜底。可以先用模型评判粗筛，再由人工复核边界样本，成本可控。关键是评判标准写成可观察的条目，而不是「写得好」。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>奖励 = 规则/执行结果，不需要人工标注偏好对，成本极低。</li><li>天然抗奖励黑客（答案对就是对），但会诱导模型钻规则空子（如只输出格式正确的废话）。</li><li>适合：竞赛数学、代码生成、SQL 执行、结构化抽取、agent 任务成功与否。</li><li>局限：奖励稀疏（全错时无梯度），需要课程学习/难度筛选；开放任务仍需人类或模型评判。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>全错组没有梯度怎么办？</strong></p><p class="iv-follow-a">用难度筛选保持组内有对有错，或先做拒绝采样与 SFT 冷启动，把基础通过率抬到有效区间；也可以对部分正确的关键步骤设计分档奖励。</p></li><li><p class="iv-follow-q"><strong>RLVR 会不会养成只输出格式的模型？</strong></p><p class="iv-follow-a">会，如果格式分权重过高或正确性判定太松。控制方式是降低格式项权重、让判定覆盖多种等价形式，并监控答案长度与信息量。控制方式是降低格式项权重、让判定覆盖多种等价形式，并监控答案长度与信息量，只看通过率会漏掉退化。</p></li><li><p class="iv-follow-q"><strong>为什么 RLVR 后能力有时不如 SFT？</strong></p><p class="iv-follow-a">奖励过窄会把分布压到高奖励模式上，牺牲多样性与通用能力；需要混入通用数据、限制训练步数，并用留出集确认没有退化。需要混入通用数据、限制训练步数，并用留出集确认没有退化；若只是为了刷分，收益会在两三个 checkpoint 内饱和。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>全错组没有梯度怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用难度筛选保持组内有对有错，或先做拒绝采样与 SFT 冷启动，把基础通过率抬到有效区间；也可以对部分正确的关键步骤设计分档奖励。</p></div></details></li><li><p class="iv-follow-q"><strong>RLVR 会不会养成只输出格式的模型？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会，如果格式分权重过高或正确性判定太松。控制方式是降低格式项权重、让判定覆盖多种等价形式，并监控答案长度与信息量，只看通过率会漏掉退化。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 RLVR 后能力有时不如 SFT？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">奖励过窄会把分布压到高奖励模式上，牺牲多样性与通用能力；需要混入通用数据、限制训练步数，并用留出集确认没有退化；若只是为了刷分，收益会在两三个 checkpoint 内饱和。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为规则奖励客观就不会被钻空子，实际模型会攻击答案提取正则与单测的覆盖漏洞。，模型会专门去攻击答案提取正则与单测覆盖的薄弱处。</p></li><li><p class="iv-wrong-a">把 RLVR 直接用在开放式写作上，用关键词匹配当奖励，结果模型只学会堆词。，模型只会学会堆砌关键词，评分涨而质量不涨。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为规则奖励客观就不会被钻空子，实际模型会攻击答案提取正则与单测的覆盖漏洞。</p></li><li><p class="iv-wrong-a">把 RLVR 直接用在开放式写作上，用关键词匹配当奖励，结果模型只学会堆词。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/zhipu.html">Zhipu AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

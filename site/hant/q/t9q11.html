@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">編碼與資料結構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t9.html">編碼與資料結構</a></dd></div>
-<div><dt>出現於</dt><dd>4 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>實現一個最小 agent 迴圈，包含工具分發、錯誤處理和步數預算。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -67,8 +63,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
         except Exception as e: out = {&#x27;error&#x27;: str(e)}
         messages.append(tool_msg(call.id, out))
 return fallback(&#x27;step budget exhausted&#x27;)</code></pre></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>工具報錯應該拋給使用者還是回給模型？</strong></p><p class="iv-follow-a">先回給模型讓它自我修正；只有連續失敗或錯誤不可恢復時才升級給使用者，並附上已嘗試的動作與錯誤，而不是把原始堆疊直接丟給使用者。</p></li><li><p class="iv-follow-q"><strong>怎麼防止 agent 陷入死迴圈？</strong></p><p class="iv-follow-a">設 max_steps 與總超時，同時檢測重複的工具加引數呼叫；重複出現就中斷，要求換策略或直接走兜底回覆，預算耗盡同樣中止。</p></li><li><p class="iv-follow-q"><strong>多工具並行呼叫要注意什麼？</strong></p><p class="iv-follow-a">只並行無依賴、無副作用的呼叫；有寫操作時序列或加鎖，並保證每個 call_id 的結果正確配對回訊息。配對錯了模型會基於錯誤結果重試，越試越偏。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>工具報錯應該拋給使用者還是回給模型？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先回給模型讓它自我修正；只有連續失敗或錯誤不可恢復時才升級給使用者，並附上已嘗試的動作與錯誤，而不是把原始堆疊直接丟給使用者。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼防止 agent 陷入死迴圈？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">設 max_steps 與總超時，同時檢測重複的工具加引數呼叫；重複出現就中斷，要求換策略或直接走兜底回覆，預算耗盡同樣中止。</p></div></details></li><li><p class="iv-follow-q"><strong>多工具並行呼叫要注意什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">只並行無依賴、無副作用的呼叫；有寫操作時序列或加鎖，並保證每個 call_id 的結果正確配對回訊息。配對錯了模型會基於錯誤結果重試，越試越偏。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把步數上限交給模型在 prompt 裡自覺遵守，實際它會在失敗時反覆重試，必須由程式碼強制截斷。</p></li><li><p class="iv-wrong-a">工具異常直接拋給使用者，模型失去自我修正的機會，一次超時就打斷整輪對話，體驗比慢一點更差。</p></li></ul></div></div></section>
@@ -100,7 +97,7 @@ return fallback(&#x27;step budget exhausted&#x27;)</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

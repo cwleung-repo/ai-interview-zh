@@ -656,11 +656,13 @@ def build_question(q: Question):
     follow_html = ""
     if k.get("followups"):
         items = "".join(
-            f'<li><p class="iv-follow-q"><strong>{inline(f["q"])}</strong></p><p class="iv-follow-a">{inline(f["a"])}</p></li>'
+            f'<li><p class="iv-follow-q"><strong>{inline(f["q"])}</strong></p>'
+            f'<details class="iv-answer iv-answer-small"><summary>展开参考答案</summary>'
+            f'<div class="iv-answer-body"><p class="iv-follow-a">{inline(f["a"])}</p></div></details></li>'
             for f in k["followups"]
         )
-        follow_html = (f'<details class="iv-answer"><summary>追问（{len(k["followups"])}）</summary>'
-                       f'<div class="iv-answer-body"><ul class="iv-follow">{items}</ul></div></details>')
+        follow_html = (f'<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2>'
+                       f'<ol class="iv-follow">{items}</ol></section>')
 
     related = "".join(
         f'<li><a href="{root}q/{r.id}.html">{inline(clip(r.text, 34))}</a></li>'
@@ -699,13 +701,9 @@ def build_question(q: Question):
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="{root}topics/{t['id']}.html">{esc(t['name'])}</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="{root}topics/{t['id']}.html">{esc(t['name'])}</a></dd></div>
-<div><dt>出现于</dt><dd>{len(q.companies)} 家公司</dd></div>
-<div><dt>原文答案</dt><dd>{len(q.answers)} 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>{inline(q.text)}</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -715,8 +713,9 @@ def build_question(q: Question):
 {full_html}
 <details class="iv-answer"><summary>展开要点清单{ ' + 公式' if k.get('formula') else '' }</summary>
 <div class="iv-answer-body iv-prose"><ul>{points_html}</ul>{formula_html}</div></details>
-{follow_html}
 </section>
+
+{follow_html}
 
 {wrong_block}
 

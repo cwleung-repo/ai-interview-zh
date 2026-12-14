@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t6.html">安全安保與負責任 AI</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t6.html">安全安保與負責任 AI</a></dd></div>
-<div><dt>出現於</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>什麼是機制可解釋性(mechanistic interpretability)？實驗室為什麼投入它？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>它想解決什麼</h3><p>機制可解釋性試圖把權重拆成可命名的特徵與電路，讓“模型內部發生了什麼”成為可觀測變數，而不只是對輸入輸出取樣。它回答的是為什麼，行為評估只記錄了什麼。所以它的產出是機制假設與可干預的抓手，價值在於可以據此設計干預實驗並驗證因果，而不只是給現象貼標籤。</p><h3>方法棧</h3><p>稀疏自編碼器（SAE）把啟用分解成稀疏、單義的特徵方向；啟用修補與因果追蹤定位“改動這裡輸出就變”；注意力頭與電路分析找跨層的演算法結構；logit lens 看中間層已經在預測什麼。方法不同，目標都是把關聯變成因果。同一現象常有多個解釋，因果實驗才是裁判。</p><h3>實驗室為什麼投入</h3><p>行為評估只能覆蓋取樣到的輸入，而內部證據可以在部署前指向危險能力、欺騙性行為、後門與異常啟用。前沿模型的安全案例需要這類證據支撐，監管與客戶也開始要求可驗證的說法。換句話說，它給的是關於內部機制的結構性證據，而不是又一輪抽樣得到的評測分數，兩者不能互相替代。</p><h3>侷限</h3><p>規模大、成本高；解釋本身可能是幻覺，必須用因果實驗驗證，而不是看特徵標籤覺得合理。SAE 特徵不完備、覆蓋率未知，找到的電路也可能只是眾多路徑之一，刪掉它模型可能照樣會做同一件事。所以論文裡的解釋要配刪除實驗與替換實驗才算站得住，單看視覺化沒有意義。</p><h3>在產品裡怎麼用</h3><p>它不是護欄的替代品，而是與分類器、紅隊、輸出過濾互補：用於預警（危險特徵被觸發、異常啟用）與事後歸因（為什麼這次答錯）。把它當成能證明模型安全的工具，是最典型的誤用。真正可用的場景很窄：線上監控、事故覆盤與危險能力篩查，而不是通用安全認證。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>方法：稀疏自編碼器（SAE）找單義特徵、啟用修補定位因果、注意力頭分析、電路追蹤。</li><li>價值：從“行為觀察”升級到“內部狀態監測”，可用於欺騙檢測與越獄預警。</li><li>侷限：規模大、成本高、解釋的可信度本身需要驗證（解釋性幻覺）。</li><li>與政策的關係：前沿模型的安全案例（safety case）需要內部證據支撐。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>SAE 特徵為什麼要求稀疏？</strong></p><p class="iv-follow-a">稀疏迫使每個特徵只在一小類輸入上啟用，從而接近單義；否則一個神經元會疊加多種含義，無法用人類概念命名，也無法做干預，這也是它比原始神經元更可用的原因。</p></li><li><p class="iv-follow-q"><strong>怎麼驗證一個解釋不是編出來的？</strong></p><p class="iv-follow-a">做因果乾預：放大或抑制該特徵，看輸出是否按預期變化；再換資料集、換種子與提示覆現，只在標籤上自洽不算證據，並報告干預前後的差異幅度。</p></li><li><p class="iv-follow-q"><strong>可解釋效能替代紅隊嗎？</strong></p><p class="iv-follow-a">不能。它覆蓋不了部署後的輸入分佈與工具組合，也依賴解釋者的假設；它的價值是提供內部訊號，與行為測試互補而非替代，給出的是一類訊號而不是判決。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>SAE 特徵為什麼要求稀疏？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">稀疏迫使每個特徵只在一小類輸入上啟用，從而接近單義；否則一個神經元會疊加多種含義，無法用人類概念命名，也無法做干預，這也是它比原始神經元更可用的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼驗證一個解釋不是編出來的？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">做因果乾預：放大或抑制該特徵，看輸出是否按預期變化；再換資料集、換種子與提示覆現，只在標籤上自洽不算證據，並報告干預前後的差異幅度。</p></div></details></li><li><p class="iv-follow-q"><strong>可解釋效能替代紅隊嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能。它覆蓋不了部署後的輸入分佈與工具組合，也依賴解釋者的假設；它的價值是提供內部訊號，與行為測試互補而非替代，給出的是一類訊號而不是判決。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把可解釋性當成模型安全的證明，用特徵標籤的自洽代替因果乾預實驗，忽略覆蓋率未知。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

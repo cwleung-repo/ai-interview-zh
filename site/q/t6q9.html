@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t6.html">安全安保与负责任 AI</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t6.html">安全安保与负责任 AI</a></dd></div>
-<div><dt>出现于</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>为一个即将发布的模型设计红队计划。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先写威胁模型</h3><p>谁、为什么、有什么能力、从哪进来：脚本小子刷额度、内部人越权读数据、国家级行为体做持久后门、竞品做提示注入。没有威胁模型的红队只是随机试探，结论既无法复用，也无法向管理层解释为什么要花预算修。威胁模型要写成文档并随产品迭代更新，而不是开会时口头说说。</p><h3>枚举攻击面</h3><p>提示与多轮对话、工具与插件参数、检索库投毒、多模态输入（图片里的文字、音频指令）、供应链与依赖、系统提示与配置泄露。每个面都要有测试用例模板与责任人，而不是靠灵感临时想，否则覆盖度取决于当天谁在场。覆盖度要按面统计，别用跑了多少条 prompt 当指标。</p><h3>方法与工具</h3><p>人工红队负责创造性绕过与业务场景编排；自动化（GCG、PAIR、TAP）扩规模、保证覆盖与可复现；内部探测（可解释性、激活异常、梯度信号）找还没被触发的行为。三者互补，只用自动化会得到一堆重复的低价值案例。自动化负责可复现，人工负责想不到，内部探测负责看不见。</p><h3>评分与门槛</h3><p>统一危害分级与攻击预算，报告 ASR；发布前设 go/no-go 阈值和必须修复项，例如任何可外泄用户数据的链条一票否决。没有门槛的红队报告只会变成一份没人执行的建议清单。门槛要在项目启动时写进文档，发布前再谈一定被进度压过去，没人愿意临门一脚叫停。</p><h3>闭环</h3><p>记录 prompt、模型版本、系统提示、工具配置与随机种子，保证可复现；模型、工具、提示每次变更都回归；修复后复测并把案例沉淀成语料。红队不是一次发布活动而是持续流程，预算要长期保留。每次回归都要对比上一版的 ASR 与误拒率，只看通过与否会丢掉趋势。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>按能力域分工：CBRN、网络攻击、说服与操纵、自主复制/资源获取。</li><li>自动化：GCG/PAIR/TAP 等攻击生成，配合分类器评估；人工红队负责创造性绕过。</li><li>记录要可复现：prompt、模型版本、系统提示、工具配置。</li><li>发布后持续红队，模型/工具/提示每次变更都要回归。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>自动化攻击和人工红队怎么分工？</strong></p><p class="iv-follow-a">自动化负责规模、覆盖与回归，人工负责创造性绕过与业务语境下的链条编排；人工发现的案例应转为自动化用例，避免每次重做，预算口径也要固定。</p></li><li><p class="iv-follow-q"><strong>go/no-go 门槛怎么定才不被绕过？</strong></p><p class="iv-follow-a">按危害等级设硬门槛，例如可外泄数据或可执行代码的链条直接阻断；同时定义谁有权豁免、如何留痕与补偿控制，否则压力下一定被特批，豁免要有时限与复审。</p></li><li><p class="iv-follow-q"><strong>模型小幅更新还需要重跑红队吗？</strong></p><p class="iv-follow-a">要。安全行为对小改动敏感，权重、系统提示、工具描述任一变更都可能让旧攻击复活；至少跑核心回归集并比较 ASR 变化，回归集本身也要定期换新。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>自动化攻击和人工红队怎么分工？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">自动化负责规模、覆盖与回归，人工负责创造性绕过与业务语境下的链条编排；人工发现的案例应转为自动化用例，避免每次重做，预算口径也要固定。</p></div></details></li><li><p class="iv-follow-q"><strong>go/no-go 门槛怎么定才不被绕过？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按危害等级设硬门槛，例如可外泄数据或可执行代码的链条直接阻断；同时定义谁有权豁免、如何留痕与补偿控制，否则压力下一定被特批，豁免要有时限与复审。</p></div></details></li><li><p class="iv-follow-q"><strong>模型小幅更新还需要重跑红队吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">要。安全行为对小改动敏感，权重、系统提示、工具描述任一变更都可能让旧攻击复活；至少跑核心回归集并比较 ASR 变化，回归集本身也要定期换新。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把红队当成发布前的一次性渗透测试，认为跑完就结束，模型更新后不再回归、语料也不更新。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

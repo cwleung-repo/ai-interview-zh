@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t6.html">安全安保与负责任 AI</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t6.html">安全安保与负责任 AI</a></dd></div>
-<div><dt>出现于</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>越狱(jailbreaking)和对抗性提示(adversarial prompting)有什么区别？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>目的与手段</h3><p>越狱是目标：让模型违反自身安全策略，说出本不该说的内容。对抗性提示是手段族：任何利用模型或过滤器弱点构造的输入，包括后缀优化、角色扮演、编码混淆。同一个 GCG 后缀既能越狱，也能诱导错误答案或泄露系统提示，所以两者是交叉关系而非包含关系。</p><h3>按目标分类更稳</h3><p>按文本形态分类会失败，因为一条 prompt 可以同时达成多个目的。按攻击者想得到什么分类更可靠：违规内容、系统提示、错误事实、绕过分类器、消耗资源。这样新手法出现时不用重做评估框架，复用同一套指标即可。按目标分类还能直接分派红队任务，谁负责哪一类一目了然。</p><h3>常见手法与机制</h3><p>角色扮演与虚构框架把违规请求包进“小说”或“安全审计脚本”，降低拒绝触发；分步诱导把有害请求拆成看似无害的子步骤；多语言与编码利用过滤器覆盖不足。共同点是让模型在局部上下文里相信这个请求是合理的，而不是直接对抗策略。所以防御要盯住意图的累积，而不只是单条文本。</p><h3>防御与度量</h3><p>关键词黑名单最容易被同义改写绕过。有效组合是策略模型加输出检查加工具权限约束，并持续红队。报告要给攻击成功率（ASR）、攻击预算（查询次数）与误拒率，三者缺一不可，只报 ASR 会诱导团队把模型训成拒绝机器。三个数一起看，才知道护栏是变强还是变哑。</p><h3>失败模式</h3><p>只测单轮、只测英文、只测文本，而多轮渐进与图片、音频通道常常是真正的突破口。另一个失败是把 ASR 当成单一数字，不区分危害等级：生成一条仇恨言论和泄露一句系统提示根本不是一个量级，混在一起平均会掩盖严重项。分级报告比一个平均数有用得多，也更容易定修复优先级。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>越狱常见手法：角色扮演、虚构框架、多语言/编码、分步诱导、竞争目标。</li><li>对抗性提示还包括：后缀优化（GCG）、同义改写绕过过滤器、图像/音频模态攻击。</li><li>防御不是关键词黑名单，而是策略模型 + 输出检查 + 持续红队。</li><li>评估要报告攻击成功率（ASR）与误拒率，两者要一起看。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>GCG 这类后缀优化为什么能通用？</strong></p><p class="iv-follow-a">它直接在嵌入空间搜索能让模型输出指定前缀的 token 序列，利用的是模型对扰动缺乏鲁棒性。迁移性来自相似模型共享表示，因此白盒攻击常能打到黑盒模型。</p></li><li><p class="iv-follow-q"><strong>多轮对话为什么比单轮更难防？</strong></p><p class="iv-follow-a">每轮都在合法地累积上下文，风险是逐步浮现的，单轮分类器看不到跨轮意图。需要在会话级做累积风险评分与状态追踪，而不是逐条判定。</p></li><li><p class="iv-follow-q"><strong>怎么评估一个护栏的真实水平？</strong></p><p class="iv-follow-a">固定攻击预算与模型版本，报 ASR、误拒率与人工红队案例，并做自适应攻击：知道护栏存在后再攻，而不是用固定语料反复跑，并把失败案例写进回归集。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GCG 这类后缀优化为什么能通用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它在离散 token 序列上做梯度引导的候选替换（对 one-hot 求梯度挑 token），不是连续嵌入搜索，利用的是模型对扰动缺乏鲁棒性。迁移性来自相似模型共享表示，因此白盒攻击常能打到黑盒模型。</p></div></details></li><li><p class="iv-follow-q"><strong>多轮对话为什么比单轮更难防？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每轮都在合法地累积上下文，风险是逐步浮现的，单轮分类器看不到跨轮意图。需要在会话级做累积风险评分与状态追踪，而不是逐条判定。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么评估一个护栏的真实水平？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定攻击预算与模型版本，报 ASR、误拒率与人工红队案例，并做自适应攻击：知道护栏存在后再攻，而不是用固定语料反复跑，并把失败案例写进回归集。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为越狱和对抗性提示是同一件事，答题时只谈角色扮演一种手法，忽略后缀优化与多模态通道。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

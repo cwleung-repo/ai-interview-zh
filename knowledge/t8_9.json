@@ -108,7 +108,7 @@
    "参数量从 4d² 降到 2d² + 2d·H_kv·dh，KV 缓存降到 H_kv/H。",
    "注意 repeat 会复制显存，性能实现里常用 stride/索引而不是真的 repeat。"
   ],
-  "formula": "q = q_proj(x).view(B, T, H, dh).transpose(1, 2)\nk = k_proj(x).view(B, T, Hkv, dh).transpose(1, 2)\nk = k.repeat_interleave(H // Hkv, dim=1)   # GQA\nout = attention(q, k, v).transpose(1, 2).reshape(B, T, d)"
+  "formula": "q = q_proj(x).view(B, T, H, dh).transpose(1, 2)\nk = k_proj(x).view(B, T, Hkv, dh).transpose(1, 2)\nk = k.repeat_interleave(H // Hkv, dim=1)   # GQA\nv = v.repeat_interleave(H // Hkv, dim=1)   # V 也要对齐到 H 个头\nout = attention(q, k, v).transpose(1, 2).reshape(B, T, d)"
  },
  "t9q2": {
   "short": "KV 缓存就是一个按层保存的 K/V 张量，decode 时把新 token 的 K/V 追加进去，Q 只有当前 token，注意力对全部历史 K/V 计算。关键是位置索引与缓存长度要对齐。",
@@ -128,7 +128,7 @@
    "中文按字节会被拆成 3 个 token，所以中文 BPE 常在字符级训练。",
    "复杂度：朴素实现 O(V·N)；生产用优先队列/heap 优化。"
   ],
-  "formula": "merges = []\nfor _ in range(vocab_size - 256):\n    pairs = Counter(zip(word, word[1:]))\n    (a, b), _ = pairs.most_common(1)[0]\n    word = merge(word, a, b); merges.append((a, b))"
+  "formula": "merges = []\nword_freq = {tuple(chars(w)): c for w, c in corpus_freq.items()}\nfor _ in range(vocab_size - 256):\n    pairs = Counter()\n    for w, c in word_freq.items():\n        for p in zip(w, w[1:]): pairs[p] += c\n    (a, b), _ = pairs.most_common(1)[0]\n    nxt = Counter()\n    for w, c in word_freq.items(): nxt[merge(w, a, b)] += c\n    word_freq = nxt; merges.append((a, b))"
  },
  "t9q4": {
   "short": "温度先缩放 logits（T→0 趋近 argmax），top-k 保留前 k 个，top-p 按概率降序累加到 p 后截断，最后重新归一化并采样。顺序是：温度 → top-k → top-p → softmax 采样。",
@@ -138,7 +138,7 @@
    "两者可叠加，但要先过滤再归一化，否则概率和不为 1。",
    "生产里用编译过的 sampler，并支持 per-request 参数与 seed 复现。"
   ],
-  "formula": "logits = logits / temperature\nkth = torch.topk(logits, k).values[..., -1:]\nlogits = logits.masked_fill(logits < kth, float('-inf'))\nprobs = logits.softmax(-1)\ncum = probs.cumsum(-1)\nlogits = logits.masked_fill(cum - probs > p, float('-inf'))\nnext_token = torch.multinomial(logits.softmax(-1), 1)"
+  "formula": "logits = logits / temperature\nkth = torch.topk(logits, k).values[..., -1:]\nlogits = logits.masked_fill(logits < kth, float('-inf'))\nprobs = logits.softmax(-1)\nsorted_probs, sorted_idx = probs.sort(descending=True)\ncum = sorted_probs.cumsum(-1)\nsorted_probs = sorted_probs.masked_fill(cum - sorted_probs > p, 0)\nsorted_probs = sorted_probs / sorted_probs.sum(-1, keepdim=True)\nchoice = torch.multinomial(sorted_probs, 1)\nnext_token = sorted_idx.gather(-1, choice)"
  },
  "t9q5": {
   "short": "LRU 用哈希表 + 双向链表：哈希表 O(1) 定位节点，链表头是最新、尾是最旧，get/put 都把节点移到头部，超容量删尾部。加 TTL 就在节点里存过期时间，读取时惰性删除，并定期清理。",
@@ -148,7 +148,7 @@
    "TTL 过期不等于淘汰：过期项在被访问或清理线程扫到时删除。",
    "面试追问：如何做 LRU-K、LFU、或带权重的淘汰。"
   ],
-  "formula": "class LRU:\n    def __init__(self, cap, ttl):\n        self.cap, self.ttl, self.d = cap, ttl, OrderedDict()\n    def get(self, k):\n        if k not in self.d: return None\n        v, exp = self.d[k]\n        if exp < now(): self.d.pop(k); return None\n        self.d.move_to_end(k); return v\n    def put(self, k, v):\n        self.d[k] = (v, now() + self.ttl)\n        self.d.move_to_end(k)\n        if len(self.d) > self.cap: self.d.popitem(last=False)"
+  "formula": "class LRU:\n    def __init__(self, cap, ttl):\n        self.cap, self.ttl, self.d = cap, ttl, OrderedDict()\n    def get(self, k):\n        if k not in self.d: return None\n        v, exp = self.d[k]\n        if exp < now(): self.d.pop(k); return None\n        self.d.move_to_end(k); return v\n    def put(self, k, v):\n        if self.cap <= 0: return False\n        self.d[k] = (v, now() + self.ttl)\n        self.d.move_to_end(k)\n        if len(self.d) > self.cap: self.d.popitem(last=False)"
  },
  "t9q6": {
   "short": "令牌桶：桶容量 C，按速率 r 补充令牌，请求取 1 个令牌，取不到就拒绝或排队。分布式版把桶状态放 Redis，用 Lua 脚本原子地“按时间差补桶 + 扣减”，避免并发竞态。",
@@ -158,7 +158,7 @@
    "多级限流：租户、用户、全局；用不同 key 前缀。",
    "时钟漂移用 Redis TIME（脚本内取）而不是客户端时间；key 设 TTL；失败时按 fail-open 或 fail-closed 策略决定。"
   ],
-  "formula": "-- KEYS[1]=bucket, ARGV: rate, cap, cost\nlocal t = redis.call('HMGET', KEYS[1], 'tokens', 'ts')\nlocal now = tonumber(redis.call('TIME')[1])   -- 用服务端时钟，避免客户端漂移\nlocal tokens = tonumber(t[1]) or cap\nlocal ts = tonumber(t[2]) or now\ntokens = math.min(cap, tokens + (now - ts) * rate)\nif tokens < cost then return 0 end\nredis.call('HSET', KEYS[1], 'tokens', tokens - cost, 'ts', now)\nredis.call('EXPIRE', KEYS[1], 3600)\nreturn 1"
+  "formula": "-- KEYS[1]=bucket, ARGV: rate, cap, cost\nlocal t = redis.call('HMGET', KEYS[1], 'tokens', 'ts')\nlocal now = tonumber(redis.call('TIME')[1]) + tonumber(redis.call('TIME')[2]) / 1e6   -- 秒+微秒，避免整秒边界突发\nlocal tokens = tonumber(t[1]) or cap\nlocal ts = tonumber(t[2]) or now\ntokens = math.min(cap, tokens + (now - ts) * rate)\nif tokens < cost then return 0 end\nredis.call('HSET', KEYS[1], 'tokens', tokens - cost, 'ts', now)\nredis.call('EXPIRE', KEYS[1], 3600)\nreturn 1"
  },
  "t9q7": {
   "short": "用 asyncio.Semaphore 限制并发，worker 池消费队列；每个任务包一层重试（指数退避 + 抖动，只重试可重试错误），用 gather(return_exceptions=True) 做错误隔离，最后汇总成功/失败并保证不丢任务。",
@@ -178,7 +178,7 @@
    "要有最大缓冲上限，防止恶意服务端不发分隔符导致内存爆。",
    "流结束时要 flush 最后一个未以空行结尾的事件（按规范可不派发，但要处理）。"
   ],
-  "formula": "buf = ''\nasync for chunk in resp.aiter_text():\n    buf += chunk\n    while '\\n\\n' in buf:\n        raw, buf = buf.split('\\n\\n', 1)\n        data = '\\n'.join(l[5:].lstrip() for l in raw.splitlines() if l.startswith('data:'))\n        if data and data != '[DONE]': yield json.loads(data)"
+  "formula": "buf = ''\nasync for chunk in resp.aiter_text():\n    buf += chunk\n    buf = buf.replace('\\r\\n', '\\n').replace('\\r', '\\n')   # 先归一换行\n    while '\\n\\n' in buf:\n        raw, buf = buf.split('\\n\\n', 1)\n        data = '\\n'.join(l[5:].lstrip() for l in raw.splitlines() if l.startswith('data:'))\n        if data and data != '[DONE]': yield json.loads(data)"
  },
  "t9q9": {
   "short": "先按结构边界（标题、段落、列表、代码块）切，再对超长段落按句子切，最后在块之间加重叠。关键是“边界优先级”：语义单元 > 句子 > 字符，绝不从句子/代码块中间切断。",
@@ -188,7 +188,7 @@
    "重叠只加在相邻块之间，且不要跨越结构边界。",
    "保留 metadata（来源、标题路径、页码），供引用与过滤。"
   ],
-  "formula": "def chunk(text, size=500, overlap=50):   # size/overlap 以 token 计\n    out, cur = [], []\n    for p in split_by_structure(text):      # headings, code, tables\n        for s in split_sentences(p):\n            if ntok(cur) + ntok(s) > size:\n                out.append(cur)             # 先落盘完整块\n                cur = tail_tokens(cur, overlap)   # 只保留尾部 overlap 个 token\n            cur.append(s)\n    if cur: out.append(cur)\n    return out"
+  "formula": "def chunk(text, size=500, overlap=50):   # size/overlap 以 token 计\n    out, cur = [], []\n    for p in split_by_structure(text):      # headings, code, tables\n        if cur: out.append(cur); cur = []   # 结构边界不跨块重叠\n        for s in split_sentences(p):\n            if ntok(s) > size:              # 超长句必须硬切，不能死循环\n                out.extend(hard_split(s, size)); continue\n            if ntok(cur) + ntok(s) > size:\n                out.append(cur)             # 先落盘完整块\n                cur = tail_tokens(cur, overlap)\n            cur.append(s)\n    if cur: out.append(cur)\n    return out"
  },
  "t9q10": {
   "short": "余弦相似度就是归一化点积，排序取 top-k。但它不该直接上线，因为：O(N·d) 暴力扫描撑不住规模、未归一化/维度不同会失真、以及语义相似不等于任务相关（需要 rerank 与业务过滤）。所以生产用 ANN 索引 + hybrid + rerank。",

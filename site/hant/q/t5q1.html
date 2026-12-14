@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t5.html">評估與可觀測性</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t5.html">評估與可觀測性</a></dd></div>
-<div><dt>出現於</dt><dd>2 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>當沒有標註真值、專家又很貴時，如何構建評估集？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,11 +55,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>種子集打底</h3><p>先讓領域專家寫幾十到上百條高質量種子，覆蓋核心意圖與邊界，再用強模型基於真實文件擴寫候選，由專家稽核採納。種子決定標準，擴寫決定覆蓋，順序不能反。種子階段就要寫清什麼算好答案，否則擴寫只會把模糊的標準放大成大量噪聲。稽核只保留能達成一致的候選，分歧樣本進仲裁而不是硬塞進集合。</p><h3>按流量分層</h3><p>從線上日誌按意圖、語言、長度、租戶分層抽樣，讓評估集的比例貼近真實請求分佈；隨機抽樣會被頭部意圖淹沒，長尾永遠測不到。稀有但高風險的類別要過取樣，並在報告裡單獨列指標，否則總體分會把它蓋住。分層比例隨業務變化要重算，不能一次定死。抽樣時保留原始上下文，去掉上下文會讓很多問題變得無解。</p><h3>主觀題怎麼標</h3><p>主觀維度用多人獨立評分再取一致部分，分歧樣本進仲裁併寫進標註指南；只留一個人拍板會掩蓋標準本身的模糊。一致性指標要隨標註過程持續監控，掉下來通常說明指南需要補例。仲裁記錄本身就是評估集裡最有價值的部分，它解釋了標準邊界在哪。標註者要看到參考答案與證據，而不是隻看問題。</p><h3>主動學習省預算</h3><p>優先標註評委分歧大、模型不確定、或落在決策邊界上的樣本，比均勻標註更快提升評估集的資訊量。每輪補標後重跑一次基線，確認評估集本身沒有漂移。若某個子集長期沒人能標一致，先懷疑問題定義而不是標註者。主動學習省下的是標註預算，不是覆蓋度，稀有類別仍要全量覆蓋；補標後的集合要重新凍結版本，別邊標邊比。</p><h3>隔離與版本</h3><p>評估集要版本化、訪問受控、與訓練資料做重疊檢測，避免被下一代模型吸收。還要保留「應當拒答」與「無法回答」的負樣本，否則模型學會硬答也測不出來。每次釋出記錄用了哪個版本，跨版本比較才有意義。評估集的改動也要評審，悄悄換題等於悄悄換標準；同時把每次換題的 diff 與原因留檔，否則標準幾輪迭代後就不可追溯。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>從線上日誌分層抽樣（按意圖、語言、長度），保證評估集代表真實使用。</li><li>模型生成標註要有人工抽檢與仲裁，記錄標註指南與分歧。</li><li>主動學習：優先標註模型不確定或評委分歧大的樣本。</li><li>評估集要版本化、隔離，避免被訓練資料汙染。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>模型生成的標註能直接用嗎？</strong></p><p class="iv-follow-a">不能直接用。要先定義指南、讓模型按指南產出，再由專家抽檢與仲裁；同時記錄模型版本，否則標準會隨模型換代悄悄漂移。標註者只看指南、不看模型身份，能減少先驗偏見。</p></li><li><p class="iv-follow-q"><strong>評估集多大才夠？</strong></p><p class="iv-follow-a">取決於要檢測的最小差異：要分辨幾個點的提升，每個子類都需要足夠樣本並先算功效；分層後每層至少幾十條，總體常從數百條起步再按方差擴。</p></li><li><p class="iv-follow-q"><strong>怎麼防止評估集被教會？</strong></p><p class="iv-follow-a">評估集不進訓練、不公開細節、定期換新題並保留私有 holdout；反覆按同一評估集調 prompt 會把評估集變成訓練集，需要另留一份盲測。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>模型生成的標註能直接用嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能直接用。要先定義指南、讓模型按指南產出，再由專家抽檢與仲裁；同時記錄模型版本，否則標準會隨模型換代悄悄漂移。標註者只看指南、不看模型身份，能減少先驗偏見。</p></div></details></li><li><p class="iv-follow-q"><strong>評估集多大才夠？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">取決於要檢測的最小差異：要分辨幾個點的提升，每個子類都需要足夠樣本並先算功效；分層後每層至少幾十條，總體常從數百條起步再按方差擴。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼防止評估集被教會？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">評估集不進訓練、不公開細節、定期換新題並保留私有 holdout；反覆按同一評估集調 prompt 會把評估集變成訓練集，需要另留一份盲測。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為評估集越大越好，直接拿線上日誌全量當評估集，結果被頭部意圖淹沒、長尾測不到。</p></li><li><p class="iv-wrong-a">讓生成候選的同一個模型給自己打分並直接當真值，等於用同一份偏差驗證同一份偏差。，一致率高只說明它自洽。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為評估集越大越好，直接拿線上日誌全量當評估集，結果被頭部意圖淹沒、長尾測不到。</p></li><li><p class="iv-wrong-a">讓生成候選的同一個模型給自己打分並直接當真值，等於用同一份偏差驗證同一份偏差。一致率高只說明它自洽。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/harvey.html">Harvey</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -43,28 +43,25 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微調後訓練與對齊</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t4.html">微調後訓練與對齊</a></dd></div>
-<div><dt>出現於</dt><dd>5 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>GRPO 對同一個 prompt 取樣一組（G 個）回答，用組內獎勵的均值/標準差做歸一化得到優勢，從而去掉價值網路。省掉一個與策略同規模的模型，視訊記憶體和訓練穩定性都大幅改善，適合可驗證獎勵（對錯、透過率）的大規模 RL。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>組內 baseline</h3><p>GRPO 用同一 prompt 的 G 條取樣互相做 baseline：組均值替代 critic 的價值估計，組內標準差做尺度歸一化。優勢只依賴相對好壞，省掉與策略同規模的價值網路，也避免 critic 沒訓好時帶偏策略。代價是每條樣本都要多次 rollout，長思維鏈任務上取樣成本會成倍上漲。</p><h3>方差與組大小</h3><p>G 太小，均值與標準差噪聲大，優勢符號容易翻；G 大則 rollout 成本線性上升。更隱蔽的問題是獎勵飽和：一組全對或全錯時標準差為零，優勢消失，這些樣本等於白採，需要難度篩選或動態取樣。工程上常把無效組直接丟棄並記錄比例，作為課程難度的監控指標。G 的取值還受視訊記憶體與序列長度限制，長思維鏈上往往只能取小值。</p><h3>歸一化的副作用</h3><p>用組內 std 歸一化會把「大家都差不多」的簡單題放大成強訊號，也引入長度偏置：長答案在 std 尺度下被系統性放大。Dr. GRPO 去掉 std、DAPO 用 token 級損失與 clip-higher，都是針對這類偏置的修正。改歸一化方式等於改有效學習率，通常要同步重掃超參。</p><h3>獎勵怎麼設計</h3><p>可驗證任務裡通常把獎勵拆成正確性與格式兩項：正確性用規則或單測判定，格式只做小幅加分，避免模型學會只輸出格式正確的廢話。全錯組沒有梯度，需要課程學習從易到難，或用拒絕取樣補 SFT 資料。獎勵權重一旦定下就不宜頻繁改，否則前後 checkpoint 不可比。格式項最好用解析器直接判失敗，而不是給部分分，避免模型在垃圾輸出上也能拿分。</p><h3>訓練穩定性</h3><p>無 critic 後梯度方差更大，靠大 batch、組內多條取樣與裁剪來壓；還要監控 entropy，熵塌縮後取樣趨同、組內方差消失，RL 就停在區域性最優。必要時加 entropy bonus 或調高取樣溫度。溫度太高又會讓組內獎勵全錯，兩者需要一起調。若熵已經很低，先降學習率再談加 bonus，否則只是把噪聲放大。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>組內 baseline</h3><p>GRPO 用同一 prompt 的 G 條取樣互相做 baseline：組均值替代 critic 的價值估計，組內標準差做尺度歸一化。優勢只依賴相對好壞，省掉與策略同規模的價值網路，也避免 critic 沒訓好時帶偏策略。代價是每條樣本都要多次 rollout，長思維鏈任務上取樣成本會成倍上漲。</p><h3>方差與組大小</h3><p>G 太小，均值與標準差噪聲大，優勢符號容易翻；G 大則 rollout 成本線性上升。更隱蔽的問題是獎勵飽和：一組全對或全錯時標準差為零，優勢消失，這些樣本等於白採，需要難度篩選或動態取樣。工程上常把無效組直接丟棄並記錄比例，作為課程難度的監控指標。G 的取值還受視訊記憶體與序列長度限制，長思維鏈上往往只能取小值。</p><h3>歸一化的副作用</h3><p>用組內 std 歸一化會把「大家都差不多」的簡單題放大成強訊號，也引入難度偏置：組內越一致，1/σ 越大，簡單題被放大；長度偏置來自 token 級目標的 1/|o_i|，不是 std 本身。Dr. GRPO 同時去掉 1/|o_i| 與 1/std。Dr. GRPO 去掉 std、DAPO 用 token 級損失與 clip-higher，都是針對這類偏置的修正。改歸一化方式等於改有效學習率，通常要同步重掃超參。</p><h3>獎勵怎麼設計</h3><p>可驗證任務裡通常把獎勵拆成正確性與格式兩項：正確性用規則或單測判定，格式只做小幅加分，避免模型學會只輸出格式正確的廢話。全錯組沒有梯度，需要課程學習從易到難，或用拒絕取樣補 SFT 資料。獎勵權重一旦定下就不宜頻繁改，否則前後 checkpoint 不可比。格式項最好用解析器直接判失敗，而不是給部分分，避免模型在垃圾輸出上也能拿分。</p><h3>訓練穩定性</h3><p>無 critic 後梯度方差更大，靠大 batch、組內多條取樣與裁剪來壓；還要監控 entropy，熵塌縮後取樣趨同、組內方差消失，RL 就停在區域性最優。必要時加 entropy bonus 或調高取樣溫度。溫度太高又會讓組內獎勵全錯，兩者需要一起調。若熵已經很低，先降學習率再談加 bonus，否則只是把噪聲放大。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>優勢 Â_i = (r_i - mean(r)) / std(r)，組內比較，天然適配“同一題多個解”的設定。</li><li>沒有 critic 就不用訓練價值函式，也不用 GAE；代價是每組必須取樣多次，rollout 成本上升。</li><li>DeepSeek-R1 用它做 RLVR：獎勵是答案是否正確 + 格式，訓練出長鏈推理。</li><li>變體：Dr.GRPO（去長度偏置）、DAPO（解耦裁剪、動態取樣）等，解決長度與難度偏置。</li></ul><pre><code>Â_i = (r_i - mean(r_1..r_G)) / std(r_1..r_G)
 L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>GRPO 為什麼可以不要 critic？</strong></p><p class="iv-follow-a">同一 prompt 的多條取樣天然構成一組；組均值是期望回報的蒙特卡洛估計，作為只依賴當前 prompt 的 baseline，組內標準差另行估計方差尺度，比學一個價值函式更省也更穩。</p></li><li><p class="iv-follow-q"><strong>一組全答對時怎麼辦？</strong></p><p class="iv-follow-a">標準差為零時優勢全為零，這條樣本對梯度沒有貢獻，等於白採。做法是提高題目難度、按透過率篩題，或改成動態取樣直到組內出現分化。</p></li><li><p class="iv-follow-q"><strong>GRPO 和 PPO 的裁剪有什麼不同？</strong></p><p class="iv-follow-a">目標形式相同，都是比率裁剪；差別在優勢來源與尺度。GRPO 的優勢是組內相對、量級更小更穩，PPO 的優勢來自 critic 與 GAE，尺度隨價值估計漂移。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GRPO 為什麼可以不要 critic？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">同一 prompt 的多條取樣天然構成一組；組均值是期望回報的蒙特卡洛估計，作為只依賴當前 prompt 的 baseline，組內標準差另行估計方差尺度，比學一個價值函式更省也更穩。</p></div></details></li><li><p class="iv-follow-q"><strong>一組全答對時怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">標準差為零時優勢全為零，這條樣本對梯度沒有貢獻，等於白採。做法是提高題目難度、按透過率篩題，或改成動態取樣直到組內出現分化。</p></div></details></li><li><p class="iv-follow-q"><strong>GRPO 和 PPO 的裁剪有什麼不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">目標形式相同，都是比率裁剪；差別在優勢來源與尺度。GRPO 的優勢是組內相對、量級更小更穩，PPO 的優勢來自 critic 與 GAE，尺度隨價值估計漂移。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 GRPO 不需要取樣多條回答，可以像 DPO 一樣直接用離線偏好資料訓練，省掉 rollout。</p></li><li><p class="iv-wrong-a">把組內標準差歸一化當成無害的細節：它會放大簡單題與長答案，訓練後期更明顯，導致長度與難度雙重偏置。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 GRPO 不需要取樣多條回答，可以像 DPO 一樣直接用離線偏好資料訓練，省掉 rollout。</p></li><li><p class="iv-wrong-a">把組內標準差歸一化當成無害細節，忽略它會放大簡單題；同時把長度偏置也算到 std 頭上——長度偏置來自 token 級 1/|o_i|，兩者要分開歸因。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/deepseek.html">DeepSeek</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -93,7 +90,7 @@ L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t3.html">Agent 與工具呼叫</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t3.html">Agent 與工具呼叫</a></dd></div>
-<div><dt>出現於</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>解釋 ReAct 模式，以及相比單純的思維鏈(chain-of-thought)它解決了什麼。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>迴圈的三拍</h3><p>ReAct 的基本節奏是思考、行動、觀察三步迴圈：模型先寫出當前計劃和待驗證的假設，再選一個工具並給出引數，宿主執行後把結果作為觀察回填上下文，模型據此修訂下一步。關鍵在於觀察會改變後續推理，形成帶外部反饋的閉環，而不是一次性寫完整段長思考再回答。</p><h3>和 CoT 的差別</h3><p>純 CoT 只在引數內部自洽，越想越長也越容易把猜測寫成事實，中間沒有任何校驗機會。ReAct 把事實獲取外包給工具，讓中間結論可被外部資料推翻，也讓每一步可審計、可復現。代價是每次行動都有延遲和失敗可能，鏈路比一次性生成脆弱得多，錯誤也會沿著觀察累積。</p><h3>現代實現形態</h3><p>早期實現靠解析文字里的動作欄位，現在多數用原生 function calling：模型直接返回結構化的工具名與引數，宿主執行並以工具角色回傳結果。協議化之後可以並行呼叫、可以帶呼叫 id 做配對，也更容易做權限校驗與重試。迴圈結構沒變，變的只是輸入輸出的編解碼方式。</p><h3>上下文會被撐爆</h3><p>每次工具返回都進上下文，幾輪之後長文件和日誌會把視窗占滿，原始指令被擠到邊緣。做法是隻回傳需要的欄位、對長結果做摘要並保留指標、必要時把中間狀態寫到外部儲存。觀察太長還會稀釋注意力，讓模型忽略關鍵約束，表現為回答正確方向但漏掉使用者明確要求。</p><h3>典型失敗</h3><p>工具描述含糊導致選錯工具、引數缺欄位導致連續失敗、觀察裡的噪聲被當成事實、以及不收斂地反覆呼叫同一個工具。另一種是過度行動：明明可以直接回答，卻每一步都要查一次，把簡單問題拖成十幾輪。診斷時先看是哪一類，因為修法完全不同：前者改描述，後者改決策規則。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>CoT 的問題是“想得越多越可能編”，沒有與外界互動的糾錯機會。</li><li>ReAct 的關鍵是 observation 進入上下文後觸發重新規劃，形成閉環。</li><li>現代實現多用原生 function calling 而不是文字解析，但迴圈結構不變。</li><li>失敗模式：工具描述不清、observation 太長汙染上下文、迴圈不收斂。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>ReAct 一定比 CoT 好嗎？</strong></p><p class="iv-follow-a">需要外部事實或計算時更好，因為中間結論可被資料推翻。純推理題上工具無用，反而增加延遲和出錯面，直接回答或 CoT 更合適。</p></li><li><p class="iv-follow-q"><strong>為什麼觀察要裁剪？</strong></p><p class="iv-follow-a">長返回擠佔視窗、稀釋指令，噪聲還會被當成證據。只回傳關鍵欄位加摘要，原始內容留指標按需回讀，既省上下文又不丟可追溯性，模型也更容易抓住重點。</p></li><li><p class="iv-follow-q"><strong>怎麼防止不收斂？</strong></p><p class="iv-follow-a">設步數上限、檢測重複的工具加引數組合、要求每步宣告推進了哪個子目標，並定義顯式的結束動作。停滯時換策略或升級人工，而不是繼續加輪數。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>ReAct 一定比 CoT 好嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">需要外部事實或計算時更好，因為中間結論可被資料推翻。純推理題上工具無用，反而增加延遲和出錯面，直接回答或 CoT 更合適。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼觀察要裁剪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">長返回擠佔視窗、稀釋指令，噪聲還會被當成證據。只回傳關鍵欄位加摘要，原始內容留指標按需回讀，既省上下文又不丟可追溯性，模型也更容易抓住重點。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼防止不收斂？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">設步數上限、檢測重複的工具加引數組合、要求每步宣告推進了哪個子目標，並定義顯式的結束動作。停滯時換策略或升級人工，而不是繼續加輪數。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">ReAct 只是讓模型把思考過程寫出來再回答，本質上就是帶步驟的 CoT，不需要真的呼叫工具。</p></li><li><p class="iv-wrong-a">把 ReAct 當成純文字格式問題，只靠提示詞解析動作欄位，換一個模型就會解析失敗或死迴圈。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

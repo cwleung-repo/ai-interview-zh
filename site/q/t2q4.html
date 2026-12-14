@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 与检索</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t2.html">RAG 与检索</a></dd></div>
-<div><dt>出现于</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>什么是 HyDE(假设文档嵌入)？它在什么时候优于标准的稠密检索？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先编答案再检索</h3><p>HyDE 让模型先针对问题写一段假想答案，再把这段答案编码成向量去检索。它改变的是被检索对象的形态：从一句疑问变成一段文档式陈述，因而更接近库里真实段落的措辞与结构。命中后再用原文替换假想内容，生成阶段并不依赖那份虚构文本，虚构只用于定位。</p><h3>为什么有时有效</h3><p>短 query 的信息量太低，几个词很难定位到长段落，向量也容易落在通用语义区。假想答案补出了可能出现的术语、同义词和上下文，相当于让模型先猜文档长什么样。在跨语言或口语化提问上尤其明显，因为模型会顺手把它转写成书面表达，缩小与索引文本的差距。</p><h3>代价与风险</h3><p>每次查询多一次生成调用，延迟和成本都上升，高频场景要缓存或只对短 query 启用。更大的风险是幻觉：假想答案如果编错了 API 名或流程，检索会被稳定地带到错误方向，而且看起来很有说服力。精确查询上它通常是负收益，因为假想内容会把原词的字面信号冲淡。</p><h3>变体与收敛</h3><p>常见改进是生成多份假想文档取平均向量，降低单次幻觉的方差。也可以改用领域内小模型生成，措辞更贴近语料；或把原 query 向量与假想答案向量一起检索再融合，保留精确匹配能力。跨语言检索时先生成目标语言段落效果更好，但要注意生成模型本身的翻译偏差会被带进检索。</p><h3>失败模式</h3><p>典型故障是假想答案自信地写出了一个不存在的配置项，检索于是稳定命中讲相似概念的另一篇文档，答案看似合理却答错版本。另一类是时效问题：模型凭参数记忆编出的内容已经过期，检索跟着过期，且错误会被引用包装得很像真的。离线评估时这类错误常被平均分掩盖。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>适用：问题只有几个词、文档是长段落、query 与文档措辞差异大。</li><li>不适用：事实型精确查询（型号、错误码），假想答案可能把检索带偏。</li><li>成本：每次查询多一次 LLM 调用，延迟增加；可以缓存或只对短 query 启用。</li><li>改进：生成多个假想文档取平均、或用领域内的小模型生成，减少幻觉。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>HyDE 和 query 改写区别在哪？</strong></p><p class="iv-follow-a">改写保持疑问形态，只换措辞和实体；HyDE 生成的是文档式内容，改变的是检索目标的形态。后者作用更强，也更容易把检索带偏。</p></li><li><p class="iv-follow-q"><strong>什么时候不该用？</strong></p><p class="iv-follow-a">型号、错误码、订单号这类精确匹配，以及强时效查询都不适合。假想内容会冲淡字面信号，不如直接查原词或走关键词检索，再交给重排。</p></li><li><p class="iv-follow-q"><strong>怎么压住它的幻觉？</strong></p><p class="iv-follow-a">多份假想文档取平均、限定在领域内生成、与原 query 融合检索，并只在召回明显不足时启用。不要默认全量打开，否则等于给每次查询加一次幻觉风险。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>HyDE 和 query 改写区别在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">改写保持疑问形态，只换措辞和实体；HyDE 生成的是文档式内容，改变的是检索目标的形态。后者作用更强，也更容易把检索带偏。</p></div></details></li><li><p class="iv-follow-q"><strong>什么时候不该用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">型号、错误码、订单号这类精确匹配，以及强时效查询都不适合。假想内容会冲淡字面信号，不如直接查原词或走关键词检索，再交给重排。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么压住它的幻觉？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">多份假想文档取平均、限定在领域内生成、与原 query 融合检索，并只在召回明显不足时启用。不要默认全量打开，否则等于给每次查询加一次幻觉风险。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">HyDE 能提升所有类型 query 的检索效果，所以应该默认开启，不必分场景，成本也只多一次调用。</p></li><li><p class="iv-wrong-a">HyDE 会引入幻觉，所以在任何场景下都不该用，风险大于收益，即使问题很短也一样。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

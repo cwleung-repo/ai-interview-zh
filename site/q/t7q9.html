@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t7.html">多模态语音与音频 AI</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t7.html">多模态语音与音频 AI</a></dd></div>
-<div><dt>出现于</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>如何在一个索引中对图像、视频和文本构建多模态检索？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两条路线</h3><p>共享嵌入空间（CLIP 类）把图像、视频帧与文本映射到同一向量空间，支持用文字查图；另一种是每种模态建独立索引，再加统一的结果融合层。前者跨模态查询方便，后者在模态内精度更高，但要做分数校准，否则融合时一种模态会压过另一种。两条路线也可以并存，按查询类型路由。</p><h3>视频要分层</h3><p>视频不能只做帧级索引：先切片做片段级索引，再对命中片段做帧级定位，保留时间戳。用户问“哪一段讲了部署”，要能回到具体分钟与秒，而不是只给一条视频链接，否则还得自己拖进度条找。片段索引最好带摘要文本，用户不用点开视频，就能判断这段值不值得看。</p><h3>混合检索</h3><p>BM25 负责 OCR 文本与字幕这类精确匹配，向量负责语义相似，元数据做时间、来源与权限过滤。图表与截图类内容尤其依赖 OCR，纯视觉嵌入对数字、型号与错误码几乎无能为力，这部分必须靠文本索引兜住。OCR 质量差，整条检索链路就废了一半，所以要先修 OCR 再谈嵌入。</p><h3>可定位</h3><p>结果要能回到时间码、图像区域 bbox 或 PDF 页码，否则用户无法验证也无法引用。定位精度本身就是检索质量的一部分，很多系统只报 recall 不报定位，实际交付时才发现不可用。在合规场景里，不能定位的结果就等于没有证据，审计时无法回溯。</p><h3>评估与失败模式</h3><p>用跨模态 recall@k 评估，并单独看罕见实体与细粒度属性（颜色、数量、型号）。典型失败是整体 recall 不错但结果无法定位、OCR 缺失导致数字查不到，以及权限过滤没做导致越权返回片段。权限过滤要在召回阶段做，事后过滤只能算补救。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>文本查图用 CLIP；图查图用视觉嵌入；视频用帧级 + 片段级两层索引。</li><li>混合检索：BM25（OCR 文本、字幕）+ 向量 + 元数据过滤。</li><li>结果要能定位：视频时间码、图像区域（bbox）、PDF 页码。</li><li>评估用跨模态 recall@k，并单独看罕见实体。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>CLIP 类模型为什么查不了具体型号？</strong></p><p class="iv-follow-a">它学的是整体语义对齐，对细小文字与数字不敏感；型号、错误码这类查询要靠 OCR 文本索引与 BM25 兜住，而不是调 CLIP。</p></li><li><p class="iv-follow-q"><strong>视频片段级索引怎么切？</strong></p><p class="iv-follow-a">按场景变化或固定时长切片，每片取代表帧加字幕文本共同嵌入；切片太长会稀释语义，太短又会丢上下文，通常按内容节奏调，切片长度本身就是超参。</p></li><li><p class="iv-follow-q"><strong>跨模态检索怎么评估才算完整？</strong></p><p class="iv-follow-a">除 recall@k 还要看定位准确率（时间码或 bbox 是否对）、权限违规率与罕见实体子集；只报平均 recall 会掩盖定位失败。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>CLIP 类模型为什么查不了具体型号？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它学的是整体语义对齐，对细小文字与数字不敏感；型号、错误码这类查询要靠 OCR 文本索引与 BM25 兜住，而不是调 CLIP。</p></div></details></li><li><p class="iv-follow-q"><strong>视频片段级索引怎么切？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按场景变化或固定时长切片，每片取代表帧加字幕文本共同嵌入；切片太长会稀释语义，太短又会丢上下文，通常按内容节奏调，切片长度本身就是超参。</p></div></details></li><li><p class="iv-follow-q"><strong>跨模态检索怎么评估才算完整？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">除 recall@k 还要看定位准确率（时间码或 bbox 是否对）、权限违规率与罕见实体子集；只报平均 recall 会掩盖定位失败。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只用 CLIP 向量检索图片与视频，遇到型号、错误码这类精确词就查不到，也不做 OCR 索引。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

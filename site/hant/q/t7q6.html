@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t7.html">多模態語音與音訊 AI</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t7.html">多模態語音與音訊 AI</a></dd></div>
-<div><dt>出現於</dt><dd>2 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>根因在覆蓋</h3><p>語碼轉換與口音的難點都在覆蓋：訓練資料裡混合語言句子少，發音詞典又沒有對應的跨語言發音，聲學模型與語言模型兩側都缺上下文。結果是把英文詞按中文發音硬讀，或者把專名切成幾個無意義音節，聽起來像另一個詞。這類錯誤在專名、金額與藥名上最致命，使用者往往當場就能察覺。</p><h3>資料與建模</h3><p>做法是混合語言語料加語言邊界標註，用多語言子詞共享詞表，解碼時允許雙語候選。語碼轉換常發生在實體、數字與專業詞上，要保證這些詞不被強行翻譯或切碎；必要時給領域詞表加權，讓專名優先於語言模型的語言偏好。這部分的成本主要落在詞表維護與標註上，不在模型結構。</p><h3>口音</h3><p>重取樣、速度擾動、加噪只是輔助，合成資料無法替代真實口音，因為口音的偏差是有結構的，不是隨機噪聲。可行路徑是收集真實口音資料做微調或加輕量介面卡，並按口音分組評估，避免平均值掩蓋某一組的嚴重退化。介面卡比對全量微調更省資料，也更不容易災難性遺忘。</p><h3>評估</h3><p>按口音與語言對分桶，報告每桶 WER 與最差桶，而不是一個總數；同時看實體錯誤率，因為專名往往錯得最多。分桶樣本少時要給置信區間，否則調參只是在噪聲上過擬合，調完在真實流量上並不改善。最差桶比平均值更能說明產品能不能上線，因為體驗由最差的那群使用者決定。</p><h3>產品兜底</h3><p>讓使用者確認或編輯關鍵實體，是比模型最佳化更快的止損手段；轉寫可編輯、可回讀確認，能顯著降低誤識別帶來的業務損失。失敗模式是把口音問題當成使用者說話不清，從而一直不去修資料與詞表。不分桶的投訴記錄無法歸因，同一類問題會反覆出現，卻始終沒人修到根上。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>語碼轉換常發生在實體、數字、專業詞上，要保證這些詞不被強行翻譯或切碎。</li><li>口音：重取樣、速度擾動、以及真實口音資料（合成資料無法替代）。</li><li>評估按口音/語言對分桶，避免平均值掩蓋某群體嚴重退化。</li><li>產品側兜底：允許使用者確認/編輯轉寫結果。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>語碼轉換為什麼常在實體詞上出錯？</strong></p><p class="iv-follow-a">混合語言的切換點往往落在專名與數字上，語言模型在這裡沒有足夠的雙語上下文，容易按單語發音或單語詞表去猜，所以語言邊界標註很有用。</p></li><li><p class="iv-follow-q"><strong>合成口音資料為什麼不夠？</strong></p><p class="iv-follow-a">合成只能複製已知的擾動型別，真實口音有系統性替換與韻律差異；用合成資料訓練常常在真實口音上泛化失敗，這也是口音適配更依賴真實資料的原因。</p></li><li><p class="iv-follow-q"><strong>怎麼判斷是資料問題還是模型問題？</strong></p><p class="iv-follow-a">看同一口音在增大該組訓練資料後是否改善；若不改善，多半是發音詞典或解碼約束的問題，而不是資料量不夠，再看解碼日誌裡的候選。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>語碼轉換為什麼常在實體詞上出錯？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">混合語言的切換點往往落在專名與數字上，語言模型在這裡沒有足夠的雙語上下文，容易按單語發音或單語詞表去猜，所以語言邊界標註很有用。</p></div></details></li><li><p class="iv-follow-q"><strong>合成口音資料為什麼不夠？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">合成只能複製已知的擾動型別，真實口音有系統性替換與韻律差異；用合成資料訓練常常在真實口音上泛化失敗，這也是口音適配更依賴真實資料的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼判斷是資料問題還是模型問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">看同一口音在增大該組訓練資料後是否改善；若不改善，多半是發音詞典或解碼約束的問題，而不是資料量不夠，再看解碼日誌裡的候選。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把口音識別差歸因於使用者發音不清，而不檢查資料覆蓋、發音詞典與解碼約束，問題就一直修不好。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

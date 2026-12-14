@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">編碼與資料結構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t9.html">編碼與資料結構</a></dd></div>
-<div><dt>出現於</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>實現 O(1) get/put 的 LRU 快取，然後加上 TTL。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -67,11 +63,13 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
         if exp &lt; now(): self.d.pop(k); return None
         self.d.move_to_end(k); return v
     def put(self, k, v):
+        if self.cap &lt;= 0: return False
         self.d[k] = (v, now() + self.ttl)
         self.d.move_to_end(k)
         if len(self.d) &gt; self.cap: self.d.popitem(last=False)</code></pre></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不用一個 dict 加時間戳就完事？</strong></p><p class="iv-follow-a">那樣無法在 O(1) 內找到最久未使用的 key，淘汰時得掃描全部條目，get/put 退化成 O(n)。大快取下這等於每次淘汰都做一次全表掃描，完全不可接受。</p></li><li><p class="iv-follow-q"><strong>TTL 過期和 LRU 淘汰會衝突嗎？</strong></p><p class="iv-follow-a">不衝突但互相影響：大量 key 同時過期會讓快取瞬間空掉、回源壓力飆升，通常給 TTL 加隨機抖動把過期打散，避免雪崩式回源。</p></li><li><p class="iv-follow-q"><strong>分散式快取裡怎麼做 LRU？</strong></p><p class="iv-follow-a">單機 LRU 只管本機記憶體，跨節點一致淘汰代價很高；常見做法是本地 LRU 加一致性雜湊分片，接受少量重複快取，換取可預測的延遲與更簡單的實現。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不用一個 dict 加時間戳就完事？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">那樣無法在 O(1) 內找到最久未使用的 key，淘汰時得掃描全部條目，get/put 退化成 O(n)。大快取下這等於每次淘汰都做一次全表掃描，完全不可接受。</p></div></details></li><li><p class="iv-follow-q"><strong>TTL 過期和 LRU 淘汰會衝突嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不衝突但互相影響：大量 key 同時過期會讓快取瞬間空掉、回源壓力飆升，通常給 TTL 加隨機抖動把過期打散，避免雪崩式回源。</p></div></details></li><li><p class="iv-follow-q"><strong>分散式快取裡怎麼做 LRU？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">單機 LRU 只管本機記憶體，跨節點一致淘汰代價很高；常見做法是本地 LRU 加一致性雜湊分片，接受少量重複快取，換取可預測的延遲與更簡單的實現。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用 dict 存時間戳，淘汰時全表掃描找最舊項，get/put 就不再是 O(1)。</p></li><li><p class="iv-wrong-a">以為 TTL 到期 key 會自動消失，實際要惰性刪除或定期清掃，否則記憶體只增不減。</p></li></ul></div></div></section>
@@ -102,7 +100,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

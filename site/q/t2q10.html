@@ -43,24 +43,21 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 与检索</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t2.html">RAG 与检索</a></dd></div>
-<div><dt>出现于</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>当底层语料持续变化时，如何保持索引新鲜？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>索引新鲜度靠变更数据捕获 + 增量索引：源系统 webhook/CDC 触发文档级 upsert，删除要软删并定期压实；对无事件的源做定期全量 diff；嵌入按内容哈希去重，只重算变化的块。再加版本号与时间戳，让检索能按新鲜度加权。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>变更从哪捕获</h3><p>新鲜度的起点是知道什么变了：优先订阅源系统的 webhook 或 CDC 事件，没有事件源就用定期全量 diff 比对内容哈希。事件要按文档 id 去重并保序，否则并发更新会产生互相覆盖的中间状态。索引侧只接受带版本号的写入，乱序事件才不会把旧版本盖回去。</p><h3>只重算变化的块</h3><p>文档级哈希不变就整体跳过；变了再按块哈希定位受影响的块，只重嵌那几块。父文档改了但某块内容没变，那块就不该重算，这一步能省掉大部分嵌入成本。嵌入模型本身升级时要全量重嵌，因为向量空间整体换了。增量补出来的新旧向量不可比，同一查询在两套空间里会得到互相矛盾的近邻。</p><h3>删除最难</h3><p>删除和撤权是最容易漏的一环：源系统删了文档，向量库里可能还留着，缓存和摘要里也可能有副本。做法是写 tombstone 并保留一段时间，查询时按状态过滤，再用定期对账比较源清单与索引条数。孤儿块要能被发现和清理，否则检索会持续返回已不存在的文档。</p><h3>可见性窗口</h3><p>向量库的更新通常是插入新版本再删旧版本，两者之间有一个窗口，可能同时查到新旧两份，表现为同一段内容重复占位。写入时带生效时间和版本号，查询按版本过滤，能避免重复命中与旧内容回流。缓存键也要带版本，否则旧答案会一直命中。用户看到的仍是修改前的内容，会以为系统没更新。</p><h3>监控什么</h3><p>核心指标是索引滞后时间、事件积压量、失败重试数、孤儿块比例，以及源文档数与索引文档数的差异。滞后要按百分位看，均值会掩盖长尾。再抽查一批近期修改的文档，验证检索确实能拿到新版本。没有这些指标，新鲜度只能等用户反馈，而那时问题往往已经扩散到多个查询。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>变更从哪捕获</h3><p>新鲜度的起点是知道什么变了：优先订阅源系统的 webhook 或 CDC 事件，没有事件源就用定期全量 diff 比对内容哈希。事件要按文档 id 去重并保序，否则并发更新会产生互相覆盖的中间状态。索引侧只接受带版本号的写入，乱序事件才不会把旧版本盖回去。</p><h3>只重算变化的块</h3><p>文档级哈希不变就整体跳过；变了再按块哈希定位受影响的块，只重嵌那几块。父文档改了但某块内容没变，那块就不该重算，这一步能省掉大部分嵌入成本。嵌入模型本身升级时要全量重嵌，因为向量空间整体换了。跨嵌入模型或版本增量补出的新旧向量不可比；同一模型版本内的增量向量可比，同一查询不会因增量而落到两套空间。</p><h3>删除最难</h3><p>删除和撤权是最容易漏的一环：源系统删了文档，向量库里可能还留着，缓存和摘要里也可能有副本。做法是写 tombstone 并保留一段时间，查询时按状态过滤，再用定期对账比较源清单与索引条数。孤儿块要能被发现和清理，否则检索会持续返回已不存在的文档。</p><h3>可见性窗口</h3><p>向量库的更新通常是插入新版本再删旧版本，两者之间有一个窗口，可能同时查到新旧两份，表现为同一段内容重复占位。写入时带生效时间和版本号，查询按版本过滤，能避免重复命中与旧内容回流。缓存键也要带版本，否则旧答案会一直命中。用户看到的仍是修改前的内容，会以为系统没更新。</p><h3>监控什么</h3><p>核心指标是索引滞后时间、事件积压量、失败重试数、孤儿块比例，以及源文档数与索引文档数的差异。滞后要按百分位看，均值会掩盖长尾。再抽查一批近期修改的文档，验证检索确实能拿到新版本。没有这些指标，新鲜度只能等用户反馈，而那时问题往往已经扩散到多个查询。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>文档级：内容哈希不变就跳过；变了只重嵌受影响的块（按块哈希）。</li><li>删除与权限回收是最容易漏的，必须有 tombstone 和定期对账。</li><li>向量库的更新是“插入新版本 + 删旧版本”，要处理近实时可见性与 compaction。</li><li>监控：索引滞后时间、未处理事件数、孤儿块数量。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么删除比新增难做好？</strong></p><p class="iv-follow-a">新增有事件可依，删除常常没事件，且软删不物理移除、缓存与摘要里还留着副本。只能靠 tombstone 加定期对账，没有别的银弹。</p></li><li><p class="iv-follow-q"><strong>块级哈希怎么算才有效？</strong></p><p class="iv-follow-a">对规范化后的块文本连同面包屑一起哈希。父文档变了但块文本没变就不用重嵌，能省掉大部分计算，也避免无意义地刷新版本号触发缓存失效。</p></li><li><p class="iv-follow-q"><strong>近实时的窗口期怎么处理？</strong></p><p class="iv-follow-a">写入带版本号与生效时间，查询按版本过滤；或用双索引切换，新索引追平后再切流量。这样能避免新旧混读，也便于回滚到上一个可用版本。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么删除比新增难做好？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">新增有事件可依，删除常常没事件，且软删不物理移除、缓存与摘要里还留着副本。只能靠 tombstone 加定期对账，没有别的银弹。</p></div></details></li><li><p class="iv-follow-q"><strong>块级哈希怎么算才有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">对规范化后的块文本连同面包屑一起哈希。父文档变了但块文本没变就不用重嵌，能省掉大部分计算，也避免无意义地刷新版本号触发缓存失效。</p></div></details></li><li><p class="iv-follow-q"><strong>近实时的窗口期怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">写入带版本号与生效时间，查询按版本过滤；或用双索引切换，新索引追平后再切流量。这样能避免新旧混读，也便于回滚到上一个可用版本。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">每天全量重建索引是最稳妥的新鲜度方案，实现简单也不会漏删除，成本高点没关系，可用性最重要。</p></li><li><p class="iv-wrong-a">文档更新后重建整个索引最省事，也不必单独处理删除和撤权，逻辑上最干净，反正一次跑完就能收敛。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

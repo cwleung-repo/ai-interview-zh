@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t3.html">Agent 與工具呼叫</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t3.html">Agent 與工具呼叫</a></dd></div>
-<div><dt>出現於</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>在生產系統中，如何讓 agent 的動作可逆，或至少可審計？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先按可逆性分類</h3><p>動作要先按可逆性分層：讀、草稿、預演可以自由執行；寫入、支付、刪除、對外傳送屬於不可逆或高影響，必須先攔截。分類要落到工具粒度，同一個工具的不同引數也可能風險不同，比如改備註和改金額。按工具名一刀切，會把高風險呼叫藏在低風險工具的某個引數裡。</p><h3>兩階段執行</h3><p>不可逆動作走 prepare 與 commit 兩段：先生成計劃、影響面、diff 和依據，交給策略或人批准後再執行。prepare 階段要真的呼叫預演介面或影子環境，而不是讓模型口頭描述會發生什麼。兩段之間要有超時與失效，否則批准的是一小時前的計劃，執行的卻是另一份狀態。</p><h3>撤銷怎麼設計</h3><p>撤銷靠軟刪、補償事務和版本回滾，而不是指望外部系統支援事務。補償操作本身也可能失敗，所以要有狀態機和人工兜底，明確哪些動作補償不了。刪除類操作留寬限期，讓誤操作可挽回。設計時先問哪一步不可逆，再決定在哪一步加確認，而不是等出事後再補日誌，寬限期內還要有人確認狀態。</p><h3>審計要能追到模型</h3><p>審計欄位至少包括 trace、發起人、模型與提示版本、工具、引數、影響物件、diff、批准人和最終結果。日誌要防篡改、按時間可檢索，並與業務系統對賬。沒有模型與提示版本，出了事無法復現是哪一版行為，也就無法判斷是提示迴歸還是模型升級導致的，迴歸時同樣無從復現。</p><h3>失敗模式</h3><p>常見的是補償失敗後狀態懸空、審計缺欄位導致無法追責、以及模型在計劃裡聲稱已獲批准而實際沒有批准記錄。還有冪等鍵複用導致第二次操作被靜默吞掉，看起來成功實際沒執行。這些都要靠獨立的執行狀態機校驗，不能只看模型的自述，要以業務系統的實際狀態為準。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>兩階段：prepare（生成計劃與影響面）→ commit（人工或策略批准後執行）。</li><li>冪等鍵 + 補償操作（取消訂單、回滾部署）讓重試安全。</li><li>審計欄位：trace_id、actor、model、prompt_version、tool、params、diff、結果。</li><li>高風險工具預設關閉，按租戶/角色白名單開啟。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>補償事務為什麼比回滾難？</strong></p><p class="iv-follow-a">外部系統沒有統一事務邊界，只能發反向操作，而反向操作本身也可能失敗。需要狀態機、重試和人工兜底，並提前定義哪些動作根本無法補償。</p></li><li><p class="iv-follow-q"><strong>審計日誌最少記哪些欄位？</strong></p><p class="iv-follow-a">發起人、模型與提示版本、工具與引數、影響物件與 diff、批准記錄、執行結果和時間。缺一項都難以復現，尤其是模型版本與提示版本，它們直接決定了行為差異。</p></li><li><p class="iv-follow-q"><strong>dry-run 怎麼做才有效？</strong></p><p class="iv-follow-a">呼叫真實的校驗或預演介面、或在影子環境執行，輸出結構化 diff。讓模型口頭描述影響面等於沒有驗證，它只會複述計劃裡的假設。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>補償事務為什麼比回滾難？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">外部系統沒有統一事務邊界，只能發反向操作，而反向操作本身也可能失敗。需要狀態機、重試和人工兜底，並提前定義哪些動作根本無法補償。</p></div></details></li><li><p class="iv-follow-q"><strong>審計日誌最少記哪些欄位？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">發起人、模型與提示版本、工具與引數、影響物件與 diff、批准記錄、執行結果和時間。缺一項都難以復現，尤其是模型版本與提示版本，它們直接決定了行為差異。</p></div></details></li><li><p class="iv-follow-q"><strong>dry-run 怎麼做才有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">呼叫真實的校驗或預演介面、或在影子環境執行，輸出結構化 diff。讓模型口頭描述影響面等於沒有驗證，它只會複述計劃裡的假設。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只要記了日誌，出了問題就能追責，並且能把所有操作恢復到原來的狀態，不需要軟刪、補償或版本回滾。</p></li><li><p class="iv-wrong-a">把不可逆操作也做成可重試的，就能靠重試解決失敗，不需要補償事務和版本回滾，也不會產生重複副作用。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

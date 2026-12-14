@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 內部機制與架構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t0.html">LLM 內部機制與架構</a></dd></div>
-<div><dt>出現於</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不同？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>固定算力下的分配</h3><p>訓練算力大致是 6 × 引數 × token，所以給定預算，引數和資料是可以互相替換的兩種資源。Chinchilla 用一組不同規模的小模型畫出等算力曲線，取每條曲線的最低點再擬合冪律，得出引數量和資料量應同步增長的結論，而不是隻把模型做大。</p><h3>結論與當時的反例</h3><p>70B 配 1.4T token 在同等算力下超過 280B 的 Gopher，說明此前的大模型普遍訓練不足：引數堆上去了，資料沒跟上。這個結論改的是配方而不是架構，但它直接改變了此後幾年的模型尺寸選擇，也讓“更大一定更好”的直覺失效。所以 Chinchilla 的貢獻常被概括為“把資料補上”，而不是提出新架構。</p><h3>為什麼今天過度訓練</h3><p>訓練是一次性成本，推理是持續成本：模型上線後每生成一個 token 都要付錢，所以把模型做小、把資料喂多，往往在總擁有成本上更划算。這就是“推理最優”取代“訓練最優”的原因，也解釋了為什麼小模型的資料引數比遠高於 20。這也是為什麼現在的開源小模型動輒訓練上萬億 token。</p><h3>縮放律的邊界</h3><p>縮放律假設資料充足、架構與分詞器不變、訓練配方一致；資料枯竭或大量重複時，增加引數的邊際收益下降，最優點會向小模型偏移。MoE 還要區分總引數和啟用引數，用總參算資料比會低估所需 token，用啟用參算又會高估容量。忽略這些邊界，縮放律會被當成萬能公式，做出錯誤的外推。</p><h3>失敗模式</h3><p>把 20 倍當成硬規則，會在該多訓的時候不敢訓，或者反過來在小模型上無限堆資料導致收益飽和。另一個常見錯誤是用不同分詞器、不同評測口徑的曲線直接對比，結論完全不可比；縮放實驗必須固定評測集和訓練配方，並顯式記錄資料重複輪次，否則不同實驗之間無法公平比較。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>Chinchilla 70B 用 1.4T token 訓練，在同等算力下全面超過 280B 的 Gopher，說明當時的大模型“餓著”訓練。</li><li>結論修正了縮放配方：算力 C 下，N_opt ∝ C^0.5，D_opt ∝ C^0.5，比例約 D/N ≈ 20。</li><li>今天實際訓練普遍“過度訓練”（Llama 3 8B 用 15T token，遠超 20×8B），因為推理成本遠大於訓練成本，小模型多喂資料更划算。</li><li>面試延伸：這是“訓練最優”與“推理最優”的區別，答題時要主動說出後者。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼是 6ND？</strong></p><p class="iv-follow-a">前向每個引數每個 token 約 2 次乘加，反向約 4 次，合計約 6 次浮點運算；這是粗略但夠用的估算，實際會受注意力部分影響。</p></li><li><p class="iv-follow-q"><strong>過度訓練有上限嗎？</strong></p><p class="iv-follow-a">有。資料重複到一定輪次後收益迅速衰減，小模型容量也有限，loss 會先飽和；所以過度訓練通常伴隨資料清洗和配比最佳化，而不是單純堆量。</p></li><li><p class="iv-follow-q"><strong>MoE 的資料引數比怎麼算？</strong></p><p class="iv-follow-a">用啟用引數算 FLOPs、用總引數算視訊記憶體，兩者不是一回事；按總參套 20 倍會高估資料需求，按啟用參套又低估容量，實踐中以實測 loss 曲線為準。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼是 6ND？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">前向每個引數每個 token 約 2 次乘加，反向約 4 次，合計約 6 次浮點運算；這是粗略但夠用的估算，實際會受注意力部分影響。</p></div></details></li><li><p class="iv-follow-q"><strong>過度訓練有上限嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">有。資料重複到一定輪次後收益迅速衰減，小模型容量也有限，loss 會先飽和；所以過度訓練通常伴隨資料清洗和配比最佳化，而不是單純堆量。</p></div></details></li><li><p class="iv-follow-q"><strong>MoE 的資料引數比怎麼算？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用啟用引數算 FLOPs、用總引數算視訊記憶體，兩者不是一回事；按總參套 20 倍會高估資料需求，按啟用參套又低估容量，實踐中以實測 loss 曲線為準。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Chinchilla 證明模型越大越好、資料量不重要，所以應該優先把引數堆上去。</p></li><li><p class="iv-wrong-a">每引數 20 token 是通用硬規則，任何規模、任何部署場景都應當照這個比例配比。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

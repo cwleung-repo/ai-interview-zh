@@ -43,24 +43,21 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 與檢索</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t2.html">RAG 與檢索</a></dd></div>
-<div><dt>出現於</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>對大型技術文件語料，你會採用什麼分塊策略？為什麼？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>技術文件首選結構感知分塊：按標題層級、程式碼塊、表格切，單塊 300–800 token，相鄰塊留 10–15% 重疊，並把標題路徑寫進塊內容。原因是檢索命中依賴語義完整，而固定視窗會把步驟、參數列和上下文切斷。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先還原文件樹</h3><p>別把 PDF 或 HTML 當純文字流直接切，先做版面與結構解析：識別標題層級、列表、程式碼塊、表格的邊界，還原成一棵文件樹。切分只發生在葉子節點，一個葉子可能是一節、一條命令說明或一張參數列，這樣每塊天然語義自足。樹還決定了引用錨點：有樹才能說清答案出自哪一節，沒有樹只能給字元偏移，使用者無法核對，也沒法按章節聚合。</p><h3>塊大小與粒度</h3><p>塊太小會丟前提：兩百 token 的片段常常只有結論沒有條件，模型只能猜，檢索看起來命中了卻答不準。塊太大又會讓嵌入被多個主題平均掉，向量不再指向任何具體問題，top-k 裡混進一堆泛泛的段落。按標題切通常落在合適區間，超長葉子再按句子邊界二次切。粒度最終要跟答案粒度對齊：答案需要一整段流程，塊就該覆蓋那段流程。</p><h3>重疊與麵包屑</h3><p>重疊只解決句子被切斷的邊界問題，通常留一兩句即可，它的作用是補邊界而不是提升召回。重疊過大時 top-k 會被同一段內容的多個副本佔滿，反而降低資訊密度，還多付索引成本。更有效的做法是把標題路徑寫進塊文字，讓短 query 也能匹配到領域詞。代價是每塊重複一段字首，嵌入成本略升，但召回與引用定位的收益更大。</p><h3>表格與程式碼整塊留</h3><p>表格、命令列和程式碼塊一旦被切斷就失去可讀性：表頭沒了，數字就沒有含義；程式碼斷在半行，語法都不成立。這類結構應整塊保留，必要時轉成 Markdown 或帶表頭的行級描述再入庫。它們往往還需要單獨的檢索入口，因為查詢方式與敘述性文件完全不同，混在一個索引裡容易被長文字擠掉。最省事的錯誤是統一按字元數切，參數列被腰斬後誰都讀不懂。</p><h3>怎麼驗證切分</h3><p>切分好壞只能靠評估集看：拿一批真實問題跑 recall@k，觀察正確片段是否出現在前 k 名，以及答案是否橫跨多個塊。若錯誤集中在答案跨塊，說明粒度太細，可改成小塊召回、父塊回讀；若錯誤是召回了整篇卻答不出細節，說明塊太大。切分是檢索質量的上限，後面的重排和生成都補不回被切碎的資訊，所以調它要優先於調 prompt。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先還原文件樹</h3><p>別把 PDF 或 HTML 當純文字流直接切，先做版面與結構解析：識別標題層級、列表、程式碼塊、表格的邊界，還原成一棵文件樹。切分只發生在葉子節點，一個葉子可能是一節、一條命令說明或一張參數列，這樣每塊天然語義自足。樹還決定了引用錨點：有樹才能說清答案出自哪一節，沒有樹只能給字元偏移，使用者無法核對，也沒法按章節聚合。</p><h3>塊大小與粒度</h3><p>塊太小會丟前提：塊小到幾十 token、或只剩半句/一個孤立結論時才容易丟前提；兩百 token 是否夠用取決於文件結構與答案粒度，不能一概而論。塊太大又會讓嵌入被多個主題平均掉，向量不再指向任何具體問題，top-k 裡混進一堆泛泛的段落。按標題切通常落在合適區間，超長葉子再按句子邊界二次切。粒度最終要跟答案粒度對齊：答案需要一整段流程，塊就該覆蓋那段流程。</p><h3>重疊與麵包屑</h3><p>重疊只解決句子被切斷的邊界問題，通常留一兩句即可，它主要保證跨塊邊界的連續性；對橫跨切點的答案是召回收益，但不能替代結構切分或父塊回讀。重疊過大時 top-k 會被同一段內容的多個副本佔滿，反而降低資訊密度，還多付索引成本。更有效的做法是把標題路徑寫進塊文字，讓短 query 也能匹配到領域詞。代價是每塊重複一段字首，嵌入成本略升，但召回與引用定位的收益更大。</p><h3>表格與程式碼整塊留</h3><p>表格、命令列和程式碼塊一旦被切斷就失去可讀性：表頭沒了，數字就沒有含義；程式碼斷在半行，語法都不成立。這類結構應整塊保留，必要時轉成 Markdown 或帶表頭的行級描述再入庫。它們往往還需要單獨的檢索入口，因為查詢方式與敘述性文件完全不同，混在一個索引裡容易被長文字擠掉。最省事的錯誤是統一按字元數切，參數列被腰斬後誰都讀不懂。</p><h3>怎麼驗證切分</h3><p>切分好壞只能靠評估集看：拿一批真實問題跑 recall@k，觀察正確片段是否出現在前 k 名，以及答案是否橫跨多個塊。若錯誤集中在答案跨塊，說明粒度太細，可改成小塊召回、父塊回讀；若錯誤是召回了整篇卻答不出細節，說明塊太大。切分是檢索質量的上限，後面的重排和生成都補不回被切碎的資訊，所以調它要優先於調 prompt。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>先解析文件樹（h1/h2/h3、列表、程式碼塊），再在葉子節點上切；超長葉子按句子邊界二次切。</li><li>每個塊前置 breadcrumb（產品 &gt; 章節 &gt; 小節），既提升嵌入質量，也讓答案能引用來源。</li><li>程式碼塊、命令列、表格儘量整塊保留，不要跨塊切斷；必要時單獨建索引。</li><li>重疊只是補救，不是策略；重疊過多會讓 top-k 全是重複內容，浪費上下文。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>答案橫跨多個塊時怎麼辦？</strong></p><p class="iv-follow-a">用小塊做嵌入召回，命中後按父子關係回讀父塊或相鄰塊再送進生成。也可以在塊裡寫入所屬章節 id，檢索後按章節聚合，避免模型只看到半段流程。</p></li><li><p class="iv-follow-q"><strong>麵包屑寫進塊文字會不會浪費 token？</strong></p><p class="iv-follow-a">會佔一點預算，但它把短 query 缺的領域詞補上了，召回和引用定位都受益。字首通常只有幾十字，比切碎後多召回幾個無關塊要便宜得多。</p></li><li><p class="iv-follow-q"><strong>為什麼重疊不是主要策略？</strong></p><p class="iv-follow-a">重疊只是補邊界，塊的語義完整性靠結構切分保證。重疊過大時 top-k 全是重複段落，等於把上下文預算浪費在同一處，也讓引用看起來重複。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>答案橫跨多個塊時怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用小塊做嵌入召回，命中後按父子關係回讀父塊或相鄰塊再送進生成。也可以在塊裡寫入所屬章節 id，檢索後按章節聚合，避免模型只看到半段流程。</p></div></details></li><li><p class="iv-follow-q"><strong>麵包屑寫進塊文字會不會浪費 token？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會佔一點預算，但它把短 query 缺的領域詞補上了，召回和引用定位都受益。字首通常只有幾十字，比切碎後多召回幾個無關塊要便宜得多。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼重疊不是主要策略？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">重疊只是補邊界，塊的語義完整性靠結構切分保證。重疊過大時 top-k 全是重複段落，等於把上下文預算浪費在同一處，也讓引用看起來重複。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">無腦按 512 字元滑窗切——會把參數列切成兩半，檢索到的片段無法回答“預設值是多少”。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

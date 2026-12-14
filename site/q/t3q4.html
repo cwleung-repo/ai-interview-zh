@@ -43,24 +43,21 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t3.html">Agent 与工具调用</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t3.html">Agent 与工具调用</a></dd></div>
-<div><dt>出现于</dt><dd>2 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>工具多到什么程度算太多？如何设计 LLM 真的能正确使用的工具 schema？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>当工具多到模型选错、或 schema 撑爆上下文时就算太多——经验上单次可见工具超过 20–30 个，选择准确率明显下降。设计上要：名字动词开头、描述写清何时用/不用、参数少而扁平、返回结果精简且结构化、按任务动态裁剪工具集。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先认症状</h3><p>工具太多有两个可观测症状：模型选错工具的比例上升，以及工具 schema 本身占掉大量上下文。经验上单次可见工具到二三十个以后，选择准确率会明显下滑。判断标准不是数量，而是模型能否稳定区分每个工具的适用场景；两个工具描述读起来像同义词时，问题就已经存在。</p><h3>名字与描述</h3><p>名字用动词开头、说明动作对象，比如查订单、改地址，而不是笼统的订单服务。描述要写清何时用、何时不要用，并给一个反例，因为模型最容易犯的错是把相似工具混用。同一个动作只保留一个入口，别名工具会让选择更难，模型分不清该走哪一个。描述过长同样有害，关键约束要放前面，否则模型只记住最后一句。</p><h3>参数要少而扁</h3><p>参数越多、嵌套越深，模型填错的可能越大；必填项只保留真正必需的，其余给默认值。取值范围用枚举和区间约束，不要留自由文本，否则模型会自己发明取值。让模型在参数里传自然语言指令是设计错误，那应该拆成独立工具。一个参数同时承担两种含义，调用侧就无法做精确校验，出错时也给不出可操作的提示。</p><h3>返回也要设计</h3><p>返回给模型的内容要精简、结构化、可继续推理：只给需要的字段，长列表分页，错误信息可操作。把整个 API 响应原样回传会挤占上下文并引入无关噪声，模型还可能拿错字段。字段名要稳定，改名字等于让模型重新学一遍，旧提示里的引用也会全部失效。字段顺序同样不该承载语义，否则换一版序列化就全错。</p><h3>规模化靠分层</h3><p>工具多到无法扁平展示时，先让模型选工具组，再暴露组内工具；或按角色和任务动态裁剪可见集合。另一种思路是让模型生成代码调用 SDK，把几十个接口压成一个编程动作，但需要沙箱与权限约束。分层会多一次选择，所以组的划分要跟用户意图对齐，而不是跟团队组织架构对齐，否则模型第一跳就会选错组。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先认症状</h3><p>工具太多有两个可观测症状：模型选错工具的比例上升，以及工具 schema 本身占掉大量上下文。Anthropic 文档的经验拐点是 30–50 个可见工具，且随模型与工具相似度变化；二三十不是硬阈值。判断标准不是数量，而是模型能否稳定区分每个工具的适用场景；两个工具描述读起来像同义词时，问题就已经存在。</p><h3>名字与描述</h3><p>名字用动词开头、说明动作对象，比如查订单、改地址，而不是笼统的订单服务。描述要写清何时用、何时不要用，并给一个反例，因为模型最容易犯的错是把相似工具混用。同一个动作只保留一个入口，别名工具会让选择更难，模型分不清该走哪一个。描述过长同样有害，关键约束要放前面，否则模型只记住最后一句。</p><h3>参数要少而扁</h3><p>参数越多、嵌套越深，模型填错的可能越大；必填项只保留真正必需的，其余给默认值。取值范围用枚举和区间约束，不要留自由文本，否则模型会自己发明取值。让模型在参数里传自然语言指令是设计错误，那应该拆成独立工具。一个参数同时承担两种含义，调用侧就无法做精确校验，出错时也给不出可操作的提示。</p><h3>返回也要设计</h3><p>返回给模型的内容要精简、结构化、可继续推理：只给需要的字段，长列表分页，错误信息可操作。把整个 API 响应原样回传会挤占上下文并引入无关噪声，模型还可能拿错字段。字段名要稳定，改名字等于让模型重新学一遍，旧提示里的引用也会全部失效。字段顺序同样不该承载语义，否则换一版序列化就全错。</p><h3>规模化靠分层</h3><p>工具多到无法扁平展示时，先让模型选工具组，再暴露组内工具；或按角色和任务动态裁剪可见集合。另一种思路是让模型生成代码调用 SDK，把几十个接口压成一个编程动作，但需要沙箱与权限约束。分层会多一次选择，所以组的划分要跟用户意图对齐，而不是跟团队组织架构对齐，否则模型第一跳就会选错组。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>一个工具只做一件事；把“查询+修改”合成一个工具会让模型误用。</li><li>描述里给正例和反例（“仅在用户要取消订单时使用，不要用于查询状态”）。</li><li>参数用 enum/范围约束，避免自由文本；必填项越少越好。</li><li>工具多时用分层/检索：先让模型选工具组，再暴露组内工具；或按角色配置工具白名单。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>工具描述该写多长？</strong></p><p class="iv-follow-a">够区分即可：一句用途、一句何时不用、关键参数含义。过长会挤上下文，模型也抓不住重点，把最重要的限制条件写在前两句里，别埋在末尾。</p></li><li><p class="iv-follow-q"><strong>为什么不该把查询和修改合到一个工具？</strong></p><p class="iv-follow-a">副作用和权限不同，模型会混淆意图，审批与审计也无法落到具体动作。拆开才能分级管控：查询可以放行，修改必须走校验或人工确认。</p></li><li><p class="iv-follow-q"><strong>工具很多时怎么让模型选对？</strong></p><p class="iv-follow-a">先路由到工具组再暴露组内清单，或按任务裁剪可见工具。关键是每次只让它面对能区分的少数选项，而不是把全量清单塞进去，让它自己排除。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>工具描述该写多长？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">够区分即可：一句用途、一句何时不用、关键参数含义。过长会挤上下文，模型也抓不住重点，把最重要的限制条件写在前两句里，别埋在末尾。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么不该把查询和修改合到一个工具？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">副作用和权限不同，模型会混淆意图，审批与审计也无法落到具体动作。拆开才能分级管控：查询可以放行，修改必须走校验或人工确认。</p></div></details></li><li><p class="iv-follow-q"><strong>工具很多时怎么让模型选对？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先路由到工具组再暴露组内清单，或按任务裁剪可见工具。关键是每次只让它面对能区分的少数选项，而不是把全量清单塞进去，让它自己排除。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">工具越多，模型能做的事越多，效果就一定越好，选择准确率也不会因此下降，所以应该全量暴露。</p></li><li><p class="iv-wrong-a">工具描述越长越详细越好，把实现细节全部写进去，模型就能更准确地选对工具、填对参数。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

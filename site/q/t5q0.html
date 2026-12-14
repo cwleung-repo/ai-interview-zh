@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t5.html">评估与可观测性</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t5.html">评估与可观测性</a></dd></div>
-<div><dt>出现于</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>设计一个 LLM-as-judge 评估。它有哪些已知偏差？如何校正？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,11 +55,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>pairwise 优于打分</h3><p>绝对打分要模型自己定义量表，跨样本不可比，同一段文字在不同批次里可能得到不同分数。pairwise 只判断相对好坏，方差更小、与人工一致性更高，代价是比较次数随候选数平方增长。候选多时先分桶粗排、再在桶内做 pairwise，可把调用量压回线性，跨桶用共享基线对齐。真正要盯的是与人工的一致率，而不是分数的绝对值。</p><h3>三类系统性偏差</h3><p>位置偏置让评委偏好先出现的一方，长度偏置让它把啰嗦当细致，自我偏好让它偏向同族模型的措辞。校正方式是交换位置取平均、长度分层比较，以及用不同家族的评委做集成。这些偏差不会互相抵消，叠加后可能把明显更好的回答判输。上线前要用一批带已知优劣的对照样本验证评委方向是否正确。</p><h3>rubric 怎么写</h3><p>评分项要可观察、可判定，比如「是否引用了给定文档」「数字是否与表格一致」，而不是「回答得好不好」。每档给锚点示例，让评委做的是识别而不是审美判断，分歧才会下降。维度控制在五六个以内，太多会让评委在各项之间自相矛盾。rubric 要随任务迭代，但每次改动都要重新校准。</p><h3>校准与验收</h3><p>用一批人工标注样本算与评委的一致率或 Cohen&#x27;s kappa，低于阈值就不能上线当门禁。还要测鲁棒性：被评输出里藏指令、超长截断、空答案，都会让评委给出离谱分数。评委模型换代也要重新校准，评分标准可能已经悄悄变了。最容易忽略的是空输入，它常被评成「简洁」；空答案与拒答要分开评，二者含义完全不同。</p><h3>成本与位置</h3><p>评委调用本身就是 token 开销，离线评估要缓存结果、按样本哈希复用，在线只能抽样。评委适合做筛选与回归门禁，不适合作为唯一验收，高风险场景仍需人工复核。把评委分当唯一指标，很快会演化出针对评委的优化。评委的输出也要留存原文，否则分歧无法复盘；缓存命中率也应计入评委成本，否则预算会失真。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>pairwise 比 absolute 打分更稳；必须随机交换 A/B 位置并统计一致性。</li><li>rubric 要可观察（“是否引用了给定文档”），避免“回答得好不好”这种主观维度。</li><li>用 Cohen&#x27;s kappa / 与人工的一致率验证评委，而不是假设它可信。</li><li>成本：评委调用也是 token，离线评估要缓存；在线只能抽样。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么评委会有自我偏好？</strong></p><p class="iv-follow-a">评委在预训练与对齐中见到的同族输出更多，措辞与结构更「顺眼」，于是把熟悉度误当成质量。用不同家族的评委集成，或在 rubric 里明确风格中性，能削掉一部分。</p></li><li><p class="iv-follow-q"><strong>pairwise 的结果怎么汇总？</strong></p><p class="iv-follow-a">用 Bradley-Terry 或 Elo 把两两胜负拟合成全局排名，并给出置信区间；样本少时排名不稳，需要保证每条对比被多次、换位地评。</p></li><li><p class="iv-follow-q"><strong>评委能不能替代人工评估？</strong></p><p class="iv-follow-a">不能作为唯一依据。它能做高通量筛选与回归告警，但标准模糊、主观维度以及对抗性输出上仍需人工抽检与仲裁，那正是评委最不可靠的地方。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么评委会有自我偏好？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">评委在预训练与对齐中见到的同族输出更多，措辞与结构更「顺眼」，于是把熟悉度误当成质量。用不同家族的评委集成，或在 rubric 里明确风格中性，能削掉一部分。</p></div></details></li><li><p class="iv-follow-q"><strong>pairwise 的结果怎么汇总？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用 Bradley-Terry 或 Elo 把两两胜负拟合成全局排名，并给出置信区间；样本少时排名不稳，需要保证每条对比被多次、换位地评。</p></div></details></li><li><p class="iv-follow-q"><strong>评委能不能替代人工评估？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能作为唯一依据。它能做高通量筛选与回归告警，但标准模糊、主观维度以及对抗性输出上仍需人工抽检与仲裁，那正是评委最不可靠的地方。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为换成更强的模型当评委就能消除偏差，实际位置、长度与自我偏好依然存在，只是幅度变化。</p></li><li><p class="iv-wrong-a">只跑一次 A/B 顺序就下结论，不做位置交换与一致性统计，把噪声当成了差距。，结论往往在下一次复现时就翻转。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为换成更强的模型当评委就能消除偏差，实际位置、长度与自我偏好依然存在，只是幅度变化。</p></li><li><p class="iv-wrong-a">只跑一次 A/B 顺序就下结论，不做位置交换与一致性统计，把噪声当成了差距。结论往往在下一次复现时就翻转。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/didi.html">滴滴</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t3.html">Agent 与工具调用</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t3.html">Agent 与工具调用</a></dd></div>
-<div><dt>出现于</dt><dd>4 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>为一个会执行有后果动作的 agent 设计人在环路(human-in-the-loop)审批。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>审批是一次决策</h3><p>审批界面要给足做决定的信息：要执行什么动作、影响哪些对象、依据是什么、最坏后果是什么，最好直接展示 diff。让审批人读一屏 JSON 等于逼他盖章，出了事也无法说他知情。上下文缺失是审批失效的主要原因，比审批人能力不足更常见，却很少被当成流程问题来修。</p><h3>三个选项</h3><p>批准、拒绝、修改三选一，而不是只有通过和否决；修改路径能让审批人改参数后重跑，避免整轮重来。超时必须默认拒绝，因为默认通过会把没人看变成授权。审批结果要以结构化事件回写，明确 agent 是继续、重试还是终止，不能让它自己猜，猜错的代价是一次静默失败。</p><h3>分级与抽样</h3><p>按风险分级：不可逆、对外可见、涉及金额的动作强制审批；低风险动作事后审计加抽样复核。全量弹窗会迅速导致疲劳，审批人开始无脑点通过，反而比不审批更危险，因为流程看起来有控制点。阈值要随事故复盘调整，而不是一次设完就永久不动，风险分布本来就会随业务变化。</p><h3>批量操作</h3><p>批量动作可以按批次审批，但每批要有明确上限和聚合后的影响面，并允许部分批准。逐条展开的 diff 要能随时查看，否则批量的全部通过会掩盖个别高风险条目。批次之间要能暂停，一旦前一批出了异常，后面的批次不该继续自动推进，否则一次异常会扩散成一批。</p><h3>合规与复盘</h3><p>记录审批人、时间、理由和看到的上下文版本，支持事后追责与审计。定期统计通过率、平均决策时长和修改率：通过率接近全通说明审批形同虚设，修改率高说明 agent 的计划质量有问题。这两类指标比单次事故更能反映流程健康度，也比重读一遍日志快得多。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>审批界面要能一键看到 diff 和受影响对象，不能让审批人读一屏 JSON。</li><li>批量操作要按批次审批，但每批要有明确上限。</li><li>审批人疲劳是最大风险：阈值分级 + 抽样 + 事后审计，而不是所有动作都弹窗。</li><li>合规：记录审批人、时间、理由，支持事后追责。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么超时要默认拒绝？</strong></p><p class="iv-follow-a">默认通过会把无人处理变成授权，风险直接落地。拒绝是安全侧，代价只是重跑一次，而误放行的代价可能是不可逆的外部影响，事后无法撤回。</p></li><li><p class="iv-follow-q"><strong>审批人疲劳怎么缓解？</strong></p><p class="iv-follow-a">按风险分级、低风险改事后抽样审计、批量聚合展示。全量弹窗必然导致无脑通过，那等于把审批变成了延迟，而不是真正的控制点，流程也就形同虚设。</p></li><li><p class="iv-follow-q"><strong>批量动作怎么审批？</strong></p><p class="iv-follow-a">按批次展示聚合影响与上限，支持部分批准与展开逐条 diff，批次间可暂停。避免整批盖章，也避免把一个高风险条目埋在几十条里。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么超时要默认拒绝？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">默认通过会把无人处理变成授权，风险直接落地。拒绝是安全侧，代价只是重跑一次，而误放行的代价可能是不可逆的外部影响，事后无法撤回。</p></div></details></li><li><p class="iv-follow-q"><strong>审批人疲劳怎么缓解？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按风险分级、低风险改事后抽样审计、批量聚合展示。全量弹窗必然导致无脑通过，那等于把审批变成了延迟，而不是真正的控制点，流程也就形同虚设。</p></div></details></li><li><p class="iv-follow-q"><strong>批量动作怎么审批？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按批次展示聚合影响与上限，支持部分批准与展开逐条 diff，批次间可暂停。避免整批盖章，也避免把一个高风险条目埋在几十条里。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有 agent 动作都弹窗审批最安全，能彻底避免误操作，审批越多整体风险就越低，哪怕人已经不看了。</p></li><li><p class="iv-wrong-a">审批只要记录谁点了通过就够了，理由和上下文都可以省略，不影响事后追责，也不影响审计质量。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

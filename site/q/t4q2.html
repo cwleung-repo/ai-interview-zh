@@ -43,28 +43,25 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微调后训练与对齐</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t4.html">微调后训练与对齐</a></dd></div>
-<div><dt>出现于</dt><dd>5 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>解释 GRPO，以及为什么在大规模下去掉价值网络很重要。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>GRPO 对同一个 prompt 采样一组（G 个）回答，用组内奖励的均值/标准差做归一化得到优势，从而去掉价值网络。省掉一个与策略同规模的模型，显存和训练稳定性都大幅改善，适合可验证奖励（对错、通过率）的大规模 RL。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>组内 baseline</h3><p>GRPO 用同一 prompt 的 G 条采样互相做 baseline：组均值替代 critic 的价值估计，组内标准差做尺度归一化。优势只依赖相对好坏，省掉与策略同规模的价值网络，也避免 critic 没训好时带偏策略。代价是每条样本都要多次 rollout，长思维链任务上采样成本会成倍上涨。</p><h3>方差与组大小</h3><p>G 太小，均值与标准差噪声大，优势符号容易翻；G 大则 rollout 成本线性上升。更隐蔽的问题是奖励饱和：一组全对或全错时标准差为零，优势消失，这些样本等于白采，需要难度筛选或动态采样。工程上常把无效组直接丢弃并记录比例，作为课程难度的监控指标。G 的取值还受显存与序列长度限制，长思维链上往往只能取小值。</p><h3>归一化的副作用</h3><p>用组内 std 归一化会把「大家都差不多」的简单题放大成强信号，也引入长度偏置：长答案在 std 尺度下被系统性放大。Dr. GRPO 去掉 std、DAPO 用 token 级损失与 clip-higher，都是针对这类偏置的修正。改归一化方式等于改有效学习率，通常要同步重扫超参。</p><h3>奖励怎么设计</h3><p>可验证任务里通常把奖励拆成正确性与格式两项：正确性用规则或单测判定，格式只做小幅加分，避免模型学会只输出格式正确的废话。全错组没有梯度，需要课程学习从易到难，或用拒绝采样补 SFT 数据。奖励权重一旦定下就不宜频繁改，否则前后 checkpoint 不可比。格式项最好用解析器直接判失败，而不是给部分分，避免模型在垃圾输出上也能拿分。</p><h3>训练稳定性</h3><p>无 critic 后梯度方差更大，靠大 batch、组内多条采样与裁剪来压；还要监控 entropy，熵塌缩后采样趋同、组内方差消失，RL 就停在局部最优。必要时加 entropy bonus 或调高采样温度。温度太高又会让组内奖励全错，两者需要一起调。若熵已经很低，先降学习率再谈加 bonus，否则只是把噪声放大。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>组内 baseline</h3><p>GRPO 用同一 prompt 的 G 条采样互相做 baseline：组均值替代 critic 的价值估计，组内标准差做尺度归一化。优势只依赖相对好坏，省掉与策略同规模的价值网络，也避免 critic 没训好时带偏策略。代价是每条样本都要多次 rollout，长思维链任务上采样成本会成倍上涨。</p><h3>方差与组大小</h3><p>G 太小，均值与标准差噪声大，优势符号容易翻；G 大则 rollout 成本线性上升。更隐蔽的问题是奖励饱和：一组全对或全错时标准差为零，优势消失，这些样本等于白采，需要难度筛选或动态采样。工程上常把无效组直接丢弃并记录比例，作为课程难度的监控指标。G 的取值还受显存与序列长度限制，长思维链上往往只能取小值。</p><h3>归一化的副作用</h3><p>用组内 std 归一化会把「大家都差不多」的简单题放大成强信号，也引入难度偏置：组内越一致，1/σ 越大，简单题被放大；长度偏置来自 token 级目标的 1/|o_i|，不是 std 本身。Dr. GRPO 同时去掉 1/|o_i| 与 1/std。Dr. GRPO 去掉 std、DAPO 用 token 级损失与 clip-higher，都是针对这类偏置的修正。改归一化方式等于改有效学习率，通常要同步重扫超参。</p><h3>奖励怎么设计</h3><p>可验证任务里通常把奖励拆成正确性与格式两项：正确性用规则或单测判定，格式只做小幅加分，避免模型学会只输出格式正确的废话。全错组没有梯度，需要课程学习从易到难，或用拒绝采样补 SFT 数据。奖励权重一旦定下就不宜频繁改，否则前后 checkpoint 不可比。格式项最好用解析器直接判失败，而不是给部分分，避免模型在垃圾输出上也能拿分。</p><h3>训练稳定性</h3><p>无 critic 后梯度方差更大，靠大 batch、组内多条采样与裁剪来压；还要监控 entropy，熵塌缩后采样趋同、组内方差消失，RL 就停在局部最优。必要时加 entropy bonus 或调高采样温度。温度太高又会让组内奖励全错，两者需要一起调。若熵已经很低，先降学习率再谈加 bonus，否则只是把噪声放大。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>优势 Â_i = (r_i - mean(r)) / std(r)，组内比较，天然适配“同一题多个解”的设定。</li><li>没有 critic 就不用训练价值函数，也不用 GAE；代价是每组必须采样多次，rollout 成本上升。</li><li>DeepSeek-R1 用它做 RLVR：奖励是答案是否正确 + 格式，训练出长链推理。</li><li>变体：Dr.GRPO（去长度偏置）、DAPO（解耦裁剪、动态采样）等，解决长度与难度偏置。</li></ul><pre><code>Â_i = (r_i - mean(r_1..r_G)) / std(r_1..r_G)
 L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>GRPO 为什么可以不要 critic？</strong></p><p class="iv-follow-a">同一 prompt 的多条采样天然构成一组；组均值是期望回报的蒙特卡洛估计，作为只依赖当前 prompt 的 baseline，组内标准差另行估计方差尺度，比学一个价值函数更省也更稳。</p></li><li><p class="iv-follow-q"><strong>一组全答对时怎么办？</strong></p><p class="iv-follow-a">标准差为零时优势全为零，这条样本对梯度没有贡献，等于白采。做法是提高题目难度、按通过率筛题，或改成动态采样直到组内出现分化。</p></li><li><p class="iv-follow-q"><strong>GRPO 和 PPO 的裁剪有什么不同？</strong></p><p class="iv-follow-a">目标形式相同，都是比率裁剪；差别在优势来源与尺度。GRPO 的优势是组内相对、量级更小更稳，PPO 的优势来自 critic 与 GAE，尺度随价值估计漂移。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GRPO 为什么可以不要 critic？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">同一 prompt 的多条采样天然构成一组；组均值是期望回报的蒙特卡洛估计，作为只依赖当前 prompt 的 baseline，组内标准差另行估计方差尺度，比学一个价值函数更省也更稳。</p></div></details></li><li><p class="iv-follow-q"><strong>一组全答对时怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">标准差为零时优势全为零，这条样本对梯度没有贡献，等于白采。做法是提高题目难度、按通过率筛题，或改成动态采样直到组内出现分化。</p></div></details></li><li><p class="iv-follow-q"><strong>GRPO 和 PPO 的裁剪有什么不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">目标形式相同，都是比率裁剪；差别在优势来源与尺度。GRPO 的优势是组内相对、量级更小更稳，PPO 的优势来自 critic 与 GAE，尺度随价值估计漂移。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为 GRPO 不需要采样多条回答，可以像 DPO 一样直接用离线偏好数据训练，省掉 rollout。</p></li><li><p class="iv-wrong-a">把组内标准差归一化当成无害的细节：它会放大简单题与长答案，训练后期更明显，导致长度与难度双重偏置。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为 GRPO 不需要采样多条回答，可以像 DPO 一样直接用离线偏好数据训练，省掉 rollout。</p></li><li><p class="iv-wrong-a">把组内标准差归一化当成无害细节，忽略它会放大简单题；同时把长度偏置也算到 std 头上——长度偏置来自 token 级 1/|o_i|，两者要分开归因。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/deepseek.html">DeepSeek</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a><a class="iv-tag" href="../companies/meituan.html">美团</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里云)</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -93,7 +90,7 @@ L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

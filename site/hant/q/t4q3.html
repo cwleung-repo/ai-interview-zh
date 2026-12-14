@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微調後訓練與對齊</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t4.html">微調後訓練與對齊</a></dd></div>
-<div><dt>出現於</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -60,11 +56,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>引數量從 d·k 降到 r·(d+k)；7B 模型 r=16 時介面卡只有幾百萬引數。</li><li>初始化：A 高斯、B 為零，保證訓練開始時 ΔW=0，不破壞基座。</li><li>縮放 α/r 控制更新幅度；常用 α=2r。</li><li>推理可合併回 W（無額外延遲），也可保留介面卡做多工切換。</li></ul><pre><code>W&#x27; = W + (α/r)·BA,  B ∈ R^{d×r}, A ∈ R^{r×k}
 params = r·(d+k)  vs  全量 d·k</code></pre></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>r 是不是越大越好？</strong></p><p class="iv-follow-a">不是。r 增大提升容量也提升過擬合風險與視訊記憶體；多數指令微調在 r=8–32 就飽和，繼續加大隻增引數不漲點，要用驗證集確認拐點。</p></li><li><p class="iv-follow-q"><strong>LoRA 能不能合併後繼續訓？</strong></p><p class="iv-follow-a">可以，但合併後梯度會寫回整個權重，等於放棄引數高效；要繼續訓應保留未合併的基座與介面卡，合併只用於匯出推理權重。要繼續訓應保留未合併的基座與介面卡，合併只用於匯出推理權重，並在合併後重跑評估。</p></li><li><p class="iv-follow-q"><strong>為什麼 LoRA 的學習率通常更高？</strong></p><p class="iv-follow-a">可訓練引數少、每步只更新低秩方向，梯度尺度更小，用全量微調的學習率會學得太慢。常見做法是取全量的 5–10 倍，並配 warmup 與餘弦衰減。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>r 是不是越大越好？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。r 增大提升容量也提升過擬合風險與視訊記憶體；多數指令微調在 r=8–32 就飽和，繼續加大隻增引數不漲點，要用驗證集確認拐點。</p></div></details></li><li><p class="iv-follow-q"><strong>LoRA 能不能合併後繼續訓？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以，但合併後梯度會寫回整個權重，等於放棄引數高效；要繼續訓應保留未合併的基座與介面卡，合併只用於匯出推理權重，並在合併後重跑評估。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 LoRA 的學習率通常更高？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可訓練引數少、每步只更新低秩方向，梯度尺度更小，用全量微調的學習率會學得太慢。常見做法是取全量的 5–10 倍，並配 warmup 與餘弦衰減。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 LoRA 介面卡可以脫離原基座單獨載入推理，實際它只是疊加在凍結權重上的增量。</p></li><li><p class="iv-wrong-a">把 r 當成效果開關，認為調大 r 一定漲點，實際只增加引數與過擬合風險。，驗證集不漲就說明只是白加引數。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 LoRA 介面卡可以脫離原基座單獨載入推理，實際它只是疊加在凍結權重上的增量。</p></li><li><p class="iv-wrong-a">把 r 當成效果開關，認為調大 r 一定漲點，實際只增加引數與過擬合風險。驗證集不漲就說明只是白加引數。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/jd.html">京東</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -93,7 +90,7 @@ params = r·(d+k)  vs  全量 d·k</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

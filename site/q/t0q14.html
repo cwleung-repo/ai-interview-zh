@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 内部机制与架构</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t0.html">LLM 内部机制与架构</a></dd></div>
-<div><dt>出现于</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>解释 SwiGLU，以及为什么门控激活在现代 LLM 的 MLP 模块中取代了 ReLU/GELU。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -60,8 +56,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>门控让网络可以学着“按输入内容开关通道”，比逐元素激活表达力更强。</li><li>代价是多一个投影矩阵，通常把隐藏维从 4d 降到 8/3·d，保持总参数量不变。</li><li>PaLM 论文的消融显示同参数预算下 SwiGLU 最好；但 kernel 更复杂，低精度下要注意数值范围。</li><li>相关变体：GeGLU、ReGLU，结论类似——门控比激活函数本身更重要。</li></ul><pre><code>SwiGLU(x) = (Swish(xW₁) ⊙ xW₃) W₂
 Swish(z) = z · sigmoid(βz)</code></pre></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>为什么要用 Swish 而不是 Sigmoid 当门？</strong></p><p class="iv-follow-a">Sigmoid 在负半轴饱和、梯度接近 0，深层容易堵；Swish 负半轴仍有梯度且更平滑，实践中收敛更好，代价是多一次乘法。</p></li><li><p class="iv-follow-q"><strong>8/3d 是怎么来的？</strong></p><p class="iv-follow-a">为了让两个升维矩阵加一个降维矩阵的总参数与原来 4d 的两层 MLP 相当：3 × d × d_ff ≈ 2 × d × 4d，解得 d_ff ≈ 8/3d。</p></li><li><p class="iv-follow-q"><strong>SwiGLU 对推理速度有什么影响？</strong></p><p class="iv-follow-a">FLOPs 与同参数量的 GELU MLP 接近，但多一个矩阵乘和逐元素乘，融合不好就多访存；decode 带宽受限时权重字节数才是主因，差别不大。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么要用 Swish 而不是 Sigmoid 当门？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Sigmoid 在负半轴饱和、梯度接近 0，深层容易堵；Swish 负半轴仍有梯度且更平滑，实践中收敛更好，代价是多一次乘法。</p></div></details></li><li><p class="iv-follow-q"><strong>8/3d 是怎么来的？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">为了让两个升维矩阵加一个降维矩阵的总参数与原来 4d 的两层 MLP 相当：3 × d × d_ff ≈ 2 × d × 4d，解得 d_ff ≈ 8/3d。</p></div></details></li><li><p class="iv-follow-q"><strong>SwiGLU 对推理速度有什么影响？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">FLOPs 与同参数量的 GELU MLP 接近，但多一个矩阵乘和逐元素乘，融合不好就多访存；decode 带宽受限时权重字节数才是主因，差别不大。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">SwiGLU 只是把 ReLU 换成 Swish，结构没有变化，参数量也保持不变。</p></li><li><p class="iv-wrong-a">加门控不必调整 FFN 维度，参数量不会增加，收益是免费的，可以直接替换原有 MLP。</p></li></ul></div></div></section>
@@ -93,7 +90,7 @@ Swish(z) = z · sigmoid(βz)</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t3.html">Agent 與工具呼叫</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t3.html">Agent 與工具呼叫</a></dd></div>
-<div><dt>出現於</dt><dd>2 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>在 agent 迴圈中，你如何處理工具呼叫錯誤、超時和重試？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先給錯誤分類</h3><p>工具呼叫是不可靠的遠端依賴，錯誤要先分類再決定動作：超時、限流、5xx 屬於可重試；引數錯、權限不足、業務規則拒絕屬於不可重試；需要人工授權的單獨一類。分類錯了會把該放棄的錯誤重試到超時，也會把該重試的瞬時故障直接判死，最終表現出來都是一個籠統的失敗。</p><h3>重試必須配冪等</h3><p>重試的前提是重複執行安全：寫操作要帶冪等鍵，服務端據此識別重複請求，避免重複下單或重複發信。退避要帶抖動，否則大量客戶端會在同一時刻再次打滿下游。重試預算按工具和會話分別設，不能讓一個壞工具吃掉整輪預算，也不能讓無限重試掩蓋真實的容量問題。</p><h3>錯誤要可操作</h3><p>回給模型的錯誤不能只有狀態碼，要有欄位名、期望型別、合法取值和建議的下一步。模型拿到引數無效只能瞎猜，拿到起始日期必須是 ISO 格式且不能晚於結束日期，才知道怎麼改。堆疊和內部路徑不要外洩，但欄位級的約束必須寫清楚，否則它會原樣再發一次。</p><h3>熔斷與降級</h3><p>連續失敗要短路該工具，返回暫不可用並讓模型換路徑或說明限制，而不是繼續拖垮整輪。關鍵工具有備用實現時可以做降級，但要保證返回結構一致，否則模型會按舊格式解析，產生更隱蔽的錯。熔斷開關要能自動探測恢復，不能永久關閉，否則下游修好了功能仍然不可用，團隊還會誤判成持續故障。</p><h3>可觀測與覆盤</h3><p>每次呼叫記錄工具名、引數摘要、耗時、狀態碼、重試次數和最終結果，串在同一個 trace 下。覆盤時能看出是模型選錯工具、引數生成不穩，還是下游真的故障，而不是只看到最終答案錯了。缺了這些欄位，團隊只能反覆改提示碰運氣，改完也不知道有沒有效果，迴歸集也無從構造。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>冪等：寫操作必須帶 idempotency key，重試不會重複下單/發郵件。</li><li>熔斷與降級：連續失敗就短路該工具，返回“暫不可用”，避免拖垮整個迴圈。</li><li>錯誤資訊要給模型可操作的內容（欄位名、合法值），不要只回“error”。</li><li>可觀測：每次呼叫記錄工具名、引數摘要、耗時、狀態碼、重試次數。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼重試必須配冪等鍵？</strong></p><p class="iv-follow-a">超時可能意味著服務端已經成功，只是響應沒回來。沒有冪等鍵的重試會重複產生副作用，比如重複扣款或重複發貨，比直接失敗更難收拾。</p></li><li><p class="iv-follow-q"><strong>模型收到錯誤後該怎麼用？</strong></p><p class="iv-follow-a">讓它區分改引數、換工具、放棄並說明三類路徑。錯誤文字要寫清欄位名與約束，否則它只會原樣重試，把一次錯誤變成一串錯誤，還多燒一輪預算。</p></li><li><p class="iv-follow-q"><strong>哪些錯誤不該重試？</strong></p><p class="iv-follow-a">引數校驗失敗、權限不足、業務規則拒絕都不該重試。重試只會放大延遲，還可能觸發下游風控，讓本來可以恢復的錯誤變成封禁或重複扣款。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼重試必須配冪等鍵？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">超時可能意味著服務端已經成功，只是響應沒回來。沒有冪等鍵的重試會重複產生副作用，比如重複扣款或重複發貨，比直接失敗更難收拾。</p></div></details></li><li><p class="iv-follow-q"><strong>模型收到錯誤後該怎麼用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">讓它區分改引數、換工具、放棄並說明三類路徑。錯誤文字要寫清欄位名與約束，否則它只會原樣重試，把一次錯誤變成一串錯誤，還多燒一輪預算。</p></div></details></li><li><p class="iv-follow-q"><strong>哪些錯誤不該重試？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">引數校驗失敗、權限不足、業務規則拒絕都不該重試。重試只會放大延遲，還可能觸發下游風控，讓本來可以恢復的錯誤變成封禁或重複扣款。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有工具失敗都重試三次就能提高成功率，不必區分錯誤型別，重試總比不試要好，實際上只會把該放棄的錯誤拖到超時。</p></li><li><p class="iv-wrong-a">工具報錯時應該把原始堆疊完整回傳給模型，讓它自己判斷怎麼修，資訊給得越多越好，包括內部路徑和金鑰片段。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

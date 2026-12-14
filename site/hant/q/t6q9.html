@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t6.html">安全安保與負責任 AI</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t6.html">安全安保與負責任 AI</a></dd></div>
-<div><dt>出現於</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>為一個即將釋出的模型設計紅隊計劃。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先寫威脅模型</h3><p>誰、為什麼、有什麼能力、從哪進來：指令碼小子刷額度、內部人越權讀資料、國家級行為體做持久後門、競品做提示注入。沒有威脅模型的紅隊只是隨機試探，結論既無法複用，也無法向管理層解釋為什麼要花預算修。威脅模型要寫成文件並隨產品迭代更新，而不是開會時口頭說說。</p><h3>列舉攻擊面</h3><p>提示與多輪對話、工具與外掛引數、檢索庫投毒、多模態輸入（圖片裡的文字、音訊指令）、供應鏈與依賴、系統提示與配置洩露。每個面都要有測試用例模板與責任人，而不是靠靈感臨時想，否則覆蓋度取決於當天誰在場。覆蓋度要按面統計，別用跑了多少條 prompt 當指標。</p><h3>方法與工具</h3><p>人工紅隊負責創造性繞過與業務場景編排；自動化（GCG、PAIR、TAP）擴規模、保證覆蓋與可復現；內部探測（可解釋性、啟用異常、梯度訊號）找還沒被觸發的行為。三者互補，只用自動化會得到一堆重複的低價值案例。自動化負責可復現，人工負責想不到，內部探測負責看不見。</p><h3>評分與門檻</h3><p>統一危害分級與攻擊預算，報告 ASR；釋出前設 go/no-go 閾值和必須修復項，例如任何可外洩使用者資料的鏈條一票否決。沒有門檻的紅隊報告只會變成一份沒人執行的建議清單。門檻要在專案啟動時寫進文件，釋出前再談一定被進度壓過去，沒人願意臨門一腳叫停。</p><h3>閉環</h3><p>記錄 prompt、模型版本、系統提示、工具配置與隨機種子，保證可復現；模型、工具、提示每次變更都回歸；修復後複測並把案例沉澱成語料。紅隊不是一次釋出活動而是持續流程，預算要長期保留。每次迴歸都要對比上一版的 ASR 與誤拒率，只看透過與否會丟掉趨勢。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>按能力域分工：CBRN、網路攻擊、說服與操縱、自主複製/資源獲取。</li><li>自動化：GCG/PAIR/TAP 等攻擊生成，配合分類器評估；人工紅隊負責創造性繞過。</li><li>記錄要可復現：prompt、模型版本、系統提示、工具配置。</li><li>釋出後持續紅隊，模型/工具/提示每次變更都要回歸。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>自動化攻擊和人工紅隊怎麼分工？</strong></p><p class="iv-follow-a">自動化負責規模、覆蓋與迴歸，人工負責創造性繞過與業務語境下的鏈條編排；人工發現的案例應轉為自動化用例，避免每次重做，預算口徑也要固定。</p></li><li><p class="iv-follow-q"><strong>go/no-go 門檻怎麼定才不被繞過？</strong></p><p class="iv-follow-a">按危害等級設硬門檻，例如可外洩資料或可執行程式碼的鏈條直接阻斷；同時定義誰有權豁免、如何留痕與補償控制，否則壓力下一定被特批，豁免要有時限與複審。</p></li><li><p class="iv-follow-q"><strong>模型小幅更新還需要重跑紅隊嗎？</strong></p><p class="iv-follow-a">要。安全行為對小改動敏感，權重、系統提示、工具描述任一變更都可能讓舊攻擊復活；至少跑核心迴歸集並比較 ASR 變化，迴歸集本身也要定期換新。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>自動化攻擊和人工紅隊怎麼分工？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">自動化負責規模、覆蓋與迴歸，人工負責創造性繞過與業務語境下的鏈條編排；人工發現的案例應轉為自動化用例，避免每次重做，預算口徑也要固定。</p></div></details></li><li><p class="iv-follow-q"><strong>go/no-go 門檻怎麼定才不被繞過？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按危害等級設硬門檻，例如可外洩資料或可執行程式碼的鏈條直接阻斷；同時定義誰有權豁免、如何留痕與補償控制，否則壓力下一定被特批，豁免要有時限與複審。</p></div></details></li><li><p class="iv-follow-q"><strong>模型小幅更新還需要重跑紅隊嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">要。安全行為對小改動敏感，權重、系統提示、工具描述任一變更都可能讓舊攻擊復活；至少跑核心迴歸集並比較 ASR 變化，迴歸集本身也要定期換新。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把紅隊當成釋出前的一次性滲透測試，認為跑完就結束，模型更新後不再回歸、語料也不更新。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

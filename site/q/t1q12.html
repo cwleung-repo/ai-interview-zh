@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服务与 GPU 性能</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t1.html">推理服务与 GPU 性能</a></dd></div>
-<div><dt>出现于</dt><dd>4 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>一次没有改模型的发布之后，p99 延迟翻倍了。请讲讲你的排查思路。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先分清变慢还是测错</h3><p>先确认指标口径有没有变：监控采样、客户端重试、统计范围、SLO 定义。很多性能回归其实是重试放大 QPS 或缓存命中统计口径改了，直接排查引擎会白忙一场。先花十分钟核对口径，往往能省掉一天的 GPU 排查，也能避免把一次统计调整当成事故。口径对齐应该排在所有优化之前。</p><h3>按维度切分</h3><p>把延迟按租户、模型、prompt 长度桶、是否命中缓存、是否流式拆开，通常能立刻看到是某一类请求变慢，而不是全局。全局变慢再看基础设施，局部变慢先查流量结构和模板变更。切分维度要覆盖你怀疑的所有变量，否则会漏掉真正的相关项，切分粒度要到能解释差异为止。</p><h3>分层 trace</h3><p>把一次请求拆成网关排队、调度等待、prefill、decode、流式回传，逐段对比发布前后，能定位到底哪一段变长。常见元凶是新 prompt 模板让前缀缓存全失效，TTFT 整体抬升，但 GPU 指标看起来正常。没有分段 trace，就只能靠猜，而猜错方向会浪费更多时间。</p><h3>二分与重放</h3><p>回滚是最快的二分：回滚后恢复就锁定发布内容，再逐项灰度。固定请求集重放比线上观察更快，能把变量控制住；对比时要保证输入、并发和缓存状态一致，否则结论不可信。灰度时一次只动一个变量，否则恢复也说不清是谁的功劳，灰度就只是换个地方猜；灰度前先写好判定标准。</p><h3>失败模式</h3><p>一上来怀疑 GPU 降频或硬件故障，实际是模板改动；只盯平均延迟错过 p99；回滚没恢复就继续加机器，把根因掩盖成容量问题；以及压测环境和线上差太多，复现不出来。排查记录要写明每步排除了什么，否则换人接手会重走一遍，记录本身就是下次的起点。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>对比发布前后的 p50/p99、TTFT/TPOT、输入输出 token 分布、缓存命中率，先定位是排队、prefill 还是 decode。</li><li>常见元凶：新 prompt 模板让前缀缓存全失效；max_num_seqs 调小；某租户流量暴涨；KV 碎片导致频繁抢占。</li><li>用 trace 把一次请求拆成网关 → 排队 → prefill → decode → 流式回传，逐段对比。</li><li>回滚验证是最快的二分：回滚后 p99 恢复即锁定发布内容，再逐项灰度。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>新 prompt 模板为什么让 TTFT 变差？</strong></p><p class="iv-follow-a">模板改动通常发生在开头，导致前缀缓存整段失效，每次请求都要重新 prefill；GPU 利用率没变，但首字延迟和成本同时上升。</p></li><li><p class="iv-follow-q"><strong>回滚验证为什么最快？</strong></p><p class="iv-follow-a">它把变量一次性收回到已知良好状态，能立刻判断问题是否由本次发布引入；恢复了就锁定范围，不恢复就转向基础设施和流量侧，避免把范围越查越大。</p></li><li><p class="iv-follow-q"><strong>重放要注意什么？</strong></p><p class="iv-follow-a">输入、并发、缓存状态和模型版本都要与线上一致，否则复现的是另一套负载；最好按真实长度分布采样，而不是固定几条请求，否则重放结果不可比。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>新 prompt 模板为什么让 TTFT 变差？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模板改动通常发生在开头，导致前缀缓存整段失效，每次请求都要重新 prefill；GPU 利用率没变，但首字延迟和成本同时上升。</p></div></details></li><li><p class="iv-follow-q"><strong>回滚验证为什么最快？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它把变量一次性收回到已知良好状态，能立刻判断问题是否由本次发布引入；恢复了就锁定范围，不恢复就转向基础设施和流量侧，避免把范围越查越大。</p></div></details></li><li><p class="iv-follow-q"><strong>重放要注意什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">输入、并发、缓存状态和模型版本都要与线上一致，否则复现的是另一套负载；最好按真实长度分布采样，而不是固定几条请求，否则重放结果不可比。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">推理变慢基本都是 GPU 硬件问题，换卡或加机器就能解决，不需要检查上游的任何变更。</p></li><li><p class="iv-wrong-a">平均延迟恢复就代表故障已经解决，不必再看 p99 和分租户的具体指标情况，反正用户只看平均。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

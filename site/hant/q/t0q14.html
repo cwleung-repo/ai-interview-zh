@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 內部機制與架構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t0.html">LLM 內部機制與架構</a></dd></div>
-<div><dt>出現於</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -60,8 +56,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>門控讓網路可以學著“按輸入內容開關通道”，比逐元素啟用表達力更強。</li><li>代價是多一個投影矩陣，通常把隱藏維從 4d 降到 8/3·d，保持總引數量不變。</li><li>PaLM 論文的消融顯示同引數預算下 SwiGLU 最好；但 kernel 更復雜，低精度下要注意數值範圍。</li><li>相關變體：GeGLU、ReGLU，結論類似——門控比啟用函式本身更重要。</li></ul><pre><code>SwiGLU(x) = (Swish(xW₁) ⊙ xW₃) W₂
 Swish(z) = z · sigmoid(βz)</code></pre></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼要用 Swish 而不是 Sigmoid 當門？</strong></p><p class="iv-follow-a">Sigmoid 在負半軸飽和、梯度接近 0，深層容易堵；Swish 負半軸仍有梯度且更平滑，實踐中收斂更好，代價是多一次乘法。</p></li><li><p class="iv-follow-q"><strong>8/3d 是怎麼來的？</strong></p><p class="iv-follow-a">為了讓兩個升維矩陣加一個降維矩陣的總引數與原來 4d 的兩層 MLP 相當：3 × d × d_ff ≈ 2 × d × 4d，解得 d_ff ≈ 8/3d。</p></li><li><p class="iv-follow-q"><strong>SwiGLU 對推理速度有什麼影響？</strong></p><p class="iv-follow-a">FLOPs 與同引數量的 GELU MLP 接近，但多一個矩陣乘和逐元素乘，融合不好就多訪存；decode 頻寬受限時權重位元組數才是主因，差別不大。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼要用 Swish 而不是 Sigmoid 當門？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Sigmoid 在負半軸飽和、梯度接近 0，深層容易堵；Swish 負半軸仍有梯度且更平滑，實踐中收斂更好，代價是多一次乘法。</p></div></details></li><li><p class="iv-follow-q"><strong>8/3d 是怎麼來的？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">為了讓兩個升維矩陣加一個降維矩陣的總引數與原來 4d 的兩層 MLP 相當：3 × d × d_ff ≈ 2 × d × 4d，解得 d_ff ≈ 8/3d。</p></div></details></li><li><p class="iv-follow-q"><strong>SwiGLU 對推理速度有什麼影響？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">FLOPs 與同引數量的 GELU MLP 接近，但多一個矩陣乘和逐元素乘，融合不好就多訪存；decode 頻寬受限時權重位元組數才是主因，差別不大。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">SwiGLU 只是把 ReLU 換成 Swish，結構沒有變化，引數量也保持不變。</p></li><li><p class="iv-wrong-a">加門控不必調整 FFN 維度，引數量不會增加，收益是免費的，可以直接替換原有 MLP。</p></li></ul></div></div></section>
@@ -93,7 +90,7 @@ Swish(z) = z · sigmoid(βz)</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

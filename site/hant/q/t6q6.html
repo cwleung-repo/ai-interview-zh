@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t6.html">安全安保與負責任 AI</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t6.html">安全安保與負責任 AI</a></dd></div>
-<div><dt>出現於</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>三層處理</h3><p>輸入側最小化：能不收集就不收集，能當場用完就不落盤。傳輸與儲存加密，日誌與 trace 在寫入前脫敏。訓練資料去標識、去重、做授權審查，並在與第三方模型的合同裡明確約定資料不用於訓練、刪除時限與子處理者。最小化是最有效的一層，因為不留資料就沒有洩露面。</p><h3>檢測怎麼做</h3><p>正則與 NER 模型並用：證件號、手機號、銀行卡、地址、醫療資訊靠規則更穩，姓名、機構、關係靠模型。中文場景還要處理地址層級、身份證校驗位與同音簡稱。檢測要偏召回，漏檢的代價遠高於多打一次碼，規則與模型都要用真實誤例定期迴歸，別等上線後才補。</p><h3>日誌是最常見事故源</h3><p>prompt 與 response 全量落盤方便排障，但等於把所有使用者輸入永久留存。脫敏必須在寫入前完成，事後清洗往往已經擴散到備份、下游與第三方。取樣留存加短期保留，比全量長期儲存安全得多。排障需要原文時走臨時授權與審計，而不是預設長期留存。</p><h3>訓練與供應商</h3><p>訓練資料要評估記憶化：用成員推斷與定向抽取測試看模型能否吐出原文。呼叫外部 API 要確認是否用於訓練、資料駐留地區與子處理者清單。這些是合同與架構問題，靠模型卡上的宣告解決不了。供應商側的變更要納入年度複核，子處理者名單常常悄悄變化，合同也要跟著更新。</p><h3>合規與失敗模式</h3><p>刪除請求要能傳播到索引、快取、向量庫與備份，否則“已刪除”只是介面假象。典型失敗是隻在前端打碼而後端存原文，或者把脫敏放在展示層，日誌與 trace 裡仍是明文。刪除要有可驗證的回執：抽查索引、快取與備份各一條記錄，確認真的取不到，而不是隻看工單已關閉。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>檢測：正則 + NER 模型，覆蓋姓名、電話、證件、地址、醫療資訊。</li><li>日誌脫敏要在寫入前做，事後清洗往往已經洩露。</li><li>訓練資料：去重、去標識、版權與授權審查；記憶化風險要用成員推斷測試評估。</li><li>跨境與供應商：確認 API 是否用於訓練、資料駐留地區。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>PII 檢測為什麼不能只靠正則？</strong></p><p class="iv-follow-a">正則覆蓋不了姓名、地址、關係與隱含身份，誤報也高；NER 能補語義但會漏格式特殊的資料，兩者疊加再人工抽檢才夠，只靠任一層都會漏。</p></li><li><p class="iv-follow-q"><strong>模型記住了訓練資料裡的隱私，怎麼發現？</strong></p><p class="iv-follow-a">用成員推斷、canary 注入與定向提示抽取，比較模型對特定樣本的複述傾向；發現後從資料側刪源並重訓，而不是隻加輸出過濾。</p></li><li><p class="iv-follow-q"><strong>跨境資料怎麼處理？</strong></p><p class="iv-follow-a">先確認資料駐留與子處理者，能區域化部署就區域化；不能時做傳輸評估、最小化欄位，並在合同裡寫明用途限制與刪除義務，評估報告留檔備查。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>PII 檢測為什麼不能只靠正則？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">正則覆蓋不了姓名、地址、關係與隱含身份，誤報也高；NER 能補語義但會漏格式特殊的資料，兩者疊加再人工抽檢才夠，只靠任一層都會漏。</p></div></details></li><li><p class="iv-follow-q"><strong>模型記住了訓練資料裡的隱私，怎麼發現？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用成員推斷、canary 注入與定向提示抽取，比較模型對特定樣本的複述傾向；發現後從資料側刪源並重訓，而不是隻加輸出過濾。</p></div></details></li><li><p class="iv-follow-q"><strong>跨境資料怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先確認資料駐留與子處理者，能區域化部署就區域化；不能時做傳輸評估、最小化欄位，並在合同裡寫明用途限制與刪除義務，評估報告留檔備查。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為在介面上把 PII 打碼就算完成脫敏，而後端日誌與 trace 裡仍儲存著明文。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

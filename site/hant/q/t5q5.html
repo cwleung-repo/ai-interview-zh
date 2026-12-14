@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t5.html">評估與可觀測性</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t5.html">評估與可觀測性</a></dd></div>
-<div><dt>出現於</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>什麼是基準汙染(benchmark contamination)？如何防範？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,11 +55,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>汙染的形式</h3><p>不只是題目原文：答案、解題步驟、翻譯版、以及同分布的改寫題都可能進語料。模型不需要背題，只要見過近似題就能在基準上虛高，差距被系統性掩蓋。最難查的是改寫版，n-gram 對不上但語義幾乎相同。公開資料裡還常見「題目解析」被當成教程收錄，等於把答案也喂進去；語料構建時就該過濾解析類內容，別等評測時才發現。</p><h3>檢測手段</h3><p>訓練語料與基準做 n-gram 重疊（常用 13-gram）、嵌入相似度，以及背題探測：給題目前半句看能否補全，或改數字看答案是否跟著變。任一項異常都要人工複核。三種手段各有盲區，一起用比單用可靠。重疊檢測要在訓練前做，訓完再查只能知道問題而無法回退；重疊率要按題統計，而不是隻報一個平均值。</p><h3>時間與私有集</h3><p>按釋出時間切分：只用訓練截止之後釋出的題；自建集保持私有、限定訪問、不進任何訓練流水線，並定期換題。動態生成的題（每次換數值與情境）能進一步降低記憶收益。時間切分是最便宜也最難造假的手段。私有集還要防內部人員拿去做微調資料；同時把評估集的訪問日誌留存，誰匯出過、匯出了多少都要可查。</p><h3>報告規範</h3><p>報分時要附汙染檢查結果：重疊率、是否含訓練期題目、是否用了私有 holdout，缺一項就標註為不完整而不是省略。榜單對比尤其要說明這些，否則不同汙染程度的分不可比。分數旁邊不寫檢查結果，等於預設它乾淨，讀者會照單全收。對外發布時應把檢查指令碼與閾值一起公開，並報告樣本量與置信區間，小樣本上的高分容易被過度解讀。</p><h3>汙染之外</h3><p>分數虛高只是表象，真正的問題是它掩蓋了能力差距並誤導路線選擇。寧可報一個偏低但乾淨的分數，也不要用汙染分做架構決策。內部評估同樣要查，自建集洩露比公開集更常見。一旦分數被汙染，後續所有對比都得重做，代價遠高於當初多查一遍；同時把汙染檢查寫進發布清單，缺這一項就不允許對外報分。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>常見形式：題目原文、答案、以及中文翻譯版進入預訓練語料。</li><li>檢測：13-gram 重疊、嵌入相似度、以及對模型做“背題”探測（給題目前半句看能否補全）。</li><li>報告分數時要說明汙染檢查結果，尤其是公開榜單。</li><li>自建評估集要保持私密，避免被下一代模型訓練吸收。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>n-gram 重疊為什麼用 13-gram？</strong></p><p class="iv-follow-a">短 n-gram 會大量誤報，常見短語到處都有；13-gram 足夠長，能區分真實複製與巧合，同時仍抓得到大段照抄的題目與解答。</p></li><li><p class="iv-follow-q"><strong>模型答對但換了數字就答錯說明什麼？</strong></p><p class="iv-follow-a">說明它靠記憶而非推理：原題的數字與答案被繫結，改數字後無法重新計算。這是汙染的強訊號，也可能是訓練資料裡題型過於單一。要同時查語料配比與題型覆蓋。</p></li><li><p class="iv-follow-q"><strong>私有評估集會洩露嗎？</strong></p><p class="iv-follow-a">會，透過日誌、標註外包與模型輸出反推都可能洩露；要限定訪問、脫敏日誌、分批使用，並假設它終將洩露而提前準備替補題集。替補集要提前標好，洩露後再補來不及。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>n-gram 重疊為什麼用 13-gram？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">短 n-gram 會大量誤報，常見短語到處都有；13-gram 足夠長，能區分真實複製與巧合，同時仍抓得到大段照抄的題目與解答。</p></div></details></li><li><p class="iv-follow-q"><strong>模型答對但換了數字就答錯說明什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">說明它靠記憶而非推理：原題的數字與答案被繫結，改數字後無法重新計算。這是汙染的強訊號，也可能是訓練資料裡題型過於單一。要同時查語料配比與題型覆蓋。</p></div></details></li><li><p class="iv-follow-q"><strong>私有評估集會洩露嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會，透過日誌、標註外包與模型輸出反推都可能洩露；要限定訪問、脫敏日誌、分批使用，並假設它終將洩露而提前準備替補題集。替補集要提前標好，洩露後再補來不及。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為只有題目原文進訓練語料才算汙染，實際答案、翻譯版與近似改寫同樣能抬高分數。，而且更隱蔽。</p></li><li><p class="iv-wrong-a">用公開榜單分數橫向比較不同模型的真實能力，不查汙染、也不看訓練資料截止時間。，排名結論往往不可比。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為只有題目原文進訓練語料才算汙染，實際答案、翻譯版與近似改寫同樣能抬高分數。而且更隱蔽。</p></li><li><p class="iv-wrong-a">用公開榜單分數橫向比較不同模型的真實能力，不查汙染、也不看訓練資料截止時間。排名結論往往不可比。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/zhipu.html">Zhipu AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

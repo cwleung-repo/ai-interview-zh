@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t3.html">Agent 与工具调用</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t3.html">Agent 与工具调用</a></dd></div>
-<div><dt>出现于</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>在生产系统中，如何让 agent 的动作可逆，或至少可审计？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先按可逆性分类</h3><p>动作要先按可逆性分层：读、草稿、预演可以自由执行；写入、支付、删除、对外发送属于不可逆或高影响，必须先拦截。分类要落到工具粒度，同一个工具的不同参数也可能风险不同，比如改备注和改金额。按工具名一刀切，会把高风险调用藏在低风险工具的某个参数里。</p><h3>两阶段执行</h3><p>不可逆动作走 prepare 与 commit 两段：先生成计划、影响面、diff 和依据，交给策略或人批准后再执行。prepare 阶段要真的调用预演接口或影子环境，而不是让模型口头描述会发生什么。两段之间要有超时与失效，否则批准的是一小时前的计划，执行的却是另一份状态。</p><h3>撤销怎么设计</h3><p>撤销靠软删、补偿事务和版本回滚，而不是指望外部系统支持事务。补偿操作本身也可能失败，所以要有状态机和人工兜底，明确哪些动作补偿不了。删除类操作留宽限期，让误操作可挽回。设计时先问哪一步不可逆，再决定在哪一步加确认，而不是等出事后再补日志，宽限期内还要有人确认状态。</p><h3>审计要能追到模型</h3><p>审计字段至少包括 trace、发起人、模型与提示版本、工具、参数、影响对象、diff、批准人和最终结果。日志要防篡改、按时间可检索，并与业务系统对账。没有模型与提示版本，出了事无法复现是哪一版行为，也就无法判断是提示回归还是模型升级导致的，回归时同样无从复现。</p><h3>失败模式</h3><p>常见的是补偿失败后状态悬空、审计缺字段导致无法追责、以及模型在计划里声称已获批准而实际没有批准记录。还有幂等键复用导致第二次操作被静默吞掉，看起来成功实际没执行。这些都要靠独立的执行状态机校验，不能只看模型的自述，要以业务系统的实际状态为准。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>两阶段：prepare（生成计划与影响面）→ commit（人工或策略批准后执行）。</li><li>幂等键 + 补偿操作（取消订单、回滚部署）让重试安全。</li><li>审计字段：trace_id、actor、model、prompt_version、tool、params、diff、结果。</li><li>高风险工具默认关闭，按租户/角色白名单开启。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>补偿事务为什么比回滚难？</strong></p><p class="iv-follow-a">外部系统没有统一事务边界，只能发反向操作，而反向操作本身也可能失败。需要状态机、重试和人工兜底，并提前定义哪些动作根本无法补偿。</p></li><li><p class="iv-follow-q"><strong>审计日志最少记哪些字段？</strong></p><p class="iv-follow-a">发起人、模型与提示版本、工具与参数、影响对象与 diff、批准记录、执行结果和时间。缺一项都难以复现，尤其是模型版本与提示版本，它们直接决定了行为差异。</p></li><li><p class="iv-follow-q"><strong>dry-run 怎么做才有效？</strong></p><p class="iv-follow-a">调用真实的校验或预演接口、或在影子环境执行，输出结构化 diff。让模型口头描述影响面等于没有验证，它只会复述计划里的假设。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>补偿事务为什么比回滚难？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">外部系统没有统一事务边界，只能发反向操作，而反向操作本身也可能失败。需要状态机、重试和人工兜底，并提前定义哪些动作根本无法补偿。</p></div></details></li><li><p class="iv-follow-q"><strong>审计日志最少记哪些字段？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">发起人、模型与提示版本、工具与参数、影响对象与 diff、批准记录、执行结果和时间。缺一项都难以复现，尤其是模型版本与提示版本，它们直接决定了行为差异。</p></div></details></li><li><p class="iv-follow-q"><strong>dry-run 怎么做才有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">调用真实的校验或预演接口、或在影子环境执行，输出结构化 diff。让模型口头描述影响面等于没有验证，它只会复述计划里的假设。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只要记了日志，出了问题就能追责，并且能把所有操作恢复到原来的状态，不需要软删、补偿或版本回滚。</p></li><li><p class="iv-wrong-a">把不可逆操作也做成可重试的，就能靠重试解决失败，不需要补偿事务和版本回滚，也不会产生重复副作用。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

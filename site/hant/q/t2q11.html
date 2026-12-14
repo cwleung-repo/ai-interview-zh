@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 與檢索</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t2.html">RAG 與檢索</a></dd></div>
-<div><dt>出現於</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>如何把生成答案中的每一項主張都歸因到具體的檢索片段？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>片段編號與格式</h3><p>把檢索到的片段按順序編號後放進上下文，要求每個事實性主張後面標註對應編號。結構化輸出比自由文字可靠：直接要 JSON，每條包含主張和引用欄位，解析後逐條校驗，避免正文裡漏標或標錯。編號要穩定，不能中途重排，否則模型引用的編號和最終展示的片段對不上。</p><h3>生成時就約束</h3><p>提示裡明確只能使用給定片段，無法支援就輸出不知道，並給出引用格式與示例。更穩的做法是先讓模型抽取證據句，再基於證據寫答案，減少自由發揮的空間。片段之間衝突時要顯式指出，而不是悄悄選一個。生成時就約束比事後修補有效，因為事後無法判斷某句話到底從哪來。</p><h3>生成後做校驗</h3><p>後校驗是硬約束：檢查引用的編號是否存在、被引片段是否真的蘊含該句，不支援的句子刪除或標為不確定。逐句做蘊含判斷比整體打分更能定位問題，也便於統計引用準確率。校驗失敗時寧可重新生成，也不要放行。校驗器本身也會誤判，所以閾值和人工抽檢要一起用。</p><h3>展示要能核對</h3><p>引用要能點回原文的具體位置：頁碼、段落錨點或句子偏移，最好高亮被引的那一句。只給文件標題的引用等於沒有引用，使用者無法判斷是原文說的還是模型編的。多句共用一個引用時，要點出每句各自的支撐片段，否則表面引用齊全，實際只有一句有依據，這類問題最難靠人眼發現。</p><h3>常見失敗</h3><p>引用編號正確但支援很弱是典型問題：片段只是提到了關鍵詞，並沒有給出結論，模型卻當成依據。還有引用錯位，標了第二段而實際依據來自第三段；以及一句話引了五個片段，實際只有第一個相關。這些都能透過逐句蘊含校驗抓出來，前提是校驗器按句而不是按段工作。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>提示層：明確“只能使用給定片段，無法支援就說不知道”，並給引用格式。</li><li>校驗層：用小模型或 NLI 模型逐句驗蘊含；引用不存在的編號直接判失敗。</li><li>展示層：點選引用跳到原文位置（頁碼/段落錨點），讓使用者能核對。</li><li>評估：引用準確率（引用的片段確實支援該句）與覆蓋率（有主張沒引用）分開統計。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>引用準確率和覆蓋率怎麼權衡？</strong></p><p class="iv-follow-a">強校驗會刪掉弱支援的句子，覆蓋率下降。寧可少說也不要錯引，缺口透過追問或補充檢索解決，而不是靠放寬校驗換一個好看的覆蓋率數字。</p></li><li><p class="iv-follow-q"><strong>模型引用了不存在的編號怎麼辦？</strong></p><p class="iv-follow-a">編號存在性檢查是最廉價的硬約束，直接判失敗並重新生成。不要試圖修補編號，那通常意味著整段內容是編的，而不是把標錯了位置。</p></li><li><p class="iv-follow-q"><strong>怎麼定位到具體句子？</strong></p><p class="iv-follow-a">入庫時存塊內句子 id 或字元偏移，展示時按偏移高亮。只存文件連結無法證明這句話出自原文，使用者也就無法真正核對，引用就退回成裝飾。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>引用準確率和覆蓋率怎麼權衡？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">強校驗會刪掉弱支援的句子，覆蓋率下降。寧可少說也不要錯引，缺口透過追問或補充檢索解決，而不是靠放寬校驗換一個好看的覆蓋率數字。</p></div></details></li><li><p class="iv-follow-q"><strong>模型引用了不存在的編號怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">編號存在性檢查是最廉價的硬約束，直接判失敗並重新生成。不要試圖修補編號，那通常意味著整段內容是編的，而不是把標錯了位置。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼定位到具體句子？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">入庫時存塊內句子 id 或字元偏移，展示時按偏移高亮。只存文件連結無法證明這句話出自原文，使用者也就無法真正核對，引用就退回成裝飾。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">讓模型自己保證引用正確就夠了，加後校驗反而會降低答案完整度，也沒必要多花一次呼叫。</p></li><li><p class="iv-wrong-a">只要句子裡引用了編號，就說明這句話有原文支援，不必逐句核對，編號本身就是證據，使用者看到編號就信了。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

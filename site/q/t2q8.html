@@ -43,25 +43,22 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 与检索</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t2.html">RAG 与检索</a></dd></div>
-<div><dt>出现于</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>比较 HNSW、IVF-PQ 与扁平(flat)索引。如何选择？recall@k 会带来多少延迟代价？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>Flat 是精确暴力检索，recall 最高、延迟随 N 线性；HNSW 是图索引，高 recall、低延迟、内存占用大；IVF-PQ 先聚类再量化，内存最省、适合十亿级，但 recall 最低、需要调 nprobe。选型看数据规模、内存预算和 recall 要求。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三种索引的本质</h3><p>Flat 遍历全量算距离，结果精确、召回最高，但延迟随向量数线性增长。HNSW 建多层可导航图，查询从上层贪心下降，用少量召回换数量级的速度。IVF-PQ 先聚类再做乘积量化压缩，内存最省，但每一步近似都会累积误差，nprobe 调小就明显掉召回。</p><h3>旋钮对应什么</h3><p>HNSW 的 M 决定每个节点的连边数，efConstruction 决定建图时的搜索广度，efSearch 直接换查询时的召回与延迟。IVF 的 nlist 是簇数、nprobe 是每次查几个簇，量化段数决定压缩比与精度损失。这些参数没有通用最优值，要按数据分布和过滤条件调，抄别人的配置常常翻车。</p><h3>内存怎么估</h3><p>原始向量是维度乘字节数乘条数，HNSW 还要额外的图结构开销，量级往往超过向量本身。量化能把内存压下去一个档次，但精度损失要靠重排或原始向量重打分补回来。先算清内存上限再选索引类型，不要反过来让预算迁就实现，最后在十亿级数据上被迫重写，代价比多买内存大得多。</p><h3>过滤会破坏索引</h3><p>带 metadata 过滤的查询会让图索引退化：过滤后候选变稀疏，图遍历要多跳才能凑够候选数，延迟和召回同时变差。常见解法是按租户或类别分区、用位图做前置裁剪，或对小候选集退化为暴力检索。更糟的是过滤条件选择性很高时，HNSW 可能连通不到任何合规节点，直接返回空。</p><h3>怎么选</h3><p>从约束反推：数据规模、内存预算、延迟 SLA、可接受的 recall，四项一摆就能排除大部分选项。先建 Flat 基线测真实 recall 与延迟，再换近似索引看差多少。多数 RAG 场景 recall 在 0.9 上下就够，因为后面还有重排，把 recall 推到 0.99 往往要翻倍延迟。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三种索引的本质</h3><p>Flat 遍历全量算距离，结果精确、召回最高，但延迟随向量数线性增长。HNSW 建多层可导航图，查询从上层贪心下降，用少量召回换数量级的速度。IVF-PQ 先聚类再做乘积量化压缩，内存最省，但每一步近似都会累积误差，nprobe 调小就明显掉召回。</p><h3>旋钮对应什么</h3><p>HNSW 的 M 是上层每节点最大连边数，第 0 层为 2M，efConstruction 决定建图时的搜索广度，efSearch 直接换查询时的召回与延迟。IVF 的 nlist 是簇数、nprobe 是每次查几个簇，量化段数决定压缩比与精度损失。这些参数没有通用最优值，要按数据分布和过滤条件调，抄别人的配置常常翻车。</p><h3>内存怎么估</h3><p>原始向量是维度乘字节数乘条数，HNSW 还要额外的图结构开销，通常只占向量内存的百分之几到两成；只有量化或极低维时才可能超过向量本身。量化能把内存压下去一个档次，但精度损失要靠重排或原始向量重打分补回来。先算清内存上限再选索引类型，不要反过来让预算迁就实现，最后在十亿级数据上被迫重写，代价比多买内存大得多。</p><h3>过滤会破坏索引</h3><p>带 metadata 过滤的查询会让图索引退化：过滤后候选变稀疏，图遍历要多跳才能凑够候选数，延迟和召回同时变差。常见解法是按租户或类别分区、用位图做前置裁剪，或对小候选集退化为暴力检索。更糟的是过滤条件选择性很高时，HNSW 可能连通不到任何合规节点，直接返回空。</p><h3>怎么选</h3><p>从约束反推：数据规模、内存预算、延迟 SLA、可接受的 recall，四项一摆就能排除大部分选项。先建 Flat 基线测真实 recall 与延迟，再换近似索引看差多少。按 recall@k 定目标：重排从 recall@100 取候选时 0.9 可接受；recall@10 应瞄准 0.95+，不要用一个 0.9 概括所有 k。把 recall 推到 0.99 往往要翻倍延迟。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>经验：&lt;100 万向量用 HNSW；千万级看内存；十亿级用 IVF-PQ 或 DiskANN。</li><li>recall@10 从 0.95 提到 0.99 往往要翻倍延迟；多数 RAG 场景 0.9–0.95 足够，因为后面还有 reranker。</li><li>HNSW 的 M、efConstruction、efSearch 是三个主要旋钮；efSearch 直接换 recall 与延迟。</li><li>量化（PQ/SQ）会损失精度，配合重排或原始向量重打分可以补回来。</li></ul><pre><code>HNSW 查询 ≈ O(log N) 跳数 × efSearch 次距离计算
 IVF-PQ: nlist 个簇，查 nprobe 个簇</code></pre></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>HNSW 删除向量会怎样？</strong></p><p class="iv-follow-a">多数实现只做标记删除，图结构不回退。长期删除会让内存和召回一起退化，因为遍历时会经过大量已删节点，需要定期重建或压实才能恢复。</p></li><li><p class="iv-follow-q"><strong>带过滤的查询为什么变慢？</strong></p><p class="iv-follow-a">过滤后候选稀疏，图遍历要更多跳才凑够 efSearch。常见做法是分区索引，或先过滤再做小规模暴力检索，别在图上硬碰，那样延迟会失控。</p></li><li><p class="iv-follow-q"><strong>recall 要推到多高？</strong></p><p class="iv-follow-a">取决于下游：有重排可以放宽，直接拿去生成要更高。用端到端评估定，而不是只看索引指标，因为重排能补回一部分召回损失，而错答补不回来。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>HNSW 删除向量会怎样？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">多数实现只做标记删除，图结构不回退。长期删除会让内存和召回一起退化，因为遍历时会经过大量已删节点，需要定期重建或压实才能恢复。</p></div></details></li><li><p class="iv-follow-q"><strong>带过滤的查询为什么变慢？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">过滤后候选稀疏，图遍历要更多跳才凑够 efSearch。常见做法是分区索引，或先过滤再做小规模暴力检索，别在图上硬碰，那样延迟会失控。</p></div></details></li><li><p class="iv-follow-q"><strong>recall 要推到多高？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">取决于下游：有重排可以放宽，直接拿去生成要更高。用端到端评估定，而不是只看索引指标，因为重排能补回一部分召回损失，而错答补不回来。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">上了 HNSW 就一定比暴力检索好：查询更快、召回一样高，内存也更省，所以默认选它。</p></li><li><p class="iv-wrong-a">recall 越高越好，所以应该把 efSearch 调到最大，延迟不是问题，反正有缓存，用户也不在意。</p></li></ul></div></div></section>
@@ -93,7 +90,7 @@ IVF-PQ: nlist 个簇，查 nprobe 个簇</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

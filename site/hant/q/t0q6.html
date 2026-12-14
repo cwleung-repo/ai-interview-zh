@@ -43,24 +43,21 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 內部機制與架構</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本題資訊</h2>
-<dl class="iv-spec">
-<div><dt>主題</dt><dd><a href="../topics/t0.html">LLM 內部機制與架構</a></dd></div>
-<div><dt>出現於</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 條連結</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">題目</h2>
+<div class="iv-prompt-body"><p>Transformer 中的位置編碼是什麼？它是如何演進的(正弦式 → 可學習 → RoPE → ALiBi)？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>位置編碼給無序的自注意力注入順序資訊，演進路線是：正弦式固定編碼 → 可學習絕對編碼 → RoPE 旋轉相對編碼 → ALiBi 線性偏置。今天主流是 RoPE，因為它是相對的、可外推、實現便宜。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>沒有位置就無序</h3><p>自注意力對輸入是置換等變的：把 token 順序打亂，只要同時打亂 key 和 value，輸出完全不變。位置編碼就是把順序資訊注入 q、k 或分數里，讓模型能區分“A 在 B 之前”和“B 在 A 之前”，這也是它必須與注意力結構配套設計的原因。</p><h3>絕對編碼與相對編碼</h3><p>絕對編碼把位置當成額外特徵加到輸入上，模型學到的是“第幾個位置”的表示；相對編碼直接把距離寫進注意力分數，天然更適合長度外推。RoPE 用旋轉實現相對性，ALiBi 用線性懲罰實現，前者不增加引數、實現便宜，還能與 KV cache 和線性注意力相容，因此成為主流。</p><h3>RoPE 的頻率分工</h3><p>RoPE 把每個 head 的維度成對分組，每對是一個不同頻率的旋轉：低頻維度轉得慢、負責長距離，高頻維度轉得快、負責區域性順序。base（θ）決定最低頻的週期，調大 base 等於把低頻拉長，是長上下文外推最常用的旋鈕；YaRN 進一步按頻段插值並加溫度補償。頻率怎麼分配，決定了模型能分辨多遠的位置，也決定了外推時哪些維度先崩。</p><h3>外推為什麼會崩</h3><p>訓練長度之外的旋轉角度是模型從未見過的，注意力分數分佈隨之漂移，模型分不清遠處 token 的相對距離，表現為復讀、跑題或忽略指令。位置插值把新長度壓回訓練區間，代價是高頻率被壓縮、區域性順序解析度下降；訓練時就見長文字是最可靠但也最貴的解法。</p><h3>失敗模式</h3><p>工程上最容易犯的是隻改 max_position_embeddings 而不配 rope_scaling，配置能載入，但超過訓練長度就崩；其次是訓練與推理的 base 或 scaling 不一致，位置整體錯位。字首快取也要注意位置對齊，快取塊必須對應相同的位置偏移，否則複用的 KV 帶的是錯的位置。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>沒有位置就無序</h3><p>自注意力對輸入是置換等變的：把 token 順序打亂，只要同時打亂 key 和 value，輸出只發生同樣的置換，模型無法區分順序。位置編碼就是把順序資訊注入 q、k 或分數里，讓模型能區分“A 在 B 之前”和“B 在 A 之前”，這也是它必須與注意力結構配套設計的原因。</p><h3>絕對編碼與相對編碼</h3><p>絕對編碼把位置當成額外特徵加到輸入上，模型學到的是“第幾個位置”的表示；相對編碼直接把距離寫進注意力分數，天然更適合長度外推。RoPE 用旋轉實現相對性，ALiBi 用線性懲罰實現，前者不增加引數、實現便宜，與 KV cache 相容，但不相容線性注意力的核分解，因此成為主流。</p><h3>RoPE 的頻率分工</h3><p>RoPE 把每個 head 的維度成對分組，每對是一個不同頻率的旋轉：低頻維度轉得慢、負責長距離，高頻維度轉得快、負責區域性順序。base（θ）決定最低頻的週期，調大 base 等於把低頻拉長，是長上下文外推最常用的旋鈕；YaRN 進一步按頻段插值並加溫度補償。頻率怎麼分配，決定了模型能分辨多遠的位置，也決定了外推時哪些維度先崩。</p><h3>外推為什麼會崩</h3><p>訓練長度之外的旋轉角度是模型從未見過的，注意力分數分佈隨之漂移，模型分不清遠處 token 的相對距離，表現為復讀、跑題或忽略指令。位置插值把新長度壓回訓練區間，代價是高頻率被壓縮、區域性順序解析度下降；訓練時就見長文字是最可靠但也最貴的解法。</p><h3>失敗模式</h3><p>工程上最容易犯的是隻改 max_position_embeddings 而不配 rope_scaling，配置能載入，但超過訓練長度就崩；其次是訓練與推理的 base 或 scaling 不一致，位置整體錯位。字首快取也要注意位置對齊，快取塊必須對應相同的位置偏移，否則複用的 KV 帶的是錯的位置。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>正弦式（原版 Transformer）：不同頻率的 sin/cos，無需訓練，但外推差、表達固定。</li><li>可學習絕對編碼（BERT/GPT-2）：簡單，但超過最大長度就沒有對應向量。</li><li>RoPE（LLaMA、Qwen、多數開源模型）：把位置寫成旋轉矩陣作用在 q、k 上，點積只依賴相對距離。</li><li>ALiBi（BLOOM 等）：直接給注意力分數加 -m·|i-j| 的線性懲罰，零引數、外推好，但被 RoPE + 插值方案後來居上。</li></ul></div></details>
-<details class="iv-answer"><summary>追問（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>RoPE 的點積為什麼只依賴相對位置？</strong></p><p class="iv-follow-a">旋轉矩陣滿足 R(m)ᵀR(n)=R(n−m)，q、k 各轉自己的位置後，內積裡只剩位置差，絕對位置被消掉，這正是它能替代絕對編碼的關鍵。</p></li><li><p class="iv-follow-q"><strong>ALiBi 為什麼外推好？</strong></p><p class="iv-follow-a">它給分數加的是與距離成正比的線性懲罰，不依賴具體的最大長度，超出訓練長度時懲罰仍然單調；代價是表達固定，長距離資訊被強行壓制。</p></li><li><p class="iv-follow-q"><strong>RoPE 的高頻和低頻各負責什麼？</strong></p><p class="iv-follow-a">高頻維度轉得快，對相鄰位置敏感，負責區域性順序；低頻維度轉得慢，負責長距離。外推出問題往往是高頻維度先進入未見角度，表現為區域性順序先亂。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>RoPE 的點積為什麼只依賴相對位置？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">旋轉矩陣滿足 R(m)ᵀR(n)=R(n−m)，q、k 各轉自己的位置後，內積裡只剩位置差，絕對位置被消掉，這正是它能替代絕對編碼的關鍵。</p></div></details></li><li><p class="iv-follow-q"><strong>ALiBi 為什麼外推好？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它給分數加的是與距離成正比的線性懲罰，不依賴具體的最大長度，超出訓練長度時懲罰仍然單調；代價是表達固定，長距離資訊被強行壓制。</p></div></details></li><li><p class="iv-follow-q"><strong>RoPE 的高頻和低頻各負責什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">高頻維度轉得快，對相鄰位置敏感，負責區域性順序；低頻維度轉得慢，負責長距離。外推出問題往往是高頻維度先進入未見角度，表現為區域性順序先亂。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">位置編碼必須可學習，固定正弦編碼已被完全淘汰，RoPE 本身也是有引數的位置編碼。</p></li><li><p class="iv-wrong-a">RoPE 是把位置向量加到 embedding 上，和絕對位置編碼在本質上是同一類。</p></li></ul></div></div></section>
@@ -92,7 +89,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-13 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-14 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

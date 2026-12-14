@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t5.html">评估与可观测性</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t5.html">评估与可观测性</a></dd></div>
-<div><dt>出现于</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>在生产中如何管理 prompt 版本和回滚？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -59,8 +55,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>当作代码管理</h3><p>prompt 存版本库、走 diff 与评审、打语义化版本号，运行时按实验或租户固定版本。线上直接改字符串，等于让一次质量变化无法归因、无法回滚。版本号要出现在 trace 里，否则事后只能猜是哪次改动。紧急修复也要走同一条流程，只是可以缩短评审；版本号与实验编号要能互相索引。</p><h3>注册表与变量</h3><p>注册表负责版本、元数据与灰度比例，模板里的变量必须按 schema 校验：字段缺失就报错失败，而不是渲染出一堆 undefined。变量注入同样属于攻击面，外部文本要隔离、转义后再拼进模板。注册表还要按环境隔离，别让测试 prompt 混进生产。变量长度也要设上限，否则长输入会把指令段挤掉。</p><h3>发布与缓存</h3><p>prompt 开头（system/template）变更会让前缀缓存从改动点起失效，发布时 TTFT 会短时上升，要提前扩容或分批放量；只改尾部时可保留前缀缓存。回滚要一键切回上一版本并同步清理缓存，否则新旧混用。分批放量时按用户哈希固定版本，避免同一会话抖动。发布窗口要避开流量高峰，否则延迟告警会淹没真实问题。</p><h3>归因与评估</h3><p>把 prompt_version 写进每条 trace，评估报告按版本出 diff；这样质量下滑能直接落到具体版本与具体改动。没有这个字段，A/B 结果也无法解释。评估集与版本要一起归档，换版本后旧结论不能直接复用。同一版本在不同模型上结果也不同，两个维度都要记。</p><h3>治理边界</h3><p>要区分谁能改 prompt：产品改措辞、工程改结构、安全改拒答策略，各自评审。缺少边界时，prompt 会变成第二套无人维护的业务逻辑。更糟的是安全相关措辞被产品顺手改掉，防护直接失效。边界要用代码所有权强制，而不是靠约定；同时把评审记录挂到版本上，谁批准了这次措辞改动要能查到。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>禁止线上直接改字符串：必须走发布流程，否则无法复现。</li><li>prompt 变更要让前缀缓存失效，发布时要预期 TTFT 短时上升。</li><li>模板变量做 schema 校验，缺字段直接失败而不是渲染出 undefined。</li><li>记录 prompt_version 到 trace，才能把质量变化归因到具体版本。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>prompt 改动为什么要清缓存？</strong></p><p class="iv-follow-a">前缀缓存按 token 序列命中，prompt 变了前缀就不同，旧条目既浪费又可能被错误复用；发布时应按版本隔离缓存键并淘汰旧条目。</p></li><li><p class="iv-follow-q"><strong>怎么做 prompt 的灰度？</strong></p><p class="iv-follow-a">按用户或会话哈希分流到不同版本，观察任务成功率与延迟后再扩量；同一会话内保持版本稳定，避免体验跳变把指标搅乱。扩量前先确认缓存已按版本隔离。</p></li><li><p class="iv-follow-q"><strong>模板变量校验能防什么？</strong></p><p class="iv-follow-a">防缺字段、类型错误与超长注入导致的渲染失败或提示泄露；还能在发布前拦住「把用户输入直接拼进指令区」这类写法。校验失败要报错，而不是静默替换。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>prompt 改动为什么要清缓存？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">前缀缓存按 token 序列命中，prompt 变了前缀就不同，旧条目既浪费又可能被错误复用；发布时应按版本隔离缓存键并淘汰旧条目。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么做 prompt 的灰度？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按用户或会话哈希分流到不同版本，观察任务成功率与延迟后再扩量；同一会话内保持版本稳定，避免体验跳变把指标搅乱。扩量前先确认缓存已按版本隔离。</p></div></details></li><li><p class="iv-follow-q"><strong>模板变量校验能防什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">防缺字段、类型错误与超长注入导致的渲染失败或提示泄露；还能在发布前拦住「把用户输入直接拼进指令区」这类写法。校验失败要报错，而不是静默替换。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">为了快速修问题直接在线上改 prompt 字符串，导致无法复现、无法回滚，也查不到改动记录。</p></li><li><p class="iv-wrong-a">把 prompt 当成随手可改的配置项，不做评审也不记版本，出了问题只能凭记忆排查。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

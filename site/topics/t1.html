@@ -101,7 +101,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre><p class
 <h3><a class="q-link" href="../q/t1q6.html">比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a></div>
 <details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
-<div class="q-answer-body"><p>张量并行切矩阵、走 NVLink，适合节点内；流水线并行切层、跨节点，有气泡；数据并行复制模型、同步梯度，最外层；序列并行切序列维，配合长上下文；专家并行切 MoE 专家，靠 all-to-all。真实训练是 TP×PP×DP（×EP）的组合。</p><ul><li>TP 通信量最大，一般 ≤8（单机 NVLink 域）；PP 通信少但有 bubble，用 interleaved/1F1B 缓解；DP 通信是梯度 all-reduce，可用 ZeRO/FSDP 分片。</li><li>选择顺序：先让单层放得下（TP），再让模型层数铺开（PP），最后用 DP 扩吞吐。</li><li>序列并行（SP/Ring Attention）在长上下文时把序列切到多卡，避免单卡激活爆炸。</li><li>EP 用于 MoE，专家放不同卡，需要高速 all-to-all；通信规划不好会成为瓶颈。</li></ul></div></details>
+<div class="q-answer-body"><p>张量并行切矩阵、走 NVLink，适合节点内；流水线并行切层、跨节点，有气泡；数据并行复制模型、同步梯度，最外层；序列并行切序列维，配合长上下文；专家并行切 MoE 专家，靠 all-to-all。真实训练是 TP×PP×DP（×EP）的组合。</p><ul><li>TP 通信量最大，一般 ≤8（单机 NVLink 域）；PP 通信少但有 bubble，用 interleaved/1F1B 缓解；DP 通信是梯度 all-reduce，可用 ZeRO/FSDP 分片。</li><li>选择顺序：先让单层放得下（TP），再让模型层数铺开（PP），最后用 DP 扩吞吐。</li><li>序列/上下文并行（SP/CP，含 Ring Attention）在长上下文时把序列切到多卡，避免单卡激活爆炸。</li><li>EP 用于 MoE，专家放不同卡，需要高速 all-to-all；通信规划不好会成为瓶颈。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">张量并行可以随便跨节点部署，只要跨机网络带宽足够高，通信延迟就不会成为训练瓶颈。</p></li><li><p class="iv-wrong-a">数据并行会让每张卡多存一份完整模型，所以并行规模越大，单卡显存就越紧张，越难训。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="估算服务一个 70B 模型所需的 GPU 显存:权重、KV 缓存、激活值、碎片。" data-cat="t1">
 <span class="q-num">08</span>
@@ -109,7 +109,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre><p class
 <h3><a class="q-link" href="../q/t1q7.html">估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><span class="iv-tag">2 条原文答案</span></div>
 <details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
-<div class="q-answer-body"><p>70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。</p><ul><li>权重：70e9 × 2 B = 140 GB；INT8 减半、INT4 约 35 GB。</li><li>KV：2 × 80 层 × 8 KV 头 × 128 × 2 B = 320 KB/token；32k × 32 并发 ≈ 320 GB——通常先卡在 KV 上；单条 32k 的 170 GB 已经超过 2×80 GB。</li><li>激活：prefill 时约 batch × seq × hidden × 层数 × 几倍，FlashAttention 后大幅下降。</li><li>框架开销：CUDA context、NCCL buffer、碎片，按 5–10% 预留，否则会出现“算着够却 OOM”。</li></ul><pre><code>总显存 ≈ 权重 + KV×并发 + 激活峰值 + 10% 余量
+<div class="q-answer-body"><p>70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。</p><ul><li>权重：70e9 × 2 B = 140 GB；INT8 减半、INT4 约 35 GB。</li><li>KV：2 × 80 层 × 8 KV 头 × 128 × 2 B = 320 KB/token；32k × 32 并发 ≈ 320 GB——通常先卡在 KV 上；单条 32k 的总显存约 170 GB（权重 140 + KV 10 + 激活/余量 20），已经超过 2×80 GB。</li><li>激活：prefill 时约 batch × seq × hidden × 层数 × 几倍，FlashAttention 后大幅下降。</li><li>框架开销：CUDA context、NCCL buffer、碎片，按 5–10% 预留，否则会出现“算着够却 OOM”。</li></ul><pre><code>总显存 ≈ 权重 + KV×并发 + 激活峰值 + 10% 余量
 140 GB + 10 GB×B + ~20 GB</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什么是 LLM 中的 KV Cache？</a> · <a href="https://outcomeschool.com/blog/paged-attention-in-llms" target="_blank" rel="noopener">LLM 中的 Paged Attention</a></p></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只按参数量就能估算推理显存，KV 缓存和激活峰值都可以忽略不计，误差其实很小，基本够用。</p></li><li><p class="iv-wrong-a">加了张量并行，每卡显存一定会按 TP 的比例下降，KV 头不够时也不会有什么例外。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="什么是 TTFT、TPOT、ITL 和吞吐?它们之间如何相互权衡?" data-cat="t1">
@@ -181,7 +181,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre><p class
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

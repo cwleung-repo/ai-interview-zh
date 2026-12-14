@@ -43,13 +43,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微调后训练与对齐</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t4.html">微调后训练与对齐</a></dd></div>
-<div><dt>出现于</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>从数学上解释 LoRA 的分解。它为什么有效？如何选择秩 r？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
@@ -60,11 +56,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>参数量从 d·k 降到 r·(d+k)；7B 模型 r=16 时适配器只有几百万参数。</li><li>初始化：A 高斯、B 为零，保证训练开始时 ΔW=0，不破坏基座。</li><li>缩放 α/r 控制更新幅度；常用 α=2r。</li><li>推理可合并回 W（无额外延迟），也可保留适配器做多任务切换。</li></ul><pre><code>W&#x27; = W + (α/r)·BA,  B ∈ R^{d×r}, A ∈ R^{r×k}
 params = r·(d+k)  vs  全量 d·k</code></pre></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>r 是不是越大越好？</strong></p><p class="iv-follow-a">不是。r 增大提升容量也提升过拟合风险与显存；多数指令微调在 r=8–32 就饱和，继续加大只增参数不涨点，要用验证集确认拐点。</p></li><li><p class="iv-follow-q"><strong>LoRA 能不能合并后继续训？</strong></p><p class="iv-follow-a">可以，但合并后梯度会写回整个权重，等于放弃参数高效；要继续训应保留未合并的基座与适配器，合并只用于导出推理权重。要继续训应保留未合并的基座与适配器，合并只用于导出推理权重，并在合并后重跑评估。</p></li><li><p class="iv-follow-q"><strong>为什么 LoRA 的学习率通常更高？</strong></p><p class="iv-follow-a">可训练参数少、每步只更新低秩方向，梯度尺度更小，用全量微调的学习率会学得太慢。常见做法是取全量的 5–10 倍，并配 warmup 与余弦衰减。</p></li></ul></div></details>
 </section>
 
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>r 是不是越大越好？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。r 增大提升容量也提升过拟合风险与显存；多数指令微调在 r=8–32 就饱和，继续加大只增参数不涨点，要用验证集确认拐点。</p></div></details></li><li><p class="iv-follow-q"><strong>LoRA 能不能合并后继续训？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以，但合并后梯度会写回整个权重，等于放弃参数高效；要继续训应保留未合并的基座与适配器，合并只用于导出推理权重，并在合并后重跑评估。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 LoRA 的学习率通常更高？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可训练参数少、每步只更新低秩方向，梯度尺度更小，用全量微调的学习率会学得太慢。常见做法是取全量的 5–10 倍，并配 warmup 与余弦衰减。</p></div></details></li></ol></section>
+
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为 LoRA 适配器可以脱离原基座单独加载推理，实际它只是叠加在冻结权重上的增量。</p></li><li><p class="iv-wrong-a">把 r 当成效果开关，认为调大 r 一定涨点，实际只增加参数与过拟合风险。，验证集不涨就说明只是白加参数。</p></li></ul></div></div></section>
+<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为 LoRA 适配器可以脱离原基座单独加载推理，实际它只是叠加在冻结权重上的增量。</p></li><li><p class="iv-wrong-a">把 r 当成效果开关，认为调大 r 一定涨点，实际只增加参数与过拟合风险。验证集不涨就说明只是白加参数。</p></li></ul></div></div></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/meituan.html">美团</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a><a class="iv-tag" href="../companies/jd.html">京东</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -93,7 +90,7 @@ params = r·(d+k)  vs  全量 d·k</code></pre></div></details>
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

@@ -43,24 +43,21 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t6.html">安全安保与负责任 AI</a></p>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t6.html">安全安保与负责任 AI</a></dd></div>
-<div><dt>出现于</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
+<section class="iv-prompt" aria-labelledby="prompt">
+<h2 id="prompt" class="iv-label">题目</h2>
+<div class="iv-prompt-body"><p>你会如何审计一个已部署模型在不同用户群体上的差异化表现？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>审计差异化表现要按群体切片评估：先定义受保护群体与切片维度，构造代表性评估集（含交叉切片），比较任务成功率、拒答率、有害输出率与校准误差，做统计显著性检验，再追溯到数据与提示环节。没有切片数据就先补数据，而不是先调模型。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先定义切片</h3><p>切片要在评估之前定好：语言、地区、性别、年龄、残障、口音，以及交叉组合，例如非英语加低带宽加老年用户。事后从结果里找差异，很容易变成挑数据讲故事的确认偏误，也会让团队只修那些被点名看过的切片。切片名单最好由业务、合规与评估三方共同签字，避免评估者自选。</p><h3>评估集怎么造</h3><p>每个切片要有足够样本与难例，并用同一套 prompt 跨切片比较，避免难度差异污染结论。交叉切片样本少，要合并设计或明确标注样本不足、结论不可用，而不是给一个看起来很精确的小数。每个切片至少要有能区分“明显退化”和“噪声”的样本量，否则只能做定性判断。</p><h3>指标与统计</h3><p>看任务成功率、拒答率、有害输出率与校准误差，同时报绝对差与相对差。小样本要给置信区间，多切片比较要做多重比较校正，否则切得够细总会有某个组显著变差，团队会在噪声里疲于奔命。报告里要写清楚比较的基线：上一版模型、人类水平，还是同版本的另一切片。</p><h3>根因追溯</h3><p>差异常来自训练数据覆盖、tokenizer 对非英语的低效（同样内容更多 token、更贵也更容易被截断）、提示模板的语言假设、以及检索库的语料偏斜。先定位环节再决定补数据还是改模板，否则改错层次。定位到 tokenizer 就只能换分词或改截断策略，调 prompt 没用。</p><h3>治理与失败模式</h3><p>上线前设差异化门槛，上线后按切片监控，保留人工申诉通道。典型失败是只看平均指标、把系统性差异归因于“用户水平”，或者用更多训练数据掩盖评估集本身的覆盖缺陷。还要防止“修好评估集”变成把难例移出测试集，那只是让数字好看，而不是真的改善。申诉通道要能真正改判，而不只是收集抱怨。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先定义切片</h3><p>切片要在评估之前定好：语言、地区、性别、年龄、残障、口音，以及交叉组合，例如非英语加低带宽加老年用户。事后从结果里找差异，很容易变成挑数据讲故事的确认偏误，也会让团队只修那些被点名看过的切片。切片名单最好由业务、合规与评估三方共同签字，避免评估者自选。</p><h3>评估集怎么造</h3><p>每个切片要有足够样本与难例，并用同一套 prompt 跨切片比较，避免难度差异污染结论。交叉切片样本少，要合并设计或明确标注样本不足、结论不可用，而不是给一个看起来很精确的小数。每个切片至少要有能区分“明显退化”和“噪声”的样本量，否则只能做定性判断。</p><h3>指标与统计</h3><p>看任务成功率、拒答率、有害输出率与校准误差（ECE，按切片分别算），同时报绝对差与相对差。小样本要给置信区间，多切片比较要做多重比较校正，否则切得够细总会有某个组显著变差，团队会在噪声里疲于奔命。报告里要写清楚比较的基线：上一版模型、人类水平，还是同版本的另一切片。</p><h3>根因追溯</h3><p>差异常来自训练数据覆盖、tokenizer 对非英语的低效（同样内容更多 token、更贵也更容易被截断）、提示模板的语言假设、以及检索库的语料偏斜。先定位环节再决定补数据还是改模板，否则改错层次。定位到 tokenizer 就只能换分词或改截断策略，调 prompt 没用。</p><h3>治理与失败模式</h3><p>上线前设差异化门槛，上线后按切片监控，保留人工申诉通道。典型失败是只看平均指标、把系统性差异归因于“用户水平”，或者用更多训练数据掩盖评估集本身的覆盖缺陷。还要防止“修好评估集”变成把难例移出测试集，那只是让数字好看，而不是真的改善。申诉通道要能真正改判，而不只是收集抱怨。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>切片：语言、地区、性别、年龄、残障、口音、以及交叉组合。</li><li>指标要看差异的相对值与绝对影响，不只看 p 值；小样本切片要报告置信区间。</li><li>根因常在训练数据覆盖与 tokenizer（非英语 token 效率低导致成本更高）。</li><li>治理：上线前评估、上线后监控、以及可申诉的人工通道。</li></ul></div></details>
-<details class="iv-answer"><summary>追问（3）</summary><div class="iv-answer-body"><ul class="iv-follow"><li><p class="iv-follow-q"><strong>某个切片样本只有几十条，怎么下结论？</strong></p><p class="iv-follow-a">报置信区间并标注不可用于发布决策；先做定性错误分析，再补采样。用几十条算出的百分点差异当结论，是审计里最常见的伪精确。这是最基本的诚实。</p></li><li><p class="iv-follow-q"><strong>为什么 tokenizer 会造成群体差异？</strong></p><p class="iv-follow-a">非拉丁文字常被切成更多 token，同样内容成本更高、更早触发长度上限，长文档任务因此系统性退化，表现为该语言成功率偏低。</p></li><li><p class="iv-follow-q"><strong>发现差异后先改模型还是先补数据？</strong></p><p class="iv-follow-a">先看评估集是否覆盖不足；覆盖不足就补数据与难例，覆盖足够才动模型，否则调完也无法验证是否改善，还会污染对比基线，否则只是白调一轮。</p></li></ul></div></details>
 </section>
+
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>某个切片样本只有几十条，怎么下结论？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">报置信区间并标注不可用于发布决策；先做定性错误分析，再补采样。用几十条算出的百分点差异当结论，是审计里最常见的伪精确。这是最基本的诚实。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 tokenizer 会造成群体差异？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">非拉丁文字常被切成更多 token，同样内容成本更高、更早触发长度上限，长文档任务因此系统性退化，表现为该语言成功率偏低。</p></div></details></li><li><p class="iv-follow-q"><strong>发现差异后先改模型还是先补数据？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先看评估集是否覆盖不足；覆盖不足就补数据与难例，覆盖足够才动模型，否则调完也无法验证是否改善，还会污染对比基线，否则只是白调一轮。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
 <div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只看总体平均指标就宣布模型公平，既不做切片对比，也不报置信区间与样本量，这在审计里等于没做评估。</p></li></ul></div></div></section>
@@ -91,7 +88,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>

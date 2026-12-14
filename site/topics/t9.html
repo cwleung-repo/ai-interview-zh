@@ -70,6 +70,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-answer-body"><p>多头就是把 d 维切成 H 份，各自做注意力再拼接投影。改成 GQA 只需把 K/V 的投影输出改成 H_kv 份，前向时把 K/V 按组 repeat 到 H 份再算注意力，最后仍然拼回 d 维。</p><ul><li>Q: [B,T,d] → [B,T,H,dh] → [B,H,T,dh]；K/V 同理但头数是 H_kv。</li><li>repeat_kv：把 [B,H_kv,T,dh] 沿 head 维重复 H/H_kv 次，再与 Q 对齐。</li><li>参数量从 4d² 降到 2d² + 2d·H_kv·dh，KV 缓存降到 H_kv/H。</li><li>注意 repeat 会复制显存，性能实现里常用 stride/索引而不是真的 repeat。</li></ul><pre><code>q = q_proj(x).view(B, T, H, dh).transpose(1, 2)
 k = k_proj(x).view(B, T, Hkv, dh).transpose(1, 2)
 k = k.repeat_interleave(H // Hkv, dim=1)   # GQA
+v = v.repeat_interleave(H // Hkv, dim=1)   # V 也要对齐到 H 个头
 out = attention(q, k, v).transpose(1, 2).reshape(B, T, d)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/multi-head-attention-in-transformers" target="_blank" rel="noopener">Transformer 中的多头注意力</a> · <a href="https://outcomeschool.com/blog/grouped-query-attention" target="_blank" rel="noopener">分组查询注意力</a></p></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为 GQA 要把 Q 的头数也减少，其实 Q 仍是 H 个头，只是 K/V 按组共享，输出维度不变。</p></li><li><p class="iv-wrong-a">以为 repeat_interleave 之后 KV 缓存就变小了，repeat 本身是复制，省的是缓存份数不是运行时副本。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="实现一个 KV 缓存和单步解码。" data-cat="t9">
@@ -91,10 +92,15 @@ out = attention(q, k, v).transpose(1, 2).reshape(B, T, d)</code></pre><p class="
 <div class="q-tags"><span class="iv-tag">1 条原文答案</span></div>
 <details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
 <div class="q-answer-body"><p>训练：统计相邻符号对频次，重复合并最高频对并记录 merge 规则，直到词表达标。编码：把文本拆成初始符号，按 merge 的先后顺序反复应用（用 rank 表贪心合并相邻对）。</p><ul><li>初始词表可以是字符，也可以是字节（GPT-2 用字节，保证无 UNK）。</li><li>编码时要按 merge rank 从小到大合并，不能按任意顺序。</li><li>中文按字节会被拆成 3 个 token，所以中文 BPE 常在字符级训练。</li><li>复杂度：朴素实现 O(V·N)；生产用优先队列/heap 优化。</li></ul><pre><code>merges = []
+word_freq = {tuple(chars(w)): c for w, c in corpus_freq.items()}
 for _ in range(vocab_size - 256):
-    pairs = Counter(zip(word, word[1:]))
+    pairs = Counter()
+    for w, c in word_freq.items():
+        for p in zip(w, w[1:]): pairs[p] += c
     (a, b), _ = pairs.most_common(1)[0]
-    word = merge(word, a, b); merges.append((a, b))</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">字节对编码</a></p></div></details>
+    nxt = Counter()
+    for w, c in word_freq.items(): nxt[merge(w, a, b)] += c
+    word_freq = nxt; merges.append((a, b))</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">字节对编码</a></p></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为 BPE 是统计字符频率建词表，实际是按相邻符号对的频次迭代合并，字符频率只是间接结果。</p></li><li><p class="iv-wrong-a">编码时按任意顺序合并相邻对，结果会拼出训练词表里不存在的 token，解码后原文对不上。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="在 logits 向量上实现 top-k、top-p 与温度采样。" data-cat="t9">
 <span class="q-num">05</span>
@@ -106,9 +112,12 @@ for _ in range(vocab_size - 256):
 kth = torch.topk(logits, k).values[..., -1:]
 logits = logits.masked_fill(logits &lt; kth, float(&#x27;-inf&#x27;))
 probs = logits.softmax(-1)
-cum = probs.cumsum(-1)
-logits = logits.masked_fill(cum - probs &gt; p, float(&#x27;-inf&#x27;))
-next_token = torch.multinomial(logits.softmax(-1), 1)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-temperature-control-llm-output" target="_blank" rel="noopener">温度如何控制 LLM 的输出？</a> · <a href="https://outcomeschool.com/blog/how-do-top-k-and-top-p-sampling-work" target="_blank" rel="noopener">Top-k 与 Top-p 采样是如何工作的？</a></p></div></details>
+sorted_probs, sorted_idx = probs.sort(descending=True)
+cum = sorted_probs.cumsum(-1)
+sorted_probs = sorted_probs.masked_fill(cum - sorted_probs &gt; p, 0)
+sorted_probs = sorted_probs / sorted_probs.sum(-1, keepdim=True)
+choice = torch.multinomial(sorted_probs, 1)
+next_token = sorted_idx.gather(-1, choice)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-temperature-control-llm-output" target="_blank" rel="noopener">温度如何控制 LLM 的输出？</a> · <a href="https://outcomeschool.com/blog/how-do-top-k-and-top-p-sampling-work" target="_blank" rel="noopener">Top-k 与 Top-p 采样是如何工作的？</a></p></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为温度越高输出越有创造力，超过适当范围后只是更随机，事实错误率同步上升，多样性应靠 top-p 调。</p></li><li><p class="iv-wrong-a">以为 top-p 的 p 越大输出越确定，实际 p 越大保留的候选集合越大、输出越随机。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="实现 O(1) get/put 的 LRU 缓存,然后加上 TTL。" data-cat="t9">
 <span class="q-num">06</span>
@@ -125,6 +134,7 @@ next_token = torch.multinomial(logits.softmax(-1), 1)</code></pre><p class="q-sr
         if exp &lt; now(): self.d.pop(k); return None
         self.d.move_to_end(k); return v
     def put(self, k, v):
+        if self.cap &lt;= 0: return False
         self.d[k] = (v, now() + self.ttl)
         self.d.move_to_end(k)
         if len(self.d) &gt; self.cap: self.d.popitem(last=False)</code></pre></div></details>
@@ -137,7 +147,7 @@ next_token = torch.multinomial(logits.softmax(-1), 1)</code></pre><p class="q-sr
 <details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
 <div class="q-answer-body"><p>令牌桶：桶容量 C，按速率 r 补充令牌，请求取 1 个令牌，取不到就拒绝或排队。分布式版把桶状态放 Redis，用 Lua 脚本原子地“按时间差补桶 + 扣减”，避免并发竞态。</p><ul><li>允许突发：桶里有积累的令牌时可以短时超速。</li><li>Redis 实现：key 存 tokens 与 last_ts，Lua 里计算 elapsed×rate，min(C, tokens+…) 后扣减并设过期。</li><li>多级限流：租户、用户、全局；用不同 key 前缀。</li><li>时钟漂移用 Redis TIME（脚本内取）而不是客户端时间；key 设 TTL；失败时按 fail-open 或 fail-closed 策略决定。</li></ul><pre><code>-- KEYS[1]=bucket, ARGV: rate, cap, cost
 local t = redis.call(&#x27;HMGET&#x27;, KEYS[1], &#x27;tokens&#x27;, &#x27;ts&#x27;)
-local now = tonumber(redis.call(&#x27;TIME&#x27;)[1])   -- 用服务端时钟，避免客户端漂移
+local now = tonumber(redis.call(&#x27;TIME&#x27;)[1]) + tonumber(redis.call(&#x27;TIME&#x27;)[2]) / 1e6   -- 秒+微秒，避免整秒边界突发
 local tokens = tonumber(t[1]) or cap
 local ts = tonumber(t[2]) or now
 tokens = math.min(cap, tokens + (now - ts) * rate)
@@ -171,6 +181,7 @@ res = await asyncio.gather(*(call(i) for i in items), return_exceptions=True)</c
 <div class="q-answer-body"><p>SSE 解析要维护一个缓冲区：每次 read 追加到 buffer，按 \n\n 切出完整事件，剩下的半截留在 buffer；每行按 <code>field: value</code> 解析，data 行拼接后用 \n 连接，遇到空行派发事件。不要假设一次 read 就是一个事件。</p><ul><li>处理 \r\n 与 \n 混用；注释行（以：开头）忽略。</li><li>JSON 跨块时只在完整事件后 json.loads，否则会解析失败。</li><li>要有最大缓冲上限，防止恶意服务端不发分隔符导致内存爆。</li><li>流结束时要 flush 最后一个未以空行结尾的事件（按规范可不派发，但要处理）。</li></ul><pre><code>buf = &#x27;&#x27;
 async for chunk in resp.aiter_text():
     buf += chunk
+    buf = buf.replace(&#x27;\r\n&#x27;, &#x27;\n&#x27;).replace(&#x27;\r&#x27;, &#x27;\n&#x27;)   # 先归一换行
     while &#x27;\n\n&#x27; in buf:
         raw, buf = buf.split(&#x27;\n\n&#x27;, 1)
         data = &#x27;\n&#x27;.join(l[5:].lstrip() for l in raw.splitlines() if l.startswith(&#x27;data:&#x27;))
@@ -185,10 +196,13 @@ async for chunk in resp.aiter_text():
 <div class="q-answer-body"><p>先按结构边界（标题、段落、列表、代码块）切，再对超长段落按句子切，最后在块之间加重叠。关键是“边界优先级”：语义单元 &gt; 句子 &gt; 字符，绝不从句子/代码块中间切断。</p><ul><li>用递归切分：分隔符列表从强到弱（\n\n → \n → 。→ 空格）。</li><li>块大小按 token 计（不是字符），因为嵌入模型有 token 上限。</li><li>重叠只加在相邻块之间，且不要跨越结构边界。</li><li>保留 metadata（来源、标题路径、页码），供引用与过滤。</li></ul><pre><code>def chunk(text, size=500, overlap=50):   # size/overlap 以 token 计
     out, cur = [], []
     for p in split_by_structure(text):      # headings, code, tables
+        if cur: out.append(cur); cur = []   # 结构边界不跨块重叠
         for s in split_sentences(p):
+            if ntok(s) &gt; size:              # 超长句必须硬切，不能死循环
+                out.extend(hard_split(s, size)); continue
             if ntok(cur) + ntok(s) &gt; size:
                 out.append(cur)             # 先落盘完整块
-                cur = tail_tokens(cur, overlap)   # 只保留尾部 overlap 个 token
+                cur = tail_tokens(cur, overlap)
             cur.append(s)
     if cur: out.append(cur)
     return out</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/chunking-strategies-for-rag" target="_blank" rel="noopener">RAG 的分块策略</a></p></div></details>
@@ -230,7 +244,7 @@ return fallback(&#x27;step budget exhausted&#x27;)</code></pre><p class="q-src">
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-13 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-14 · 静态站点，无追踪脚本。</p>
 </footer>
 <script src="../assets/site.js" defer></script>
 </body>
