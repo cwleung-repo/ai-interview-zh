@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t0.html">LLM 内部机制与架构</a></li>
 <li aria-current="page">第 1 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 内部机制与架构 · Question 01</p>
 <h1 class="q-title q-long">解释缩放点积注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 缩放因子的作用。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -62,7 +61,9 @@ d_k=128 时未缩放 logits 标准差 ≈ 11.3</code></pre></div></details>
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 softmax 前要先减行最大值？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">exp 在正数区间增长极快，logits 稍大就会溢出成 inf；减去行最大值后最大指数为 0，权重不变但数值稳定，这就是 log-sum-exp 技巧。</p></div></details></li><li><p class="iv-follow-q"><strong>注意力权重可以为负吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能。softmax 输出非负且和为 1，注意力是凸组合；要抑制某处信息时，模型只能把权重压到接近 0，而不能取负值去相减。</p></div></details></li><li><p class="iv-follow-q"><strong>head_dim 加倍、头数减半，表达能力会变吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">总维度不变时，头数减少让并行视角变少但每个头覆盖更宽的子空间；同时 logits 方差随 head_dim 增大，缩放必须同步调整，否则 softmax 更早饱和。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">为了数值稳定把 softmax 前的 logits 直接截断——会改变分布，正确答案是减最大值（log-sum-exp 技巧）。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">为了数值稳定把 softmax 前的 logits 直接截断——会改变分布，正确答案是减最大值（log-sum-exp 技巧）。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t0.html">LLM 内部机制与架构</a> 主题页刷同类题；动手推导时配合 <a href="../labs/attention.html">注意力热力图</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
@@ -71,7 +72,6 @@ d_k=128 时未缩放 logits 标准差 ≈ 11.3</code></pre></div></details>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/scaling-dot-product-attention" target="_blank" rel="noopener">注意力中 √dₖ 缩放因子背后的数学</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/math-behind-attention-qkv" target="_blank" rel="noopener">注意力背后的数学：Q、K、V</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
 
-<section class="iv-related"><h2>相关可视化</h2><ul><li><a href="../labs/attention.html">注意力热力图</a></li></ul></section>
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q1.html">什么是 KV 缓存？在大规模场景下它对显存有什么影响？请推导公式。</a></li><li><a href="../q/t0q2.html">什么是多查询注意力(MQA)和分组查询注意力(GQA)…</a></li><li><a href="../q/t0q3.html">什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">复制本页链接</button>

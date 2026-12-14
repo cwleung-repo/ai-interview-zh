@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
 <li aria-current="page">第 15 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服務與 GPU 效能 · Question 15</p>
 <h1 class="q-title q-long">解釋預填充/解碼分離(prefill/decode disaggregation)式服務，以及它何時才划算。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -52,7 +51,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>P/D 分離把 prefill 和 decode 放到不同 GPU 池：prefill 池吃算力、decode 池吃頻寬，KV 透過 NVLink/IB 傳輸。它在兩類階段資源需求差異大、且流量規模足夠大時才划算；短 prompt 或小叢集下，傳輸開銷會吃掉收益。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>兩類負載最優配置衝突</h3><p>prefill 吃算力，喜歡大 tile、低精度矩陣乘和高並行；decode 吃頻寬，喜歡大 batch、小 KV、低延遲 kernel。同一張卡上混跑，兩者的最優 batch 和並行策略互相打架，誰都跑不到最優。分離就是把這兩套配置分別固化到兩個池裡，代價是要多一層排程。</p><h3>KV 傳輸是新增成本</h3><p>分離後 prefill 算出的 KV 要傳到 decode 節點，傳輸量等於每 token KV 乘 prompt 長度，長上下文可達 GB 級；這段傳輸可能比省下的時間還長。只有叢集內有 NVLink、IB 或 RDMA 這類高速互聯，賬才算得過來。普通乙太網下，傳輸會直接變成新瓶頸。</p><h3>排程要感知 KV 位置</h3><p>請求應該路由到已經持有這段 KV 或有親和性的 decode 例項，否則每次都要重傳；層間流水可以邊算邊傳，把傳輸與計算重疊。排程器不看 KV 位置，分離的收益會被搬遷開銷吃掉。KV-aware 路由是 P/D 分離真正難的部分，不是把兩個服務拆開就結束。</p><h3>什麼場景才划算</h3><p>長 prompt、長輸出、穩定高負載、叢集規模足夠大，才值得為分離付出傳輸與排程複雜度；短 prompt 時 prefill 本來就很快，傳輸固定開銷佔比過高，反而不如單池。判斷標準是 prefill 時間在端到端延遲裡的佔比，而不是概念是否先進。</p><h3>失敗模式</h3><p>在普通乙太網叢集上做分離，傳輸成為新瓶頸；decode 池沒有字首親和性，KV 反覆搬遷；prefill 與 decode 池的擴縮容策略不一致，一邊空轉一邊排隊；以及忽略傳輸的尾延遲，p99 反而變差。分離解決的是資源錯配，不是單卡效能。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>兩類負載最優配置衝突</h3><p>prefill 吃算力，喜歡大 tile、低精度矩陣乘和高並行；decode 吃頻寬，喜歡大 batch、小 KV、低延遲 kernel。同一張卡上混跑，兩者的最優 batch 和並行策略互相打架，誰都跑不到最優。分離就是把這兩套配置分別固化到兩個池裡，代價是要多一層排程。</p><h3>KV 傳輸是新增成本</h3><p>分離後 prefill 算出的 KV 要傳到 decode 節點，傳輸量等於每 token KV 乘 prompt 長度，長上下文可達 GB 級；這段傳輸可能比省下的時間還長。只有叢集內有 NVLink、IB 或 RDMA 這類高速互聯，賬才算得過來。普通乙太網下，傳輸會直接變成新瓶頸。</p><h3>排程要感知 KV 位置</h3><p>請求應該路由到已經持有這段 KV 或有親和性的 decode 實例，否則每次都要重傳；層間流水可以邊算邊傳，把傳輸與計算重疊。排程器不看 KV 位置，分離的收益會被搬遷開銷吃掉。KV-aware 路由是 P/D 分離真正難的部分，不是把兩個服務拆開就結束。</p><h3>什麼場景才划算</h3><p>長 prompt、長輸出、穩定高負載、叢集規模足夠大，才值得為分離付出傳輸與排程複雜度；短 prompt 時 prefill 本來就很快，傳輸固定開銷佔比過高，反而不如單池。判斷標準是 prefill 時間在端到端延遲裡的佔比，而不是概念是否先進。</p><h3>失敗模式</h3><p>在普通乙太網叢集上做分離，傳輸成為新瓶頸；decode 池沒有字首親和性，KV 反覆搬遷；prefill 與 decode 池的擴縮容策略不一致，一邊空轉一邊排隊；以及忽略傳輸的尾延遲，p99 反而變差。分離解決的是資源錯配，不是單卡效能。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>收益來源：各自按最優並行策略擴容，避免“一個池子兩種負載互相拖累”；decode 池可以做更激進的量化。</li><li>成本：KV 傳輸頻寬（32k 上下文的 KV 可達 GB 級）、額外一跳延遲、排程複雜度。</li><li>適合：長 prompt + 長輸出、穩定高負載、叢集內有高速互聯（NVLink/IB/RDMA）。</li><li>不適合：prompt 很短、QPS 低、或網路只有普通乙太網。</li></ul></div></details>
 </section>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>P/D 分離的收益從哪來？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">兩類負載各自按最優並行與 batch 配置擴容，不再互相拖累；decode 池還可以用更激進的量化和更小的 batch 換低延遲。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼短 prompt 不適合分離？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">prefill 本身只佔很小一部分時間，KV 傳輸的固定開銷和額外一跳延遲佔比過高，收益抵不過複雜度，小規模叢集尤其如此。</p></div></details></li><li><p class="iv-follow-q"><strong>KV 傳輸怎麼和計算重疊？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按層流水：prefill 算完一層就把該層 KV 發給 decode，decode 側開始接收並準備；整段算完再傳會讓傳輸時間完全暴露。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">P/D 分離在任何叢集和任何流量形態下都能提升吞吐、降低成本，值得無條件預設開啟。</p></li><li><p class="iv-wrong-a">分離之後不再需要高速互聯，普通乙太網頻寬也足夠支撐長上下文 KV 的傳輸需求和排程。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">P/D 分離在任何叢集和任何流量形態下都能提升吞吐、降低成本，值得無條件預設開啟。</p></li><li><p class="iv-wrong-a">分離之後不再需要高速互聯，普通乙太網頻寬也足夠支撐長上下文 KV 的傳輸需求和排程。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/groq.html">Groq</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/prefill-decode-disaggregation" target="_blank" rel="noopener">LLM 推理中的 Prefill-Decode 分離</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q11.html">你如何把 LLM 服務成本降低 10 倍？請列舉所有可用的手段並排序…</a></li><li><a href="../q/t1q12.html">一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。</a></li><li><a href="../q/t1q13.html">什麼是分塊預填充(chunked prefill)…</a></li></ul></section>
 

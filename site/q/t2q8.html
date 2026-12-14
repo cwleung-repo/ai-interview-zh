@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t2)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t2.html">RAG 与检索</a></li>
 <li aria-current="page">第 9 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 与检索 · Question 09</p>
 <h1 class="q-title q-long">比较 HNSW、IVF-PQ 与扁平(flat)索引。如何选择？recall@k 会带来多少延迟代价？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -61,7 +60,9 @@ IVF-PQ: nlist 个簇，查 nprobe 个簇</code></pre></div></details>
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>HNSW 删除向量会怎样？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">多数实现只做标记删除，图结构不回退。长期删除会让内存和召回一起退化，因为遍历时会经过大量已删节点，需要定期重建或压实才能恢复。</p></div></details></li><li><p class="iv-follow-q"><strong>带过滤的查询为什么变慢？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">过滤后候选稀疏，图遍历要更多跳才凑够 efSearch。常见做法是分区索引，或先过滤再做小规模暴力检索，别在图上硬碰，那样延迟会失控。</p></div></details></li><li><p class="iv-follow-q"><strong>recall 要推到多高？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">取决于下游：有重排可以放宽，直接拿去生成要更高。用端到端评估定，而不是只看索引指标，因为重排能补回一部分召回损失，而错答补不回来。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">上了 HNSW 就一定比暴力检索好：查询更快、召回一样高，内存也更省，所以默认选它。</p></li><li><p class="iv-wrong-a">recall 越高越好，所以应该把 efSearch 调到最大，延迟不是问题，反正有缓存，用户也不在意。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">上了 HNSW 就一定比暴力检索好：查询更快、召回一样高，内存也更省，所以默认选它。</p></li><li><p class="iv-wrong-a">recall 越高越好，所以应该把 efSearch 调到最大，延迟不是问题，反正有缓存，用户也不在意。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/tencent.html">腾讯</a><a class="iv-tag" href="../companies/meituan.html">美团</a><a class="iv-tag" href="../companies/jd.html">京东</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -69,7 +70,6 @@ IVF-PQ: nlist 个簇，查 nprobe 个簇</code></pre></div></details>
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-approximate-nearest-neighbor-ann-search-work" target="_blank" rel="noopener">近似最近邻(ANN)搜索是如何工作的？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-a-vector-database-work" target="_blank" rel="noopener">向量数据库是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q5.html">Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这…</a></li><li><a href="../q/t2q6.html">嵌入检索中的语义漂移(semantic drift)…</a></li><li><a href="../q/t2q7.html">设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。</a></li><li><a href="../q/t2q9.html">如何在检索流水线中处理表格、图和多栏 PDF？</a></li><li><a href="../q/t2q10.html">当底层语料持续变化时，如何保持索引新鲜？</a></li><li><a href="../q/t2q11.html">如何把生成答案中的每一项主张都归因到具体的检索片段？</a></li></ul></section>
 

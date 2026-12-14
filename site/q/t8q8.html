@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t8)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t8.html">AI 系统设计</a></li>
 <li aria-current="page">第 9 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">AI 系统设计 · Question 09</p>
 <h1 class="q-title">设计一个 LLM 网关：跨供应商路由、故障转移、缓存、预算与限流。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>语义缓存为什么危险？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">相似问题可能权限不同、时效不同或指向不同实体；不做租户与版本隔离就会串数据，宁可命中率低也不能错命中，多调一次模型远比串一次数据便宜。</p></div></details></li><li><p class="iv-follow-q"><strong>供应商大面积故障时怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">预配同档备用供应商并保持适配层可切换，熔断后半开探测；同时降级为非流式或排队，前端给明确等待提示，别让用户以为请求失败了。</p></div></details></li><li><p class="iv-follow-q"><strong>预算硬上限怎么实现不超支？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">请求前按 max_tokens 预扣、结束后按 usage 回填并对账，超额直接拒绝；异步与批任务用独立预算池，不挤占在线流量。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只在网关按 QPS 限流，忽略单请求 token 差异，一个长上下文请求就能吃掉一天的预算。</p></li><li><p class="iv-wrong-a">缓存 key 只用 prompt 文本哈希，不含模型版本与租户，换模型或跨租户时会返回错误答案。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只在网关按 QPS 限流，忽略单请求 token 差异，一个长上下文请求就能吃掉一天的预算。</p></li><li><p class="iv-wrong-a">缓存 key 只用 prompt 文本哈希，不含模型版本与租户，换模型或跨租户时会返回错误答案。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t8.html">AI 系统设计</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a><a class="iv-tag" href="../companies/jd.html">京东</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/llm-routing" target="_blank" rel="noopener">LLM 路由</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-semantic-caching-work" target="_blank" rel="noopener">语义缓存是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t8q5.html">设计一个文档智能流水线：输入扫描版 PDF，输出结构化字段，规模 1…</a></li><li><a href="../q/t8q6.html">为拥有数千张表的数仓设计一个 Text-to-SQL 系统。</a></li><li><a href="../q/t8q7.html">设计一个会议助手：录音、说话人分离、摘要、待办事项、集成。</a></li><li><a href="../q/t8q9.html">为面向数亿用户的消费级聊天助手设计服务栈。</a></li></ul></section>
 

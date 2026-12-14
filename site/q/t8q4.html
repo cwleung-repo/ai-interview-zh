@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t8)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t8.html">AI 系统设计</a></li>
 <li aria-current="page">第 5 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">AI 系统设计 · Question 05</p>
 <h1 class="q-title">设计一个结合分类器与 LLM 的内容审核系统。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么不让 LLM 直接审所有内容？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">成本和延迟都撑不住，且大模型对模板化违规并不比小分类器准；分层让 LLM 只处理灰区与难例，难例准确率与整体成本都更好。</p></div></details></li><li><p class="iv-follow-q"><strong>审核系统的一致性怎么衡量？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定一批人工标注样本，定期跑模型算与人的一致率和分档混淆矩阵；分歧集中在哪一档，就补那一档的 rubric 与样本。一致率低于人工之间的一致率，说明 rubric 本身有歧义。</p></div></details></li><li><p class="iv-follow-q"><strong>用户用同音字和拆字规避怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">送入模型前做归一化，谐音映射、拆字还原、图片 OCR，并把新变体持续加入训练集；只靠规则列表永远追不上，样本回流才是主线。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用一个 LLM prompt 覆盖所有审核场景，没有分级与阈值，成本和一致性都不可控。</p></li><li><p class="iv-wrong-a">只让模型回答是否违规，不输出命中的政策条目与证据，出了问题无法审计，申诉时也给不出理由。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用一个 LLM prompt 覆盖所有审核场景，没有分级与阈值，成本和一致性都不可控。</p></li><li><p class="iv-wrong-a">只让模型回答是否违规，不输出命中的政策条目与证据，出了问题无法审计，申诉时也给不出理由。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t8.html">AI 系统设计</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/meta.html">Meta</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t8q1.html">设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。</a></li><li><a href="../q/t8q2.html">设计一个能执行真实动作、并可升级到人工的客服 agent。</a></li><li><a href="../q/t8q3.html">为大型商品目录设计语义搜索。</a></li><li><a href="../q/t8q5.html">设计一个文档智能流水线：输入扫描版 PDF，输出结构化字段，规模 1…</a></li><li><a href="../q/t8q6.html">为拥有数千张表的数仓设计一个 Text-to-SQL 系统。</a></li><li><a href="../q/t8q7.html">设计一个会议助手：录音、说话人分离、摘要、待办事项、集成。</a></li></ul></section>
 

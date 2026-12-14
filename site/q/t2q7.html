@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t2)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t2.html">RAG 与检索</a></li>
 <li aria-current="page">第 8 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 与检索 · Question 08</p>
 <h1 class="q-title">设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>后置过滤为什么不够？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先取 top-k 再过滤会漏掉本该入选的文档，因为有权文档可能排在第 k+1 名；而且无权内容已经进入了服务内存与日志，泄露面已经打开。</p></div></details></li><li><p class="iv-follow-q"><strong>多租户共用一个索引怎么隔离？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按租户分区或独立命名空间，并在服务层强制注入 filter，不让调用方自己决定。物理隔离更安全但成本高，逻辑隔离必须防漏传。</p></div></details></li><li><p class="iv-follow-q"><strong>撤权后已生成的答案怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">答案缓存要带 ACL 版本，权限一变立即失效。已展示的内容收不回，只能靠审计与通知，所以撤权传播速度和缓存失效策略同样重要。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把用户权限写进 system prompt 让模型自己过滤——提示注入可以绕过，且模型无法验证文档 ACL。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把用户权限写进 system prompt 让模型自己过滤——提示注入可以绕过，且模型无法验证文档 ACL。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/glean.html">Glean</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q4.html">什么是 HyDE(假设文档嵌入)？它在什么时候优于标准的稠密检索？</a></li><li><a href="../q/t2q5.html">Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这…</a></li><li><a href="../q/t2q6.html">嵌入检索中的语义漂移(semantic drift)…</a></li><li><a href="../q/t2q8.html">比较 HNSW、IVF-PQ 与扁平(flat)索引。…</a></li><li><a href="../q/t2q9.html">如何在检索流水线中处理表格、图和多栏 PDF？</a></li><li><a href="../q/t2q10.html">当底层语料持续变化时，如何保持索引新鲜？</a></li></ul></section>
 

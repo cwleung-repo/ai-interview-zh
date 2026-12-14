@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t2)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t2.html">RAG 與檢索</a></li>
 <li aria-current="page">第 3 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 與檢索 · Question 03</p>
 <h1 class="q-title q-long">什麼是重排序器(reranker)？何時該用它？交叉編碼器(cross-encoder)的代價是什麼？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>候選數取多少合適？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">看延遲預算與召回曲線的拐點，通常幾十到一兩百。候選翻倍時召回增益遞減，而重排延遲線性上升，所以不必盲目加大，先在評估集上找到拐點。</p></div></details></li><li><p class="iv-follow-q"><strong>ColBERT 和交叉編碼怎麼選？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">ColBERT 預計算文件 token 向量、查詢時做 MaxSim，延遲低但儲存大；交叉編碼更準也更貴，適合小候選集和低 QPS 場景。</p></div></details></li><li><p class="iv-follow-q"><strong>重排模型跨領域會怎樣？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">排序會失真：它按訓練分佈判斷相關性，領域術語和寫法一變就可能把正確文件壓低。需要領域資料微調，或至少用標註集校準閾值和排序位置。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">重排能把召回階段漏掉的文件重新撈回來，所以召回做到八成就夠，後面還有重排兜底，反正候選集裡總能找到它。</p></li><li><p class="iv-wrong-a">重排器對每個候選都要一次前向計算，但這部分可以在離線階段預先算好，線上只做點積。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">重排能把召回階段漏掉的文件重新撈回來，所以召回做到八成就夠，後面還有重排兜底，反正候選集裡總能找到它。</p></li><li><p class="iv-wrong-a">重排器對每個候選都要一次前向計算，但這部分可以在離線階段預先算好，線上只做點積。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t2.html">RAG 與檢索</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-a-reranker-work" target="_blank" rel="noopener">Reranker 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t2q0.html">對大型技術文件語料，你會採用什麼分塊策略？為什麼？</a></li><li><a href="../q/t2q1.html">如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇？什麼時候兩者都需…</a></li><li><a href="../q/t2q3.html">你會如何評估 RAG 流水線的質量：分別評估檢索和生成？</a></li><li><a href="../q/t2q4.html">什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？</a></li><li><a href="../q/t2q5.html">Agentic RAG 與標準 RAG 有何不同？什麼時候值得引入這…</a></li></ul></section>
 

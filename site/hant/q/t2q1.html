@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t2)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t2.html">RAG 與檢索</a></li>
 <li aria-current="page">第 2 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 與檢索 · Question 02</p>
 <h1 class="q-title q-long">如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇？什麼時候兩者都需要？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>RRF 裡的 k 起什麼作用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它是平滑常數，壓低頭部名次的相對優勢，讓多路都排進前列的文件得分更高。取值偏大時融合更平緩，偏小則更看重單路的第一名，常用幾十量級。</p></div></details></li><li><p class="iv-follow-q"><strong>只用稠密檢索為什麼會漏型號？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">內部型號在預訓練語料裡罕見，會被切成無意義的子詞，向量缺乏區分度。稀疏側靠精確詞頻反而能直接命中，所以這類 query 不能只靠稠密。</p></div></details></li><li><p class="iv-follow-q"><strong>加權融合什麼時候值得用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">有足夠標註、兩路分數分佈穩定、且能定期迴歸時才值得。否則權重一換領域就偏，RRF 那種零調參的方式在多數團隊更省心，也更容易解釋。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只用稠密向量檢索就夠了，BM25 屬於過時技術，做混合檢索只是多花一份索引成本。</p></li><li><p class="iv-wrong-a">把 BM25 分數和餘弦相似度直接相加做融合，不歸一化也能得到穩定排序，因為兩者都是分數。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只用稠密向量檢索就夠了，BM25 屬於過時技術，做混合檢索只是多花一份索引成本。</p></li><li><p class="iv-wrong-a">把 BM25 分數和餘弦相似度直接相加做融合，不歸一化也能得到穩定排序，因為兩者都是分數。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t2.html">RAG 與檢索</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/glean.html">Glean</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/didi.html">滴滴</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-hybrid-search-work" target="_blank" rel="noopener">混合檢索(Hybrid Search)是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t2q0.html">對大型技術文件語料，你會採用什麼分塊策略？為什麼？</a></li><li><a href="../q/t2q2.html">什麼是重排序器(reranker)？何時該用它？交叉編碼器…</a></li><li><a href="../q/t2q3.html">你會如何評估 RAG 流水線的質量：分別評估檢索和生成？</a></li><li><a href="../q/t2q4.html">什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？</a></li></ul></section>
 

@@ -28,9 +28,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--t4)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li>主題</li><li aria-current="page">微調後訓練與對齊</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Topic · T4</p>
+<p class="iv-kicker">主題</p>
 <h1>微調後訓練與對齊</h1>
 <p class="iv-meta"><span class="iv-kind">12 道題</span><span class="iv-min">11 道附原文答案</span><span class="iv-min">12 道有本站要點</span></p>
 </header>
@@ -51,7 +51,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h3><a class="q-link" href="../q/t4q0.html">完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。</a></h3>
 <div class="q-tags"><span class="iv-tag">2 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
-<div class="q-answer-body"><p>RLHF 三步：SFT 打底 → 用人類偏好比較訓練獎勵模型 r(x,y) → 用 PPO 最佳化策略 π，最大化 r 並減去 KL(π‖π_ref) 懲罰；裁剪（clip）與 KL 係數一起控制每步更新幅度。KL 項防止策略為了刷分而輸出退化文字，同時保留預訓練能力。</p><ul><li>獎勵模型通常在 SFT 模型上用 pairwise loss：-log σ(r(chosen) - r(rejected))，資料是同一 prompt 的多條排序。</li><li>PPO 目標：E[r(x,y)] - β·KL(π‖π_ref)，還要用 GAE 估優勢、clip 比率限制更新幅度。</li><li>四個模型同時在視訊記憶體裡：策略、參考、獎勵、價值；視訊記憶體約為 SFT 的 3–4 倍，取決於 critic 與獎勵模型的規模。</li><li>失敗模式：獎勵駭客、長度偏置（獎勵模型偏好長答案）、KL 坍塌或發散。</li></ul><pre><code>max_π E_{x~D, y~π(·|x)} [ r(x,y) - β·KL(π(y|x) ‖ π_ref(y|x)) ]</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/reinforcement-learning-from-human-feedback-rlhf" target="_blank" rel="noopener">基於人類反饋的強化學習(RLHF)</a> · <a href="https://outcomeschool.com/blog/proximal-policy-optimization-ppo" target="_blank" rel="noopener">近端策略最佳化(PPO)</a></p></div></details>
+<div class="q-answer-body"><p>RLHF 三步：SFT 打底 → 用人類偏好比較訓練獎勵模型 r(x,y) → 用 PPO 最佳化策略 π，最大化 r 並減去 KL(π‖π_ref) 懲罰；裁剪（clip）與 KL 係數一起控制每步更新幅度。KL 項防止策略為了刷分而輸出退化文字，同時保留預訓練能力。</p><ul><li>獎勵模型通常在 SFT 模型上用 pairwise loss：-log σ(r(chosen) - r(rejected))，資料是同一 prompt 的多條排序。</li><li>PPO 目標：E[r(x,y)] - β·KL(π‖π_ref)，還要用 GAE 估優勢、clip 比率限制更新幅度。</li><li>四個模型同時在視訊記憶體裡：策略、參考、獎勵、價值；視訊記憶體約為 SFT 的 3–4 倍，取決於 critic 與獎勵模型的規模。</li><li>失敗模式：獎勵駭客、長度偏置（獎勵模型偏好長答案）、KL 坍塌或發散。</li></ul><pre><code>max_π E_{x~D, y~π(·|x)} [ r(x,y) - β·KL(π(y|x) ‖ π_ref(y|x)) ]</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/reinforcement-learning-from-human-feedback-rlhf" target="_blank" rel="noopener">基於人類回饋的強化學習(RLHF)</a> · <a href="https://outcomeschool.com/blog/proximal-policy-optimization-ppo" target="_blank" rel="noopener">近端策略最佳化(PPO)</a></p></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為去掉 KL 懲罰能讓模型更充分地被獎勵塑形，實際會迅速退化成重複、囉嗦的刷分文字。</p></li><li><p class="iv-wrong-a">僅憑獎勵模型分數上升就判斷回答變好，忽略了 RM 會隨策略漂移而失真，需要人工盲評複核。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="什麼是 DPO?為什麼它在許多實驗室取代了基於 PPO 的 RLHF?什麼時候線上 RL 仍然更好?" data-cat="t4">
 <span class="q-num">02</span>
@@ -116,7 +116,7 @@ params = r·(d+k)  vs  全量 d·k</code></pre><p class="q-src">原文答案：<
 <div class="q-body">
 <h3><a class="q-link" href="../q/t4q8.html">做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU 視訊記憶體計算。再算用 LoRA 的情況。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>bf16 全量微調 7B：權重 14 GB、梯度 14 GB、Adam 一階二階各 14 GB（bf16）或各 28 GB（fp32），合計 56 GB（bf16 狀態）、84 GB（Adam 狀態用 fp32）到約 112 GB（保留 fp32 主權重），還沒算啟用。LoRA r=16：權重 14 GB + 介面卡引數與狀態不到 0.2 GB，加上啟用約 18–20 GB。</p><ul><li>公式：每引數位元組 = 權重 2 + 梯度 2 + 最佳化器 2×狀態精度；混合精度訓練通常主權重還是 fp32，會再多 4 位元組。</li><li>7B × 16 B/引數 ≈ 112 GB（fp32 master weights + Adam m/v），所以實際全量微調往往要 8×80 GB 或 ZeRO。</li><li>LoRA 只對介面卡算梯度和最佳化器狀態，凍結部分只需權重。</li><li>啟用隨 batch×seq 增長，gradient checkpointing 用算力換視訊記憶體。</li></ul><pre><code>全量: 7e9 × (2+2+2+2) = 56 GB (bf16 states)
       7e9 × (2+2+4+4+4) ≈ 112 GB (fp32 master)
 LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
@@ -135,7 +135,7 @@ LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
 <h3><a class="q-link" href="../q/t4q10.html">解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><span class="iv-tag">1 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
-<div class="q-answer-body"><p>獎勵駭客是策略找到獎勵模型的漏洞、拿到高分卻不符合真實意圖，典型如堆砌關鍵詞、無腦變長、討好式回答、偽造引用。應對：獎勵模型整合與定期重訓、KL 懲罰、長度歸一化、用可驗證獎勵替代主觀獎勵、以及紅隊式對抗評估。</p><ul><li>Goodhart 定律：指標一旦成為目標就不再是好指標。</li><li>長度偏置最常見：獎勵模型偏好長答案，策略就學會囉嗦；用長度歸一化或成對比較控制。</li><li>開放式任務可用“憲法式”原則 + AI 反饋，但仍需人工抽檢。</li><li>監控：訓練中定期用未見過的評估集和人工盲評，別隻看 reward 曲線。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/reinforcement-learning-from-human-feedback-rlhf" target="_blank" rel="noopener">基於人類反饋的強化學習(RLHF)</a></p></div></details>
+<div class="q-answer-body"><p>獎勵駭客是策略找到獎勵模型的漏洞、拿到高分卻不符合真實意圖，典型如堆砌關鍵詞、無腦變長、討好式回答、偽造引用。應對：獎勵模型整合與定期重訓、KL 懲罰、長度歸一化、用可驗證獎勵替代主觀獎勵、以及紅隊式對抗評估。</p><ul><li>Goodhart 定律：指標一旦成為目標就不再是好指標。</li><li>長度偏置最常見：獎勵模型偏好長答案，策略就學會囉嗦；用長度歸一化或成對比較控制。</li><li>開放式任務可用“憲法式”原則 + AI 回饋，但仍需人工抽檢。</li><li>監控：訓練中定期用未見過的評估集和人工盲評，別隻看 reward 曲線。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/reinforcement-learning-from-human-feedback-rlhf" target="_blank" rel="noopener">基於人類回饋的強化學習(RLHF)</a></p></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為只有人工偏好模型會被黑、規則獎勵安全，實際模型會去攻擊判定器與測試用例。規則獎勵同樣會被鑽空子，只是攻擊面從偏好模型換成了判定器。</p></li><li><p class="iv-wrong-a">看到 reward 曲線穩步上升就認為對齊訓練成功，不查留出集勝率與長度分佈。還要同時看留出集勝率與長度分佈是否同步漂移。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="什麼是蒸餾?如何用大模型構建一個強的小模型?" data-cat="t4">
 <span class="q-num">12</span>

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t8)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t8.html">AI 系統設計</a></li>
 <li aria-current="page">第 5 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">AI 系統設計 · Question 05</p>
 <h1 class="q-title">設計一個結合分類器與 LLM 的內容稽核系統。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不讓 LLM 直接審所有內容？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">成本和延遲都撐不住，且大模型對模板化違規並不比小分類器準；分層讓 LLM 只處理灰區與難例，難例準確率與整體成本都更好。</p></div></details></li><li><p class="iv-follow-q"><strong>稽核系統的一致性怎麼衡量？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定一批人工標註樣本，定期跑模型算與人的一致率和分檔混淆矩陣；分歧集中在哪一檔，就補那一檔的 rubric 與樣本。一致率低於人工之間的一致率，說明 rubric 本身有歧義。</p></div></details></li><li><p class="iv-follow-q"><strong>使用者用同音字和拆字規避怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">送入模型前做歸一化，諧音對映、拆字還原、圖片 OCR，並把新變體持續加入訓練集；只靠規則列表永遠追不上，樣本回流才是主線。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用一個 LLM prompt 覆蓋所有稽核場景，沒有分級與閾值，成本和一致性都不可控。</p></li><li><p class="iv-wrong-a">只讓模型回答是否違規，不輸出命中的政策條目與證據，出了問題無法審計，申訴時也給不出理由。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用一個 LLM prompt 覆蓋所有稽核場景，沒有分級與閾值，成本和一致性都不可控。</p></li><li><p class="iv-wrong-a">只讓模型回答是否違規，不輸出命中的政策條目與證據，出了問題無法審計，申訴時也給不出理由。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t8.html">AI 系統設計</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/meta.html">Meta</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t8q1.html">設計一個程式碼助手：倉庫索引、上下文組裝、編輯應用、評估。</a></li><li><a href="../q/t8q2.html">設計一個能執行真實動作、並可升級到人工的客服 agent。</a></li><li><a href="../q/t8q3.html">為大型商品目錄設計語義搜尋。</a></li><li><a href="../q/t8q5.html">設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1…</a></li><li><a href="../q/t8q6.html">為擁有數千張表的數倉設計一個 Text-to-SQL 系統。</a></li><li><a href="../q/t8q7.html">設計一個會議助手：錄音、說話人分離、摘要、待辦事項、整合。</a></li></ul></section>
 

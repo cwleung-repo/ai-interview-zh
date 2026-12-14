@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
 <li aria-current="page">第 4 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 內部機制與架構 · Question 04</p>
 <h1 class="q-title">什麼是多頭潛在注意力(MLA)？DeepSeek 為什麼要引入它？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>MLA 和 GQA 能疊加嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">一般不需要。MLA 已經把 KV 壓成 latent，再套 GQA 的共享頭意義不大，還會讓 kernel 和並行切分更復雜；兩者更像替代關係。</p></div></details></li><li><p class="iv-follow-q"><strong>吸收矩陣會改變數值結果嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">數學上等價，但矩陣乘的結合順序變了，浮點誤差和溢位風險隨之變化；低精度推理要確認實現用的是哪種順序，並相應調 scale。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼壓縮比對長上下文尤其關鍵？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">長上下文的 KV 隨序列線性增長，壓縮比直接決定單條請求佔多少視訊記憶體；壓縮比高一個檔，能支援的上下文或併發就同比例上升，這是 MLA 在大視窗場景最值錢的地方。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">MLA 本質上是對 K/V 做量化或稀疏化，所以能省視訊記憶體，但代價是長文生成時明顯掉點。</p></li><li><p class="iv-wrong-a">把已有的 MHA 權重做一次低秩分解就能等價轉成 MLA，不需要繼續訓練或微調。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">MLA 本質上是對 K/V 做量化或稀疏化，所以能省視訊記憶體，但代價是長文生成時明顯掉點。</p></li><li><p class="iv-wrong-a">把已有的 MHA 權重做一次低秩分解就能等價轉成 MLA，不需要繼續訓練或微調。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t0.html">LLM 內部機制與架構</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/deepseek.html">DeepSeek</a><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/meituan.html">美團</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/kv-cache-compression" target="_blank" rel="noopener">KV Cache 壓縮</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q0.html">解釋縮放點積注意力…</a></li><li><a href="../q/t0q1.html">什麼是 KV 快取？在大規模場景下它對視訊記憶體有什麼影響？請推導公式。</a></li><li><a href="../q/t0q2.html">什麼是多查詢注意力(MQA)和分組查詢注意力(GQA)…</a></li><li><a href="../q/t0q4.html">解釋 FlashAttention。它並沒有減少 FLOPs，為什麼…</a></li><li><a href="../q/t0q5.html">位元組對編碼(Byte Pair Encoding)…</a></li><li><a href="../q/t0q6.html">Transformer 中的位置編碼是什麼？它是如何演進的…</a></li></ul></section>
 

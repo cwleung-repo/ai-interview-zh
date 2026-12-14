@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t9)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t9.html">编码与数据结构</a></li>
 <li aria-current="page">第 6 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">编码与数据结构 · Question 06</p>
 <h1 class="q-title">实现 O(1) get/put 的 LRU 缓存，然后加上 TTL。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -72,14 +71,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么不用一个 dict 加时间戳就完事？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">那样无法在 O(1) 内找到最久未使用的 key，淘汰时得扫描全部条目，get/put 退化成 O(n)。大缓存下这等于每次淘汰都做一次全表扫描，完全不可接受。</p></div></details></li><li><p class="iv-follow-q"><strong>TTL 过期和 LRU 淘汰会冲突吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不冲突但互相影响：大量 key 同时过期会让缓存瞬间空掉、回源压力飙升，通常给 TTL 加随机抖动把过期打散，避免雪崩式回源。</p></div></details></li><li><p class="iv-follow-q"><strong>分布式缓存里怎么做 LRU？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">单机 LRU 只管本机内存，跨节点一致淘汰代价很高；常见做法是本地 LRU 加一致性哈希分片，接受少量重复缓存，换取可预测的延迟与更简单的实现。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用 dict 存时间戳，淘汰时全表扫描找最旧项，get/put 就不再是 O(1)。</p></li><li><p class="iv-wrong-a">以为 TTL 到期 key 会自动消失，实际要惰性删除或定期清扫，否则内存只增不减。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用 dict 存时间戳，淘汰时全表扫描找最旧项，get/put 就不再是 O(1)。</p></li><li><p class="iv-wrong-a">以为 TTL 到期 key 会自动消失，实际要惰性删除或定期清扫，否则内存只增不减。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t9.html">编码与数据结构</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t9q2.html">实现一个 KV 缓存和单步解码。</a></li><li><a href="../q/t9q3.html">从零实现 BPE 的训练与编码。</a></li><li><a href="../q/t9q4.html">在 logits 向量上实现 top-k、top-p 与温度采样。</a></li><li><a href="../q/t9q6.html">实现一个令牌桶限流器，然后让它分布式化。</a></li><li><a href="../q/t9q7.html">写一个针对 API 的异步批处理器，支持并发限制…</a></li><li><a href="../q/t9q8.html">写一个流式 SSE/JSON 解析器，能处理任意分块边界。</a></li></ul></section>
 

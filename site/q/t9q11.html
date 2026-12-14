@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t9)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t9.html">编码与数据结构</a></li>
 <li aria-current="page">第 12 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">编码与数据结构 · Question 12</p>
 <h1 class="q-title">实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -68,7 +67,9 @@ return fallback(&#x27;step budget exhausted&#x27;)</code></pre></div></details>
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>工具报错应该抛给用户还是回给模型？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先回给模型让它自我修正；只有连续失败或错误不可恢复时才升级给用户，并附上已尝试的动作与错误，而不是把原始堆栈直接丢给用户。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么防止 agent 陷入死循环？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">设 max_steps 与总超时，同时检测重复的工具加参数调用；重复出现就中断，要求换策略或直接走兜底回复，预算耗尽同样中止。</p></div></details></li><li><p class="iv-follow-q"><strong>多工具并行调用要注意什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">只并行无依赖、无副作用的调用；有写操作时串行或加锁，并保证每个 call_id 的结果正确配对回消息。配对错了模型会基于错误结果重试，越试越偏。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把步数上限交给模型在 prompt 里自觉遵守，实际它会在失败时反复重试，必须由代码强制截断。</p></li><li><p class="iv-wrong-a">工具异常直接抛给用户，模型失去自我修正的机会，一次超时就打断整轮对话，体验比慢一点更差。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把步数上限交给模型在 prompt 里自觉遵守，实际它会在失败时反复重试，必须由代码强制截断。</p></li><li><p class="iv-wrong-a">工具异常直接抛给用户，模型失去自我修正的机会，一次超时就打断整轮对话，体验比慢一点更差。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t9.html">编码与数据结构</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cognition.html">Cognition</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a><a class="iv-tag" href="../companies/meituan.html">美团</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -76,7 +77,6 @@ return fallback(&#x27;step budget exhausted&#x27;)</code></pre></div></details>
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/ai-agent-loop" target="_blank" rel="noopener">AI Agent 循环</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t9q8.html">写一个流式 SSE/JSON 解析器，能处理任意分块边界。</a></li><li><a href="../q/t9q9.html">实现一个带重叠、且绝不切断语义单元的文本分块器。</a></li><li><a href="../q/t9q10.html">在嵌入上实现余弦相似度检索，然后解释为什么你最终不会直接上线它。</a></li></ul></section>
 

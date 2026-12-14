@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t7)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t7.html">多模态语音与音频 AI</a></li>
 <li aria-current="page">第 10 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">多模态语音与音频 AI · Question 10</p>
 <h1 class="q-title">如何在一个索引中对图像、视频和文本构建多模态检索？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>CLIP 类模型为什么查不了具体型号？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它学的是整体语义对齐，对细小文字与数字不敏感；型号、错误码这类查询要靠 OCR 文本索引与 BM25 兜住，而不是调 CLIP。</p></div></details></li><li><p class="iv-follow-q"><strong>视频片段级索引怎么切？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按场景变化或固定时长切片，每片取代表帧加字幕文本共同嵌入；切片太长会稀释语义，太短又会丢上下文，通常按内容节奏调，切片长度本身就是超参。</p></div></details></li><li><p class="iv-follow-q"><strong>跨模态检索怎么评估才算完整？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">除 recall@k 还要看定位准确率（时间码或 bbox 是否对）、权限违规率与罕见实体子集；只报平均 recall 会掩盖定位失败。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只用 CLIP 向量检索图片与视频，遇到型号、错误码这类精确词就查不到，也不做 OCR 索引。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只用 CLIP 向量检索图片与视频，遇到型号、错误码这类精确词就查不到，也不做 OCR 索引。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t7.html">多模态语音与音频 AI</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-do-image-embeddings-work" target="_blank" rel="noopener">图像嵌入是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t7q6.html">在生产 ASR 系统中如何处理语码转换…</a></li><li><a href="../q/t7q7.html">解释流式 TTS 的分块与抖动缓冲(jitter buffer)…</a></li><li><a href="../q/t7q8.html">设计一个说话人分离(diarisation)…</a></li></ul></section>
 

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t3)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t3.html">Agent 與工具呼叫</a></li>
 <li aria-current="page">第 2 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Agent 與工具呼叫 · Question 02</p>
 <h1 class="q-title">在 agent 迴圈中，你如何處理工具呼叫錯誤、超時和重試？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼重試必須配冪等鍵？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">超時可能意味著服務端已經成功，只是響應沒回來。沒有冪等鍵的重試會重複產生副作用，比如重複扣款或重複發貨，比直接失敗更難收拾。</p></div></details></li><li><p class="iv-follow-q"><strong>模型收到錯誤後該怎麼用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">讓它區分改引數、換工具、放棄並說明三類路徑。錯誤文字要寫清欄位名與約束，否則它只會原樣重試，把一次錯誤變成一串錯誤，還多燒一輪預算。</p></div></details></li><li><p class="iv-follow-q"><strong>哪些錯誤不該重試？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">引數校驗失敗、權限不足、業務規則拒絕都不該重試。重試只會放大延遲，還可能觸發下游風控，讓本來可以恢復的錯誤變成封禁或重複扣款。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有工具失敗都重試三次就能提高成功率，不必區分錯誤型別，重試總比不試要好，實際上只會把該放棄的錯誤拖到超時。</p></li><li><p class="iv-wrong-a">工具報錯時應該把原始堆疊完整回傳給模型，讓它自己判斷怎麼修，資訊給得越多越好，包括內部路徑和金鑰片段。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有工具失敗都重試三次就能提高成功率，不必區分錯誤型別，重試總比不試要好，實際上只會把該放棄的錯誤拖到超時。</p></li><li><p class="iv-wrong-a">工具報錯時應該把原始堆疊完整回傳給模型，讓它自己判斷怎麼修，資訊給得越多越好，包括內部路徑和金鑰片段。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t3.html">Agent 與工具呼叫</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/cognition.html">Cognition</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/ai-agent-loop" target="_blank" rel="noopener">AI Agent 迴圈</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t3q0.html">解釋 ReAct 模式，以及相比單純的思維鏈…</a></li><li><a href="../q/t3q2.html">結構化輸出與函式呼叫(function calling)有什麼區別？</a></li><li><a href="../q/t3q3.html">什麼是 MCP(Model Context Protocol)…</a></li><li><a href="../q/t3q4.html">工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 sc…</a></li></ul></section>
 

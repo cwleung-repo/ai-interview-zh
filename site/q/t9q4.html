@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t9)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t9.html">编码与数据结构</a></li>
 <li aria-current="page">第 5 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">编码与数据结构 · Question 05</p>
 <h1 class="q-title">在 logits 向量上实现 top-k、top-p 与温度采样。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -69,7 +68,9 @@ next_token = sorted_idx.gather(-1, choice)</code></pre></div></details>
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>温度能改变 token 的排序吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能，温度是单调变换，只改分布的陡峭程度；两个 token 的相对大小不变，变的是采样落到谁头上的概率，排序本身不动，所以别指望靠降温把错 token 排到第一。</p></div></details></li><li><p class="iv-follow-q"><strong>top-p 和 top-k 一起用，先做哪个？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先 top-k 再 top-p，两者都作用在分数上、互不冲突；反过来也行，但 top-p 阈值会因 k 截断而改变含义，需重新归一化。</p></div></details></li><li><p class="iv-follow-q"><strong>温度设为 0 还走采样会怎样？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a"><code>logits/0</code> 得到 inf 或 NaN，softmax 后是 NaN 或全零；正确做法是直接 argmax，或用极小正数接受近贪心行为。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为温度越高输出越有创造力，超过适当范围后只是更随机，事实错误率同步上升，多样性应靠 top-p 调。</p></li><li><p class="iv-wrong-a">以为 top-p 的 p 越大输出越确定，实际 p 越大保留的候选集合越大、输出越随机。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为温度越高输出越有创造力，超过适当范围后只是更随机，事实错误率同步上升，多样性应靠 top-p 调。</p></li><li><p class="iv-wrong-a">以为 top-p 的 p 越大输出越确定，实际 p 越大保留的候选集合越大、输出越随机。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t9.html">编码与数据结构</a> 主题页刷同类题；动手推导时配合 <a href="../labs/sampling.html">采样实验室</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/apple.html">Apple</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -78,7 +79,6 @@ next_token = sorted_idx.gather(-1, choice)</code></pre></div></details>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-temperature-control-llm-output" target="_blank" rel="noopener">温度如何控制 LLM 的输出？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-do-top-k-and-top-p-sampling-work" target="_blank" rel="noopener">Top-k 与 Top-p 采样是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
 
-<section class="iv-related"><h2>相关可视化</h2><ul><li><a href="../labs/sampling.html">采样实验室</a></li></ul></section>
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t9q1.html">实现多头注意力，然后把它改造成分组查询注意力。</a></li><li><a href="../q/t9q2.html">实现一个 KV 缓存和单步解码。</a></li><li><a href="../q/t9q3.html">从零实现 BPE 的训练与编码。</a></li><li><a href="../q/t9q5.html">实现 O(1) get/put 的 LRU 缓存，然后加上 TTL。</a></li><li><a href="../q/t9q6.html">实现一个令牌桶限流器，然后让它分布式化。</a></li><li><a href="../q/t9q7.html">写一个针对 API 的异步批处理器，支持并发限制…</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">复制本页链接</button>

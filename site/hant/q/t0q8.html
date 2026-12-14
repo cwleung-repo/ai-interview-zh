@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
 <li aria-current="page">第 9 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 內部機制與架構 · Question 09</p>
 <h1 class="q-title q-long">Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不同？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼是 6ND？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">前向每個引數每個 token 約 2 次乘加，反向約 4 次，合計約 6 次浮點運算；這是粗略但夠用的估算，實際會受注意力部分影響。</p></div></details></li><li><p class="iv-follow-q"><strong>過度訓練有上限嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">有。資料重複到一定輪次後收益迅速衰減，小模型容量也有限，loss 會先飽和；所以過度訓練通常伴隨資料清洗和配比最佳化，而不是單純堆量。</p></div></details></li><li><p class="iv-follow-q"><strong>MoE 的資料引數比怎麼算？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用啟用引數算 FLOPs、用總引數算視訊記憶體，兩者不是一回事；按總參套 20 倍會高估資料需求，按啟用參套又低估容量，實踐中以實測 loss 曲線為準。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Chinchilla 證明模型越大越好、資料量不重要，所以應該優先把引數堆上去。</p></li><li><p class="iv-wrong-a">每引數 20 token 是通用硬規則，任何規模、任何部署場景都應當照這個比例配比。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Chinchilla 證明模型越大越好、資料量不重要，所以應該優先把引數堆上去。</p></li><li><p class="iv-wrong-a">每引數 20 token 是通用硬規則，任何規模、任何部署場景都應當照這個比例配比。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t0.html">LLM 內部機制與架構</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q5.html">位元組對編碼(Byte Pair Encoding)…</a></li><li><a href="../q/t0q6.html">Transformer 中的位置編碼是什麼？它是如何演進的…</a></li><li><a href="../q/t0q7.html">解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長…</a></li><li><a href="../q/t0q9.html">什麼是混合專家(mixture-of-experts)…</a></li><li><a href="../q/t0q10.html">解釋預訓練、監督微調與偏好最佳化之間的區別。</a></li><li><a href="../q/t0q11.html">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</a></li></ul></section>
 

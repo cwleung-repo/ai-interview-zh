@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t9)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t9.html">編碼與資料結構</a></li>
 <li aria-current="page">第 2 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">編碼與資料結構 · Question 02</p>
 <h1 class="q-title">實現多頭注意力，然後把它改造成分組查詢注意力。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -64,7 +63,9 @@ out = attention(q, k, v).transpose(1, 2).reshape(B, T, d)</code></pre></div></de
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GQA 和 MQA 的區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">MQA 是 GQA 的極端，H_kv=1，所有 Q 頭共享一份 KV，快取最省但質量損失最大；GQA 取中間值，按組共享。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼少讀 KV 比少算 FLOPs 重要？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">decode 每步只算一個 token，算力利用率低，瓶頸是讀 KV 的視訊記憶體頻寬；少讀一半 KV 只減少 KV 那部分頻寬；端到端加速取決於 KV 在總讀取量裡的佔比，權重讀取仍然固定，算力本來不是瓶頸。</p></div></details></li><li><p class="iv-follow-q"><strong>repeat_interleave 和 repeat 有什麼區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">repeat 整體複製序列得到 k0,k1,k0,k1；repeat_interleave 按元素重複得到 k0,k0,k1,k1，後者才和 Q 的分組順序對上。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 GQA 要把 Q 的頭數也減少，其實 Q 仍是 H 個頭，只是 K/V 按組共享，輸出維度不變。</p></li><li><p class="iv-wrong-a">以為 repeat_interleave 之後 KV 快取就變小了，repeat 本身是複製，省的是快取份數不是執行時副本。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 GQA 要把 Q 的頭數也減少，其實 Q 仍是 H 個頭，只是 K/V 按組共享，輸出維度不變。</p></li><li><p class="iv-wrong-a">以為 repeat_interleave 之後 KV 快取就變小了，repeat 本身是複製，省的是快取份數不是執行時副本。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t9.html">編碼與資料結構</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/meituan.html">美團</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -72,7 +73,6 @@ out = attention(q, k, v).transpose(1, 2).reshape(B, T, d)</code></pre></div></de
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/multi-head-attention-in-transformers" target="_blank" rel="noopener">Transformer 中的多頭注意力</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/grouped-query-attention" target="_blank" rel="noopener">分組查詢注意力</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t9q0.html">用 NumPy 或 PyTorch 從零實現帶因果掩碼的縮放點積注意…</a></li><li><a href="../q/t9q2.html">實現一個 KV 快取和單步解碼。</a></li><li><a href="../q/t9q3.html">從零實現 BPE 的訓練與編碼。</a></li><li><a href="../q/t9q4.html">在 logits 向量上實現 top-k、top-p 與溫度取樣。</a></li></ul></section>
 

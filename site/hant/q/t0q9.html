@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
 <li aria-current="page">第 10 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 內部機制與架構 · Question 10</p>
 <h1 class="q-title q-long">什麼是混合專家(mixture-of-experts)架構？它如何在不增加 FLOPs 的前提下擴充套件模型容量？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>top-k 裡的 k 一般取多少？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">常見是 2，兼顧質量與通訊量；k 越大啟用算力越高、路由越穩，但 all-to-all 和頻寬壓力也上升，需要按硬體實測。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 MoE 推理時 batch 越大越划算？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每個 token 只走少數專家，batch 小時被選中的專家各自分不到多少 token，權重讀取攤不薄；batch 大了每個專家的矩陣乘才填得滿。</p></div></details></li><li><p class="iv-follow-q"><strong>輔助損失和容量因子各自解決什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">輔助損失鼓勵路由機率均勻，避免少數專家過載；容量因子限制單專家能接收的 token 數，防止視訊記憶體和算力尖峰。前者管訓練質量，後者管工程穩定。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">MoE 的總引數量就是每 token 的計算量，所以 47B 的模型每步要算 47B。</p></li><li><p class="iv-wrong-a">MoE 在同啟用量下一定比稠密模型推理更快，因為它每步只啟用少數專家，通訊可以忽略。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">MoE 的總引數量就是每 token 的計算量，所以 47B 的模型每步要算 47B。</p></li><li><p class="iv-wrong-a">MoE 在同啟用量下一定比稠密模型推理更快，因為它每步只啟用少數專家，通訊可以忽略。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t0.html">LLM 內部機制與架構</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/deepseek.html">DeepSeek</a><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/zhipu.html">Zhipu AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/mixture-of-experts" target="_blank" rel="noopener">混合專家(Mixture of Experts)詳解</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q6.html">Transformer 中的位置編碼是什麼？它是如何演進的…</a></li><li><a href="../q/t0q7.html">解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長…</a></li><li><a href="../q/t0q8.html">Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不…</a></li><li><a href="../q/t0q10.html">解釋預訓練、監督微調與偏好最佳化之間的區別。</a></li><li><a href="../q/t0q11.html">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</a></li><li><a href="../q/t0q12.html">長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)…</a></li></ul></section>
 

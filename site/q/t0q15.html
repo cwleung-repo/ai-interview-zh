@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t0.html">LLM 内部机制与架构</a></li>
 <li aria-current="page">第 16 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 内部机制与架构 · Question 16</p>
 <h1 class="q-title q-long">请逐张量地讲一遍仅解码器(decoder-only)Transformer 的一次前向传播都发生了什么。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -61,7 +60,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 embedding 查表不算矩阵乘？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每个 token id 只取一行，是内存 gather，没有乘加；这也是大词表下 embedding 参数大、却不拖慢前向的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>GQA 下 Q、K、V 的形状分别是什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Q 是 [B,T,H,d_head]，K、V 是 [B,T,H_kv,d_head]；算分数前把 K、V 在头维复制到 H 份，或用 kernel 内广播，避免实际复制。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 softmax 要留在 fp32？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">exp 和求和在小数值上对精度敏感，bf16 只有 8 位尾数，长序列累加会明显偏差；fp32 累加再写回 bf16，是精度与速度的折中。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">embedding 查表是一次矩阵乘，所以它的成本必须按 FLOPs 和参数量来算。</p></li><li><p class="iv-wrong-a">推理时每层都要重新计算历史 token 的 K、V，KV cache 只是优化显存。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">embedding 查表是一次矩阵乘，所以它的成本必须按 FLOPs 和参数量来算。</p></li><li><p class="iv-wrong-a">推理时每层都要重新计算历史 token 的 K、V，KV cache 只是优化显存。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t0.html">LLM 内部机制与架构</a> 主题页刷同类题；动手推导时配合 <a href="../labs/attention.html">注意力热力图</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -70,7 +71,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/decoding-transformer-architecture" target="_blank" rel="noopener">解读 Transformer 架构</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
 
-<section class="iv-related"><h2>相关可视化</h2><ul><li><a href="../labs/attention.html">注意力热力图</a></li></ul></section>
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q12.html">长上下文中的&quot;中间遗忘&quot;(lost-in-the-middle)…</a></li><li><a href="../q/t0q13.html">为什么现代 Transformer 把 LayerNorm 放在每个…</a></li><li><a href="../q/t0q14.html">解释 SwiGLU，以及为什么门控激活在现代 LLM 的 MLP 模…</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">复制本页链接</button>

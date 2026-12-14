@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t8)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t8.html">AI 系統設計</a></li>
 <li aria-current="page">第 10 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">AI 系統設計 · Question 10</p>
 <h1 class="q-title">為面向數億使用者的消費級聊天助手設計服務棧。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -57,10 +56,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-answer-body iv-prose"><ul><li>無狀態閘道器 + 有狀態會話儲存，便於水平擴充套件與故障遷移。</li><li>推理池按模型分叢集，獨立擴縮容；熱門模型做字首快取與預熱。</li><li>降級：模型過載時切小模型/排隊/限制長度，而不是直接 500。</li><li>成本：按會話與功能拆分，設定每使用者配額與濫用檢測。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼用 SSE 而不是 WebSocket？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">文字流是單向的，SSE 走普通 HTTP 更容易過代理與 CDN，也好做限流與快取；需要上行、打斷或語音時才值得上 WebSocket。</p></div></details></li><li><p class="iv-follow-q"><strong>會話狀態放閘道器記憶體有什麼問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">例項一被回收或有狀態就無法水平擴充套件，故障時會話直接丟失；外接到按 user_id 分片的儲存，閘道器才能無狀態滾動升級與多副本分攤。</p></div></details></li><li><p class="iv-follow-q"><strong>數億使用者下怎麼控推理成本？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">分層：免費使用者走小模型與更短上下文，付費使用者走大模型；快取高頻問答，並按功能拆預算，盯住單會話成本的長尾而不是均值，均值會掩蓋極端使用者。</p></div></details></li></ol></section>
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼用 SSE 而不是 WebSocket？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">文字流是單向的，SSE 走普通 HTTP 更容易過代理與 CDN，也好做限流與快取；需要上行、打斷或語音時才值得上 WebSocket。</p></div></details></li><li><p class="iv-follow-q"><strong>會話狀態放閘道器記憶體有什麼問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">實例一被回收或有狀態就無法水平擴充套件，故障時會話直接丟失；外接到按 user_id 分片的儲存，閘道器才能無狀態滾動升級與多副本分攤。</p></div></details></li><li><p class="iv-follow-q"><strong>數億使用者下怎麼控推理成本？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">分層：免費使用者走小模型與更短上下文，付費使用者走大模型；快取高頻問答，並按功能拆預算，盯住單會話成本的長尾而不是均值，均值會掩蓋極端使用者。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">等模型把整段回答生成完再一次性返回，首 token 延遲變成總延遲，長回答的體驗直接崩掉。</p></li><li><p class="iv-wrong-a">把會話歷史存在閘道器程序記憶體裡，例項重啟或擴容後使用者就丟上下文，也沒法多副本分攤流量。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">等模型把整段回答生成完再一次性返回，首 token 延遲變成總延遲，長回答的體驗直接崩掉。</p></li><li><p class="iv-wrong-a">把會話歷史存在閘道器程序記憶體裡，實例重啟或擴容後使用者就丟上下文，也沒法多副本分攤流量。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t8.html">AI 系統設計</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.substack.com/p/inside-chatgpt-what-happens-after" target="_blank" rel="noopener">深入 ChatGPT：按下回車之後會發生什麼</a><span class="iv-src">Substack</span></li><li><a href="https://outcomeschool.com/blog/llm-inference-optimization" target="_blank" rel="noopener">LLM 推理最佳化</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t8q6.html">為擁有數千張表的數倉設計一個 Text-to-SQL 系統。</a></li><li><a href="../q/t8q7.html">設計一個會議助手：錄音、說話人分離、摘要、待辦事項、整合。</a></li><li><a href="../q/t8q8.html">設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。</a></li></ul></section>
 

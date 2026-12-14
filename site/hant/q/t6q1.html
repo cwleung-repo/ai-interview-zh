@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t6)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t6.html">安全安保與負責任 AI</a></li>
 <li aria-current="page">第 2 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">安全安保與負責任 AI · Question 02</p>
 <h1 class="q-title q-long">講講 LLM 應用的 OWASP Top 10，以及哪些在實踐中真的會造成危害。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼“過度代理”經常排在注入之後？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">注入是入口，過度代理是放大器。沒有過寬權限，注入最多騙出一段錯文字；有了寫介面與出網能力，同樣的注入就變成資料外洩或破壞動作，危害等級直接跳一檔。</p></div></details></li><li><p class="iv-follow-q"><strong>輸出未淨化具體會造成什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">把模型輸出直接拼進 SQL、HTML、shell 或模板，等於讓模型成為注入入口。使用者可透過被投毒的檢索內容影響輸出，進而讀寫資料庫、執行命令或竊取會話。</p></div></details></li><li><p class="iv-follow-q"><strong>如果只能先修一項，你選哪個？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先收緊工具與出站權限，它能一次性切斷多條危害鏈；過濾與分類器可以迭代，權限事故往往不可逆，修復成本也最高，且常牽涉架構改動。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 OWASP LLM Top 10 當成合規清單一次性打勾，而不按影響與可能性排序。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 1 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 OWASP LLM Top 10 當成合規清單一次性打勾，而不按影響與可能性排序。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t6.html">安全安保與負責任 AI</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><span class="iv-tag">未標註公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源倉庫沒有標註具體公司，可按主題瀏覽相近的題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t6q0.html">什麼是提示注入(直接與間接)？你的分層防禦是什麼？</a></li><li><a href="../q/t6q2.html">越獄(jailbreaking)和對抗性提示…</a></li><li><a href="../q/t6q3.html">為面向消費者的助手設計護欄。輸入過濾、輸出過濾，還是兩者都用？</a></li><li><a href="../q/t6q4.html">什麼是 Constitutional AI？它與 RLHF 有何不同…</a></li></ul></section>
 

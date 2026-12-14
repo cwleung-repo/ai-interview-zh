@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t6)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t6.html">安全安保与负责任 AI</a></li>
 <li aria-current="page">第 4 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">安全安保与负责任 AI · Question 04</p>
 <h1 class="q-title">为面向消费者的助手设计护栏。输入过滤、输出过滤，还是两者都用？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>流式输出怎么做输出过滤？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按句或固定窗口增量判定，命中即截断并替换为安全话术，同时清空已发送缓冲；不能等全文，否则用户已经看到违规前缀，撤回也来不及。</p></div></details></li><li><p class="iv-follow-q"><strong>误拒率和漏放率怎么权衡？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先按危害定漏放的硬上限，再在满足上限的阈值区间里选误拒最低的点；高风险场景可加人工复核，把误拒成本转移到流程而不是模型。</p></div></details></li><li><p class="iv-follow-q"><strong>护栏会不会让模型变得没用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会，如果只在输入侧加硬规则。做法是把策略放在输出侧与工具权限上，让正常请求尽量走通，边界案例走升级流程而不是硬拒，否则用户会用脚投票。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为加了输入过滤就完成护栏，忽略输出侧检查与工具权限控制，也忽略流式输出的截断。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为加了输入过滤就完成护栏，忽略输出侧检查与工具权限控制，也忽略流式输出的截断。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t6.html">安全安保与负责任 AI</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/sierra.html">Sierra</a><a class="iv-tag" href="../companies/character-ai.html">Character.AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-do-llm-guardrails-work" target="_blank" rel="noopener">LLM 护栏是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t6q0.html">什么是提示注入(直接与间接)？你的分层防御是什么？</a></li><li><a href="../q/t6q1.html">讲讲 LLM 应用的 OWASP Top 10，以及哪些在实践中真的…</a></li><li><a href="../q/t6q2.html">越狱(jailbreaking)和对抗性提示…</a></li><li><a href="../q/t6q4.html">什么是 Constitutional AI？它与 RLHF 有何不同…</a></li><li><a href="../q/t6q5.html">如何防止一个拥有工具访问权限的 agent 通过恶意网页外泄数据？</a></li><li><a href="../q/t6q6.html">如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？</a></li></ul></section>
 

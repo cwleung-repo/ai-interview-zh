@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t5)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t5.html">评估与可观测性</a></li>
 <li aria-current="page">第 2 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">评估与可观测性 · Question 02</p>
 <h1 class="q-title">当没有标注真值、专家又很贵时，如何构建评估集？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>模型生成的标注能直接用吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能直接用。要先定义指南、让模型按指南产出，再由专家抽检与仲裁；同时记录模型版本，否则标准会随模型换代悄悄漂移。标注者只看指南、不看模型身份，能减少先验偏见。</p></div></details></li><li><p class="iv-follow-q"><strong>评估集多大才够？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">取决于要检测的最小差异：要分辨几个点的提升，每个子类都需要足够样本并先算功效；分层后每层至少几十条，总体常从数百条起步再按方差扩。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么防止评估集被教会？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">评估集不进训练、不公开细节、定期换新题并保留私有 holdout；反复按同一评估集调 prompt 会把评估集变成训练集，需要另留一份盲测。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为评估集越大越好，直接拿线上日志全量当评估集，结果被头部意图淹没、长尾测不到。</p></li><li><p class="iv-wrong-a">让生成候选的同一个模型给自己打分并直接当真值，等于用同一份偏差验证同一份偏差。一致率高只说明它自洽。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为评估集越大越好，直接拿线上日志全量当评估集，结果被头部意图淹没、长尾测不到。</p></li><li><p class="iv-wrong-a">让生成候选的同一个模型给自己打分并直接当真值，等于用同一份偏差验证同一份偏差。一致率高只说明它自洽。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t5.html">评估与可观测性</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/harvey.html">Harvey</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t5q0.html">设计一个 LLM-as-judge 评估。…</a></li><li><a href="../q/t5q2.html">在生产 RAG 系统中，如何检测和度量幻觉？</a></li><li><a href="../q/t5q3.html">设计一个回归门禁，用来决定 prompt 或模型改动能否上线。</a></li><li><a href="../q/t5q4.html">为什么基准分数提升了，用户却说系统变差了？请列举原因。</a></li></ul></section>
 

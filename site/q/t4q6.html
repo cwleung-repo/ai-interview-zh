@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t4.html">微调后训练与对齐</a></li>
 <li aria-current="page">第 7 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微调后训练与对齐 · Question 07</p>
 <h1 class="q-title">什么是灾难性遗忘？微调时如何缓解？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>LoRA 是不是就不会遗忘？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。低秩约束只减少可漂移的方向，步数多、学习率大、数据单一照样会忘；只是同等预算下通常比全量微调轻，仍需分层探针验证。</p></div></details></li><li><p class="iv-follow-q"><strong>混多少通用数据合适？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">没有固定值，取决于领域偏离程度：领域语料与通用分布差得越远，通用数据占比要越高，常见从一成起调，以通用探针不掉点为约束。</p></div></details></li><li><p class="iv-follow-q"><strong>模型融合真能恢复能力吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在权重空间接近、任务不冲突时有效，任务算术能加回通用能力的方向；但融合会稀释目标任务收益，需要用验证集搜索插值系数，而不是固定比例。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把微调后通用能力下降当成评估噪声，实际是参数漂移造成的系统性遗忘，需要分层探针确认。</p></li><li><p class="iv-wrong-a">以为 LoRA 冻结基座所以完全不会灾难性遗忘，忽略了低秩约束只是减缓漂移。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把微调后通用能力下降当成评估噪声，实际是参数漂移造成的系统性遗忘，需要分层探针确认。</p></li><li><p class="iv-wrong-a">以为 LoRA 冻结基座所以完全不会灾难性遗忘，忽略了低秩约束只是减缓漂移。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t4.html">微调后训练与对齐</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/continual-learning-in-llms" target="_blank" rel="noopener">LLM 中的持续学习</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t4q3.html">从数学上解释 LoRA 的分解。它为什么有效？如何选择秩 r？</a></li><li><a href="../q/t4q4.html">QLoRA 是如何实现显存降低的？它的量化权衡是什么？</a></li><li><a href="../q/t4q5.html">比较 LoRA、prefix tuning…</a></li><li><a href="../q/t4q7.html">提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。</a></li><li><a href="../q/t4q8.html">做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU…</a></li><li><a href="../q/t4q9.html">什么是 RLVR(可验证奖励的 RL)？它在哪些方面优于学习式奖励模…</a></li></ul></section>
 

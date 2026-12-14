@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t4.html">微调后训练与对齐</a></li>
 <li aria-current="page">第 12 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微调后训练与对齐 · Question 12</p>
 <h1 class="q-title">什么是蒸馏？如何用大模型构建一个强的小模型？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>没有教师 logits 怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">只能做序列蒸馏：用教师生成的答案与推理链做 SFT。信息量少一截，但可用更多样的采样、更严的数据筛选与更长的高质量轨迹来弥补。</p></div></details></li><li><p class="iv-follow-q"><strong>蒸馏会让学生学到教师的坏习惯吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会，包括啰嗦、过度 hedging、错误的自信表达。要过滤低质量轨迹、约束长度与风格，并人工抽检确认学生不是照搬句式。</p></div></details></li><li><p class="iv-follow-q"><strong>蒸馏和继续预训练怎么选？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">蒸馏适合把已有能力搬到更小的模型，成本低、目标明确；继续预训练适合注入新领域语料。两者可叠加，但继续预训练后仍需重新对齐或蒸馏。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为蒸馏等同于用教师答案做 SFT，忽略了软标签里类间相似性携带的额外信息。</p></li><li><p class="iv-wrong-a">把教师的所有输出不加筛选直接拿去训练：错误轨迹与超长样本会被一并学进去，蒸馏后很难纠回来。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为蒸馏等同于用教师答案做 SFT，忽略了软标签里类间相似性携带的额外信息。</p></li><li><p class="iv-wrong-a">把教师的所有输出不加筛选直接拿去训练：错误轨迹与超长样本会被一并学进去，蒸馏后很难纠回来。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t4.html">微调后训练与对齐</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-knowledge-distillation-work" target="_blank" rel="noopener">知识蒸馏是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t4q8.html">做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU…</a></li><li><a href="../q/t4q9.html">什么是 RLVR(可验证奖励的 RL)？它在哪些方面优于学习式奖励模…</a></li><li><a href="../q/t4q10.html">解释 RLHF 中的奖励黑客(reward hacking)…</a></li></ul></section>
 

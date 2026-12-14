@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>為實時語音 agent 做延遲預算：VAD、ASR、LLM… · 多模態語音與音訊 AI · AI 工程面試題庫</title>
-<meta name="description" content="為實時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？">
+<title>為即時語音 agent 做延遲預算：VAD、ASR、LLM… · 多模態語音與音訊 AI · AI 工程面試題庫</title>
+<meta name="description" content="為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="../assets/site.css">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為實時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為實時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？", "acceptedAnswer": {"@type": "Answer", "text": "實時語音的延遲預算通常按端到端 800 ms–1.2 s 設計：VAD 100–200 ms、ASR 150–300 ms（流式部分結果）、LLM 首 token 200–400 ms、TTS 首包 100–200 ms、網路往返 50–150 ms。時間主要花在 LLM 首 token 和 TTS 首包上，所以要做流式與預合成。"}}]}</script></head>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？", "acceptedAnswer": {"@type": "Answer", "text": "即時語音的延遲預算通常按端到端 800 ms–1.2 s 設計：VAD 100–200 ms、ASR 150–300 ms（流式部分結果）、LLM 首 token 200–400 ms、TTS 首包 100–200 ms、網路往返 50–150 ms。時間主要花在 LLM 首 token 和 TTS 首包上，所以要做流式與預合成。"}}]}</script></head>
 <body>
 <a class="skip-link" href="#main">跳到主要內容</a>
 <header class="site-header"><div class="header-inner">
@@ -28,13 +28,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t7)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t7.html">多模態語音與音訊 AI</a></li>
 <li aria-current="page">第 3 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">多模態語音與音訊 AI · Question 03</p>
-<h1 class="q-title q-long">為實時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？</h1>
+<h1 class="q-title q-long">為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
 <span class="iv-min">2 家公司出現</span>
@@ -45,13 +44,13 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-prompt" aria-labelledby="prompt">
 <h2 id="prompt" class="iv-label">題目</h2>
-<div class="iv-prompt-body"><p>為實時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？</p></div>
+<div class="iv-prompt-body"><p>為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>實時語音的延遲預算通常按端到端 800 ms–1.2 s 設計：VAD 100–200 ms、ASR 150–300 ms（流式部分結果）、LLM 首 token 200–400 ms、TTS 首包 100–200 ms、網路往返 50–150 ms。時間主要花在 LLM 首 token 和 TTS 首包上，所以要做流式與預合成。</p></div></details>
+<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>即時語音的延遲預算通常按端到端 800 ms–1.2 s 設計：VAD 100–200 ms、ASR 150–300 ms（流式部分結果）、LLM 首 token 200–400 ms、TTS 首包 100–200 ms、網路往返 50–150 ms。時間主要花在 LLM 首 token 和 TTS 首包上，所以要做流式與預合成。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>預算怎麼分</h3><p>端到端目標通常按 800 ms 到 1.2 s 設計；一次典型拆解：endpointing 200 ms + 上行 50 ms + ASR 最終結果 100 ms + LLM 首 token 300 ms + TTS 首包 100 ms + 下行 50 ms = 800 ms。這裡把網路按單程計；p95 與弱網要另算，不能拿平均值當 SLA。每一段都要並行或提前啟動，任何地方序列等待都會直接超標。</p><h3>瓶頸在首包</h3><p>使用者感知的是“多久有反應”，不是“總共說了多久”。LLM 首 token 與 TTS 首包決定體感，總時長隻影響耐心。最佳化順序應該是先壓這兩段，再考慮整體吞吐；反過來做，指標好看但使用者仍然覺得慢。把首 token 與首包分開打點，才知道該壓哪一段。</p><h3>怎麼壓</h3><p>ASR 用流式部分結果提前觸發 LLM，但要用穩定度閾值控制誤觸發；系統提示儘量短、限制輸出長度；TTS 按句流式合成，常用開場白預合成快取。每一段都要能邊出邊用，而不是等完整結果再交給下一段。預合成要按場景分桶，否則快取命中率會很低，等於白做。</p><h3>權衡</h3><p>提前觸發會帶來誤觸發與重複回答，需要回滾機制；過度壓縮提示會掉質量；快取犧牲個性化。延遲最佳化本質是在體驗、正確率與成本之間找一個可接受的點，把所有指標都壓到最低通常換來的是更差的回答和更高的成本。這些取捨要寫進產品指標，否則每次評審都會重新吵一遍。</p><h3>失敗模式</h3><p>只看平均值不看 p95，線上仍會明顯示卡頓；沒有抖動緩衝，網路一抖就斷音；各段單獨最佳化但序列執行，端到端沒有改善。測量要在真實網路與真實裝置上做，實驗室裡的首包數字往往好得不可信。上線後要按裝置、網路型別與地區分別看延遲分佈，平均值會把長尾糊住。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>ASR 用流式部分結果可以提前觸發 LLM，但會增加誤觸發，需要用穩定度閾值。</li><li>TTS 首包延遲比總時長更影響體感；按句切分流式合成。</li><li>LLM 側用短系統提示、限制輸出長度、快取常用回覆模板。</li><li>要留抖動緩衝，否則網路抖動會造成斷音。</li></ul></div></details>
@@ -60,22 +59,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 TTS 首包比總時長更重要？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">使用者判斷有沒有回應只看第一聲；首包慢會被感知為系統沒反應，而總時長偏長只是語速問題，體感差異小得多，所以首包延遲要單獨做 SLA。</p></div></details></li><li><p class="iv-follow-q"><strong>流式 ASR 提前觸發 LLM 有什麼風險？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">部分結果可能被後續修正，導致答錯或重複；要用穩定度閾值與可回滾的生成策略，並在最終轉寫到達後做校正，閾值設低會頻繁誤觸發，設高又失去提前量。</p></div></details></li><li><p class="iv-follow-q"><strong>p95 超標但平均值達標，怎麼排查？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按段打點找長尾：VAD 誤判、ASR 重試、LLM 排隊與 TTS 合成排隊都可能是尖刺來源；再看 GC 與網路抖動，別隻盯模型推理；按租戶分桶還能發現個別租戶的長尾問題。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只最佳化平均延遲，忽略 p95 與抖動緩衝，線上仍會頻繁卡頓，體感比平均數字差得多。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 1 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只最佳化平均延遲，忽略 p95 與抖動緩衝，線上仍會頻繁卡頓，體感比平均數字差得多。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t7.html">多模態語音與音訊 AI</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
-<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">設計一個實時語音 AI Agent</a><span class="iv-src">Outcome School</span></li></ul>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">設計一個即時語音 AI Agent</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
 
-
-<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t7q0.html">視覺語言模型如何把影象送進 LLM：投影器…</a></li><li><a href="../q/t7q1.html">從影象到影片，會有什麼變化？</a></li><li><a href="../q/t7q3.html">為語音 agent 設計打斷(barge-in)處理。</a></li><li><a href="../q/t7q4.html">級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。</a></li><li><a href="../q/t7q5.html">在沒有唯一正確答案的情況下，如何評估 ASR 質量(超越 WER)…</a></li></ul></section>
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t7q0.html">視覺語言模型如何把影像送進 LLM：投影器…</a></li><li><a href="../q/t7q1.html">從影像到影片，會有什麼變化？</a></li><li><a href="../q/t7q3.html">為語音 agent 設計打斷(barge-in)處理。</a></li><li><a href="../q/t7q4.html">級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。</a></li><li><a href="../q/t7q5.html">在沒有唯一正確答案的情況下，如何評估 ASR 質量(超越 WER)…</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">複製本頁連結</button>
 </article>
 <nav class="iv-pager" aria-label="同主題翻頁">
-<a href="../q/t7q1.html" rel="prev"><span>上一題</span>從影象到影片，會有什麼變化？</a>
+<a href="../q/t7q1.html" rel="prev"><span>上一題</span>從影像到影片，會有什麼變化？</a>
 <a class="iv-pager-up" href="../topics/t7.html"><span>主題</span>多模態語音與音訊 AI</a>
 <a href="../q/t7q3.html" rel="next"><span>下一題</span>為語音 agent 設計打斷(barge-in)處理。</a>
 </nav>

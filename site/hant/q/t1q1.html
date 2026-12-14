@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
 <li aria-current="page">第 2 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服務與 GPU 效能 · Question 02</p>
 <h1 class="q-title">什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>連續批處理為什麼能提升吞吐？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它消除了等待最長序列的空轉和 padding 浪費，讓每個 decode step 都裝滿有效 token，同一張卡單位時間產出更多。</p></div></details></li><li><p class="iv-follow-q"><strong>搶佔時選換出還是重算？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">看字首長度和重算成本：長字首重算代價高，換出更划算；短字首直接丟棄重算更快，還能省下 PCIe 頻寬。選錯會讓搶佔變成主要開銷。</p></div></details></li><li><p class="iv-follow-q"><strong>請求數限流和 token 預算限流區別在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">請求數不反映實際負載，一個 32k prompt 抵幾十個短請求；token 預算直接約束每步的計算與視訊記憶體，才能避免長短混雜下的 OOM 和尖刺。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">連續批處理就是把請求按到達順序分批，一批全部跑完再換下一批，本質上和靜態批沒有區別。</p></li><li><p class="iv-wrong-a">連續批處理的收益來自單條推理變快，而不是 GPU 利用率提高，所以小流量下也一定有效。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">連續批處理就是把請求按到達順序分批，一批全部跑完再換下一批，本質上和靜態批沒有區別。</p></li><li><p class="iv-wrong-a">連續批處理的收益來自單條推理變快，而不是 GPU 利用率提高，所以小流量下也一定有效。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題；動手推導時配合 <a href="../labs/kv.html">KV 快取計算器</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -69,7 +70,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/continuous-batching-in-llms" target="_blank" rel="noopener">LLM 中的連續批處理</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
 
-<section class="iv-related"><h2>相關視覺化</h2><ul><li><a href="../labs/kv.html">KV 快取計算器</a></li></ul></section>
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q0.html">解釋 prefill 和 decode 兩個階段。…</a></li><li><a href="../q/t1q2.html">PagedAttention 是如何工作的？它解決了 KV 快取的什…</a></li><li><a href="../q/t1q3.html">什麼是投機解碼(speculative decoding)…</a></li><li><a href="../q/t1q4.html">解釋字首快取 / 提示快取(prompt caching)。…</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">複製本頁連結</button>

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t9)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t9.html">编码与数据结构</a></li>
 <li aria-current="page">第 8 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">编码与数据结构 · Question 08</p>
 <h1 class="q-title q-long">写一个针对 API 的异步批处理器，支持并发限制、带抖动的重试和错误隔离。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -68,14 +67,15 @@ res = await asyncio.gather(*(call(i) for i in items), return_exceptions=True)</c
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么重试要加抖动？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定退避会让所有失败 worker 在同一时刻重试，形成同步脉冲；抖动把重试打散、削平尖峰，也避免把刚恢复的下游再次打挂。</p></div></details></li><li><p class="iv-follow-q"><strong>Semaphore 和队列各自解决什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Semaphore 控制同时在途数量，有界队列控制待处理积压；只限并发不设队列上限，生产快于消费时内存会一直涨，最后被 OOM 杀掉。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么保证批处理不丢任务？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先用幂等键记录已完成项，失败项写入持久队列再重跑；进程崩溃后从检查点恢复，不必整批从头再来，也不会对同一个请求计费两次。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">对所有错误一视同仁重试三次，4xx 参数错误会被反复放大，严重时会被对方风控直接封禁。</p></li><li><p class="iv-wrong-a">用固定 sleep 控制速率，慢请求会把整批拖住，也不构成真正的并发上限，高峰期该超的还是会超。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">对所有错误一视同仁重试三次，4xx 参数错误会被反复放大，严重时会被对方风控直接封禁。</p></li><li><p class="iv-wrong-a">用固定 sleep 控制速率，慢请求会把整批拖住，也不构成真正的并发上限，高峰期该超的还是会超。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t9.html">编码与数据结构</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t9q4.html">在 logits 向量上实现 top-k、top-p 与温度采样。</a></li><li><a href="../q/t9q5.html">实现 O(1) get/put 的 LRU 缓存，然后加上 TTL。</a></li><li><a href="../q/t9q6.html">实现一个令牌桶限流器，然后让它分布式化。</a></li><li><a href="../q/t9q8.html">写一个流式 SSE/JSON 解析器，能处理任意分块边界。</a></li><li><a href="../q/t9q9.html">实现一个带重叠、且绝不切断语义单元的文本分块器。</a></li><li><a href="../q/t9q10.html">在嵌入上实现余弦相似度检索，然后解释为什么你最终不会直接上线它。</a></li></ul></section>
 

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t2)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t2.html">RAG 与检索</a></li>
 <li aria-current="page">第 6 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 与检索 · Question 06</p>
 <h1 class="q-title q-long">Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎么判断证据已经够了？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先把问题拆成待答子问题，再逐条映射到检索片段。有子问题没有任何片段支持就继续查，全覆盖才进入生成，映射表本身也是可检查的日志。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么它的延迟抖动特别大？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">轮数不固定，每轮上下文长度也不同。一次多跳查询可能三轮也可能十轮，p95 由长尾决定，平均延迟几乎没有参考价值，容量规划要按长尾算。</p></div></details></li><li><p class="iv-follow-q"><strong>多跳问题怎么分解？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先抽实体和关系，拆成有依赖的子查询；前一跳的答案作为下一跳的检索条件，而不是一次并行发出去，否则第二跳会缺关键约束，查到的都是泛泛资料。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Agentic RAG 效果更好，所以所有问答场景都应该默认使用，标准 RAG 已经过时，延迟高一点也值得。</p></li><li><p class="iv-wrong-a">让模型自己决定检索几次，不需要设步数上限，它总会自然收敛到答案，多花点预算换质量。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Agentic RAG 效果更好，所以所有问答场景都应该默认使用，标准 RAG 已经过时，延迟高一点也值得。</p></li><li><p class="iv-wrong-a">让模型自己决定检索几次，不需要设步数上限，它总会自然收敛到答案，多花点预算换质量。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/agentic-rag" target="_blank" rel="noopener">Agentic RAG</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q2.html">什么是重排序器(reranker)？何时该用它？交叉编码器…</a></li><li><a href="../q/t2q3.html">你会如何评估 RAG 流水线的质量：分别评估检索和生成？</a></li><li><a href="../q/t2q4.html">什么是 HyDE(假设文档嵌入)？它在什么时候优于标准的稠密检索？</a></li><li><a href="../q/t2q6.html">嵌入检索中的语义漂移(semantic drift)…</a></li><li><a href="../q/t2q7.html">设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。</a></li><li><a href="../q/t2q8.html">比较 HNSW、IVF-PQ 与扁平(flat)索引。…</a></li></ul></section>
 

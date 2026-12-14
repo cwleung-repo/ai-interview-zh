@@ -28,9 +28,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--t3)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li>主題</li><li aria-current="page">Agent 與工具呼叫</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Topic · T3</p>
+<p class="iv-kicker">主題</p>
 <h1>Agent 與工具呼叫</h1>
 <p class="iv-meta"><span class="iv-kind">12 道題</span><span class="iv-min">9 道附原文答案</span><span class="iv-min">12 道有本站要點</span></p>
 </header>
@@ -107,7 +107,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h3><a class="q-link" href="../q/t3q7.html">agent 如何決定是呼叫工具還是用自己的知識回答？</a></h3>
 <div class="q-tags"><span class="iv-tag">1 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
-<div class="q-answer-body"><p>靠提示與訓練共同決定：系統提示裡寫清“涉及實時/私有/精確資料必須查工具，常識和寫作可直接回答”；工具描述寫清適用條件；再用少量示例和評估集調優。模型本質上是在權衡“引數記憶的置信度”與“呼叫成本”，所以要讓不呼叫的代價可見（例如要求引用）。</p><ul><li>強制場景：時間、價格、庫存、使用者資料、內部文件——提示裡列成硬規則。</li><li>提示里加“先判斷是否需要外部資訊”這一步，比直接讓模型選工具更穩。</li><li>工具返回空/失敗時要有降級話術，不能編造。</li><li>評估：構造“該調/不該調”的二分類測試集，量化過度呼叫與漏呼叫。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-function-calling-work-in-llms" target="_blank" rel="noopener">LLM 中的函式呼叫是如何工作的？</a></p></div></details>
+<div class="q-answer-body"><p>靠提示與訓練共同決定：系統提示裡寫清“涉及即時/私有/精確資料必須查工具，常識和寫作可直接回答”；工具描述寫清適用條件；再用少量示例和評估集調優。模型本質上是在權衡“引數記憶的置信度”與“呼叫成本”，所以要讓不呼叫的代價可見（例如要求引用）。</p><ul><li>強制場景：時間、價格、庫存、使用者資料、內部文件——提示裡列成硬規則。</li><li>提示里加“先判斷是否需要外部資訊”這一步，比直接讓模型選工具更穩。</li><li>工具返回空/失敗時要有降級話術，不能編造。</li><li>評估：構造“該調/不該調”的二分類測試集，量化過度呼叫與漏呼叫。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-function-calling-work-in-llms" target="_blank" rel="noopener">LLM 中的函式呼叫是如何工作的？</a></p></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">模型只要足夠強，就會自己知道什麼時候該調工具，寫硬規則反而是多餘的限制，模型會自己權衡呼叫成本。</p></li><li><p class="iv-wrong-a">為了降低延遲，應該預設不調工具，讓模型先用引數記憶回答，答錯了再補一次檢索，這樣平均延遲最低。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="什麼能讓 agent 迴圈正確終止?如何限制成本和步數?" data-cat="t3">
 <span class="q-num">09</span>
@@ -122,7 +122,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t3q9.html">在生產系統中，如何讓 agent 的動作可逆，或至少可審計？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>把動作分成可逆與不可逆：查詢、草稿、預演可自由執行；寫入、支付、刪除必須先落“意圖記錄”（誰、要做什麼、引數、依據），執行後寫“結果記錄”，並支援撤銷（軟刪、補償事務、版本回滾）。審計日誌要不可篡改、可追溯到具體模型版本與提示。</p><ul><li>兩階段：prepare（生成計劃與影響面）→ commit（人工或策略批准後執行）。</li><li>冪等鍵 + 補償操作（取消訂單、回滾部署）讓重試安全。</li><li>審計欄位：trace_id、actor、model、prompt_version、tool、params、diff、結果。</li><li>高風險工具預設關閉，按租戶/角色白名單開啟。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只要記了日誌，出了問題就能追責，並且能把所有操作恢復到原來的狀態，不需要軟刪、補償或版本回滾。</p></li><li><p class="iv-wrong-a">把不可逆操作也做成可重試的，就能靠重試解決失敗，不需要補償事務和版本回滾，也不會產生重複副作用。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)審批。" data-cat="t3">
@@ -130,7 +130,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t3q10.html">為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)審批。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>人工審批要設計成“有足夠上下文的一次決策”：展示待執行動作、影響範圍、依據與風險，給出批准/拒絕/修改三個選項，超時預設拒絕；審批結果回寫為結構化事件，agent 繼續或終止。高風險動作強制審批，低風險可抽樣審批。</p><ul><li>審批介面要能一鍵看到 diff 和受影響物件，不能讓審批人讀一屏 JSON。</li><li>批次操作要按批次審批，但每批要有明確上限。</li><li>審批人疲勞是最大風險：閾值分級 + 抽樣 + 事後審計，而不是所有動作都彈窗。</li><li>合規：記錄審批人、時間、理由，支援事後追責。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有 agent 動作都彈窗審批最安全，能徹底避免誤操作，審批越多整體風險就越低，哪怕人已經不看了。</p></li><li><p class="iv-wrong-a">審批只要記錄誰點了透過就夠了，理由和上下文都可以省略，不影響事後追責，也不影響審計質量。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="你的 agent 跑久了之後跑偏了,還很自信地在做錯的事。請診斷。" data-cat="t3">
@@ -138,7 +138,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t3q11.html">你的 agent 跑久了之後跑偏了，還很自信地在做錯的事。請診斷。</a></h3>
 <div class="q-tags"></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>“跑偏還自信”通常是上下文汙染 + 目標漂移：早期錯誤 observation 被當作事實反覆引用、記憶寫入錯誤、工具返回被誤讀、或子目標完成後沒有回到主目標。診斷要看 trace：從哪一步開始偏離、當時的 observation 與計劃是什麼、是否有未驗證的假設被固化。</p><ul><li>常見機制：錯誤摘要進入長期記憶 → 後續每輪都基於錯誤前提；或上下文被長工具輸出擠佔，原始目標被擠出視窗。</li><li>修復：每 N 步重述目標與已完成事項（scratchpad 重寫）、對關鍵事實要求引用來源、錯誤時回滾到最後可信狀態。</li><li>加“自我檢查”步驟：讓模型列出當前假設與證據，缺證據的假設標為待驗證。</li><li>工程：限制單步 observation 長度、定期壓縮並保留原始目標、關鍵決策寫外部狀態而非依賴上下文。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">agent 跑偏時通常會表現出猶豫，從回答的置信度高低就能直接看出它已經不可靠。</p></li><li><p class="iv-wrong-a">只要底層模型足夠強，長任務裡就不會把早期的錯誤前提一路帶下去，不需要外部狀態校驗。</p></li></ul></div></details>
 </div></li></ol>

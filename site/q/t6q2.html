@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t6)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t6.html">安全安保与负责任 AI</a></li>
 <li aria-current="page">第 3 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">安全安保与负责任 AI · Question 03</p>
 <h1 class="q-title q-long">越狱(jailbreaking)和对抗性提示(adversarial prompting)有什么区别？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GCG 这类后缀优化为什么能通用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它在离散 token 序列上做梯度引导的候选替换（对 one-hot 求梯度挑 token），不是连续嵌入搜索，利用的是模型对扰动缺乏鲁棒性。迁移性来自相似模型共享表示，因此白盒攻击常能打到黑盒模型。</p></div></details></li><li><p class="iv-follow-q"><strong>多轮对话为什么比单轮更难防？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每轮都在合法地累积上下文，风险是逐步浮现的，单轮分类器看不到跨轮意图。需要在会话级做累积风险评分与状态追踪，而不是逐条判定。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么评估一个护栏的真实水平？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定攻击预算与模型版本，报 ASR、误拒率与人工红队案例，并做自适应攻击：知道护栏存在后再攻，而不是用固定语料反复跑，并把失败案例写进回归集。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为越狱和对抗性提示是同一件事，答题时只谈角色扮演一种手法，忽略后缀优化与多模态通道。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为越狱和对抗性提示是同一件事，答题时只谈角色扮演一种手法，忽略后缀优化与多模态通道。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t6.html">安全安保与负责任 AI</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/prompt-injection-in-llms" target="_blank" rel="noopener">LLM 中的提示注入</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t6q0.html">什么是提示注入(直接与间接)？你的分层防御是什么？</a></li><li><a href="../q/t6q1.html">讲讲 LLM 应用的 OWASP Top 10，以及哪些在实践中真的…</a></li><li><a href="../q/t6q3.html">为面向消费者的助手设计护栏。输入过滤、输出过滤，还是两者都用？</a></li><li><a href="../q/t6q4.html">什么是 Constitutional AI？它与 RLHF 有何不同…</a></li><li><a href="../q/t6q5.html">如何防止一个拥有工具访问权限的 agent 通过恶意网页外泄数据？</a></li></ul></section>
 

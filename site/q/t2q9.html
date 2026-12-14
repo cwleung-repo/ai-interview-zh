@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t2)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t2.html">RAG 与检索</a></li>
 <li aria-current="page">第 10 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 与检索 · Question 10</p>
 <h1 class="q-title">如何在检索流水线中处理表格、图和多栏 PDF？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>跨页表格怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按表头加续页标记合并成一张逻辑表，保留页码锚点。无法合并时每段都重复表头，避免第二段失去列语义，检索到的片段才可能被正确解读。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么聚合问题不该走 RAG？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">检索只返回局部片段，求和与比较需要全表扫描和计算。应交给 SQL 或代码执行，而不是让模型在片段上心算，那样数字几乎必错。</p></div></details></li><li><p class="iv-follow-q"><strong>图表里的数字怎么保证可靠？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">优先取底层数据表或结构化导出。只能读图时要求模型输出数值并标注不确定，再用规则或人工核对，不要直接把视觉读数写进最终答案。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">PDF 抽出文本后按段落切块就行，版面信息对检索没有影响，反正嵌入模型能理解，缺失的版面信息它会自己补全。</p></li><li><p class="iv-wrong-a">多栏 PDF 直接按字符流的顺序读就行，反正文字都在文件里，切块时也不会丢内容。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">PDF 抽出文本后按段落切块就行，版面信息对检索没有影响，反正嵌入模型能理解，缺失的版面信息它会自己补全。</p></li><li><p class="iv-wrong-a">多栏 PDF 直接按字符流的顺序读就行，反正文字都在文件里，切块时也不会丢内容。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q6.html">嵌入检索中的语义漂移(semantic drift)…</a></li><li><a href="../q/t2q7.html">设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。</a></li><li><a href="../q/t2q8.html">比较 HNSW、IVF-PQ 与扁平(flat)索引。…</a></li><li><a href="../q/t2q10.html">当底层语料持续变化时，如何保持索引新鲜？</a></li><li><a href="../q/t2q11.html">如何把生成答案中的每一项主张都归因到具体的检索片段？</a></li></ul></section>
 

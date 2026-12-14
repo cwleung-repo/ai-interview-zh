@@ -28,8 +28,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Waymo</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">AI 原生应用公司</p>
 <h1>Waymo</h1>
 <p class="iv-meta"><span class="iv-kind">12 道专属题</span><span class="iv-min">6 个板块</span><span class="iv-min">12 道有答题思路</span><span class="iv-min">0 道通用题</span></p>
@@ -39,7 +39,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="note"><h2>公开报道的面试流程</h2><p>编码筛查 → onsite：两轮编码(通常是数值/向量化的)、一轮感知或规划深度、一轮 ML 基础设施或仿真设计，以及行为面。对资深岗位，安全论证(safety case)的推理权重很高。</p></div>
 
 </div>
-
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
 <p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
@@ -69,6 +68,7 @@ last = m.cumsum(-1).argmax(-1)         # 最后有效步</code></pre></div></det
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">多模态语音与音频 AI</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q12"><span class="q-num">12</span>
 <div class="q-body"><h3>为什么要同时带激光雷达、雷达和摄像头，而不是只用摄像头？你会在哪一层做融合？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>物理互补：相机有语义无直接深度、强光黑夜雨雾失效；激光雷达几何精确黑夜可用但稀疏且怕雨雾粉尘；雷达有 Doppler 全天候但分辨率低。融合常在中层（BEV 特征）+ 目标级一致性校验，并做失效降级。</p><ul><li>相机：语义纹理丰富但无直接深度，逆光黑夜雨雾失效。</li><li>激光雷达：几何精确、黑夜可用，但稀疏、贵、怕雨雾粉尘。</li><li>雷达：Doppler 直接测速、全天候，但分辨率低噪声大。</li><li>融合层次：前融合信息多但要严格同步标定；BEV 中融合主流；后融合简单但丢信息。</li></ul></div></details></div></li></ol></section>
+
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">

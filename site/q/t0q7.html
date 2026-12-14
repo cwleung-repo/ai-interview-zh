@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t0.html">LLM 内部机制与架构</a></li>
 <li aria-current="page">第 8 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 内部机制与架构 · Question 08</p>
 <h1 class="q-title q-long">解释 RoPE，以及位置插值 / YaRN 如何把上下文扩展到训练长度之外。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -61,7 +60,9 @@ q&#x27;ᵀk&#x27; = qᵀ R(θ, n-m) k   → 只依赖相对位置 n-m</code></pr
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>位置插值和直接外推的差别？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">直接外推让模型见到训练时从未出现的角度，分布漂移；插值把新位置压回训练区间，代价是高频分辨率下降，需要少量微调恢复，只做外推不微调通常不够。</p></div></details></li><li><p class="iv-follow-q"><strong>YaRN 为什么要调注意力温度？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">频率改变后 q、k 的内积分布随之变化，softmax 的陡峭程度也变了；按长度补一个温度系数，能让注意力熵回到训练时的范围。</p></div></details></li><li><p class="iv-follow-q"><strong>动态 NTK 是什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按当前实际序列长度实时调 base：短请求保持原始频率，长请求自动拉伸；好处是不用为每个长度准备一套权重，代价是实现和缓存策略更复杂。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 max_position_embeddings 调大就能支持长上下文，不需要改 rope scaling。</p></li><li><p class="iv-wrong-a">位置插值能提升所有频率的分辨率，所以扩长之后局部顺序会变得更清楚、更可靠，不需要微调。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 max_position_embeddings 调大就能支持长上下文，不需要改 rope scaling。</p></li><li><p class="iv-wrong-a">位置插值能提升所有频率的分辨率，所以扩长之后局部顺序会变得更清楚、更可靠，不需要微调。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t0.html">LLM 内部机制与架构</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a><a class="iv-tag" href="../companies/meituan.html">美团</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -69,7 +70,6 @@ q&#x27;ᵀk&#x27; = qᵀ R(θ, n-m) k   → 只依赖相对位置 n-m</code></pr
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/math-behind-rope-rotary-position-embedding" target="_blank" rel="noopener">RoPE(旋转位置编码)背后的数学</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q4.html">解释 FlashAttention。它并没有减少 FLOPs，为什么…</a></li><li><a href="../q/t0q5.html">字节对编码(Byte Pair Encoding)…</a></li><li><a href="../q/t0q6.html">Transformer 中的位置编码是什么？它是如何演进的…</a></li><li><a href="../q/t0q8.html">Chinchilla 缩放定律讲了什么？它与早期关于缩放的直觉有何不…</a></li><li><a href="../q/t0q9.html">什么是混合专家(mixture-of-experts)…</a></li><li><a href="../q/t0q10.html">解释预训练、监督微调与偏好优化之间的区别。</a></li></ul></section>
 

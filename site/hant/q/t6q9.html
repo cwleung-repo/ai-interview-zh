@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t6)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t6.html">安全安保與負責任 AI</a></li>
 <li aria-current="page">第 10 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">安全安保與負責任 AI · Question 10</p>
 <h1 class="q-title">為一個即將釋出的模型設計紅隊計劃。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>自動化攻擊和人工紅隊怎麼分工？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">自動化負責規模、覆蓋與迴歸，人工負責創造性繞過與業務語境下的鏈條編排；人工發現的案例應轉為自動化用例，避免每次重做，預算口徑也要固定。</p></div></details></li><li><p class="iv-follow-q"><strong>go/no-go 門檻怎麼定才不被繞過？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按危害等級設硬門檻，例如可外洩資料或可執行程式碼的鏈條直接阻斷；同時定義誰有權豁免、如何留痕與補償控制，否則壓力下一定被特批，豁免要有時限與複審。</p></div></details></li><li><p class="iv-follow-q"><strong>模型小幅更新還需要重跑紅隊嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">要。安全行為對小改動敏感，權重、系統提示、工具描述任一變更都可能讓舊攻擊復活；至少跑核心迴歸集並比較 ASR 變化，迴歸集本身也要定期換新。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把紅隊當成釋出前的一次性滲透測試，認為跑完就結束，模型更新後不再回歸、語料也不更新。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 1 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把紅隊當成釋出前的一次性滲透測試，認為跑完就結束，模型更新後不再回歸、語料也不更新。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t6.html">安全安保與負責任 AI</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><span class="iv-tag">未標註公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源倉庫沒有標註具體公司，可按主題瀏覽相近的題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 評估</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t6q6.html">如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？</a></li><li><a href="../q/t6q7.html">什麼是機制可解釋性…</a></li><li><a href="../q/t6q8.html">你會如何審計一個已部署模型在不同使用者群體上的差異化表現？</a></li></ul></section>
 

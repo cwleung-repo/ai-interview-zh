@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
 <li aria-current="page">第 13 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 內部機制與架構 · Question 13</p>
 <h1 class="q-title q-long">長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)問題是什麼？如何緩解？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>把關鍵文件放最後為什麼有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模型對末尾內容有近因偏好，且末尾離生成位置最近，注意力與位置編碼的路程都最短；但指令也容易被最後的長文件淹沒，需要分段或重複指令。</p></div></details></li><li><p class="iv-follow-q"><strong>RAG 裡怎麼避免中間丟失？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先重排再截斷，只保留 top 幾篇；按相關性而非時間排序；給每段編號並要求引用；必要時分段摘要再彙總，而不是把全部原文塞進去。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 needle 測試不足以說明長上下文能力？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它只要求定位一句顯式事實，不涉及多文件整合、指代消解和干擾項排除；模型可以靠區域性匹配透過，卻在需要跨段推理時失敗，真實任務恰恰需要後者。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只要上下文視窗夠大，模型就能均勻利用其中的全部內容，中間段落和首尾一樣可靠、一樣重要。</p></li><li><p class="iv-wrong-a">把所有文件塞進 prompt 一定優於檢索，因為模型能看到的資訊更多、更不容易漏。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只要上下文視窗夠大，模型就能均勻利用其中的全部內容，中間段落和首尾一樣可靠、一樣重要。</p></li><li><p class="iv-wrong-a">把所有文件塞進 prompt 一定優於檢索，因為模型能看到的資訊更多、更不容易漏。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t0.html">LLM 內部機制與架構</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms" target="_blank" rel="noopener">LLM 中的中間遺忘問題</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q9.html">什麼是混合專家(mixture-of-experts)…</a></li><li><a href="../q/t0q10.html">解釋預訓練、監督微調與偏好最佳化之間的區別。</a></li><li><a href="../q/t0q11.html">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</a></li><li><a href="../q/t0q13.html">為什麼現代 Transformer 把 LayerNorm 放在每個…</a></li><li><a href="../q/t0q14.html">解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模…</a></li><li><a href="../q/t0q15.html">請逐張量地講一遍僅解碼器(decoder-only)…</a></li></ul></section>
 

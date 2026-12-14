@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
 <li aria-current="page">第 7 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服務與 GPU 效能 · Question 07</p>
 <h1 class="q-title q-long">比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 TP 一般不跨機？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">TP 每層都要 all-reduce，通訊頻繁且量大，只有 NVLink 這種高頻寬低延遲互聯才撐得住；跨機後通訊時間會超過計算時間。</p></div></details></li><li><p class="iv-follow-q"><strong>PP 的氣泡為什麼隨微批增多而變小？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">氣泡來自流水線填充和排空，微批越多，填充排空佔比越小；但微批太多會增加排程開銷和啟用視訊記憶體，需要在兩者之間取平衡，通常按實測掃。</p></div></details></li><li><p class="iv-follow-q"><strong>ZeRO 各階段分什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">階段 1 切最佳化器狀態，階段 2 再切梯度，階段 3 再切引數；切得越深視訊記憶體越省，但只有 ZeRO-3 每次前向要 all-gather 分片引數，ZeRO-1/2 引數仍復制、不產生每層 all-gather。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">張量並行可以隨便跨節點部署，只要跨機網路頻寬足夠高，通訊延遲就不會成為訓練瓶頸。</p></li><li><p class="iv-wrong-a">資料並行會讓每張卡多存一份完整模型，所以並行規模越大，單卡視訊記憶體就越緊張，越難訓。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">張量並行可以隨便跨節點部署，只要跨機網路頻寬足夠高，通訊延遲就不會成為訓練瓶頸。</p></li><li><p class="iv-wrong-a">資料並行會讓每張卡多存一份完整模型，所以並行規模越大，單卡視訊記憶體就越緊張，越難訓。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q3.html">什麼是投機解碼(speculative decoding)…</a></li><li><a href="../q/t1q4.html">解釋字首快取 / 提示快取(prompt caching)。…</a></li><li><a href="../q/t1q5.html">在推理服務中比較 FP16、BF16、FP8、INT8…</a></li><li><a href="../q/t1q7.html">估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取…</a></li><li><a href="../q/t1q8.html">什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？</a></li><li><a href="../q/t1q9.html">做一下 roofline 計算：一張 H100 在 batch si…</a></li></ul></section>
 

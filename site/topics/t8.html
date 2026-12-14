@@ -28,9 +28,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--t8)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li>主题</li><li aria-current="page">AI 系统设计</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Topic · T8</p>
+<p class="iv-kicker">主题</p>
 <h1>AI 系统设计</h1>
 <p class="iv-meta"><span class="iv-kind">10 道题</span><span class="iv-min">4 道附原文答案</span><span class="iv-min">10 道有本站要点</span></p>
 </header>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t8q0.html">设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里云)</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>分层：文档接入（解析/分块/ACL 同步）→ 索引（向量 + 关键词 + 元数据）→ 检索（pre-filter + hybrid + rerank）→ 生成（引用 + 拒答）→ 服务（缓存、限流、trace）。每用户权限在检索前用 metadata filter 强制，10M 文档按租户/密级分片，索引增量更新。</p><ul><li>接入：连接器拉取文档与权限，解析成块，写入 ACL 字段（tenant_id、group_ids、classification），变更走 CDC。</li><li>索引：向量库按 tenant 分区；ACL 用可过滤的字段；为高频过滤字段建倒排。</li><li>检索：query 改写 → hybrid 召回 → ACL filter → rerank → 取 top 8，附带来源与更新时间。</li><li>生成：要求逐句引用，证据不足时明确说“未找到”，并给出可点击的来源。</li><li>非功能：p95 延迟、每租户 QPS、缓存（答案 + 前缀）、审计日志、删除传播。</li></ul></div></details>
 
 </div></li><li class="q-item" data-filter-item data-search="设计一个代码助手:仓库索引、上下文组装、编辑应用、评估。" data-cat="t8">
@@ -66,7 +66,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t8q2.html">设计一个能执行真实动作、并可升级到人工的客服 agent。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/consumer-ml.html">消费级 ML 公司</a><a class="iv-tag" href="../companies/sierra.html">Sierra</a><a class="iv-tag" href="../companies/didi.html">滴滴</a><a class="iv-tag" href="../companies/jd.html">京东</a><a class="iv-tag" href="../companies/meituan.html">美团</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>客服 agent = 意图识别 + 知识检索 + 工具调用（查单/退款/改地址）+ 策略引擎（能不能做、要不要审批）+ 人工升级。所有写操作幂等并可撤销，高风险动作强制人工确认，失败时带着完整上下文转人工，而不是让用户重述。</p><ul><li>对话状态机：识别 → 澄清 → 执行 → 确认 → 关闭；每步记录结构化槽位。</li><li>工具：查询类直接调，写入类走 prepare/commit 两阶段 + 幂等键。</li><li>升级：置信度低、涉及金额超阈值、用户要求人工、或连续两次失败。</li><li>质量：解决率、一次解决率、转人工率、CSAT、以及错误动作率。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把所有退款规则塞进 system prompt，让模型自己判断能不能退，规则一多就漏且无法审计。</p></li><li><p class="iv-wrong-a">转人工时让用户重新描述问题、不传槽位与已执行动作，用户要重述一遍，人工还得从头查单。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="为大型商品目录设计语义搜索。" data-cat="t8">
@@ -82,7 +82,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t8q4.html">设计一个结合分类器与 LLM 的内容审核系统。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/meta.html">Meta</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>两级：便宜的分类器/规则处理高流量与明确违规（色情、暴力、垃圾广告），LLM 处理语义复杂、需要解释的案例（仇恨、隐晦诱导、上下文相关）；LLM 输出结构化判定 + 理由 + 置信度，低置信度转人工，并保留申诉通道。</p><ul><li>分类器：蒸馏的小模型，延迟毫秒级，负责召回大部分；LLM 负责难例与二审。</li><li>策略：按风险分级（删除/限流/打标/放行），不同级别不同审核强度。</li><li>一致性：给 LLM 明确 policy rubric 与 few-shot，定期用人工标注校准。</li><li> adversarial：用户会改写规避，需要持续更新样本与对抗训练。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用一个 LLM prompt 覆盖所有审核场景，没有分级与阈值，成本和一致性都不可控。</p></li><li><p class="iv-wrong-a">只让模型回答是否违规，不输出命中的政策条目与证据，出了问题无法审计，申诉时也给不出理由。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="设计一个文档智能流水线:输入扫描版 PDF,输出结构化字段,规模 1000 万文档。" data-cat="t8">
@@ -90,7 +90,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t8q5.html">设计一个文档智能流水线：输入扫描版 PDF，输出结构化字段，规模 1000 万文档。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/palantir.html">Palantir</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>流水线：PDF 解析（版面分析 + OCR）→ 区域分类（表/图/正文/印章）→ 字段抽取（结构化 schema + LLM/规则）→ 校验（跨字段一致性、金额合计）→ 人工复核队列 → 落库。10M 规模靠批处理、去重、增量与失败重试。</p><ul><li>先做文档分类与路由，不同模板走不同抽取器，别用一个 prompt 打天下。</li><li>表格用专用模型/库抽取，保留单元格坐标；扫描件质量差时先做图像增强。</li><li>置信度低的字段进入人工复核，复核结果回流做训练数据。</li><li>吞吐：按页计费与限流，任务队列 + 幂等 + 断点续跑。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把扫描 PDF 当纯文本抽取，表格结构与印章位置全丢，整条流水线的输入就是错的。</p></li><li><p class="iv-wrong-a">对所有文档模板用同一个大 prompt 抽取，版式一变就整批失败，也无法定位错在哪个字段。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="为拥有数千张表的数仓设计一个 Text-to-SQL 系统。" data-cat="t8">
@@ -98,7 +98,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t8q6.html">为拥有数千张表的数仓设计一个 Text-to-SQL 系统。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>Text-to-SQL 的难点不在生成 SQL，而在 schema 选择与语义歧义。流程：检索相关表/列（数千张表先裁剪到几十张）→ 生成候选 SQL → 语法/权限校验 → 沙箱执行 → 结果自检（为空/异常时改写）→ 返回带解释的结果。</p><ul><li>schema 检索用表描述 + 列名 + 历史 query 的嵌入；带上主外键与示例值。</li><li>few-shot 用相似问题的 (question, SQL) 对；方言（Spark/BigQuery）要固定。</li><li>安全：只读账号、行级权限、查询超时与扫描量上限。</li><li>评估：执行准确率（EX）、结果集匹配、以及人工可用率。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">让模型生成的 SQL 直接连生产库执行，没有只读账号、超时与扫描量限制，一次误查就可能拖垮数仓。</p></li><li><p class="iv-wrong-a">只比较 SQL 文本与标准答案是否一致，语义等价但写法不同的正确查询会被判错，指标因此失真。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="设计一个会议助手:录音、说话人分离、摘要、待办事项、集成。" data-cat="t8">
@@ -106,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t8q7.html">设计一个会议助手：录音、说话人分离、摘要、待办事项、集成。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>会议助手 = 采集（多轨音频）→ ASR + 说话人分离 → 对齐与角色归属 → 分段摘要 + 待办抽取 → 与日历/文档/IM 集成。核心挑战是长音频、重叠说话、专有名词，以及“谁承诺了什么”的归属准确性。</p><ul><li>多轨（每人一路）比单轨混音好处理；单轨靠 diarization。</li><li>摘要分层：先分段摘要，再滚动汇总，避免超长上下文丢失细节。</li><li>待办要带 owner + deadline + 原文引用，方便核对。</li><li>隐私：录音加密、保留策略、参会人同意、以及区域化存储。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把整场会议的转写文本一次性塞进模型做摘要，超长上下文下中段的决议与数字最容易被丢掉。</p></li><li><p class="iv-wrong-a">只靠声纹聚类确定说话人，短句与笑声会聚错，owner 归属跟着错，待办就派给了错的人。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="设计一个 LLM 网关:跨供应商路由、故障转移、缓存、预算与限流。" data-cat="t8">

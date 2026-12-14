@@ -28,9 +28,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--t9)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li>主题</li><li aria-current="page">编码与数据结构</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Topic · T9</p>
+<p class="iv-kicker">主题</p>
 <h1>编码与数据结构</h1>
 <p class="iv-meta"><span class="iv-kind">12 道题</span><span class="iv-min">9 道附原文答案</span><span class="iv-min">12 道有本站要点</span></p>
 </header>
@@ -124,7 +124,7 @@ next_token = sorted_idx.gather(-1, choice)</code></pre><p class="q-src">原文�
 <div class="q-body">
 <h3><a class="q-link" href="../q/t9q5.html">实现 O(1) get/put 的 LRU 缓存，然后加上 TTL。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>LRU 用哈希表 + 双向链表：哈希表 O(1) 定位节点，链表头是最新、尾是最旧，get/put 都把节点移到头部，超容量删尾部。加 TTL 就在节点里存过期时间，读取时惰性删除，并定期清理。</p><ul><li>Python 可以直接用 OrderedDict + move_to_end，但要自己处理 TTL。</li><li>并发：单锁最简单，高并发要分片（按 key hash 到多个 LRU）。</li><li>TTL 过期不等于淘汰：过期项在被访问或清理线程扫到时删除。</li><li>面试追问：如何做 LRU-K、LFU、或带权重的淘汰。</li></ul><pre><code>class LRU:
     def __init__(self, cap, ttl):
         self.cap, self.ttl, self.d = cap, ttl, OrderedDict()
@@ -144,10 +144,11 @@ next_token = sorted_idx.gather(-1, choice)</code></pre><p class="q-src">原文�
 <div class="q-body">
 <h3><a class="q-link" href="../q/t9q6.html">实现一个令牌桶限流器，然后让它分布式化。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/cohere.html">Cohere</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>令牌桶：桶容量 C，按速率 r 补充令牌，请求取 1 个令牌，取不到就拒绝或排队。分布式版把桶状态放 Redis，用 Lua 脚本原子地“按时间差补桶 + 扣减”，避免并发竞态。</p><ul><li>允许突发：桶里有积累的令牌时可以短时超速。</li><li>Redis 实现：key 存 tokens 与 last_ts，Lua 里计算 elapsed×rate，min(C, tokens+…) 后扣减并设过期。</li><li>多级限流：租户、用户、全局；用不同 key 前缀。</li><li>时钟漂移用 Redis TIME（脚本内取）而不是客户端时间；key 设 TTL；失败时按 fail-open 或 fail-closed 策略决定。</li></ul><pre><code>-- KEYS[1]=bucket, ARGV: rate, cap, cost
 local t = redis.call(&#x27;HMGET&#x27;, KEYS[1], &#x27;tokens&#x27;, &#x27;ts&#x27;)
-local now = tonumber(redis.call(&#x27;TIME&#x27;)[1]) + tonumber(redis.call(&#x27;TIME&#x27;)[2]) / 1e6   -- 秒+微秒，避免整秒边界突发
+local tnow = redis.call(&#x27;TIME&#x27;)
+local now = tonumber(tnow[1]) + tonumber(tnow[2]) / 1e6   -- 一次取秒+微秒，避免边界回退
 local tokens = tonumber(t[1]) or cap
 local ts = tonumber(t[2]) or now
 tokens = math.min(cap, tokens + (now - ts) * rate)
@@ -161,7 +162,7 @@ return 1</code></pre></div></details>
 <div class="q-body">
 <h3><a class="q-link" href="../q/t9q7.html">写一个针对 API 的异步批处理器，支持并发限制、带抖动的重试和错误隔离。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>用 asyncio.Semaphore 限制并发，worker 池消费队列；每个任务包一层重试（指数退避 + 抖动，只重试可重试错误），用 gather(return_exceptions=True) 做错误隔离，最后汇总成功/失败并保证不丢任务。</p><ul><li>并发上限用 Semaphore，不要用固定 sleep 控制速率。</li><li>重试要区分 429/5xx/超时与 4xx 参数错误；429 要尊重 Retry-After。</li><li>抖动避免重试风暴：sleep = min(cap, base·2^n) × random(0.5, 1.5)。</li><li>背压：队列有界，生产快于消费时阻塞而不是无限堆内存。</li></ul><pre><code>sem = asyncio.Semaphore(100)
 async def call(item):
   async with sem:
@@ -199,6 +200,7 @@ async for chunk in resp.aiter_text():
         if cur: out.append(cur); cur = []   # 结构边界不跨块重叠
         for s in split_sentences(p):
             if ntok(s) &gt; size:              # 超长句必须硬切，不能死循环
+                if cur: out.append(cur); cur = []
                 out.extend(hard_split(s, size)); continue
             if ntok(cur) + ntok(s) &gt; size:
                 out.append(cur)             # 先落盘完整块

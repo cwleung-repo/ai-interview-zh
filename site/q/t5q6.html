@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t5)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t5.html">评估与可观测性</a></li>
 <li aria-current="page">第 7 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">评估与可观测性 · Question 07</p>
 <h1 class="q-title q-long">生产级 LLM 系统需要哪些可观测性：traces、spans、成本、反馈？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么必须记录检索结果？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因为多数错误回答源于召回缺失或召回了错误文档；只存 prompt 与输出无法区分是模型幻觉还是证据不足，也无法复现同一上下文。</p></div></details></li><li><p class="iv-follow-q"><strong>全量存正文有什么问题？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">存储成本随流量线性增长，正文还含 PII 与商业机密，合规风险高；通常做法是元数据全量、正文采样加密存储、按保留期自动清理。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么看一条回答是贵还是便宜？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按 span 累加 token 与单价，拆出检索、重排、生成、评委各自占比；再按租户与功能聚合，才能定位是长上下文还是重试导致的成本。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只记录最终回答与总耗时，出问题时无法区分是检索缺失、prompt 变更还是生成幻觉。</p></li><li><p class="iv-wrong-a">把用户点踩率当成唯一质量指标，不做切片与基线对比，指标漂移了也发现不了原因。而且沉默的大多数不会点踩。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只记录最终回答与总耗时，出问题时无法区分是检索缺失、prompt 变更还是生成幻觉。</p></li><li><p class="iv-wrong-a">把用户点踩率当成唯一质量指标，不做切片与基线对比，指标漂移了也发现不了原因。而且沉默的大多数不会点踩。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t5.html">评估与可观测性</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/ai-agent-observability" target="_blank" rel="noopener">AI Agent 可观测性</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t5q3.html">设计一个回归门禁，用来决定 prompt 或模型改动能否上线。</a></li><li><a href="../q/t5q4.html">为什么基准分数提升了，用户却说系统变差了？请列举原因。</a></li><li><a href="../q/t5q5.html">什么是基准污染(benchmark contamination)…</a></li><li><a href="../q/t5q7.html">在生产中如何管理 prompt 版本和回滚？</a></li><li><a href="../q/t5q8.html">设计在线评估：你会记录什么、采样什么、对什么做 A/B？</a></li><li><a href="../q/t5q9.html">如何评估一个 agent(相对于单次模型回答)？</a></li></ul></section>
 

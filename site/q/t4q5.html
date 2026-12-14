@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t4.html">微调后训练与对齐</a></li>
 <li aria-current="page">第 6 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微调后训练与对齐 · Question 06</p>
 <h1 class="q-title q-long">比较 LoRA、prefix tuning、prompt tuning 与全量微调。分别何时选用？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 prefix tuning 效果常不如 LoRA？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">前缀只通过注意力的 K/V 施加影响，容量受限且要占上下文位置；训练时前缀长度固定，推理换长度就失配，稳定性天然差一截。</p></div></details></li><li><p class="iv-follow-q"><strong>多个 LoRA 能同时加载吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以，框架支持按请求选适配器或加权合并多个；但同一 batch 内混用会打断融合 kernel、吞吐下降，高并发下常按租户分组批处理。</p></div></details></li><li><p class="iv-follow-q"><strong>全量微调和 LoRA 差距有多大？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在指令微调规模的数据上差距很小，LoRA 用大 r 加全层注入常能追平；差距明显的是需要注入新知识或改 tokenizer 的场景，那里低秩容量不够。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为 prompt tuning 参数最少就性价比最高，实际它在生成任务上常明显落后于 LoRA。</p></li><li><p class="iv-wrong-a">把 prefix tuning 和 prompt tuning 当成同一种方法，只是叫法不同。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为 prompt tuning 参数最少就性价比最高，实际它在生成任务上常明显落后于 LoRA。</p></li><li><p class="iv-wrong-a">把 prefix tuning 和 prompt tuning 当成同一种方法，只是叫法不同。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t4.html">微调后训练与对齐</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/apple.html">Apple</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-fine-tuning-work" target="_blank" rel="noopener">微调是如何工作的？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-prefix-tuning-work" target="_blank" rel="noopener">Prefix Tuning 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t4q2.html">解释 GRPO，以及为什么在大规模下去掉价值网络很重要。</a></li><li><a href="../q/t4q3.html">从数学上解释 LoRA 的分解。它为什么有效？如何选择秩 r？</a></li><li><a href="../q/t4q4.html">QLoRA 是如何实现显存降低的？它的量化权衡是什么？</a></li><li><a href="../q/t4q6.html">什么是灾难性遗忘？微调时如何缓解？</a></li><li><a href="../q/t4q7.html">提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。</a></li><li><a href="../q/t4q8.html">做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU…</a></li></ul></section>
 

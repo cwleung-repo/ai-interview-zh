@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
 <li aria-current="page">第 14 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 內部機制與架構 · Question 14</p>
 <h1 class="q-title q-long">為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -61,7 +60,9 @@ RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>Pre-LN 的表達力損失體現在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">子層輸出被歸一化成增量，殘差流的尺度不受控，深層模型的等效深度利用不如 Post-LN；有研究用更好的初始化和縮放來彌補。</p></div></details></li><li><p class="iv-follow-q"><strong>RMSNorm 不減均值為什麼也沒問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">對 Transformer 的殘差流來說，整體平移的資訊量很低，減去均值主要影響數值穩定而非表達；去掉後效果相當，速度更快。</p></div></details></li><li><p class="iv-follow-q"><strong>QK-Norm 和 softmax 縮放有什麼區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">縮放是固定的 1/√d_k，針對維度帶來的方差；QK-Norm 是對每個 q、k 向量做可學習歸一化，能隨訓練動態控制 logits 幅度，二者可以疊加。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">RMSNorm 比 LayerNorm 多算一次均值，所以更慢，但數值上會更穩定一些。</p></li><li><p class="iv-wrong-a">Pre-LN 完全不需要 warmup，任何學習率和初始化組合下都不會出現發散。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">RMSNorm 比 LayerNorm 多算一次均值，所以更慢，但數值上會更穩定一些。</p></li><li><p class="iv-wrong-a">Pre-LN 完全不需要 warmup，任何學習率和初始化組合下都不會出現發散。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t0.html">LLM 內部機制與架構</a> 主題頁刷同類題；動手推導時配合 <a href="../labs/attention.html">注意力熱力圖</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><span class="iv-tag">未標註公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源倉庫沒有標註具體公司，可按主題瀏覽相近的題。</p></section>
@@ -70,7 +71,6 @@ RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/rmsnorm-root-mean-square-layer-normalization" target="_blank" rel="noopener">RMSNorm(均方根層歸一化)</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
 
-<section class="iv-related"><h2>相關視覺化</h2><ul><li><a href="../labs/attention.html">注意力熱力圖</a></li></ul></section>
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q10.html">解釋預訓練、監督微調與偏好最佳化之間的區別。</a></li><li><a href="../q/t0q11.html">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</a></li><li><a href="../q/t0q12.html">長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)…</a></li><li><a href="../q/t0q14.html">解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模…</a></li><li><a href="../q/t0q15.html">請逐張量地講一遍僅解碼器(decoder-only)…</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">複製本頁連結</button>

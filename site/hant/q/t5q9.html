@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t5)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t5.html">評估與可觀測性</a></li>
 <li aria-current="page">第 10 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">評估與可觀測性 · Question 10</p>
 <h1 class="q-title">如何評估一個 agent(相對於單次模型回答)？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼最終答案對也可能算失敗？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因為過程可能越權、產生副作用，或依賴不可復現的偶然；評估要同時斷言狀態與副作用，否則會把危險的成功路徑當成正例。成功但越權的路徑要單獨記為失敗。</p></div></details></li><li><p class="iv-follow-q"><strong>pass@k 怎麼用在 agent 上？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">同一任務多次獨立執行，統計至少一次成功的比例，同時記錄平均步數與成本；k、n 必須固定並寫進報告，用無偏估計 1−C(n−c,k)/C(n,k)，並保證 n≥k；每次執行重置環境與種子，分報 pass@1 與 pass@k，多次執行的方差也要一併報告。</p></div></details></li><li><p class="iv-follow-q"><strong>環境不穩定導致 flaky 怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">凍結工具版本與初始狀態，給網路與超時加確定性樁，失敗重跑並記錄 flaky 率；flaky 用例必須修環境，而不是調低閾值。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只用最終答案是否正確來評估 agent，忽略過程越權、無效呼叫與不可復現的副作用。</p></li><li><p class="iv-wrong-a">為了省事直接在真實生產環境跑 agent 迴歸測試，副作用與不可復現的結果都會被當成模型問題。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只用最終答案是否正確來評估 agent，忽略過程越權、無效呼叫與不可復現的副作用。</p></li><li><p class="iv-wrong-a">為了省事直接在真實生產環境跑 agent 迴歸測試，副作用與不可復現的結果都會被當成模型問題。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t5.html">評估與可觀測性</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/zhipu.html">Zhipu AI</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/cognition.html">Cognition</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/meituan.html">美團</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/ai-agent-evaluation" target="_blank" rel="noopener">AI Agent 評估</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t5q6.html">生產級 LLM 系統需要哪些可觀測性：traces、spans…</a></li><li><a href="../q/t5q7.html">在生產中如何管理 prompt 版本和回滾？</a></li><li><a href="../q/t5q8.html">設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？</a></li></ul></section>
 

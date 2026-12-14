@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t9)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t9.html">编码与数据结构</a></li>
 <li aria-current="page">第 3 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">编码与数据结构 · Question 03</p>
 <h1 class="q-title">实现一个 KV 缓存和单步解码。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -64,7 +63,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么只缓存 K/V 不缓存 Q？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Q 只用于当前 token 查询，用完即弃；K/V 会被之后每个 token 反复读取，缓存它们才真正省掉重复计算。前缀越长，缓存带来的节省越明显。</p></div></details></li><li><p class="iv-follow-q"><strong>batch 内长度不同怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">padding 加 attention mask 最直观但浪费；PagedAttention 按 block 分配并维护每序列的逻辑块表，碎片很少。</p></div></details></li><li><p class="iv-follow-q"><strong>缓存量化有什么风险？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">K/V 量化误差会随每个 decode 步累积，长生成更明显；通常只量化 V 或用 per-channel scale，并单独做质量回归。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 KV 缓存理解成缓存每层的 hidden state，实际只存 attention 的 K 与 V 投影。</p></li><li><p class="iv-wrong-a">从缓存张量的 shape 推断当前长度，padding 或预分配会把长度算错，位置编码随之错位。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 KV 缓存理解成缓存每层的 hidden state，实际只存 attention 的 K 与 V 投影。</p></li><li><p class="iv-wrong-a">从缓存张量的 shape 推断当前长度，padding 或预分配会把长度算错，位置编码随之错位。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t9.html">编码与数据结构</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -72,7 +73,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什么是 LLM 中的 KV Cache？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t9q0.html">用 NumPy 或 PyTorch 从零实现带因果掩码的缩放点积注意…</a></li><li><a href="../q/t9q1.html">实现多头注意力，然后把它改造成分组查询注意力。</a></li><li><a href="../q/t9q3.html">从零实现 BPE 的训练与编码。</a></li><li><a href="../q/t9q4.html">在 logits 向量上实现 top-k、top-p 与温度采样。</a></li><li><a href="../q/t9q5.html">实现 O(1) get/put 的 LRU 缓存，然后加上 TTL。</a></li></ul></section>
 

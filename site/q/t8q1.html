@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t8)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t8.html">AI 系统设计</a></li>
 <li aria-current="page">第 2 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">AI 系统设计 · Question 02</p>
 <h1 class="q-title">设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么按函数切块而不是按行切？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按行切会把签名和函数体分到两个块，检索到的片段缺参数与返回类型，模型只能猜；按函数切保证语义单元完整，符号名还能支撑跨文件跳转，比向量更可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>编辑应用为什么不用行号？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模型看到的行号来自它读到的旧版本，用户或工具可能已经改过文件，行号会偏移；用原文 search/replace 精确匹配，匹配不到就拒绝而不是猜。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么防止助手改坏仓库？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">写入前过 linter 与类型检查，写入后在隔离分支跑相关单测，失败回滚；迁移、配置、依赖这类高风险改动要求人工确认 diff。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把整个仓库或大量无关文件拼进上下文，指望模型自己挑重点，结果既超窗又淹没真正相关的片段。</p></li><li><p class="iv-wrong-a">让模型直接输出整文件重写，不做 diff 匹配与语法校验，一处小错就覆盖掉用户未提交的改动。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把整个仓库或大量无关文件拼进上下文，指望模型自己挑重点，结果既超窗又淹没真正相关的片段。</p></li><li><p class="iv-wrong-a">让模型直接输出整文件重写，不做 diff 匹配与语法校验，一处小错就覆盖掉用户未提交的改动。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t8.html">AI 系统设计</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cursor.html">Cursor</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a><a class="iv-tag" href="../companies/meituan.html">美团</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里云)</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-claude-code-work" target="_blank" rel="noopener">Claude Code 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t8q0.html">设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。</a></li><li><a href="../q/t8q2.html">设计一个能执行真实动作、并可升级到人工的客服 agent。</a></li><li><a href="../q/t8q3.html">为大型商品目录设计语义搜索。</a></li><li><a href="../q/t8q4.html">设计一个结合分类器与 LLM 的内容审核系统。</a></li></ul></section>
 

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t4.html">微调后训练与对齐</a></li>
 <li aria-current="page">第 10 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微调后训练与对齐 · Question 10</p>
 <h1 class="q-title q-long">什么是 RLVR(可验证奖励的 RL)？它在哪些方面优于学习式奖励模型？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>全错组没有梯度怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用难度筛选保持组内有对有错，或先做拒绝采样与 SFT 冷启动，把基础通过率抬到有效区间；也可以对部分正确的关键步骤设计分档奖励。</p></div></details></li><li><p class="iv-follow-q"><strong>RLVR 会不会养成只输出格式的模型？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会，如果格式分权重过高或正确性判定太松。控制方式是降低格式项权重、让判定覆盖多种等价形式，并监控答案长度与信息量，只看通过率会漏掉退化。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 RLVR 后能力有时不如 SFT？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">奖励过窄会把分布压到高奖励模式上，牺牲多样性与通用能力；需要混入通用数据、限制训练步数，并用留出集确认没有退化；若只是为了刷分，收益会在两三个 checkpoint 内饱和。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为规则奖励客观就不会被钻空子，实际模型会攻击答案提取正则与单测的覆盖漏洞。</p></li><li><p class="iv-wrong-a">把 RLVR 直接用在开放式写作上，用关键词匹配当奖励，结果模型只学会堆词。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为规则奖励客观就不会被钻空子，实际模型会攻击答案提取正则与单测的覆盖漏洞。</p></li><li><p class="iv-wrong-a">把 RLVR 直接用在开放式写作上，用关键词匹配当奖励，结果模型只学会堆词。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t4.html">微调后训练与对齐</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/zhipu.html">Zhipu AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/group-relative-policy-optimization-grpo" target="_blank" rel="noopener">组相对策略优化(GRPO)</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t4q6.html">什么是灾难性遗忘？微调时如何缓解？</a></li><li><a href="../q/t4q7.html">提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。</a></li><li><a href="../q/t4q8.html">做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU…</a></li><li><a href="../q/t4q10.html">解释 RLHF 中的奖励黑客(reward hacking)…</a></li><li><a href="../q/t4q11.html">什么是蒸馏？如何用大模型构建一个强的小模型？</a></li></ul></section>
 

@@ -28,8 +28,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Figure AI</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">AI 原生應用公司</p>
 <h1>Figure AI</h1>
 <p class="iv-meta"><span class="iv-kind">12 道專屬題</span><span class="iv-min">6 個板塊</span><span class="iv-min">12 道有答題思路</span><span class="iv-min">0 道通用題</span></p>
@@ -39,7 +39,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="note"><h2>公開報道的面試流程</h2><p>機器人學習深度(VLA、模仿學習、RL)、一輪資料流水線設計、一輪 sim-to-real、一輪安全架構，以及一輪動手的數值/實現。</p></div>
 
 </div>
-
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
 <p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
@@ -67,6 +66,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body"><h3>什麼是視覺-語言-動作(VLA)模型？它和一個帶工具的 LLM 有什麼不同？</h3><div class="q-tags"><span class="iv-tag">多模態語音與音訊 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>VLA 是視覺+語言 → 控制級動作序列，在遙操作軌跡上訓練；帶工具的 LLM 輸出離散 API 呼叫、頻率低、隔著一層執行器。差別在輸出空間、資料來源、失敗代價與延遲要求。</p><ul><li>VLA = 視覺編碼器 + 語言指令 → 動作塊（關節/末端位姿），輸出是控制級的。</li><li>帶工具的 LLM 輸出離散 API 呼叫，語義介面、低頻，中間隔著執行器。</li><li>資料不同：VLA 吃遙操作軌跡與多視角影片；工具 LLM 吃文字與工具返回。</li><li>失敗代價不同：VLA 錯誤是物理後果，必須有安全層；常見組合是 LLM 分解任務 + VLA 執行。</li></ul></div></details></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
 <div class="q-body"><h3>Helix 拆成了一個大的慢模型和一個小的快模型。為什麼不直接跑一個端到端的網路？</h3><div class="q-tags"><span class="iv-tag">多模態語音與音訊 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>公開資訊：Helix 是快慢雙系統。拆開的根本原因是頻率與資料不匹配：語義推理要大模型但只需幾 Hz，動作要高頻但對語義不敏感；而且慢系統能借視覺語言預訓練，快系統只能靠軌跡。</p><ul><li>公開資訊：Helix 採用高層慢、底層快的雙系統，是分層控制的神經版本。</li><li>頻率不匹配：語義大模型幾 Hz 夠用，動作要高頻平滑，一個網路同時滿足代價極高。</li><li>資料來源不同：慢系統借視覺語言預訓練，快系統只能靠機器人軌跡。</li><li>部署解耦：慢系統可在更強算力、快系統必須機載低延遲；代價是層間介面會造成動作滯後。</li></ul></div></details></div></li><li class="q-item" id="q12"><span class="q-num">12</span>
 <div class="q-body"><h3>解釋動作分塊(action chunking)。為什麼預測一串未來動作，而不是隻預測下一個？</h3><div class="q-tags"><span class="iv-tag">多模態語音與音訊 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>動作分塊一次預測 k 步：降低決策頻率、繞開推理延遲、把「左繞還是右繞」作為整段一起選以緩解多峰。代價是反應性變差，需要提前終止/重規劃或時序整合平滑。</p><ul><li>動機一：一步出 k 步，複合誤差按 k 步才修一次，短時抖動更少。</li><li>動機二：繞開推理延遲，一次前向 50 步，控制迴路不用等模型。</li><li>動機三：緩解多峰：「左繞還是右繞」整段一起選，不會平均出撞中間。</li><li>代價是反應性：執行期間對擾動不敏感，要提前終止/重規劃或時序整合。</li></ul></div></details></div></li></ol></section>
+
 </article>
 <nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">

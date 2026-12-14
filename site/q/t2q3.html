@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t2)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t2.html">RAG 与检索</a></li>
 <li aria-current="page">第 4 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 与检索 · Question 04</p>
 <h1 class="q-title">你会如何评估 RAG 流水线的质量：分别评估检索和生成？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>忠实度和正确性差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">忠实度只问答案是否被检索内容支持，检索错了它照样高分；正确性要拿外部事实核对。两者一起看才能定位是检索问题还是生成问题。</p></div></details></li><li><p class="iv-follow-q"><strong>困难负样本怎么造？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">从当前系统的高分结果里挑人工判为不相关的文档，再加入近义主题和同实体不同版本的文档，专门压住模型最爱混的边界，数量不必多但要有代表性。</p></div></details></li><li><p class="iv-follow-q"><strong>评估集要多大才够？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按 query 类型分层，每类几十条就能看趋势。关键是版本固定、每类都有覆盖，而不是把总量堆到几千却全是一类简单问题，那样的分数没有诊断价值。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">端到端答案准确率提升，就说明检索那一段改好了，不必再分开评估生成质量，反正用户只看最终答案。</p></li><li><p class="iv-wrong-a">用 LLM 当评委打分，分数可以直接当验收线，不必再花人力校准，模型比人更稳定。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">端到端答案准确率提升，就说明检索那一段改好了，不必再分开评估生成质量，反正用户只看最终答案。</p></li><li><p class="iv-wrong-a">用 LLM 当评委打分，分数可以直接当验收线，不必再花人力校准，模型比人更稳定。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cohere.html">Cohere</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 评估</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q0.html">对大型技术文档语料，你会采用什么分块策略？为什么？</a></li><li><a href="../q/t2q1.html">如何在稀疏检索器(BM25)和稠密检索器之间做选择？什么时候两者都需…</a></li><li><a href="../q/t2q2.html">什么是重排序器(reranker)？何时该用它？交叉编码器…</a></li><li><a href="../q/t2q4.html">什么是 HyDE(假设文档嵌入)？它在什么时候优于标准的稠密检索？</a></li><li><a href="../q/t2q5.html">Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这…</a></li><li><a href="../q/t2q6.html">嵌入检索中的语义漂移(semantic drift)…</a></li></ul></section>
 

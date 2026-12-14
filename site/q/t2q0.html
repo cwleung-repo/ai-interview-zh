@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t2)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t2.html">RAG 与检索</a></li>
 <li aria-current="page">第 1 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 与检索 · Question 01</p>
 <h1 class="q-title">对大型技术文档语料，你会采用什么分块策略？为什么？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>答案横跨多个块时怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用小块做嵌入召回，命中后按父子关系回读父块或相邻块再送进生成。也可以在块里写入所属章节 id，检索后按章节聚合，避免模型只看到半段流程。</p></div></details></li><li><p class="iv-follow-q"><strong>面包屑写进块文本会不会浪费 token？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会占一点预算，但它把短 query 缺的领域词补上了，召回和引用定位都受益。前缀通常只有几十字，比切碎后多召回几个无关块要便宜得多。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么重叠不是主要策略？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">重叠只是补边界，块的语义完整性靠结构切分保证。重叠过大时 top-k 全是重复段落，等于把上下文预算浪费在同一处，也让引用看起来重复。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">无脑按 512 字符滑窗切——会把参数表切成两半，检索到的片段无法回答“默认值是多少”。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">无脑按 512 字符滑窗切——会把参数表切成两半，检索到的片段无法回答“默认值是多少”。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/glean.html">Glean</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/chunking-strategies-for-rag" target="_blank" rel="noopener">RAG 的分块策略</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q1.html">如何在稀疏检索器(BM25)和稠密检索器之间做选择？什么时候两者都需…</a></li><li><a href="../q/t2q2.html">什么是重排序器(reranker)？何时该用它？交叉编码器…</a></li><li><a href="../q/t2q3.html">你会如何评估 RAG 流水线的质量：分别评估检索和生成？</a></li></ul></section>
 

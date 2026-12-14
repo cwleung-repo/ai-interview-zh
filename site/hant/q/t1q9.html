@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
 <li aria-current="page">第 10 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服務與 GPU 效能 · Question 10</p>
 <h1 class="q-title q-long">做一下 roofline 計算：一張 H100 在 batch size 為 1 時，為一個 70B 模型每秒能產生多少 token？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -61,7 +60,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>換更貴的算力卡為什麼幫助不大？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">batch=1 的 decode 是頻寬受限，算力大量閒置；只有頻寬同步提升才有用，算力翻倍但頻寬不變，tok/s 幾乎不變。</p></div></details></li><li><p class="iv-follow-q"><strong>上下文變長為什麼 tok/s 下降？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每步除了權重還要讀全部歷史 KV，序列越長讀取量越大；KV 壓縮和量化能直接緩解，這也是 GQA 在長上下文下更有價值的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>什麼時候 decode 會變成算力受限？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">batch 大到每步的矩陣乘足以填滿 SM 時，算術強度越過 roofline 拐點；具體 batch 取決於模型大小、量化和 GPU 的算力頻寬比。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">batch=1 時推理慢是因為 GPU 算力不足，換一張更高 FLOPs 的卡就能線性提速。</p></li><li><p class="iv-wrong-a">量化只省視訊記憶體，對 batch=1 時單條請求的生成速度沒有任何幫助，基本可以忽略。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">batch=1 時推理慢是因為 GPU 算力不足，換一張更高 FLOPs 的卡就能線性提速。</p></li><li><p class="iv-wrong-a">量化只省視訊記憶體，對 batch=1 時單條請求的生成速度沒有任何幫助，基本可以忽略。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題；動手推導時配合 <a href="../labs/roofline.html">吞吐 roofline</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -70,7 +71,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/prefill-vs-decode-llm-inference-optimization" target="_blank" rel="noopener">Prefill 與 Decode:LLM 推理最佳化</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
 
-<section class="iv-related"><h2>相關視覺化</h2><ul><li><a href="../labs/roofline.html">吞吐 roofline</a></li></ul></section>
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q6.html">比較張量並行、流水線並行、資料並行、序列並行與專家並行。…</a></li><li><a href="../q/t1q7.html">估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取…</a></li><li><a href="../q/t1q8.html">什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？</a></li><li><a href="../q/t1q10.html">什麼情況下你會選擇 vLLM、SGLang…</a></li><li><a href="../q/t1q11.html">你如何把 LLM 服務成本降低 10 倍？請列舉所有可用的手段並排序…</a></li><li><a href="../q/t1q12.html">一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">複製本頁連結</button>

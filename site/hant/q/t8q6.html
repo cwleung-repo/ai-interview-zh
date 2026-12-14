@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t8)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t8.html">AI 系統設計</a></li>
 <li aria-current="page">第 7 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">AI 系統設計 · Question 07</p>
 <h1 class="q-title">為擁有數千張表的數倉設計一個 Text-to-SQL 系統。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不能把全部 schema 放進 prompt？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">幾千張表加列描述會遠超上下文，注意力也會分散到無關表；先檢索候選表再拼，既省 token、也提高選表準確率，單次呼叫成本更可控。</p></div></details></li><li><p class="iv-follow-q"><strong>結果為空時怎麼判斷是 SQL 錯還是沒資料？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">去掉一個過濾條件做對照查詢，或先對基礎表跑 count 看有沒有資料；兩者結合能區分條件過嚴與資料缺失，再決定改寫還是如實告知。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼防止 Text-to-SQL 被用來越權查詢？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">權限落在資料庫檢視與只讀賬號上，閘道器只允許查白名單表；prompt 層的勸阻只能防誤操作，越權攔截必須由資料庫完成，閘道器只負責記錄審計日誌。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">讓模型生成的 SQL 直接連生產庫執行，沒有隻讀賬號、超時與掃描量限制，一次誤查就可能拖垮數倉。</p></li><li><p class="iv-wrong-a">只比較 SQL 文字與標準答案是否一致，語義等價但寫法不同的正確查詢會被判錯，指標因此失真。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">讓模型生成的 SQL 直接連生產庫執行，沒有隻讀賬號、超時與掃描量限制，一次誤查就可能拖垮數倉。</p></li><li><p class="iv-wrong-a">只比較 SQL 文字與標準答案是否一致，語義等價但寫法不同的正確查詢會被判錯，指標因此失真。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t8.html">AI 系統設計</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t8q3.html">為大型商品目錄設計語義搜尋。</a></li><li><a href="../q/t8q4.html">設計一個結合分類器與 LLM 的內容稽核系統。</a></li><li><a href="../q/t8q5.html">設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1…</a></li><li><a href="../q/t8q7.html">設計一個會議助手：錄音、說話人分離、摘要、待辦事項、整合。</a></li><li><a href="../q/t8q8.html">設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。</a></li><li><a href="../q/t8q9.html">為面向數億使用者的消費級聊天助手設計服務棧。</a></li></ul></section>
 

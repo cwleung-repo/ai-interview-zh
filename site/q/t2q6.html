@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t2)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t2.html">RAG 与检索</a></li>
 <li aria-current="page">第 7 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 与检索 · Question 07</p>
 <h1 class="q-title q-long">嵌入检索中的语义漂移(semantic drift)由什么引起？如何检测？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>升级嵌入模型为什么必须全量重嵌？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不同模型的向量空间不可比较，混用会让近邻关系完全错乱。旧向量留在库里就是一批随机噪声，查询再准也召不回正确文档，只能全量重建。</p></div></details></li><li><p class="iv-follow-q"><strong>线上怎么尽早发现漂移？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">监控召回分数分布与零结果率的分桶变化，结合追问率和差评聚类。只看总均值会被热门 query 掩盖，长尾坏了也看不出来，分桶才看得出是哪类问题退化。</p></div></details></li><li><p class="iv-follow-q"><strong>微调嵌入模型有什么风险？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">小数据集容易过拟合到评估集，通用语义能力退化。要留通用测试集和困难负样本，并监控跨领域召回是否下降，否则会换来领域内涨分、整体变差。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">向量距离近就说明语义相关，可以直接把相似度当相关性分数用，连重排都可以省掉，简单直接。</p></li><li><p class="iv-wrong-a">换嵌入模型只要接口兼容，旧索引可以继续用，不必全量重嵌，向量维度一样就行，不必重建。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">向量距离近就说明语义相关，可以直接把相似度当相关性分数用，连重排都可以省掉，简单直接。</p></li><li><p class="iv-wrong-a">换嵌入模型只要接口兼容，旧索引可以继续用，不必全量重嵌，向量维度一样就行，不必重建。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cohere.html">Cohere</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q3.html">你会如何评估 RAG 流水线的质量：分别评估检索和生成？</a></li><li><a href="../q/t2q4.html">什么是 HyDE(假设文档嵌入)？它在什么时候优于标准的稠密检索？</a></li><li><a href="../q/t2q5.html">Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这…</a></li><li><a href="../q/t2q7.html">设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。</a></li><li><a href="../q/t2q8.html">比较 HNSW、IVF-PQ 与扁平(flat)索引。…</a></li><li><a href="../q/t2q9.html">如何在检索流水线中处理表格、图和多栏 PDF？</a></li></ul></section>
 

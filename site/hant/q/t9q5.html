@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t9)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t9.html">編碼與資料結構</a></li>
 <li aria-current="page">第 6 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">編碼與資料結構 · Question 06</p>
 <h1 class="q-title">實現 O(1) get/put 的 LRU 快取，然後加上 TTL。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -72,14 +71,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不用一個 dict 加時間戳就完事？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">那樣無法在 O(1) 內找到最久未使用的 key，淘汰時得掃描全部條目，get/put 退化成 O(n)。大快取下這等於每次淘汰都做一次全表掃描，完全不可接受。</p></div></details></li><li><p class="iv-follow-q"><strong>TTL 過期和 LRU 淘汰會衝突嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不衝突但互相影響：大量 key 同時過期會讓快取瞬間空掉、回源壓力飆升，通常給 TTL 加隨機抖動把過期打散，避免雪崩式回源。</p></div></details></li><li><p class="iv-follow-q"><strong>分散式快取裡怎麼做 LRU？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">單機 LRU 只管本機記憶體，跨節點一致淘汰代價很高；常見做法是本地 LRU 加一致性雜湊分片，接受少量重複快取，換取可預測的延遲與更簡單的實現。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用 dict 存時間戳，淘汰時全表掃描找最舊項，get/put 就不再是 O(1)。</p></li><li><p class="iv-wrong-a">以為 TTL 到期 key 會自動消失，實際要惰性刪除或定期清掃，否則記憶體只增不減。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用 dict 存時間戳，淘汰時全表掃描找最舊項，get/put 就不再是 O(1)。</p></li><li><p class="iv-wrong-a">以為 TTL 到期 key 會自動消失，實際要惰性刪除或定期清掃，否則記憶體只增不減。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t9.html">編碼與資料結構</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t9q2.html">實現一個 KV 快取和單步解碼。</a></li><li><a href="../q/t9q3.html">從零實現 BPE 的訓練與編碼。</a></li><li><a href="../q/t9q4.html">在 logits 向量上實現 top-k、top-p 與溫度取樣。</a></li><li><a href="../q/t9q6.html">實現一個令牌桶限流器，然後讓它分散式化。</a></li><li><a href="../q/t9q7.html">寫一個針對 API 的非同步批處理器，支援併發限制…</a></li><li><a href="../q/t9q8.html">寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。</a></li></ul></section>
 

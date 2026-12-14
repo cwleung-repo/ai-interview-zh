@@ -28,8 +28,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Abridge</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">AI 原生應用公司</p>
 <h1>Abridge</h1>
 <p class="iv-meta"><span class="iv-kind">11 道專屬題</span><span class="iv-min">8 個板塊</span><span class="iv-min">11 道有答題思路</span><span class="iv-min">4 道通用題</span></p>
@@ -39,8 +39,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="note"><h2>公開報道的面試流程</h2><p>一輪臨床 ASR 深度、一輪評估設計(這裡很少有唯一正確的病歷)、一輪醫療系統整合的系統設計，以及一輪隱私/合規。</p></div>
 <div class="note"><h2>另外還要準備</h2><p><a href="../index.html">跨公司通用面試題</a>中標註 Abridge 的題目，分佈在 <a href="../topics/t2.html">RAG 與檢索</a>、<a href="../topics/t6.html">安全安保與負責任 AI</a>、<a href="../topics/t7.html">多模態語音與音訊 AI</a>。</p></div>
 </div>
-<section class="iv-section"><h2 class="iv-label">這家公司會問的通用題（4）</h2>
-<div class="iv-related"><ul><li><a href="../q/t2q11.html">如何把生成答案中的每一項主張都歸因到具體的檢索片段？</a></li><li><a href="../q/t6q6.html">如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？</a></li><li><a href="../q/t7q6.html">在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？</a></li><li><a href="../q/t7q8.html">設計一個說話人分離(diarisation)系統，並解釋如何歸屬角色，而不只是聚類。</a></li></ul></div></section>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
 <p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
@@ -58,7 +56,7 @@ target: 草稿在醫生離開診室前可見（幾十秒量級）</code></pre></
 rewrite iff edit_dist(音似) 低 and context(劑量/頻次) 支援</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">Agent 與工具呼叫</h2><p>1 道題</p></header>
 <ol class="q-list"><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>設計一個服務，把對話轉成草稿醫囑：化驗、影像、轉診、處方，透過對接 EHR 的工具呼叫來完成。</h3><div class="q-tags"><span class="iv-tag">Agent 與工具呼叫</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>草稿醫囑的鏈路是「對話 → 意圖與實體 → 標準編碼 → 校驗 → EHR 工具呼叫 → 醫生確認」。關鍵設計：只生成草稿、不自動提交，每個 order 能指回對話證據。</p><ul><li>抽取：order 型別（化驗/影像/轉診/處方）、專案名、優先順序、指徵；對映 LOINC/SNOMED/NDC。</li><li>校驗：過敏禁忌、重複用藥、劑量範圍、保險與事先授權；不透過降級為建議並提示原因。</li><li>工具：FHIR ServiceRequest/MedicationRequest，結構化 schema + 引數校驗 + 冪等鍵。</li><li>人在環：醫生逐條確認才能提交，系統絕不自動下單；評估看 order 準確率與醫生修改率。</li></ul><pre><code>dialogue -&gt; {type, item, code, indication} -&gt; validate -&gt; FHIR draft -&gt; clinician approve</code></pre><p class="q-src">原文答案：<li><a href="https://outcomeschool.com/blog/how-does-function-calling-work-in-llms" target="_blank" rel="noopener">LLM 中的函式呼叫是如何工作的？</a><span class="iv-src">Outcome School</span></li></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>設計一個服務，把對話轉成草稿醫囑：化驗、影像、轉診、處方，透過對接 EHR 的工具呼叫來完成。</h3><div class="q-tags"><span class="iv-tag">Agent 與工具呼叫</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>草稿醫囑的鏈路是「對話 → 意圖與實體 → 標準編碼 → 校驗 → EHR 工具呼叫 → 醫生確認」。關鍵設計：只生成草稿、不自動提交，每個 order 能指回對話證據。</p><ul><li>抽取：order 型別（化驗/影像/轉診/處方）、專案名、優先順序、指徵；對映 LOINC/SNOMED/NDC。</li><li>校驗：過敏禁忌、重複用藥、劑量範圍、保險與事先授權；不透過降級為建議並提示原因。</li><li>工具：FHIR ServiceRequest/MedicationRequest，結構化 schema + 引數校驗 + 冪等鍵。</li><li>人在環：醫生逐條確認才能提交，系統絕不自動下單；評估看 order 準確率與醫生修改率。</li></ul><pre><code>dialogue -&gt; {type, item, code, indication} -&gt; validate -&gt; FHIR draft -&gt; clinician approve</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-function-calling-work-in-llms" target="_blank" rel="noopener">LLM 中的函式呼叫是如何工作的？</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系統設計</h2><p>1 道題</p></header>
 <ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
 <div class="q-body"><h3>講講把一份寫好的病歷回寫到 Epic 的過程。會出什麼問題？</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>回寫 Epic 的風險集中在介面形態、冪等與權限、醫生編輯衝突三處。設計上要寫草稿態 + 顯式插入動作 + 全鏈路審計，避免覆蓋醫生修改或寫出未簽名文件。</p><ul><li>介面：FHIR DocumentReference 或 Note 編輯器插入；處理作者、時間、文件型別與簽名狀態對映。</li><li>冪等：同一就診重複寫入會產生重複筆記；用就診 id + 版本號做冪等鍵，失敗進死信佇列。</li><li>衝突：醫生已在 EHR 改過，回寫會覆蓋；要檢測版本衝突提示合併，而不是盲寫。</li><li>權限審計：服務賬號最小權限、每次寫入記錄來源與操作者；格式長度與 HL7 版本差異也要驗。</li><li>指標：回寫成功率、衝突率、重複筆記率與 p99 時延；每次寫入可審計追溯來源。</li></ul><pre><code>idempotency_key = (encounter_id, note_version)
@@ -81,6 +79,8 @@ not allowed: raw audio / full transcript -&gt; 無 BAA 的 API</code></pre></div
 <ol class="q-list"><li class="q-item" id="q11"><span class="q-num">11</span>
 <div class="q-body"><h3>我們的音訊場景是一間診室：兩三個說話人、背景噪聲、口音，以及滿是與藥名相關的詞彙。你會如何構建並持續改進這個場景下的 ASR？</h3><div class="q-tags"><span class="iv-tag">多模態語音與音訊 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>構建順序是「採集與分層評測 → 領域適配 → 說話人分離 → 持續錯誤挖掘」。核心指標不是總體 WER，而是藥名與劑量的召回，因為那才影響病歷安全。</p><ul><li>資料：真實診室採集（知情同意）、遠場麥克風、2–3 人重疊語音、多口音與噪聲，按場景分層。</li><li>適配：醫療詞表與藥名 biasing、領域微調、數字劑量格式；口音與語速做資料增廣。</li><li>前端：VAD、去噪與回聲消除、說話人分離與重疊處理；誰說的直接決定病歷歸屬。</li><li>評測與閉環：分層 WER + 關鍵實體召回；錯誤挖掘、主動學習低置信片段、灰度 A/B，警惕總體好但藥名差。</li></ul><pre><code>WER = (S + D + I) / N
 關鍵: med_recall = 正確藥名 / 總藥名, 按口音/SNR 分層</code></pre></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">這家公司會問的通用題（4）</h2>
+<div class="iv-related"><ul><li><a href="../q/t2q11.html">如何把生成答案中的每一項主張都歸因到具體的檢索片段？</a></li><li><a href="../q/t6q6.html">如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？</a></li><li><a href="../q/t7q6.html">在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？</a></li><li><a href="../q/t7q8.html">設計一個說話人分離(diarisation)系統，並解釋如何歸屬角色，而不只是聚類。</a></li></ul></div></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">

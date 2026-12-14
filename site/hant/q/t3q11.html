@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t3)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t3.html">Agent 與工具呼叫</a></li>
 <li aria-current="page">第 12 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Agent 與工具呼叫 · Question 12</p>
 <h1 class="q-title">你的 agent 跑久了之後跑偏了，還很自信地在做錯的事。請診斷。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎麼找第一步偏離？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">沿 trace 對照每步計劃與證據，找結論強於證據的那一步；其後多為連鎖錯誤，修後面沒用。回到起點重跑，才知道原計劃是否本身就錯了。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼要週期性重述目標？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">長上下文裡原始指令會被擠出，或被後續摘要改寫成另一個版本。週期性重述目標能把注意力拉回主目標，也順便暴露已完成與未完成之間的差異。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼測長程任務的魯棒性？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">構造含干擾文件、偶發工具失敗、矛盾資料的長鏈任務，看是否仍收斂，並測被糾正後能否改回。單輪問答測不出這類問題，必須在多步任務上跑。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">agent 跑偏時通常會表現出猶豫，從回答的置信度高低就能直接看出它已經不可靠。</p></li><li><p class="iv-wrong-a">只要底層模型足夠強，長任務裡就不會把早期的錯誤前提一路帶下去，不需要外部狀態校驗。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">agent 跑偏時通常會表現出猶豫，從回答的置信度高低就能直接看出它已經不可靠。</p></li><li><p class="iv-wrong-a">只要底層模型足夠強，長任務裡就不會把早期的錯誤前提一路帶下去，不需要外部狀態校驗。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t3.html">Agent 與工具呼叫</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><span class="iv-tag">未標註公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源倉庫沒有標註具體公司，可按主題瀏覽相近的題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t3q8.html">什麼能讓 agent 迴圈正確終止？如何限制成本和步數？</a></li><li><a href="../q/t3q9.html">在生產系統中，如何讓 agent 的動作可逆，或至少可審計？</a></li><li><a href="../q/t3q10.html">為一個會執行有後果動作的 agent 設計人在環路…</a></li></ul></section>
 

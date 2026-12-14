@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t6)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t6.html">安全安保與負責任 AI</a></li>
 <li aria-current="page">第 7 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">安全安保與負責任 AI · Question 07</p>
 <h1 class="q-title">如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>PII 檢測為什麼不能只靠正則？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">正則覆蓋不了姓名、地址、關係與隱含身份，誤報也高；NER 能補語義但會漏格式特殊的資料，兩者疊加再人工抽檢才夠，只靠任一層都會漏。</p></div></details></li><li><p class="iv-follow-q"><strong>模型記住了訓練資料裡的隱私，怎麼發現？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用成員推斷、canary 注入與定向提示抽取，比較模型對特定樣本的複述傾向；發現後從資料側刪源並重訓，而不是隻加輸出過濾。</p></div></details></li><li><p class="iv-follow-q"><strong>跨境資料怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先確認資料駐留與子處理者，能區域化部署就區域化；不能時做傳輸評估、最小化欄位，並在合同裡寫明用途限制與刪除義務，評估報告留檔備查。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為在介面上把 PII 打碼就算完成脫敏，而後端日誌與 trace 裡仍儲存著明文。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 1 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為在介面上把 PII 打碼就算完成脫敏，而後端日誌與 trace 裡仍儲存著明文。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t6.html">安全安保與負責任 AI</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/abridge.html">Abridge</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t6q3.html">為面向消費者的助手設計護欄。輸入過濾、輸出過濾，還是兩者都用？</a></li><li><a href="../q/t6q4.html">什麼是 Constitutional AI？它與 RLHF 有何不同…</a></li><li><a href="../q/t6q5.html">如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？</a></li><li><a href="../q/t6q7.html">什麼是機制可解釋性…</a></li><li><a href="../q/t6q8.html">你會如何審計一個已部署模型在不同使用者群體上的差異化表現？</a></li><li><a href="../q/t6q9.html">為一個即將釋出的模型設計紅隊計劃。</a></li></ul></section>
 

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t8)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t8.html">AI 系统设计</a></li>
 <li aria-current="page">第 10 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">AI 系统设计 · Question 10</p>
 <h1 class="q-title">为面向数亿用户的消费级聊天助手设计服务栈。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么用 SSE 而不是 WebSocket？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">文本流是单向的，SSE 走普通 HTTP 更容易过代理与 CDN，也好做限流与缓存；需要上行、打断或语音时才值得上 WebSocket。</p></div></details></li><li><p class="iv-follow-q"><strong>会话状态放网关内存有什么问题？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">实例一被回收或有状态就无法水平扩展，故障时会话直接丢失；外置到按 user_id 分片的存储，网关才能无状态滚动升级与多副本分摊。</p></div></details></li><li><p class="iv-follow-q"><strong>数亿用户下怎么控推理成本？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">分层：免费用户走小模型与更短上下文，付费用户走大模型；缓存高频问答，并按功能拆预算，盯住单会话成本的长尾而不是均值，均值会掩盖极端用户。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">等模型把整段回答生成完再一次性返回，首 token 延迟变成总延迟，长回答的体验直接崩掉。</p></li><li><p class="iv-wrong-a">把会话历史存在网关进程内存里，实例重启或扩容后用户就丢上下文，也没法多副本分摊流量。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">等模型把整段回答生成完再一次性返回，首 token 延迟变成总延迟，长回答的体验直接崩掉。</p></li><li><p class="iv-wrong-a">把会话历史存在网关进程内存里，实例重启或扩容后用户就丢上下文，也没法多副本分摊流量。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t8.html">AI 系统设计</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.substack.com/p/inside-chatgpt-what-happens-after" target="_blank" rel="noopener">深入 ChatGPT：按下回车之后会发生什么</a><span class="iv-src">Substack</span></li><li><a href="https://outcomeschool.com/blog/llm-inference-optimization" target="_blank" rel="noopener">LLM 推理优化</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t8q6.html">为拥有数千张表的数仓设计一个 Text-to-SQL 系统。</a></li><li><a href="../q/t8q7.html">设计一个会议助手：录音、说话人分离、摘要、待办事项、集成。</a></li><li><a href="../q/t8q8.html">设计一个 LLM 网关：跨供应商路由、故障转移、缓存、预算与限流。</a></li></ul></section>
 

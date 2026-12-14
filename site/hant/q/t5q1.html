@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t5)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t5.html">評估與可觀測性</a></li>
 <li aria-current="page">第 2 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">評估與可觀測性 · Question 02</p>
 <h1 class="q-title">當沒有標註真值、專家又很貴時，如何構建評估集？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>模型生成的標註能直接用嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能直接用。要先定義指南、讓模型按指南產出，再由專家抽檢與仲裁；同時記錄模型版本，否則標準會隨模型換代悄悄漂移。標註者只看指南、不看模型身份，能減少先驗偏見。</p></div></details></li><li><p class="iv-follow-q"><strong>評估集多大才夠？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">取決於要檢測的最小差異：要分辨幾個點的提升，每個子類都需要足夠樣本並先算功效；分層後每層至少幾十條，總體常從數百條起步再按方差擴。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼防止評估集被教會？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">評估集不進訓練、不公開細節、定期換新題並保留私有 holdout；反覆按同一評估集調 prompt 會把評估集變成訓練集，需要另留一份盲測。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為評估集越大越好，直接拿線上日誌全量當評估集，結果被頭部意圖淹沒、長尾測不到。</p></li><li><p class="iv-wrong-a">讓生成候選的同一個模型給自己打分並直接當真值，等於用同一份偏差驗證同一份偏差。一致率高只說明它自洽。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為評估集越大越好，直接拿線上日誌全量當評估集，結果被頭部意圖淹沒、長尾測不到。</p></li><li><p class="iv-wrong-a">讓生成候選的同一個模型給自己打分並直接當真值，等於用同一份偏差驗證同一份偏差。一致率高只說明它自洽。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t5.html">評估與可觀測性</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/harvey.html">Harvey</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t5q0.html">設計一個 LLM-as-judge 評估。…</a></li><li><a href="../q/t5q2.html">在生產 RAG 系統中，如何檢測和度量幻覺？</a></li><li><a href="../q/t5q3.html">設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。</a></li><li><a href="../q/t5q4.html">為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。</a></li></ul></section>
 

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t3)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t3.html">Agent 與工具呼叫</a></li>
 <li aria-current="page">第 10 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Agent 與工具呼叫 · Question 10</p>
 <h1 class="q-title">在生產系統中，如何讓 agent 的動作可逆，或至少可審計？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>補償事務為什麼比回滾難？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">外部系統沒有統一事務邊界，只能發反向操作，而反向操作本身也可能失敗。需要狀態機、重試和人工兜底，並提前定義哪些動作根本無法補償。</p></div></details></li><li><p class="iv-follow-q"><strong>審計日誌最少記哪些欄位？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">發起人、模型與提示版本、工具與引數、影響物件與 diff、批准記錄、執行結果和時間。缺一項都難以復現，尤其是模型版本與提示版本，它們直接決定了行為差異。</p></div></details></li><li><p class="iv-follow-q"><strong>dry-run 怎麼做才有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">呼叫真實的校驗或預演介面、或在影子環境執行，輸出結構化 diff。讓模型口頭描述影響面等於沒有驗證，它只會複述計劃裡的假設。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只要記了日誌，出了問題就能追責，並且能把所有操作恢復到原來的狀態，不需要軟刪、補償或版本回滾。</p></li><li><p class="iv-wrong-a">把不可逆操作也做成可重試的，就能靠重試解決失敗，不需要補償事務和版本回滾，也不會產生重複副作用。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只要記了日誌，出了問題就能追責，並且能把所有操作恢復到原來的狀態，不需要軟刪、補償或版本回滾。</p></li><li><p class="iv-wrong-a">把不可逆操作也做成可重試的，就能靠重試解決失敗，不需要補償事務和版本回滾，也不會產生重複副作用。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t3.html">Agent 與工具呼叫</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t3q6.html">為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？</a></li><li><a href="../q/t3q7.html">agent 如何決定是呼叫工具還是用自己的知識回答？</a></li><li><a href="../q/t3q8.html">什麼能讓 agent 迴圈正確終止？如何限制成本和步數？</a></li><li><a href="../q/t3q10.html">為一個會執行有後果動作的 agent 設計人在環路…</a></li><li><a href="../q/t3q11.html">你的 agent 跑久了之後跑偏了，還很自信地在做錯的事。請診斷。</a></li></ul></section>
 

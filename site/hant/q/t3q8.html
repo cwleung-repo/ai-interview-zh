@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t3)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t3.html">Agent 與工具呼叫</a></li>
 <li aria-current="page">第 9 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Agent 與工具呼叫 · Question 09</p>
 <h1 class="q-title">什麼能讓 agent 迴圈正確終止？如何限制成本和步數？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎麼檢測沒有進展？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">比較連續步驟的動作與觀察指紋，重複即停；也可讓模型逐條宣告這一步推進了哪個子目標，無對應就判停滯，比看文字長度可靠得多。</p></div></details></li><li><p class="iv-follow-q"><strong>預算按請求還是按會話？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會話級才能防重試繞過，單請求上限保證公平。兩者結合，子任務再預留配額，超限時降級或返回部分結果，而不是直接報錯把中間狀態丟掉。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼防提前宣佈完成？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">完成判據對照子任務清單逐條打勾，缺證據時輸出部分結果與待辦，而不是給一個看似完整的答案。這個清單要外部化，不能靠模型自述。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">設一個最大步數就夠了，token 預算和工具呼叫配額不必單獨管，反正都是同一類限制。</p></li><li><p class="iv-wrong-a">只要把預算設得足夠大、步數給得足夠多，agent 最終一定能自己收斂到正確答案。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">設一個最大步數就夠了，token 預算和工具呼叫配額不必單獨管，反正都是同一類限制。</p></li><li><p class="iv-wrong-a">只要把預算設得足夠大、步數給得足夠多，agent 最終一定能自己收斂到正確答案。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t3.html">Agent 與工具呼叫</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/ai-agent-loop" target="_blank" rel="noopener">AI Agent 迴圈</a><span class="iv-src">Outcome School</span></li><li><a href="https://www.linkedin.com/posts/pallavi-shekhar_ai-aiagents-machinelearning-share-7440257380707364864-5Ycc" target="_blank" rel="noopener">修復 AI agent 中的死迴圈</a><span class="iv-src">LinkedIn</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t3q5.html">多 agent 編排是如何工作的？它在什麼時候會崩潰？</a></li><li><a href="../q/t3q6.html">為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？</a></li><li><a href="../q/t3q7.html">agent 如何決定是呼叫工具還是用自己的知識回答？</a></li><li><a href="../q/t3q9.html">在生產系統中，如何讓 agent 的動作可逆，或至少可審計？</a></li><li><a href="../q/t3q10.html">為一個會執行有後果動作的 agent 設計人在環路…</a></li><li><a href="../q/t3q11.html">你的 agent 跑久了之後跑偏了，還很自信地在做錯的事。請診斷。</a></li></ul></section>
 

@@ -28,8 +28,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Waymo</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">AI 原生應用公司</p>
 <h1>Waymo</h1>
 <p class="iv-meta"><span class="iv-kind">12 道專屬題</span><span class="iv-min">6 個板塊</span><span class="iv-min">12 道有答題思路</span><span class="iv-min">0 道通用題</span></p>
@@ -39,7 +39,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="note"><h2>公開報道的面試流程</h2><p>編碼篩查 → onsite：兩輪編碼(通常是數值/向量化的)、一輪感知或規劃深度、一輪 ML 基礎設施或模擬設計，以及行為面。對資深崗位，安全論證(safety case)的推理權重很高。</p></div>
 
 </div>
-
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
 <p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
@@ -69,6 +68,7 @@ last = m.cumsum(-1).argmax(-1)         # 最後有效步</code></pre></div></det
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">多模態語音與音訊 AI</h2><p>1 道題</p></header>
 <ol class="q-list"><li class="q-item" id="q12"><span class="q-num">12</span>
 <div class="q-body"><h3>為什麼要同時帶鐳射雷達、雷達和攝像頭，而不是隻用攝像頭？你會在哪一層做融合？</h3><div class="q-tags"><span class="iv-tag">多模態語音與音訊 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>物理互補：相機有語義無直接深度、強光黑夜雨霧失效；鐳射雷達幾何精確黑夜可用但稀疏且怕雨霧粉塵；雷達有 Doppler 全天候但解析度低。融合常在中層（BEV 特徵）+ 目標級一致性校驗，並做失效降級。</p><ul><li>相機：語義紋理豐富但無直接深度，逆光黑夜雨霧失效。</li><li>鐳射雷達：幾何精確、黑夜可用，但稀疏、貴、怕雨霧粉塵。</li><li>雷達：Doppler 直接測速、全天候，但解析度低噪聲大。</li><li>融合層次：前融合資訊多但要嚴格同步標定；BEV 中融合主流；後融合簡單但丟資訊。</li></ul></div></details></div></li></ol></section>
+
 </article>
 <nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">

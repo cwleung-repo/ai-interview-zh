@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t3)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t3.html">Agent 與工具呼叫</a></li>
 <li aria-current="page">第 1 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Agent 與工具呼叫 · Question 01</p>
 <h1 class="q-title q-long">解釋 ReAct 模式，以及相比單純的思維鏈(chain-of-thought)它解決了什麼。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -52,7 +51,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>ReAct 把“思考”和“行動”交替起來：模型輸出 Thought → Action（調工具）→ Observation，再繼續推理。相比純 CoT，它能獲取外部事實、校驗中間結果，把只靠引數記憶的推理變成有證據的推理。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>迴圈的三拍</h3><p>ReAct 的基本節奏是思考、行動、觀察三步迴圈：模型先寫出當前計劃和待驗證的假設，再選一個工具並給出引數，宿主執行後把結果作為觀察回填上下文，模型據此修訂下一步。關鍵在於觀察會改變後續推理，形成帶外部反饋的閉環，而不是一次性寫完整段長思考再回答。</p><h3>和 CoT 的差別</h3><p>純 CoT 只在引數內部自洽，越想越長也越容易把猜測寫成事實，中間沒有任何校驗機會。ReAct 把事實獲取外包給工具，讓中間結論可被外部資料推翻，也讓每一步可審計、可復現。代價是每次行動都有延遲和失敗可能，鏈路比一次性生成脆弱得多，錯誤也會沿著觀察累積。</p><h3>現代實現形態</h3><p>早期實現靠解析文字里的動作欄位，現在多數用原生 function calling：模型直接返回結構化的工具名與引數，宿主執行並以工具角色回傳結果。協議化之後可以並行呼叫、可以帶呼叫 id 做配對，也更容易做權限校驗與重試。迴圈結構沒變，變的只是輸入輸出的編解碼方式。</p><h3>上下文會被撐爆</h3><p>每次工具返回都進上下文，幾輪之後長文件和日誌會把視窗占滿，原始指令被擠到邊緣。做法是隻回傳需要的欄位、對長結果做摘要並保留指標、必要時把中間狀態寫到外部儲存。觀察太長還會稀釋注意力，讓模型忽略關鍵約束，表現為回答正確方向但漏掉使用者明確要求。</p><h3>典型失敗</h3><p>工具描述含糊導致選錯工具、引數缺欄位導致連續失敗、觀察裡的噪聲被當成事實、以及不收斂地反覆呼叫同一個工具。另一種是過度行動：明明可以直接回答，卻每一步都要查一次，把簡單問題拖成十幾輪。診斷時先看是哪一類，因為修法完全不同：前者改描述，後者改決策規則。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>迴圈的三拍</h3><p>ReAct 的基本節奏是思考、行動、觀察三步迴圈：模型先寫出當前計劃和待驗證的假設，再選一個工具並給出引數，宿主執行後把結果作為觀察回填上下文，模型據此修訂下一步。關鍵在於觀察會改變後續推理，形成帶外部回饋的閉環，而不是一次性寫完整段長思考再回答。</p><h3>和 CoT 的差別</h3><p>純 CoT 只在引數內部自洽，越想越長也越容易把猜測寫成事實，中間沒有任何校驗機會。ReAct 把事實獲取外包給工具，讓中間結論可被外部資料推翻，也讓每一步可審計、可復現。代價是每次行動都有延遲和失敗可能，鏈路比一次性生成脆弱得多，錯誤也會沿著觀察累積。</p><h3>現代實現形態</h3><p>早期實現靠解析文字里的動作欄位，現在多數用原生 function calling：模型直接返回結構化的工具名與引數，宿主執行並以工具角色回傳結果。協議化之後可以並行呼叫、可以帶呼叫 id 做配對，也更容易做權限校驗與重試。迴圈結構沒變，變的只是輸入輸出的編解碼方式。</p><h3>上下文會被撐爆</h3><p>每次工具返回都進上下文，幾輪之後長文件和日誌會把視窗占滿，原始指令被擠到邊緣。做法是隻回傳需要的欄位、對長結果做摘要並保留指標、必要時把中間狀態寫到外部儲存。觀察太長還會稀釋注意力，讓模型忽略關鍵約束，表現為回答正確方向但漏掉使用者明確要求。</p><h3>典型失敗</h3><p>工具描述含糊導致選錯工具、引數缺欄位導致連續失敗、觀察裡的噪聲被當成事實、以及不收斂地反覆呼叫同一個工具。另一種是過度行動：明明可以直接回答，卻每一步都要查一次，把簡單問題拖成十幾輪。診斷時先看是哪一類，因為修法完全不同：前者改描述，後者改決策規則。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>CoT 的問題是“想得越多越可能編”，沒有與外界互動的糾錯機會。</li><li>ReAct 的關鍵是 observation 進入上下文後觸發重新規劃，形成閉環。</li><li>現代實現多用原生 function calling 而不是文字解析，但迴圈結構不變。</li><li>失敗模式：工具描述不清、observation 太長汙染上下文、迴圈不收斂。</li></ul></div></details>
 </section>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>ReAct 一定比 CoT 好嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">需要外部事實或計算時更好，因為中間結論可被資料推翻。純推理題上工具無用，反而增加延遲和出錯面，直接回答或 CoT 更合適。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼觀察要裁剪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">長返回擠佔視窗、稀釋指令，噪聲還會被當成證據。只回傳關鍵欄位加摘要，原始內容留指標按需回讀，既省上下文又不丟可追溯性，模型也更容易抓住重點。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼防止不收斂？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">設步數上限、檢測重複的工具加引數組合、要求每步宣告推進了哪個子目標，並定義顯式的結束動作。停滯時換策略或升級人工，而不是繼續加輪數。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">ReAct 只是讓模型把思考過程寫出來再回答，本質上就是帶步驟的 CoT，不需要真的呼叫工具。</p></li><li><p class="iv-wrong-a">把 ReAct 當成純文字格式問題，只靠提示詞解析動作欄位，換一個模型就會解析失敗或死迴圈。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">ReAct 只是讓模型把思考過程寫出來再回答，本質上就是帶步驟的 CoT，不需要真的呼叫工具。</p></li><li><p class="iv-wrong-a">把 ReAct 當成純文字格式問題，只靠提示詞解析動作欄位，換一個模型就會解析失敗或死迴圈。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t3.html">Agent 與工具呼叫</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/react-agent" target="_blank" rel="noopener">ReAct Agent</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-chain-of-thought-prompting-work" target="_blank" rel="noopener">思維鏈(CoT)提示是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t3q1.html">在 agent 迴圈中，你如何處理工具呼叫錯誤、超時和重試？</a></li><li><a href="../q/t3q2.html">結構化輸出與函式呼叫(function calling)有什麼區別？</a></li><li><a href="../q/t3q3.html">什麼是 MCP(Model Context Protocol)…</a></li></ul></section>
 

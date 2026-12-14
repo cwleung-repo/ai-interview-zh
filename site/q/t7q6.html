@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t7)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t7.html">多模态语音与音频 AI</a></li>
 <li aria-current="page">第 7 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">多模态语音与音频 AI · Question 07</p>
 <h1 class="q-title q-long">在生产 ASR 系统中如何处理语码转换(code-switching)和口音？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>语码转换为什么常在实体词上出错？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">混合语言的切换点往往落在专名与数字上，语言模型在这里没有足够的双语上下文，容易按单语发音或单语词表去猜，所以语言边界标注很有用。</p></div></details></li><li><p class="iv-follow-q"><strong>合成口音数据为什么不够？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">合成只能复制已知的扰动类型，真实口音有系统性替换与韵律差异；用合成数据训练常常在真实口音上泛化失败，这也是口音适配更依赖真实数据的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么判断是数据问题还是模型问题？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">看同一口音在增大该组训练数据后是否改善；若不改善，多半是发音词典或解码约束的问题，而不是数据量不够，再看解码日志里的候选。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把口音识别差归因于用户发音不清，而不检查数据覆盖、发音词典与解码约束，问题就一直修不好。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把口音识别差归因于用户发音不清，而不检查数据覆盖、发音词典与解码约束，问题就一直修不好。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t7.html">多模态语音与音频 AI</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/abridge.html">Abridge</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t7q3.html">为语音 agent 设计打断(barge-in)处理。</a></li><li><a href="../q/t7q4.html">级联式 ASR+LLM+TTS 与原生语音到语音：请为双方辩护。</a></li><li><a href="../q/t7q5.html">在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)…</a></li><li><a href="../q/t7q7.html">解释流式 TTS 的分块与抖动缓冲(jitter buffer)…</a></li><li><a href="../q/t7q8.html">设计一个说话人分离(diarisation)…</a></li><li><a href="../q/t7q9.html">如何在一个索引中对图像、视频和文本构建多模态检索？</a></li></ul></section>
 

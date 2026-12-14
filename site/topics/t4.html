@@ -28,9 +28,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--t4)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li>主题</li><li aria-current="page">微调后训练与对齐</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Topic · T4</p>
+<p class="iv-kicker">主题</p>
 <h1>微调后训练与对齐</h1>
 <p class="iv-meta"><span class="iv-kind">12 道题</span><span class="iv-min">11 道附原文答案</span><span class="iv-min">12 道有本站要点</span></p>
 </header>
@@ -116,7 +116,7 @@ params = r·(d+k)  vs  全量 d·k</code></pre><p class="q-src">原文答案：<
 <div class="q-body">
 <h3><a class="q-link" href="../q/t4q8.html">做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。再算用 LoRA 的情况。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>bf16 全量微调 7B：权重 14 GB、梯度 14 GB、Adam 一阶二阶各 14 GB（bf16）或各 28 GB（fp32），合计 56 GB（bf16 状态）、84 GB（Adam 状态用 fp32）到约 112 GB（保留 fp32 主权重），还没算激活。LoRA r=16：权重 14 GB + 适配器参数与状态不到 0.2 GB，加上激活约 18–20 GB。</p><ul><li>公式：每参数字节 = 权重 2 + 梯度 2 + 优化器 2×状态精度；混合精度训练通常主权重还是 fp32，会再多 4 字节。</li><li>7B × 16 B/参数 ≈ 112 GB（fp32 master weights + Adam m/v），所以实际全量微调往往要 8×80 GB 或 ZeRO。</li><li>LoRA 只对适配器算梯度和优化器状态，冻结部分只需权重。</li><li>激活随 batch×seq 增长，gradient checkpointing 用算力换显存。</li></ul><pre><code>全量: 7e9 × (2+2+2+2) = 56 GB (bf16 states)
       7e9 × (2+2+4+4+4) ≈ 112 GB (fp32 master)
 LoRA: 14 GB + 适配器(&lt;0.2 GB) + 激活</code></pre></div></details>

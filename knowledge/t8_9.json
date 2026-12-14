@@ -158,7 +158,7 @@
    "多级限流：租户、用户、全局；用不同 key 前缀。",
    "时钟漂移用 Redis TIME（脚本内取）而不是客户端时间；key 设 TTL；失败时按 fail-open 或 fail-closed 策略决定。"
   ],
-  "formula": "-- KEYS[1]=bucket, ARGV: rate, cap, cost\nlocal t = redis.call('HMGET', KEYS[1], 'tokens', 'ts')\nlocal now = tonumber(redis.call('TIME')[1]) + tonumber(redis.call('TIME')[2]) / 1e6   -- 秒+微秒，避免整秒边界突发\nlocal tokens = tonumber(t[1]) or cap\nlocal ts = tonumber(t[2]) or now\ntokens = math.min(cap, tokens + (now - ts) * rate)\nif tokens < cost then return 0 end\nredis.call('HSET', KEYS[1], 'tokens', tokens - cost, 'ts', now)\nredis.call('EXPIRE', KEYS[1], 3600)\nreturn 1"
+  "formula": "-- KEYS[1]=bucket, ARGV: rate, cap, cost\nlocal t = redis.call('HMGET', KEYS[1], 'tokens', 'ts')\nlocal tnow = redis.call('TIME')\nlocal now = tonumber(tnow[1]) + tonumber(tnow[2]) / 1e6   -- 一次取秒+微秒，避免边界回退\nlocal tokens = tonumber(t[1]) or cap\nlocal ts = tonumber(t[2]) or now\ntokens = math.min(cap, tokens + (now - ts) * rate)\nif tokens < cost then return 0 end\nredis.call('HSET', KEYS[1], 'tokens', tokens - cost, 'ts', now)\nredis.call('EXPIRE', KEYS[1], 3600)\nreturn 1"
  },
  "t9q7": {
   "short": "用 asyncio.Semaphore 限制并发，worker 池消费队列；每个任务包一层重试（指数退避 + 抖动，只重试可重试错误），用 gather(return_exceptions=True) 做错误隔离，最后汇总成功/失败并保证不丢任务。",
@@ -188,7 +188,7 @@
    "重叠只加在相邻块之间，且不要跨越结构边界。",
    "保留 metadata（来源、标题路径、页码），供引用与过滤。"
   ],
-  "formula": "def chunk(text, size=500, overlap=50):   # size/overlap 以 token 计\n    out, cur = [], []\n    for p in split_by_structure(text):      # headings, code, tables\n        if cur: out.append(cur); cur = []   # 结构边界不跨块重叠\n        for s in split_sentences(p):\n            if ntok(s) > size:              # 超长句必须硬切，不能死循环\n                out.extend(hard_split(s, size)); continue\n            if ntok(cur) + ntok(s) > size:\n                out.append(cur)             # 先落盘完整块\n                cur = tail_tokens(cur, overlap)\n            cur.append(s)\n    if cur: out.append(cur)\n    return out"
+  "formula": "def chunk(text, size=500, overlap=50):   # size/overlap 以 token 计\n    out, cur = [], []\n    for p in split_by_structure(text):      # headings, code, tables\n        if cur: out.append(cur); cur = []   # 结构边界不跨块重叠\n        for s in split_sentences(p):\n            if ntok(s) > size:              # 超长句必须硬切，不能死循环\n                if cur: out.append(cur); cur = []\n                out.extend(hard_split(s, size)); continue\n            if ntok(cur) + ntok(s) > size:\n                out.append(cur)             # 先落盘完整块\n                cur = tail_tokens(cur, overlap)\n            cur.append(s)\n    if cur: out.append(cur)\n    return out"
  },
  "t9q10": {
   "short": "余弦相似度就是归一化点积，排序取 top-k。但它不该直接上线，因为：O(N·d) 暴力扫描撑不住规模、未归一化/维度不同会失真、以及语义相似不等于任务相关（需要 rerank 与业务过滤）。所以生产用 ANN 索引 + hybrid + rerank。",

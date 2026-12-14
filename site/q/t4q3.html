@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t4.html">微调后训练与对齐</a></li>
 <li aria-current="page">第 4 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微调后训练与对齐 · Question 04</p>
 <h1 class="q-title">从数学上解释 LoRA 的分解。它为什么有效？如何选择秩 r？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -61,7 +60,9 @@ params = r·(d+k)  vs  全量 d·k</code></pre></div></details>
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>r 是不是越大越好？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。r 增大提升容量也提升过拟合风险与显存；多数指令微调在 r=8–32 就饱和，继续加大只增参数不涨点，要用验证集确认拐点。</p></div></details></li><li><p class="iv-follow-q"><strong>LoRA 能不能合并后继续训？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以，但合并后梯度会写回整个权重，等于放弃参数高效；要继续训应保留未合并的基座与适配器，合并只用于导出推理权重，并在合并后重跑评估。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 LoRA 的学习率通常更高？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可训练参数少、每步只更新低秩方向，梯度尺度更小，用全量微调的学习率会学得太慢。常见做法是取全量的 5–10 倍，并配 warmup 与余弦衰减。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为 LoRA 适配器可以脱离原基座单独加载推理，实际它只是叠加在冻结权重上的增量。</p></li><li><p class="iv-wrong-a">把 r 当成效果开关，认为调大 r 一定涨点，实际只增加参数与过拟合风险。验证集不涨就说明只是白加参数。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为 LoRA 适配器可以脱离原基座单独加载推理，实际它只是叠加在冻结权重上的增量。</p></li><li><p class="iv-wrong-a">把 r 当成效果开关，认为调大 r 一定涨点，实际只增加参数与过拟合风险。验证集不涨就说明只是白加参数。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t4.html">微调后训练与对齐</a> 主题页刷同类题；动手推导时配合 <a href="../labs/finetune.html">微调显存预算</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/meituan.html">美团</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a><a class="iv-tag" href="../companies/jd.html">京东</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -70,7 +71,6 @@ params = r·(d+k)  vs  全量 d·k</code></pre></div></details>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/lora-low-rank-adaptation-of-llms" target="_blank" rel="noopener">LoRA——LLM 的低秩适配</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
 
-<section class="iv-related"><h2>相关可视化</h2><ul><li><a href="../labs/finetune.html">微调显存预算</a></li></ul></section>
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t4q0.html">完整讲一遍 RLHF：奖励模型、策略优化、KL 惩罚。</a></li><li><a href="../q/t4q1.html">什么是 DPO？为什么它在许多实验室取代了基于 PPO 的 RLHF…</a></li><li><a href="../q/t4q2.html">解释 GRPO，以及为什么在大规模下去掉价值网络很重要。</a></li><li><a href="../q/t4q4.html">QLoRA 是如何实现显存降低的？它的量化权衡是什么？</a></li><li><a href="../q/t4q5.html">比较 LoRA、prefix tuning…</a></li><li><a href="../q/t4q6.html">什么是灾难性遗忘？微调时如何缓解？</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">复制本页链接</button>

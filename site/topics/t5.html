@@ -28,9 +28,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--t5)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li>主题</li><li aria-current="page">评估与可观测性</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Topic · T5</p>
+<p class="iv-kicker">主题</p>
 <h1>评估与可观测性</h1>
 <p class="iv-meta"><span class="iv-kind">10 道题</span><span class="iv-min">4 道附原文答案</span><span class="iv-min">10 道有本站要点</span></p>
 </header>
@@ -58,7 +58,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t5q1.html">当没有标注真值、专家又很贵时，如何构建评估集？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/harvey.html">Harvey</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>没有真值时，用“专家产出 + 众包 + 模型辅助”组合：先让领域专家写 50–200 条高质量种子，再用强模型基于文档生成候选并由专家审核；对主观题用多人评分取一致性；同时保留一组“无法回答”的负样本。关键是覆盖真实流量分布，而不是随机抽样。</p><ul><li>从线上日志分层抽样（按意图、语言、长度），保证评估集代表真实使用。</li><li>模型生成标注要有人工抽检与仲裁，记录标注指南与分歧。</li><li>主动学习：优先标注模型不确定或评委分歧大的样本。</li><li>评估集要版本化、隔离，避免被训练数据污染。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为评估集越大越好，直接拿线上日志全量当评估集，结果被头部意图淹没、长尾测不到。</p></li><li><p class="iv-wrong-a">让生成候选的同一个模型给自己打分并直接当真值，等于用同一份偏差验证同一份偏差。一致率高只说明它自洽。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="在生产 RAG 系统中,如何检测和度量幻觉?" data-cat="t5">
@@ -66,7 +66,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t5q2.html">在生产 RAG 系统中，如何检测和度量幻觉？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/cursor.html">Cursor</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/didi.html">滴滴</a><a class="iv-tag" href="../companies/meituan.html">美团</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>幻觉检测分三层：检索层看证据是否存在且被正确引用；生成层用 NLI/LLM 逐句判断“是否被上下文蕴含”；产品层看用户反馈与人工抽检。指标用忠实度（faithfulness）、引用准确率、无支撑主张率，并对高风险领域单独设阈值。</p><ul><li>先区分“与上下文矛盾”和“上下文没提但事实正确”，两者处理方式不同。</li><li>自动指标用 RAGAS 类的 faithfulness/answer relevance，但要抽样人工校准。</li><li>线上：引用点击率、用户纠错、重复追问都是弱信号，可聚合告警。</li><li>缓解：强制引用、降低温度、允许“不知道”、检索不足时拒答。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为只要回答能被检索文档支持就不算幻觉，忽略了检索本身召回错误时也会给出错答案。</p></li><li><p class="iv-wrong-a">只在 prompt 里写「不要编造」就当作幻觉治理方案，不做引用校验与拒答设计。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="设计一个回归门禁,用来决定 prompt 或模型改动能否上线。" data-cat="t5">
@@ -74,7 +74,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t5q3.html">设计一个回归门禁，用来决定 prompt 或模型改动能否上线。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>回归门禁 = 固定评估集 + 明确阈值 + 自动跑批 + 人工复核。每次 prompt/模型/检索改动跑同一套离线评估（任务准确率、忠实度、安全、延迟、成本），任何一项跌破阈值就阻断；再做小流量灰度，对比在线指标后才全量。</p><ul><li>评估集要覆盖：核心任务、边界/对抗样本、历史事故回归用例。</li><li>阈值按业务定，并区分“必须不降”和“允许波动”；用置信区间而不是单点。</li><li>把评估跑进 CI，输出 diff 报告（哪条变好/变坏），而不是一个总分。</li><li>灰度阶段看真实指标：任务成功率、追问率、投诉率、p95 延迟。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把门禁简化成一个总分阈值，涨了就发，掩盖了分群退化与逐条回退，也让回滚失去依据。</p></li><li><p class="iv-wrong-a">用同一套评估集反复调 prompt 直到分数达标，等于把评估集当成训练集用了一遍。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="为什么基准分数提升了,用户却说系统变差了?请列举原因。" data-cat="t5">
@@ -82,7 +82,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t5q4.html">为什么基准分数提升了，用户却说系统变差了？请列举原因。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/cognition.html">Cognition</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>基准涨而用户说变差，常见原因：基准不代表性（污染/过易/分布偏移）、优化了错误目标（长度、格式分）、真实流量里的长尾/多语言退化、延迟或成本上升、以及交互层改动（引用消失、语气变化）。基准测的是能力，用户感受的是任务完成率与体验。</p><ul><li>先看分群指标：新模型可能在某类 query 上大涨、另一类上暴跌，平均分掩盖了问题。</li><li>检查非质量因素：TTFT 变慢、流式卡顿、格式变化导致前端解析失败。</li><li>用户的主观“变差”常来自风格变化（更啰嗦/更冷淡）而非正确率。</li><li>补救：把线上失败样本回流进评估集，建立“用户感知指标”与离线指标的映射。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为基准涨了就等于模型更强，把用户不满当成主观感受，不去分群排查也不看延迟。于是错过真正的退化点。</p></li><li><p class="iv-wrong-a">只看总体平均分决定是否回滚，不做分群对比，把「一边涨一边跌」误判成没变化。回滚与否就失去依据。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="什么是基准污染(benchmark contamination)?如何防范?" data-cat="t5">
@@ -106,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t5q7.html">在生产中如何管理 prompt 版本和回滚？</a></h3>
 <div class="q-tags"></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>Prompt 要像代码一样管理：存在版本库、有 diff、有评审、有语义化版本号；运行时按 experiment/租户固定版本；回滚是一键切回上一版本并清理缓存。配套要有 prompt 注册表、模板变量校验和 A/B 分流。</p><ul><li>禁止线上直接改字符串：必须走发布流程，否则无法复现。</li><li>prompt 变更要让前缀缓存失效，发布时要预期 TTFT 短时上升。</li><li>模板变量做 schema 校验，缺字段直接失败而不是渲染出 undefined。</li><li>记录 prompt_version 到 trace，才能把质量变化归因到具体版本。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">为了快速修问题直接在线上改 prompt 字符串，导致无法复现、无法回滚，也查不到改动记录。</p></li><li><p class="iv-wrong-a">把 prompt 当成随手可改的配置项，不做评审也不记版本，出了问题只能凭记忆排查。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="设计在线评估:你会记录什么、采样什么、对什么做 A/B?" data-cat="t5">
@@ -114,7 +114,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t5q8.html">设计在线评估：你会记录什么、采样什么、对什么做 A/B？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>在线评估记录：每次请求的输入、检索结果、输出、引用、延迟、token 成本、用户反馈（点赞/点踩/改写/追问）；按流量分层采样做人工或 LLM 评审；A/B 以会话为单位分流，主指标是任务成功率，护栏指标是延迟、成本、安全违规率。</p><ul><li>分流要按用户/会话哈希，避免同一用户在两版之间跳变。</li><li>主指标要贴近业务（解决率、转化、留存），而不是 token 相似度。</li><li>护栏指标先定，避免为了效果牺牲延迟/安全。</li><li>实验周期要覆盖周内波动，样本量先算功效。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 token 相似度或 BLEU 当成在线实验主指标，与用户是否解决问题无关。</p></li><li><p class="iv-wrong-a">看到指标显著就立刻停止实验并全量上线，这是假阳性最常见、代价也最大的来源。正确做法是先复现一次。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="如何评估一个 agent(相对于单次模型回答)?" data-cat="t5">

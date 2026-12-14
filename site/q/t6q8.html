@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t6)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t6.html">安全安保与负责任 AI</a></li>
 <li aria-current="page">第 9 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">安全安保与负责任 AI · Question 09</p>
 <h1 class="q-title">你会如何审计一个已部署模型在不同用户群体上的差异化表现？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>某个切片样本只有几十条，怎么下结论？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">报置信区间并标注不可用于发布决策；先做定性错误分析，再补采样。用几十条算出的百分点差异当结论，是审计里最常见的伪精确。这是最基本的诚实。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 tokenizer 会造成群体差异？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">非拉丁文字常被切成更多 token，同样内容成本更高、更早触发长度上限，长文档任务因此系统性退化，表现为该语言成功率偏低。</p></div></details></li><li><p class="iv-follow-q"><strong>发现差异后先改模型还是先补数据？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先看评估集是否覆盖不足；覆盖不足就补数据与难例，覆盖足够才动模型，否则调完也无法验证是否改善，还会污染对比基线，否则只是白调一轮。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只看总体平均指标就宣布模型公平，既不做切片对比，也不报置信区间与样本量，这在审计里等于没做评估。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只看总体平均指标就宣布模型公平，既不做切片对比，也不报置信区间与样本量，这在审计里等于没做评估。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t6.html">安全安保与负责任 AI</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t6q5.html">如何防止一个拥有工具访问权限的 agent 通过恶意网页外泄数据？</a></li><li><a href="../q/t6q6.html">如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？</a></li><li><a href="../q/t6q7.html">什么是机制可解释性…</a></li><li><a href="../q/t6q9.html">为一个即将发布的模型设计红队计划。</a></li></ul></section>
 

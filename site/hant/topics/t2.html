@@ -28,9 +28,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--t2)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li>主題</li><li aria-current="page">RAG 與檢索</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Topic · T2</p>
+<p class="iv-kicker">主題</p>
 <h1>RAG 與檢索</h1>
 <p class="iv-meta"><span class="iv-kind">12 道題</span><span class="iv-min">7 道附原文答案</span><span class="iv-min">12 道有本站要點</span></p>
 </header>
@@ -98,7 +98,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t2q6.html">嵌入檢索中的語義漂移(semantic drift)由什麼引起？如何檢測？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/cohere.html">Cohere</a></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>語義漂移指嵌入空間裡“看起來近但語義無關”的匹配，常見成因是領域語料與嵌入模型訓練分佈不匹配、長文件被截斷、多語言混用、以及模型版本升級。檢測靠人工標註的困難負樣本、分桶召回率監控和嵌入分佈漂移指標。</p><ul><li>典型表現：查詢“退款政策”召回“退貨物流”，向量很近但答非所問。</li><li>檢測：構造 hard negatives 評估集；線上按 query 型別分桶看 recall 與點選率；監控嵌入均值/協方差的漂移。</li><li>緩解：領域微調嵌入模型、加關鍵詞混合檢索、用 reranker 糾偏、按語言/領域分索引。</li><li>版本升級要重新跑評估集，嵌入模型換代常是“靜默故障”的來源。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">向量距離近就說明語義相關，可以直接把相似度當相關性分數用，連重排都可以省掉，簡單直接。</p></li><li><p class="iv-wrong-a">換嵌入模型只要介面相容，舊索引可以繼續用，不必全量重嵌，向量維度一樣就行，不必重建。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="設計一個權限感知的檢索:使用者絕不能看到其在源系統中無權訪問的內容。" data-cat="t2">
@@ -106,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t2q7.html">設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/glean.html">Glean</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>權限必須在檢索層強制，而不是在 prompt 裡叮囑模型：文件入庫時寫入 ACL 後設資料，查詢時把使用者身份轉成過濾條件（租戶、組、密級），在向量庫做 pre-filter 或後置校驗，生成前再逐條核對權限，並記錄審計日誌。</p><ul><li>ACL 同步：從源系統（Drive/Confluence/工單）拉取權限，增量更新；刪除與撤權要及時傳播到索引。</li><li>檢索：先用 metadata filter 縮小候選（pre-filter），再做向量搜尋；後置過濾會漏召回，但可作為第二道防線。</li><li>快取與日誌同樣要隔離：字首快取、會話歷史、trace 都不能跨租戶。</li><li>測試要包含“越權查詢”用例，驗證返回為空而不是靠模型自覺。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把使用者權限寫進 system prompt 讓模型自己過濾——提示注入可以繞過，且模型無法驗證文件 ACL。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇?recall@k 會帶來多少延遲代價?" data-cat="t2">
@@ -123,23 +123,23 @@ IVF-PQ: nlist 個簇，查 nprobe 個簇</code></pre><p class="q-src">原文答�
 <div class="q-body">
 <h3><a class="q-link" href="../q/t2q9.html">如何在檢索流水線中處理表格、圖和多欄 PDF？</a></h3>
 <div class="q-tags"></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
-<div class="q-answer-body"><p>表格、圖和多欄 PDF 不能當純文字切：先做版面分析（檢測欄、表、圖、標題），按閱讀順序重排；表格轉成 Markdown/HTML 並保留表頭，圖用多模態模型生成描述或直接走視覺檢索；多欄要按欄切分再拼接，避免左右欄序列。</p><ul><li>工具：PyMuPDF/pdfplumber 取文字與座標，LayoutLM/版面模型判區域，Camelot 抽表格，OCR 兜底掃描件。</li><li>表格檢索：保留表頭 + 行上下文，或把每行轉成一句自然語言；聚合類問題需要 Text-to-SQL 而非 RAG。</li><li>圖：生成 caption + 周圍文字一起索引，查詢時同時檢索文字與影象嵌入。</li><li>面試加分：說明“分塊邊界要跟版面邊界對齊”，否則再好的嵌入也救不回來。</li></ul></div></details>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>表格、圖和多欄 PDF 不能當純文字切：先做版面分析（檢測欄、表、圖、標題），按閱讀順序重排；表格轉成 Markdown/HTML 並保留表頭，圖用多模態模型生成描述或直接走視覺檢索；多欄要按欄切分再拼接，避免左右欄序列。</p><ul><li>工具：PyMuPDF/pdfplumber 取文字與座標，LayoutLM/版面模型判區域，Camelot 抽表格，OCR 兜底掃描件。</li><li>表格檢索：保留表頭 + 行上下文，或把每行轉成一句自然語言；聚合類問題需要 Text-to-SQL 而非 RAG。</li><li>圖：生成 caption + 周圍文字一起索引，查詢時同時檢索文字與影像嵌入。</li><li>面試加分：說明“分塊邊界要跟版面邊界對齊”，否則再好的嵌入也救不回來。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">PDF 抽出文字後按段落切塊就行，版面資訊對檢索沒有影響，反正嵌入模型能理解，缺失的版面資訊它會自己補全。</p></li><li><p class="iv-wrong-a">多欄 PDF 直接按字元流的順序讀就行，反正文字都在檔案裡，切塊時也不會丟內容。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="當底層語料持續變化時,如何保持索引新鮮?" data-cat="t2">
 <span class="q-num">11</span>
 <div class="q-body">
 <h3><a class="q-link" href="../q/t2q10.html">當底層語料持續變化時，如何保持索引新鮮？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/cursor.html">Cursor</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
-<div class="q-answer-body"><p>索引新鮮度靠變更資料捕獲 + 增量索引：源系統 webhook/CDC 觸發文件級 upsert，刪除要軟刪並定期壓實；對無事件的源做定期全量 diff；嵌入按內容雜湊去重，只重算變化的塊。再加版本號與時間戳，讓檢索能按新鮮度加權。</p><ul><li>文件級：內容雜湊不變就跳過；變了只重嵌受影響的塊（按塊雜湊）。</li><li>刪除與權限回收是最容易漏的，必須有 tombstone 和定期對賬。</li><li>向量庫的更新是“插入新版本 + 刪舊版本”，要處理近實時可見性與 compaction。</li><li>監控：索引滯後時間、未處理事件數、孤兒塊數量。</li></ul></div></details>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>索引新鮮度靠變更資料捕獲 + 增量索引：源系統 webhook/CDC 觸發文件級 upsert，刪除要軟刪並定期壓實；對無事件的源做定期全量 diff；嵌入按內容雜湊去重，只重算變化的塊。再加版本號與時間戳，讓檢索能按新鮮度加權。</p><ul><li>文件級：內容雜湊不變就跳過；變了只重嵌受影響的塊（按塊雜湊）。</li><li>刪除與權限回收是最容易漏的，必須有 tombstone 和定期對賬。</li><li>向量庫的更新是“插入新版本 + 刪舊版本”，要處理近即時可見性與 compaction。</li><li>監控：索引滯後時間、未處理事件數、孤兒塊數量。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">每天全量重建索引是最穩妥的新鮮度方案，實現簡單也不會漏刪除，成本高點沒關係，可用性最重要。</p></li><li><p class="iv-wrong-a">文件更新後重建整個索引最省事，也不必單獨處理刪除和撤權，邏輯上最乾淨，反正一次跑完就能收斂。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="如何把生成答案中的每一項主張都歸因到具體的檢索片段?" data-cat="t2">
 <span class="q-num">12</span>
 <div class="q-body">
 <h3><a class="q-link" href="../q/t2q11.html">如何把生成答案中的每一項主張都歸因到具體的檢索片段？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/harvey.html">Harvey</a><a class="iv-tag" href="../companies/abridge.html">Abridge</a></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>把檢索片段編號後放進 prompt，要求模型在每個主張後標註 [n]；生成後做引用校驗——把每個句子與它引用的片段做蘊含判斷，不支援的句子標紅或刪掉。結構化輸出（JSON: claim + citation）比自由文字更可靠。</p><ul><li>提示層：明確“只能使用給定片段，無法支援就說不知道”，並給引用格式。</li><li>校驗層：用小模型或 NLI 模型逐句驗蘊含；引用不存在的編號直接判失敗。</li><li>展示層：點選引用跳到原文位置（頁碼/段落錨點），讓使用者能核對。</li><li>評估：引用準確率（引用的片段確實支援該句）與覆蓋率（有主張沒引用）分開統計。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">讓模型自己保證引用正確就夠了，加後校驗反而會降低答案完整度，也沒必要多花一次呼叫。</p></li><li><p class="iv-wrong-a">只要句子裡引用了編號，就說明這句話有原文支援，不必逐句核對，編號本身就是證據，使用者看到編號就信了。</p></li></ul></div></details>
 </div></li></ol>

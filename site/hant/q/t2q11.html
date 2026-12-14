@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t2)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t2.html">RAG 與檢索</a></li>
 <li aria-current="page">第 12 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 與檢索 · Question 12</p>
 <h1 class="q-title">如何把生成答案中的每一項主張都歸因到具體的檢索片段？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>引用準確率和覆蓋率怎麼權衡？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">強校驗會刪掉弱支援的句子，覆蓋率下降。寧可少說也不要錯引，缺口透過追問或補充檢索解決，而不是靠放寬校驗換一個好看的覆蓋率數字。</p></div></details></li><li><p class="iv-follow-q"><strong>模型引用了不存在的編號怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">編號存在性檢查是最廉價的硬約束，直接判失敗並重新生成。不要試圖修補編號，那通常意味著整段內容是編的，而不是把標錯了位置。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼定位到具體句子？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">入庫時存塊內句子 id 或字元偏移，展示時按偏移高亮。只存文件連結無法證明這句話出自原文，使用者也就無法真正核對，引用就退回成裝飾。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">讓模型自己保證引用正確就夠了，加後校驗反而會降低答案完整度，也沒必要多花一次呼叫。</p></li><li><p class="iv-wrong-a">只要句子裡引用了編號，就說明這句話有原文支援，不必逐句核對，編號本身就是證據，使用者看到編號就信了。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">讓模型自己保證引用正確就夠了，加後校驗反而會降低答案完整度，也沒必要多花一次呼叫。</p></li><li><p class="iv-wrong-a">只要句子裡引用了編號，就說明這句話有原文支援，不必逐句核對，編號本身就是證據，使用者看到編號就信了。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t2.html">RAG 與檢索</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/harvey.html">Harvey</a><a class="iv-tag" href="../companies/abridge.html">Abridge</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t2q8.html">比較 HNSW、IVF-PQ 與扁平(flat)索引。…</a></li><li><a href="../q/t2q9.html">如何在檢索流水線中處理表格、圖和多欄 PDF？</a></li><li><a href="../q/t2q10.html">當底層語料持續變化時，如何保持索引新鮮？</a></li></ul></section>
 

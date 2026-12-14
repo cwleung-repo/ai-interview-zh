@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t4.html">微调后训练与对齐</a></li>
 <li aria-current="page">第 1 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微调后训练与对齐 · Question 01</p>
 <h1 class="q-title">完整讲一遍 RLHF：奖励模型、策略优化、KL 惩罚。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么奖励模型不能一直用同一个？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">策略在变，RM 看到的输入分布也在变，不重训就会在外推区给出失真分数，策略转而优化这些假高分。做法是定期用新策略的采样重训，并保留一批人工评分做校准。</p></div></details></li><li><p class="iv-follow-q"><strong>PPO 里的参考模型能不能省掉？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以用固定 SFT checkpoint 的 logprob 做 KL 估计来省一个在线模型，但完全去掉 KL 约束后策略很快偏离语言模型分布、输出退化，所以至少要保留一个轻量参考。</p></div></details></li><li><p class="iv-follow-q"><strong>KL 已经很小了还要继续训吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KL 小但胜率不涨，说明奖励信号本身没有信息量，继续训只会过优化。此时应回去检查偏好数据的覆盖与标注一致性，而不是继续调 PPO 超参。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为去掉 KL 惩罚能让模型更充分地被奖励塑形，实际会迅速退化成重复、啰嗦的刷分文本。</p></li><li><p class="iv-wrong-a">仅凭奖励模型分数上升就判断回答变好，忽略了 RM 会随策略漂移而失真，需要人工盲评复核。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为去掉 KL 惩罚能让模型更充分地被奖励塑形，实际会迅速退化成重复、啰嗦的刷分文本。</p></li><li><p class="iv-wrong-a">仅凭奖励模型分数上升就判断回答变好，忽略了 RM 会随策略漂移而失真，需要人工盲评复核。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t4.html">微调后训练与对齐</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/reinforcement-learning-from-human-feedback-rlhf" target="_blank" rel="noopener">基于人类反馈的强化学习(RLHF)</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/proximal-policy-optimization-ppo" target="_blank" rel="noopener">近端策略优化(PPO)</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t4q1.html">什么是 DPO？为什么它在许多实验室取代了基于 PPO 的 RLHF…</a></li><li><a href="../q/t4q2.html">解释 GRPO，以及为什么在大规模下去掉价值网络很重要。</a></li><li><a href="../q/t4q3.html">从数学上解释 LoRA 的分解。它为什么有效？如何选择秩 r？</a></li></ul></section>
 

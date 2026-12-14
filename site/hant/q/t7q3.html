@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t7)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t7.html">多模態語音與音訊 AI</a></li>
 <li aria-current="page">第 4 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">多模態語音與音訊 AI · Question 04</p>
 <h1 class="q-title">為語音 agent 設計打斷(barge-in)處理。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -57,25 +56,26 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-answer-body iv-prose"><ul><li>狀態機：listening → thinking → speaking → interrupted → listening。</li><li>取消要貫穿整條鏈路：LLM 生成、TTS 合成、音訊播放緩衝。</li><li>回聲消除（AEC）必須做好，否則 agent 會聽到自己的聲音。</li><li>打斷後的上下文要標註“使用者在第 N 句打斷”，否則模型會重複已說內容。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼打斷後要把已播放文字寫回上下文？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模型不知道 TTS 實際播到哪裡，不寫回就會重複已說內容或接著錯的地方講；寫入時還要標註被打斷的位置，供後續輪次參考，這也是多輪上下文裡最容易丟的資訊。</p></div></details></li><li><p class="iv-follow-q"><strong>AEC 沒做好會發生什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">麥克風收到自己的聲音，VAD 判定使用者開口，系統不斷打斷自己，形成迴圈；表現為回答說到一半就停、反覆重啟，使用者多半會以為是網路卡了。</p></div></details></li><li><p class="iv-follow-q"><strong>打斷太靈敏和太遲鈍，哪個更糟？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">太靈敏會頻繁誤停，使用者覺得系統不穩定；太遲鈍會讓使用者重複說兩三遍。通常寧可略遲鈍，但要用“正在聽”的介面狀態給出明確反饋，讓使用者知道該不該繼續說。</p></div></details></li></ol></section>
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼打斷後要把已播放文字寫回上下文？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模型不知道 TTS 實際播到哪裡，不寫回就會重複已說內容或接著錯的地方講；寫入時還要標註被打斷的位置，供後續輪次參考，這也是多輪上下文裡最容易丟的資訊。</p></div></details></li><li><p class="iv-follow-q"><strong>AEC 沒做好會發生什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">麥克風收到自己的聲音，VAD 判定使用者開口，系統不斷打斷自己，形成迴圈；表現為回答說到一半就停、反覆重啟，使用者多半會以為是網路卡了。</p></div></details></li><li><p class="iv-follow-q"><strong>打斷太靈敏和太遲鈍，哪個更糟？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">太靈敏會頻繁誤停，使用者覺得系統不穩定；太遲鈍會讓使用者重複說兩三遍。通常寧可略遲鈍，但要用“正在聽”的介面狀態給出明確回饋，讓使用者知道該不該繼續說。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只在播放層停止音訊，不同時取消 TTS 合成與 LLM 生成，舊內容仍會漏出來。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 1 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只在播放層停止音訊，不同時取消 TTS 合成與 LLM 生成，舊內容仍會漏出來。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t7.html">多模態語音與音訊 AI</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
-<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">設計一個實時語音 AI Agent</a><span class="iv-src">Outcome School</span></li></ul>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">設計一個即時語音 AI Agent</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
 
-
-<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t7q0.html">視覺語言模型如何把影象送進 LLM：投影器…</a></li><li><a href="../q/t7q1.html">從影象到影片，會有什麼變化？</a></li><li><a href="../q/t7q2.html">為實時語音 agent 做延遲預算：VAD、ASR、LLM、TTS…</a></li><li><a href="../q/t7q4.html">級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。</a></li><li><a href="../q/t7q5.html">在沒有唯一正確答案的情況下，如何評估 ASR 質量(超越 WER)…</a></li><li><a href="../q/t7q6.html">在生產 ASR 系統中如何處理語碼轉換…</a></li></ul></section>
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t7q0.html">視覺語言模型如何把影像送進 LLM：投影器…</a></li><li><a href="../q/t7q1.html">從影像到影片，會有什麼變化？</a></li><li><a href="../q/t7q2.html">為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS…</a></li><li><a href="../q/t7q4.html">級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。</a></li><li><a href="../q/t7q5.html">在沒有唯一正確答案的情況下，如何評估 ASR 質量(超越 WER)…</a></li><li><a href="../q/t7q6.html">在生產 ASR 系統中如何處理語碼轉換…</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">複製本頁連結</button>
 </article>
 <nav class="iv-pager" aria-label="同主題翻頁">
-<a href="../q/t7q2.html" rel="prev"><span>上一題</span>為實時語音 agent 做延遲預算：VAD、ASR、LLM、TTS…</a>
+<a href="../q/t7q2.html" rel="prev"><span>上一題</span>為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS…</a>
 <a class="iv-pager-up" href="../topics/t7.html"><span>主題</span>多模態語音與音訊 AI</a>
 <a href="../q/t7q4.html" rel="next"><span>下一題</span>級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。</a>
 </nav>

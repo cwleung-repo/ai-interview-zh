@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t9)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t9.html">編碼與資料結構</a></li>
 <li aria-current="page">第 7 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">編碼與資料結構 · Question 07</p>
 <h1 class="q-title">實現一個令牌桶限流器，然後讓它分散式化。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -56,7 +55,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>允許突發：桶裡有積累的令牌時可以短時超速。</li><li>Redis 實現：key 存 tokens 與 last_ts，Lua 裡計算 elapsed×rate，min(C, tokens+…) 後扣減並設過期。</li><li>多級限流：租戶、使用者、全域性；用不同 key 字首。</li><li>時鐘漂移用 Redis TIME（指令碼內取）而不是客戶端時間；key 設 TTL；失敗時按 fail-open 或 fail-closed 策略決定。</li></ul><pre><code>-- KEYS[1]=bucket, ARGV: rate, cap, cost
 local t = redis.call(&#x27;HMGET&#x27;, KEYS[1], &#x27;tokens&#x27;, &#x27;ts&#x27;)
-local now = tonumber(redis.call(&#x27;TIME&#x27;)[1]) + tonumber(redis.call(&#x27;TIME&#x27;)[2]) / 1e6   -- 秒+微秒，避免整秒邊界突發
+local tnow = redis.call(&#x27;TIME&#x27;)
+local now = tonumber(tnow[1]) + tonumber(tnow[2]) / 1e6   -- 一次取秒+微秒，避免邊界回退
 local tokens = tonumber(t[1]) or cap
 local ts = tonumber(t[2]) or now
 tokens = math.min(cap, tokens + (now - ts) * rate)
@@ -69,14 +69,15 @@ return 1</code></pre></div></details>
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>令牌桶和漏桶的區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">令牌桶按速率積累令牌、允許突發；漏桶把請求排隊後以固定速率流出，輸出恆定但沒有突發能力。漏桶更適合保護本身扛不住突發流量的下游服務。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 Lua 指令碼能保證原子性？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Redis 執行指令碼時單執行緒且不處理其他命令，指令碼內的讀改寫不會被插入；限流邏輯必須放指令碼里也是這個原因，兩次往返之間本來就會產生競態。</p></div></details></li><li><p class="iv-follow-q"><strong>LLM 場景為什麼按 token 計而不是按請求計？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">單請求成本差異可達幾個數量級，按請求計數會讓長上下文使用者免費佔滿預算；按 token 扣桶才和真實成本對齊，也自然限制了超長上下文請求。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用固定視窗計數替代令牌桶，視窗邊界會出現雙倍突發，跨視窗流量不受容量約束，突發保護形同虛設。</p></li><li><p class="iv-wrong-a">用客戶端時間算補充量，時鐘漂移會讓桶多補或少補，跨地域部署時誤差累積，限流就整體偏松。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用固定視窗計數替代令牌桶，視窗邊界會出現雙倍突發，跨視窗流量不受容量約束，突發保護形同虛設。</p></li><li><p class="iv-wrong-a">用客戶端時間算補充量，時鐘漂移會讓桶多補或少補，跨地域部署時誤差累積，限流就整體偏松。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t9.html">編碼與資料結構</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/cohere.html">Cohere</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t9q3.html">從零實現 BPE 的訓練與編碼。</a></li><li><a href="../q/t9q4.html">在 logits 向量上實現 top-k、top-p 與溫度取樣。</a></li><li><a href="../q/t9q5.html">實現 O(1) get/put 的 LRU 快取，然後加上 TTL。</a></li><li><a href="../q/t9q7.html">寫一個針對 API 的非同步批處理器，支援併發限制…</a></li><li><a href="../q/t9q8.html">寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。</a></li><li><a href="../q/t9q9.html">實現一個帶重疊、且絕不切斷語義單元的文字分塊器。</a></li></ul></section>
 

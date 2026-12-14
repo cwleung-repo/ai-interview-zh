@@ -28,9 +28,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--t3)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li>主题</li><li aria-current="page">Agent 与工具调用</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Topic · T3</p>
+<p class="iv-kicker">主题</p>
 <h1>Agent 与工具调用</h1>
 <p class="iv-meta"><span class="iv-kind">12 道题</span><span class="iv-min">9 道附原文答案</span><span class="iv-min">12 道有本站要点</span></p>
 </header>
@@ -122,7 +122,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t3q9.html">在生产系统中，如何让 agent 的动作可逆，或至少可审计？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/jd.html">京东</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里云)</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>把动作分成可逆与不可逆：查询、草稿、预演可自由执行；写入、支付、删除必须先落“意图记录”（谁、要做什么、参数、依据），执行后写“结果记录”，并支持撤销（软删、补偿事务、版本回滚）。审计日志要不可篡改、可追溯到具体模型版本与提示。</p><ul><li>两阶段：prepare（生成计划与影响面）→ commit（人工或策略批准后执行）。</li><li>幂等键 + 补偿操作（取消订单、回滚部署）让重试安全。</li><li>审计字段：trace_id、actor、model、prompt_version、tool、params、diff、结果。</li><li>高风险工具默认关闭，按租户/角色白名单开启。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只要记了日志，出了问题就能追责，并且能把所有操作恢复到原来的状态，不需要软删、补偿或版本回滚。</p></li><li><p class="iv-wrong-a">把不可逆操作也做成可重试的，就能靠重试解决失败，不需要补偿事务和版本回滚，也不会产生重复副作用。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="为一个会执行有后果动作的 agent 设计人在环路(human-in-the-loop)审批。" data-cat="t3">
@@ -130,7 +130,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t3q10.html">为一个会执行有后果动作的 agent 设计人在环路(human-in-the-loop)审批。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里云)</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>人工审批要设计成“有足够上下文的一次决策”：展示待执行动作、影响范围、依据与风险，给出批准/拒绝/修改三个选项，超时默认拒绝；审批结果回写为结构化事件，agent 继续或终止。高风险动作强制审批，低风险可抽样审批。</p><ul><li>审批界面要能一键看到 diff 和受影响对象，不能让审批人读一屏 JSON。</li><li>批量操作要按批次审批，但每批要有明确上限。</li><li>审批人疲劳是最大风险：阈值分级 + 抽样 + 事后审计，而不是所有动作都弹窗。</li><li>合规：记录审批人、时间、理由，支持事后追责。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有 agent 动作都弹窗审批最安全，能彻底避免误操作，审批越多整体风险就越低，哪怕人已经不看了。</p></li><li><p class="iv-wrong-a">审批只要记录谁点了通过就够了，理由和上下文都可以省略，不影响事后追责，也不影响审计质量。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="你的 agent 跑久了之后跑偏了,还很自信地在做错的事。请诊断。" data-cat="t3">
@@ -138,7 +138,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t3q11.html">你的 agent 跑久了之后跑偏了，还很自信地在做错的事。请诊断。</a></h3>
 <div class="q-tags"></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>“跑偏还自信”通常是上下文污染 + 目标漂移：早期错误 observation 被当作事实反复引用、记忆写入错误、工具返回被误读、或子目标完成后没有回到主目标。诊断要看 trace：从哪一步开始偏离、当时的 observation 与计划是什么、是否有未验证的假设被固化。</p><ul><li>常见机制：错误摘要进入长期记忆 → 后续每轮都基于错误前提；或上下文被长工具输出挤占，原始目标被挤出窗口。</li><li>修复：每 N 步重述目标与已完成事项（scratchpad 重写）、对关键事实要求引用来源、错误时回滚到最后可信状态。</li><li>加“自我检查”步骤：让模型列出当前假设与证据，缺证据的假设标为待验证。</li><li>工程：限制单步 observation 长度、定期压缩并保留原始目标、关键决策写外部状态而非依赖上下文。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">agent 跑偏时通常会表现出犹豫，从回答的置信度高低就能直接看出它已经不可靠。</p></li><li><p class="iv-wrong-a">只要底层模型足够强，长任务里就不会把早期的错误前提一路带下去，不需要外部状态校验。</p></li></ul></div></details>
 </div></li></ol>

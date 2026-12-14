@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t1.html">推理服务与 GPU 性能</a></li>
 <li aria-current="page">第 4 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服务与 GPU 性能 · Question 04</p>
 <h1 class="q-title q-long">什么是投机解码(speculative decoding)？为什么它不会降低输出质量？什么情况下它没有帮助？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>投机解码能保证分布不变吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">能，前提是严格按接受概率 min(1,p/q) 并在拒绝时用修正分布重采样；任何简化，比如直接取 draft 的 argmax，都会改变分布。</p></div></details></li><li><p class="iv-follow-q"><strong>大 batch 下投机为什么可能变慢？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">大 batch 时 decode 已接近算力受限，投机额外的前向不再免费，而是直接与正常请求争抢算力，吞吐和延迟都可能变差。</p></div></details></li><li><p class="iv-follow-q"><strong>EAGLE 和 Medusa 的区别？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Medusa 在输出层加预测头，猜的是 token；EAGLE 在特征层预测下一层隐藏状态再解码，信息更丰富、接受率通常更高，但实现更复杂。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">投机解码属于近似解码，用输出质量换取速度，所以开启后整个输出分布都会出现明显偏移。</p></li><li><p class="iv-wrong-a">任何场景下开启投机解码都能加速，大 batch 高并发时收益还会进一步变得更大。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">投机解码属于近似解码，用输出质量换取速度，所以开启后整个输出分布都会出现明显偏移。</p></li><li><p class="iv-wrong-a">任何场景下开启投机解码都能加速，大 batch 高并发时收益还会进一步变得更大。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t1.html">推理服务与 GPU 性能</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/speculative-decoding" target="_blank" rel="noopener">投机解码</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t1q0.html">解释 prefill 和 decode 两个阶段。…</a></li><li><a href="../q/t1q1.html">什么是连续批处理(在途批处理)？它为什么取代了静态批处理？</a></li><li><a href="../q/t1q2.html">PagedAttention 是如何工作的？它解决了 KV 缓存的什…</a></li><li><a href="../q/t1q4.html">解释前缀缓存 / 提示缓存(prompt caching)。…</a></li><li><a href="../q/t1q5.html">在推理服务中比较 FP16、BF16、FP8、INT8…</a></li><li><a href="../q/t1q6.html">比较张量并行、流水线并行、数据并行、序列并行与专家并行。…</a></li></ul></section>
 

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t4.html">微調後訓練與對齊</a></li>
 <li aria-current="page">第 7 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微調後訓練與對齊 · Question 07</p>
 <h1 class="q-title">什麼是災難性遺忘？微調時如何緩解？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>LoRA 是不是就不會遺忘？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。低秩約束只減少可漂移的方向，步數多、學習率大、資料單一照樣會忘；只是同等預算下通常比全量微調輕，仍需分層探針驗證。</p></div></details></li><li><p class="iv-follow-q"><strong>混多少通用資料合適？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">沒有固定值，取決於領域偏離程度：領域語料與通用分佈差得越遠，通用資料佔比要越高，常見從一成起調，以通用探針不掉點為約束。</p></div></details></li><li><p class="iv-follow-q"><strong>模型融合真能恢復能力嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在權重空間接近、任務不衝突時有效，任務算術能加回通用能力的方向；但融合會稀釋目標任務收益，需要用驗證集搜尋插值係數，而不是固定比例。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把微調後通用能力下降當成評估噪聲，實際是引數漂移造成的系統性遺忘，需要分層探針確認。</p></li><li><p class="iv-wrong-a">以為 LoRA 凍結基座所以完全不會災難性遺忘，忽略了低秩約束只是減緩漂移。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把微調後通用能力下降當成評估噪聲，實際是引數漂移造成的系統性遺忘，需要分層探針確認。</p></li><li><p class="iv-wrong-a">以為 LoRA 凍結基座所以完全不會災難性遺忘，忽略了低秩約束只是減緩漂移。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t4.html">微調後訓練與對齊</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/continual-learning-in-llms" target="_blank" rel="noopener">LLM 中的持續學習</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t4q3.html">從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？</a></li><li><a href="../q/t4q4.html">QLoRA 是如何實現視訊記憶體降低的？它的量化權衡是什麼？</a></li><li><a href="../q/t4q5.html">比較 LoRA、prefix tuning…</a></li><li><a href="../q/t4q7.html">提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。</a></li><li><a href="../q/t4q8.html">做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU…</a></li><li><a href="../q/t4q9.html">什麼是 RLVR(可驗證獎勵的 RL)？它在哪些方面優於學習式獎勵模…</a></li></ul></section>
 

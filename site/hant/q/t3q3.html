@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t3)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t3.html">Agent 與工具呼叫</a></li>
 <li aria-current="page">第 4 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Agent 與工具呼叫 · Question 04</p>
 <h1 class="q-title q-long">什麼是 MCP(Model Context Protocol)？它與傳統函式呼叫有何不同？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>MCP 和普通 REST API 差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">REST 是給人和程式碼用的介面；MCP 多了能力自描述、發現與生命週期，讓模型無需預置適配即可呼叫，也讓宿主能統一管控權限。</p></div></details></li><li><p class="iv-follow-q"><strong>宿主怎麼防惡意 server？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">白名單加來源稽核、最小權限憑據、沙箱與出網限制，高風險動作強制人工確認，並記錄全部呼叫。不要因為它是內部 server 就免除稽核。</p></div></details></li><li><p class="iv-follow-q"><strong>resources 和 tools 有什麼不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">resources 是隻讀上下文，讀它不改變任何狀態；tools 是動作，可能產生副作用，需要權限、超時與審計。把只讀資料做成工具是常見的設計錯誤。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">有了 MCP 之後就不用再寫函式呼叫，模型可以直接連線 server 取資料並執行所有動作。</p></li><li><p class="iv-wrong-a">第三方 MCP server 只要能返回資料就可以直接接入，不必稽核它的來源、權限與出網行為。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">有了 MCP 之後就不用再寫函式呼叫，模型可以直接連線 server 取資料並執行所有動作。</p></li><li><p class="iv-wrong-a">第三方 MCP server 只要能返回資料就可以直接接入，不必稽核它的來源、權限與出網行為。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t3.html">Agent 與工具呼叫</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://www.youtube.com/watch?v=lnfWvX66FUk" target="_blank" rel="noopener">AI 工程詳解：LLM、RAG、MCP、Agent、微調、量化</a><span class="iv-src">YouTube</span></li><li><a href="https://outcomeschool.com/blog/what-is-mcp-model-context-protocol" target="_blank" rel="noopener">什麼是 MCP(Model Context Protocol)？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t3q0.html">解釋 ReAct 模式，以及相比單純的思維鏈…</a></li><li><a href="../q/t3q1.html">在 agent 迴圈中，你如何處理工具呼叫錯誤、超時和重試？</a></li><li><a href="../q/t3q2.html">結構化輸出與函式呼叫(function calling)有什麼區別？</a></li><li><a href="../q/t3q4.html">工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 sc…</a></li><li><a href="../q/t3q5.html">多 agent 編排是如何工作的？它在什麼時候會崩潰？</a></li><li><a href="../q/t3q6.html">為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？</a></li></ul></section>
 

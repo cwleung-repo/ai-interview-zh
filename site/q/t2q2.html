@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t2)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t2.html">RAG 与检索</a></li>
 <li aria-current="page">第 3 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 与检索 · Question 03</p>
 <h1 class="q-title q-long">什么是重排序器(reranker)？何时该用它？交叉编码器(cross-encoder)的代价是什么？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>候选数取多少合适？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">看延迟预算与召回曲线的拐点，通常几十到一两百。候选翻倍时召回增益递减，而重排延迟线性上升，所以不必盲目加大，先在评估集上找到拐点。</p></div></details></li><li><p class="iv-follow-q"><strong>ColBERT 和交叉编码怎么选？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">ColBERT 预计算文档 token 向量、查询时做 MaxSim，延迟低但存储大；交叉编码更准也更贵，适合小候选集和低 QPS 场景。</p></div></details></li><li><p class="iv-follow-q"><strong>重排模型跨领域会怎样？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">排序会失真：它按训练分布判断相关性，领域术语和写法一变就可能把正确文档压低。需要领域数据微调，或至少用标注集校准阈值和排序位置。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">重排能把召回阶段漏掉的文档重新捞回来，所以召回做到八成就够，后面还有重排兜底，反正候选集里总能找到它。</p></li><li><p class="iv-wrong-a">重排器对每个候选都要一次前向计算，但这部分可以在离线阶段预先算好，线上只做点积。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">重排能把召回阶段漏掉的文档重新捞回来，所以召回做到八成就够，后面还有重排兜底，反正候选集里总能找到它。</p></li><li><p class="iv-wrong-a">重排器对每个候选都要一次前向计算，但这部分可以在离线阶段预先算好，线上只做点积。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/jd.html">京东</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里云)</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-a-reranker-work" target="_blank" rel="noopener">Reranker 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q0.html">对大型技术文档语料，你会采用什么分块策略？为什么？</a></li><li><a href="../q/t2q1.html">如何在稀疏检索器(BM25)和稠密检索器之间做选择？什么时候两者都需…</a></li><li><a href="../q/t2q3.html">你会如何评估 RAG 流水线的质量：分别评估检索和生成？</a></li><li><a href="../q/t2q4.html">什么是 HyDE(假设文档嵌入)？它在什么时候优于标准的稠密检索？</a></li><li><a href="../q/t2q5.html">Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这…</a></li></ul></section>
 

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t3)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t3.html">Agent 与工具调用</a></li>
 <li aria-current="page">第 2 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Agent 与工具调用 · Question 02</p>
 <h1 class="q-title">在 agent 循环中，你如何处理工具调用错误、超时和重试？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么重试必须配幂等键？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">超时可能意味着服务端已经成功，只是响应没回来。没有幂等键的重试会重复产生副作用，比如重复扣款或重复发货，比直接失败更难收拾。</p></div></details></li><li><p class="iv-follow-q"><strong>模型收到错误后该怎么用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">让它区分改参数、换工具、放弃并说明三类路径。错误文本要写清字段名与约束，否则它只会原样重试，把一次错误变成一串错误，还多烧一轮预算。</p></div></details></li><li><p class="iv-follow-q"><strong>哪些错误不该重试？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">参数校验失败、权限不足、业务规则拒绝都不该重试。重试只会放大延迟，还可能触发下游风控，让本来可以恢复的错误变成封禁或重复扣款。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有工具失败都重试三次就能提高成功率，不必区分错误类型，重试总比不试要好，实际上只会把该放弃的错误拖到超时。</p></li><li><p class="iv-wrong-a">工具报错时应该把原始堆栈完整回传给模型，让它自己判断怎么修，信息给得越多越好，包括内部路径和密钥片段。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有工具失败都重试三次就能提高成功率，不必区分错误类型，重试总比不试要好，实际上只会把该放弃的错误拖到超时。</p></li><li><p class="iv-wrong-a">工具报错时应该把原始堆栈完整回传给模型，让它自己判断怎么修，信息给得越多越好，包括内部路径和密钥片段。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t3.html">Agent 与工具调用</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/cognition.html">Cognition</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/ai-agent-loop" target="_blank" rel="noopener">AI Agent 循环</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t3q0.html">解释 ReAct 模式，以及相比单纯的思维链…</a></li><li><a href="../q/t3q2.html">结构化输出与函数调用(function calling)有什么区别？</a></li><li><a href="../q/t3q3.html">什么是 MCP(Model Context Protocol)…</a></li><li><a href="../q/t3q4.html">工具多到什么程度算太多？如何设计 LLM 真的能正确使用的工具 sc…</a></li></ul></section>
 

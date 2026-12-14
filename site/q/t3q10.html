@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t3)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t3.html">Agent 与工具调用</a></li>
 <li aria-current="page">第 11 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Agent 与工具调用 · Question 11</p>
 <h1 class="q-title q-long">为一个会执行有后果动作的 agent 设计人在环路(human-in-the-loop)审批。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么超时要默认拒绝？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">默认通过会把无人处理变成授权，风险直接落地。拒绝是安全侧，代价只是重跑一次，而误放行的代价可能是不可逆的外部影响，事后无法撤回。</p></div></details></li><li><p class="iv-follow-q"><strong>审批人疲劳怎么缓解？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按风险分级、低风险改事后抽样审计、批量聚合展示。全量弹窗必然导致无脑通过，那等于把审批变成了延迟，而不是真正的控制点，流程也就形同虚设。</p></div></details></li><li><p class="iv-follow-q"><strong>批量动作怎么审批？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按批次展示聚合影响与上限，支持部分批准与展开逐条 diff，批次间可暂停。避免整批盖章，也避免把一个高风险条目埋在几十条里。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有 agent 动作都弹窗审批最安全，能彻底避免误操作，审批越多整体风险就越低，哪怕人已经不看了。</p></li><li><p class="iv-wrong-a">审批只要记录谁点了通过就够了，理由和上下文都可以省略，不影响事后追责，也不影响审计质量。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有 agent 动作都弹窗审批最安全，能彻底避免误操作，审批越多整体风险就越低，哪怕人已经不看了。</p></li><li><p class="iv-wrong-a">审批只要记录谁点了通过就够了，理由和上下文都可以省略，不影响事后追责，也不影响审计质量。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t3.html">Agent 与工具调用</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里云)</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t3q7.html">agent 如何决定是调用工具还是用自己的知识回答？</a></li><li><a href="../q/t3q8.html">什么能让 agent 循环正确终止？如何限制成本和步数？</a></li><li><a href="../q/t3q9.html">在生产系统中，如何让 agent 的动作可逆，或至少可审计？</a></li><li><a href="../q/t3q11.html">你的 agent 跑久了之后跑偏了，还很自信地在做错的事。请诊断。</a></li></ul></section>
 

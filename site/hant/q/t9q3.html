@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t9)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t9.html">編碼與資料結構</a></li>
 <li aria-current="page">第 4 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">編碼與資料結構 · Question 04</p>
 <h1 class="q-title">從零實現 BPE 的訓練與編碼。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -69,7 +68,9 @@ for _ in range(vocab_size - 256):
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼用位元組而不是字元做初始詞表？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">位元組只有 256 個，任何 Unicode 文字都能表示，永遠不會出現 UNK；代價是中文等字元要多佔幾個 token。</p></div></details></li><li><p class="iv-follow-q"><strong>編碼時為什麼不能按任意順序合併？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">merge 順序定義了詞表裡每個 token 的存在條件，先做訓練時後合併的對，就會拼出詞表裡沒有的符號。詞表外的 token 解碼時也還原不了原文，只能看到亂碼。</p></div></details></li><li><p class="iv-follow-q"><strong>詞表越大越好嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">詞表大，序列短、推理便宜，但嵌入矩陣與 softmax 變大，稀有 token 訓練不足；要在壓縮率與引數量之間取平衡。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 BPE 是統計字元頻率建詞表，實際是按相鄰符號對的頻次迭代合併，字元頻率只是間接結果。</p></li><li><p class="iv-wrong-a">編碼時按任意順序合併相鄰對，結果會拼出訓練詞表裡不存在的 token，解碼後原文對不上。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 BPE 是統計字元頻率建詞表，實際是按相鄰符號對的頻次迭代合併，字元頻率只是間接結果。</p></li><li><p class="iv-wrong-a">編碼時按任意順序合併相鄰對，結果會拼出訓練詞表裡不存在的 token，解碼後原文對不上。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t9.html">編碼與資料結構</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><span class="iv-tag">未標註公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源倉庫沒有標註具體公司，可按主題瀏覽相近的題。</p></section>
@@ -77,7 +78,6 @@ for _ in range(vocab_size - 256):
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">位元組對編碼</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t9q0.html">用 NumPy 或 PyTorch 從零實現帶因果掩碼的縮放點積注意…</a></li><li><a href="../q/t9q1.html">實現多頭注意力，然後把它改造成分組查詢注意力。</a></li><li><a href="../q/t9q2.html">實現一個 KV 快取和單步解碼。</a></li><li><a href="../q/t9q4.html">在 logits 向量上實現 top-k、top-p 與溫度取樣。</a></li><li><a href="../q/t9q5.html">實現 O(1) get/put 的 LRU 快取，然後加上 TTL。</a></li><li><a href="../q/t9q6.html">實現一個令牌桶限流器，然後讓它分散式化。</a></li></ul></section>
 

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t5)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t5.html">评估与可观测性</a></li>
 <li aria-current="page">第 3 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">评估与可观测性 · Question 03</p>
 <h1 class="q-title">在生产 RAG 系统中，如何检测和度量幻觉？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>忠实度高就说明没有幻觉吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不等于。忠实度只衡量回答是否被给定上下文支持；检索本身错、或上下文缺关键事实时，回答可以很忠实却仍然错误，要同时看检索与事实两层。</p></div></details></li><li><p class="iv-follow-q"><strong>claim 拆分的粒度怎么定？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按可独立验证的最小命题拆，数字、时间、主体、因果各算一条；拆太细会碎片化、判定噪声大，拆太粗会漏掉句内混编的错误。拆完要人工抽检一遍，确认限定词没有被拆掉。</p></div></details></li><li><p class="iv-follow-q"><strong>自动指标能直接当门禁吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">要先用人工标注校准到可接受的一致率再当门禁，并按领域分阈值；否则 NLI 类指标在长句、否定与条件句上误判，会把门禁变成噪声源。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为只要回答能被检索文档支持就不算幻觉，忽略了检索本身召回错误时也会给出错答案。</p></li><li><p class="iv-wrong-a">只在 prompt 里写「不要编造」就当作幻觉治理方案，不做引用校验与拒答设计。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为只要回答能被检索文档支持就不算幻觉，忽略了检索本身召回错误时也会给出错答案。</p></li><li><p class="iv-wrong-a">只在 prompt 里写「不要编造」就当作幻觉治理方案，不做引用校验与拒答设计。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t5.html">评估与可观测性</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/cursor.html">Cursor</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/didi.html">滴滴</a><a class="iv-tag" href="../companies/meituan.html">美团</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t5q0.html">设计一个 LLM-as-judge 评估。…</a></li><li><a href="../q/t5q1.html">当没有标注真值、专家又很贵时，如何构建评估集？</a></li><li><a href="../q/t5q3.html">设计一个回归门禁，用来决定 prompt 或模型改动能否上线。</a></li><li><a href="../q/t5q4.html">为什么基准分数提升了，用户却说系统变差了？请列举原因。</a></li><li><a href="../q/t5q5.html">什么是基准污染(benchmark contamination)…</a></li></ul></section>
 

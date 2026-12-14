@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t1.html">推理服务与 GPU 性能</a></li>
 <li aria-current="page">第 3 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服务与 GPU 性能 · Question 03</p>
 <h1 class="q-title q-long">PagedAttention 是如何工作的？它解决了 KV 缓存的什么碎片化问题？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>PagedAttention 省的是显存还是算力？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">主要是显存：它消除预留和碎片，让同样显存能装更多请求，从而开更大 batch；算力本身没有减少，吞吐提升来自 batch 变大。</p></div></details></li><li><p class="iv-follow-q"><strong>块大小怎么选？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">块小则块表大、gather 更碎，块大则尾部浪费多；要在 kernel 效率、表内存和内部碎片之间取平衡，通常按实测吞吐调，而不是按公式选。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么共享块必须写时复制？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">多个请求的块表指向同一物理块，任何一方写入都会改变另一方看到的历史 KV；只有复制后再写，才能保证各分支互不影响、结果可复现。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">PagedAttention 减少了注意力的 FLOPs，所以模型本身算得更快，和显存管理无关。</p></li><li><p class="iv-wrong-a">分页只是把 KV 换到 CPU 内存，和操作系统的换页是一回事，命中率取决于内存大小。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">PagedAttention 减少了注意力的 FLOPs，所以模型本身算得更快，和显存管理无关。</p></li><li><p class="iv-wrong-a">分页只是把 KV 换到 CPU 内存，和操作系统的换页是一回事，命中率取决于内存大小。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t1.html">推理服务与 GPU 性能</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/paged-attention-in-llms" target="_blank" rel="noopener">LLM 中的 Paged Attention</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-vllm-work" target="_blank" rel="noopener">vLLM 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t1q0.html">解释 prefill 和 decode 两个阶段。…</a></li><li><a href="../q/t1q1.html">什么是连续批处理(在途批处理)？它为什么取代了静态批处理？</a></li><li><a href="../q/t1q3.html">什么是投机解码(speculative decoding)…</a></li><li><a href="../q/t1q4.html">解释前缀缓存 / 提示缓存(prompt caching)。…</a></li><li><a href="../q/t1q5.html">在推理服务中比较 FP16、BF16、FP8、INT8…</a></li></ul></section>
 

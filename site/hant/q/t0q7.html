@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
 <li aria-current="page">第 8 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 內部機制與架構 · Question 08</p>
 <h1 class="q-title q-long">解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -58,10 +57,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 q&#x27;ᵀk&#x27; = qᵀ R(θ, n-m) k   → 只依賴相對位置 n-m</code></pre></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>位置插值和直接外推的差別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">直接外推讓模型見到訓練時從未出現的角度，分佈漂移；插值把新位置壓回訓練區間，代價是高頻解析度下降，需要少量微調恢復，只做外推不微調通常不夠。</p></div></details></li><li><p class="iv-follow-q"><strong>YaRN 為什麼要調注意力溫度？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">頻率改變後 q、k 的內積分佈隨之變化，softmax 的陡峭程度也變了；按長度補一個溫度係數，能讓注意力熵回到訓練時的範圍。</p></div></details></li><li><p class="iv-follow-q"><strong>動態 NTK 是什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按當前實際序列長度實時調 base：短請求保持原始頻率，長請求自動拉伸；好處是不用為每個長度準備一套權重，代價是實現和快取策略更復雜。</p></div></details></li></ol></section>
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>位置插值和直接外推的差別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">直接外推讓模型見到訓練時從未出現的角度，分佈漂移；插值把新位置壓回訓練區間，代價是高頻解析度下降，需要少量微調恢復，只做外推不微調通常不夠。</p></div></details></li><li><p class="iv-follow-q"><strong>YaRN 為什麼要調注意力溫度？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">頻率改變後 q、k 的內積分佈隨之變化，softmax 的陡峭程度也變了；按長度補一個溫度係數，能讓注意力熵回到訓練時的範圍。</p></div></details></li><li><p class="iv-follow-q"><strong>動態 NTK 是什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按當前實際序列長度即時調 base：短請求保持原始頻率，長請求自動拉伸；好處是不用為每個長度準備一套權重，代價是實現和快取策略更復雜。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 max_position_embeddings 調大就能支援長上下文，不需要改 rope scaling。</p></li><li><p class="iv-wrong-a">位置插值能提升所有頻率的解析度，所以擴長之後區域性順序會變得更清楚、更可靠，不需要微調。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 max_position_embeddings 調大就能支援長上下文，不需要改 rope scaling。</p></li><li><p class="iv-wrong-a">位置插值能提升所有頻率的解析度，所以擴長之後區域性順序會變得更清楚、更可靠，不需要微調。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t0.html">LLM 內部機制與架構</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -69,7 +70,6 @@ q&#x27;ᵀk&#x27; = qᵀ R(θ, n-m) k   → 只依賴相對位置 n-m</code></pr
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/math-behind-rope-rotary-position-embedding" target="_blank" rel="noopener">RoPE(旋轉位置編碼)背後的數學</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q4.html">解釋 FlashAttention。它並沒有減少 FLOPs，為什麼…</a></li><li><a href="../q/t0q5.html">位元組對編碼(Byte Pair Encoding)…</a></li><li><a href="../q/t0q6.html">Transformer 中的位置編碼是什麼？它是如何演進的…</a></li><li><a href="../q/t0q8.html">Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不…</a></li><li><a href="../q/t0q9.html">什麼是混合專家(mixture-of-experts)…</a></li><li><a href="../q/t0q10.html">解釋預訓練、監督微調與偏好最佳化之間的區別。</a></li></ul></section>
 

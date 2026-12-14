@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t8)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t8.html">AI 系统设计</a></li>
 <li aria-current="page">第 8 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">AI 系统设计 · Question 08</p>
 <h1 class="q-title">设计一个会议助手：录音、说话人分离、摘要、待办事项、集成。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>单轨混音为什么难做说话人分离？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">重叠说话时两个声源的频谱混在一起，聚类边界会模糊；多轨每人一路从物理上避开这个问题，代价是采集设备、带宽与客户端配合。采集端还要能分辨每路音轨的来源。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么保证待办 owner 不搞错？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">结合声纹、谁被点名、谁在后续对话里认领三个信号投票；低置信度条目不自动建单，先让用户确认再写入任务系统，宁可漏派也不乱派。</p></div></details></li><li><p class="iv-follow-q"><strong>两小时的会议怎么避免摘要丢细节？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">分段摘要加滚动合并，每段保留时间戳与原话引用；全局纪要只做归纳，细节靠引用回跳核对，一份摘要装不下两小时的全部信息，分段结果才是细节的载体。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把整场会议的转写文本一次性塞进模型做摘要，超长上下文下中段的决议与数字最容易被丢掉。</p></li><li><p class="iv-wrong-a">只靠声纹聚类确定说话人，短句与笑声会聚错，owner 归属跟着错，待办就派给了错的人。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把整场会议的转写文本一次性塞进模型做摘要，超长上下文下中段的决议与数字最容易被丢掉。</p></li><li><p class="iv-wrong-a">只靠声纹聚类确定说话人，短句与笑声会聚错，owner 归属跟着错，待办就派给了错的人。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t8.html">AI 系统设计</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t8q4.html">设计一个结合分类器与 LLM 的内容审核系统。</a></li><li><a href="../q/t8q5.html">设计一个文档智能流水线：输入扫描版 PDF，输出结构化字段，规模 1…</a></li><li><a href="../q/t8q6.html">为拥有数千张表的数仓设计一个 Text-to-SQL 系统。</a></li><li><a href="../q/t8q8.html">设计一个 LLM 网关：跨供应商路由、故障转移、缓存、预算与限流。</a></li><li><a href="../q/t8q9.html">为面向数亿用户的消费级聊天助手设计服务栈。</a></li></ul></section>
 

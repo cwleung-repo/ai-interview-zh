@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t9)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t9.html">编码与数据结构</a></li>
 <li aria-current="page">第 11 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">编码与数据结构 · Question 11</p>
 <h1 class="q-title">在嵌入上实现余弦相似度检索，然后解释为什么你最终不会直接上线它。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -61,7 +60,9 @@ topk = sims.topk(k, dim=-1).indices</code></pre></div></details>
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>归一化之后为什么可以直接用点积？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">cosine 的定义就是点积除以两个模长，先归一化把模长变成 1，点积就等于余弦值，也省掉每对的除法与开方，批量时可直接矩阵乘。</p></div></details></li><li><p class="iv-follow-q"><strong>HNSW 的召回率为什么不是 100%？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它是图上的贪心搜索，ef 参数控制候选集大小；ef 小则快但可能错过真近邻，属于用召回换延迟。召回率和延迟要一起实测，参数不能凭经验拍。</p></div></details></li><li><p class="iv-follow-q"><strong>精确词检索为什么不能只靠向量？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">型号、错误码、合同编号在嵌入空间里几乎无法区分，且训练数据里罕见；关键词倒排对这些 token 才是精确匹配，向量只能当补充。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为向量检索总是精确最近邻，实际 ANN 索引用召回率换延迟，必须实测 recall@k。</p></li><li><p class="iv-wrong-a">把相似度当成相关性，嵌入相近但答不了问题的片段会被排到前面，缺了重排就会答偏，答案看着合理其实答非所问。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为向量检索总是精确最近邻，实际 ANN 索引用召回率换延迟，必须实测 recall@k。</p></li><li><p class="iv-wrong-a">把相似度当成相关性，嵌入相近但答不了问题的片段会被排到前面，缺了重排就会答偏，答案看着合理其实答非所问。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t9.html">编码与数据结构</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
@@ -69,7 +70,6 @@ topk = sims.topk(k, dim=-1).indices</code></pre></div></details>
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-a-vector-database-work" target="_blank" rel="noopener">向量数据库是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t9q7.html">写一个针对 API 的异步批处理器，支持并发限制…</a></li><li><a href="../q/t9q8.html">写一个流式 SSE/JSON 解析器，能处理任意分块边界。</a></li><li><a href="../q/t9q9.html">实现一个带重叠、且绝不切断语义单元的文本分块器。</a></li><li><a href="../q/t9q11.html">实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。</a></li></ul></section>
 

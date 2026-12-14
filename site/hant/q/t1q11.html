@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
 <li aria-current="page">第 12 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服務與 GPU 效能 · Question 12</p>
 <h1 class="q-title q-long">你如何把 LLM 服務成本降低 10 倍？請列舉所有可用的手段並排序。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼減少 token 通常比換硬體有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">成本對 token 數近似線性，壓掉三成輸入就直接省三成；換硬體受限於利用率和頻寬，且要遷移與驗證，投入產出往往更差，而且不需要改模型。</p></div></details></li><li><p class="iv-follow-q"><strong>快取命中如何折算成錢？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">命中部分省掉 prefill 的算力與時間，相當於這部分輸入 token 按更低單價計費；命中率越高，同樣的 GPU 能服務的請求越多。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 goodput 更適合做成本指標？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">峰值吞吐可以在犧牲延遲的前提下刷出來，實際能交付的請求更少；按滿足 SLO 的請求折算單位成本，才反映真實的經濟性與服務能力。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">降本只能靠換更便宜的 GPU，token 數、快取命中率和利用率這些因素影響都不大。</p></li><li><p class="iv-wrong-a">量化後成本一定按位寬比例下降，INT4 的成本應該就是 bf16 成本的四分之一。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">降本只能靠換更便宜的 GPU，token 數、快取命中率和利用率這些因素影響都不大。</p></li><li><p class="iv-wrong-a">量化後成本一定按位寬比例下降，INT4 的成本應該就是 bf16 成本的四分之一。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/cursor.html">Cursor</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://www.youtube.com/watch?v=jV2sCj4lHYk" target="_blank" rel="noopener">LLM 推理最佳化</a><span class="iv-src">YouTube</span></li><li><a href="https://outcomeschool.com/blog/llm-inference-optimization" target="_blank" rel="noopener">LLM 推理最佳化</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q8.html">什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？</a></li><li><a href="../q/t1q9.html">做一下 roofline 計算：一張 H100 在 batch si…</a></li><li><a href="../q/t1q10.html">什麼情況下你會選擇 vLLM、SGLang…</a></li><li><a href="../q/t1q12.html">一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。</a></li><li><a href="../q/t1q13.html">什麼是分塊預填充(chunked prefill)…</a></li><li><a href="../q/t1q14.html">解釋預填充/解碼分離…</a></li></ul></section>
 

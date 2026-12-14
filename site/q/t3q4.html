@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t3)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t3.html">Agent 与工具调用</a></li>
 <li aria-current="page">第 5 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Agent 与工具调用 · Question 05</p>
 <h1 class="q-title q-long">工具多到什么程度算太多？如何设计 LLM 真的能正确使用的工具 schema？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>工具描述该写多长？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">够区分即可：一句用途、一句何时不用、关键参数含义。过长会挤上下文，模型也抓不住重点，把最重要的限制条件写在前两句里，别埋在末尾。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么不该把查询和修改合到一个工具？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">副作用和权限不同，模型会混淆意图，审批与审计也无法落到具体动作。拆开才能分级管控：查询可以放行，修改必须走校验或人工确认。</p></div></details></li><li><p class="iv-follow-q"><strong>工具很多时怎么让模型选对？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先路由到工具组再暴露组内清单，或按任务裁剪可见工具。关键是每次只让它面对能区分的少数选项，而不是把全量清单塞进去，让它自己排除。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">工具越多，模型能做的事越多，效果就一定越好，选择准确率也不会因此下降，所以应该全量暴露。</p></li><li><p class="iv-wrong-a">工具描述越长越详细越好，把实现细节全部写进去，模型就能更准确地选对工具、填对参数。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">工具越多，模型能做的事越多，效果就一定越好，选择准确率也不会因此下降，所以应该全量暴露。</p></li><li><p class="iv-wrong-a">工具描述越长越详细越好，把实现细节全部写进去，模型就能更准确地选对工具、填对参数。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t3.html">Agent 与工具调用</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/cognition.html">Cognition</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://www.youtube.com/watch?v=lnfWvX66FUk" target="_blank" rel="noopener">AI 工程详解：LLM、RAG、MCP、Agent、微调、量化</a><span class="iv-src">YouTube</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t3q1.html">在 agent 循环中，你如何处理工具调用错误、超时和重试？</a></li><li><a href="../q/t3q2.html">结构化输出与函数调用(function calling)有什么区别？</a></li><li><a href="../q/t3q3.html">什么是 MCP(Model Context Protocol)…</a></li><li><a href="../q/t3q5.html">多 agent 编排是如何工作的？它在什么时候会崩溃？</a></li><li><a href="../q/t3q6.html">为长时间运行的 agent 设计记忆：存什么、存在哪里、如何检索？</a></li><li><a href="../q/t3q7.html">agent 如何决定是调用工具还是用自己的知识回答？</a></li></ul></section>
 

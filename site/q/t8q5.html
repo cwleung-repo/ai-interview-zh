@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t8)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t8.html">AI 系统设计</a></li>
 <li aria-current="page">第 6 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">AI 系统设计 · Question 06</p>
 <h1 class="q-title q-long">设计一个文档智能流水线：输入扫描版 PDF，输出结构化字段，规模 1000 万文档。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>表格为什么不能直接用 OCR 文本？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">OCR 只给字符与坐标，丢失行列关系与合并单元格；财务与合同字段常跨格，必须先还原表格结构，再按单元格取值并做合计校验。</p></div></details></li><li><p class="iv-follow-q"><strong>模型自报的置信度能直接当阈值吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">通常偏乐观且未校准，要在验证集上做温度缩放或分桶校准；再用跨字段校验结果做第二信号，两者都低才进人审，别只看模型自报的数。</p></div></details></li><li><p class="iv-follow-q"><strong>人审积压怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按金额、截止日期、客户等级排优先级，低风险字段用规则自动通过；同时把高频错误类型回流，从源头减少进入人审的比例。长期看要把高频错误直接固化成规则或模板，而不是一直靠人。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把扫描 PDF 当纯文本抽取，表格结构与印章位置全丢，整条流水线的输入就是错的。</p></li><li><p class="iv-wrong-a">对所有文档模板用同一个大 prompt 抽取，版式一变就整批失败，也无法定位错在哪个字段。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把扫描 PDF 当纯文本抽取，表格结构与印章位置全丢，整条流水线的输入就是错的。</p></li><li><p class="iv-wrong-a">对所有文档模板用同一个大 prompt 抽取，版式一变就整批失败，也无法定位错在哪个字段。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t8.html">AI 系统设计</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/palantir.html">Palantir</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t8q2.html">设计一个能执行真实动作、并可升级到人工的客服 agent。</a></li><li><a href="../q/t8q3.html">为大型商品目录设计语义搜索。</a></li><li><a href="../q/t8q4.html">设计一个结合分类器与 LLM 的内容审核系统。</a></li><li><a href="../q/t8q6.html">为拥有数千张表的数仓设计一个 Text-to-SQL 系统。</a></li><li><a href="../q/t8q7.html">设计一个会议助手：录音、说话人分离、摘要、待办事项、集成。</a></li><li><a href="../q/t8q8.html">设计一个 LLM 网关：跨供应商路由、故障转移、缓存、预算与限流。</a></li></ul></section>
 

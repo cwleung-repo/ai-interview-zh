@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t4.html">微調後訓練與對齊</a></li>
 <li aria-current="page">第 2 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微調後訓練與對齊 · Question 02</p>
 <h1 class="q-title q-long">什麼是 DPO？為什麼它在許多實驗室取代了基於 PPO 的 RLHF？什麼時候線上 RL 仍然更好？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -57,10 +56,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-answer-body iv-prose"><ul><li>損失：-log σ(β[log π(y_w)/π_ref(y_w) - log π(y_l)/π_ref(y_l)])，β 控制偏離參考的強度。</li><li>DPO 是離線方法：資料分佈固定，無法發現策略自己生成的新錯誤（沒有 on-policy 探索）。</li><li>PPO/GRPO 線上取樣可以最佳化“模型自己會犯的錯”，在數學、程式碼等可驗證任務上更強。</li><li>實踐：SFT → DPO 是價效比最高的對齊配方；要進一步提升推理能力再上 RLVR/GRPO。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>DPO 的參考模型必須和 SFT 起點一致嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">應該一致：參考模型就是 SFT 結束時的快照，用它定義「不偏離」的基線。換成別的模型等於把約束中心挪走，β 的含義也隨之改變，損失曲線不可比。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 DPO 之後還要再做 SFT？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">DPO 會壓低 chosen 的絕對機率，長期訓下去輸出變短變鈍。在 DPO 後補一小段高質量 SFT 或混入 SFT loss，可以恢復流暢度與長度分佈。</p></div></details></li><li><p class="iv-follow-q"><strong>KTO、ORPO 這些變體解決什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KTO 只要「好/壞」的單點反饋而非成對比較，適合線上點贊資料；ORPO 把 SFT 與偏好合成一個損失、省掉參考模型，視訊記憶體開銷更低。</p></div></details></li></ol></section>
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>DPO 的參考模型必須和 SFT 起點一致嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">應該一致：參考模型就是 SFT 結束時的快照，用它定義「不偏離」的基線。換成別的模型等於把約束中心挪走，β 的含義也隨之改變，損失曲線不可比。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 DPO 之後還要再做 SFT？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">DPO 會壓低 chosen 的絕對機率，長期訓下去輸出變短變鈍。在 DPO 後補一小段高質量 SFT 或混入 SFT loss，可以恢復流暢度與長度分佈。</p></div></details></li><li><p class="iv-follow-q"><strong>KTO、ORPO 這些變體解決什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KTO 只要「好/壞」的單點回饋而非成對比較，適合線上點贊資料；ORPO 把 SFT 與偏好合成一個損失、省掉參考模型，視訊記憶體開銷更低。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 DPO 與 PPO 等價、也能線上探索發現新錯誤，實際它只是離線擬合固定偏好集。</p></li><li><p class="iv-wrong-a">把 β 當成固定超參直接照搬論文值，不隨資料量、基座與學習率重掃。換了基座或資料量後原值往往不再適用。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 DPO 與 PPO 等價、也能線上探索發現新錯誤，實際它只是離線擬合固定偏好集。</p></li><li><p class="iv-wrong-a">把 β 當成固定超參直接照搬論文值，不隨資料量、基座與學習率重掃。換了基座或資料量後原值往往不再適用。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t4.html">微調後訓練與對齊</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><a class="iv-tag" href="../companies/meituan.html">美團</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/direct-preference-optimization-dpo" target="_blank" rel="noopener">直接偏好最佳化(DPO)</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t4q0.html">完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。</a></li><li><a href="../q/t4q2.html">解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。</a></li><li><a href="../q/t4q3.html">從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？</a></li><li><a href="../q/t4q4.html">QLoRA 是如何實現視訊記憶體降低的？它的量化權衡是什麼？</a></li></ul></section>
 

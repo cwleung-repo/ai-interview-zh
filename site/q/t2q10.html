@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t2)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t2.html">RAG 与检索</a></li>
 <li aria-current="page">第 11 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 与检索 · Question 11</p>
 <h1 class="q-title">当底层语料持续变化时，如何保持索引新鲜？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么删除比新增难做好？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">新增有事件可依，删除常常没事件，且软删不物理移除、缓存与摘要里还留着副本。只能靠 tombstone 加定期对账，没有别的银弹。</p></div></details></li><li><p class="iv-follow-q"><strong>块级哈希怎么算才有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">对规范化后的块文本连同面包屑一起哈希。父文档变了但块文本没变就不用重嵌，能省掉大部分计算，也避免无意义地刷新版本号触发缓存失效。</p></div></details></li><li><p class="iv-follow-q"><strong>近实时的窗口期怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">写入带版本号与生效时间，查询按版本过滤；或用双索引切换，新索引追平后再切流量。这样能避免新旧混读，也便于回滚到上一个可用版本。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">每天全量重建索引是最稳妥的新鲜度方案，实现简单也不会漏删除，成本高点没关系，可用性最重要。</p></li><li><p class="iv-wrong-a">文档更新后重建整个索引最省事，也不必单独处理删除和撤权，逻辑上最干净，反正一次跑完就能收敛。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">每天全量重建索引是最稳妥的新鲜度方案，实现简单也不会漏删除，成本高点没关系，可用性最重要。</p></li><li><p class="iv-wrong-a">文档更新后重建整个索引最省事，也不必单独处理删除和撤权，逻辑上最干净，反正一次跑完就能收敛。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/cursor.html">Cursor</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q7.html">设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。</a></li><li><a href="../q/t2q8.html">比较 HNSW、IVF-PQ 与扁平(flat)索引。…</a></li><li><a href="../q/t2q9.html">如何在检索流水线中处理表格、图和多栏 PDF？</a></li><li><a href="../q/t2q11.html">如何把生成答案中的每一项主张都归因到具体的检索片段？</a></li></ul></section>
 

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t4.html">微調後訓練與對齊</a></li>
 <li aria-current="page">第 1 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微調後訓練與對齊 · Question 01</p>
 <h1 class="q-title">完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,15 +59,16 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼獎勵模型不能一直用同一個？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">策略在變，RM 看到的輸入分佈也在變，不重訓就會在外推區給出失真分數，策略轉而最佳化這些假高分。做法是定期用新策略的取樣重訓，並保留一批人工評分做校準。</p></div></details></li><li><p class="iv-follow-q"><strong>PPO 裡的參考模型能不能省掉？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以用固定 SFT checkpoint 的 logprob 做 KL 估計來省一個線上模型，但完全去掉 KL 約束後策略很快偏離語言模型分佈、輸出退化，所以至少要保留一個輕量參考。</p></div></details></li><li><p class="iv-follow-q"><strong>KL 已經很小了還要繼續訓嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KL 小但勝率不漲，說明獎勵訊號本身沒有資訊量，繼續訓只會過最佳化。此時應回去檢查偏好資料的覆蓋與標註一致性，而不是繼續調 PPO 超參。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為去掉 KL 懲罰能讓模型更充分地被獎勵塑形，實際會迅速退化成重複、囉嗦的刷分文字。</p></li><li><p class="iv-wrong-a">僅憑獎勵模型分數上升就判斷回答變好，忽略了 RM 會隨策略漂移而失真，需要人工盲評複核。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為去掉 KL 懲罰能讓模型更充分地被獎勵塑形，實際會迅速退化成重複、囉嗦的刷分文字。</p></li><li><p class="iv-wrong-a">僅憑獎勵模型分數上升就判斷回答變好，忽略了 RM 會隨策略漂移而失真，需要人工盲評複核。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t4.html">微調後訓練與對齊</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><span class="iv-tag">未標註公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源倉庫沒有標註具體公司，可按主題瀏覽相近的題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
-<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/reinforcement-learning-from-human-feedback-rlhf" target="_blank" rel="noopener">基於人類反饋的強化學習(RLHF)</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/proximal-policy-optimization-ppo" target="_blank" rel="noopener">近端策略最佳化(PPO)</a><span class="iv-src">Outcome School</span></li></ul>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/reinforcement-learning-from-human-feedback-rlhf" target="_blank" rel="noopener">基於人類回饋的強化學習(RLHF)</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/proximal-policy-optimization-ppo" target="_blank" rel="noopener">近端策略最佳化(PPO)</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t4q1.html">什麼是 DPO？為什麼它在許多實驗室取代了基於 PPO 的 RLHF…</a></li><li><a href="../q/t4q2.html">解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。</a></li><li><a href="../q/t4q3.html">從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？</a></li></ul></section>
 

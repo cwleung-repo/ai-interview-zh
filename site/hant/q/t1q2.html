@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
 <li aria-current="page">第 3 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服務與 GPU 效能 · Question 03</p>
 <h1 class="q-title q-long">PagedAttention 是如何工作的？它解決了 KV 快取的什麼碎片化問題？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>PagedAttention 省的是視訊記憶體還是算力？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">主要是視訊記憶體：它消除預留和碎片，讓同樣視訊記憶體能裝更多請求，從而開更大 batch；算力本身沒有減少，吞吐提升來自 batch 變大。</p></div></details></li><li><p class="iv-follow-q"><strong>塊大小怎麼選？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">塊小則塊表大、gather 更碎，塊大則尾部浪費多；要在 kernel 效率、表記憶體和內部碎片之間取平衡，通常按實測吞吐調，而不是按公式選。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼共享塊必須寫時複製？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">多個請求的塊表指向同一物理塊，任何一方寫入都會改變另一方看到的歷史 KV；只有複製後再寫，才能保證各分支互不影響、結果可復現。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">PagedAttention 減少了注意力的 FLOPs，所以模型本身算得更快，和視訊記憶體管理無關。</p></li><li><p class="iv-wrong-a">分頁只是把 KV 換到 CPU 記憶體，和作業系統的換頁是一回事，命中率取決於記憶體大小。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">PagedAttention 減少了注意力的 FLOPs，所以模型本身算得更快，和視訊記憶體管理無關。</p></li><li><p class="iv-wrong-a">分頁只是把 KV 換到 CPU 記憶體，和作業系統的換頁是一回事，命中率取決於記憶體大小。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/paged-attention-in-llms" target="_blank" rel="noopener">LLM 中的 Paged Attention</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-vllm-work" target="_blank" rel="noopener">vLLM 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q0.html">解釋 prefill 和 decode 兩個階段。…</a></li><li><a href="../q/t1q1.html">什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？</a></li><li><a href="../q/t1q3.html">什麼是投機解碼(speculative decoding)…</a></li><li><a href="../q/t1q4.html">解釋字首快取 / 提示快取(prompt caching)。…</a></li><li><a href="../q/t1q5.html">在推理服務中比較 FP16、BF16、FP8、INT8…</a></li></ul></section>
 

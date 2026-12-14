@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
 <li aria-current="page">第 14 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服務與 GPU 效能 · Question 14</p>
 <h1 class="q-title q-long">什麼是分塊預填充(chunked prefill)？為什麼它能改善混合流量下的尾延遲？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>分塊預填充改善哪個指標？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">主要是 p99 ITL：長 prefill 不再獨佔 GPU，decode 請求的相鄰 token 間隔更平穩；代價是長請求的 TTFT 略有上升。</p></div></details></li><li><p class="iv-follow-q"><strong>預算設太小會怎樣？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">prefill 被切得太碎，長請求要很多步才能算完，TTFT 明顯變差，排程開銷和 kernel 啟動次數也上升，極端情況下長請求會一直排不上。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼它不能替代 P/D 分離？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它只是讓兩類負載共享同一張卡時更平滑，資源仍然互相擠佔；P/D 分離讓兩類負載各自按最優配置獨立擴容，是結構性的解法，代價是複雜度。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">分塊預填充能同時降低 TTFT 和 ITL，沒有任何代價，所以應該無條件預設開啟。</p></li><li><p class="iv-wrong-a">分塊預填充減少了總計算量，所以吞吐和延遲會一起改善，不需要調整任何預算引數設定。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">分塊預填充能同時降低 TTFT 和 ITL，沒有任何代價，所以應該無條件預設開啟。</p></li><li><p class="iv-wrong-a">分塊預填充減少了總計算量，所以吞吐和延遲會一起改善，不需要調整任何預算引數設定。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><span class="iv-tag">未標註公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源倉庫沒有標註具體公司，可按主題瀏覽相近的題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q10.html">什麼情況下你會選擇 vLLM、SGLang…</a></li><li><a href="../q/t1q11.html">你如何把 LLM 服務成本降低 10 倍？請列舉所有可用的手段並排序…</a></li><li><a href="../q/t1q12.html">一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。</a></li><li><a href="../q/t1q14.html">解釋預填充/解碼分離…</a></li></ul></section>
 

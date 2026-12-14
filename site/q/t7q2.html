@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t7)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t7.html">多模态语音与音频 AI</a></li>
 <li aria-current="page">第 3 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">多模态语音与音频 AI · Question 03</p>
 <h1 class="q-title q-long">为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS、网络。时间花在哪里？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 TTS 首包比总时长更重要？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用户判断有没有回应只看第一声；首包慢会被感知为系统没反应，而总时长偏长只是语速问题，体感差异小得多，所以首包延迟要单独做 SLA。</p></div></details></li><li><p class="iv-follow-q"><strong>流式 ASR 提前触发 LLM 有什么风险？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">部分结果可能被后续修正，导致答错或重复；要用稳定度阈值与可回滚的生成策略，并在最终转写到达后做校正，阈值设低会频繁误触发，设高又失去提前量。</p></div></details></li><li><p class="iv-follow-q"><strong>p95 超标但平均值达标，怎么排查？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按段打点找长尾：VAD 误判、ASR 重试、LLM 排队与 TTS 合成排队都可能是尖刺来源；再看 GC 与网络抖动，别只盯模型推理；按租户分桶还能发现个别租户的长尾问题。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只优化平均延迟，忽略 p95 与抖动缓冲，线上仍会频繁卡顿，体感比平均数字差得多。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只优化平均延迟，忽略 p95 与抖动缓冲，线上仍会频繁卡顿，体感比平均数字差得多。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t7.html">多模态语音与音频 AI</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">设计一个实时语音 AI Agent</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t7q0.html">视觉语言模型如何把图像送进 LLM：投影器…</a></li><li><a href="../q/t7q1.html">从图像到视频，会有什么变化？</a></li><li><a href="../q/t7q3.html">为语音 agent 设计打断(barge-in)处理。</a></li><li><a href="../q/t7q4.html">级联式 ASR+LLM+TTS 与原生语音到语音：请为双方辩护。</a></li><li><a href="../q/t7q5.html">在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)…</a></li></ul></section>
 

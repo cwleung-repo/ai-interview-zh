@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t0.html">LLM 内部机制与架构</a></li>
 <li aria-current="page">第 11 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 内部机制与架构 · Question 11</p>
 <h1 class="q-title">解释预训练、监督微调与偏好优化之间的区别。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 SFT 不能教会模型新知识？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">SFT 数据量远小于预训练，交叉熵只让模型在已有表示上调整输出分布；要注入新知识通常需要继续预训练或 RAG，而不是堆指令数据。</p></div></details></li><li><p class="iv-follow-q"><strong>DPO 和 PPO 的核心差别？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">PPO 显式训练奖励模型并在线采样，能探索；DPO 用离线偏好对直接优化策略，省掉奖励模型，但受限于数据覆盖，容易对分布外输入过度自信。</p></div></details></li><li><p class="iv-follow-q"><strong>GRPO 为什么能省掉价值模型？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">同一 prompt 采样多条回答，用组内奖励的均值做基线，相对优势直接由组内比较得到，不需要单独的价值网络估计状态值，显存也省一块。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">RLHF 是在预训练阶段用人类反馈调整模型，和 SFT 基本上是同一件事，只是数据格式不同。</p></li><li><p class="iv-wrong-a">SFT 的数据越多越好，格式一致性并不重要，模型自己会从海量样本里学会正确格式。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">RLHF 是在预训练阶段用人类反馈调整模型，和 SFT 基本上是同一件事，只是数据格式不同。</p></li><li><p class="iv-wrong-a">SFT 的数据越多越好，格式一致性并不重要，模型自己会从海量样本里学会正确格式。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t0.html">LLM 内部机制与架构</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/decoding-instructgpt" target="_blank" rel="noopener">解读 InstructGPT</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/reinforcement-learning-from-human-feedback-rlhf" target="_blank" rel="noopener">基于人类反馈的强化学习(RLHF)</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q7.html">解释 RoPE，以及位置插值 / YaRN 如何把上下文扩展到训练长…</a></li><li><a href="../q/t0q8.html">Chinchilla 缩放定律讲了什么？它与早期关于缩放的直觉有何不…</a></li><li><a href="../q/t0q9.html">什么是混合专家(mixture-of-experts)…</a></li><li><a href="../q/t0q11.html">比较贪婪解码、束搜索、top-k、top-p 与温度采样。…</a></li><li><a href="../q/t0q12.html">长上下文中的&quot;中间遗忘&quot;(lost-in-the-middle)…</a></li><li><a href="../q/t0q13.html">为什么现代 Transformer 把 LayerNorm 放在每个…</a></li></ul></section>
 

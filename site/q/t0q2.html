@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t0.html">LLM 内部机制与架构</a></li>
 <li aria-current="page">第 3 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 内部机制与架构 · Question 03</p>
 <h1 class="q-title q-long">什么是多查询注意力(MQA)和分组查询注意力(GQA)？它们分别牺牲了什么？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>MQA 为什么训练容易不稳？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">所有头共享一组 KV，梯度都压到同一组投影上，容量与方差都更紧张；常见缓解是加 QK-Norm、调小学习率或延长 warmup。</p></div></details></li><li><p class="iv-follow-q"><strong>GQA 的 G 越大越好吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。G 越大质量越接近 MHA，但缓存和带宽也线性上升；G 要按目标并发与上下文长度反推，在质量、显存和 decode 速度之间取平衡。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 GQA 对 prefill 的收益小？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">prefill 是大矩阵乘、算力受限，KV 读写被计算掩盖；只有 decode 这种每步搬一遍权重的阶段，KV 字节数才直接决定速度。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">GQA 是把多个 query 头的输出求平均来省计算，因此 KV 缓存大小不变。</p></li><li><p class="iv-wrong-a">MQA/GQA 省的是注意力的 FLOPs，对显存和 decode 带宽没有影响。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">GQA 是把多个 query 头的输出求平均来省计算，因此 KV 缓存大小不变。</p></li><li><p class="iv-wrong-a">MQA/GQA 省的是注意力的 FLOPs，对显存和 decode 带宽没有影响。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t0.html">LLM 内部机制与架构</a> 主题页刷同类题；动手推导时配合 <a href="../labs/kv.html">KV 缓存计算器</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/meituan.html">美团</a><a class="iv-tag" href="../companies/didi.html">滴滴</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -69,7 +70,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/grouped-query-attention" target="_blank" rel="noopener">分组查询注意力(Grouped Query Attention)</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
 
-<section class="iv-related"><h2>相关可视化</h2><ul><li><a href="../labs/kv.html">KV 缓存计算器</a></li></ul></section>
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q0.html">解释缩放点积注意力…</a></li><li><a href="../q/t0q1.html">什么是 KV 缓存？在大规模场景下它对显存有什么影响？请推导公式。</a></li><li><a href="../q/t0q3.html">什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？</a></li><li><a href="../q/t0q4.html">解释 FlashAttention。它并没有减少 FLOPs，为什么…</a></li><li><a href="../q/t0q5.html">字节对编码(Byte Pair Encoding)…</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">复制本页链接</button>

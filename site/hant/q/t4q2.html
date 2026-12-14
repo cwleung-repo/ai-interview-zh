@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t4.html">微調後訓練與對齊</a></li>
 <li aria-current="page">第 3 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微調後訓練與對齊 · Question 03</p>
 <h1 class="q-title">解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -61,7 +60,9 @@ L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre></div></details>
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GRPO 為什麼可以不要 critic？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">同一 prompt 的多條取樣天然構成一組；組均值是期望回報的蒙特卡洛估計，作為只依賴當前 prompt 的 baseline，組內標準差另行估計方差尺度，比學一個價值函式更省也更穩。</p></div></details></li><li><p class="iv-follow-q"><strong>一組全答對時怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">標準差為零時優勢全為零，這條樣本對梯度沒有貢獻，等於白採。做法是提高題目難度、按透過率篩題，或改成動態取樣直到組內出現分化。</p></div></details></li><li><p class="iv-follow-q"><strong>GRPO 和 PPO 的裁剪有什麼不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">目標形式相同，都是比率裁剪；差別在優勢來源與尺度。GRPO 的優勢是組內相對、量級更小更穩，PPO 的優勢來自 critic 與 GAE，尺度隨價值估計漂移。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 GRPO 不需要取樣多條回答，可以像 DPO 一樣直接用離線偏好資料訓練，省掉 rollout。</p></li><li><p class="iv-wrong-a">把組內標準差歸一化當成無害細節，忽略它會放大簡單題；同時把長度偏置也算到 std 頭上——長度偏置來自 token 級 1/|o_i|，兩者要分開歸因。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 GRPO 不需要取樣多條回答，可以像 DPO 一樣直接用離線偏好資料訓練，省掉 rollout。</p></li><li><p class="iv-wrong-a">把組內標準差歸一化當成無害細節，忽略它會放大簡單題；同時把長度偏置也算到 std 頭上——長度偏置來自 token 級 1/|o_i|，兩者要分開歸因。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t4.html">微調後訓練與對齊</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/deepseek.html">DeepSeek</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -69,7 +70,6 @@ L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre></div></details>
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/group-relative-policy-optimization-grpo" target="_blank" rel="noopener">組相對策略最佳化(GRPO)</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t4q0.html">完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。</a></li><li><a href="../q/t4q1.html">什麼是 DPO？為什麼它在許多實驗室取代了基於 PPO 的 RLHF…</a></li><li><a href="../q/t4q3.html">從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？</a></li><li><a href="../q/t4q4.html">QLoRA 是如何實現視訊記憶體降低的？它的量化權衡是什麼？</a></li><li><a href="../q/t4q5.html">比較 LoRA、prefix tuning…</a></li></ul></section>
 

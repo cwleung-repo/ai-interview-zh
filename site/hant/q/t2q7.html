@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t2)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t2.html">RAG 與檢索</a></li>
 <li aria-current="page">第 8 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 與檢索 · Question 08</p>
 <h1 class="q-title">設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>後置過濾為什麼不夠？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先取 top-k 再過濾會漏掉本該入選的文件，因為有權文件可能排在第 k+1 名；而且無權內容已經進入了服務記憶體與日誌，洩露面已經開啟。</p></div></details></li><li><p class="iv-follow-q"><strong>多租戶共用一個索引怎麼隔離？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按租戶分割槽或獨立名稱空間，並在服務層強制注入 filter，不讓呼叫方自己決定。物理隔離更安全但成本高，邏輯隔離必須防漏傳。</p></div></details></li><li><p class="iv-follow-q"><strong>撤權後已生成的答案怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">答案快取要帶 ACL 版本，權限一變立即失效。已展示的內容收不回，只能靠審計與通知，所以撤權傳播速度和快取失效策略同樣重要。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把使用者權限寫進 system prompt 讓模型自己過濾——提示注入可以繞過，且模型無法驗證文件 ACL。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 1 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把使用者權限寫進 system prompt 讓模型自己過濾——提示注入可以繞過，且模型無法驗證文件 ACL。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t2.html">RAG 與檢索</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/glean.html">Glean</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t2q4.html">什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？</a></li><li><a href="../q/t2q5.html">Agentic RAG 與標準 RAG 有何不同？什麼時候值得引入這…</a></li><li><a href="../q/t2q6.html">嵌入檢索中的語義漂移(semantic drift)…</a></li><li><a href="../q/t2q8.html">比較 HNSW、IVF-PQ 與扁平(flat)索引。…</a></li><li><a href="../q/t2q9.html">如何在檢索流水線中處理表格、圖和多欄 PDF？</a></li><li><a href="../q/t2q10.html">當底層語料持續變化時，如何保持索引新鮮？</a></li></ul></section>
 

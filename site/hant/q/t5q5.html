@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t5)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t5.html">評估與可觀測性</a></li>
 <li aria-current="page">第 6 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">評估與可觀測性 · Question 06</p>
 <h1 class="q-title q-long">什麼是基準汙染(benchmark contamination)？如何防範？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>n-gram 重疊為什麼用 13-gram？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">短 n-gram 會大量誤報，常見短語到處都有；13-gram 足夠長，能區分真實複製與巧合，同時仍抓得到大段照抄的題目與解答。</p></div></details></li><li><p class="iv-follow-q"><strong>模型答對但換了數字就答錯說明什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">說明它靠記憶而非推理：原題的數字與答案被繫結，改數字後無法重新計算。這是汙染的強訊號，也可能是訓練資料裡題型過於單一。要同時查語料配比與題型覆蓋。</p></div></details></li><li><p class="iv-follow-q"><strong>私有評估集會洩露嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會，透過日誌、標註外包與模型輸出反推都可能洩露；要限定訪問、脫敏日誌、分批使用，並假設它終將洩露而提前準備替補題集。替補集要提前標好，洩露後再補來不及。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為只有題目原文進訓練語料才算汙染，實際答案、翻譯版與近似改寫同樣能抬高分數。而且更隱蔽。</p></li><li><p class="iv-wrong-a">用公開榜單分數橫向比較不同模型的真實能力，不查汙染、也不看訓練資料截止時間。排名結論往往不可比。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為只有題目原文進訓練語料才算汙染，實際答案、翻譯版與近似改寫同樣能抬高分數。而且更隱蔽。</p></li><li><p class="iv-wrong-a">用公開榜單分數橫向比較不同模型的真實能力，不查汙染、也不看訓練資料截止時間。排名結論往往不可比。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t5.html">評估與可觀測性</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/zhipu.html">Zhipu AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 評估</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t5q2.html">在生產 RAG 系統中，如何檢測和度量幻覺？</a></li><li><a href="../q/t5q3.html">設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。</a></li><li><a href="../q/t5q4.html">為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。</a></li><li><a href="../q/t5q6.html">生產級 LLM 系統需要哪些可觀測性：traces、spans…</a></li><li><a href="../q/t5q7.html">在生產中如何管理 prompt 版本和回滾？</a></li><li><a href="../q/t5q8.html">設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？</a></li></ul></section>
 

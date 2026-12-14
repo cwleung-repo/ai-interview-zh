@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
 <li aria-current="page">第 6 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服務與 GPU 效能 · Question 06</p>
 <h1 class="q-title q-long">在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -61,7 +60,9 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre></div></
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 decode 更受益於權重量化？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">decode 每步要把全部權重讀一遍，位元組數減半，理論上限就翻倍；算力本來就不是瓶頸，所以收益會直接體現在生成速度上，這就是量化的主要收益來源。</p></div></details></li><li><p class="iv-follow-q"><strong>FP8 的 E4M3 和 E5M2 怎麼分工？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">E4M3 尾數多、精度高，用於權重和啟用；E5M2 範圍大、精度低，用於梯度，避免反向時下溢。兩者不能隨意互換，混用會直接掉點。</p></div></details></li><li><p class="iv-follow-q"><strong>KV 量化為什麼比權重量化更敏感？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KV 會在長上下文裡累積誤差，且 K 的離群值集中在少數通道、V 分佈在 token 維，需要 per-channel 與 per-token 的不同粒度；粒度選錯，長文會明顯退化。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">量化一定能同時降低視訊記憶體、提升算力，而且對輸出質量幾乎沒有影響，可以無腦全量開啟。</p></li><li><p class="iv-wrong-a">INT4 權重量化也能讓 prefill 顯著變快，因為權重位元組數減半、算力翻倍。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">量化一定能同時降低視訊記憶體、提升算力，而且對輸出質量幾乎沒有影響，可以無腦全量開啟。</p></li><li><p class="iv-wrong-a">INT4 權重量化也能讓 prefill 顯著變快，因為權重位元組數減半、算力翻倍。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/apple.html">Apple</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a><a class="iv-tag" href="../companies/character-ai.html">Character.AI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -69,7 +70,6 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre></div></
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-model-quantization-work" target="_blank" rel="noopener">模型量化是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q2.html">PagedAttention 是如何工作的？它解決了 KV 快取的什…</a></li><li><a href="../q/t1q3.html">什麼是投機解碼(speculative decoding)…</a></li><li><a href="../q/t1q4.html">解釋字首快取 / 提示快取(prompt caching)。…</a></li><li><a href="../q/t1q6.html">比較張量並行、流水線並行、資料並行、序列並行與專家並行。…</a></li><li><a href="../q/t1q7.html">估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取…</a></li><li><a href="../q/t1q8.html">什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？</a></li></ul></section>
 

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t0.html">LLM 内部机制与架构</a></li>
 <li aria-current="page">第 12 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 内部机制与架构 · Question 12</p>
 <h1 class="q-title q-long">比较贪婪解码、束搜索、top-k、top-p 与温度采样。各自在什么情况下会失效？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>top-p 和 top-k 哪个更好？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">没有绝对优劣。top-p 随分布自适应，适合开放生成；top-k 行为可预测，适合需要稳定多样性的场景。两者叠加时先截断再归一化，顺序会影响结果。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 beam search 在对话里效果差？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它优化的是整句概率，容易选出最安全、最泛化的回答，缺乏具体信息；beam 之间多样性也低，多轮对话会显得敷衍，尤其在开放话题上。</p></div></details></li><li><p class="iv-follow-q"><strong>约束解码会影响模型质量吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">合法但概率低的 token 被强行保留时，模型可能被迫在不自然的位置继续；约束越复杂，质量损失越明显，通常只在结构化抽取这类任务上用。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">温度越高模型越准确、创造力越好，所以开放生成应该把温度调到最高值，以激发更多灵感。</p></li><li><p class="iv-wrong-a">设置 temperature=0 就能完全复现同一输出，与 batch 和 kernel 无关。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">温度越高模型越准确、创造力越好，所以开放生成应该把温度调到最高值，以激发更多灵感。</p></li><li><p class="iv-wrong-a">设置 temperature=0 就能完全复现同一输出，与 batch 和 kernel 无关。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t0.html">LLM 内部机制与架构</a> 主题页刷同类题；动手推导时配合 <a href="../labs/sampling.html">采样实验室</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/apple.html">Apple</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -69,7 +70,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-temperature-control-llm-output" target="_blank" rel="noopener">温度如何控制 LLM 的输出？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-do-top-k-and-top-p-sampling-work" target="_blank" rel="noopener">Top-k 与 Top-p 采样是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
 
-<section class="iv-related"><h2>相关可视化</h2><ul><li><a href="../labs/sampling.html">采样实验室</a></li></ul></section>
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q8.html">Chinchilla 缩放定律讲了什么？它与早期关于缩放的直觉有何不…</a></li><li><a href="../q/t0q9.html">什么是混合专家(mixture-of-experts)…</a></li><li><a href="../q/t0q10.html">解释预训练、监督微调与偏好优化之间的区别。</a></li><li><a href="../q/t0q12.html">长上下文中的&quot;中间遗忘&quot;(lost-in-the-middle)…</a></li><li><a href="../q/t0q13.html">为什么现代 Transformer 把 LayerNorm 放在每个…</a></li><li><a href="../q/t0q14.html">解释 SwiGLU，以及为什么门控激活在现代 LLM 的 MLP 模…</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">复制本页链接</button>

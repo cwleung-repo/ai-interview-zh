@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t8)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t8.html">AI 系统设计</a></li>
 <li aria-current="page">第 3 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">AI 系统设计 · Question 03</p>
 <h1 class="q-title">设计一个能执行真实动作、并可升级到人工的客服 agent。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么写入操作要两阶段提交？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">对话里用户随时可能改主意，直接提交无法撤销；两阶段把打算做什么显式化，确认后才落库，配合幂等键还能安全重试。两阶段还能在提交失败后补偿回滚，不留半截状态。</p></div></details></li><li><p class="iv-follow-q"><strong>用户要求退款但不符合政策，怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">说明规则与依据，给替代方案如换货、补偿券，必要时转人工；不要用模糊话术拖住用户，也不要让模型自行破例。破例一次就会被用户当成可以复制的先例，后面全是工单。</p></div></details></li><li><p class="iv-follow-q"><strong>错误动作率怎么衡量？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">对每个写操作记录预期动作与实际动作，抽样人工核对；把不可逆动作、金额错误、对象错误分开统计，它们对业务的伤害不同。分母要用总写操作次数，而不是总会话数，否则口径对不上。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把所有退款规则塞进 system prompt，让模型自己判断能不能退，规则一多就漏且无法审计。</p></li><li><p class="iv-wrong-a">转人工时让用户重新描述问题、不传槽位与已执行动作，用户要重述一遍，人工还得从头查单。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把所有退款规则塞进 system prompt，让模型自己判断能不能退，规则一多就漏且无法审计。</p></li><li><p class="iv-wrong-a">转人工时让用户重新描述问题、不传槽位与已执行动作，用户要重述一遍，人工还得从头查单。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t8.html">AI 系统设计</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/consumer-ml.html">消费级 ML 公司</a><a class="iv-tag" href="../companies/sierra.html">Sierra</a><a class="iv-tag" href="../companies/didi.html">滴滴</a><a class="iv-tag" href="../companies/jd.html">京东</a><a class="iv-tag" href="../companies/meituan.html">美团</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t8q0.html">设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。</a></li><li><a href="../q/t8q1.html">设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。</a></li><li><a href="../q/t8q3.html">为大型商品目录设计语义搜索。</a></li><li><a href="../q/t8q4.html">设计一个结合分类器与 LLM 的内容审核系统。</a></li><li><a href="../q/t8q5.html">设计一个文档智能流水线：输入扫描版 PDF，输出结构化字段，规模 1…</a></li></ul></section>
 

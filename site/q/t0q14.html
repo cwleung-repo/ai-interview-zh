@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t0.html">LLM 内部机制与架构</a></li>
 <li aria-current="page">第 15 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 内部机制与架构 · Question 15</p>
 <h1 class="q-title q-long">解释 SwiGLU，以及为什么门控激活在现代 LLM 的 MLP 模块中取代了 ReLU/GELU。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -61,7 +60,9 @@ Swish(z) = z · sigmoid(βz)</code></pre></div></details>
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么要用 Swish 而不是 Sigmoid 当门？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Sigmoid 在负半轴饱和、梯度接近 0，深层容易堵；Swish 负半轴仍有梯度且更平滑，实践中收敛更好，代价是多一次乘法。</p></div></details></li><li><p class="iv-follow-q"><strong>8/3d 是怎么来的？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">为了让两个升维矩阵加一个降维矩阵的总参数与原来 4d 的两层 MLP 相当：3 × d × d_ff ≈ 2 × d × 4d，解得 d_ff ≈ 8/3d。</p></div></details></li><li><p class="iv-follow-q"><strong>SwiGLU 对推理速度有什么影响？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">FLOPs 与同参数量的 GELU MLP 接近，但多一个矩阵乘和逐元素乘，融合不好就多访存；decode 带宽受限时权重字节数才是主因，差别不大。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">SwiGLU 只是把 ReLU 换成 Swish，结构没有变化，参数量也保持不变。</p></li><li><p class="iv-wrong-a">加门控不必调整 FFN 维度，参数量不会增加，收益是免费的，可以直接替换原有 MLP。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">SwiGLU 只是把 ReLU 换成 Swish，结构没有变化，参数量也保持不变。</p></li><li><p class="iv-wrong-a">加门控不必调整 FFN 维度，参数量不会增加，收益是免费的，可以直接替换原有 MLP。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t0.html">LLM 内部机制与架构</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/meta.html">Meta</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -69,7 +70,6 @@ Swish(z) = z · sigmoid(βz)</code></pre></div></details>
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/feed-forward-networks-in-llms" target="_blank" rel="noopener">LLM 中的前馈网络</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q11.html">比较贪婪解码、束搜索、top-k、top-p 与温度采样。…</a></li><li><a href="../q/t0q12.html">长上下文中的&quot;中间遗忘&quot;(lost-in-the-middle)…</a></li><li><a href="../q/t0q13.html">为什么现代 Transformer 把 LayerNorm 放在每个…</a></li><li><a href="../q/t0q15.html">请逐张量地讲一遍仅解码器(decoder-only)…</a></li></ul></section>
 

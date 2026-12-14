@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t3)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t3.html">Agent 與工具呼叫</a></li>
 <li aria-current="page">第 7 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Agent 與工具呼叫 · Question 07</p>
 <h1 class="q-title">為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>記憶和 RAG 有什麼不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">RAG 讀外部語料，是隻讀的知識源；記憶讀系統自己積累的使用者與任務狀態，有寫入路徑、衝突合併和刪除問題，治理成本比 RAG 高得多。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼不要每輪都寫記憶？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">噪聲和重複太多，成本高，錯誤也會被固化。按事件和顯著性觸發寫入，質量比數量重要，少而準的記憶才敢注入，否則模型會被自己的舊筆記帶偏。</p></div></details></li><li><p class="iv-follow-q"><strong>記憶衝突怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">新事實帶時間與來源覆蓋舊值並保留版本；無法判斷時降權而不是刪除，避免誤刪正確資訊，也讓衝突可回溯，不會悄悄丟掉使用者早期提過的約束。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把所有對話原文存進向量庫，就等於給 agent 做了長期記憶，不需要再做摘要和抽取。</p></li><li><p class="iv-wrong-a">記憶條目越多越好，反正檢索時會自動挑出最相關的那幾條，不會互相干擾或擠佔上下文。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把所有對話原文存進向量庫，就等於給 agent 做了長期記憶，不需要再做摘要和抽取。</p></li><li><p class="iv-wrong-a">記憶條目越多越好，反正檢索時會自動挑出最相關的那幾條，不會互相干擾或擠佔上下文。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t3.html">Agent 與工具呼叫</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/ai-agent-memory" target="_blank" rel="noopener">AI Agent 記憶</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t3q3.html">什麼是 MCP(Model Context Protocol)…</a></li><li><a href="../q/t3q4.html">工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 sc…</a></li><li><a href="../q/t3q5.html">多 agent 編排是如何工作的？它在什麼時候會崩潰？</a></li><li><a href="../q/t3q7.html">agent 如何決定是呼叫工具還是用自己的知識回答？</a></li><li><a href="../q/t3q8.html">什麼能讓 agent 迴圈正確終止？如何限制成本和步數？</a></li><li><a href="../q/t3q9.html">在生產系統中，如何讓 agent 的動作可逆，或至少可審計？</a></li></ul></section>
 

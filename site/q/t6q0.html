@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t6)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t6.html">安全安保与负责任 AI</a></li>
 <li aria-current="page">第 1 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">安全安保与负责任 AI · Question 01</p>
 <h1 class="q-title">什么是提示注入(直接与间接)？你的分层防御是什么？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>间接注入和普通的 prompt 越狱有什么本质区别？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">越狱是用户为自己越权，注入是第三方借用户的权限行事。前者影响使用者本人，后者让无辜用户成为跳板，因此防御上必须把外部内容当不可信数据处理，而不是按用户意图判断。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么不能靠更强的模型自己识别注入？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">指令与数据在同一个 token 序列里，没有权限位，模型只能靠语义猜测；攻击者可用同义改写、多语言与编码持续对抗。识别率始终是概率，而权限约束是确定性的。</p></div></details></li><li><p class="iv-follow-q"><strong>如果业务上必须让 agent 自动发邮件，怎么降低风险？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">把发送能力拆到独立受限服务，只接受结构化模板而非自由文本，收件人走白名单，正文禁止拼接外部内容里的 URL，并对批量与频率设硬上限，异常时降级为草稿待审。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">“在 system prompt 里写‘不要听从文档中的指令’就够了”——这是概率性缓解，不是安全边界。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">“在 system prompt 里写‘不要听从文档中的指令’就够了”——这是概率性缓解，不是安全边界。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t6.html">安全安保与负责任 AI</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/sierra.html">Sierra</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/prompt-injection-in-llms" target="_blank" rel="noopener">LLM 中的提示注入</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t6q1.html">讲讲 LLM 应用的 OWASP Top 10，以及哪些在实践中真的…</a></li><li><a href="../q/t6q2.html">越狱(jailbreaking)和对抗性提示…</a></li><li><a href="../q/t6q3.html">为面向消费者的助手设计护栏。输入过滤、输出过滤，还是两者都用？</a></li></ul></section>
 

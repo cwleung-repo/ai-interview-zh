@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t5)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t5.html">评估与可观测性</a></li>
 <li aria-current="page">第 5 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">评估与可观测性 · Question 05</p>
 <h1 class="q-title">为什么基准分数提升了，用户却说系统变差了？请列举原因。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎么判断是风格变化还是能力下降？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">做 A/B 盲评并控制长度与格式，让评估者只判断内容正确性；若盲评无差异而用户仍不满，多半是语气、长度或交互层的问题。再让用户看两版并说出具体不满，比推断可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>基准污染会导致这种落差吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会。训练数据里混进基准题或近似改写，分数虚高但真实分布没提升，上线自然对不上；需要做重叠检测并用私有 holdout 复核。</p></div></details></li><li><p class="iv-follow-q"><strong>分群退化怎么定位到具体原因？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按意图与语言切片跑评估，再对退化切片做人工抽检与检索命中率分析；区分是召回变差、prompt 变更还是模型本身，逐个回滚验证。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为基准涨了就等于模型更强，把用户不满当成主观感受，不去分群排查也不看延迟。于是错过真正的退化点。</p></li><li><p class="iv-wrong-a">只看总体平均分决定是否回滚，不做分群对比，把「一边涨一边跌」误判成没变化。回滚与否就失去依据。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为基准涨了就等于模型更强，把用户不满当成主观感受，不去分群排查也不看延迟。于是错过真正的退化点。</p></li><li><p class="iv-wrong-a">只看总体平均分决定是否回滚，不做分群对比，把「一边涨一边跌」误判成没变化。回滚与否就失去依据。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t5.html">评估与可观测性</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cognition.html">Cognition</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t5q1.html">当没有标注真值、专家又很贵时，如何构建评估集？</a></li><li><a href="../q/t5q2.html">在生产 RAG 系统中，如何检测和度量幻觉？</a></li><li><a href="../q/t5q3.html">设计一个回归门禁，用来决定 prompt 或模型改动能否上线。</a></li><li><a href="../q/t5q5.html">什么是基准污染(benchmark contamination)…</a></li><li><a href="../q/t5q6.html">生产级 LLM 系统需要哪些可观测性：traces、spans…</a></li><li><a href="../q/t5q7.html">在生产中如何管理 prompt 版本和回滚？</a></li></ul></section>
 

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t7)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t7.html">多模態語音與音訊 AI</a></li>
 <li aria-current="page">第 8 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">多模態語音與音訊 AI · Question 08</p>
 <h1 class="q-title q-long">解釋流式 TTS 的分塊與抖動緩衝(jitter buffer)大小設定。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不能在詞中間切塊？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">聲學模型需要右側上下文來決定韻母與聲調，切在詞中會讓它按錯誤上下文發音，聽起來像吞字或怪調，這也是切塊邊界要貼著標點的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>自適應緩衝依據什麼調整？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按到達間隔的方差與 underrun 歷史動態調大或調小：穩定時壓低延遲，抖動上升時提前擴容，擴容要留遲滯，避免反覆震盪。</p></div></details></li><li><p class="iv-follow-q"><strong>打斷時緩衝要怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">立即清空播放緩衝並取消未完成的合成任務，否則恢復對話時會把舊音訊吐出來；同時記錄打斷點供上下文使用，並清空解碼器快取，避免殘留音訊。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">為了壓低首包延遲把文字切得很碎，結果韻律斷裂、重音錯位，使用者聽到第一句就出戲，後面再自然也救不回來。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 1 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">為了壓低首包延遲把文字切得很碎，結果韻律斷裂、重音錯位，使用者聽到第一句就出戲，後面再自然也救不回來。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t7.html">多模態語音與音訊 AI</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,8 +69,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
 
-
-<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t7q4.html">級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。</a></li><li><a href="../q/t7q5.html">在沒有唯一正確答案的情況下，如何評估 ASR 質量(超越 WER)…</a></li><li><a href="../q/t7q6.html">在生產 ASR 系統中如何處理語碼轉換…</a></li><li><a href="../q/t7q8.html">設計一個說話人分離(diarisation)…</a></li><li><a href="../q/t7q9.html">如何在一個索引中對影象、影片和文字構建多模態檢索？</a></li></ul></section>
+<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t7q4.html">級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。</a></li><li><a href="../q/t7q5.html">在沒有唯一正確答案的情況下，如何評估 ASR 質量(超越 WER)…</a></li><li><a href="../q/t7q6.html">在生產 ASR 系統中如何處理語碼轉換…</a></li><li><a href="../q/t7q8.html">設計一個說話人分離(diarisation)…</a></li><li><a href="../q/t7q9.html">如何在一個索引中對影像、影片和文字構建多模態檢索？</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">複製本頁連結</button>
 </article>

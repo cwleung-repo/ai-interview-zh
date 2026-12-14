@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t7)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t7.html">多模态语音与音频 AI</a></li>
 <li aria-current="page">第 8 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">多模态语音与音频 AI · Question 08</p>
 <h1 class="q-title q-long">解释流式 TTS 的分块与抖动缓冲(jitter buffer)大小设置。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么不能在词中间切块？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">声学模型需要右侧上下文来决定韵母与声调，切在词中会让它按错误上下文发音，听起来像吞字或怪调，这也是切块边界要贴着标点的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>自适应缓冲依据什么调整？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按到达间隔的方差与 underrun 历史动态调大或调小：稳定时压低延迟，抖动上升时提前扩容，扩容要留迟滞，避免反复震荡。</p></div></details></li><li><p class="iv-follow-q"><strong>打断时缓冲要怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">立即清空播放缓冲并取消未完成的合成任务，否则恢复对话时会把旧音频吐出来；同时记录打断点供上下文使用，并清空解码器缓存，避免残留音频。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">为了压低首包延迟把文本切得很碎，结果韵律断裂、重音错位，用户听到第一句就出戏，后面再自然也救不回来。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">为了压低首包延迟把文本切得很碎，结果韵律断裂、重音错位，用户听到第一句就出戏，后面再自然也救不回来。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t7.html">多模态语音与音频 AI</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t7q4.html">级联式 ASR+LLM+TTS 与原生语音到语音：请为双方辩护。</a></li><li><a href="../q/t7q5.html">在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)…</a></li><li><a href="../q/t7q6.html">在生产 ASR 系统中如何处理语码转换…</a></li><li><a href="../q/t7q8.html">设计一个说话人分离(diarisation)…</a></li><li><a href="../q/t7q9.html">如何在一个索引中对图像、视频和文本构建多模态检索？</a></li></ul></section>
 

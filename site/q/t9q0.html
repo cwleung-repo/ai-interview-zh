@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t9)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t9.html">编码与数据结构</a></li>
 <li aria-current="page">第 1 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">编码与数据结构 · Question 01</p>
 <h1 class="q-title q-long">用 NumPy 或 PyTorch 从零实现带因果掩码的缩放点积注意力。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -68,7 +67,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>mask 为什么不能用 0 填充？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">softmax 里 0 是合法分数且会被正常加权；必须用 -inf 让它指数为 0，未来位置的概率质量才真正被排除，而不是只被分走一小部分。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么除以 sqrt(d) 而不是 d？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">点积是 d 个独立项之和，方差随 d 线性增长，除以 sqrt(d) 才把方差拉回 1 量级；除以 d 会让 logits 过小、分布过平。</p></div></details></li><li><p class="iv-follow-q"><strong>FlashAttention 数学结果不变为什么更快？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它把 Q/K/V 分块搬进片上 SRAM 逐块累加 softmax，避免 T×T 矩阵写回显存，瓶颈从带宽变成计算；结果是精确的，不是近似。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把未来位置 mask 成 0 分再 softmax，以为 0 分就等于不参与注意力计算。</p></li><li><p class="iv-wrong-a">省掉 1/sqrt(d) 缩放，认为后面的 LayerNorm 能补偿，实际 softmax 已经饱和、梯度消失。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把未来位置 mask 成 0 分再 softmax，以为 0 分就等于不参与注意力计算。</p></li><li><p class="iv-wrong-a">省掉 1/sqrt(d) 缩放，认为后面的 LayerNorm 能补偿，实际 softmax 已经饱和、梯度消失。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t9.html">编码与数据结构</a> 主题页刷同类题；动手推导时配合 <a href="../labs/attention.html">注意力热力图</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/meituan.html">美团</a><a class="iv-tag" href="../companies/didi.html">滴滴</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -77,7 +78,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/math-behind-attention-qkv" target="_blank" rel="noopener">注意力背后的数学：Q、K、V</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/causal-masking-in-attention" target="_blank" rel="noopener">注意力中的因果掩码</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
 
-<section class="iv-related"><h2>相关可视化</h2><ul><li><a href="../labs/attention.html">注意力热力图</a></li></ul></section>
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t9q1.html">实现多头注意力，然后把它改造成分组查询注意力。</a></li><li><a href="../q/t9q2.html">实现一个 KV 缓存和单步解码。</a></li><li><a href="../q/t9q3.html">从零实现 BPE 的训练与编码。</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">复制本页链接</button>

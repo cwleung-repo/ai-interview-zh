@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t3)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t3.html">Agent 与工具调用</a></li>
 <li aria-current="page">第 8 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Agent 与工具调用 · Question 08</p>
 <h1 class="q-title">agent 如何决定是调用工具还是用自己的知识回答？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>过度调用工具怎么压？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">明确可直答的类型、复用已检索结果、把调用成本写进提示，并在评估集上单独盯过度调用率。只压总延迟会误伤必要的检索，得不偿失。</p></div></details></li><li><p class="iv-follow-q"><strong>漏调用怎么修？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">加硬规则与触发词、要求引用来源，对时效和私有数据强制先检索。模糊边界用 few-shot 固定下来，比反复改措辞有效，也更可回归。</p></div></details></li><li><p class="iv-follow-q"><strong>同一问题有时调有时不调怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">说明判据模糊，模型在边界上游移。把判据写成可执行清单，并用一致的示例固定边界案例，让同一输入稳定走同一条路径，行为才可测。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">模型只要足够强，就会自己知道什么时候该调工具，写硬规则反而是多余的限制，模型会自己权衡调用成本。</p></li><li><p class="iv-wrong-a">为了降低延迟，应该默认不调工具，让模型先用参数记忆回答，答错了再补一次检索，这样平均延迟最低。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">模型只要足够强，就会自己知道什么时候该调工具，写硬规则反而是多余的限制，模型会自己权衡调用成本。</p></li><li><p class="iv-wrong-a">为了降低延迟，应该默认不调工具，让模型先用参数记忆回答，答错了再补一次检索，这样平均延迟最低。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t3.html">Agent 与工具调用</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-function-calling-work-in-llms" target="_blank" rel="noopener">LLM 中的函数调用是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t3q4.html">工具多到什么程度算太多？如何设计 LLM 真的能正确使用的工具 sc…</a></li><li><a href="../q/t3q5.html">多 agent 编排是如何工作的？它在什么时候会崩溃？</a></li><li><a href="../q/t3q6.html">为长时间运行的 agent 设计记忆：存什么、存在哪里、如何检索？</a></li><li><a href="../q/t3q8.html">什么能让 agent 循环正确终止？如何限制成本和步数？</a></li><li><a href="../q/t3q9.html">在生产系统中，如何让 agent 的动作可逆，或至少可审计？</a></li><li><a href="../q/t3q10.html">为一个会执行有后果动作的 agent 设计人在环路…</a></li></ul></section>
 

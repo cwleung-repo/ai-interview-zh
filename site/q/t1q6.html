@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t1.html">推理服务与 GPU 性能</a></li>
 <li aria-current="page">第 7 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服务与 GPU 性能 · Question 07</p>
 <h1 class="q-title q-long">比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 TP 一般不跨机？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">TP 每层都要 all-reduce，通信频繁且量大，只有 NVLink 这种高带宽低延迟互联才撑得住；跨机后通信时间会超过计算时间。</p></div></details></li><li><p class="iv-follow-q"><strong>PP 的气泡为什么随微批增多而变小？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">气泡来自流水线填充和排空，微批越多，填充排空占比越小；但微批太多会增加调度开销和激活显存，需要在两者之间取平衡，通常按实测扫。</p></div></details></li><li><p class="iv-follow-q"><strong>ZeRO 各阶段分什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">阶段 1 切优化器状态，阶段 2 再切梯度，阶段 3 再切参数；切得越深显存越省，但只有 ZeRO-3 每次前向要 all-gather 分片参数，ZeRO-1/2 参数仍复制、不产生每层 all-gather。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">张量并行可以随便跨节点部署，只要跨机网络带宽足够高，通信延迟就不会成为训练瓶颈。</p></li><li><p class="iv-wrong-a">数据并行会让每张卡多存一份完整模型，所以并行规模越大，单卡显存就越紧张，越难训。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">张量并行可以随便跨节点部署，只要跨机网络带宽足够高，通信延迟就不会成为训练瓶颈。</p></li><li><p class="iv-wrong-a">数据并行会让每张卡多存一份完整模型，所以并行规模越大，单卡显存就越紧张，越难训。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t1.html">推理服务与 GPU 性能</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t1q3.html">什么是投机解码(speculative decoding)…</a></li><li><a href="../q/t1q4.html">解释前缀缓存 / 提示缓存(prompt caching)。…</a></li><li><a href="../q/t1q5.html">在推理服务中比较 FP16、BF16、FP8、INT8…</a></li><li><a href="../q/t1q7.html">估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存…</a></li><li><a href="../q/t1q8.html">什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？</a></li><li><a href="../q/t1q9.html">做一下 roofline 计算：一张 H100 在 batch si…</a></li></ul></section>
 

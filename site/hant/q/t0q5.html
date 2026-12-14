@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
 <li aria-current="page">第 6 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 內部機制與架構 · Question 06</p>
 <h1 class="q-title q-long">位元組對編碼(Byte Pair Encoding)是如何工作的？它有哪些失效場景(數字、程式碼、非拉丁文字)？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>BPE 和 WordPiece 的區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">BPE 按頻次合併任意相鄰 pair；WordPiece 按似然增益挑選合併，更偏向能提升語言模型機率的組合。兩者編碼時都按學到的順序貪心合併。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼中文每字常佔多個 token？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">訓練語料以英文為主時，中文字元在位元組層面出現頻次低，學不到整字合併；擴詞表或補中文語料能緩解，但詞表變大會抬高 embedding 引數。</p></div></details></li><li><p class="iv-follow-q"><strong>換 tokenizer 為什麼必須重訓？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">詞表 id 與權重裡的 embedding 行一一對應，換分詞器等於換了座標系；不重訓的話舊向量對不上新 token，效果會斷崖式下降。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">BPE 編碼就是取詞表裡最長的匹配子串，合併順序隻影響訓練速度，不影響切分結果。</p></li><li><p class="iv-wrong-a">位元組級 BPE 完全消除了多位元組字元被拆開的問題，只是不再有 UNK 這一個限制。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">BPE 編碼就是取詞表裡最長的匹配子串，合併順序隻影響訓練速度，不影響切分結果。</p></li><li><p class="iv-wrong-a">位元組級 BPE 完全消除了多位元組字元被拆開的問題，只是不再有 UNK 這一個限制。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t0.html">LLM 內部機制與架構</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">位元組對編碼</a><span class="iv-src">Outcome School</span></li><li><a href="https://www.youtube.com/watch?v=sK2s9I84EVI" target="_blank" rel="noopener">大語言模型(LLM)中的分詞</a><span class="iv-src">YouTube</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q2.html">什麼是多查詢注意力(MQA)和分組查詢注意力(GQA)…</a></li><li><a href="../q/t0q3.html">什麼是多頭潛在注意力(MLA)？DeepSeek 為什麼要引入它？</a></li><li><a href="../q/t0q4.html">解釋 FlashAttention。它並沒有減少 FLOPs，為什麼…</a></li><li><a href="../q/t0q6.html">Transformer 中的位置編碼是什麼？它是如何演進的…</a></li><li><a href="../q/t0q7.html">解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長…</a></li><li><a href="../q/t0q8.html">Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不…</a></li></ul></section>
 

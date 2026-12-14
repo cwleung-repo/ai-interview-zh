@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
 <li aria-current="page">第 1 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服務與 GPU 效能 · Question 01</p>
 <h1 class="q-title q-long">解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -61,7 +60,9 @@ B=1 時 ≈ 1 FLOP/Byte，遠低於 H100 的 ~295 FLOP/Byte 拐點</code></pre><
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 decode 是頻寬受限？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每生成一個 token 要把全部權重讀一遍，浮點運算只有每個引數兩次，算術強度接近 1，遠低於 GPU 的算力與頻寬比，所以瓶頸在 HBM。</p></div></details></li><li><p class="iv-follow-q"><strong>prefill 為什麼適合 FP8？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">prefill 是算力受限的大矩陣乘，FP8 在支援的硬體上算力翻倍，且大矩陣對量化誤差不更敏感；decode 的收益則主要來自讀取位元組數減少。</p></div></details></li><li><p class="iv-follow-q"><strong>混合流量為什麼造成 ITL 尖刺？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">長 prefill 會獨佔 GPU 若干毫秒，正在 decode 的請求被迫等待，相鄰 token 間隔被拉長；按 token 預算切塊並把 decode 優先，才能把尖刺攤平。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">prefill 和 decode 都是視訊記憶體頻寬受限，所以最佳化手段可以直接互換、不用區分。</p></li><li><p class="iv-wrong-a">decode 慢是因為 GPU 算力不夠，換一張 FLOPs 更高的卡就能線性提速。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">prefill 和 decode 都是視訊記憶體頻寬受限，所以最佳化手段可以直接互換、不用區分。</p></li><li><p class="iv-wrong-a">decode 慢是因為 GPU 算力不夠，換一張 FLOPs 更高的卡就能線性提速。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題；動手推導時配合 <a href="../labs/roofline.html">吞吐 roofline</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -70,7 +71,6 @@ B=1 時 ≈ 1 FLOP/Byte，遠低於 H100 的 ~295 FLOP/Byte 拐點</code></pre><
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/prefill-vs-decode-llm-inference-optimization" target="_blank" rel="noopener">Prefill 與 Decode:LLM 推理最佳化</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
 
-<section class="iv-related"><h2>相關視覺化</h2><ul><li><a href="../labs/roofline.html">吞吐 roofline</a></li></ul></section>
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q1.html">什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？</a></li><li><a href="../q/t1q2.html">PagedAttention 是如何工作的？它解決了 KV 快取的什…</a></li><li><a href="../q/t1q3.html">什麼是投機解碼(speculative decoding)…</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">複製本頁連結</button>

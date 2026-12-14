@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t0)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
 <li aria-current="page">第 5 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 內部機制與架構 · Question 05</p>
 <h1 class="q-title q-long">解釋 FlashAttention。它並沒有減少 FLOPs，為什麼卻更快？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>FlashAttention 會改變模型輸出嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不改變數學結果，只改變浮點運算順序，差異在誤差範圍內；如果觀察到明顯不同，通常是 mask 或縮放寫錯了，而不是 kernel 精度差。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼它能把視訊記憶體降到 O(T)？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因為不再物化 T×T 的分數矩陣，只保留每行的最大值與求和，以及輸出本身；中間塊算完就丟，視訊記憶體隨序列線性增長，這正是長上下文訓練能落地的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>decode 階段怎麼用類似思路？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">decode 只有一行 query，序列維的 tile 失效，要把 KV 切成多段平行計算再歸約；這類實現常叫 FlashDecoding，用更多並行把 GPU 填滿。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">FlashAttention 是一種近似注意力，用精度換取更快速度，所以長序列結果不可信。</p></li><li><p class="iv-wrong-a">FlashAttention 減少了矩陣乘的 FLOPs，所以長序列的理論算力需求也下降了。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">FlashAttention 是一種近似注意力，用精度換取更快速度，所以長序列結果不可信。</p></li><li><p class="iv-wrong-a">FlashAttention 減少了矩陣乘的 FLOPs，所以長序列的理論算力需求也下降了。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t0.html">LLM 內部機制與架構</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/together.html">Together AI</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/decoding-flash-attention" target="_blank" rel="noopener">解讀 LLM 中的 Flash Attention</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q1.html">什麼是 KV 快取？在大規模場景下它對視訊記憶體有什麼影響？請推導公式。</a></li><li><a href="../q/t0q2.html">什麼是多查詢注意力(MQA)和分組查詢注意力(GQA)…</a></li><li><a href="../q/t0q3.html">什麼是多頭潛在注意力(MLA)？DeepSeek 為什麼要引入它？</a></li><li><a href="../q/t0q5.html">位元組對編碼(Byte Pair Encoding)…</a></li><li><a href="../q/t0q6.html">Transformer 中的位置編碼是什麼？它是如何演進的…</a></li><li><a href="../q/t0q7.html">解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長…</a></li></ul></section>
 

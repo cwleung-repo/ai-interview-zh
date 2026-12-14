@@ -28,9 +28,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--t7)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li>主题</li><li aria-current="page">多模态语音与音频 AI</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Topic · T7</p>
+<p class="iv-kicker">主题</p>
 <h1>多模态语音与音频 AI</h1>
 <p class="iv-meta"><span class="iv-kind">10 道题</span><span class="iv-min">5 道附原文答案</span><span class="iv-min">10 道有本站要点</span></p>
 </header>
@@ -58,7 +58,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t7q1.html">从图像到视频，会有什么变化？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>视频多了时间维：帧采样策略（均匀/关键帧/场景切分）、时序位置编码、以及 token 爆炸。常见做法是每帧独立编码后加时间嵌入，或用时空注意力/3D patch；帧数、分辨率和上下文长度三者互相挤压。</p><ul><li>关键权衡：帧率 ↑ 时序理解 ↑ 但 token 线性增长；长视频要做层次化摘要或检索。</li><li>音频轨是重要信号（说话人、事件），纯视觉会漏掉一半信息。</li><li>评估要看时序因果（先后顺序）而不只是单帧描述。</li><li>工程：抽帧 + 缩略图 + 关键片段检索，比整段塞进上下文更实用。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为视频理解就是把更多帧塞进上下文，忽略采样策略、时序位置编码与音频轨，只做均匀采样。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="为实时语音 agent 做延迟预算:VAD、ASR、LLM、TTS、网络。时间花在哪里?" data-cat="t7">
@@ -90,7 +90,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t7q5.html">在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)和 TTS 质量？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>ASR 除了 WER 还要看：实体/数字/专有名词准确率、标点与分段、时间戳对齐、延迟、以及下游任务成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韵律与情感、说话人相似度、以及流式首包延迟。没有唯一答案时用成对比较 + 人工评分校准自动指标。</p><ul><li>WER 会被正常化规则操纵（去标点、数字转写），报告时要说明预处理。</li><li>领域词表：医疗/法律术语错误代价远高于普通词，要单独统计。</li><li>TTS 自动指标（UTMOS、SECS）与人工 MOS 相关性有限，关键决策要人工。</li><li>端到端：用“语音进、语音出”的任务成功率评估，而不是分段指标。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只看 WER 平均值就判断 ASR 好坏，既不区分实体错误，也不按口音与语言对切片。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="在生产 ASR 系统中如何处理语码转换(code-switching)和口音?" data-cat="t7">
@@ -98,7 +98,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t7q6.html">在生产 ASR 系统中如何处理语码转换(code-switching)和口音？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/abridge.html">Abridge</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>语码转换和口音的主要问题是训练数据覆盖不足与发音词典缺失。做法：混合语言语料 + 语言边界标注、用多语言模型共享子词、为口音做数据增强与微调、在解码时允许双语词表，并针对口音做分层评估而不是只看平均 WER。</p><ul><li>语码转换常发生在实体、数字、专业词上，要保证这些词不被强行翻译或切碎。</li><li>口音：重采样、速度扰动、以及真实口音数据（合成数据无法替代）。</li><li>评估按口音/语言对分桶，避免平均值掩盖某群体严重退化。</li><li>产品侧兜底：允许用户确认/编辑转写结果。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把口音识别差归因于用户发音不清，而不检查数据覆盖、发音词典与解码约束，问题就一直修不好。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="解释流式 TTS 的分块与抖动缓冲(jitter buffer)大小设置。" data-cat="t7">
@@ -106,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t7q7.html">解释流式 TTS 的分块与抖动缓冲(jitter buffer)大小设置。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>流式 TTS 按句或按语义单元切块合成，块太小会导致韵律断裂、块太大增加首包延迟；抖动缓冲要覆盖网络抖动与解码抖动，通常 100–300 ms，可自适应调整。目标是最小化首包延迟的同时不产生断音。</p><ul><li>切块边界优先放在标点/句末，避免在词中间切。</li><li>缓冲策略：固定缓冲简单但延迟高；自适应缓冲按到达时间方差调整。</li><li>首包优先：先合成短开场白，后续句子并行合成。</li><li>监控：underrun（缓冲耗尽）次数与首包延迟的分布。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">为了压低首包延迟把文本切得很碎，结果韵律断裂、重音错位，用户听到第一句就出戏，后面再自然也救不回来。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="设计一个说话人分离(diarisation)系统,并解释如何归属角色,而不只是聚类。" data-cat="t7">
@@ -114,7 +114,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t7q8.html">设计一个说话人分离(diarisation)系统，并解释如何归属角色，而不只是聚类。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/abridge.html">Abridge</a></div>
-<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+<details class="q-answer"><summary>本站答题要点</summary>
 <div class="q-answer-body"><p>说话人分离是“谁在什么时候说话”：先做 VAD 分段，再提取说话人嵌入聚类，得到 diarization 结果；角色归属则要把聚类 id 映射到具体角色（医生/患者），靠自我介绍、声纹库、对话结构（谁提问）和业务元数据，而不是只靠聚类。</p><ul><li>经典流水线：VAD → 分段 → 嵌入（ECAPA/x-vector）→ 聚类（谱聚类/AGR）→ 重分段。</li><li>端到端模型（pyannote、EEND）在重叠语音上更好。</li><li>角色归属可用规则 + LLM：谁先说、谁提问、称呼、以及会议参与者列表。</li><li>评估用 DER（diarization error rate），角色归属要单独算准确率。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常见错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把说话人分离的聚类编号直接当角色标签输出，既不做映射也不做置信度校验，角色错误无人兜底。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="如何在一个索引中对图像、视频和文本构建多模态检索?" data-cat="t7">

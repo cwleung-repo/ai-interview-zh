@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t6)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t6.html">安全安保與負責任 AI</a></li>
 <li aria-current="page">第 6 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">安全安保與負責任 AI · Question 06</p>
 <h1 class="q-title">如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 markdown 圖片能成為外洩通道？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">渲染時會自動發起 GET，URL 可攜帶拼接的資料；攻擊者控制域名就能在訪問日誌裡讀到內容，而使用者只看到一張裂圖，不會懷疑。</p></div></details></li><li><p class="iv-follow-q"><strong>出站白名單怎麼維護才不拖垮業務？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按工具而非按 agent 授權，預設拒絕並走申請流程；新增域名設審批與觀察期，定期回收長期未用的條目，避免白名單越滾越大。</p></div></details></li><li><p class="iv-follow-q"><strong>如果必須允許抓取任意網頁，怎麼降風險？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用隔離的抓取服務：無憑證、無內網訪問、只回傳淨化後的文字；圖片走代理且不解析外鏈，抓取失敗要顯式失敗而不是回退直連，並用日誌驗證代理確實在生效。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只過濾模型最終輸出的文字，忽略工具引數、圖片連結與錯誤資訊，等於只守住一個出口。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 1 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只過濾模型最終輸出的文字，忽略工具引數、圖片連結與錯誤資訊，等於只守住一個出口。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t6.html">安全安保與負責任 AI</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/openai.html">OpenAI</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/prompt-injection-in-llms" target="_blank" rel="noopener">LLM 中的提示注入</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t6q2.html">越獄(jailbreaking)和對抗性提示…</a></li><li><a href="../q/t6q3.html">為面向消費者的助手設計護欄。輸入過濾、輸出過濾，還是兩者都用？</a></li><li><a href="../q/t6q4.html">什麼是 Constitutional AI？它與 RLHF 有何不同…</a></li><li><a href="../q/t6q6.html">如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？</a></li><li><a href="../q/t6q7.html">什麼是機制可解釋性…</a></li><li><a href="../q/t6q8.html">你會如何審計一個已部署模型在不同使用者群體上的差異化表現？</a></li></ul></section>
 

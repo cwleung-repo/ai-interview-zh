@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t7)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t7.html">多模态语音与音频 AI</a></li>
 <li aria-current="page">第 5 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">多模态语音与音频 AI · Question 05</p>
 <h1 class="q-title">级联式 ASR+LLM+TTS 与原生语音到语音：请为双方辩护。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>级联式的错误为什么会被放大？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">ASR 的错误进入 LLM 上下文后会被当成事实继续推理，模型倾向于自圆其说；所以要在关键实体上做置信度检查与回读确认。</p></div></details></li><li><p class="iv-follow-q"><strong>原生 S2S 怎么做安全过滤？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在音频 token 与文本之间加一层转写或语义瓶颈，用文本侧分类器把关；纯端到端很难插入过滤，这也是企业场景少用的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>混合方案具体长什么样？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">前端用原生模型保留韵律与轮次控制，中间落一份文本给工具与安全层，输出再由流式 TTS 合成，兼顾体验与可控性，接口上要约定好文本与音频的对齐。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为原生语音到语音一定优于级联，忽略可审计性、工具调用、错误定位与音频 token 成本。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为原生语音到语音一定优于级联，忽略可审计性、工具调用、错误定位与音频 token 成本。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t7.html">多模态语音与音频 AI</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">设计一个实时语音 AI Agent</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t7q1.html">从图像到视频，会有什么变化？</a></li><li><a href="../q/t7q2.html">为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS…</a></li><li><a href="../q/t7q3.html">为语音 agent 设计打断(barge-in)处理。</a></li><li><a href="../q/t7q5.html">在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)…</a></li><li><a href="../q/t7q6.html">在生产 ASR 系统中如何处理语码转换…</a></li><li><a href="../q/t7q7.html">解释流式 TTS 的分块与抖动缓冲(jitter buffer)…</a></li></ul></section>
 

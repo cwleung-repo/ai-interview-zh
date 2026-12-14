@@ -451,7 +451,8 @@ def answer_details(q: Question, root: str) -> str:
         f'<a href="{esc(a["url"])}" target="_blank" rel="noopener">{inline(a["label"])}</a>' for a in q.answers
     )
     src = f'<p class="q-src">原文答案：{links}</p>' if links else ""
-    return f"""<details class="q-answer"><summary>本站答题要点 + 原文答案</summary>
+    summary = "本站答题要点 + 原文答案" if links else "本站答题要点"
+    return f"""<details class="q-answer"><summary>{summary}</summary>
 <div class="q-answer-body"><p>{inline(k['short'])}</p><ul>{points}</ul>{fblock}{src}</div></details>
 {wrong}"""
 
@@ -463,7 +464,7 @@ def company_card(root: str, c: dict, group_color: str) -> str:
         for s in c["sections"]
     )
     topics = "、".join(s["name"] for s in c["sections"][:3])
-    return f"""<li class="iv-card" data-filter-item data-search="{esc(c['name'])} {esc(c['roles'])} {esc(topics)}" data-cat="{esc(c['category'])}">
+    return f"""<li class="iv-card" data-filter-card="1" data-filter-item data-search="{esc(c['name'])} {esc(c['roles'])} {esc(topics)}" data-cat="{esc(c['category'])}">
 <div class="iv-card-top"><span class="iv-card-count">{c['nq']} 道题</span><span>{c['ntopics']} 个板块</span></div>
 <h3 class="iv-card-name"><a href="{root}companies/{c['id']}.html">{esc(c['short'])}</a></h3>
 <p class="iv-card-sum">{esc(topics)}{'…' if len(c['sections']) > 3 else ''}</p>
@@ -474,7 +475,7 @@ def company_card(root: str, c: dict, group_color: str) -> str:
 def topic_card(root: str, t: dict) -> str:
     samples = "".join(f"<li>{inline(q.text)}</li>" for q in t["questions"][:2])
     n_ans = sum(1 for q in t["questions"] if q.answers)
-    return f"""<li class="iv-card iv-topic-card" style="--topic:{t['color']}" data-filter-item data-search="{esc(t['name'])} {esc(t['desc'])}" data-cat="topic">
+    return f"""<li class="iv-card iv-topic-card" data-filter-card="1" style="--topic:{t['color']}" data-filter-item data-search="{esc(t['name'])} {esc(t['desc'])}" data-cat="topic">
 <div class="iv-card-top"><span class="iv-card-count">{len(t['questions'])} 道题</span><span>{n_ans} 附答案</span></div>
 <h3 class="iv-card-name"><a href="{root}topics/{t['id']}.html">{esc(t['name'])}</a></h3>
 <p class="iv-card-sum">{esc(t['desc'])}</p>
@@ -498,11 +499,38 @@ def build_index():
 <header class="iv-group-head"><h2>{esc(cat)}</h2><p>{esc(CATEGORY_META[cat])}</p></header>
 <ul class="iv-grid">{cards}</ul></section>""")
 
+    rows = []
+    n = 0
+    for t in TOPICS:
+        for q in t["questions"]:
+            n += 1
+            meta = f'{esc(t["name"])} · 原文 {len(q.answers)}' if q.answers else f'{esc(t["name"])} · 中文要点'
+            if q.companies:
+                meta += f' · {len(q.companies)} 家'
+            rows.append(
+                f'<li class="iv-row" data-filter-item data-search="{esc(q.text)} {esc(t["name"])}" data-cat="topic">'
+                f'<a class="iv-row-link" href="q/{q.id}.html"><span class="iv-row-num">{n:03d}</span>'
+                f'<span class="iv-row-title">{inline(q.text)}</span><span class="iv-row-meta">{meta}</span></a></li>'
+            )
+    for c in COMPANIES:
+        qi = 0
+        for sec in c["sections"]:
+            for q in sec["questions"]:
+                qi += 1
+                n += 1
+                meta = f'{esc(c["short"])} · 专属题'
+                rows.append(
+                    f'<li class="iv-row" data-filter-item data-search="{esc(q["text"])} {esc(c["name"])} {esc(sec["name"])}" data-cat="{esc(c["category"])}">'
+                    f'<a class="iv-row-link" href="companies/{c["id"]}.html#q{qi}"><span class="iv-row-num">{n:03d}</span>'
+                    f'<span class="iv-row-title">{inline(q["text"])}</span><span class="iv-row-meta">{meta}</span></a></li>'
+                )
+    all_items = "".join(rows)
+
     body = f"""<main id="main" class="iv-page" tabindex="-1">
 <section class="iv-hero">
 <div>
 <p class="iv-kicker">AI Engineering Interviews · 中文速查</p>
-<h1>AI 工程面试题库</h1>
+<h1>面试题库</h1>
 <p class="iv-lede">41 家公司、{TOTAL_Q} 道真实出现过的 AI 工程面试题，按公司与主题双重索引。{TOTAL_ANSWERS} 道附原文答案链接；{KNOW_LINE}</p>
 </div>
 {stats_box()}
@@ -533,13 +561,21 @@ def build_index():
 
 {''.join(blocks)}
 
-<section class="iv-group">
-<header class="iv-group-head"><h2>怎么用</h2><p>把它当成地图，而不是脚本。面试流程会随团队、级别和地区变化。</p></header>
-<div class="notes">
-<div class="note"><h3>1 · 先过通用题</h3><p>10 大主题里的 119 道题覆盖了大多数公司的共同考点。先自己口述答案，再展开对照要点。</p></div>
-<div class="note"><h3>2 · 再看目标公司</h3><p>公司页给出公开报道的岗位与流程、按主题分组的专属题，以及这家公司会问的通用题清单。</p></div>
-<div class="note"><h3>3 · 用搜索补漏</h3><p>记住某个概念但想不起完整题目时，用题目与要点搜索按关键词定位，再回到主题页系统复习。</p></div>
-</div></section>
+<section class="iv-section" id="all-items" data-group-block>
+<h2 class="iv-label">全部题目（{TOTAL_Q}）</h2>
+<ol class="iv-list">{all_items}</ol>
+</section>
+
+<section class="iv-section" id="how-to">
+<h2 class="iv-label">怎么用</h2>
+<ol>
+<li>先读题，出声或在纸上答一遍，再展开答案。</li>
+<li>先看简短答案，再看完整回答；比较推理，而不只是结论。</li>
+<li>逐个回答追问，它们按难度递进。</li>
+<li>读常见错误说法，每一条都是听起来对的错误。</li>
+<li>换一家公司或主题继续；公司页给出岗位、流程与专属题。</li>
+</ol>
+</section>
 </main>"""
     (OUT / "index.html").write_text(page(f"{SITE_NAME} · 41 家公司 · {TOTAL_Q} 道题", "按公司分类的 AI 工程面试题库中文版：41 家公司、782 道题、10 大主题，附原文答案链接与中文答题要点。", root, body, "home"), encoding="utf-8")
 
@@ -551,7 +587,7 @@ def build_companies_index():
         comps = [c for c in COMPANIES if c["category"] == cat]
         if not comps:
             continue
-        cards = "".join(f"""<li class="iv-card" data-filter-item data-search="{esc(c['name'])} {esc(c['roles'])}" data-cat="{esc(cat)}">
+        cards = "".join(f"""<li class="iv-card" data-filter-card="1" data-filter-item data-search="{esc(c['name'])} {esc(c['roles'])}" data-cat="{esc(cat)}">
 <div class="iv-card-top"><span class="iv-card-count">{c['nq']} 道题</span><span>{c['ntopics']} 主题</span></div>
 <h3 class="iv-card-name"><a href="companies/{c['id']}.html">{esc(c['short'])}</a></h3>
 <p class="iv-card-sum">{esc(c['category'])}</p>
@@ -593,9 +629,9 @@ def build_topic(t: dict):
 </div></li>""")
     body = f"""<main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:{t['color']}">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li>主题</li><li aria-current="page">{esc(t['name'])}</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Topic · {t['id'].upper()}</p>
+<p class="iv-kicker">主题</p>
 <h1>{esc(t['name'])}</h1>
 <p class="iv-meta"><span class="iv-kind">{len(t['questions'])} 道题</span><span class="iv-min">{sum(1 for q in t['questions'] if q.answers)} 道附原文答案</span><span class="iv-min">{sum(1 for q in t['questions'] if q.know)} 道有本站要点</span></p>
 </header>
@@ -641,7 +677,7 @@ def build_question(q: Question):
     if k.get("wrong"):
         items = "".join(f'<li><p class="iv-wrong-a">{inline(w)}</p></li>' for w in k["wrong"])
         wrong_block = f"""<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong">{items}</ul></div></div></section>"""
+<details class="iv-answer"><summary>展开 {len(k["wrong"])} 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong">{items}</ul></div></details></section>"""
 
     points_html = "".join(f"<li>{inline(p)}</li>" for p in k.get("points", []))
     formula_html = f"<pre><code>{esc(k['formula'])}</code></pre>" if k.get("formula") else ""
@@ -663,6 +699,15 @@ def build_question(q: Question):
         )
         follow_html = (f'<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2>'
                        f'<ol class="iv-follow">{items}</ol></section>')
+
+    lab_ids = LAB_LINKS.get(q.id, [])
+    lab_links = "、".join(
+        f'<a href="{root}labs/{lid}.html">{esc(title)}</a>'
+        for lid, title, _ in LABS if lid in lab_ids
+    )
+    taught_extra = f"；动手推导时配合 {lab_links}" if lab_links else ""
+    taught_html = (f'<section class="iv-taught"><h2 class="iv-label">系统学习</h2>'
+                   f'<p>回到 <a href="{root}topics/{t["id"]}.html">{esc(t["name"])}</a> 主题页刷同类题{taught_extra}。</p></section>')
 
     related = "".join(
         f'<li><a href="{root}q/{r.id}.html">{inline(clip(r.text, 34))}</a></li>'
@@ -686,12 +731,11 @@ def build_question(q: Question):
 
     body = f"""<main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:{t['color']}">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="{root}index.html">目录</a></li>
 <li><a href="{root}topics/{t['id']}.html">{esc(t['name'])}</a></li>
 <li aria-current="page">第 {idx + 1} 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">{esc(t['name'])} · Question {num(idx + 1)}</p>
 <h1 class="q-title{long}">{inline(q.text)}</h1>
 <p class="iv-meta">
 <span class="iv-kind">{'有答题要点' if q.know else '仅有原文链接'}</span>
@@ -719,12 +763,13 @@ def build_question(q: Question):
 
 {wrong_block}
 
+{taught_html}
+
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta">{company_chips}</p>
 <p class="iv-try" style="border-top:0;margin-top:10px">{'公司页里有这家公司的岗位、流程与专属题。' if q.companies else '源仓库没有标注具体公司，可按主题浏览相近的题。'}</p></section>
 
 {answers_section}
 
-{lab_chips(root, q.id)}
 <section class="iv-related"><h2>同主题的其他题</h2><ul>{related}</ul></section>
 
 <button class="btn" id="copyLink" type="button">复制本页链接</button>
@@ -764,8 +809,8 @@ def build_company(c: dict):
         for q in s["questions"]:
             n += 1
             k = company_know(c["id"], n)
-            links = "".join(
-                f'<li><a href="{esc(a["url"])}" target="_blank" rel="noopener">{inline(a["label"])}</a><span class="iv-src">{esc(domain_label(a["url"]))}</span></li>'
+            links = " · ".join(
+                f'<a href="{esc(a["url"])}" target="_blank" rel="noopener">{inline(a["label"])}</a>'
                 for a in q["answers"]
             )
             if k:
@@ -774,14 +819,15 @@ def build_company(c: dict):
                 wrong = ""
                 if k.get("wrong"):
                     witems = "".join(f'<li><p class="iv-wrong-a">{inline(w)}</p></li>' for w in k["wrong"])
-                    wrong = f'<p class="q-tags" style="margin:10px 0 2px">常见错误说法</p><ul class="iv-wrong">{witems}</ul>'
+                    wrong = (f'<details class="iv-answer iv-answer-small"><summary>常见错误说法（{len(k["wrong"])}）</summary>'
+                             f'<div class="iv-answer-body"><ul class="iv-wrong">{witems}</ul></div></details>')
                 src = (f'<p class="q-src">原文答案：{links}</p>' if links else "")
                 summary = ("本站答题思路 + 原文答案" if links else "本站答题思路")
                 detail = (f'<details class="q-answer"><summary>{summary}</summary><div class="q-answer-body">'
-                          f'<p>{inline(k["short"])}</p><ul>{points}</ul>{formula}{wrong}{src}</div></details>')
+                          f'<p>{inline(k["short"])}</p><ul>{points}</ul>{formula}{src}</div></details>{wrong}')
                 badge = '<span class="iv-tag">答题思路</span>'
             elif links:
-                detail = (f'<details class="q-answer"><summary>{len(q["answers"])} 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list">{links}</ul></div></details>')
+                detail = (f'<details class="q-answer"><summary>{len(q["answers"])} 条原文答案</summary><div class="q-answer-body"><p>原文答案：{links}</p></div></details>')
                 badge = ""
             else:
                 detail = '<p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p>'
@@ -807,17 +853,17 @@ def build_company(c: dict):
 
     body = f"""<main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="{root}index.html">目录</a></li><li><a href="{root}companies.html">公司</a></li><li aria-current="page">{esc(c['short'])}</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">{esc(c['category'])}</p>
 <h1{' class="q-long"' if len(c['name']) > 18 else ''}>{esc(c['name'])}</h1>
 <p class="iv-meta"><span class="iv-kind">{c['nq']} 道专属题</span><span class="iv-min">{c['ntopics']} 个板块</span><span class="iv-min">{know_count} 道有答题思路</span><span class="iv-min">{len(cross)} 道通用题</span></p>
 </header>
 {notes}
-{cross_html}
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
 <p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 {''.join(sections)}
+{cross_html}
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="{root}companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main>"""

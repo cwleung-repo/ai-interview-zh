@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t1.html">推理服务与 GPU 性能</a></li>
 <li aria-current="page">第 8 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服务与 GPU 性能 · Question 08</p>
 <h1 class="q-title q-long">估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -61,7 +60,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 KV 往往比权重先成为瓶颈？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">权重是常数，KV 随并发和长度线性增长；一旦开始接流量，KV 会持续逼近上限，而权重不会变，所以容量规划的实际约束通常是 KV。</p></div></details></li><li><p class="iv-follow-q"><strong>TP=16 时 8 个 KV 头会怎样？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">头数不够分，多出来的卡只能复制同一份 KV，每卡显存不降，相对收益变差；这时要么减 TP，要么换 KV 头更多的模型，这也是很多部署报告里显存对不上的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>余量留多少合适？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按框架和碎片实测，通常留固定比例并压测最坏长度；余量太小会在长请求上 OOM，太大则会浪费本可服务的并发，宁可保守一点。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只按参数量就能估算推理显存，KV 缓存和激活峰值都可以忽略不计，误差其实很小，基本够用。</p></li><li><p class="iv-wrong-a">加了张量并行，每卡显存一定会按 TP 的比例下降，KV 头不够时也不会有什么例外。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只按参数量就能估算推理显存，KV 缓存和激活峰值都可以忽略不计，误差其实很小，基本够用。</p></li><li><p class="iv-wrong-a">加了张量并行，每卡显存一定会按 TP 的比例下降，KV 头不够时也不会有什么例外。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t1.html">推理服务与 GPU 性能</a> 主题页刷同类题；动手推导时配合 <a href="../labs/kv.html">KV 缓存计算器</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -70,7 +71,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什么是 LLM 中的 KV Cache？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/paged-attention-in-llms" target="_blank" rel="noopener">LLM 中的 Paged Attention</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
 
-<section class="iv-related"><h2>相关可视化</h2><ul><li><a href="../labs/kv.html">KV 缓存计算器</a></li></ul></section>
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t1q4.html">解释前缀缓存 / 提示缓存(prompt caching)。…</a></li><li><a href="../q/t1q5.html">在推理服务中比较 FP16、BF16、FP8、INT8…</a></li><li><a href="../q/t1q6.html">比较张量并行、流水线并行、数据并行、序列并行与专家并行。…</a></li><li><a href="../q/t1q8.html">什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？</a></li><li><a href="../q/t1q9.html">做一下 roofline 计算：一张 H100 在 batch si…</a></li><li><a href="../q/t1q10.html">什么情况下你会选择 vLLM、SGLang…</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">复制本页链接</button>

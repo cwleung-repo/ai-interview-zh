@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t5)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t5.html">评估与可观测性</a></li>
 <li aria-current="page">第 4 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">评估与可观测性 · Question 04</p>
 <h1 class="q-title">设计一个回归门禁，用来决定 prompt 或模型改动能否上线。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>阈值该定多严？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按业务容忍度与指标方差定：先测同一版本多次运行的波动，阈值至少大于这个噪声，再在其上留出回归余量；太紧会导致无法发布，太松则漏掉真实退化。</p></div></details></li><li><p class="iv-follow-q"><strong>评估跑得太慢怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">分层抽样：核心集每次都跑，长尾与对抗集按发布节奏跑；评委结果按样本哈希缓存，只重跑受改动影响的子集，并把调用并行化。缓存要按模型版本失效，否则换模型后会拿到旧分。</p></div></details></li><li><p class="iv-follow-q"><strong>离线指标和在线指标打架听谁的？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">以在线为准，但要先确认分流正确、样本足够；若在线无差异而离线大跌，多半是评估集不代表真实流量，应回流线上样本修评估集。两边都错时，先修评估集再谈模型。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把门禁简化成一个总分阈值，涨了就发，掩盖了分群退化与逐条回退，也让回滚失去依据。</p></li><li><p class="iv-wrong-a">用同一套评估集反复调 prompt 直到分数达标，等于把评估集当成训练集用了一遍。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把门禁简化成一个总分阈值，涨了就发，掩盖了分群退化与逐条回退，也让回滚失去依据。</p></li><li><p class="iv-wrong-a">用同一套评估集反复调 prompt 直到分数达标，等于把评估集当成训练集用了一遍。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t5.html">评估与可观测性</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t5q0.html">设计一个 LLM-as-judge 评估。…</a></li><li><a href="../q/t5q1.html">当没有标注真值、专家又很贵时，如何构建评估集？</a></li><li><a href="../q/t5q2.html">在生产 RAG 系统中，如何检测和度量幻觉？</a></li><li><a href="../q/t5q4.html">为什么基准分数提升了，用户却说系统变差了？请列举原因。</a></li><li><a href="../q/t5q5.html">什么是基准污染(benchmark contamination)…</a></li><li><a href="../q/t5q6.html">生产级 LLM 系统需要哪些可观测性：traces、spans…</a></li></ul></section>
 

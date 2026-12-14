@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t6)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t6.html">安全安保与负责任 AI</a></li>
 <li aria-current="page">第 7 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">安全安保与负责任 AI · Question 07</p>
 <h1 class="q-title">如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>PII 检测为什么不能只靠正则？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">正则覆盖不了姓名、地址、关系与隐含身份，误报也高；NER 能补语义但会漏格式特殊的数据，两者叠加再人工抽检才够，只靠任一层都会漏。</p></div></details></li><li><p class="iv-follow-q"><strong>模型记住了训练数据里的隐私，怎么发现？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用成员推断、canary 注入与定向提示抽取，比较模型对特定样本的复述倾向；发现后从数据侧删源并重训，而不是只加输出过滤。</p></div></details></li><li><p class="iv-follow-q"><strong>跨境数据怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先确认数据驻留与子处理者，能区域化部署就区域化；不能时做传输评估、最小化字段，并在合同里写明用途限制与删除义务，评估报告留档备查。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为在界面上把 PII 打码就算完成脱敏，而后端日志与 trace 里仍保存着明文。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为在界面上把 PII 打码就算完成脱敏，而后端日志与 trace 里仍保存着明文。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t6.html">安全安保与负责任 AI</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/abridge.html">Abridge</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t6q3.html">为面向消费者的助手设计护栏。输入过滤、输出过滤，还是两者都用？</a></li><li><a href="../q/t6q4.html">什么是 Constitutional AI？它与 RLHF 有何不同…</a></li><li><a href="../q/t6q5.html">如何防止一个拥有工具访问权限的 agent 通过恶意网页外泄数据？</a></li><li><a href="../q/t6q7.html">什么是机制可解释性…</a></li><li><a href="../q/t6q8.html">你会如何审计一个已部署模型在不同用户群体上的差异化表现？</a></li><li><a href="../q/t6q9.html">为一个即将发布的模型设计红队计划。</a></li></ul></section>
 

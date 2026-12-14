@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t5)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t5.html">評估與可觀測性</a></li>
 <li aria-current="page">第 4 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">評估與可觀測性 · Question 04</p>
 <h1 class="q-title">設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>閾值該定多嚴？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按業務容忍度與指標方差定：先測同一版本多次執行的波動，閾值至少大於這個噪聲，再在其上留出迴歸餘量；太緊會導致無法釋出，太鬆則漏掉真實退化。</p></div></details></li><li><p class="iv-follow-q"><strong>評估跑得太慢怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">分層抽樣：核心集每次都跑，長尾與對抗集按釋出節奏跑；評委結果按樣本雜湊快取，只重跑受改動影響的子集，並把呼叫並行化。快取要按模型版本失效，否則換模型後會拿到舊分。</p></div></details></li><li><p class="iv-follow-q"><strong>離線指標和線上指標打架聽誰的？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">以線上為準，但要先確認分流正確、樣本足夠；若線上無差異而離線大跌，多半是評估集不代表真實流量，應迴流線上樣本修評估集。兩邊都錯時，先修評估集再談模型。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把門禁簡化成一個總分閾值，漲了就發，掩蓋了分群退化與逐條回退，也讓回滾失去依據。</p></li><li><p class="iv-wrong-a">用同一套評估集反覆調 prompt 直到分數達標，等於把評估集當成訓練集用了一遍。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把門禁簡化成一個總分閾值，漲了就發，掩蓋了分群退化與逐條回退，也讓回滾失去依據。</p></li><li><p class="iv-wrong-a">用同一套評估集反覆調 prompt 直到分數達標，等於把評估集當成訓練集用了一遍。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t5.html">評估與可觀測性</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t5q0.html">設計一個 LLM-as-judge 評估。…</a></li><li><a href="../q/t5q1.html">當沒有標註真值、專家又很貴時，如何構建評估集？</a></li><li><a href="../q/t5q2.html">在生產 RAG 系統中，如何檢測和度量幻覺？</a></li><li><a href="../q/t5q4.html">為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。</a></li><li><a href="../q/t5q5.html">什麼是基準汙染(benchmark contamination)…</a></li><li><a href="../q/t5q6.html">生產級 LLM 系統需要哪些可觀測性：traces、spans…</a></li></ul></section>
 

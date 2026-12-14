@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t5)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t5.html">評估與可觀測性</a></li>
 <li aria-current="page">第 8 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">評估與可觀測性 · Question 08</p>
 <h1 class="q-title">在生產中如何管理 prompt 版本和回滾？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>prompt 改動為什麼要清快取？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">字首快取按 token 序列命中，prompt 變了字首就不同，舊條目既浪費又可能被錯誤複用；釋出時應按版本隔離快取鍵並淘汰舊條目。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼做 prompt 的灰度？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按使用者或會話雜湊分流到不同版本，觀察任務成功率與延遲後再擴量；同一會話內保持版本穩定，避免體驗跳變把指標攪亂。擴量前先確認快取已按版本隔離。</p></div></details></li><li><p class="iv-follow-q"><strong>模板變數校驗能防什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">防缺欄位、型別錯誤與超長注入導致的渲染失敗或提示洩露；還能在釋出前攔住「把使用者輸入直接拼進指令區」這類寫法。校驗失敗要報錯，而不是靜默替換。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">為了快速修問題直接線上上改 prompt 字串，導致無法復現、無法回滾，也查不到改動記錄。</p></li><li><p class="iv-wrong-a">把 prompt 當成隨手可改的配置項，不做評審也不記版本，出了問題只能憑記憶排查。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">為了快速修問題直接線上上改 prompt 字串，導致無法復現、無法回滾，也查不到改動記錄。</p></li><li><p class="iv-wrong-a">把 prompt 當成隨手可改的配置項，不做評審也不記版本，出了問題只能憑記憶排查。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t5.html">評估與可觀測性</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><span class="iv-tag">未標註公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源倉庫沒有標註具體公司，可按主題瀏覽相近的題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t5q4.html">為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。</a></li><li><a href="../q/t5q5.html">什麼是基準汙染(benchmark contamination)…</a></li><li><a href="../q/t5q6.html">生產級 LLM 系統需要哪些可觀測性：traces、spans…</a></li><li><a href="../q/t5q8.html">設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？</a></li><li><a href="../q/t5q9.html">如何評估一個 agent(相對於單次模型回答)？</a></li></ul></section>
 

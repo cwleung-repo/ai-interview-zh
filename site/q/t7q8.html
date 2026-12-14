@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t7)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t7.html">多模态语音与音频 AI</a></li>
 <li aria-current="page">第 9 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">多模态语音与音频 AI · Question 09</p>
 <h1 class="q-title q-long">设计一个说话人分离(diarisation)系统，并解释如何归属角色，而不只是聚类。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>DER 里最常出错的是哪一项？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">通常是说话人混淆与漏检：短回合和重叠语音容易被并入相邻说话人；误检则多来自背景人声与非语音噪声，重叠部分则常常整体丢失。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么聚类编号不能直接当角色？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">编号只是算法内部的簇标签，顺序随机且每次运行可能不同；角色需要外部证据，必须显式映射并保留人工纠正机制，所以必须有独立的映射层。</p></div></details></li><li><p class="iv-follow-q"><strong>两人音色相近怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">加入对话结构先验（谁在提问、谁在回答）与时间连续性约束，必要时用参与者名单做约束聚类，而不是只靠声纹，并允许人工改判，成本很低。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把说话人分离的聚类编号直接当角色标签输出，既不做映射也不做置信度校验，角色错误无人兜底。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把说话人分离的聚类编号直接当角色标签输出，既不做映射也不做置信度校验，角色错误无人兜底。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t7.html">多模态语音与音频 AI</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/abridge.html">Abridge</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t7q5.html">在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)…</a></li><li><a href="../q/t7q6.html">在生产 ASR 系统中如何处理语码转换…</a></li><li><a href="../q/t7q7.html">解释流式 TTS 的分块与抖动缓冲(jitter buffer)…</a></li><li><a href="../q/t7q9.html">如何在一个索引中对图像、视频和文本构建多模态检索？</a></li></ul></section>
 

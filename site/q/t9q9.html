@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t9)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t9.html">编码与数据结构</a></li>
 <li aria-current="page">第 10 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">编码与数据结构 · Question 10</p>
 <h1 class="q-title">实现一个带重叠、且绝不切断语义单元的文本分块器。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,6 +59,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
         if cur: out.append(cur); cur = []   # 结构边界不跨块重叠
         for s in split_sentences(p):
             if ntok(s) &gt; size:              # 超长句必须硬切，不能死循环
+                if cur: out.append(cur); cur = []
                 out.extend(hard_split(s, size)); continue
             if ntok(cur) + ntok(s) &gt; size:
                 out.append(cur)             # 先落盘完整块
@@ -72,7 +72,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么块大小按 token 而不是字符？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">嵌入模型与生成窗口都有 token 上限，中英文的字符 token 比差异很大；按字符切会在中文上严重超限，英文反而留下大量空余。</p></div></details></li><li><p class="iv-follow-q"><strong>重叠会不会造成重复召回？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会，所以检索后要去重，同文档相邻块合并或取更高分那块；重叠比例也要小，否则 top-k 会被同一段内容占满，有效召回数下降。</p></div></details></li><li><p class="iv-follow-q"><strong>标题路径拼进块里有什么用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">块被单独检索出来时，标题提供这是哪一节、讲什么的语境，能明显改善短块与跨节问题的召回质量。引用时也能定位到具体小节，而不是只给一个文件名。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">按固定字符数硬切，句子、代码块、表格都会被从中间切断，检索到的片段不可读也没法引用。</p></li><li><p class="iv-wrong-a">以为块越小召回越准，实际块太小丢失上下文，答案需要的条件被切到隔壁块里，模型只能靠猜。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">按固定字符数硬切，句子、代码块、表格都会被从中间切断，检索到的片段不可读也没法引用。</p></li><li><p class="iv-wrong-a">以为块越小召回越准，实际块太小丢失上下文，答案需要的条件被切到隔壁块里，模型只能靠猜。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t9.html">编码与数据结构</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/harvey.html">Harvey</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -80,7 +82,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/chunking-strategies-for-rag" target="_blank" rel="noopener">RAG 的分块策略</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t9q6.html">实现一个令牌桶限流器，然后让它分布式化。</a></li><li><a href="../q/t9q7.html">写一个针对 API 的异步批处理器，支持并发限制…</a></li><li><a href="../q/t9q8.html">写一个流式 SSE/JSON 解析器，能处理任意分块边界。</a></li><li><a href="../q/t9q10.html">在嵌入上实现余弦相似度检索，然后解释为什么你最终不会直接上线它。</a></li><li><a href="../q/t9q11.html">实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。</a></li></ul></section>
 

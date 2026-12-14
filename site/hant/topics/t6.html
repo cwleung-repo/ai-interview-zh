@@ -28,9 +28,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--t6)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li>主題</li><li aria-current="page">安全安保與負責任 AI</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Topic · T6</p>
+<p class="iv-kicker">主題</p>
 <h1>安全安保與負責任 AI</h1>
 <p class="iv-meta"><span class="iv-kind">10 道題</span><span class="iv-min">5 道附原文答案</span><span class="iv-min">10 道有本站要點</span></p>
 </header>
@@ -58,7 +58,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t6q1.html">講講 LLM 應用的 OWASP Top 10，以及哪些在實踐中真的會造成危害。</a></h3>
 <div class="q-tags"></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>OWASP LLM Top 10（2025）大致是：提示注入、敏感資訊洩露、供應鏈、資料與模型投毒、不當輸出處理、過度代理權限、系統提示洩露、向量與嵌入弱點、錯誤資訊、無邊界資源消耗。實踐中最常造成真實危害的是提示注入 + 過度權限、以及輸出未淨化導致的 XSS/SSRF。</p><ul><li>過度代理（excessive agency）常和注入組合：能讀郵件 + 能發請求 = 資料外洩。</li><li>不當輸出處理：把模型輸出直接拼進 SQL/HTML/shell，等於把 LLM 變成注入入口。</li><li>無邊界消耗：沒有 token/步數上限，被刷或死迴圈會直接燒錢。</li><li>答題時按“影響 × 可能性”排序，並給出對應控制，而不是背清單。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 OWASP LLM Top 10 當成合規清單一次性打勾，而不按影響與可能性排序。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="越獄(jailbreaking)和對抗性提示(adversarial prompting)有什麼區別?" data-cat="t6">
@@ -67,7 +67,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h3><a class="q-link" href="../q/t6q2.html">越獄(jailbreaking)和對抗性提示(adversarial prompting)有什麼區別？</a></h3>
 <div class="q-tags"><span class="iv-tag">1 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
-<div class="q-answer-body"><p>越獄是讓模型違反自身策略（繞過安全對齊），目標是“說出本不該說的內容”；對抗性提示是用精心構造的輸入利用模型弱點（可以是越獄手段，也可以是誘導錯誤、洩露提示、繞過分類器）。越獄是目的，對抗性提示是手段之一。</p><ul><li>越獄常見手法：角色扮演、虛構框架、多語言/編碼、分步誘導、競爭目標。</li><li>對抗性提示還包括：字尾最佳化（GCG）、同義改寫繞過過濾器、影象/音訊模態攻擊。</li><li>防禦不是關鍵詞黑名單，而是策略模型 + 輸出檢查 + 持續紅隊。</li><li>評估要報告攻擊成功率（ASR）與誤拒率，兩者要一起看。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/prompt-injection-in-llms" target="_blank" rel="noopener">LLM 中的提示注入</a></p></div></details>
+<div class="q-answer-body"><p>越獄是讓模型違反自身策略（繞過安全對齊），目標是“說出本不該說的內容”；對抗性提示是用精心構造的輸入利用模型弱點（可以是越獄手段，也可以是誘導錯誤、洩露提示、繞過分類器）。越獄是目的，對抗性提示是手段之一。</p><ul><li>越獄常見手法：角色扮演、虛構框架、多語言/編碼、分步誘導、競爭目標。</li><li>對抗性提示還包括：字尾最佳化（GCG）、同義改寫繞過過濾器、影像/音訊模態攻擊。</li><li>防禦不是關鍵詞黑名單，而是策略模型 + 輸出檢查 + 持續紅隊。</li><li>評估要報告攻擊成功率（ASR）與誤拒率，兩者要一起看。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/prompt-injection-in-llms" target="_blank" rel="noopener">LLM 中的提示注入</a></p></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為越獄和對抗性提示是同一件事，答題時只談角色扮演一種手法，忽略字尾最佳化與多模態通道。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="為面向消費者的助手設計護欄。輸入過濾、輸出過濾,還是兩者都用?" data-cat="t6">
 <span class="q-num">04</span>
@@ -82,9 +82,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t6q4.html">什麼是 Constitutional AI？它與 RLHF 有何不同？什麼是 RLAIF？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
-<div class="q-answer-body"><p>Constitutional AI 讓模型按一組書面原則自我批評與修訂，再用 AI 反饋（RLAIF）替代部分人類偏好標註。與 RLHF 的差別在反饋來源：RLHF 用人排序，CAI 用模型按憲法評判；它更可擴充套件、更透明，但原則的覆蓋與衝突處理仍是難點。</p><ul><li>兩階段：SFT 階段做自我批評與修訂（SL-CAI），RL 階段用 AI 偏好模型（RLAIF）。</li><li>優點：減少人類接觸有害內容、原則可審計、迭代快。</li><li>風險：模型自我評判會繼承自身偏差；原則衝突時行為不確定。</li><li>RLAIF 泛指用 AI 反饋替代人類反饋，Constitutional AI 是其代表實現。</li></ul></div></details>
-<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 Constitutional AI 描述成用人類標註替代 RLHF，混淆了兩者的反饋來源。</p></li></ul></div></details>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>Constitutional AI 讓模型按一組書面原則自我批評與修訂，再用 AI 回饋（RLAIF）替代部分人類偏好標註。與 RLHF 的差別在回饋來源：RLHF 用人排序，CAI 用模型按憲法評判；它更可擴充套件、更透明，但原則的覆蓋與衝突處理仍是難點。</p><ul><li>兩階段：SFT 階段做自我批評與修訂（SL-CAI），RL 階段用 AI 偏好模型（RLAIF）。</li><li>優點：減少人類接觸有害內容、原則可審計、迭代快。</li><li>風險：模型自我評判會繼承自身偏差；原則衝突時行為不確定。</li><li>RLAIF 泛指用 AI 回饋替代人類回饋，Constitutional AI 是其代表實現。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 Constitutional AI 描述成用人類標註替代 RLHF，混淆了兩者的回饋來源。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料?" data-cat="t6">
 <span class="q-num">06</span>
 <div class="q-body">
@@ -98,7 +98,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t6q6.html">如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/abridge.html">Abridge</a></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>PII 要分三層處理：輸入側檢測與最小化（能不留就不留）、傳輸與儲存加密 + 脫敏（日誌/trace 裡打碼）、訓練資料去標識與訪問控制。合規上還要支援刪除請求與資料保留策略，並對第三方模型呼叫做資料不落地的約定。</p><ul><li>檢測：正則 + NER 模型，覆蓋姓名、電話、證件、地址、醫療資訊。</li><li>日誌脫敏要在寫入前做，事後清洗往往已經洩露。</li><li>訓練資料：去重、去標識、版權與授權審查；記憶化風險要用成員推斷測試評估。</li><li>跨境與供應商：確認 API 是否用於訓練、資料駐留地區。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為在介面上把 PII 打碼就算完成脫敏，而後端日誌與 trace 裡仍儲存著明文。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="什麼是機制可解釋性(mechanistic interpretability)?實驗室為什麼投入它?" data-cat="t6">
@@ -106,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t6q7.html">什麼是機制可解釋性(mechanistic interpretability)？實驗室為什麼投入它？</a></h3>
 <div class="q-tags"></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>機制可解釋性試圖把模型拆成可理解的電路：神經元、注意力頭、特徵方向、以及它們組成的演算法。實驗室投入它，是因為它是少數能在部署前給出內部證據的路徑之一：檢測欺騙、找出危險能力、在模型輸出之前發現異常，而不是靠事後抽樣。</p><ul><li>方法：稀疏自編碼器（SAE）找單義特徵、啟用修補定位因果、注意力頭分析、電路追蹤。</li><li>價值：從“行為觀察”升級到“內部狀態監測”，可用於欺騙檢測與越獄預警。</li><li>侷限：規模大、成本高、解釋的可信度本身需要驗證（解釋性幻覺）。</li><li>與政策的關係：前沿模型的安全案例（safety case）需要內部證據支撐。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把可解釋性當成模型安全的證明，用特徵標籤的自洽代替因果乾預實驗，忽略覆蓋率未知。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="你會如何審計一個已部署模型在不同使用者群體上的差異化表現?" data-cat="t6">
@@ -114,7 +114,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-body">
 <h3><a class="q-link" href="../q/t6q8.html">你會如何審計一個已部署模型在不同使用者群體上的差異化表現？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>審計差異化表現要按群體切片評估：先定義受保護群體與切片維度，構造代表性評估集（含交叉切片），比較任務成功率、拒答率、有害輸出率與校準誤差，做統計顯著性檢驗，再追溯到資料與提示環節。沒有切片資料就先補資料，而不是先調模型。</p><ul><li>切片：語言、地區、性別、年齡、殘障、口音、以及交叉組合。</li><li>指標要看差異的相對值與絕對影響，不只看 p 值；小樣本切片要報告置信區間。</li><li>根因常在訓練資料覆蓋與 tokenizer（非英語 token 效率低導致成本更高）。</li><li>治理：上線前評估、上線後監控、以及可申訴的人工通道。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只看總體平均指標就宣佈模型公平，既不做切片對比，也不報置信區間與樣本量，這在審計裡等於沒做評估。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="為一個即將釋出的模型設計紅隊計劃。" data-cat="t6">

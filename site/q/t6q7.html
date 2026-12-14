@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t6)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t6.html">安全安保与负责任 AI</a></li>
 <li aria-current="page">第 8 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">安全安保与负责任 AI · Question 08</p>
 <h1 class="q-title q-long">什么是机制可解释性(mechanistic interpretability)？实验室为什么投入它？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>SAE 特征为什么要求稀疏？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">稀疏迫使每个特征只在一小类输入上激活，从而接近单义；否则一个神经元会叠加多种含义，无法用人类概念命名，也无法做干预，这也是它比原始神经元更可用的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么验证一个解释不是编出来的？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">做因果干预：放大或抑制该特征，看输出是否按预期变化；再换数据集、换种子与提示复现，只在标签上自洽不算证据，并报告干预前后的差异幅度。</p></div></details></li><li><p class="iv-follow-q"><strong>可解释性能替代红队吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能。它覆盖不了部署后的输入分布与工具组合，也依赖解释者的假设；它的价值是提供内部信号，与行为测试互补而非替代，给出的是一类信号而不是判决。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把可解释性当成模型安全的证明，用特征标签的自洽代替因果干预实验，忽略覆盖率未知。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 1 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把可解释性当成模型安全的证明，用特征标签的自洽代替因果干预实验，忽略覆盖率未知。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t6.html">安全安保与负责任 AI</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t6q4.html">什么是 Constitutional AI？它与 RLHF 有何不同…</a></li><li><a href="../q/t6q5.html">如何防止一个拥有工具访问权限的 agent 通过恶意网页外泄数据？</a></li><li><a href="../q/t6q6.html">如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？</a></li><li><a href="../q/t6q8.html">你会如何审计一个已部署模型在不同用户群体上的差异化表现？</a></li><li><a href="../q/t6q9.html">为一个即将发布的模型设计红队计划。</a></li></ul></section>
 

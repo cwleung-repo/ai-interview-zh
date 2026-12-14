@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t5)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t5.html">评估与可观测性</a></li>
 <li aria-current="page">第 8 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">评估与可观测性 · Question 08</p>
 <h1 class="q-title">在生产中如何管理 prompt 版本和回滚？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>prompt 改动为什么要清缓存？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">前缀缓存按 token 序列命中，prompt 变了前缀就不同，旧条目既浪费又可能被错误复用；发布时应按版本隔离缓存键并淘汰旧条目。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么做 prompt 的灰度？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按用户或会话哈希分流到不同版本，观察任务成功率与延迟后再扩量；同一会话内保持版本稳定，避免体验跳变把指标搅乱。扩量前先确认缓存已按版本隔离。</p></div></details></li><li><p class="iv-follow-q"><strong>模板变量校验能防什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">防缺字段、类型错误与超长注入导致的渲染失败或提示泄露；还能在发布前拦住「把用户输入直接拼进指令区」这类写法。校验失败要报错，而不是静默替换。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">为了快速修问题直接在线上改 prompt 字符串，导致无法复现、无法回滚，也查不到改动记录。</p></li><li><p class="iv-wrong-a">把 prompt 当成随手可改的配置项，不做评审也不记版本，出了问题只能凭记忆排查。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">为了快速修问题直接在线上改 prompt 字符串，导致无法复现、无法回滚，也查不到改动记录。</p></li><li><p class="iv-wrong-a">把 prompt 当成随手可改的配置项，不做评审也不记版本，出了问题只能凭记忆排查。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t5.html">评估与可观测性</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t5q4.html">为什么基准分数提升了，用户却说系统变差了？请列举原因。</a></li><li><a href="../q/t5q5.html">什么是基准污染(benchmark contamination)…</a></li><li><a href="../q/t5q6.html">生产级 LLM 系统需要哪些可观测性：traces、spans…</a></li><li><a href="../q/t5q8.html">设计在线评估：你会记录什么、采样什么、对什么做 A/B？</a></li><li><a href="../q/t5q9.html">如何评估一个 agent(相对于单次模型回答)？</a></li></ul></section>
 

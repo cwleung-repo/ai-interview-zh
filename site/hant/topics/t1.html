@@ -28,9 +28,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article" style="--group:var(--t1)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li>主題</li><li aria-current="page">推理服務與 GPU 效能</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Topic · T1</p>
+<p class="iv-kicker">主題</p>
 <h1>推理服務與 GPU 效能</h1>
 <p class="iv-meta"><span class="iv-kind">15 道題</span><span class="iv-min">12 道附原文答案</span><span class="iv-min">15 道有本站要點</span></p>
 </header>
@@ -100,7 +100,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre><p class
 <div class="q-body">
 <h3><a class="q-link" href="../q/t1q6.html">比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>張量並行切矩陣、走 NVLink，適合節點內；流水線並行切層、跨節點，有氣泡；資料並行複製模型、同步梯度，最外層；序列並行切序列維，配合長上下文；專家並行切 MoE 專家，靠 all-to-all。真實訓練是 TP×PP×DP（×EP）的組合。</p><ul><li>TP 通訊量最大，一般 ≤8（單機 NVLink 域）；PP 通訊少但有 bubble，用 interleaved/1F1B 緩解；DP 通訊是梯度 all-reduce，可用 ZeRO/FSDP 分片。</li><li>選擇順序：先讓單層放得下（TP），再讓模型層數鋪開（PP），最後用 DP 擴吞吐。</li><li>序列/上下文並行（SP/CP，含 Ring Attention）在長上下文時把序列切到多卡，避免單卡啟用爆炸。</li><li>EP 用於 MoE，專家放不同卡，需要高速 all-to-all；通訊規劃不好會成為瓶頸。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">張量並行可以隨便跨節點部署，只要跨機網路頻寬足夠高，通訊延遲就不會成為訓練瓶頸。</p></li><li><p class="iv-wrong-a">資料並行會讓每張卡多存一份完整模型，所以並行規模越大，單卡視訊記憶體就越緊張，越難訓。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="估算服務一個 70B 模型所需的 GPU 視訊記憶體:權重、KV 快取、啟用值、碎片。" data-cat="t1">
@@ -150,7 +150,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre><p class
 <div class="q-body">
 <h3><a class="q-link" href="../q/t1q12.html">一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>先確認是“真的變慢”還是“測量變了”，再按層排查：流量結構（prompt 變長、併發上升、快取命中下降）→ 部署配置（batch/ max_num_seqs、chunked prefill、量化開關）→ 基礎設施（GPU 降頻、鄰居干擾、網路、NCCL）→ 上游（閘道器、重試風暴、tokenizer/模板改動）。</p><ul><li>對比釋出前後的 p50/p99、TTFT/TPOT、輸入輸出 token 分佈、快取命中率，先定位是排隊、prefill 還是 decode。</li><li>常見元兇：新 prompt 模板讓字首快取全失效；max_num_seqs 調小；某租戶流量暴漲；KV 碎片導致頻繁搶佔。</li><li>用 trace 把一次請求拆成閘道器 → 排隊 → prefill → decode → 流式回傳，逐段對比。</li><li>回滾驗證是最快的二分：回滾後 p99 恢復即鎖定釋出內容，再逐項灰度。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">推理變慢基本都是 GPU 硬體問題，換卡或加機器就能解決，不需要檢查上游的任何變更。</p></li><li><p class="iv-wrong-a">平均延遲恢復就代表故障已經解決，不必再看 p99 和分租戶的具體指標情況，反正使用者只看平均。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="什麼是分塊預填充(chunked prefill)?為什麼它能改善混合流量下的尾延遲?" data-cat="t1">
@@ -158,7 +158,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre><p class
 <div class="q-body">
 <h3><a class="q-link" href="../q/t1q13.html">什麼是分塊預填充(chunked prefill)？為什麼它能改善混合流量下的尾延遲？</a></h3>
 <div class="q-tags"></div>
-<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>分塊預填充把長 prompt 切成固定 token 預算的塊，和 decode 請求混在同一批裡跑，避免一個 32k prompt 獨佔 GPU 造成其他請求的 ITL 尖刺。它把長 prefill 的延遲攤平，主要改善混合流量下的尾延遲。</p><ul><li>排程器每步設一個 token 預算（如 2048），先滿足 decode，再用剩餘預算推進 prefill 塊。</li><li>代價：被切開的請求 TTFT 略增，但 p99 ITL 顯著下降。</li><li>與 chunked prefill 配套的是優先順序和搶佔策略，否則長請求仍可能餓死短請求。</li><li>注意與 FlashAttention 的塊大小、KV 寫入對齊，否則會有額外開銷。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">分塊預填充能同時降低 TTFT 和 ITL，沒有任何代價，所以應該無條件預設開啟。</p></li><li><p class="iv-wrong-a">分塊預填充減少了總計算量，所以吞吐和延遲會一起改善，不需要調整任何預算引數設定。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="解釋預填充/解碼分離(prefill/decode disaggregation)式服務,以及它何時才划算。" data-cat="t1">

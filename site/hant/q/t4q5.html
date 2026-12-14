@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t4.html">微調後訓練與對齊</a></li>
 <li aria-current="page">第 6 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微調後訓練與對齊 · Question 06</p>
 <h1 class="q-title q-long">比較 LoRA、prefix tuning、prompt tuning 與全量微調。分別何時選用？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 prefix tuning 效果常不如 LoRA？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">字首只透過注意力的 K/V 施加影響，容量受限且要佔上下文位置；訓練時字首長度固定，推理換長度就失配，穩定性天然差一截。</p></div></details></li><li><p class="iv-follow-q"><strong>多個 LoRA 能同時載入嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以，框架支援按請求選介面卡或加權合併多個；但同一 batch 內混用會打斷融合 kernel、吞吐下降，高併發下常按租戶分組批處理。</p></div></details></li><li><p class="iv-follow-q"><strong>全量微調和 LoRA 差距有多大？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在指令微調規模的資料上差距很小，LoRA 用大 r 加全層注入常能追平；差距明顯的是需要注入新知識或改 tokenizer 的場景，那裡低秩容量不夠。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 prompt tuning 引數最少就價效比最高，實際它在生成任務上常明顯落後於 LoRA。</p></li><li><p class="iv-wrong-a">把 prefix tuning 和 prompt tuning 當成同一種方法，只是叫法不同。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 prompt tuning 引數最少就價效比最高，實際它在生成任務上常明顯落後於 LoRA。</p></li><li><p class="iv-wrong-a">把 prefix tuning 和 prompt tuning 當成同一種方法，只是叫法不同。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t4.html">微調後訓練與對齊</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/apple.html">Apple</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-fine-tuning-work" target="_blank" rel="noopener">微調是如何工作的？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-prefix-tuning-work" target="_blank" rel="noopener">Prefix Tuning 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t4q2.html">解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。</a></li><li><a href="../q/t4q3.html">從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？</a></li><li><a href="../q/t4q4.html">QLoRA 是如何實現視訊記憶體降低的？它的量化權衡是什麼？</a></li><li><a href="../q/t4q6.html">什麼是災難性遺忘？微調時如何緩解？</a></li><li><a href="../q/t4q7.html">提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。</a></li><li><a href="../q/t4q8.html">做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU…</a></li></ul></section>
 

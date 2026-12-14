@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t4.html">微調後訓練與對齊</a></li>
 <li aria-current="page">第 12 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微調後訓練與對齊 · Question 12</p>
 <h1 class="q-title">什麼是蒸餾？如何用大模型構建一個強的小模型？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>沒有教師 logits 怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">只能做序列蒸餾：用教師生成的答案與推理鏈做 SFT。資訊量少一截，但可用更多樣的取樣、更嚴的資料篩選與更長的高質量軌跡來彌補。</p></div></details></li><li><p class="iv-follow-q"><strong>蒸餾會讓學生學到教師的壞習慣嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會，包括囉嗦、過度 hedging、錯誤的自信表達。要過濾低質量軌跡、約束長度與風格，並人工抽檢確認學生不是照搬句式。</p></div></details></li><li><p class="iv-follow-q"><strong>蒸餾和繼續預訓練怎麼選？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">蒸餾適合把已有能力搬到更小的模型，成本低、目標明確；繼續預訓練適合注入新領域語料。兩者可疊加，但繼續預訓練後仍需重新對齊或蒸餾。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為蒸餾等同於用教師答案做 SFT，忽略了軟標籤裡類間相似性攜帶的額外資訊。</p></li><li><p class="iv-wrong-a">把教師的所有輸出不加篩選直接拿去訓練：錯誤軌跡與超長樣本會被一併學進去，蒸餾後很難糾回來。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為蒸餾等同於用教師答案做 SFT，忽略了軟標籤裡類間相似性攜帶的額外資訊。</p></li><li><p class="iv-wrong-a">把教師的所有輸出不加篩選直接拿去訓練：錯誤軌跡與超長樣本會被一併學進去，蒸餾後很難糾回來。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t4.html">微調後訓練與對齊</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-knowledge-distillation-work" target="_blank" rel="noopener">知識蒸餾是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t4q8.html">做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU…</a></li><li><a href="../q/t4q9.html">什麼是 RLVR(可驗證獎勵的 RL)？它在哪些方面優於學習式獎勵模…</a></li><li><a href="../q/t4q10.html">解釋 RLHF 中的獎勵駭客(reward hacking)…</a></li></ul></section>
 

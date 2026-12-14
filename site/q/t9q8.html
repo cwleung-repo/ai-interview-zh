@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t9)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t9.html">编码与数据结构</a></li>
 <li aria-current="page">第 9 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">编码与数据结构 · Question 09</p>
 <h1 class="q-title">写一个流式 SSE/JSON 解析器，能处理任意分块边界。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -67,7 +66,9 @@ async for chunk in resp.aiter_text():
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么不能假设一次 read 就是一个事件？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">TCP 与 gzip 都按字节切，一个事件可能被拆到多个 chunk，几个事件也可能挤在一个 chunk，只有缓冲加分隔符匹配可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>多行 data 怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按规范把多行 data 用换行拼成一个字符串再解析；JSON 被拆成多行时正是靠这条规则重新组装。JSON 跨行时逐行解析一定会失败。</p></div></details></li><li><p class="iv-follow-q"><strong>断线重连怎么不丢消息？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">服务端给每个事件带 id，客户端记住最后收到的 id，重连时用 <code>Last-Event-ID</code> 请求续传，服务端从该 id 之后重放。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">每次 read 就直接 json.loads，跨块的事件必然解析失败，错误还会被当成服务端问题。</p></li><li><p class="iv-wrong-a">只按单个换行切分，多行 data 会被拆成多个残缺事件，JSON 永远拼不起来。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">每次 read 就直接 json.loads，跨块的事件必然解析失败，错误还会被当成服务端问题。</p></li><li><p class="iv-wrong-a">只按单个换行切分，多行 data 会被拆成多个残缺事件，JSON 永远拼不起来。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t9.html">编码与数据结构</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/didi.html">滴滴</a><a class="iv-tag" href="../companies/jd.html">京东</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -75,7 +76,6 @@ async for chunk in resp.aiter_text():
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-token-streaming-work" target="_blank" rel="noopener">Token 流式输出是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t9q5.html">实现 O(1) get/put 的 LRU 缓存，然后加上 TTL。</a></li><li><a href="../q/t9q6.html">实现一个令牌桶限流器，然后让它分布式化。</a></li><li><a href="../q/t9q7.html">写一个针对 API 的异步批处理器，支持并发限制…</a></li><li><a href="../q/t9q9.html">实现一个带重叠、且绝不切断语义单元的文本分块器。</a></li><li><a href="../q/t9q10.html">在嵌入上实现余弦相似度检索，然后解释为什么你最终不会直接上线它。</a></li><li><a href="../q/t9q11.html">实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。</a></li></ul></section>
 

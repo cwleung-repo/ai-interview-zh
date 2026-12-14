@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t4.html">微調後訓練與對齊</a></li>
 <li aria-current="page">第 5 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微調後訓練與對齊 · Question 05</p>
 <h1 class="q-title">QLoRA 是如何實現視訊記憶體降低的？它的量化權衡是什麼？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>QLoRA 和 LoRA 的視訊記憶體差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">差在凍結基座的儲存：LoRA 放 bf16 全量權重，QLoRA 只放 4-bit 權重加少量 scale。梯度與最佳化器狀態兩者都只覆蓋介面卡，差距基本就是權重從 2 位元組降到約 0.5 位元組。</p></div></details></li><li><p class="iv-follow-q"><strong>4-bit 基座能做全量微調嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不行。全量微調要對權重求梯度並更新，4-bit 表示承載不了這種更新；量化基座只能配引數高效方法，梯度寫在獨立的介面卡上。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼訓練變慢還要用 QLoRA？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因為瓶頸是視訊記憶體而不是時間。單卡放不下 bf16 基座時，QLoRA 是唯一能跑起來的方案，慢兩三成換來能訓通常划算，多卡場景則不必要。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 QLoRA 的介面卡可以直接合並進 4-bit 權重而無損，實際會二次量化掉精度。</p></li><li><p class="iv-wrong-a">把 NF4 說成均勻 4-bit 量化，忽略它按正態分位點放置電平的關鍵設計。它按正態分位點放電平，量化誤差因此更接近下界。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 QLoRA 的介面卡可以直接合並進 4-bit 權重而無損，實際會二次量化掉精度。</p></li><li><p class="iv-wrong-a">把 NF4 說成均勻 4-bit 量化，忽略它按正態分位點放置電平的關鍵設計。它按正態分位點放電平，量化誤差因此更接近下界。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t4.html">微調後訓練與對齊</a> 主題頁刷同類題；動手推導時配合 <a href="../labs/finetune.html">微調視訊記憶體預算</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -69,7 +70,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <ul class="iv-answers-list"><li><a href="https://www.youtube.com/watch?v=lnfWvX66FUk" target="_blank" rel="noopener">AI 工程詳解：LLM、RAG、MCP、Agent、微調、量化</a><span class="iv-src">YouTube</span></li><li><a href="https://outcomeschool.com/blog/how-does-model-quantization-work" target="_blank" rel="noopener">模型量化是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
 
-<section class="iv-related"><h2>相關視覺化</h2><ul><li><a href="../labs/finetune.html">微調視訊記憶體預算</a></li></ul></section>
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t4q1.html">什麼是 DPO？為什麼它在許多實驗室取代了基於 PPO 的 RLHF…</a></li><li><a href="../q/t4q2.html">解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。</a></li><li><a href="../q/t4q3.html">從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？</a></li><li><a href="../q/t4q5.html">比較 LoRA、prefix tuning…</a></li><li><a href="../q/t4q6.html">什麼是災難性遺忘？微調時如何緩解？</a></li><li><a href="../q/t4q7.html">提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">複製本頁連結</button>

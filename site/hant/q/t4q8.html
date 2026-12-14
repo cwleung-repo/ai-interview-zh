@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t4)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t4.html">微調後訓練與對齊</a></li>
 <li aria-current="page">第 9 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">微調後訓練與對齊 · Question 09</p>
 <h1 class="q-title q-long">做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU 視訊記憶體計算。再算用 LoRA 的情況。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -62,7 +61,9 @@ LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼混合精度還要 fp32 主權重？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">bf16 尾數位少，直接累加小梯度會丟更新；保留 fp32 副本做引數更新再轉回 bf16，能保住數值精度，代價是每引數多 4 位元組。</p></div></details></li><li><p class="iv-follow-q"><strong>LoRA 視訊記憶體為什麼降不到很小？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">凍結的基座權重仍要常駐視訊記憶體，7B bf16 就是約 14 GB；只有把基座量化到 4-bit（QLoRA）才能把這一塊壓到幾 GB。</p></div></details></li><li><p class="iv-follow-q"><strong>gradient checkpointing 有什麼代價？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">反向時要重算前向，訓練慢約三成，且會打斷部分融合 kernel；小模型上收益不明顯，通常只在長序列或大 batch 時才開。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 LoRA 的視訊記憶體佔用只有介面卡那麼小，忘了凍結的基座權重仍要常駐十幾 GB。</p></li><li><p class="iv-wrong-a">按每引數 4 位元組粗算全量微調視訊記憶體，漏掉梯度與最佳化器狀態，結果低估一半以上。實際全量微調還要加上啟用與通訊緩衝。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 LoRA 的視訊記憶體佔用只有介面卡那麼小，忘了凍結的基座權重仍要常駐十幾 GB。</p></li><li><p class="iv-wrong-a">按每引數 4 位元組粗算全量微調視訊記憶體，漏掉梯度與最佳化器狀態，結果低估一半以上。實際全量微調還要加上啟用與通訊緩衝。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t4.html">微調後訓練與對齊</a> 主題頁刷同類題；動手推導時配合 <a href="../labs/finetune.html">微調視訊記憶體預算</a>。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
@@ -70,7 +71,6 @@ LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
 
-<section class="iv-related"><h2>相關視覺化</h2><ul><li><a href="../labs/finetune.html">微調視訊記憶體預算</a></li></ul></section>
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t4q5.html">比較 LoRA、prefix tuning…</a></li><li><a href="../q/t4q6.html">什麼是災難性遺忘？微調時如何緩解？</a></li><li><a href="../q/t4q7.html">提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。</a></li><li><a href="../q/t4q9.html">什麼是 RLVR(可驗證獎勵的 RL)？它在哪些方面優於學習式獎勵模…</a></li><li><a href="../q/t4q10.html">解釋 RLHF 中的獎勵駭客(reward hacking)…</a></li><li><a href="../q/t4q11.html">什麼是蒸餾？如何用大模型構建一個強的小模型？</a></li></ul></section>
 
 <button class="btn" id="copyLink" type="button">複製本頁連結</button>

@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t1)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
 <li aria-current="page">第 13 題</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服務與 GPU 效能 · Question 13</p>
 <h1 class="q-title">一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -60,14 +59,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>新 prompt 模板為什麼讓 TTFT 變差？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模板改動通常發生在開頭，導致字首快取整段失效，每次請求都要重新 prefill；GPU 利用率沒變，但首字延遲和成本同時上升。</p></div></details></li><li><p class="iv-follow-q"><strong>回滾驗證為什麼最快？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它把變數一次性收回到已知良好狀態，能立刻判斷問題是否由本次釋出引入；恢復了就鎖定範圍，不恢復就轉向基礎設施和流量側，避免把範圍越查越大。</p></div></details></li><li><p class="iv-follow-q"><strong>重放要注意什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">輸入、併發、快取狀態和模型版本都要與線上一致，否則復現的是另一套負載；最好按真實長度分佈取樣，而不是固定幾條請求，否則重放結果不可比。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">推理變慢基本都是 GPU 硬體問題，換卡或加機器就能解決，不需要檢查上游的任何變更。</p></li><li><p class="iv-wrong-a">平均延遲恢復就代表故障已經解決，不必再看 p99 和分租戶的具體指標情況，反正使用者只看平均。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">推理變慢基本都是 GPU 硬體問題，換卡或加機器就能解決，不需要檢查上游的任何變更。</p></li><li><p class="iv-wrong-a">平均延遲恢復就代表故障已經解決，不必再看 p99 和分租戶的具體指標情況，反正使用者只看平均。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
 <p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
 
 <section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q9.html">做一下 roofline 計算：一張 H100 在 batch si…</a></li><li><a href="../q/t1q10.html">什麼情況下你會選擇 vLLM、SGLang…</a></li><li><a href="../q/t1q11.html">你如何把 LLM 服務成本降低 10 倍？請列舉所有可用的手段並排序…</a></li><li><a href="../q/t1q13.html">什麼是分塊預填充(chunked prefill)…</a></li><li><a href="../q/t1q14.html">解釋預填充/解碼分離…</a></li></ul></section>
 

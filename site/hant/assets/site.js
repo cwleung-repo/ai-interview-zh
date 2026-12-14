@@ -30,6 +30,7 @@
   /* ---- filtering ---- */
   var input = document.getElementById("filterInput");
   var items = Array.prototype.slice.call(document.querySelectorAll("[data-filter-item]"));
+  var totalRows = items.filter(function (el) { return !el.hasAttribute("data-filter-card"); }).length;
   var countEl = document.getElementById("filterCount");
   var chips = Array.prototype.slice.call(document.querySelectorAll("input[name='cat']"));
   var groups = Array.prototype.slice.call(document.querySelectorAll("[data-group-block]"));
@@ -49,13 +50,13 @@
       var okCat = cat === "all" || el.getAttribute("data-cat") === cat;
       var ok = okText && okCat;
       el.hidden = !ok;
-      if (ok) shown++;
+      if (ok && !el.hasAttribute("data-filter-card")) shown++;
     });
     groups.forEach(function (g) {
       var any = g.querySelector("[data-filter-item]:not([hidden])");
       g.hidden = !any;
     });
-    if (countEl) countEl.textContent = shown + " / " + items.length + " 項";
+    if (countEl) countEl.textContent = shown + " / " + totalRows + " 題";
     var empty = document.getElementById("filterEmpty");
     if (empty) empty.hidden = shown !== 0;
   }

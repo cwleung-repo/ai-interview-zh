@@ -28,12 +28,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-question" style="--group:var(--t5)">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t5.html">评估与可观测性</a></li>
 <li aria-current="page">第 1 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">评估与可观测性 · Question 01</p>
 <h1 class="q-title q-long">设计一个 LLM-as-judge 评估。它有哪些已知偏差？如何校正？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
@@ -60,7 +59,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么评委会有自我偏好？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">评委在预训练与对齐中见到的同族输出更多，措辞与结构更「顺眼」，于是把熟悉度误当成质量。用不同家族的评委集成，或在 rubric 里明确风格中性，能削掉一部分。</p></div></details></li><li><p class="iv-follow-q"><strong>pairwise 的结果怎么汇总？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用 Bradley-Terry 或 Elo 把两两胜负拟合成全局排名，并给出置信区间；样本少时排名不稳，需要保证每条对比被多次、换位地评。</p></div></details></li><li><p class="iv-follow-q"><strong>评委能不能替代人工评估？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能作为唯一依据。它能做高通量筛选与回归告警，但标准模糊、主观维度以及对抗性输出上仍需人工抽检与仲裁，那正是评委最不可靠的地方。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<div class="iv-answer" style="background:var(--bg)"><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为换成更强的模型当评委就能消除偏差，实际位置、长度与自我偏好依然存在，只是幅度变化。</p></li><li><p class="iv-wrong-a">只跑一次 A/B 顺序就下结论，不做位置交换与一致性统计，把噪声当成了差距。结论往往在下一次复现时就翻转。</p></li></ul></div></div></section>
+<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为换成更强的模型当评委就能消除偏差，实际位置、长度与自我偏好依然存在，只是幅度变化。</p></li><li><p class="iv-wrong-a">只跑一次 A/B 顺序就下结论，不做位置交换与一致性统计，把噪声当成了差距。结论往往在下一次复现时就翻转。</p></li></ul></div></details></section>
+
+<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t5.html">评估与可观测性</a> 主题页刷同类题。</p></section>
 
 <section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/didi.html">滴滴</a></p>
 <p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
@@ -68,7 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/llm-as-a-judge" target="_blank" rel="noopener">LLM 作为裁判(LLM as a Judge)</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
-
 
 <section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t5q1.html">当没有标注真值、专家又很贵时，如何构建评估集？</a></li><li><a href="../q/t5q2.html">在生产 RAG 系统中，如何检测和度量幻觉？</a></li><li><a href="../q/t5q3.html">设计一个回归门禁，用来决定 prompt 或模型改动能否上线。</a></li></ul></section>
 
