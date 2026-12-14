@@ -67,7 +67,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h3><a class="q-link" href="../q/t8q2.html">設計一個能執行真實動作、並可升級到人工的客服 agent。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/consumer-ml.html">消費級 ML 公司</a><a class="iv-tag" href="../companies/sierra.html">Sierra</a><a class="iv-tag" href="../companies/didi.html">滴滴</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/meituan.html">美團</a></div>
 <details class="q-answer"><summary>本站答題要點</summary>
-<div class="q-answer-body"><p>客服 agent = 意圖識別 + 知識檢索 + 工具呼叫（查單/退款/改地址）+ 策略引擎（能不能做、要不要審批）+ 人工升級。所有寫操作冪等並可撤銷，高風險動作強制人工確認，失敗時帶著完整上下文轉人工，而不是讓使用者重述。</p><ul><li>對話狀態機：識別 → 澄清 → 執行 → 確認 → 關閉；每步記錄結構化槽位。</li><li>工具：查詢類直接調，寫入類走 prepare/commit 兩階段 + 冪等鍵。</li><li>升級：置信度低、涉及金額超閾值、使用者要求人工、或連續兩次失敗。</li><li>質量：解決率、一次解決率、轉人工率、CSAT、以及錯誤動作率。</li></ul></div></details>
+<div class="q-answer-body"><p>客服 agent = 意圖識別 + 知識檢索 + 工具呼叫（查單/退款/改地址）+ 策略引擎（能不能做、要不要審批）+ 人工升級。所有寫操作冪等並可撤銷，高風險動作強制人工確認，失敗時帶著完整上下文轉人工，而不是讓使用者重述。</p><ul><li>對話狀態機：識別 → 澄清 → 執行 → 確認 → 關閉；每步記錄結構化槽位。</li><li>工具：查詢類直接調，寫入類走 prepare/commit 兩階段 + 冪等鍵。</li><li>升級：置信度低、涉及金額超閾值、使用者要求人工、或連續兩次失敗。</li><li>品質：解決率、一次解決率、轉人工率、CSAT、以及錯誤動作率。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把所有退款規則塞進 system prompt，讓模型自己判斷能不能退，規則一多就漏且無法審計。</p></li><li><p class="iv-wrong-a">轉人工時讓使用者重新描述問題、不傳槽位與已執行動作，使用者要重述一遍，人工還得從頭查單。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="為大型商品目錄設計語義搜尋。" data-cat="t8">
 <span class="q-num">04</span>
@@ -91,7 +91,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h3><a class="q-link" href="../q/t8q5.html">設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1000 萬文件。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/palantir.html">Palantir</a></div>
 <details class="q-answer"><summary>本站答題要點</summary>
-<div class="q-answer-body"><p>流水線：PDF 解析（版面分析 + OCR）→ 區域分類（表/圖/正文/印章）→ 欄位抽取（結構化 schema + LLM/規則）→ 校驗（跨欄位一致性、金額合計）→ 人工複核佇列 → 落庫。10M 規模靠批處理、去重、增量與失敗重試。</p><ul><li>先做文件分類與路由，不同模板走不同抽取器，別用一個 prompt 打天下。</li><li>表格用專用模型/庫抽取，保留單元格座標；掃描件質量差時先做影像增強。</li><li>置信度低的欄位進入人工複核，複核結果迴流做訓練資料。</li><li>吞吐：按頁計費與限流，任務佇列 + 冪等 + 斷點續跑。</li></ul></div></details>
+<div class="q-answer-body"><p>流水線：PDF 解析（版面分析 + OCR）→ 區域分類（表/圖/正文/印章）→ 欄位抽取（結構化 schema + LLM/規則）→ 校驗（跨欄位一致性、金額合計）→ 人工複核佇列 → 落庫。10M 規模靠批處理、去重、增量與失敗重試。</p><ul><li>先做文件分類與路由，不同模板走不同抽取器，別用一個 prompt 打天下。</li><li>表格用專用模型/庫抽取，保留單元格座標；掃描件品質差時先做影像增強。</li><li>置信度低的欄位進入人工複核，複核結果迴流做訓練資料。</li><li>吞吐：按頁計費與限流，任務佇列 + 冪等 + 斷點續跑。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把掃描 PDF 當純文字抽取，表格結構與印章位置全丟，整條流水線的輸入就是錯的。</p></li><li><p class="iv-wrong-a">對所有文件模板用同一個大 prompt 抽取，版式一變就整批失敗，也無法定位錯在哪個欄位。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="為擁有數千張表的數倉設計一個 Text-to-SQL 系統。" data-cat="t8">
 <span class="q-num">07</span>

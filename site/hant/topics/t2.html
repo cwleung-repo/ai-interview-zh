@@ -51,7 +51,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h3><a class="q-link" href="../q/t2q0.html">對大型技術文件語料，你會採用什麼分塊策略？為什麼？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/glean.html">Glean</a><span class="iv-tag">1 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
-<div class="q-answer-body"><p>技術文件首選結構感知分塊：按標題層級、程式碼塊、表格切，單塊 300–800 token，相鄰塊留 10–15% 重疊，並把標題路徑寫進塊內容。原因是檢索命中依賴語義完整，而固定視窗會把步驟、參數列和上下文切斷。</p><ul><li>先解析文件樹（h1/h2/h3、列表、程式碼塊），再在葉子節點上切；超長葉子按句子邊界二次切。</li><li>每個塊前置 breadcrumb（產品 &gt; 章節 &gt; 小節），既提升嵌入質量，也讓答案能引用來源。</li><li>程式碼塊、命令列、表格儘量整塊保留，不要跨塊切斷；必要時單獨建索引。</li><li>重疊只是補救，不是策略；重疊過多會讓 top-k 全是重複內容，浪費上下文。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/chunking-strategies-for-rag" target="_blank" rel="noopener">RAG 的分塊策略</a></p></div></details>
+<div class="q-answer-body"><p>技術文件首選結構感知分塊：按標題層級、程式碼塊、表格切，單塊 300–800 token，相鄰塊留 10–15% 重疊，並把標題路徑寫進塊內容。原因是檢索命中依賴語義完整，而固定視窗會把步驟、參數列和上下文切斷。</p><ul><li>先解析文件樹（h1/h2/h3、列表、程式碼塊），再在葉子節點上切；超長葉子按句子邊界二次切。</li><li>每個塊前置 breadcrumb（產品 &gt; 章節 &gt; 小節），既提升嵌入品質，也讓答案能引用來源。</li><li>程式碼塊、命令列、表格儘量整塊保留，不要跨塊切斷；必要時單獨建索引。</li><li>重疊只是補救，不是策略；重疊過多會讓 top-k 全是重複內容，浪費上下文。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/chunking-strategies-for-rag" target="_blank" rel="noopener">RAG 的分塊策略</a></p></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">無腦按 512 字元滑窗切——會把參數列切成兩半，檢索到的片段無法回答“預設值是多少”。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇?什麼時候兩者都需要?" data-cat="t2">
 <span class="q-num">02</span>
@@ -69,14 +69,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
 <div class="q-answer-body"><p>重排序器對“query + 候選文件”做交叉編碼，直接輸出相關性分數，比雙塔的點積更準；代價是每個候選都要過一次模型，延遲隨候選數線性增長，所以只對 top 50–100 做。</p><ul><li>典型流水線：召回 100–500 → 重排取 top 5–10 → 送進 LLM；重排通常是價效比最高的一步。</li><li>代價：cross-encoder 不能預計算，GPU 上 100 條的延遲約幾十毫秒；用小的 reranker（如 0.6B）或 ONNX/量化。</li><li>也可以讓 LLM 做 listwise 重排，但成本和延遲更高，適合離線或低 QPS。</li><li>重排會放大召回的偏差：召回沒進來的文件永遠排不上，別指望它救召回。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-a-reranker-work" target="_blank" rel="noopener">Reranker 是如何工作的？</a></p></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">重排能把召回階段漏掉的文件重新撈回來，所以召回做到八成就夠，後面還有重排兜底，反正候選集裡總能找到它。</p></li><li><p class="iv-wrong-a">重排器對每個候選都要一次前向計算，但這部分可以在離線階段預先算好，線上只做點積。</p></li></ul></div></details>
-</div></li><li class="q-item" data-filter-item data-search="你會如何評估 RAG 流水線的質量:分別評估檢索和生成?" data-cat="t2">
+</div></li><li class="q-item" data-filter-item data-search="你會如何評估 RAG 流水線的品質:分別評估檢索和生成?" data-cat="t2">
 <span class="q-num">04</span>
 <div class="q-body">
-<h3><a class="q-link" href="../q/t2q3.html">你會如何評估 RAG 流水線的質量：分別評估檢索和生成？</a></h3>
+<h3><a class="q-link" href="../q/t2q3.html">你會如何評估 RAG 流水線的品質：分別評估檢索和生成？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/cohere.html">Cohere</a><span class="iv-tag">1 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
 <div class="q-answer-body"><p>檢索和生成必須分開評：檢索看 recall@k、nDCG、MRR（有沒有把正確片段找回來），生成看忠實度（答案是否被檢索內容支援）、相關性、完整性和引用正確率。端到端分數只能告訴你“壞了”，分開評才知道該修哪一段。</p><ul><li>先構造帶標註的 (query，相關文件 id) 集合，哪怕只有 100–300 條，也能量化檢索改動。</li><li>生成側用 LLM-as-judge 打分 + 人工抽檢校準；忠實度要逐句對照證據，而不是整體印象。</li><li>端到端指標（答案正確率、人工透過率）用於驗收，不用於定位。</li><li>線上補：無答案率、引用點選率、使用者追問率，能反映離線集覆蓋不到的問題。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 評估</a></p></div></details>
-<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">端到端答案準確率提升，就說明檢索那一段改好了，不必再分開評估生成質量，反正使用者只看最終答案。</p></li><li><p class="iv-wrong-a">用 LLM 當評委打分，分數可以直接當驗收線，不必再花人力校準，模型比人更穩定。</p></li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">端到端答案準確率提升，就說明檢索那一段改好了，不必再分開評估生成品質，反正使用者只看最終答案。</p></li><li><p class="iv-wrong-a">用 LLM 當評委打分，分數可以直接當驗收線，不必再花人力校準，模型比人更穩定。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="什麼是 HyDE(假設文件嵌入)?它在什麼時候優於標準的稠密檢索?" data-cat="t2">
 <span class="q-num">05</span>
 <div class="q-body">
@@ -92,7 +92,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-tags"><span class="iv-tag">1 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
 <div class="q-answer-body"><p>標準 RAG 是“一次檢索 → 一次生成”；Agentic RAG 讓模型自己決定何時檢索、檢索什麼、是否要再查、是否呼叫其他工具，可以多輪迭代。它在多跳問題、需要跨源核對、或問題本身需要澄清時值得引入；代價是延遲、成本和不可控性大幅上升。</p><ul><li>典型形態：query 改寫 → 檢索 → 判斷證據是否足夠 → 不足則再檢索/換工具 → 生成並引用。</li><li>適合：研究型問答、合規審查、跨文件對比、需要呼叫資料庫/API 的場景。</li><li>不適合：高頻低延遲的 FAQ、答案在單篇文件裡的簡單查詢——直接 RAG 更便宜更穩。</li><li>工程上要設步數上限、證據充分性判據和降級路徑，否則會陷入無限檢索。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/agentic-rag" target="_blank" rel="noopener">Agentic RAG</a></p></div></details>
-<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Agentic RAG 效果更好，所以所有問答場景都應該預設使用，標準 RAG 已經過時，延遲高一點也值得。</p></li><li><p class="iv-wrong-a">讓模型自己決定檢索幾次，不需要設步數上限，它總會自然收斂到答案，多花點預算換質量。</p></li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Agentic RAG 效果更好，所以所有問答場景都應該預設使用，標準 RAG 已經過時，延遲高一點也值得。</p></li><li><p class="iv-wrong-a">讓模型自己決定檢索幾次，不需要設步數上限，它總會自然收斂到答案，多花點預算換品質。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="嵌入檢索中的語義漂移(semantic drift)由什麼引起?如何檢測?" data-cat="t2">
 <span class="q-num">07</span>
 <div class="q-body">

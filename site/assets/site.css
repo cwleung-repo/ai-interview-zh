@@ -1692,3 +1692,15 @@ pre code { font-size: 1em; }
 .iv-tag { border-color: var(--rule-strong); }
 
 .iv-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ---- Final rhythm / tap-target alignment ---- */
+.iv-page { padding-top: calc(var(--header-offset) + 16px); }
+.iv-prompt { padding: 20px 24px; margin-bottom: 32px; }
+.iv-pager { max-width: 780px; margin-top: 40px; }
+.iv-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr)); gap: 22px; }
+@media (max-width: 640px) {
+  .iv-prompt { padding: 16px; }
+  .iv-page { padding-top: calc(var(--header-offset) + 4px); }
+  .iv-related a, .iv-site-foot .footer-links a, .btn { min-height: 44px; display: inline-flex; align-items: center; }
+  .iv-crumbs a { display: inline-flex; align-items: center; min-height: 32px; }
+}

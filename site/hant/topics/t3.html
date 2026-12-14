@@ -132,7 +132,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="q-tags"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a></div>
 <details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>人工審批要設計成“有足夠上下文的一次決策”：展示待執行動作、影響範圍、依據與風險，給出批准/拒絕/修改三個選項，超時預設拒絕；審批結果回寫為結構化事件，agent 繼續或終止。高風險動作強制審批，低風險可抽樣審批。</p><ul><li>審批介面要能一鍵看到 diff 和受影響物件，不能讓審批人讀一屏 JSON。</li><li>批次操作要按批次審批，但每批要有明確上限。</li><li>審批人疲勞是最大風險：閾值分級 + 抽樣 + 事後審計，而不是所有動作都彈窗。</li><li>合規：記錄審批人、時間、理由，支援事後追責。</li></ul></div></details>
-<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有 agent 動作都彈窗審批最安全，能徹底避免誤操作，審批越多整體風險就越低，哪怕人已經不看了。</p></li><li><p class="iv-wrong-a">審批只要記錄誰點了透過就夠了，理由和上下文都可以省略，不影響事後追責，也不影響審計質量。</p></li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">所有 agent 動作都彈窗審批最安全，能徹底避免誤操作，審批越多整體風險就越低，哪怕人已經不看了。</p></li><li><p class="iv-wrong-a">審批只要記錄誰點了透過就夠了，理由和上下文都可以省略，不影響事後追責，也不影響審計品質。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="你的 agent 跑久了之後跑偏了,還很自信地在做錯的事。請診斷。" data-cat="t3">
 <span class="q-num">12</span>
 <div class="q-body">

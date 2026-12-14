@@ -85,10 +85,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
 <div class="q-answer-body"><p>級聯式（ASR→LLM→TTS）可控、可觀測、可替換元件，文字中間態便於稽核與記憶，但延遲疊加、會丟掉語氣與副語言資訊；原生語音到語音（SpeechLLM）保留韻律、情感、重疊說話，延遲更低，但訓練資料稀缺、可控性差、難以插入工具與安全過濾。</p><ul><li>級聯式適合企業場景：需要轉寫、合規審計、工具呼叫、文字檢索。</li><li>原生 S2S 適合陪伴、情感互動、低延遲對話，但錯誤難定位。</li><li>混合：原生模型出語義 token，再走文字側的工具與安全層。</li><li>成本：原生音訊 token 通常比文字 token 貴得多。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">設計一個即時語音 AI Agent</a></p></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為原生語音到語音一定優於級聯，忽略可審計性、工具呼叫、錯誤定位與音訊 token 成本。</p></li></ul></div></details>
-</div></li><li class="q-item" data-filter-item data-search="在沒有唯一正確答案的情況下,如何評估 ASR 質量(超越 WER)和 TTS 質量?" data-cat="t7">
+</div></li><li class="q-item" data-filter-item data-search="在沒有唯一正確答案的情況下,如何評估 ASR 品質(超越 WER)和 TTS 品質?" data-cat="t7">
 <span class="q-num">06</span>
 <div class="q-body">
-<h3><a class="q-link" href="../q/t7q5.html">在沒有唯一正確答案的情況下，如何評估 ASR 質量(超越 WER)和 TTS 質量？</a></h3>
+<h3><a class="q-link" href="../q/t7q5.html">在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)和 TTS 品質？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a></div>
 <details class="q-answer"><summary>本站答題要點</summary>
 <div class="q-answer-body"><p>ASR 除了 WER 還要看：實體/數字/專有名詞準確率、標點與分段、時間戳對齊、延遲、以及下游任務成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韻律與情感、說話人相似度、以及流式首包延遲。沒有唯一答案時用成對比較 + 人工評分校準自動指標。</p><ul><li>WER 會被正常化規則操縱（去標點、數字轉寫），報告時要說明預處理。</li><li>領域詞表：醫療/法律術語錯誤代價遠高於普通詞，要單獨統計。</li><li>TTS 自動指標（UTMOS、SECS）與人工 MOS 相關性有限，關鍵決策要人工。</li><li>端到端：用“語音進、語音出”的任務成功率評估，而不是分段指標。</li></ul></div></details>

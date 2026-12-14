@@ -59,7 +59,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h3><a class="q-link" href="../q/t5q1.html">當沒有標註真值、專家又很貴時，如何構建評估集？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/harvey.html">Harvey</a></div>
 <details class="q-answer"><summary>本站答題要點</summary>
-<div class="q-answer-body"><p>沒有真值時，用“專家產出 + 眾包 + 模型輔助”組合：先讓領域專家寫 50–200 條高質量種子，再用強模型基於文件生成候選並由專家稽核；對主觀題用多人評分取一致性；同時保留一組“無法回答”的負樣本。關鍵是覆蓋真實流量分佈，而不是隨機抽樣。</p><ul><li>從線上日誌分層抽樣（按意圖、語言、長度），保證評估集代表真實使用。</li><li>模型生成標註要有人工抽檢與仲裁，記錄標註指南與分歧。</li><li>主動學習：優先標註模型不確定或評委分歧大的樣本。</li><li>評估集要版本化、隔離，避免被訓練資料汙染。</li></ul></div></details>
+<div class="q-answer-body"><p>沒有真值時，用“專家產出 + 眾包 + 模型輔助”組合：先讓領域專家寫 50–200 條高品質種子，再用強模型基於文件生成候選並由專家稽核；對主觀題用多人評分取一致性；同時保留一組“無法回答”的負樣本。關鍵是覆蓋真實流量分佈，而不是隨機抽樣。</p><ul><li>從線上日誌分層抽樣（按意圖、語言、長度），保證評估集代表真實使用。</li><li>模型生成標註要有人工抽檢與仲裁，記錄標註指南與分歧。</li><li>主動學習：優先標註模型不確定或評委分歧大的樣本。</li><li>評估集要版本化、隔離，避免被訓練資料汙染。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為評估集越大越好，直接拿線上日誌全量當評估集，結果被頭部意圖淹沒、長尾測不到。</p></li><li><p class="iv-wrong-a">讓生成候選的同一個模型給自己打分並直接當真值，等於用同一份偏差驗證同一份偏差。一致率高只說明它自洽。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="在生產 RAG 系統中,如何檢測和度量幻覺?" data-cat="t5">
 <span class="q-num">03</span>
@@ -83,7 +83,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h3><a class="q-link" href="../q/t5q4.html">為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/cognition.html">Cognition</a></div>
 <details class="q-answer"><summary>本站答題要點</summary>
-<div class="q-answer-body"><p>基準漲而使用者說變差，常見原因：基準不代表性（汙染/過易/分佈偏移）、最佳化了錯誤目標（長度、格式分）、真實流量裡的長尾/多語言退化、延遲或成本上升、以及互動層改動（引用消失、語氣變化）。基準測的是能力，使用者感受的是任務完成率與體驗。</p><ul><li>先看分群指標：新模型可能在某類 query 上大漲、另一類上暴跌，平均分掩蓋了問題。</li><li>檢查非質量因素：TTFT 變慢、流式卡頓、格式變化導致前端解析失敗。</li><li>使用者的主觀“變差”常來自風格變化（更囉嗦/更冷淡）而非正確率。</li><li>補救：把線上失敗樣本回流進評估集，建立“使用者感知指標”與離線指標的對映。</li></ul></div></details>
+<div class="q-answer-body"><p>基準漲而使用者說變差，常見原因：基準不代表性（汙染/過易/分佈偏移）、最佳化了錯誤目標（長度、格式分）、真實流量裡的長尾/多語言退化、延遲或成本上升、以及互動層改動（引用消失、語氣變化）。基準測的是能力，使用者感受的是任務完成率與體驗。</p><ul><li>先看分群指標：新模型可能在某類 query 上大漲、另一類上暴跌，平均分掩蓋了問題。</li><li>檢查非品質因素：TTFT 變慢、流式卡頓、格式變化導致前端解析失敗。</li><li>使用者的主觀“變差”常來自風格變化（更囉嗦/更冷淡）而非正確率。</li><li>補救：把線上失敗樣本回流進評估集，建立“使用者感知指標”與離線指標的對映。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為基準漲了就等於模型更強，把使用者不滿當成主觀感受，不去分群排查也不看延遲。於是錯過真正的退化點。</p></li><li><p class="iv-wrong-a">只看總體平均分決定是否回滾，不做分群對比，把「一邊漲一邊跌」誤判成沒變化。回滾與否就失去依據。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="什麼是基準汙染(benchmark contamination)?如何防範?" data-cat="t5">
 <span class="q-num">06</span>
@@ -99,15 +99,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h3><a class="q-link" href="../q/t5q6.html">生產級 LLM 系統需要哪些可觀測性：traces、spans、成本、回饋？</a></h3>
 <div class="q-tags"><span class="iv-tag">1 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
-<div class="q-answer-body"><p>生產可觀測性要覆蓋：請求級 trace（每一步的 prompt、檢索片段、工具呼叫、token 數、耗時、成本）、會話級上下文、質量訊號（使用者回饋、引用點選、重試）、以及系統指標（QPS、錯誤率、GPU 利用率、快取命中）。核心是能把“一次壞回答”完整回放。</p><ul><li>trace/span 模型：gateway → retrieval → rerank → LLM → postprocess，每段獨立計時與計費。</li><li>取樣：全量存後設資料，正文按比例取樣或脫敏後儲存。</li><li>成本要按租戶/功能拆分，否則無法定位“誰在燒錢”。</li><li>告警：錯誤率、p99、無答案率、judge 分數下滑、快取命中驟降。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/ai-agent-observability" target="_blank" rel="noopener">AI Agent 可觀測性</a></p></div></details>
-<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只記錄最終回答與總耗時，出問題時無法區分是檢索缺失、prompt 變更還是生成幻覺。</p></li><li><p class="iv-wrong-a">把使用者點踩率當成唯一質量指標，不做切片與基線對比，指標漂移了也發現不了原因。而且沉默的大多數不會點踩。</p></li></ul></div></details>
+<div class="q-answer-body"><p>生產可觀測性要覆蓋：請求級 trace（每一步的 prompt、檢索片段、工具呼叫、token 數、耗時、成本）、會話級上下文、品質訊號（使用者回饋、引用點選、重試）、以及系統指標（QPS、錯誤率、GPU 利用率、快取命中）。核心是能把“一次壞回答”完整回放。</p><ul><li>trace/span 模型：gateway → retrieval → rerank → LLM → postprocess，每段獨立計時與計費。</li><li>取樣：全量存後設資料，正文按比例取樣或脫敏後儲存。</li><li>成本要按租戶/功能拆分，否則無法定位“誰在燒錢”。</li><li>告警：錯誤率、p99、無答案率、judge 分數下滑、快取命中驟降。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/ai-agent-observability" target="_blank" rel="noopener">AI Agent 可觀測性</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只記錄最終回答與總耗時，出問題時無法區分是檢索缺失、prompt 變更還是生成幻覺。</p></li><li><p class="iv-wrong-a">把使用者點踩率當成唯一品質指標，不做切片與基線對比，指標漂移了也發現不了原因。而且沉默的大多數不會點踩。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="在生產中如何管理 prompt 版本和回滾?" data-cat="t5">
 <span class="q-num">08</span>
 <div class="q-body">
 <h3><a class="q-link" href="../q/t5q7.html">在生產中如何管理 prompt 版本和回滾？</a></h3>
 <div class="q-tags"></div>
 <details class="q-answer"><summary>本站答題要點</summary>
-<div class="q-answer-body"><p>Prompt 要像程式碼一樣管理：存在版本庫、有 diff、有評審、有語義化版本號；執行時按 experiment/租戶固定版本；回滾是一鍵切回上一版本並清理快取。配套要有 prompt 登錄檔、模板變數校驗和 A/B 分流。</p><ul><li>禁止線上直接改字串：必須走釋出流程，否則無法復現。</li><li>prompt 變更要讓字首快取失效，釋出時要預期 TTFT 短時上升。</li><li>模板變數做 schema 校驗，缺欄位直接失敗而不是渲染出 undefined。</li><li>記錄 prompt_version 到 trace，才能把質量變化歸因到具體版本。</li></ul></div></details>
+<div class="q-answer-body"><p>Prompt 要像程式碼一樣管理：存在版本庫、有 diff、有評審、有語義化版本號；執行時按 experiment/租戶固定版本；回滾是一鍵切回上一版本並清理快取。配套要有 prompt 登錄檔、模板變數校驗和 A/B 分流。</p><ul><li>禁止線上直接改字串：必須走釋出流程，否則無法復現。</li><li>prompt 變更要讓字首快取失效，釋出時要預期 TTFT 短時上升。</li><li>模板變數做 schema 校驗，缺欄位直接失敗而不是渲染出 undefined。</li><li>記錄 prompt_version 到 trace，才能把品質變化歸因到具體版本。</li></ul></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">為了快速修問題直接線上上改 prompt 字串，導致無法復現、無法回滾，也查不到改動記錄。</p></li><li><p class="iv-wrong-a">把 prompt 當成隨手可改的配置項，不做評審也不記版本，出了問題只能憑記憶排查。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="設計線上評估:你會記錄什麼、取樣什麼、對什麼做 A/B?" data-cat="t5">
 <span class="q-num">09</span>

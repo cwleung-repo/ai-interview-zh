@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>什麼是投機解碼(speculative decoding)？… · 推理服務與 GPU 效能 · AI 工程面試題庫</title>
-<meta name="description" content="什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出質量？什麼情況下它沒有幫助？">
+<meta name="description" content="什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="../assets/site.css">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出質量？什麼情況下它沒有幫助？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出質量？什麼情況下它沒有幫助？", "acceptedAnswer": {"@type": "Answer", "text": "投機解碼用一個小 draft 模型先連續猜 k 個 token，再用目標模型一次前向並行驗證，按拒絕取樣規則接受字首。它不改變輸出分佈，因為驗證階段嚴格按目標模型的機率接受/拒絕；當 draft 命中率低、draft 本身太慢或目標模型已是算力受限（大 batch）時，收益會消失甚至變負。"}}]}</script></head>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？", "acceptedAnswer": {"@type": "Answer", "text": "投機解碼用一個小 draft 模型先連續猜 k 個 token，再用目標模型一次前向並行驗證，按拒絕取樣規則接受字首。它不改變輸出分佈，因為驗證階段嚴格按目標模型的機率接受/拒絕；當 draft 命中率低、draft 本身太慢或目標模型已是算力受限（大 batch）時，收益會消失甚至變負。"}}]}</script></head>
 <body>
 <a class="skip-link" href="#main">跳到主要內容</a>
 <header class="site-header"><div class="header-inner">
@@ -33,7 +33,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
 <li aria-current="page">第 4 題</li></ol></nav>
-<h1 class="q-title q-long">什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出質量？什麼情況下它沒有幫助？</h1>
+<h1 class="q-title q-long">什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
 <span class="iv-min">3 家公司出現</span>
@@ -44,7 +44,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-prompt" aria-labelledby="prompt">
 <h2 id="prompt" class="iv-label">題目</h2>
-<div class="iv-prompt-body"><p>什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出質量？什麼情況下它沒有幫助？</p></div>
+<div class="iv-prompt-body"><p>什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
@@ -59,7 +59,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>投機解碼能保證分佈不變嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">能，前提是嚴格按接受機率 min(1,p/q) 並在拒絕時用修正分佈重取樣；任何簡化，比如直接取 draft 的 argmax，都會改變分佈。</p></div></details></li><li><p class="iv-follow-q"><strong>大 batch 下投機為什麼可能變慢？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">大 batch 時 decode 已接近算力受限，投機額外的前向不再免費，而是直接與正常請求爭搶算力，吞吐和延遲都可能變差。</p></div></details></li><li><p class="iv-follow-q"><strong>EAGLE 和 Medusa 的區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Medusa 在輸出層加預測頭，猜的是 token；EAGLE 在特徵層預測下一層隱藏狀態再解碼，資訊更豐富、接受率通常更高，但實現更復雜。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">投機解碼屬於近似解碼，用輸出質量換取速度，所以開啟後整個輸出分佈都會出現明顯偏移。</p></li><li><p class="iv-wrong-a">任何場景下開啟投機解碼都能加速，大 batch 高併發時收益還會進一步變得更大。</p></li></ul></div></details></section>
+<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">投機解碼屬於近似解碼，用輸出品質換取速度，所以開啟後整個輸出分佈都會出現明顯偏移。</p></li><li><p class="iv-wrong-a">任何場景下開啟投機解碼都能加速，大 batch 高併發時收益還會進一步變得更大。</p></li></ul></div></details></section>
 
 <section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題。</p></section>
 
