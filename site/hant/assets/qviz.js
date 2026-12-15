@@ -7,8 +7,9 @@
   var ctrls = host.querySelector(".qviz-controls");
   var stats = host.querySelector(".qviz-stats");
   var note = host.querySelector(".qviz-note");
+  stats.setAttribute("role", "status"); stats.setAttribute("aria-live", "polite"); stats.setAttribute("aria-atomic", "true");
   var kind = host.getAttribute("data-kind") || "attention";
-  var W = 600, H = 300;
+  var W = window.innerWidth <= 640 ? 400 : 600, H = 300;
 
   function E(tag, cls, text) {
     var n = document.createElement(tag);
@@ -46,7 +47,7 @@
   function slider(name, min, max, val, step, fmt) {
     var l = E("label");
     l.appendChild(E("span", "", name));
-    var i = E("input"); i.type = "range"; i.min = min; i.max = max; i.value = val; i.step = step || 1;
+    var i = E("input"); i.type = "range"; i.min = min; i.max = max; i.step = step || 1; i.value = val;
     var o = E("output", "", fmt(val));
     l.appendChild(i); l.appendChild(o); ctrls.appendChild(l);
     return { input: i, out: o, get value() { return parseFloat(i.value); },
@@ -59,10 +60,16 @@
       on: function (fn) { i.addEventListener("change", fn); } };
   }
   function fmt(n, d) { return Number(n).toFixed(d == null ? 0 : d); }
+  function near(xs, v) {
+    var bi = 0, bd = Infinity;
+    xs.forEach(function (x, i) { var d = Math.abs(x - v); if (d < bd) { bd = d; bi = i; } });
+    return bi;
+  }
 
   function lineChart(xs, ys, xlab, ylab, current, fmtY) {
     var ml = 52, mr = 16, mt = 22, mb = 36;
     var maxY = Math.max.apply(null, ys.concat([1])) * 1.08;
+    if (/機率|recall|準確率|攔截|%/.test(ylab) && maxY > 1) maxY = 1.0;
     var minY = 0;
     var x = function (i) { return ml + (i / Math.max(1, xs.length - 1)) * (W - ml - mr); };
     var y = function (v) { return H - mb - ((v - minY) / (maxY - minY)) * (H - mt - mb); };
@@ -83,7 +90,7 @@
     show(svg);
   }
 
-  function barsChart(labels, vals, lab, fmtV) {
+  function barsChart(labels, vals, lab, fmtV, active) {
     var ml = 8, labelW = 150, right = 48, rowH = Math.min(38, (H - 20) / labels.length);
     var max = Math.max.apply(null, vals.concat([1]));
     var svg = svgBox(lab);
@@ -92,7 +99,7 @@
       svg.appendChild(text(ml, y + 18, name, { "font-size": 12, fill: "var(--ink)" }));
       svg.appendChild(S("rect", { x: labelW, y: y + 5, width: W - labelW - right, height: 22, fill: "var(--bg-surface)", stroke: "var(--rule-soft)" }));
       svg.appendChild(S("rect", { x: labelW, y: y + 5, width: Math.max(2, (W - labelW - right) * vals[i] / max), height: 22,
-        fill: i % 2 ? "var(--lab-brown-1, #8a5a2b)" : "var(--blueprint)" }));
+        fill: (active != null ? (i === active ? "var(--lab-brown-1, #8a5a2b)" : (i % 2 ? "var(--bg-surface)" : "var(--blueprint)")) : (i % 2 ? "var(--lab-brown-1, #8a5a2b)" : "var(--blueprint)")) }));
       svg.appendChild(text(W - 8, y + 21, fmtV ? fmtV(vals[i]) : vals[i], { "text-anchor": "end", "font-size": 11 }));
     });
     show(svg);
@@ -100,25 +107,28 @@
 
   /* ------------------------------------------------------------- attention */
   function attention() {
-    var seq = 12, temp = 1, causal = true;
+    var seq = 12, dk = 64, scaled = true, causal = true;
     var s1 = slider("序列長度", 4, 24, 12, 1, function (v) { return v; });
-    var s2 = slider("溫度", 0.2, 2, 1, 0.1, function (v) { return v.toFixed(1); });
-    var c1 = check("因果掩碼", true);
-    s1.on(draw); s2.on(draw); c1.on(draw);
+    var d1 = slider("d_k", 16, 256, 64, 16, function (v) { return v; });
+    var c1 = check("除以 √d_k", true);
+    var c2 = check("因果掩碼", true);
+    s1.on(draw); d1.on(draw); c1.on(draw); c2.on(draw);
     function draw() {
-      seq = s1.value; temp = s2.value; causal = c1.value;
+      seq = s1.value; dk = d1.value; scaled = c1.value; causal = c2.value;
       var n = Math.round(seq), cell = 280 / n, ox = 40, oy = 30;
-      var svg = svgBox("注意力權重熱力圖，序列長度 " + n);
-      var rows = [];
+      var svg = svgBox("注意力權重熱力圖，d_k=" + dk);
+      var rows = [], logitVars = [];
       for (var i = 0; i < n; i++) {
-        var scores = [], sum = 0;
+        var scores = [], sum = 0, m = 0, m2 = 0;
         for (var j = 0; j < n; j++) {
-          var s = causal && j > i ? -1e9 : ((i + 1) * (j + 2) % 13) / temp;
+          var dot = 0;
+          for (var d = 0; d < dk; d++) dot += Math.sin((i + 1) * (d + 1) * 0.11) * Math.cos((j + 1) * (d + 1) * 0.13);
+          var s = causal && j > i ? -1e9 : (scaled ? dot / Math.sqrt(dk) : dot);
           scores.push(s);
-          if (s > -1e8) sum += Math.exp(s);
+          if (s > -1e8) { sum += Math.exp(s); m += s; m2 += s * s; }
         }
         var w = scores.map(function (s) { return s < -1e8 ? 0 : Math.exp(s) / sum; });
-        rows.push(w);
+        rows.push(w); logitVars.push(m2 / n - (m / n) * (m / n));
         w.forEach(function (v, j) {
           svg.appendChild(S("rect", { x: ox + j * cell, y: oy + i * cell, width: cell - 1, height: cell - 1,
             fill: "rgba(53,83,255," + Math.min(0.95, v * 2.2) + ")", stroke: "var(--bg)" }));
@@ -130,8 +140,9 @@
       clearStats();
       var ent = rows.map(function (w) { return -w.reduce(function (a, p) { return p > 0 ? a + p * Math.log(p) : a; }, 0); });
       addStat("平均熵", fmt(ent.reduce(function (a, b) { return a + b; }, 0) / ent.length, 2));
-      addStat("每行峰值", fmt(Math.max.apply(null, rows.map(function (w) { return Math.max.apply(null, w); })), 2));
-      note.textContent = "顏色 = softmax 後的注意力權重；行歸一化。關掉因果掩碼，未來 token 會洩漏進來。";
+      addStat("logit 方差", fmt(logitVars.reduce(function (a, b) { return a + b; }, 0) / logitVars.length, 1));
+      addStat("縮放", scaled ? "1/√" + dk + " = " + (1 / Math.sqrt(dk)).toFixed(3) : "關閉");
+      note.textContent = "q·k 未縮放時方差隨 d_k 增長；除以 √d_k 後方差約 1，softmax 不會過早飽和。";
     }
     draw();
   }
@@ -147,7 +158,7 @@
       var bpt = 2 * 32 * 8 * 128 * 2; // Llama-3-8B style: 2*L*H*head_dim*2 bytes
       var xs = [4, 8, 16, 32, 64, 128];
       var ys = xs.map(function (k) { return bpt * k * 1000 * batch / 1e9; });
-      var cur = xs.indexOf(ctx);
+      var cur = near(xs, ctx);
       lineChart(xs, ys, "上下文長度（k tokens）", "KV 視訊記憶體（GB）", Math.max(0, cur), function (v) { return fmt(v, 0); });
       clearStats();
       addStat("每 token", fmt(bpt / 1024, 0) + " KB");
@@ -167,19 +178,20 @@
     function draw() {
       batch = b.value; ctx = s.value;
       var xs = [1, 2, 4, 8, 16, 32, 64, 128];
-      var ys = xs.map(function (bb) {
+      function tok(bb) {
         var weight = 70e9 * 2, kv = 2 * 80 * 8 * 128 * 2 * ctx * 1000 * bb;
         var bytes = weight + kv, flops = 2 * 70e9 * bb;
         var t = Math.max(bytes / 3.35e12, flops / 989e12);
         return bb / t;
-      });
-      var idx = xs.indexOf(batch);
+      }
+      var ys = xs.map(tok);
+      var idx = near(xs, batch);
       lineChart(xs, ys, "batch", "tokens/s", Math.max(0, idx), function (v) { return fmt(v / 1000, 1) + "k"; });
       clearStats();
       var curBytes = 70e9 * 2 + 2 * 80 * 8 * 128 * 2 * ctx * 1000 * batch;
       var curFlops = 2 * 70e9 * batch;
       var bound = curBytes / 3.35e12 > curFlops / 989e12 ? "頻寬" : "算力";
-      addStat("當前", fmt(ys[Math.max(0, idx)] / 1000, 1) + "k tok/s");
+      addStat("當前", fmt(tok(batch) / 1000, 2) + "k tok/s");
       addStat("主導", bound);
       note.textContent = "70B、H100（3.35 TB/s、989 TFLOPS bf16）；取記憶體時間與算力時間的較大者。";
     }
@@ -188,19 +200,20 @@
 
   /* --------------------------------------------------------------- sampling */
   function sampling() {
-    var temp = 0.7, topP = 0.9;
+    var temp = 0.7, topP = 0.9, topK = 8;
     var t = slider("溫度", 0.1, 2, 0.7, 0.1, function (v) { return v.toFixed(1); });
     var p = slider("top-p", 0.5, 1, 0.9, 0.01, function (v) { return v; });
-    t.on(draw); p.on(draw);
+    var k = slider("top-k", 1, 8, 8, 1, function (v) { return v; });
+    t.on(draw); p.on(draw); k.on(draw);
     var logits = [3.2, 2.8, 2.1, 1.5, 1.0, 0.4, -0.2, -1.0];
     function draw() {
-      temp = t.value; topP = p.value;
+      temp = t.value; topP = p.value; topK = k.value;
       var exps = logits.map(function (z) { return Math.exp(z / temp); });
       var sum = exps.reduce(function (a, b) { return a + b; }, 0);
       var probs = exps.map(function (e) { return e / sum; });
       var sorted = probs.map(function (v, i) { return { v: v, i: i }; }).sort(function (a, b) { return b.v - a.v; });
       var cum = 0, keep = {};
-      sorted.forEach(function (x) { if (cum < topP) { keep[x.i] = true; cum += x.v; } });
+      sorted.forEach(function (x, idx) { if (idx < topK && cum < topP) { keep[x.i] = true; cum += x.v; } });
       var labels = probs.map(function (_, i) { return "token " + (i + 1); });
       barsChart(labels, probs, "溫度 " + temp.toFixed(1) + "、top-p " + topP + " 下的取樣分佈", function (v) { return (v * 100).toFixed(1) + "%"; });
       clearStats();
@@ -213,31 +226,35 @@
 
   /* -------------------------------------------------------------- retrieval */
   function retrieval() {
-    var k = 5, hybrid = false;
+    var k = 5, hybrid = false, acl = true;
     var s = slider("top-k", 1, 20, 5, 1, function (v) { return v; });
     var h = check("混合檢索", false);
-    s.on(draw); h.on(draw);
+    var a = check("ACL 前置過濾", true);
+    s.on(draw); h.on(draw); a.on(draw);
     function draw() {
-      k = s.value; hybrid = h.value;
+      k = s.value; hybrid = h.value; acl = a.value;
       var r = hybrid ? 0.78 : 0.58;
+      if (acl) r = r * 0.85;
       var ks = Array.from({ length: 20 }, function (_, i) { return i + 1; });
       var ys = ks.map(function (n) { return 1 - Math.pow(1 - r, n); });
       lineChart(ks, ys, "k", "recall@k", k - 1, function (v) { return (v * 100).toFixed(0) + "%"; });
       clearStats();
       addStat("recall@" + k, (ys[k - 1] * 100).toFixed(1) + "%");
       addStat("單條命中率", (r * 100).toFixed(0) + "%");
-      note.textContent = "這是 recall@k 的上界模型：1-(1-r)^k，r 為單條相關片段命中率；混合檢索提高 r，不是無條件翻倍。";
+      addStat("ACL", acl ? "檢索前過濾" : "未過濾（有越權風險）");
+      note.textContent = "這是 recall@k 的上界模型：1-(1-r)^k；ACL 前置過濾會降低可見召回，但未過濾時越權片段可能進入上下文。";
     }
     draw();
   }
 
   /* ------------------------------------------------------------------ agent */
   function agent() {
-    var useRetrieval = true, useTool = true, useVerify = true;
+    var useRetrieval = true, useTool = true, useVerify = true, budget = 8;
     var c1 = check("檢索", true), c2 = check("工具", true), c3 = check("校驗", true);
-    c1.on(draw); c2.on(draw); c3.on(draw);
+    var bu = slider("步數預算", 2, 10, 8, 1, function (v) { return v; });
+    c1.on(draw); c2.on(draw); c3.on(draw); bu.on(draw);
     function draw() {
-      useRetrieval = c1.value; useTool = c2.value; useVerify = c3.value;
+      useRetrieval = c1.value; useTool = c2.value; useVerify = c3.value; budget = bu.value;
       var stages = [
         { n: "請求", ms: 20, ok: true },
         { n: "檢索", ms: 180, ok: useRetrieval },
@@ -253,20 +270,23 @@
         svg.appendChild(S("rect", { x: x, y: 40, width: cell - 8, height: 54, fill: st.ok ? "var(--bg-surface)" : "rgba(176,52,77,.12)", stroke: st.ok ? "var(--blueprint)" : "var(--wrong, #b0344d)" }));
         svg.appendChild(text(x + 6, 62, st.n, { "font-size": 12, fill: "var(--ink)" }));
         svg.appendChild(text(x + 6, 82, st.ok ? st.ms + "ms" : "關", { "font-size": 10 }));
-        if (i < n - 1) svg.appendChild(S("line", { x1: x + cell - 8, y1: 67, x2: x + cell, y2: 67, stroke: "var(--ink)", "marker-end": "url(#qarrow)" }));
+        if (i < n - 1) svg.appendChild(S("line", { x1: x + cell - 8, y1: 67, x2: x + cell, y2: 67, stroke: "var(--ink)" }));
       });
       var success = 0.95 * (useRetrieval ? 0.9 : 0.55) * (useTool ? 0.95 : 1) * (useVerify ? 0.98 : 1);
+      if (budget < stages.length) success = 0;
       var latency = stages.reduce(function (a, s) { return a + s.ms; }, 0);
       var bars = [success * 100, latency / 10];
       svg.appendChild(text(20, 140, "成功率 " + (success * 100).toFixed(0) + "% · 延遲 " + latency + " ms", { "font-size": 13, fill: "var(--ink)" }));
       svg.appendChild(S("rect", { x: 20, y: 155, width: success * 400, height: 20, fill: "var(--blueprint)" }));
       svg.appendChild(S("rect", { x: 20, y: 190, width: Math.min(400, latency / 4), height: 20, fill: "var(--lab-brown-1, #8a5a2b)" }));
-      svg.appendChild(text(20, 230, "關掉檢索：成功率掉到 52%；關掉校驗：錯誤直接出門。", { "font-size": 11 }));
+      var cap = !useRetrieval ? "關掉檢索：成功率降到 " + (success * 100).toFixed(0) + "%" : (!useVerify ? "關掉校驗：錯誤直接出門" : "六階段全開；關掉一層看它保護了什麼。");
+      svg.appendChild(text(20, 230, cap, { "font-size": 11 }));
       show(svg);
       clearStats();
       addStat("成功率", (success * 100).toFixed(0) + "%");
       addStat("端到端", latency + " ms");
-      note.textContent = "開關直接改變鏈路結果；不是裝飾性步驟條。假設基礎成功率 95%，檢索貢獻 90%，校驗攔截 2%。";
+      addStat("預算", budget + " 步" + (budget < stages.length ? "（不夠，失敗）" : "（夠走完）"));
+      note.textContent = "開關直接改變鏈路結果；預算小於 6 個階段時直接失敗。假設基礎成功率 95%，檢索貢獻 90%，校驗攔截 2%。";
     }
     draw();
   }
@@ -305,7 +325,7 @@
       clearStats();
       addStat("樣本 " + rewards.reduce(function (a, b) { return a + b; }, 0) + "/" + G, "");
       addStat("mean", mean.toFixed(2)); addStat("std", sd.toFixed(2));
-      note.textContent = "每次重畫都重新取樣；G 小的時候 mean/std 會明顯跳動，全對/全錯時 std=0、優勢全 0。";
+      note.textContent = "每次重畫都重新取樣；G 小的時候 mean/std 會明顯跳動，全對/全錯時 std=0、優勢全 0。去掉 critic 省一份與策略同規模的權重與最佳化器狀態，代價是每組 G 次 rollout。";
     }
     draw();
   }
@@ -338,9 +358,12 @@
     function draw() {
       rank = r.value;
       var d = 4096, L = 32, params = 2 * rank * d * L / 1e6;
-      var labels = ["r=4", "r=8", "r=16", "r=32", "r=64"];
-      var vals = [4, 8, 16, 32, 64].map(function (x) { return 2 * x * d * L / 1e6; });
-      barsChart(labels, vals, "LoRA 可訓練引數量（M）", function (v) { return v.toFixed(1) + "M"; });
+      var ranks = [4, 8, 16, 32, 64];
+      if (ranks.indexOf(rank) < 0) ranks.push(rank);
+      ranks.sort(function (a, b) { return a - b; });
+      var labels = ranks.map(function (x) { return "r=" + x; });
+      var vals = ranks.map(function (x) { return 2 * x * d * L / 1e6; });
+      barsChart(labels, vals, "LoRA 可訓練引數量（M）", function (v) { return v.toFixed(1) + "M"; }, ranks.indexOf(rank));
       clearStats();
       addStat("當前", params.toFixed(1) + "M");
       addStat("佔 7B", (params / 7000 * 100).toFixed(2) + "%");
@@ -359,7 +382,7 @@
       n = s.value; p = q.value;
       var ns = [10, 20, 50, 100, 200, 500, 1000];
       var ys = ns.map(function (x) { return 1.96 * Math.sqrt(p * (1 - p) / x) * 100; });
-      lineChart(ns, ys, "樣本數", "95% CI 半寬（百分點）", ns.indexOf(Math.round(n)), function (v) { return v.toFixed(1); });
+      lineChart(ns, ys, "樣本數", "95% CI 半寬（百分點）", near(ns, n), function (v) { return v.toFixed(1); });
       clearStats();
       addStat("當前", (1.96 * Math.sqrt(p * (1 - p) / n) * 100).toFixed(1) + " pp");
       addStat("區間", ((p - 1.96 * Math.sqrt(p * (1 - p) / n)) * 100).toFixed(0) + "–" + ((p + 1.96 * Math.sqrt(p * (1 - p) / n)) * 100).toFixed(0) + "%");
@@ -370,29 +393,30 @@
 
   /* ---------------------------------------------------------------- latency */
   function latency() {
-    var net = 60, asr = 180, llm = 350, tts = 120;
+    var net = 60, vad = 100, asr = 180, llm = 350, tts = 120;
     var n = slider("網路 ms", 10, 250, 60, 5, function (v) { return v; });
+    var vd = slider("VAD 尾點 ms", 20, 300, 100, 10, function (v) { return v; });
     var a = slider("ASR ms", 80, 400, 180, 10, function (v) { return v; });
     var l = slider("LLM 首 token ms", 100, 800, 350, 10, function (v) { return v; });
     var t = slider("TTS 首塊 ms", 40, 300, 120, 10, function (v) { return v; });
-    n.on(draw); a.on(draw); l.on(draw); t.on(draw);
+    n.on(draw); vd.on(draw); a.on(draw); l.on(draw); t.on(draw);
     function draw() {
-      net = n.value; asr = a.value; llm = l.value; tts = t.value;
-      var total = net * 2 + asr + llm + tts;
-      var parts = [["網路", net * 2], ["VAD/ASR", asr], ["LLM", llm], ["TTS", tts]];
+      net = n.value; vad = vd.value; asr = a.value; llm = l.value; tts = t.value;
+      var total = net * 2 + vad + asr + llm + tts;
+      var parts = [["網路", net * 2], ["VAD", vad], ["ASR", asr], ["LLM", llm], ["TTS", tts]];
       var svg = svgBox("即時語音端到端延遲預算");
       var x = 30, y = 40, w = 520;
       parts.forEach(function (p, i) {
         var sw = w * p[1] / total;
         svg.appendChild(S("rect", { x: x, y: y, width: sw, height: 36, fill: i % 2 ? "var(--lab-brown-1, #8a5a2b)" : "var(--blueprint)" }));
-        svg.appendChild(text(x + 4, y + 23, p[0], { "font-size": 10, fill: "#fff" }));
+        svg.appendChild(text(x + 4, y + 23, p[0], { "font-size": 10, fill: i % 2 ? "#fff" : "#0a0d1a" }));
         x += sw;
       });
       svg.appendChild(text(30, 110, "端到端 " + total + " ms（不含使用者說話）", { "font-size": 14, fill: "var(--ink)" }));
-      svg.appendChild(text(30, 140, "目標 < 800 ms；每多 100 ms，打斷感明顯變差。", { "font-size": 11 }));
+      svg.appendChild(text(30, 140, "首音訊延遲；VAD 尾點常是最大項。", { "font-size": 11 }));
       show(svg);
       clearStats(); addStat("總計", total + " ms"); addStat("LLM 佔比", (llm / total * 100).toFixed(0) + "%");
-      note.textContent = "網路按往返兩段計；實際還要加 VAD 尾點和抖動緩衝。拖動滑塊看預算被誰吃掉。";
+      note.textContent = "網路按往返兩段計；VAD 尾點單獨列出，抖動緩衝另計。目標值是產品 SLO，不是物理常數。";
     }
     draw();
   }
@@ -408,7 +432,7 @@
       var qps = replicas * 1000 / lat;
       var xs = [1, 2, 4, 8, 16, 32];
       var ys = xs.map(function (x) { return x * 1000 / lat; });
-      lineChart(xs, ys, "副本數", "理論 QPS", xs.indexOf(replicas), function (v) { return fmt(v, 0); });
+      lineChart(xs, ys, "副本數", "理論 QPS", near(xs, replicas), function (v) { return fmt(v, 0); });
       clearStats(); addStat("QPS", qps.toFixed(0)); addStat("每副本", (1000 / lat).toFixed(1) + " QPS");
       note.textContent = "QPS = 副本數 × 1000/延遲；沒算排隊與尾延遲，真實容量要留 30% 餘量。";
     }
@@ -492,7 +516,7 @@
     s.on(draw);
     function draw() {
       ctx = s.value;
-      var prec = [["FP16", 2], ["BF16", 2], ["FP8", 1], ["INT8", 1], ["INT4", 0.5]];
+      var prec = [["FP16", 2], ["BF16", 2], ["FP8", 1], ["INT8", 1], ["INT4", 0.5], ["FP4", 0.5]];
       var vals = prec.map(function (p) { return (70e9 * p[1] + 2 * 80 * 8 * 128 * p[1] * ctx * 1000 * 8) / 1e9; });
       barsChart(prec.map(function (p) { return p[0]; }), vals, "70B 權重 + batch8 KV 的視訊記憶體（GB）", function (v) { return v.toFixed(1) + "G"; });
       clearStats(); addStat("INT4 權重", (70e9 * 0.5 / 1e9).toFixed(1) + " GB");
@@ -511,7 +535,7 @@
       params = s.value;
       var xs = [0.1, 0.3, 1, 3, 7, 13, 30, 70];
       var ys = xs.map(function (n) { return 1.8 * Math.pow(n, -0.07) + 0.6; });
-      lineChart(xs, ys, "引數量（B）", "示意 loss", xs.indexOf(params), function (v) { return v.toFixed(2); });
+      lineChart(xs, ys, "引數量（B）", "示意 loss", near(xs, params), function (v) { return v.toFixed(2); });
       clearStats(); addStat("當前示意 loss", (1.8 * Math.pow(params, -0.07) + 0.6).toFixed(2));
       addStat("10× 引數", "loss 約降 " + ((1 - Math.pow(10, -0.07)) * 100).toFixed(1) + "%");
       note.textContent = "Power-law 示意，不是某篇論文的擬合；真實縮放還取決於資料量與訓練配比。";
@@ -547,7 +571,7 @@
       var vocab = 256 + merges;
       var xs = [0, 1000, 5000, 10000, 20000, 50000];
       var ys = xs.map(function (x) { return 256 + x; });
-      lineChart(xs, ys, "BPE merge 步數", "詞表大小", xs.indexOf(Math.round(merges)), function (v) { return v >= 1000 ? (v / 1000).toFixed(0) + "k" : fmt(v, 0); });
+      lineChart(xs, ys, "BPE merge 步數", "詞表大小", near(xs, merges), function (v) { return v >= 1000 ? (v / 1000).toFixed(0) + "k" : fmt(v, 0); });
       clearStats(); addStat("詞表", vocab >= 1000 ? (vocab / 1000).toFixed(1) + "k" : String(vocab));
       addStat("每 1k 字元", "約 " + Math.max(1, Math.round(1000 / (2 + merges / 8000)) ) + " tokens");
       note.textContent = "示意：詞表 ≈ 基礎字元 + merge 數；實際壓縮率取決於語料。";
@@ -565,11 +589,11 @@
       params = p.value; batch = b.value;
       var full = params * 16 + batch * params * 0.12;
       var lora = params * 2 + 0.04 + batch * params * 0.12;
-      var qlora = params * 0.5 + 0.04 + batch * params * 0.03;
+      var qlora = params * 0.5 + 0.04 + batch * params * 0.12;
       var vals = [full, lora, qlora];
       barsChart(["全量", "LoRA", "QLoRA"], vals, "訓練視訊記憶體估算（GB）", function (v) { return v.toFixed(1) + "G"; });
       clearStats(); addStat("全量", full.toFixed(1) + " GB"); addStat("QLoRA", qlora.toFixed(1) + " GB");
-      note.textContent = "粗算：全量 16 B/引數（權重+梯度+Adam），LoRA 只算介面卡；啟用按 batch 粗估。";
+      note.textContent = "全量 16 B/引數（bf16 權重 2 + 梯度 2 + fp32 主權重 8 + 動量 4）；LoRA 仍駐留 bf16 基座 2 B/引數；QLoRA 基座 4-bit 0.5 B/引數；啟用按 batch 粗估。";
     }
     draw();
   }
@@ -588,7 +612,7 @@
       clearStats();
       var obj = 2.5 * (1 - Math.exp(-0.5 * kl)) - beta * kl;
       addStat("目標", obj.toFixed(2)); addStat("β·KL", (beta * kl).toFixed(2));
-      note.textContent = "獎勵飽和、KL 線性懲罰；β 越大越貼參考模型。曲線是示意，不是某模型的真實獎勵。";
+      note.textContent = "β 是懲罰係數，不是直接控制 KL 的旋鈕：KL 是最佳化後的結果。曲線用飽和獎勵示意，不是某模型的真實獎勵。";
     }
     draw();
   }
@@ -603,7 +627,7 @@
       var patch = 14;
       var xs = [224, 336, 448, 672, 896];
       var ys = xs.map(function (x) { return Math.pow(x / patch, 2) + 1; });
-      lineChart(xs, ys, "影像邊長", "視覺 token 數", xs.indexOf(size), function (v) { return v >= 1000 ? (v / 1000).toFixed(1) + "k" : fmt(v, 0); });
+      lineChart(xs, ys, "影像邊長", "視覺 token 數", near(xs, size), function (v) { return v >= 1000 ? (v / 1000).toFixed(1) + "k" : fmt(v, 0); });
       clearStats(); addStat("token", fmt(Math.pow(size / patch, 2) + 1, 0)); addStat("14px patch", "含 1 個 cls/連線 token");
       note.textContent = "按 14px patch 計算；動態解析度會把大圖切成多個 tile，token 再乘 tile 數。";
     }
@@ -620,7 +644,7 @@
       size = s.value; overlap = o.value;
       var xs = [128, 256, 384, 512, 640, 768, 1024];
       var ys = xs.map(function (x) { return (1 - overlap) * 120 / x; });
-      lineChart(xs, ys, "塊大小", "邊界切斷風險（示意）", xs.indexOf(size), function (v) { return (v * 100).toFixed(1) + "%"; });
+      lineChart(xs, ys, "塊大小", "邊界切斷風險（示意）", near(xs, size), function (v) { return (v * 100).toFixed(1) + "%"; });
       clearStats(); addStat("風險", ((1 - overlap) * 120 / size * 100).toFixed(1) + "%");
       addStat("塊數/1k 字", fmt(1000 / size, 1));
       note.textContent = "示意模型：塊越大邊界越少，重疊越高風險越低；真實分塊要按語義單元切。";
@@ -638,7 +662,7 @@
       alpha = a.value; k = kk.value;
       var xs = [0.1, 0.3, 0.5, 0.7, 0.9, 0.95];
       var ys = xs.map(function (p) { return 1 / (1 - p + p / k); });
-      lineChart(xs, ys, "接受率 α", "理論加速比", xs.indexOf(alpha), function (v) { return v.toFixed(1) + "×"; });
+      lineChart(xs, ys, "接受率 α", "理論加速比", near(xs, alpha), function (v) { return v.toFixed(1) + "×"; });
       clearStats(); addStat("加速", (1 / (1 - alpha + alpha / k)).toFixed(1) + "×");
       note.textContent = "理想公式；草稿模型的額外開銷和拒絕後的重算沒算進去。";
     }
@@ -654,7 +678,7 @@
       batch = b.value;
       var xs = [1, 2, 4, 8, 16, 32, 64];
       var ys = xs.map(function (x) { return x / (0.2 + x * 0.01); });
-      lineChart(xs, ys, "batch", "吞吐（相對）", xs.indexOf(batch), function (v) { return v.toFixed(0); });
+      lineChart(xs, ys, "batch", "吞吐（相對）", near(xs, batch), function (v) { return v.toFixed(0); });
       clearStats(); addStat("吞吐", (batch / (0.2 + batch * 0.01)).toFixed(1)); addStat("單請求延遲", (20 + batch).toFixed(0) + " ms");
       note.textContent = "示意服務時間隨 batch 線性增加；真實系統要看視訊記憶體上限與 SLO。";
     }
@@ -705,8 +729,113 @@
     draw();
   }
 
+
+  /* --------------------------------------------------------------- distill */
+  function distill() {
+    var student = 1, T = 2;
+    var s = slider("學生引數量 B", 0.1, 7, 1, 0.1, function (v) { return v + "B"; });
+    var t = slider("溫度 T", 1, 10, 2, 0.5, function (v) { return v; });
+    s.on(draw); t.on(draw);
+    function draw() {
+      student = s.value; T = t.value;
+      var xs = [0.1, 0.3, 0.5, 1, 3, 7];
+      var ys = xs.map(function (n) { return 1 - Math.exp(-n * 1.2) * (0.55 + 0.1 * Math.log(T)); });
+      lineChart(xs, ys, "學生引數量（B）", "相對教師能力（示意）", near(xs, student), function (v) { return (v * 100).toFixed(0) + "%"; });
+      clearStats(); addStat("學生", student + "B"); addStat("軟標籤熵倍率", "T=" + T);
+      note.textContent = "示意：T 提高軟標籤資訊，但學生容量太小會先飽和；不是某模型的實測準確率。";
+    }
+    draw();
+  }
+
+  /* ---------------------------------------------------------------- stream */
+  function stream() {
+    var chunk = 64, buffer = 0;
+    var c = slider("chunk 位元組", 1, 512, 64, 1, function (v) { return v; });
+    c.on(draw);
+    function draw() {
+      chunk = c.value;
+      var payload = 'data: {"text":"' + "x".repeat(80) + '"}\n\n';
+      var frames = 0, partial = 0, maxBuf = 0;
+      for (var i = 0; i < payload.length; i += chunk) {
+        buffer += Math.min(chunk, payload.length - i);
+        if (payload.slice(i, i + chunk).indexOf("\n\n") >= 0 || (buffer >= 84 && frames === 0)) { frames++; buffer = 0; }
+        else partial++;
+        maxBuf = Math.max(maxBuf, buffer);
+      }
+      var svg = svgBox("SSE 分塊：chunk=" + chunk + " 位元組");
+      svg.appendChild(text(20, 30, "payload 84 位元組 · 以空行分幀", { "font-size": 12, fill: "var(--ink)" }));
+      var bars = [["完成幀", frames], ["未完成塊", partial], ["峰值緩衝", maxBuf]];
+      bars.forEach(function (b, i) {
+        var y = 70 + i * 55;
+        svg.appendChild(text(20, y + 18, b[0], { "font-size": 12 }));
+        svg.appendChild(S("rect", { x: 150, y: y, width: Math.min(400, b[1] * 3), height: 24, fill: i % 2 ? "var(--lab-brown-1, #8a5a2b)" : "var(--blueprint)" }));
+        svg.appendChild(text(560, y + 18, String(b[1]), { "text-anchor": "end", "font-size": 12 }));
+      });
+      show(svg); clearStats(); addStat("完成幀", frames); addStat("峰值緩衝", maxBuf + " B");
+      note.textContent = "按位元組切塊、遇空行分幀；chunk 小於一幀時緩衝必須跨塊保留，否則會在 JSON 字串中間截斷。";
+    }
+    draw();
+  }
+
+
+  /* ------------------------------------------------------- serving latency */
+  function servingLatency() {
+    var prompt = 1024, output = 128, batch = 8;
+    var p = slider("prompt tokens", 128, 8192, 1024, 128, function (v) { return v; });
+    var o = slider("output tokens", 16, 512, 128, 16, function (v) { return v; });
+    var b = slider("batch", 1, 64, 8, 1, function (v) { return v; });
+    p.on(draw); o.on(draw); b.on(draw);
+    function draw() {
+      prompt = p.value; output = o.value; batch = b.value;
+      var ttft = prompt / 10000 * 1000;            // prefill 10k tok/s, illustrative
+      var tpot = 140e9 / 3.35e12 * 1000;           // 70B bf16 weights / H100 bandwidth
+      var total = ttft + output * tpot;
+      var labels = ["TTFT", "TPOT", "總延遲", "吞吐/s"];
+      var vals = [ttft, tpot, total, batch / (tpot / 1000)];
+      barsChart(labels, vals, "prefill/decode 延遲（ms）與吞吐", function (v) { return v >= 100 ? v.toFixed(0) : v.toFixed(1); });
+      clearStats(); addStat("TTFT", ttft.toFixed(0) + " ms"); addStat("TPOT", tpot.toFixed(1) + " ms"); addStat("總", total.toFixed(0) + " ms");
+      note.textContent = "prefill 10k tok/s 為示意；TPOT = 權重位元組/頻寬（70B bf16 / 3.35TB/s）。實際受 KV 與並行影響。";
+    }
+    draw();
+  }
+
+
+  /* --------------------------------------------------------------- forward */
+  function forward() {
+    var seq = 512, batch = 1;
+    var s = slider("序列長度", 64, 2048, 512, 64, function (v) { return v; });
+    var b = slider("batch", 1, 16, 1, 1, function (v) { return v; });
+    s.on(draw); b.on(draw);
+    function draw() {
+      seq = s.value; batch = b.value;
+      var tensors = [["hidden", 4096], ["FFN", 11008], ["vocab logits", 128000]];
+      var vals = tensors.map(function (t) { return batch * seq * t[1] * 2 / 1e6; });
+      barsChart(tensors.map(function (t) { return t[0]; }), vals, "單層張量佔用（MB, bf16）", function (v) { return v.toFixed(1) + "M"; });
+      clearStats(); addStat("token 數", batch * seq); addStat("logits", vals[2].toFixed(0) + " MB");
+      note.textContent = "只算單層啟用與 logits 的 bf16 位元組；真實前向還有 attention 中間張量與 KV。";
+    }
+    draw();
+  }
+
+  /* --------------------------------------------------------- observability */
+  function obs() {
+    var sample = 10;
+    var s = slider("trace 取樣 %", 1, 100, 10, 1, function (v) { return v + "%"; });
+    s.on(draw);
+    function draw() {
+      sample = s.value;
+      var reqs = 1e6, spans = 8, bytes = 2e3;
+      var storage = reqs * (sample / 100) * spans * bytes / 1e9;
+      var coverage = Math.min(100, 25 + sample * 0.75);
+      barsChart(["trace 覆蓋", "span 完整度", "成本可見", "回饋閉環"], [coverage, coverage * 0.8, 60, 40], "可觀測性覆蓋（示意 %）", function (v) { return v.toFixed(0) + "%"; });
+      clearStats(); addStat("取樣", sample + "%"); addStat("儲存/百萬請求", storage.toFixed(1) + " GB");
+      note.textContent = "覆蓋比例是分層取樣的示意；沒有 trace 就只能看到聚合指標，無法定位單次失敗。";
+    }
+    draw();
+  }
+
   var engines = { attention: attention, kv: kv, roofline: roofline, sampling: sampling, retrieval: retrieval,
     agent: agent, grpo: grpo, dpo: dpo, lora: lora, eval: evalq, latency: latency, capacity: capacity,
-    guard: guard, lru: lru, rate: rate, complexity: complexity, quant: quant, scaling: scaling, rope: rope, tokenizer: tokenizer, memory: memory, rlhf: rlhf, vision: vision, chunk: chunk, spec: spec, batching: batching, forget: forget, cost: cost };
+    guard: guard, lru: lru, rate: rate, complexity: complexity, quant: quant, distill: distill, stream: stream, serving_latency: servingLatency, forward: forward, obs: obs, scaling: scaling, rope: rope, tokenizer: tokenizer, memory: memory, rlhf: rlhf, vision: vision, chunk: chunk, spec: spec, batching: batching, forget: forget, cost: cost };
   (engines[kind] || attention)();
 })();

@@ -8,8 +8,8 @@
 <meta name="description" content="请逐张量地讲一遍仅解码器(decoder-only)Transformer 的一次前向传播都发生了什么。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ceb5a14fb3">
-<link rel="stylesheet" href="../assets/qviz.css?v=ceb5a14fb3">
+<link rel="stylesheet" href="../assets/site.css?v=e1c8b94270">
+<link rel="stylesheet" href="../assets/qviz.css?v=e1c8b94270">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "请逐张量地讲一遍仅解码器(decoder-only)Transformer 的一次前向传播都发生了什么。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "请逐张量地讲一遍仅解码器(decoder-only)Transformer 的一次前向传播都发生了什么。", "acceptedAnswer": {"@type": "Answer", "text": "token → embedding → 每层（RMSNorm → QKV 投影 → 分头 + RoPE → 因果注意力 → 输出投影 → 残差 → RMSNorm → SwiGLU → 残差）→ 最终 norm → lm_head → logits → 采样。要能说清每一步的张量形状和参数量来源。"}}]}</script></head>
@@ -50,9 +50,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<section class="qviz" data-kind="sampling" data-q="t0q15">
+<section class="qviz" data-kind="forward" data-q="t0q15">
 <h2 class="iv-label">机制实验</h2>
-<p class="qviz-sub">改温度和 top-p，看概率质量怎样被截断。</p>
+<p class="qviz-sub">改序列与 batch，看 hidden、FFN、logits 张量。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats"></div>
@@ -106,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/qviz.js?v=ceb5a14fb3" defer></script>
-<script src="../assets/site.js?v=ceb5a14fb3" defer></script>
+<script src="../assets/qviz.js?v=e1c8b94270" defer></script>
+<script src="../assets/site.js?v=e1c8b94270" defer></script>
 </body>
 </html>

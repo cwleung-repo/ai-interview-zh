@@ -678,19 +678,19 @@ def build_topic(t: dict):
 def viz_kind(q: Question) -> str:
     text = q.text.lower()
     overrides = {
-        "t0q5": "tokenizer", "t0q6": "rope", "t0q7": "rope", "t0q8": "scaling", "t0q11": "sampling",
+        "t0q5": "tokenizer", "t0q6": "rope", "t0q7": "rope", "t0q8": "scaling", "t0q10": "rlhf", "t0q11": "sampling", "t0q15": "forward",
         "t1q1": "batching", "t1q13": "batching", "t1q3": "spec", "t1q5": "quant", "t1q7": "memory",
-        "t1q8": "latency", "t1q11": "cost", "t1q12": "latency", "t1q14": "latency", "t1q2": "kv",
+        "t1q7": "quant", "t1q8": "serving_latency", "t1q11": "cost", "t1q12": "serving_latency", "t1q14": "serving_latency", "t1q2": "kv",
         "t2q0": "chunk", "t2q9": "chunk", "t2q7": "retrieval",
         "t4q0": "rlhf", "t4q2": "grpo", "t4q3": "lora", "t4q4": "memory", "t4q5": "lora",
-        "t4q6": "forget", "t4q7": "cost", "t4q8": "memory", "t4q9": "rlhf", "t4q10": "rlhf",
-        "t6q5": "agent", "t6q7": "attention", "t6q8": "eval",
+        "t4q6": "forget", "t4q7": "cost", "t4q8": "memory", "t4q9": "rlhf", "t4q10": "rlhf", "t4q11": "distill",
+        "t5q6": "obs", "t6q5": "agent", "t6q7": "attention", "t6q8": "eval", "t6q4": "rlhf",
         "t7q0": "vision", "t7q1": "vision", "t7q9": "retrieval",
         "t8q0": "retrieval", "t8q1": "agent", "t8q2": "agent", "t8q3": "retrieval", "t8q4": "guard",
-        "t8q5": "agent", "t8q6": "capacity", "t8q7": "latency", "t8q8": "capacity", "t8q9": "capacity",
+        "t8q5": "agent", "t8q6": "retrieval", "t8q7": "latency", "t8q8": "capacity", "t8q9": "capacity",
         "t9q0": "attention", "t9q1": "attention", "t9q2": "kv", "t9q3": "tokenizer", "t9q4": "sampling",
         "t9q5": "lru", "t9q6": "rate", "t9q7": "batching", "t9q8": "complexity", "t9q9": "chunk",
-        "t9q10": "retrieval", "t9q11": "agent",
+        "t9q10": "retrieval", "t9q11": "agent", "t9q8": "stream",
     }
     if q.id in overrides:
         return overrides[q.id]
@@ -750,6 +750,11 @@ VIZ_SUB = {
     "batching": "改 batch，看吞吐与延迟的折中。",
     "forget": "改微调步数，看旧任务保留率。",
     "cost": "改上下文，比较不同规模模型的相对成本。",
+    "distill": "改学生规模与温度，看软标签蒸馏的示意效果。",
+    "stream": "改 chunk 大小，看 SSE 分帧的缓冲与截断。",
+    "serving_latency": "改 prompt/output/batch，拆 TTFT、TPOT 与吞吐。",
+    "forward": "改序列与 batch，看 hidden、FFN、logits 张量。",
+    "obs": "改 trace 采样，看覆盖、存储与反馈闭环。",
 }
 
 

@@ -45,3 +45,8 @@
 @media (max-width: 640px) {
   .qviz svg text { font-size: 15px !important; }
 }
+
+.qviz-note { font-size: .8rem; }
+.qviz input[type="range"] { height: 44px; }
+
+.qviz svg text { font-size: 13px; }
