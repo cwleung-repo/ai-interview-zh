@@ -53,8 +53,39 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
 <p class="qfig-sub">一张图看懂这道题的机制。</p>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="ACL 闸门在向量召回前过滤，无权文档不进入上下文"><title>ACL 闸门放在召回层</title><text x="10" y="20" class="ink" font-size="15" text-anchor="start" font-weight="600">身份 → filter → ACL 闸门 → ANN</text><rect x="8" y="36" width="120" height="46" class="box"/><text x="16" y="54" class="ink" font-size="14" text-anchor="start">用户 A</text><text x="16" y="76" class="mute" font-size="14" text-anchor="start">组：finance</text><line x1="68" y1="82" x2="68" y2="92" class="line"/><polygon points="68,92 64,85 72,85" class="accent"/><rect x="8" y="92" width="120" height="48" class="box"/><text x="16" y="110" class="ink" font-size="14" text-anchor="start">身份 → filter</text><text x="16" y="132" class="mute" font-size="14" text-anchor="start">tenant · group</text><text x="164" y="46" class="brown" font-size="14" text-anchor="middle">ACL</text><line x1="164" y1="58" x2="164" y2="104" class="dash"/><line x1="164" y1="142" x2="164" y2="196" class="dash"/><line x1="128" y1="116" x2="184" y2="116" class="line"/><polygon points="184,116 177,112 177,120" class="accent"/><circle cx="222" cy="116" r="38" class="box"/><text x="222" y="108" class="ink" font-size="15" text-anchor="middle">ANN</text><text x="222" y="130" class="mute" font-size="14" text-anchor="middle">filtered</text><line x1="260" y1="104" x2="302" y2="84" class="line"/><polygon points="302,84 294,86 300,92" class="accent"/><rect x="302" y="46" width="90" height="72" class="box"/><text x="347" y="64" class="ink" font-size="15" text-anchor="middle">上下文</text><text x="347" y="84" class="mute" font-size="14" text-anchor="middle">仅允许片段</text><rect x="316" y="96" width="62" height="6" class="accent"/><rect x="302" y="132" width="90" height="72" class="box"/><text x="347" y="150" class="ink" font-size="14" text-anchor="middle">候选之外</text><text x="347" y="170" class="red" font-size="14" text-anchor="middle">C / D 排除</text><text x="347" y="190" class="mute" font-size="14" text-anchor="middle">A / B 保留</text><text x="8" y="214" class="red" font-size="14" text-anchor="start">后置过滤：top-k 已含无权内容</text></svg></div>
-<figcaption><b>ACL 闸门放在召回层。</b>权限作为文档元数据入库，查询时把身份翻译成过滤条件，在 ANN 前做 pre-filter，无权内容不进入候选集、上下文、缓存和日志。后置过滤会漏召回并扩大泄露面；撤权与越权用例要进回归。</figcaption>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="并排候选网格对比：pre-filter 在 ANN 前裁掉无权文档，7 格全部可用且无留痕；post-filter 先检索后过滤，无权 3 格已评分留痕，top-k 被挤占后只剩 4 格可用"><title>ACL 闸门前移：无权不进候选</title><text x="8" y="24" class="ink" font-size="16" text-anchor="start" font-weight="600">ACL 闸门前移：无权不进候选</text>
+<text x="8" y="50" class="ink" font-size="14" text-anchor="start" font-weight="600">pre-filter · 可用 7/7</text>
+<text x="208" y="50" class="ink" font-size="14" text-anchor="start" font-weight="600">post-filter · 可用 4/7</text>
+<text x="8" y="155" class="mute" font-size="14" text-anchor="start">灰格 3：无权 · 未进候选</text>
+<text x="8" y="177" class="mute" font-size="14" text-anchor="start">无留痕：日志/缓存干净</text>
+<text x="208" y="155" class="red" font-size="14" text-anchor="start">灰格 3：已评分 · 红条留痕</text>
+<text x="208" y="177" class="mute" font-size="14" text-anchor="start">空位 3：top-k 被挤掉</text>
+<text x="200" y="206" class="mute" font-size="14" text-anchor="middle">同一 10 格文档池 · 灰格同位</text>
+<text x="8" y="240" class="mute" font-size="14" text-anchor="start">先滤后检：少漏召回、零留痕</text>
+<rect x="8" y="62" width="32" height="32" rx="2" class="accent" opacity="0.82"/>
+<rect x="46" y="62" width="32" height="32" rx="2" class="accent" opacity="0.82"/>
+<rect x="84" y="62" width="32" height="32" rx="2" class="mute" opacity="0.40"/>
+<rect x="122" y="62" width="32" height="32" rx="2" class="accent" opacity="0.82"/>
+<rect x="160" y="62" width="32" height="32" rx="2" class="accent" opacity="0.82"/>
+<rect x="8" y="100" width="32" height="32" rx="2" class="accent" opacity="0.82"/>
+<rect x="46" y="100" width="32" height="32" rx="2" class="mute" opacity="0.40"/>
+<rect x="84" y="100" width="32" height="32" rx="2" class="accent" opacity="0.82"/>
+<rect x="122" y="100" width="32" height="32" rx="2" class="accent" opacity="0.82"/>
+<rect x="160" y="100" width="32" height="32" rx="2" class="mute" opacity="0.40"/>
+<rect x="208" y="62" width="32" height="32" rx="2" class="accent" opacity="0.82"/>
+<rect x="246" y="62" width="32" height="32" rx="2" class="accent" opacity="0.82"/>
+<rect x="284" y="62" width="32" height="32" rx="2" class="mute" opacity="0.40"/>
+<rect x="291" y="87" width="18" height="3" rx="1" class="red"/>
+<rect x="322" y="62" width="32" height="32" rx="2" class="dash"/>
+<rect x="360" y="62" width="32" height="32" rx="2" class="dash"/>
+<rect x="208" y="100" width="32" height="32" rx="2" class="accent" opacity="0.82"/>
+<rect x="246" y="100" width="32" height="32" rx="2" class="mute" opacity="0.40"/>
+<rect x="253" y="125" width="18" height="3" rx="1" class="red"/>
+<rect x="284" y="100" width="32" height="32" rx="2" class="accent" opacity="0.82"/>
+<rect x="322" y="100" width="32" height="32" rx="2" class="dash"/>
+<rect x="360" y="100" width="32" height="32" rx="2" class="mute" opacity="0.40"/>
+<rect x="367" y="125" width="18" height="3" rx="1" class="red"/></svg></div>
+<figcaption><b>ACL 闸门前移：无权不进候选。</b>ACL 权限随文档元数据入库。同一 10 格文档池，top-k=7，两种闸门位置。pre-filter 把身份翻译成过滤条件，与 ANN 检索一起执行：灰格（无权）不进候选，7 格全部可用，也不会进入上下文、缓存和日志。post-filter 先检索后过滤：灰格已进评分与 top-k，挤掉 3 个可用槽，只剩 4 格可用（漏召回），并在日志、缓存和 trace 留下痕迹（图中红条）。撤权与越权用例要进回归。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
