@@ -641,9 +641,9 @@ def build_topic(t: dict):
 {answer_details(q, root)}
 </div></li>""")
     body = f"""<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:{t['color']}">
+<article class="iv-article iv-category" style="--group:{t['color']}">
 <header class="iv-q-head iv-card-head">
-<nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li>主题</li><li aria-current="page">{esc(t['name'])}</li></ol></nav>
+<nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li aria-current="page">{esc(t['name'])}</li></ol></nav>
 <p class="iv-kicker">主题</p>
 <h1>{esc(t['name'])}</h1>
 <p class="iv-meta"><span class="iv-kind">{len(t['questions'])} 道题</span><span class="iv-min">{sum(1 for q in t['questions'] if q.answers)} 道附原文答案</span><span class="iv-min">{sum(1 for q in t['questions'] if q.know)} 道有本站要点</span></p>
@@ -751,7 +751,7 @@ def build_question(q: Question):
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="{root}index.html">目录</a></li>
 <li><a href="{root}topics/{t['id']}.html">{esc(t['name'])}</a></li>
-<li aria-current="page">第 {idx + 1} 题</li></ol></nav>
+<li aria-current="page">{inline(clip(q.text, 34))}</li></ol></nav>
 <h1 class="q-title{long}">{inline(q.text)}</h1>
 <p class="iv-meta">
 <span class="iv-kind">{'有答题要点' if q.know else '仅有原文链接'}</span>
@@ -868,7 +868,7 @@ def build_company(c: dict):
 </div>"""
 
     body = f"""<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category" style="--group:var(--ink)">
 <header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="{root}index.html">目录</a></li><li><a href="{root}companies.html">公司</a></li><li aria-current="page">{esc(c['short'])}</li></ol></nav>
 <p class="iv-kicker">{esc(c['category'])}</p>

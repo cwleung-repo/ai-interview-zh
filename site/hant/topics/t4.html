@@ -27,9 +27,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--t4)">
+<article class="iv-article iv-category" style="--group:var(--t4)">
 <header class="iv-q-head iv-card-head">
-<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li>主題</li><li aria-current="page">微調後訓練與對齊</li></ol></nav>
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li aria-current="page">微調後訓練與對齊</li></ol></nav>
 <p class="iv-kicker">主題</p>
 <h1>微調後訓練與對齊</h1>
 <p class="iv-meta"><span class="iv-kind">12 道題</span><span class="iv-min">11 道附原文答案</span><span class="iv-min">12 道有本站要點</span></p>
@@ -93,7 +93,7 @@ params = r·(d+k)  vs  全量 d·k</code></pre><p class="q-src">原文答案：<
 <h3><a class="q-link" href="../q/t4q5.html">比較 LoRA、prefix tuning、prompt tuning 與全量微調。分別何時選用？</a></h3>
 <div class="q-tags"><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/apple.html">Apple</a><span class="iv-tag">2 條原文答案</span></div>
 <details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
-<div class="q-answer-body"><p>全量微調改所有引數，效果上限最高、視訊記憶體最貴；LoRA 加低秩旁路，價效比最高、可多介面卡切換；prefix tuning 在每層前加可訓練字首向量，引數極少但占上下文、效果不穩；prompt tuning 只學輸入端的軟提示，最省但能力最弱。</p><ul><li>資料量 &lt;1 萬條、單任務：LoRA r=8–16 足夠；要極致效果且有多卡：全量。</li><li>多租戶/多工：每個任務一個 LoRA，基座共享，切換成本低。</li><li>Prefix/prompt tuning 適合分類、風格控制等輕量任務，生成品質通常不如 LoRA。</li><li>選擇還要看推理：LoRA 可合併，prefix 會佔 KV/上下文，prompt tuning 需要模型支援軟提示。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-fine-tuning-work" target="_blank" rel="noopener">微調是如何工作的？</a> · <a href="https://outcomeschool.com/blog/how-does-prefix-tuning-work" target="_blank" rel="noopener">Prefix Tuning 是如何工作的？</a></p></div></details>
+<div class="q-answer-body"><p>全量微調改所有引數，效果上限最高、視訊記憶體最貴；LoRA 加低秩旁路，價效比最高、可多介面卡切換；prefix tuning 在每層前加可訓練字首向量，引數極少但佔上下文、效果不穩；prompt tuning 只學輸入端的軟提示，最省但能力最弱。</p><ul><li>資料量 &lt;1 萬條、單任務：LoRA r=8–16 足夠；要極致效果且有多卡：全量。</li><li>多租戶/多工：每個任務一個 LoRA，基座共享，切換成本低。</li><li>Prefix/prompt tuning 適合分類、風格控制等輕量任務，生成品質通常不如 LoRA。</li><li>選擇還要看推理：LoRA 可合併，prefix 會佔 KV/上下文，prompt tuning 需要模型支援軟提示。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-fine-tuning-work" target="_blank" rel="noopener">微調是如何工作的？</a> · <a href="https://outcomeschool.com/blog/how-does-prefix-tuning-work" target="_blank" rel="noopener">Prefix Tuning 是如何工作的？</a></p></div></details>
 <details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 prompt tuning 引數最少就價效比最高，實際它在生成任務上常明顯落後於 LoRA。</p></li><li><p class="iv-wrong-a">把 prefix tuning 和 prompt tuning 當成同一種方法，只是叫法不同。</p></li></ul></div></details>
 </div></li><li class="q-item" data-filter-item data-search="什麼是災難性遺忘?微調時如何緩解?" data-cat="t4">
 <span class="q-num">07</span>

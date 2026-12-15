@@ -1704,3 +1704,28 @@ pre code { font-size: 1em; }
   .iv-related a, .iv-site-foot .footer-links a, .btn { min-height: 44px; display: inline-flex; align-items: center; }
   .iv-crumbs a { display: inline-flex; align-items: center; min-height: 32px; }
 }
+
+/* ---- BUILD c145b670345e loop findings ---- */
+.iv-question .iv-q-head h1.q-long { font-size: 44px; line-height: 1.1; }
+@media (max-width: 640px) {
+  .iv-question .iv-q-head h1.q-long { font-size: 32px; line-height: 1.18; }
+  .iv-card-head h1 { font-size: 52px; }
+  .iv-hero h1 { font-size: 64px; }
+}
+.iv-row-num { display: none; }
+.iv-row-link { grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 14px 4px; }
+.iv-row-title { font-size: 1.08rem; line-height: 1.55; }
+@media (max-width: 640px) {
+  .iv-row-link { grid-template-columns: minmax(0, 1fr); padding: 14px 4px; }
+  .iv-row-meta { grid-column: 1; }
+}
+.iv-article.iv-question { max-width: 780px; }
+.iv-article.iv-category { max-width: none; }
+.iv-prompt { margin-bottom: 32px; }
+.iv-answer-body { padding: 4px 20px 18px; }
+@media print {
+  details > summary { display: none !important; }
+  details > .iv-answer-body, details > .q-answer-body { display: block !important; }
+  .iv-answer, .q-answer { border-color: #bbb; background: #fff; }
+  html, body { background: #fff !important; }
+}

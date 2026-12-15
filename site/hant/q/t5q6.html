@@ -32,7 +32,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t5.html">評估與可觀測性</a></li>
-<li aria-current="page">第 7 題</li></ol></nav>
+<li aria-current="page">生產級 LLM 系統需要哪些可觀測性：traces、spans…</li></ol></nav>
 <h1 class="q-title q-long">生產級 LLM 系統需要哪些可觀測性：traces、spans、成本、回饋？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
@@ -56,7 +56,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-answer-body iv-prose"><ul><li>trace/span 模型：gateway → retrieval → rerank → LLM → postprocess，每段獨立計時與計費。</li><li>取樣：全量存後設資料，正文按比例取樣或脫敏後儲存。</li><li>成本要按租戶/功能拆分，否則無法定位“誰在燒錢”。</li><li>告警：錯誤率、p99、無答案率、judge 分數下滑、快取命中驟降。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼必須記錄檢索結果？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因為多數錯誤回答源於召回缺失或召回了錯誤文件；只存 prompt 與輸出無法區分是模型幻覺還是證據不足，也無法復現同一上下文。</p></div></details></li><li><p class="iv-follow-q"><strong>全量存正文有什麼問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">儲存成本隨流量線性增長，正文還含 PII 與商業機密，合規風險高；通常做法是後設資料全量、正文采樣加密儲存、按保留期自動清理。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼看一條回答是貴還是便宜？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按 span 累加 token 與單價，拆出檢索、重排、生成、評委各自佔比；再按租戶與功能聚合，才能定位是長上下文還是重試導致的成本。</p></div></details></li></ol></section>
+<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼必須記錄檢索結果？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因為多數錯誤回答源於召回缺失或召回了錯誤文件；只存 prompt 與輸出無法區分是模型幻覺還是證據不足，也無法復現同一上下文。</p></div></details></li><li><p class="iv-follow-q"><strong>全量存正文有什麼問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">儲存成本隨流量線性增長，正文還含 PII 與商業機密，合規風險高；通常做法是後設資料全量、正文採樣加密儲存、按保留期自動清理。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼看一條回答是貴還是便宜？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按 span 累加 token 與單價，拆出檢索、重排、生成、評委各自佔比；再按租戶與功能聚合，才能定位是長上下文還是重試導致的成本。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
 <details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只記錄最終回答與總耗時，出問題時無法區分是檢索缺失、prompt 變更還是生成幻覺。</p></li><li><p class="iv-wrong-a">把使用者點踩率當成唯一品質指標，不做切片與基線對比，指標漂移了也發現不了原因。而且沉默的大多數不會點踩。</p></li></ul></div></details></section>
