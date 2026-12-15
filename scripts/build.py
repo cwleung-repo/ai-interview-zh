@@ -524,6 +524,13 @@ def build_index():
                     f'<a class="iv-row-link" href="companies/{c["id"]}.html#q{qi}"><span class="iv-row-num">{n:03d}</span>'
                     f'<span class="iv-row-title">{inline(q["text"])}</span><span class="iv-row-meta">{meta}</span></a></li>'
                 )
+    lab_cards = "".join(
+        f'<li class="iv-card" style="--group:var(--lab-{["blue","brown-1","brown-2","brown-3"][i % 4]})">'
+        f'<div class="iv-card-top"><span class="iv-card-count">Lab {i + 1:02d}</span><span>交互</span></div>'
+        f'<h3 class="iv-card-name"><a href="labs/{lid}.html">{esc(title)}</a></h3>'
+        f'<p class="iv-card-sum">{esc(desc)}</p></li>'
+        for i, (lid, title, desc) in enumerate(LABS)
+    )
     all_items = "".join(rows)
 
     body = f"""<main id="main" class="iv-page" tabindex="-1">
@@ -564,6 +571,12 @@ def build_index():
 <section class="iv-section" id="all-items" data-group-block>
 <h2 class="iv-label">全部题目（{TOTAL_Q}）</h2>
 <ol class="iv-list">{all_items}</ol>
+</section>
+
+<section class="iv-section" id="labs-index">
+<h2 class="iv-label">交互可视化</h2>
+<p>拖动参数看机制：KV 缓存、微调显存、采样分布、吞吐 roofline、注意力热力图。</p>
+<ul class="iv-grid">{lab_cards}</ul>
 </section>
 
 <section class="iv-section" id="how-to">
@@ -705,9 +718,12 @@ def build_question(q: Question):
         f'<a href="{root}labs/{lid}.html">{esc(title)}</a>'
         for lid, title, _ in LABS if lid in lab_ids
     )
-    taught_extra = f"；动手推导时配合 {lab_links}" if lab_links else ""
+    if lab_links:
+        visual = f'动手推导时配合 {lab_links}；全部实验见 <a href="{root}labs.html">可视化实验室</a>'
+    else:
+        visual = f'想动手推导时，打开 <a href="{root}labs.html">可视化实验室</a>'
     taught_html = (f'<section class="iv-taught"><h2 class="iv-label">系统学习</h2>'
-                   f'<p>回到 <a href="{root}topics/{t["id"]}.html">{esc(t["name"])}</a> 主题页刷同类题{taught_extra}。</p></section>')
+                   f'<p>回到 <a href="{root}topics/{t["id"]}.html">{esc(t["name"])}</a> 主题页刷同类题；{visual}。</p></section>')
 
     related = "".join(
         f'<li><a href="{root}q/{r.id}.html">{inline(clip(r.text, 34))}</a></li>'
