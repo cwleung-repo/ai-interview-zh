@@ -545,6 +545,8 @@ def build_index():
 {stats_box()}
 </section>
 
+{viz_bars_block("题库覆盖", "按 10 个主题看通用题数量；原文答案与中文要点分开计数。", "条形长度 = 该主题的通用题数量。", [{"label": t["name"], "value": len(t["questions"])} for t in TOPICS])}
+
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">搜索公司 / 岗位 / 主题</label><input id="filterInput" type="search" placeholder="输入关键词（按 / 聚焦）" aria-label="搜索公司、岗位或主题"></div>
 <div class="iv-search-row">
@@ -616,6 +618,7 @@ def build_companies_index():
 <p class="iv-lede">多数公司页包含：公开报道的岗位与面试流程、按板块分组的公司专属题、以及这家公司会问到的通用题清单。</p></div>
 {stats_box()}
 </section>
+{viz_bars_block("公司题量 Top 10", "按公司专属题数量排序，看题库集中在哪些公司。", "条形长度 = 该公司专属题数。", [{"label": c["short"], "value": c["nq"]} for c in sorted(COMPANIES, key=lambda x: -x["nq"])[:10]])}
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">搜索公司或岗位</label><input id="filterInput" type="search" placeholder="输入关键词（按 / 聚焦）" aria-label="搜索公司或岗位"></div>
 <div class="iv-search-row"><span class="iv-count" id="filterCount" role="status" aria-live="polite">{len(COMPANIES)} / {len(COMPANIES)} 家</span></div>
@@ -651,6 +654,7 @@ def build_topic(t: dict):
 <p class="iv-meta"><span class="iv-kind">{len(t['questions'])} 道题</span><span class="iv-min">{sum(1 for q in t['questions'] if q.answers)} 道附原文答案</span><span class="iv-min">{sum(1 for q in t['questions'] if q.know)} 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">{esc(t['desc'])}</p>
+{viz_bars_block("本主题的答案覆盖", "题目数、原文答案链接数、中文要点数分开看。", "条形长度 = 相对最大值；不是题量占比。", [{"label": "题目", "value": len(t['questions'])}, {"label": "原文答案", "value": sum(1 for q in t['questions'] if q.answers)}, {"label": "中文要点", "value": sum(1 for q in t['questions'] if q.know)}])}
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">
@@ -666,6 +670,17 @@ def build_topic(t: dict):
 </main>"""
     (OUT / "topics" / f"{t['id']}.html").write_text(
         page(f"{t['name']} · 面试题 · {SITE_NAME}", f"{t['name']}：{t['desc']}", root, body), encoding="utf-8")
+
+
+def viz_bars_block(title: str, sub: str, note: str, items: list) -> str:
+    payload = json.dumps(items, ensure_ascii=False).replace("'", "&#39;")
+    return f"""<section class="iv-viz" data-viz="bars" data-bars='{payload}'>
+<h2 class="iv-label">{esc(title)}</h2>
+<p class="viz-sub">{esc(sub)}</p>
+<div class="viz-stage"></div>
+<div class="viz-controls"></div>
+<p class="viz-note">{esc(note)}</p>
+</section>"""
 
 
 def viz_block(q: Question) -> str:
@@ -896,6 +911,7 @@ def build_company(c: dict):
 <p class="iv-meta"><span class="iv-kind">{c['nq']} 道专属题</span><span class="iv-min">{c['ntopics']} 个板块</span><span class="iv-min">{know_count} 道有答题思路</span><span class="iv-min">{len(cross)} 道通用题</span></p>
 </header>
 {notes}
+{viz_bars_block("板块题量分布", "按这家公司公开报道的板块，看专属题集中在哪些方向。", "条形长度 = 该板块的题数。", [{"label": sec["name"], "value": len(sec["questions"])} for sec in c["sections"]])}
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
 <p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 {''.join(sections)}
@@ -963,6 +979,7 @@ def build_search():
 <p class="iv-lede">在 {TOTAL_Q} 道题里按关键词定位：模型名、技术名词、公司名都可以。数据在浏览器本地过滤，不会上传。</p></div>
 {stats_box()}
 </section>
+{viz_bars_block("按主题的题量", "搜索前先看题库分布；10 个主题的通用题数量。", "条形长度 = 该主题题数。", [{"label": t["name"], "value": len(t["questions"])} for t in TOPICS])}
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="searchInput">搜索 {TOTAL_Q} 道题</label><input id="searchInput" type="search" placeholder="例如：KV 缓存、DPO、提示注入、字节跳动" aria-label="搜索题目"></div>
 <div class="iv-search-row"><span class="iv-count" id="searchCount" role="status" aria-live="polite">输入关键词开始</span></div>
@@ -997,6 +1014,8 @@ def build_about():
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="index.html">目录</a></li><li aria-current="page">关于</li></ol></nav>
 <header class="iv-q-head"><p class="iv-kicker">About</p><h1>关于这个站点</h1>
 <p class="iv-lede">把一份 41 家公司、{TOTAL_Q} 道题的中文面经清单，做成可以按主题和公司两边翻的速查手册。</p></header>
+
+{viz_bars_block("内容构成", "题库、原文答案、中文长答各有多少。", "条形长度 = 条目数。", [{"label": "题库", "value": TOTAL_Q}, {"label": "通用题", "value": sum(len(t["questions"]) for t in TOPICS)}, {"label": "公司专属题", "value": sum(c["nq"] for c in COMPANIES)}, {"label": "原文答案链接", "value": 330}, {"label": "中文长答", "value": 119}])}
 
 <section class="iv-section"><h2 class="iv-label">内容从哪来</h2>
 <p>题目与公司信息来自 <a href="{REPO}" target="_blank" rel="noopener">ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn</a>（Apache-2.0），它是 <a href="{UPSTREAM}" target="_blank" rel="noopener">pallavi-shekhar/ai-engineering-interview-questions-company-wise</a> 的中文版。题目本身整理自公开报道的面试经历，不包含机密内容。</p>

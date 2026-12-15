@@ -209,5 +209,28 @@
     show(0);
   }
 
-  if (kind === "grpo") grpo(); else answerMap();
+  /* ---------------------------------------------------------- bar chart */
+  function bars() {
+    var data = [];
+    try { data = JSON.parse(host.getAttribute("data-bars") || "[]"); } catch (e) { data = []; }
+    if (!data.length) return answerMap();
+    var W = 560, H = 40 + data.length * 38, pad = 12, max = Math.max.apply(null, data.map(function (d) { return +d.value || 0; }).concat([1]));
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, role: "img" });
+    data.forEach(function (d, i) {
+      var y = 12 + i * 38;
+      var bw = (W - 190) * ((+d.value || 0) / max);
+      var lab = svgEl("text", { x: pad, y: y + 18, fill: "var(--ink)", "font-size": 12 });
+      lab.textContent = d.label;
+      svg.appendChild(lab);
+      svg.appendChild(svgEl("rect", { x: 150, y: y + 6, width: W - 190, height: 22, fill: "var(--bg-surface)", stroke: "var(--rule-soft)" }));
+      svg.appendChild(svgEl("rect", { x: 150, y: y + 6, width: Math.max(2, bw), height: 22, fill: i % 2 ? "var(--lab-brown-1, #8a5a2b)" : "var(--blueprint)" }));
+      var val = svgEl("text", { x: W - 8, y: y + 22, "text-anchor": "end", fill: "var(--ink-mute)", "font-size": 11 });
+      val.textContent = d.value;
+      svg.appendChild(val);
+    });
+    stage.innerHTML = "";
+    stage.appendChild(svg);
+  }
+
+  if (kind === "grpo") grpo(); else if (kind === "bars") bars(); else answerMap();
 })();
