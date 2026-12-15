@@ -8,8 +8,7 @@
 <meta name="description" content="写一个针对 API 的异步批处理器，支持并发限制、带抖动的重试和错误隔离。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=e37fff83a7">
-<link rel="stylesheet" href="../assets/viz.css?v=e37fff83a7">
+<link rel="stylesheet" href="../assets/site.css?v=ce89787cb9">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "写一个针对 API 的异步批处理器，支持并发限制、带抖动的重试和错误隔离。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "写一个针对 API 的异步批处理器，支持并发限制、带抖动的重试和错误隔离。", "acceptedAnswer": {"@type": "Answer", "text": "用 asyncio.Semaphore 限制并发，worker 池消费队列；每个任务包一层重试（指数退避 + 抖动，只重试可重试错误），用 gather(return_exceptions=True) 做错误隔离，最后汇总成功/失败并保证不丢任务。"}}]}</script></head>
@@ -48,14 +47,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="prompt" class="iv-label">题目</h2>
 <div class="iv-prompt-body"><p>写一个针对 API 的异步批处理器，支持并发限制、带抖动的重试和错误隔离。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
-</section>
-
-<section class="iv-viz" data-viz="answer-map" data-q="t9q7" data-flow="pipeline" data-fail="对所有错误一视同仁重试三次，4xx 参数错误会被反复放大，严重时会被对方风控直接封禁。">
-<h2 class="iv-label">可视化</h2>
-<p class="viz-sub">把完整回答拆成可点读的小节：先口述这一节，再走下一节。</p>
-<div class="viz-stage"></div>
-<div class="viz-controls"></div>
-<p class="viz-note">点任意小节跳到该段；上一节/下一节按顺序读。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -108,7 +99,6 @@ res = await asyncio.gather(*(call(i) for i in items), return_exceptions=True)</c
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/viz.js?v=e37fff83a7" defer></script>
-<script src="../assets/site.js?v=e37fff83a7" defer></script>
+<script src="../assets/site.js?v=ce89787cb9" defer></script>
 </body>
 </html>

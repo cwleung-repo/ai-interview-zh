@@ -8,8 +8,7 @@
 <meta name="description" content="提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=e37fff83a7">
-<link rel="stylesheet" href="../assets/viz.css?v=e37fff83a7">
+<link rel="stylesheet" href="../assets/site.css?v=ce89787cb9">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。", "acceptedAnswer": {"@type": "Answer", "text": "决策顺序：先用提示 + few-shot（小时级、零训练）；不够就上 RAG（知识频繁变、需要引用）；如果问题是“行为/格式/风格/领域语汇”而非“缺知识”，或者 RAG 的延迟/成本不可接受，才微调；最后才考虑继续预训练。成本上提示 \u003c RAG \u003c LoRA \u003c 全量，延迟上微调最低（可合并）、RAG 中等、长提示最高。"}}]}</script></head>
@@ -48,14 +47,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="prompt" class="iv-label">题目</h2>
 <div class="iv-prompt-body"><p>提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
-</section>
-
-<section class="iv-viz" data-viz="answer-map" data-q="t4q7" data-flow="facets" data-fail="以为把企业文档拿来微调就等于让模型记住了这些知识，可以不用检索，问法一变就露馅。">
-<h2 class="iv-label">可视化</h2>
-<p class="viz-sub">把完整回答拆成可点读的小节：先口述这一节，再走下一节。</p>
-<div class="viz-stage"></div>
-<div class="viz-controls"></div>
-<p class="viz-note">点任意小节跳到该段；上一节/下一节按顺序读。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,7 +92,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/viz.js?v=e37fff83a7" defer></script>
-<script src="../assets/site.js?v=e37fff83a7" defer></script>
+<script src="../assets/site.js?v=ce89787cb9" defer></script>
 </body>
 </html>

@@ -8,8 +8,7 @@
 <meta name="description" content="為擁有數千張表的數倉設計一個 Text-to-SQL 系統。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=e37fff83a7">
-<link rel="stylesheet" href="../assets/viz.css?v=e37fff83a7">
+<link rel="stylesheet" href="../assets/site.css?v=ce89787cb9">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為擁有數千張表的數倉設計一個 Text-to-SQL 系統。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為擁有數千張表的數倉設計一個 Text-to-SQL 系統。", "acceptedAnswer": {"@type": "Answer", "text": "Text-to-SQL 的難點不在生成 SQL，而在 schema 選擇與語義歧義。流程：檢索相關表/列（數千張表先裁剪到幾十張）→ 生成候選 SQL → 語法/權限校驗 → 沙箱執行 → 結果自檢（為空/異常時改寫）→ 返回帶解釋的結果。"}}]}</script></head>
@@ -48,14 +47,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="prompt" class="iv-label">題目</h2>
 <div class="iv-prompt-body"><p>為擁有數千張表的數倉設計一個 Text-to-SQL 系統。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
-</section>
-
-<section class="iv-viz" data-viz="answer-map" data-q="t8q6" data-flow="pipeline" data-fail="讓模型生成的 SQL 直接連生產庫執行，沒有隻讀賬號、超時與掃描量限制，一次誤查就可能拖垮數倉。">
-<h2 class="iv-label">視覺化</h2>
-<p class="viz-sub">把完整回答拆成可點讀的小節：先口述這一節，再走下一節。</p>
-<div class="viz-stage"></div>
-<div class="viz-controls"></div>
-<p class="viz-note">點任意小節跳到該段；上一節/下一節按順序讀。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,7 +91,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/viz.js?v=e37fff83a7" defer></script>
-<script src="../assets/site.js?v=e37fff83a7" defer></script>
+<script src="../assets/site.js?v=ce89787cb9" defer></script>
 </body>
 </html>

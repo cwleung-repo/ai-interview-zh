@@ -8,8 +8,7 @@
 <meta name="description" content="视觉语言模型如何把图像送进 LLM：投影器、交叉注意力，还是原生 token？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=e37fff83a7">
-<link rel="stylesheet" href="../assets/viz.css?v=e37fff83a7">
+<link rel="stylesheet" href="../assets/site.css?v=ce89787cb9">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "视觉语言模型如何把图像送进 LLM：投影器、交叉注意力，还是原生 token？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模态语音与音频 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "视觉语言模型如何把图像送进 LLM：投影器、交叉注意力，还是原生 token？", "acceptedAnswer": {"@type": "Answer", "text": "主流做法是“投影器 + 原生 token”：用视觉编码器（ViT/SigLIP）出 patch 特征，经 MLP/Resampler 投影到 LLM 的词嵌入空间，作为一段视觉 token 拼进序列。交叉注意力的变体（Flamingo）成本更低但生态少；原生 token 方案（LLaVA、Qwen-VL）训练简单、效果最好。"}}]}</script></head>
@@ -48,14 +47,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="prompt" class="iv-label">题目</h2>
 <div class="iv-prompt-body"><p>视觉语言模型如何把图像送进 LLM：投影器、交叉注意力，还是原生 token？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
-</section>
-
-<section class="iv-viz" data-viz="answer-map" data-q="t7q0" data-flow="pipeline" data-fail="认为换更大的视觉编码器就能解决 OCR 差，忽略分辨率、切图策略与位置编码才是主因。">
-<h2 class="iv-label">可视化</h2>
-<p class="viz-sub">把完整回答拆成可点读的小节：先口述这一节，再走下一节。</p>
-<div class="viz-stage"></div>
-<div class="viz-controls"></div>
-<p class="viz-note">点任意小节跳到该段；上一节/下一节按顺序读。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,7 +92,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/viz.js?v=e37fff83a7" defer></script>
-<script src="../assets/site.js?v=e37fff83a7" defer></script>
+<script src="../assets/site.js?v=ce89787cb9" defer></script>
 </body>
 </html>

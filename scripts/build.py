@@ -43,7 +43,7 @@ UPSTREAM = "https://github.com/pallavi-shekhar/ai-engineering-interview-question
 SCHOOL = "https://outcomeschool.com/program/ai-and-machine-learning"
 BUILD_DATE = date.today().isoformat()
 ASSET_V = hashlib.sha1(
-    b"".join((ROOT / "assets" / n).read_bytes() for n in ("site.css", "site.js", "viz.css", "viz.js"))
+    b"".join((ROOT / "assets" / n).read_bytes() for n in ("site.css", "site.js"))
 ).hexdigest()[:10]
 
 # --------------------------------------------------------------------------- meta
@@ -260,7 +260,6 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}assets/fonts/fonts.css">
 <link rel="stylesheet" href="{root}assets/site.css?v={ASSET_V}">
-<link rel="stylesheet" href="{root}assets/viz.css?v={ASSET_V}">
 <script>(function(){{var r=document.documentElement,s='';try{{s=localStorage.getItem('theme')||'';}}catch(_){{}}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));}})();</script>
 </head>
@@ -294,7 +293,6 @@ FOOTER = """<footer class="iv-site-foot">
 <p>{site} · {tag} · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 {date} · 静态站点，无追踪脚本。</p>
 </footer>
-{viz}
 <script src="{root}assets/site.js?v={ASSET_V}" defer></script>
 </body>
 </html>
@@ -312,8 +310,7 @@ def header_html(root: str, cur: str = "") -> str:
 def page(title: str, desc: str, root: str, body: str, cur: str = "", extra_head: str = "") -> str:
     head = HEAD.format(title=esc(title), desc=esc(desc), root=root, header=header_html(root, cur), ASSET_V=ASSET_V)
     head = head.replace("</head>", extra_head + "</head>")
-    viz_js = f'<script src="{root}assets/viz.js?v={ASSET_V}" defer></script>' if 'class="iv-viz"' in body else ''
-    foot = FOOTER.format(root=root, repo=REPO, upstream=UPSTREAM, site=SITE_NAME, tag=SITE_TAG, date=BUILD_DATE, viz=viz_js, ASSET_V=ASSET_V)
+    foot = FOOTER.format(root=root, repo=REPO, upstream=UPSTREAM, site=SITE_NAME, tag=SITE_TAG, date=BUILD_DATE, ASSET_V=ASSET_V)
     return head + body + foot
 
 
@@ -551,8 +548,6 @@ def build_index():
 {stats_box()}
 </section>
 
-{viz_bars_block("题库覆盖", "按 10 个主题看通用题数量。", "条形长度 = 该主题的通用题数量。", [{"label": t["name"], "value": len(t["questions"])} for t in TOPICS])}
-
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">搜索公司 / 岗位 / 主题</label><input id="filterInput" type="search" placeholder="输入关键词（按 / 聚焦）" aria-label="搜索公司、岗位或主题"></div>
 <div class="iv-search-row">
@@ -624,7 +619,6 @@ def build_companies_index():
 <p class="iv-lede">多数公司页包含：公开报道的岗位与面试流程、按板块分组的公司专属题、以及这家公司会问到的通用题清单。</p></div>
 {stats_box()}
 </section>
-{viz_bars_block("公司题量 Top 10", "按公司专属题数量排序，看题库集中在哪些公司。", "条形长度 = 该公司专属题数。", [{"label": c["short"], "value": c["nq"]} for c in sorted(COMPANIES, key=lambda x: -x["nq"])[:10]])}
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">搜索公司或岗位</label><input id="filterInput" type="search" placeholder="输入关键词（按 / 聚焦）" aria-label="搜索公司或岗位"></div>
 <div class="iv-search-row"><span class="iv-count" id="filterCount" role="status" aria-live="polite">{len(COMPANIES)} / {len(COMPANIES)} 家</span></div>
@@ -660,7 +654,6 @@ def build_topic(t: dict):
 <p class="iv-meta"><span class="iv-kind">{len(t['questions'])} 道题</span><span class="iv-min">{sum(1 for q in t['questions'] if q.answers)} 道附原文答案</span><span class="iv-min">{sum(1 for q in t['questions'] if q.know)} 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">{esc(t['desc'])}</p>
-{viz_bars_block("本主题的答案覆盖", "题目数、原文答案链接数、中文要点数分开看。", "条形长度 = 相对最大值；不是题量占比。", [{"label": "题目", "value": len(t['questions'])}, {"label": "原文答案", "value": sum(1 for q in t['questions'] if q.answers)}, {"label": "中文要点", "value": sum(1 for q in t['questions'] if q.know)}])}
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">
@@ -677,44 +670,6 @@ def build_topic(t: dict):
     (OUT / "topics" / f"{t['id']}.html").write_text(
         page(f"{t['name']} · 面试题 · {SITE_NAME}", f"{t['name']}：{t['desc']}", root, body), encoding="utf-8")
 
-
-def viz_bars_block(title: str, sub: str, note: str, items: list) -> str:
-    payload = json.dumps(items, ensure_ascii=False).replace("'", "&#39;")
-    return f"""<section class="iv-viz" data-viz="bars" data-bars='{payload}'>
-<h2 class="iv-label">{esc(title)}</h2>
-<p class="viz-sub">{esc(sub)}</p>
-<div class="viz-stage"></div>
-<div class="viz-controls"></div>
-<p class="viz-note">{esc(note)}</p>
-</section>"""
-
-
-def fail_text(q: Question) -> str:
-    know = q.know or {}
-    wrong = know.get("wrong")
-    if wrong:
-        return wrong[0] if isinstance(wrong, list) else str(wrong)
-    for point in know.get("points", []):
-        if any(k in point for k in ("否则", "没有", "失效", "省掉", "不查", "不设", "关掉")):
-            return point
-    return ""
-
-
-def viz_block(q: Question) -> str:
-    kind = "grpo" if q.id == "t4q2" else "answer-map"
-    if kind == "grpo":
-        sub = "同一道题采样 G 条回答 → 组内均值/标准差 → 优势；拖动 G 与通过率看信号怎么变。"
-        note = "组内全对或全错时 std=0，所有优势为 0；这就是 GRPO 白采样的一组。"
-    else:
-        sub = "把完整回答拆成可点读的小节：先口述这一节，再走下一节。"
-        note = "点任意小节跳到该段；上一节/下一节按顺序读。"
-    return f'''<section class="iv-viz" data-viz="{kind}" data-q="{q.id}" data-flow="{("pipeline" if q.topic_id in ("t2", "t3", "t6", "t7", "t8", "t9") else "facets")}" data-fail="{esc(fail_text(q))}">
-<h2 class="iv-label">可视化</h2>
-<p class="viz-sub">{sub}</p>
-<div class="viz-stage"></div>
-<div class="viz-controls"></div>
-<p class="viz-note">{note}</p>
-</section>'''
 
 def build_question(q: Question):
     root = "../"
@@ -816,8 +771,6 @@ def build_question(q: Question):
 <div class="iv-prompt-body"><p>{inline(q.text)}</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
-
-{viz_block(q)}
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -928,7 +881,6 @@ def build_company(c: dict):
 <p class="iv-meta"><span class="iv-kind">{c['nq']} 道专属题</span><span class="iv-min">{c['ntopics']} 个板块</span><span class="iv-min">{know_count} 道有答题思路</span><span class="iv-min">{len(cross)} 道通用题</span></p>
 </header>
 {notes}
-{viz_bars_block("板块题量分布", "按这家公司公开报道的板块，看专属题集中在哪些方向。", "条形长度 = 该板块的题数。", [{"label": sec["name"], "value": len(sec["questions"])} for sec in c["sections"]])}
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
 <p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 {''.join(sections)}
@@ -996,7 +948,6 @@ def build_search():
 <p class="iv-lede">在 {TOTAL_Q} 道题里按关键词定位：模型名、技术名词、公司名都可以。数据在浏览器本地过滤，不会上传。</p></div>
 {stats_box()}
 </section>
-{viz_bars_block("按主题的题量", "搜索前先看题库分布；10 个主题的通用题数量。", "条形长度 = 该主题题数。", [{"label": t["name"], "value": len(t["questions"])} for t in TOPICS])}
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="searchInput">搜索 {TOTAL_Q} 道题</label><input id="searchInput" type="search" placeholder="例如：KV 缓存、DPO、提示注入、字节跳动" aria-label="搜索题目"></div>
 <div class="iv-search-row"><span class="iv-count" id="searchCount" role="status" aria-live="polite">输入关键词开始</span></div>
@@ -1031,8 +982,6 @@ def build_about():
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="index.html">目录</a></li><li aria-current="page">关于</li></ol></nav>
 <header class="iv-q-head"><p class="iv-kicker">About</p><h1>关于这个站点</h1>
 <p class="iv-lede">把一份 41 家公司、{TOTAL_Q} 道题的中文面经清单，做成可以按主题和公司两边翻的速查手册。</p></header>
-
-{viz_bars_block("内容构成", "题库、原文答案、中文长答各有多少。", "条形长度 = 条目数。", [{"label": "题库", "value": TOTAL_Q}, {"label": "通用题", "value": sum(len(t["questions"]) for t in TOPICS)}, {"label": "公司专属题", "value": sum(c["nq"] for c in COMPANIES)}, {"label": "原文答案链接", "value": 330}, {"label": "中文长答", "value": 119}])}
 
 <section class="iv-section"><h2 class="iv-label">内容从哪来</h2>
 <p>题目与公司信息来自 <a href="{REPO}" target="_blank" rel="noopener">ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn</a>（Apache-2.0），它是 <a href="{UPSTREAM}" target="_blank" rel="noopener">pallavi-shekhar/ai-engineering-interview-questions-company-wise</a> 的中文版。题目本身整理自公开报道的面试经历，不包含机密内容。</p>
@@ -1086,7 +1035,7 @@ def build_assets():
     import shutil
     (OUT / "assets").mkdir(parents=True, exist_ok=True)
     (OUT / "assets" / "fonts").mkdir(parents=True, exist_ok=True)
-    for name in ("site.css", "viz.css", "viz.js", "site.js", "search.js", "lab-kv.js", "lab-finetune.js", "lab-sampling.js", "lab-roofline.js", "lab-attention.js"):
+    for name in ("site.css", "site.js", "search.js", "lab-kv.js", "lab-finetune.js", "lab-sampling.js", "lab-roofline.js", "lab-attention.js"):
         shutil.copyfile(ROOT / "assets" / name, OUT / "assets" / name)
     shutil.copyfile(ROOT / "assets" / "fonts" / "fonts.css", OUT / "assets" / "fonts" / "fonts.css")
     for f in (ROOT / "assets" / "fonts").glob("*.woff2"):

@@ -8,8 +8,7 @@
 <meta name="description" content="在推理服务中比较 FP16、BF16、FP8、INT8、INT4 与 FP4。每往下降一档会坏在哪里？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=e37fff83a7">
-<link rel="stylesheet" href="../assets/viz.css?v=e37fff83a7">
+<link rel="stylesheet" href="../assets/site.css?v=ce89787cb9">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在推理服务中比较 FP16、BF16、FP8、INT8、INT4 与 FP4。每往下降一档会坏在哪里？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在推理服务中比较 FP16、BF16、FP8、INT8、INT4 与 FP4。每往下降一档会坏在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "FP16 动态范围小、易溢出；BF16 与 FP32 同指数范围，训练首选；FP8（E4M3 权重/激活、E5M2 梯度）在 H100 上翻倍算力；INT8 需要逐通道 scale；INT4/NF4 一般只压权重、配 group scale；FP4（NVFP4）靠块级缩放，精度损失最大但显存最省。"}}]}</script></head>
@@ -48,14 +47,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="prompt" class="iv-label">题目</h2>
 <div class="iv-prompt-body"><p>在推理服务中比较 FP16、BF16、FP8、INT8、INT4 与 FP4。每往下降一档会坏在哪里？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
-</section>
-
-<section class="iv-viz" data-viz="answer-map" data-q="t1q5" data-flow="facets" data-fail="量化一定能同时降低显存、提升算力，而且对输出质量几乎没有影响，可以无脑全量开启。">
-<h2 class="iv-label">可视化</h2>
-<p class="viz-sub">把完整回答拆成可点读的小节：先口述这一节，再走下一节。</p>
-<div class="viz-stage"></div>
-<div class="viz-controls"></div>
-<p class="viz-note">点任意小节跳到该段；上一节/下一节按顺序读。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -102,7 +93,6 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre></div></
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/viz.js?v=e37fff83a7" defer></script>
-<script src="../assets/site.js?v=e37fff83a7" defer></script>
+<script src="../assets/site.js?v=ce89787cb9" defer></script>
 </body>
 </html>

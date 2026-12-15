@@ -8,8 +8,7 @@
 <meta name="description" content="為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=e37fff83a7">
-<link rel="stylesheet" href="../assets/viz.css?v=e37fff83a7">
+<link rel="stylesheet" href="../assets/site.css?v=ce89787cb9">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？", "acceptedAnswer": {"@type": "Answer", "text": "Pre-LN 把歸一化放在子層之前，殘差路徑上是一條幹淨的恆等通路，梯度可以直達底層，因此訓練穩定、對 warmup 不敏感，深層模型才能訓得起來。RMSNorm 去掉均值中心化、只除以均方根，少一次減法和求均值，速度更快、效果相當。"}}]}</script></head>
@@ -48,14 +47,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="prompt" class="iv-label">題目</h2>
 <div class="iv-prompt-body"><p>為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
-</section>
-
-<section class="iv-viz" data-viz="answer-map" data-q="t0q13" data-flow="facets" data-fail="RMSNorm 比 LayerNorm 多算一次均值，所以更慢，但數值上會更穩定一些。">
-<h2 class="iv-label">視覺化</h2>
-<p class="viz-sub">把完整回答拆成可點讀的小節：先口述這一節，再走下一節。</p>
-<div class="viz-stage"></div>
-<div class="viz-controls"></div>
-<p class="viz-note">點任意小節跳到該段；上一節/下一節按順序讀。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -102,7 +93,6 @@ RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/viz.js?v=e37fff83a7" defer></script>
-<script src="../assets/site.js?v=e37fff83a7" defer></script>
+<script src="../assets/site.js?v=ce89787cb9" defer></script>
 </body>
 </html>
