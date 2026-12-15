@@ -14,7 +14,7 @@ import json
 import re
 from datetime import date
 from pathlib import Path
-from viz_figs import figure, topic_figure, company_figure, index_figure, about_figure, search_figure
+from viz_figs import figure, topic_figure, company_figure, index_figure, about_figure, search_figure, companies_figure
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "site"
@@ -624,6 +624,7 @@ def build_companies_index():
 <p class="iv-lede">多数公司页包含：公开报道的岗位与面试流程、按板块分组的公司专属题、以及这家公司会问到的通用题清单。</p></div>
 {stats_box()}
 </section>
+{companies_figure()}
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">搜索公司或岗位</label><input id="filterInput" type="search" placeholder="输入关键词（按 / 聚焦）" aria-label="搜索公司或岗位"></div>
 <div class="iv-search-row"><span class="iv-count" id="filterCount" role="status" aria-live="polite">{len(COMPANIES)} / {len(COMPANIES)} 家</span></div>
