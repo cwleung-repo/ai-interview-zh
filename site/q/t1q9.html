@@ -8,8 +8,8 @@
 <meta name="description" content="做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为一个 70B 模型每秒能产生多少 token？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3e3dfe4451">
-<link rel="stylesheet" href="../assets/qfig.css?v=3e3dfe4451">
+<link rel="stylesheet" href="../assets/site.css?v=83f436d025">
+<link rel="stylesheet" href="../assets/qfig.css?v=83f436d025">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为一个 70B 模型每秒能产生多少 token？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为一个 70B 模型每秒能产生多少 token？", "acceptedAnswer": {"@type": "Answer", "text": "batch=1 的 decode 是纯带宽题：每 token 要把 140 GB 权重读一遍，H100 的 3.35 TB/s 理论极限约 24 token/s，实际 15–20 token/s。算力根本不是瓶颈——这也说明为什么量化能近乎线性提速。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="H100 batch=1 的带宽除法与 bf16、INT8、INT4 上限"><title>一次 token 一遍权重</title>
-<text x="10" y="22" class="ink" font-size="14" text-anchor="start">batch=1：读一遍 140 GB，出一个 token</text>
+<text x="10" y="22" class="ink" font-size="16" text-anchor="start" font-weight="700">batch=1：读一遍 140 GB，出一个 token</text>
 <rect x="10" y="34" width="308" height="36" class="box"/>
 <text x="164" y="58" class="ink" font-size="15" text-anchor="middle">3.35 TB/s ÷ 140 GB ≈ 24 tok/s</text>
 <text x="10" y="94" class="mute" font-size="14" text-anchor="start">算术强度 ≈ 1，远低于 H100 拐点 295</text>
@@ -118,6 +118,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3e3dfe4451" defer></script>
+<script src="../assets/site.js?v=83f436d025" defer></script>
 </body>
 </html>

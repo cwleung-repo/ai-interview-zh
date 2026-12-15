@@ -8,8 +8,8 @@
 <meta name="description" content="在推理服务中比较 FP16、BF16、FP8、INT8、INT4 与 FP4。每往下降一档会坏在哪里？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3e3dfe4451">
-<link rel="stylesheet" href="../assets/qfig.css?v=3e3dfe4451">
+<link rel="stylesheet" href="../assets/site.css?v=83f436d025">
+<link rel="stylesheet" href="../assets/qfig.css?v=83f436d025">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在推理服务中比较 FP16、BF16、FP8、INT8、INT4 与 FP4。每往下降一档会坏在哪里？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在推理服务中比较 FP16、BF16、FP8、INT8、INT4 与 FP4。每往下降一档会坏在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "FP16 动态范围小、易溢出；BF16 与 FP32 同指数范围，训练首选；FP8（E4M3 权重/激活、E5M2 梯度）在 H100 上翻倍算力；INT8 需要逐通道 scale；INT4/NF4 一般只压权重、配 group scale；FP4（NVFP4）靠块级缩放，精度损失最大但显存最省。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="推理精度阶梯：每参数字节数与主要风险"><title>精度阶梯：字节减半，风险换档</title>
-<text x="8" y="22" class="ink" font-size="14" text-anchor="start">格式</text>
+<text x="8" y="22" class="ink" font-size="16" text-anchor="start" font-weight="700">格式</text>
 <text x="96" y="22" class="ink" font-size="14" text-anchor="start">字节</text>
 <text x="234" y="22" class="ink" font-size="14" text-anchor="start">主要风险</text>
 <rect x="8" y="34" width="82" height="22" class="box" opacity="0.55"/>
@@ -142,6 +142,6 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre></div></
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3e3dfe4451" defer></script>
+<script src="../assets/site.js?v=83f436d025" defer></script>
 </body>
 </html>

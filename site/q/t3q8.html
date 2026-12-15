@@ -8,8 +8,8 @@
 <meta name="description" content="什么能让 agent 循环正确终止？如何限制成本和步数？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3e3dfe4451">
-<link rel="stylesheet" href="../assets/qfig.css?v=3e3dfe4451">
+<link rel="stylesheet" href="../assets/site.css?v=83f436d025">
+<link rel="stylesheet" href="../assets/qfig.css?v=83f436d025">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么能让 agent 循环正确终止？如何限制成本和步数？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么能让 agent 循环正确终止？如何限制成本和步数？", "acceptedAnswer": {"@type": "Answer", "text": "终止条件要显式：任务完成信号（模型输出 final answer）、达到最大步数、预算耗尽、连续无进展、或触发人工升级。成本控制靠步数上限 + token 预算 + 工具调用配额 + 超时，并在每一步检查是否还值得继续。"}}]}</script></head>
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3e3dfe4451" defer></script>
+<script src="../assets/site.js?v=83f436d025" defer></script>
 </body>
 </html>

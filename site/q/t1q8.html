@@ -8,8 +8,8 @@
 <meta name="description" content="什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3e3dfe4451">
-<link rel="stylesheet" href="../assets/qfig.css?v=3e3dfe4451">
+<link rel="stylesheet" href="../assets/site.css?v=83f436d025">
+<link rel="stylesheet" href="../assets/qfig.css?v=83f436d025">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？", "acceptedAnswer": {"@type": "Answer", "text": "TTFT 是首 token 延迟（排队 + prefill），TPOT 是每输出 token 的平均时间，ITL 是相邻 token 间隔（用户感知的“流畅度”），吞吐是单位时间服务的 token 数。核心权衡：batch 越大吞吐越高但 TPOT/ITL 越差；chunked prefill 用 TTFT 换 ITL 平稳。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="一次请求的时间线：TTFT 从请求发出到首 token，覆盖 prefill；ITL 是相邻两个 decode token 的间隔"><title>TTFT 在头，ITL 在缝</title>
-<text x="14" y="32" class="ink" font-size="14" text-anchor="start">一次请求的时间线</text>
+<text x="14" y="32" class="ink" font-size="16" text-anchor="start" font-weight="700">一次请求的时间线</text>
 <text x="82" y="70" class="ink" font-size="14" text-anchor="middle">TTFT</text>
 <line x1="20" y1="86" x2="144" y2="86" class="line"/>
 <line x1="20" y1="79" x2="20" y2="93" class="line"/>
@@ -122,6 +122,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3e3dfe4451" defer></script>
+<script src="../assets/site.js?v=83f436d025" defer></script>
 </body>
 </html>

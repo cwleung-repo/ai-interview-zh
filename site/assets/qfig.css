@@ -131,3 +131,20 @@
 .qfig svg text { font-family: var(--font-mono); }
 
 .qfig svg { display: block; width: 100%; height: auto; max-width: 560px; margin-left: auto; margin-right: auto; }
+
+/* Theme-normalize legacy inline palette to semantic tokens. */
+.qfig svg [fill="#111111"] { fill: var(--ink) !important; }
+.qfig svg [stroke="#111111"] { stroke: var(--ink) !important; }
+.qfig svg [fill="#6b6b6b"] { fill: var(--ink-mute) !important; }
+.qfig svg [stroke="#6b6b6b"] { stroke: var(--ink-mute) !important; }
+.qfig svg [fill="#3553ff"] { fill: var(--blueprint) !important; }
+.qfig svg [stroke="#3553ff"] { stroke: var(--blueprint) !important; }
+.qfig svg [fill="#b0344d"] { fill: var(--wrong, #b0344d) !important; }
+.qfig svg [stroke="#b0344d"] { stroke: var(--wrong, #b0344d) !important; }
+.qfig svg [fill="#8a5a2b"] { fill: var(--lab-brown-1, #8a5a2b) !important; }
+.qfig svg [stroke="#8a5a2b"] { stroke: var(--lab-brown-1, #8a5a2b) !important; }
+.qfig svg rect[fill="#ffffff"], .qfig svg polygon[fill="#ffffff"], .qfig svg circle[fill="#ffffff"] { fill: var(--bg-surface) !important; }
+.qfig svg { max-width: 560px !important; }
+@media (max-width: 640px) {
+  .qfig svg { width: calc(100% + 16px); margin-left: -8px; margin-right: -8px; max-width: none !important; }
+}

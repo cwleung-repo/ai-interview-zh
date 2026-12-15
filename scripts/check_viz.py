@@ -33,6 +33,13 @@ for qid in required:
         texts = len(re.findall(r"<text", svg))
         if texts < 3:
             bad.append((qid, f"only {texts} labels"))
+        if not re.search(r'<text[^>]*font-size="1[6-9]"', svg):
+            bad.append((qid, "no 16+ in-canvas title"))
+        allowed_hex = {"#111111", "#ffffff", "#fff", "#6b6b6b", "#3553ff", "#b0344d", "#8a5a2b"}
+        used_hex = set(re.findall(r'(?:fill|stroke)="(#[0-9a-fA-F]{3,6})"', svg))
+        unknown_hex = sorted(used_hex - allowed_hex)
+        if unknown_hex:
+            bad.append((qid, "hardcoded palette: " + ",".join(unknown_hex)))
         h = hashlib.sha1(re.sub(r"\s+", "", svg).encode()).hexdigest()
         if h in hashes:
             bad.append((qid, "duplicate of " + hashes[h]))
