@@ -35,3 +35,9 @@
 - WCAG contrast: https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html
 - Data to Viz caveats: https://www.data-to-viz.com/caveats.html
 - Distill / Ciechanowski / AI Engineering from Scratch reference teardowns: https://distill.pub/2017/momentum/ , https://ciechanow.ski/gears/ , https://www.aiengineeringfromscratch.com/inside-an-ai-agent
+
+## 实现门
+
+- 390 px 宽屏上，14-unit 标签至少渲染 12 CSS px；移动端 SVG 允许向两侧各借 8 px。
+- 旧的内联色值必须经 `qfig.css` 映射到主题 token；亮色与暗色主题都要验。
+- 每张图的第一行文字是 16-unit、700 重量的结论标题，不靠图外的“图示”标签。
