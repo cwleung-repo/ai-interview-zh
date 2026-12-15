@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
 <p class="qfig-sub">一張圖看懂這道題的機制。</p>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="分塊預填充：不分塊時 32k prompt 佔滿一步、decode 停擺；分塊後每步先跑一小片 decode，再用剩餘預算跑一塊 prefill，始終不超預算">
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="分塊預填充：不分塊時 32k prompt 佔滿一步、decode 停擺；分塊後每步先跑一小片 decode，再用剩餘預算跑一塊 prefill，始終不超預算"><title>長 prefill 切片，decode 不再等</title>
 <rect x="20" y="132" width="40" height="64" class="box" opacity="0.45"/>
 <rect x="68" y="132" width="40" height="64" class="box" opacity="0.45"/>
 <rect x="116" y="132" width="40" height="64" class="box" opacity="0.45"/>
