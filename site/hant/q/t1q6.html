@@ -8,8 +8,8 @@
 <meta name="description" content="比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=20261215-viz2">
-<link rel="stylesheet" href="../assets/viz.css?v=20261215-viz2">
+<link rel="stylesheet" href="../assets/site.css?v=e37fff83a7">
+<link rel="stylesheet" href="../assets/viz.css?v=e37fff83a7">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？", "acceptedAnswer": {"@type": "Answer", "text": "張量並行切矩陣、走 NVLink，適合節點內；流水線並行切層、跨節點，有氣泡；資料並行複製模型、同步梯度，最外層；序列並行切序列維，配合長上下文；專家並行切 MoE 專家，靠 all-to-all。真實訓練是 TP×PP×DP（×EP）的組合。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<section class="iv-viz" data-viz="answer-map" data-q="t1q6">
+<section class="iv-viz" data-viz="answer-map" data-q="t1q6" data-flow="facets" data-fail="張量並行可以隨便跨節點部署，只要跨機網路頻寬足夠高，通訊延遲就不會成為訓練瓶頸。">
 <h2 class="iv-label">視覺化</h2>
 <p class="viz-sub">把完整回答拆成可點讀的小節：先口述這一節，再走下一節。</p>
 <div class="viz-stage"></div>
@@ -100,7 +100,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/viz.js?v=20261215-viz2" defer></script>
-<script src="../assets/site.js?v=20261215-viz2" defer></script>
+<script src="../assets/viz.js?v=e37fff83a7" defer></script>
+<script src="../assets/site.js?v=e37fff83a7" defer></script>
 </body>
 </html>

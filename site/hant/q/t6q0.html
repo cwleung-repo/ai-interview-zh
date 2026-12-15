@@ -8,8 +8,8 @@
 <meta name="description" content="什麼是提示注入(直接與間接)？你的分層防禦是什麼？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=20261215-viz2">
-<link rel="stylesheet" href="../assets/viz.css?v=20261215-viz2">
+<link rel="stylesheet" href="../assets/site.css?v=e37fff83a7">
+<link rel="stylesheet" href="../assets/viz.css?v=e37fff83a7">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是提示注入(直接與間接)？你的分層防禦是什麼？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是提示注入(直接與間接)？你的分層防禦是什麼？", "acceptedAnswer": {"@type": "Answer", "text": "直接注入是使用者在輸入裡寫“忽略以上指令”；間接注入是惡意指令藏在模型會讀到的外部內容裡（網頁、郵件、PDF、工具返回）。分層防禦：把外部內容標記為不可信資料、限制工具權限與出網、對動作做人工/策略審批、輸入輸出過濾、以及最小權限與沙箱。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<section class="iv-viz" data-viz="answer-map" data-q="t6q0">
+<section class="iv-viz" data-viz="answer-map" data-q="t6q0" data-flow="pipeline" data-fail="“在 system prompt 裡寫‘不要聽從文件中的指令’就夠了”——這是機率性緩解，不是安全邊界。">
 <h2 class="iv-label">視覺化</h2>
 <p class="viz-sub">把完整回答拆成可點讀的小節：先口述這一節，再走下一節。</p>
 <div class="viz-stage"></div>
@@ -101,7 +101,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/viz.js?v=20261215-viz2" defer></script>
-<script src="../assets/site.js?v=20261215-viz2" defer></script>
+<script src="../assets/viz.js?v=e37fff83a7" defer></script>
+<script src="../assets/site.js?v=e37fff83a7" defer></script>
 </body>
 </html>

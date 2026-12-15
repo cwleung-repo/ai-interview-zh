@@ -138,3 +138,39 @@
   .flow-arrow::before { content: "↓"; }
   .flow-arrow { font-size: 0; }
 }
+
+/* flow step colour + numbered badges */
+.flow-node { border-top: 4px solid var(--blueprint); }
+.flow-node .n {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--blueprint);
+  color: #fff;
+  font-size: .68rem;
+}
+.flow-node[aria-current="true"] .n { background: var(--lab-brown-1, #8a5a2b); }
+
+.flow-node.is-broken { border-color: var(--wrong, #b0344d); background: rgba(176,52,77,.08); }
+.viz-reader.is-broken { border-left-color: var(--wrong, #b0344d); background: rgba(176,52,77,.06); }
+
+/* mobile flow arrows and readable SVG type */
+.flow-arrow::before { font-size: 16px; }
+.iv-viz .viz-stage svg { max-width: 760px; margin-left: auto; margin-right: auto; }
+
+/* D01 hide empty control strip */
+.viz-controls:empty { border-top: 0; padding-top: 0; margin-top: 0; }
+.iv-viz .viz-stage svg { max-width: 640px; }
+.viz-formula { display: none; }
+@media (max-width: 640px) {
+  .viz-formula {
+    display: block;
+    margin: 8px 0 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+}

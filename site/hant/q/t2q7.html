@@ -8,8 +8,8 @@
 <meta name="description" content="設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=20261215-viz2">
-<link rel="stylesheet" href="../assets/viz.css?v=20261215-viz2">
+<link rel="stylesheet" href="../assets/site.css?v=e37fff83a7">
+<link rel="stylesheet" href="../assets/viz.css?v=e37fff83a7">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。", "acceptedAnswer": {"@type": "Answer", "text": "權限必須在檢索層強制，而不是在 prompt 裡叮囑模型：文件入庫時寫入 ACL 後設資料，查詢時把使用者身份轉成過濾條件（租戶、組、密級），在向量庫做 pre-filter 或後置校驗，生成前再逐條核對權限，並記錄審計日誌。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<section class="iv-viz" data-viz="answer-map" data-q="t2q7">
+<section class="iv-viz" data-viz="answer-map" data-q="t2q7" data-flow="pipeline" data-fail="把使用者權限寫進 system prompt 讓模型自己過濾——提示注入可以繞過，且模型無法驗證文件 ACL。">
 <h2 class="iv-label">視覺化</h2>
 <p class="viz-sub">把完整回答拆成可點讀的小節：先口述這一節，再走下一節。</p>
 <div class="viz-stage"></div>
@@ -100,7 +100,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/viz.js?v=20261215-viz2" defer></script>
-<script src="../assets/site.js?v=20261215-viz2" defer></script>
+<script src="../assets/viz.js?v=e37fff83a7" defer></script>
+<script src="../assets/site.js?v=e37fff83a7" defer></script>
 </body>
 </html>

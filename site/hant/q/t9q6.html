@@ -8,8 +8,8 @@
 <meta name="description" content="實現一個令牌桶限流器，然後讓它分散式化。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=20261215-viz2">
-<link rel="stylesheet" href="../assets/viz.css?v=20261215-viz2">
+<link rel="stylesheet" href="../assets/site.css?v=e37fff83a7">
+<link rel="stylesheet" href="../assets/viz.css?v=e37fff83a7">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現一個令牌桶限流器，然後讓它分散式化。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現一個令牌桶限流器，然後讓它分散式化。", "acceptedAnswer": {"@type": "Answer", "text": "令牌桶：桶容量 C，按速率 r 補充令牌，請求取 1 個令牌，取不到就拒絕或排隊。分散式版把桶狀態放 Redis，用 Lua 指令碼原子地“按時間差補桶 + 扣減”，避免併發競態。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<section class="iv-viz" data-viz="answer-map" data-q="t9q6">
+<section class="iv-viz" data-viz="answer-map" data-q="t9q6" data-flow="pipeline" data-fail="用固定視窗計數替代令牌桶，視窗邊界會出現雙倍突發，跨視窗流量不受容量約束，突發保護形同虛設。">
 <h2 class="iv-label">視覺化</h2>
 <p class="viz-sub">把完整回答拆成可點讀的小節：先口述這一節，再走下一節。</p>
 <div class="viz-stage"></div>
@@ -110,7 +110,7 @@ return 1</code></pre></div></details>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/viz.js?v=20261215-viz2" defer></script>
-<script src="../assets/site.js?v=20261215-viz2" defer></script>
+<script src="../assets/viz.js?v=e37fff83a7" defer></script>
+<script src="../assets/site.js?v=e37fff83a7" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=20261215-viz2">
-<link rel="stylesheet" href="../assets/viz.css?v=20261215-viz2">
+<link rel="stylesheet" href="../assets/site.css?v=e37fff83a7">
+<link rel="stylesheet" href="../assets/viz.css?v=e37fff83a7">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。", "acceptedAnswer": {"@type": "Answer", "text": "RoPE 把 q、k 按位置旋轉一個角度，使內積只與相對位置有關。要超出訓練長度，位置插值把位置索引按 1/s 壓縮排訓練區間；YaRN 進一步做 NTK-aware 的基頻調整、分段縮放和注意力溫度修正，少量微調即可擴到 32k–128k。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<section class="iv-viz" data-viz="answer-map" data-q="t0q7">
+<section class="iv-viz" data-viz="answer-map" data-q="t0q7" data-flow="facets" data-fail="把 max_position_embeddings 調大就能支援長上下文，不需要改 rope scaling。">
 <h2 class="iv-label">視覺化</h2>
 <p class="viz-sub">把完整回答拆成可點讀的小節：先口述這一節，再走下一節。</p>
 <div class="viz-stage"></div>
@@ -102,7 +102,7 @@ q&#x27;ᵀk&#x27; = qᵀ R(θ, n-m) k   → 只依賴相對位置 n-m</code></pr
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/viz.js?v=20261215-viz2" defer></script>
-<script src="../assets/site.js?v=20261215-viz2" defer></script>
+<script src="../assets/viz.js?v=e37fff83a7" defer></script>
+<script src="../assets/site.js?v=e37fff83a7" defer></script>
 </body>
 </html>

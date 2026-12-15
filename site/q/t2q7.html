@@ -8,8 +8,8 @@
 <meta name="description" content="设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=20261215-viz2">
-<link rel="stylesheet" href="../assets/viz.css?v=20261215-viz2">
+<link rel="stylesheet" href="../assets/site.css?v=e37fff83a7">
+<link rel="stylesheet" href="../assets/viz.css?v=e37fff83a7">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。", "acceptedAnswer": {"@type": "Answer", "text": "权限必须在检索层强制，而不是在 prompt 里叮嘱模型：文档入库时写入 ACL 元数据，查询时把用户身份转成过滤条件（租户、组、密级），在向量库做 pre-filter 或后置校验，生成前再逐条核对权限，并记录审计日志。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<section class="iv-viz" data-viz="answer-map" data-q="t2q7">
+<section class="iv-viz" data-viz="answer-map" data-q="t2q7" data-flow="pipeline" data-fail="把用户权限写进 system prompt 让模型自己过滤——提示注入可以绕过，且模型无法验证文档 ACL。">
 <h2 class="iv-label">可视化</h2>
 <p class="viz-sub">把完整回答拆成可点读的小节：先口述这一节，再走下一节。</p>
 <div class="viz-stage"></div>
@@ -100,7 +100,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/viz.js?v=20261215-viz2" defer></script>
-<script src="../assets/site.js?v=20261215-viz2" defer></script>
+<script src="../assets/viz.js?v=e37fff83a7" defer></script>
+<script src="../assets/site.js?v=e37fff83a7" defer></script>
 </body>
 </html>

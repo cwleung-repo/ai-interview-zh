@@ -8,6 +8,7 @@ monospace metadata, collapsible answers.
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -41,7 +42,9 @@ REPO = "https://github.com/ninetyhe-90/ai-engineering-interview-questions-compan
 UPSTREAM = "https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise"
 SCHOOL = "https://outcomeschool.com/program/ai-and-machine-learning"
 BUILD_DATE = date.today().isoformat()
-ASSET_V = "20261215-viz2"
+ASSET_V = hashlib.sha1(
+    b"".join((ROOT / "assets" / n).read_bytes() for n in ("site.css", "site.js", "viz.css", "viz.js"))
+).hexdigest()[:10]
 
 # --------------------------------------------------------------------------- meta
 
@@ -291,7 +294,7 @@ FOOTER = """<footer class="iv-site-foot">
 <p>{site} · {tag} · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 {date} · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="{root}assets/viz.js?v={ASSET_V}" defer></script>
+{viz}
 <script src="{root}assets/site.js?v={ASSET_V}" defer></script>
 </body>
 </html>
@@ -309,7 +312,8 @@ def header_html(root: str, cur: str = "") -> str:
 def page(title: str, desc: str, root: str, body: str, cur: str = "", extra_head: str = "") -> str:
     head = HEAD.format(title=esc(title), desc=esc(desc), root=root, header=header_html(root, cur), ASSET_V=ASSET_V)
     head = head.replace("</head>", extra_head + "</head>")
-    foot = FOOTER.format(root=root, repo=REPO, upstream=UPSTREAM, site=SITE_NAME, tag=SITE_TAG, date=BUILD_DATE, ASSET_V=ASSET_V)
+    viz_js = f'<script src="{root}assets/viz.js?v={ASSET_V}" defer></script>' if 'class="iv-viz"' in body else ''
+    foot = FOOTER.format(root=root, repo=REPO, upstream=UPSTREAM, site=SITE_NAME, tag=SITE_TAG, date=BUILD_DATE, viz=viz_js, ASSET_V=ASSET_V)
     return head + body + foot
 
 
@@ -547,7 +551,7 @@ def build_index():
 {stats_box()}
 </section>
 
-{viz_bars_block("题库覆盖", "按 10 个主题看通用题数量；原文答案与中文要点分开计数。", "条形长度 = 该主题的通用题数量。", [{"label": t["name"], "value": len(t["questions"])} for t in TOPICS])}
+{viz_bars_block("题库覆盖", "按 10 个主题看通用题数量。", "条形长度 = 该主题的通用题数量。", [{"label": t["name"], "value": len(t["questions"])} for t in TOPICS])}
 
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">搜索公司 / 岗位 / 主题</label><input id="filterInput" type="search" placeholder="输入关键词（按 / 聚焦）" aria-label="搜索公司、岗位或主题"></div>
@@ -685,6 +689,17 @@ def viz_bars_block(title: str, sub: str, note: str, items: list) -> str:
 </section>"""
 
 
+def fail_text(q: Question) -> str:
+    know = q.know or {}
+    wrong = know.get("wrong")
+    if wrong:
+        return wrong[0] if isinstance(wrong, list) else str(wrong)
+    for point in know.get("points", []):
+        if any(k in point for k in ("否则", "没有", "失效", "省掉", "不查", "不设", "关掉")):
+            return point
+    return ""
+
+
 def viz_block(q: Question) -> str:
     kind = "grpo" if q.id == "t4q2" else "answer-map"
     if kind == "grpo":
@@ -693,7 +708,7 @@ def viz_block(q: Question) -> str:
     else:
         sub = "把完整回答拆成可点读的小节：先口述这一节，再走下一节。"
         note = "点任意小节跳到该段；上一节/下一节按顺序读。"
-    return f'''<section class="iv-viz" data-viz="{kind}" data-q="{q.id}">
+    return f'''<section class="iv-viz" data-viz="{kind}" data-q="{q.id}" data-flow="{("pipeline" if q.topic_id in ("t2", "t3", "t6", "t7", "t8", "t9") else "facets")}" data-fail="{esc(fail_text(q))}">
 <h2 class="iv-label">可视化</h2>
 <p class="viz-sub">{sub}</p>
 <div class="viz-stage"></div>

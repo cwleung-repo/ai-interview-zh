@@ -8,8 +8,8 @@
 <meta name="description" content="实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=20261215-viz2">
-<link rel="stylesheet" href="../assets/viz.css?v=20261215-viz2">
+<link rel="stylesheet" href="../assets/site.css?v=e37fff83a7">
+<link rel="stylesheet" href="../assets/viz.css?v=e37fff83a7">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。", "acceptedAnswer": {"@type": "Answer", "text": "最小 agent 循环 = 消息历史 + 工具表 + while 循环：调模型 → 若返回 tool_calls 则逐个执行、把结果以 tool 消息追加 → 否则输出最终答案；同时维护步数预算、超时、错误处理与终止条件。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<section class="iv-viz" data-viz="answer-map" data-q="t9q11">
+<section class="iv-viz" data-viz="answer-map" data-q="t9q11" data-flow="pipeline" data-fail="把步数上限交给模型在 prompt 里自觉遵守，实际它会在失败时反复重试，必须由代码强制截断。">
 <h2 class="iv-label">可视化</h2>
 <p class="viz-sub">把完整回答拆成可点读的小节：先口述这一节，再走下一节。</p>
 <div class="viz-stage"></div>
@@ -109,7 +109,7 @@ return fallback(&#x27;step budget exhausted&#x27;)</code></pre></div></details>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/viz.js?v=20261215-viz2" defer></script>
-<script src="../assets/site.js?v=20261215-viz2" defer></script>
+<script src="../assets/viz.js?v=e37fff83a7" defer></script>
+<script src="../assets/site.js?v=e37fff83a7" defer></script>
 </body>
 </html>
