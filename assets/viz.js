@@ -171,18 +171,19 @@
       return { title: h.textContent.trim(), text: text.trim() };
     });
     var active = 0;
-    var map = el("div", "viz-map");
+    var map = el("div", "viz-flow");
     var reader = el("div", "viz-reader");
     var buttons = [];
 
     items.forEach(function (it, i) {
-      var b = el("button", "viz-node");
+      var b = el("button", "flow-node");
       b.type = "button";
       b.setAttribute("aria-current", i === 0 ? "true" : "false");
       b.appendChild(el("span", "n", String(i + 1).padStart(2, "0")));
       b.appendChild(el("span", "t", it.title));
       b.addEventListener("click", function () { show(i); });
       map.appendChild(b); buttons.push(b);
+      if (i < items.length - 1) map.appendChild(el("span", "flow-arrow", "→"));
     });
 
     var h = el("h3");
@@ -190,10 +191,24 @@
     var nav = el("div", "nav");
     var prev = el("button", "btn", "上一节");
     var next = el("button", "btn", "下一节");
-    prev.type = "button"; next.type = "button";
-    prev.addEventListener("click", function () { show(active - 1); });
-    next.addEventListener("click", function () { show(active + 1); });
-    nav.appendChild(prev); nav.appendChild(next);
+    var play = el("button", "btn", "播放");
+    var timer = null;
+    prev.type = "button"; next.type = "button"; play.type = "button";
+    prev.addEventListener("click", function () { stop(); show(active - 1); });
+    next.addEventListener("click", function () { stop(); show(active + 1); });
+    play.addEventListener("click", function () {
+      if (timer) { stop(); return; }
+      play.textContent = "暂停";
+      timer = setInterval(function () {
+        if (active >= items.length - 1) { stop(); return; }
+        show(active + 1);
+      }, 1100);
+    });
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+      play.textContent = "播放";
+    }
+    nav.appendChild(prev); nav.appendChild(next); nav.appendChild(play);
     reader.appendChild(h); reader.appendChild(p); reader.appendChild(nav);
     stage.appendChild(map); stage.appendChild(reader);
 

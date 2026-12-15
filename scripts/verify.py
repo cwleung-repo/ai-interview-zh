@@ -123,8 +123,8 @@ def main():
         for href in re.findall(r'href="([^"]+)"', f.read_text(encoding="utf-8")):
             if href.startswith(("http", "mailto:", "#", "data:")):
                 continue
-            target = (f.parent / href.split("#")[0]).resolve()
-            if href.split("#")[0] and not target.exists():
+            target = (f.parent / href.split("#")[0].split("?")[0]).resolve()
+            if href.split("#")[0].split("?")[0] and not target.exists():
                 bad.append((f.relative_to(SITE), href))
     print(f"broken internal links: {len(bad)}")
     for b in bad[:5]:

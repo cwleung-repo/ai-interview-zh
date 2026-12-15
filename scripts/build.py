@@ -41,6 +41,7 @@ REPO = "https://github.com/ninetyhe-90/ai-engineering-interview-questions-compan
 UPSTREAM = "https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise"
 SCHOOL = "https://outcomeschool.com/program/ai-and-machine-learning"
 BUILD_DATE = date.today().isoformat()
+ASSET_V = "20261215-viz2"
 
 # --------------------------------------------------------------------------- meta
 
@@ -254,8 +255,8 @@ HEAD = """<!DOCTYPE html>
 <meta name="description" content="{desc}">
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}assets/fonts/fonts.css">
-<link rel="stylesheet" href="{root}assets/site.css">
-<link rel="stylesheet" href="{root}assets/viz.css">
+<link rel="stylesheet" href="{root}assets/site.css?v={ASSET_V}">
+<link rel="stylesheet" href="{root}assets/viz.css?v={ASSET_V}">
 <script>(function(){{var r=document.documentElement,s='';try{{s=localStorage.getItem('theme')||'';}}catch(_){{}}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));}})();</script>
 </head>
@@ -289,8 +290,8 @@ FOOTER = """<footer class="iv-site-foot">
 <p>{site} · {tag} · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 {date} · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="{root}assets/viz.js" defer></script>
-<script src="{root}assets/site.js" defer></script>
+<script src="{root}assets/viz.js?v={ASSET_V}" defer></script>
+<script src="{root}assets/site.js?v={ASSET_V}" defer></script>
 </body>
 </html>
 """
@@ -305,9 +306,9 @@ def header_html(root: str, cur: str = "") -> str:
 
 
 def page(title: str, desc: str, root: str, body: str, cur: str = "", extra_head: str = "") -> str:
-    head = HEAD.format(title=esc(title), desc=esc(desc), root=root, header=header_html(root, cur))
+    head = HEAD.format(title=esc(title), desc=esc(desc), root=root, header=header_html(root, cur), ASSET_V=ASSET_V)
     head = head.replace("</head>", extra_head + "</head>")
-    foot = FOOTER.format(root=root, repo=REPO, upstream=UPSTREAM, site=SITE_NAME, tag=SITE_TAG, date=BUILD_DATE)
+    foot = FOOTER.format(root=root, repo=REPO, upstream=UPSTREAM, site=SITE_NAME, tag=SITE_TAG, date=BUILD_DATE, ASSET_V=ASSET_V)
     return head + body + foot
 
 
@@ -987,7 +988,7 @@ def build_search():
 <h2 class="iv-label">结果</h2>
 <ol class="q-list" id="results"><li class="iv-empty">开始输入以搜索。</li></ol>
 </main>
-<script src="assets/search.js" defer></script>"""
+<script src="assets/search.js?v={ASSET_V}" defer></script>"""
     (OUT / "search.html").write_text(page("搜索 · " + SITE_NAME, "题目与要点搜索 782 道 AI 工程面试题。", root, body, "search"), encoding="utf-8")
 
     data = []

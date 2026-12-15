@@ -107,3 +107,34 @@
   border-radius: 50%;
   background: var(--bg);
 }
+
+/* answer flow: a left-to-right mechanism diagram, not a list */
+.viz-flow { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding-bottom: 4px; }
+.flow-node {
+  flex: 1 0 94px;
+  min-height: 82px;
+  padding: 8px 8px;
+  border: 1px solid var(--rule-soft);
+  background: var(--bg-surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.flow-node .n { color: var(--blueprint); font-size: .7rem; }
+.flow-node .t { font-size: .78rem; color: var(--ink); }
+.flow-node:hover { border-color: var(--blueprint); }
+.flow-node[aria-current="true"] { border-color: var(--blueprint); box-shadow: 2px 2px 0 var(--blueprint); background: var(--bg); }
+.flow-arrow { flex: 0 0 18px; display: grid; place-items: center; color: var(--blueprint); font-family: var(--font-mono); font-size: .8rem; }
+@media (max-width: 640px) {
+  .viz-flow { flex-direction: column; overflow: visible; }
+  .flow-node { flex: none; width: 100%; min-height: 0; }
+  .flow-arrow { flex: none; height: 16px; }
+  .flow-arrow::before { content: "↓"; }
+  .flow-arrow { font-size: 0; }
+}
