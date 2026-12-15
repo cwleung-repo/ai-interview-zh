@@ -1,0 +1,109 @@
+/* Per-question visualisations: one interactive figure on every question page. */
+.iv-viz {
+  border: 1px solid var(--ink);
+  border-top: 6px solid var(--lab-blue, var(--blueprint));
+  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--bg);
+  padding: 16px 18px 14px;
+  margin: 0 0 30px;
+}
+
+.iv-viz h2 { margin: 0 0 4px; }
+.iv-viz .viz-sub {
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: .76rem;
+  color: var(--ink-mute);
+}
+.iv-viz .viz-stage { position: relative; }
+.iv-viz svg { display: block; width: 100%; height: auto; font-family: var(--font-mono); }
+.iv-viz .viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule-soft);
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  color: var(--ink-soft);
+}
+.iv-viz .viz-controls label { display: inline-flex; align-items: center; gap: 8px; }
+.iv-viz input[type="range"] { width: 130px; accent-color: var(--blueprint); }
+.iv-viz output { color: var(--blueprint); font-weight: 700; }
+.iv-viz .viz-note {
+  margin: 10px 0 0;
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  line-height: 1.5;
+  color: var(--ink-mute);
+}
+.iv-viz .viz-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 10px 0 0;
+  font-family: var(--font-mono);
+  font-size: .78rem;
+}
+.iv-viz .viz-stats b { color: var(--blueprint); }
+
+/* answer map */
+.viz-map { display: grid; gap: 6px; }
+.viz-node {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--rule-soft);
+  background: var(--bg-surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  text-align: left;
+  cursor: pointer;
+}
+.viz-node:hover { border-color: var(--blueprint); }
+.viz-node[aria-current="true"] { border-color: var(--blueprint); box-shadow: 2px 2px 0 var(--blueprint); }
+.viz-node .n { color: var(--blueprint); }
+.viz-node .t { font-size: .88rem; }
+.viz-reader {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--blueprint);
+  background: var(--bg-surface);
+}
+.viz-reader h3 { margin: 0 0 6px; font-family: var(--font-mono); font-size: .95rem; }
+.viz-reader p { margin: 0; font-size: .95rem; line-height: 1.65; color: var(--ink-soft); }
+.viz-reader .nav { display: flex; gap: 8px; margin-top: 10px; }
+.viz-reader .nav button { min-height: 34px; }
+
+@media (max-width: 640px) {
+  .iv-viz { padding: 14px 12px 12px; }
+  .iv-viz input[type="range"] { width: 100px; }
+  .viz-reader p { font-size: .92rem; }
+}
+
+/* answer map as a spine, not a plain list */
+.viz-map { position: relative; padding-left: 18px; }
+.viz-map::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--rule-soft);
+}
+.viz-node .n {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--blueprint);
+  border-radius: 50%;
+  background: var(--bg);
+}

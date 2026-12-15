@@ -8,6 +8,7 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/viz.css">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "從影像到影片，會有什麼變化？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "從影像到影片，會有什麼變化？", "acceptedAnswer": {"@type": "Answer", "text": "影片多了時間維：幀取樣策略（均勻/關鍵幀/場景切分）、時序位置編碼、以及 token 爆炸。常見做法是每幀獨立編碼後加時間嵌入，或用時空注意力/3D patch；幀數、解析度和上下文長度三者互相擠壓。"}}]}</script></head>
@@ -46,6 +47,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="prompt" class="iv-label">題目</h2>
 <div class="iv-prompt-body"><p>從影像到影片，會有什麼變化？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-viz" data-viz="answer-map" data-q="t7q1">
+<h2 class="iv-label">視覺化</h2>
+<p class="viz-sub">把完整回答拆成可點讀的小節：先口述這一節，再走下一節。</p>
+<div class="viz-stage"></div>
+<div class="viz-controls"></div>
+<p class="viz-note">點任意小節跳到該段；上一節/下一節按順序讀。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -90,6 +99,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
+<script src="../assets/viz.js" defer></script>
 <script src="../assets/site.js" defer></script>
 </body>
 </html>

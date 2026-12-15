@@ -255,6 +255,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}assets/fonts/fonts.css">
 <link rel="stylesheet" href="{root}assets/site.css">
+<link rel="stylesheet" href="{root}assets/viz.css">
 <script>(function(){{var r=document.documentElement,s='';try{{s=localStorage.getItem('theme')||'';}}catch(_){{}}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));}})();</script>
 </head>
@@ -288,6 +289,7 @@ FOOTER = """<footer class="iv-site-foot">
 <p>{site} · {tag} · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 {date} · 静态站点，无追踪脚本。</p>
 </footer>
+<script src="{root}assets/viz.js" defer></script>
 <script src="{root}assets/site.js" defer></script>
 </body>
 </html>
@@ -666,6 +668,22 @@ def build_topic(t: dict):
         page(f"{t['name']} · 面试题 · {SITE_NAME}", f"{t['name']}：{t['desc']}", root, body), encoding="utf-8")
 
 
+def viz_block(q: Question) -> str:
+    kind = "grpo" if q.id == "t4q2" else "answer-map"
+    if kind == "grpo":
+        sub = "同一道题采样 G 条回答 → 组内均值/标准差 → 优势；拖动 G 与通过率看信号怎么变。"
+        note = "组内全对或全错时 std=0，所有优势为 0；这就是 GRPO 白采样的一组。"
+    else:
+        sub = "把完整回答拆成可点读的小节：先口述这一节，再走下一节。"
+        note = "点任意小节跳到该段；上一节/下一节按顺序读。"
+    return f'''<section class="iv-viz" data-viz="{kind}" data-q="{q.id}">
+<h2 class="iv-label">可视化</h2>
+<p class="viz-sub">{sub}</p>
+<div class="viz-stage"></div>
+<div class="viz-controls"></div>
+<p class="viz-note">{note}</p>
+</section>'''
+
 def build_question(q: Question):
     root = "../"
     t = next(x for x in TOPICS if x["id"] == q.topic_id)
@@ -766,6 +784,8 @@ def build_question(q: Question):
 <div class="iv-prompt-body"><p>{inline(q.text)}</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
+
+{viz_block(q)}
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -1030,7 +1050,7 @@ def build_assets():
     import shutil
     (OUT / "assets").mkdir(parents=True, exist_ok=True)
     (OUT / "assets" / "fonts").mkdir(parents=True, exist_ok=True)
-    for name in ("site.css", "site.js", "search.js", "lab-kv.js", "lab-finetune.js", "lab-sampling.js", "lab-roofline.js", "lab-attention.js"):
+    for name in ("site.css", "viz.css", "viz.js", "site.js", "search.js", "lab-kv.js", "lab-finetune.js", "lab-sampling.js", "lab-roofline.js", "lab-attention.js"):
         shutil.copyfile(ROOT / "assets" / name, OUT / "assets" / name)
     shutil.copyfile(ROOT / "assets" / "fonts" / "fonts.css", OUT / "assets" / "fonts" / "fonts.css")
     for f in (ROOT / "assets" / "fonts").glob("*.woff2"):

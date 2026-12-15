@@ -8,6 +8,7 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/viz.css">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生產系統中，如何讓 agent 的動作可逆，或至少可審計？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生產系統中，如何讓 agent 的動作可逆，或至少可審計？", "acceptedAnswer": {"@type": "Answer", "text": "把動作分成可逆與不可逆：查詢、草稿、預演可自由執行；寫入、支付、刪除必須先落“意圖記錄”（誰、要做什麼、引數、依據），執行後寫“結果記錄”，並支援撤銷（軟刪、補償事務、版本回滾）。審計日誌要不可篡改、可追溯到具體模型版本與提示。"}}]}</script></head>
@@ -46,6 +47,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="prompt" class="iv-label">題目</h2>
 <div class="iv-prompt-body"><p>在生產系統中，如何讓 agent 的動作可逆，或至少可審計？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+</section>
+
+<section class="iv-viz" data-viz="answer-map" data-q="t3q9">
+<h2 class="iv-label">視覺化</h2>
+<p class="viz-sub">把完整回答拆成可點讀的小節：先口述這一節，再走下一節。</p>
+<div class="viz-stage"></div>
+<div class="viz-controls"></div>
+<p class="viz-note">點任意小節跳到該段；上一節/下一節按順序讀。</p>
 </section>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -90,6 +99,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
+<script src="../assets/viz.js" defer></script>
 <script src="../assets/site.js" defer></script>
 </body>
 </html>
