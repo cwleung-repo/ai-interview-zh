@@ -37,12 +37,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">10 道題</span><span class="iv-min">5 道附原文答案</span><span class="iv-min">10 道有本站要點</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">視覺 token、即時語音延遲預算、打斷、說話人分離。</p>
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">一張圖看懂這道題的機制。</p>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="機制圖示" preserveAspectRatio="xMidYMid meet"><text x="16" y="24" font-size="16" class="ink">級聯語音的延遲預算</text><text x="16" y="58" font-size="14" class="ink">VAD</text><text x="16" y="82" font-size="14" class="ink">ASR</text><text x="16" y="106" font-size="14" class="ink">LLM</text><text x="16" y="130" font-size="14" class="ink">TTS</text><rect x="84" y="46" width="106" height="16" rx="1" class="accent"/><rect x="170" y="70" width="80" height="16" rx="1" class="accent"/><rect x="240" y="94" width="80" height="16" rx="1" class="accent"/><rect x="310" y="118" width="74" height="16" rx="1" class="accent"/><text x="166" y="40" font-size="14" class="red">尾點</text><line x1="84" y1="150" x2="384" y2="150" class="line"/><polygon points="384,150 379.0,152.8 379.0,147.2" class="ink"/><text x="340" y="166" font-size="14" class="mute">時間</text><text x="16" y="206" font-size="14" class="mute">原生 S2S：單模型直出語音</text><text x="16" y="236" font-size="14" class="red">barge-in：立刻停 TTS</text><path d="M370,234 L370,138" class="line"/><polygon points="370,138 372.8,143.0 367.2,143.0" class="ink"/></svg></div>
-<figcaption><b>每一段都在加延遲。</b>級聯語音是 VAD → ASR → LLM → TTS，VAD 的尾點判斷常是最大單項延遲，TTS 出聲後還要能被 barge-in 立刻打斷。原生語音到語音用一個模型省掉級聯誤差，但可控性與可觀測性更差。</figcaption>
-</figure>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
 <div class="iv-toolbar">

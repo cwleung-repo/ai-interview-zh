@@ -37,12 +37,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">12 道題</span><span class="iv-min">11 道附原文答案</span><span class="iv-min">12 道有本站要點</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">RLHF、DPO、GRPO、LoRA/QLoRA、災難性遺忘與蒸餾。</p>
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">一張圖看懂這道題的機制。</p>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="機制圖示" preserveAspectRatio="xMidYMid meet"><text x="16" y="24" font-size="16" class="ink">從會說話到會取捨</text><rect x="16" y="186" width="130" height="38" rx="2" class="box"/><text x="24" y="210" font-size="14" class="ink">預訓練：學知識</text><rect x="76" y="136" width="130" height="38" rx="2" class="box"/><text x="84" y="160" font-size="14" class="ink">SFT：學格式</text><rect x="136" y="86" width="144" height="38" rx="2" class="box"/><text x="144" y="110" font-size="14" class="ink">偏好最佳化：學取捨</text><circle cx="330" cy="150" r="40" class="dash"/><circle cx="330" cy="150" r="4" class="brown"/><text x="318" y="174" font-size="14" class="mute">π_ref</text><circle cx="359" cy="122" r="5" class="brown"/><text x="366" y="116" font-size="14" class="ink">π</text><line x1="330" y1="150" x2="359" y2="122" class="dash"/><text x="342" y="142" font-size="14" class="mute">KL</text><text x="286" y="212" font-size="14" class="mute">KL 拴住策略</text><rect x="292" y="64" width="92" height="28" rx="2" class="box"/><text x="300" y="84" font-size="14" class="ink">獎勵訊號</text><line x1="338" y1="92" x2="356" y2="114" class="dash"/><polygon points="356,114 351.8,112.3 355.2,109.5" class="ink"/><rect x="16" y="238" width="94" height="20" rx="2" class="box"/><text x="24" y="252" font-size="14" class="ink">RLHF</text><rect x="118" y="238" width="76" height="20" rx="2" class="box"/><text x="126" y="252" font-size="14" class="ink">DPO</text><rect x="202" y="238" width="80" height="20" rx="2" class="box"/><text x="210" y="252" font-size="14" class="ink">GRPO</text><rect x="290" y="238" width="94" height="20" rx="2" class="box"/><text x="298" y="252" font-size="14" class="ink">LoRA</text></svg></div>
-<figcaption><b>三階後訓練，一根 KL 繩。</b>預訓練學知識與語言，SFT 學指令格式，偏好最佳化才學取捨；獎勵訊號推著策略走，KL 懲罰把它拴在參考模型附近，防止為了刷獎勵把分佈帶偏。DPO/GRPO 換的是這段最佳化的演算法，不是前三階的目的。</figcaption>
-</figure>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
 <div class="iv-toolbar">
