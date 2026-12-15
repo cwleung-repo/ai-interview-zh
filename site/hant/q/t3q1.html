@@ -8,8 +8,8 @@
 <meta name="description" content="在 agent 迴圈中，你如何處理工具呼叫錯誤、超時和重試？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
-<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/site.css?v=3e3dfe4451">
+<link rel="stylesheet" href="../assets/qfig.css?v=3e3dfe4451">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在 agent 迴圈中，你如何處理工具呼叫錯誤、超時和重試？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在 agent 迴圈中，你如何處理工具呼叫錯誤、超時和重試？", "acceptedAnswer": {"@type": "Answer", "text": "把工具呼叫當成不可靠的遠端依賴：每個工具定義超時、重試（指數退避 + 抖動）、冪等鍵；錯誤分類處理——可重試（429/5xx/超時）、不可重試（400/引數錯）、需要人工（權限/業務拒絕）；把結構化錯誤返回給模型，讓它決定改寫引數還是換工具，並設總步數與預算上限。"}}]}</script></head>
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=4ab4f47f44" defer></script>
+<script src="../assets/site.js?v=3e3dfe4451" defer></script>
 </body>
 </html>

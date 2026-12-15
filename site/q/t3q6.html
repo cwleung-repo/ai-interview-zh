@@ -8,8 +8,8 @@
 <meta name="description" content="为长时间运行的 agent 设计记忆：存什么、存在哪里、如何检索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
-<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/site.css?v=3e3dfe4451">
+<link rel="stylesheet" href="../assets/qfig.css?v=3e3dfe4451">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为长时间运行的 agent 设计记忆：存什么、存在哪里、如何检索？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为长时间运行的 agent 设计记忆：存什么、存在哪里、如何检索？", "acceptedAnswer": {"@type": "Answer", "text": "记忆分三层：工作记忆（当前上下文窗口）、情节记忆（历史会话摘要与事件）、语义记忆（抽取的事实/偏好，存向量库或 KV）。存“对未来决策有用且稳定”的内容，写入时去重与置信度打分，检索时按相关性 + 时间衰减召回，并允许用户查看/删除。"}}]}</script></head>
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=4ab4f47f44" defer></script>
+<script src="../assets/site.js?v=3e3dfe4451" defer></script>
 </body>
 </html>

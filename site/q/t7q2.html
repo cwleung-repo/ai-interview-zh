@@ -8,8 +8,8 @@
 <meta name="description" content="为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS、网络。时间花在哪里？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
-<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/site.css?v=3e3dfe4451">
+<link rel="stylesheet" href="../assets/qfig.css?v=3e3dfe4451">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS、网络。时间花在哪里？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模态语音与音频 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS、网络。时间花在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "实时语音的延迟预算通常按端到端 800 ms–1.2 s 设计：VAD 100–200 ms、ASR 150–300 ms（流式部分结果）、LLM 首 token 200–400 ms、TTS 首包 100–200 ms、网络往返 50–150 ms。时间主要花在 LLM 首 token 和 TTS 首包上，所以要做流式与预合成。"}}]}</script></head>
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=4ab4f47f44" defer></script>
+<script src="../assets/site.js?v=3e3dfe4451" defer></script>
 </body>
 </html>

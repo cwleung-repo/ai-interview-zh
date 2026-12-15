@@ -8,8 +8,8 @@
 <meta name="description" content="解釋縮放點積注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 縮放因子的作用。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
-<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/site.css?v=3e3dfe4451">
+<link rel="stylesheet" href="../assets/qfig.css?v=3e3dfe4451">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋縮放點積注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 縮放因子的作用。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋縮放點積注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 縮放因子的作用。", "acceptedAnswer": {"@type": "Answer", "text": "注意力就是 softmax(QKᵀ/√d_k)·V：先算每個 query 與所有 key 的相似度，歸一化成權重，再對 value 加權求和。除以 √d_k 是把點積的方差拉回 1，防止 softmax 進入飽和區、梯度消失。"}}]}</script></head>
@@ -103,6 +103,6 @@ d_k=128 時未縮放 logits 標準差 ≈ 11.3</code></pre></div></details>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=4ab4f47f44" defer></script>
+<script src="../assets/site.js?v=3e3dfe4451" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="QLoRA 是如何实现显存降低的？它的量化权衡是什么？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
-<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/site.css?v=3e3dfe4451">
+<link rel="stylesheet" href="../assets/qfig.css?v=3e3dfe4451">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "QLoRA 是如何实现显存降低的？它的量化权衡是什么？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "QLoRA 是如何实现显存降低的？它的量化权衡是什么？", "acceptedAnswer": {"@type": "Answer", "text": "QLoRA 把冻结的基座量化到 4-bit NF4，只训练半精度的 LoRA 适配器，再用双重量化和分页优化器压掉额外开销，于是 7B 微调从 ~56 GB 降到 ~6 GB。权衡是反量化带来的额外计算（约慢 20–40%）、4-bit 的精度损失，以及实现/内核依赖。"}}]}</script></head>
@@ -53,40 +53,31 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
 <p class="qfig-sub">一张图看懂这道题的机制。</p>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QLoRA：冻结的 4-bit NF4 基座加 bf16 LoRA 旁路，输出时反量化并相加">
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QLoRA 冻结 4-bit 基座，并行训练 bf16 LoRA 适配器">
 <title>QLoRA：4-bit 基座 + bf16 旁路</title>
 <text x="8" y="22" class="ink" font-size="16" font-weight="700">QLoRA：4-bit 基座 + bf16 旁路</text>
-<rect x="8" y="36" width="190" height="112" class="box"/>
-<text x="16" y="54" class="ink" font-size="14">冻结基座 W</text>
-<text x="16" y="72" class="mute" font-size="14">NF4 · 4-bit · 冻结</text>
-<rect x="16" y="82" width="150" height="10" class="accent"/>
-<rect x="16" y="94" width="136" height="10" class="accent"/>
-<rect x="16" y="106" width="122" height="10" class="brown"/>
-<rect x="16" y="118" width="108" height="10" class="brown"/>
-<rect x="16" y="130" width="94" height="10" class="accent"/>
-<text x="16" y="154" class="mute" font-size="14">0.5 B/权重 + scale · 冻结</text>
-<rect x="212" y="36" width="180" height="112" class="box"/>
-<text x="220" y="54" class="ink" font-size="14">LoRA 适配器</text>
-<text x="220" y="72" class="mute" font-size="14">bf16 · 可训练</text>
-<rect x="220" y="84" width="28" height="46" class="accent"/>
-<text x="254" y="108" class="mute" font-size="14">B</text>
-<rect x="272" y="84" width="82" height="18" class="brown"/>
-<text x="358" y="98" class="mute" font-size="14">A</text>
-<text x="220" y="146" class="mute" font-size="14">并行分支：只训练 BA</text>
-<line x1="108" y1="152" x2="150" y2="166" class="line"/>
-<polygon points="150,166 144,162 148,157" class="accent"/>
-<line x1="300" y1="152" x2="260" y2="166" class="line"/>
-<polygon points="260,166 254,157 259,161" class="accent"/>
-<rect x="120" y="166" width="160" height="34" class="box"/>
-<text x="200" y="188" class="ink" font-size="14" text-anchor="middle">y = Wx + BAx</text>
-<text x="8" y="218" class="ink" font-size="14">7B 基座</text>
-<rect x="92" y="204" width="42" height="10" class="accent"/>
-<text x="142" y="213" class="mute" font-size="14">QLoRA 3.5 GB</text>
-<rect x="92" y="222" width="168" height="10" class="brown"/>
-<text x="268" y="231" class="mute" font-size="14">bf16 14 GB</text>
-<text x="8" y="249" class="mute" font-size="14">训练状态另计</text>
+<rect x="8" y="40" width="170" height="104" class="box"/>
+<text x="16" y="60" class="ink" font-size="14">冻结基座</text>
+<text x="16" y="80" class="mute" font-size="14">NF4 4-bit</text>
+<text x="16" y="106" class="accent" font-size="16" font-weight="700">3.5 GB</text>
+<rect x="16" y="116" width="140" height="8" class="accent"/>
+<rect x="16" y="126" width="118" height="8" class="brown"/>
+<rect x="212" y="40" width="180" height="104" class="box"/>
+<text x="220" y="60" class="ink" font-size="14">LoRA 适配器</text>
+<text x="220" y="80" class="mute" font-size="14">bf16 · +0.04 GB</text>
+<rect x="220" y="90" width="26" height="42" class="accent"/>
+<rect x="254" y="106" width="74" height="14" class="brown"/>
+<line x1="178" y1="92" x2="206" y2="92" class="line"/><polygon points="206,92 201,95 201,89" class="accent"/>
+<line x1="300" y1="104" x2="300" y2="134" class="line"/><polygon points="296.7,129 300,134 303.3,129" class="accent"/>
+<rect x="120" y="142" width="160" height="32" class="box"/>
+<text x="200" y="163" class="ink" font-size="14" text-anchor="middle">y = Wx + BAx</text>
+<text x="8" y="202" class="ink" font-size="14">7B 基座权重</text>
+<rect x="128" y="190" width="38" height="10" class="accent"/>
+<text x="174" y="199" class="mute" font-size="14">QLoRA 3.5</text>
+<rect x="128" y="212" width="152" height="10" class="brown"/>
+<text x="288" y="221" class="mute" font-size="14">bf16 14 GB</text>
 </svg></div>
-<figcaption><b>QLoRA 的 4-bit 基座与旁路。</b>基座冻结为 4-bit NF4，LoRA 适配器保持 bf16；双重量化把每组 scale 再压到 8-bit，分页优化器在显存不足时把状态换到 CPU，代价是反量化约慢 20–40%。</figcaption>
+<figcaption><b>QLoRA 的 4-bit 基座与旁路。</b>基座冻结为 4-bit NF4，LoRA 适配器保持 bf16 并作为并行分支训练；双重量化再压每组 scale，分页优化器在显存不足时把状态换到 CPU，代价是反量化变慢。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -133,6 +124,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=4ab4f47f44" defer></script>
+<script src="../assets/site.js?v=3e3dfe4451" defer></script>
 </body>
 </html>
