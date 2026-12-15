@@ -79,13 +79,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <polygon points="260,166 254,157 259,161" class="accent"/>
 <rect x="120" y="166" width="160" height="34" class="box"/>
 <text x="200" y="188" class="ink" font-size="14" text-anchor="middle">y = Wx + BAx</text>
-<text x="8" y="218" class="ink" font-size="14">每引數視訊記憶體</text>
-<rect x="92" y="204" width="44" height="10" class="accent"/>
-<text x="144" y="213" class="mute" font-size="14">QLoRA 0.5 B</text>
-<rect x="92" y="222" width="170" height="10" class="brown"/>
-<text x="270" y="231" class="mute" font-size="14">LoRA 2 B</text>
-<rect x="92" y="240" width="260" height="10" class="ink"/>
-<text x="290" y="249" class="mute" font-size="14">全量 16 B</text>
+<text x="8" y="218" class="ink" font-size="14">7B 基座</text>
+<rect x="92" y="204" width="42" height="10" class="accent"/>
+<text x="142" y="213" class="mute" font-size="14">QLoRA 3.5 GB</text>
+<rect x="92" y="222" width="168" height="10" class="brown"/>
+<text x="268" y="231" class="mute" font-size="14">bf16 14 GB</text>
+<text x="8" y="249" class="mute" font-size="14">訓練狀態另計</text>
 </svg></div>
 <figcaption><b>QLoRA 的 4-bit 基座與旁路。</b>基座凍結為 4-bit NF4，LoRA 介面卡保持 bf16；雙重量化把每組 scale 再壓到 8-bit，分頁最佳化器在視訊記憶體不足時把狀態換到 CPU，代價是反量化約慢 20–40%。</figcaption>
 </figure>
