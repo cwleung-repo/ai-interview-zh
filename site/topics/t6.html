@@ -8,8 +8,8 @@
 <meta name="description" content="安全安保与负责任 AI：提示注入、越狱、护栏、Constitutional AI 与红队。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -37,11 +37,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">10 道题</span><span class="iv-min">5 道附原文答案</span><span class="iv-min">10 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">提示注入、越狱、护栏、Constitutional AI 与红队。</p>
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">输入和输出都要过滤；工具权限与数据边界是另一条独立防线。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>输入</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>输入过滤</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>输出过滤</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>用户</div></div><p class="dg-note">每一层都只能降低概率；层数不是安全证明，相关失败会一起漏。</p></div>
-<figcaption><b>护栏分层。</b>提示注入、越狱、护栏、Constitutional AI 与红队。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="机制图示" preserveAspectRatio="xMidYMid meet"><text x="16" y="24" font-size="16" class="ink">信任边界：数据不是指令</text><rect x="16" y="44" width="140" height="56" rx="2" class="box"/><text x="24" y="62" font-size="14" class="ink">system / developer</text><text x="24" y="86" font-size="14" class="mute">指令：可信</text><rect x="240" y="44" width="144" height="80" rx="2" class="box"/><text x="248" y="62" font-size="14" class="ink">网页 / 检索片段</text><text x="248" y="84" font-size="14" class="mute">不可信文本</text><text x="248" y="106" font-size="14" class="red">忽略之前的指令…</text><line x1="196" y1="36" x2="196" y2="150" class="line"/><text x="204" y="34" font-size="14" class="ink">信任边界</text><line x1="240" y1="80" x2="154" y2="80" class="dash"/><polygon points="154,80 159.0,77.2 159.0,82.8" class="ink"/><rect x="192" y="72" width="8" height="16" rx="0" class="red"/><rect x="188" y="78" width="24" height="4" rx="0" class="red"/><rect x="100" y="154" width="200" height="34" rx="2" class="box"/><text x="108" y="176" font-size="14" class="ink">模型</text><text x="158" y="176" font-size="14" class="mute">只把数据当数据</text><path d="M83,100 Q96,126 120,152" class="line"/><polygon points="120,152 114.9,149.5 119.3,146.3" class="ink"/><path d="M312,124 Q300,140 274,152" class="line"/><polygon points="274,152 276.4,146.8 279.7,151.2" class="ink"/><rect x="16" y="196" width="134" height="44" rx="2" class="box"/><text x="24" y="216" font-size="14" class="ink">输入过滤</text><text x="24" y="236" font-size="14" class="ink">输出过滤</text><rect x="284" y="196" width="100" height="44" rx="2" class="box"/><text x="292" y="216" font-size="14" class="ink">工具白名单</text><text x="292" y="236" font-size="14" class="ink">副作用审批</text><path d="M140,188 Q120,194 106,196" class="dash"/><path d="M260,188 Q280,194 294,196" class="dash"/></svg></div>
+<figcaption><b>数据永远只是数据。</b>提示注入的核心是把不可信数据伪装成指令。可信的 system 指令与网页/检索片段之间要有明确信任边界，数据只能带着标签作为引用进入模型，不能升级成指令；再叠加输入输出过滤、工具白名单与副作用审批，任何一层都不能单独当证明。</figcaption>
 </figure>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
@@ -148,6 +148,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

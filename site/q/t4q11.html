@@ -8,8 +8,8 @@
 <meta name="description" content="什么是蒸馏？如何用大模型构建一个强的小模型？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是蒸馏？如何用大模型构建一个强的小模型？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是蒸馏？如何用大模型构建一个强的小模型？", "acceptedAnswer": {"@type": "Answer", "text": "蒸馏是让小模型（学生）模仿大模型（教师）的输出分布或推理轨迹：logit 蒸馏用 KL 对齐软标签，序列蒸馏用教师生成的答案做 SFT，推理蒸馏用教师的思维链。关键在数据质量与覆盖，而不是单纯堆量。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">预训练学知识，SFT 学格式，偏好优化学取舍；每一步解决的是不同问题。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>数据</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>奖励</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>更新</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>约束</div></div><p class="dg-note">偏好优化只动最后一段；KL 约束把策略拉在参考模型附近。</p></div>
-<figcaption><b>后训练链路。</b>蒸馏是让小模型（学生）模仿大模型（教师）的输出分布或推理轨迹：logit 蒸馏用 KL 对齐软标签，序列蒸馏用教师生成的答案做 SFT，推理蒸馏用教师的思维链。关键在数据质量与覆盖，而不是单纯堆量。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="蒸馏的三条通道：logit 软标签、推理链、序列答案"><text x="8" y="22" class="ink" font-weight="700" font-size="16">蒸馏：教师分布 → 学生模型</text><text x="41" y="48" class="ink" font-size="14" text-anchor="middle">教师（大）</text><rect class="accent" x="8" y="66" width="18" height="128"/><rect class="accent" x="36" y="66" width="18" height="128"/><rect class="accent" x="64" y="66" width="18" height="128"/><text x="41" y="208" class="mute" font-size="14" text-anchor="middle">冻结教师</text><text x="328" y="92" class="ink" font-size="14" text-anchor="middle">学生（小）</text><rect class="brown" x="300" y="104" width="14" height="90"/><rect class="brown" x="324" y="104" width="14" height="90"/><rect class="brown" x="348" y="104" width="14" height="90"/><text x="328" y="208" class="mute" font-size="14" text-anchor="middle">只训学生</text><text x="108" y="100" class="ink" font-size="14">① logit 软标签</text><line class="line" x1="90" y1="112" x2="296" y2="112"/><polygon class="accent" points="296.0,102.0 291.0,105.1 291.0,98.9"/><text x="108" y="134" class="ink" font-size="14">② 推理链</text><line class="line" x1="90" y1="146" x2="296" y2="146"/><polygon class="accent" points="296.0,140.0 291.0,143.1 291.0,136.9"/><text x="108" y="168" class="ink" font-size="14">③ 序列答案</text><line class="line" x1="90" y1="180" x2="296" y2="180"/><polygon class="accent" points="296.0,178.0 291.0,181.1 291.0,174.9"/><text x="8" y="228" class="ink" font-size="14">信息量：logit &gt; 推理 &gt; 序列</text><text x="8" y="250" class="mute" font-size="14">黑盒 API 只能做推理/序列蒸馏</text></svg></div>
+<figcaption><b>蒸馏的三条通道。</b>logit 蒸馏对齐教师完整分布、信息最多，推理蒸馏学思维链，序列蒸馏只学答案；黑盒 API 只能做后两种，数据覆盖与正确性比数量更重要。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

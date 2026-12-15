@@ -8,8 +8,8 @@
 <meta name="description" content="什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？", "acceptedAnswer": {"@type": "Answer", "text": "HyDE 讓 LLM 先根據問題“編”一個假想答案，再用這個答案的嵌入去檢索。它把短問題對映到文件式的語義空間，在問題很短、術語不匹配、或跨語言檢索時優於直接查問題；但會引入幻覺，領域偏移時反而變差。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">文件先切塊再進索引；查詢走召回、過濾、重排，最後才拼上下文。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>先編答案再檢索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>為什麼有時有效</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>代價與風險</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>變體與收斂</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>失敗模式</div></div><p class="dg-note">ACL 過濾必須在檢索前發生；否則越權片段會進入上下文。</p></div>
-<figcaption><b>檢索鏈路。</b>HyDE 讓 LLM 先根據問題“編”一個假想答案，再用這個答案的嵌入去檢索。它把短問題對映到文件式的語義空間，在問題很短、術語不匹配、或跨語言檢索時優於直接查問題；但會引入幻覺，領域偏移時反而變差。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="HyDE：短查詢擴寫成假想文件後再檢索"><text x="10" y="20" class="ink" font-size="15" text-anchor="start" font-weight="600">HyDE：短 query → 假想文件 → 檢索原庫</text><rect x="8" y="48" width="92" height="68" class="box"/><text x="54" y="68" class="ink" font-size="14" text-anchor="middle">短問句</text><text x="54" y="90" class="mute" font-size="14" text-anchor="middle">只有幾個詞</text><text x="54" y="110" class="mute" font-size="14" text-anchor="middle">資訊量低</text><line x1="100" y1="92" x2="118" y2="92" class="line"/><polygon points="118,92 111,88 111,96" class="accent"/><rect x="120" y="38" width="132" height="116" class="dash"/><text x="128" y="58" class="ink" font-size="15" text-anchor="start" font-weight="600">假想答案</text><text x="128" y="82" class="mute" font-size="14" text-anchor="start">可能的術語</text><text x="128" y="104" class="mute" font-size="14" text-anchor="start">同義詞</text><text x="128" y="126" class="mute" font-size="14" text-anchor="start">書面結構</text><text x="128" y="148" class="brown" font-size="14" text-anchor="start">虛構只用於定位</text><text x="267" y="56" class="brown" font-size="14" text-anchor="middle">檢索</text><line x1="252" y1="64" x2="282" y2="64" class="line"/><polygon points="282,64 275,60 275,68" class="accent"/><rect x="282" y="42" width="110" height="46" class="box"/><rect x="282" y="42" width="4" height="46" class="accent"/><text x="292" y="60" class="ink" font-size="14" text-anchor="start">真實片段 A</text><text x="292" y="82" class="mute" font-size="14" text-anchor="start">命中候選</text><rect x="282" y="100" width="110" height="46" class="box"/><rect x="282" y="100" width="4" height="46" class="brown"/><text x="292" y="118" class="ink" font-size="14" text-anchor="start">真實片段 B</text><text x="292" y="140" class="mute" font-size="14" text-anchor="start">待重排</text><rect x="282" y="158" width="110" height="46" class="box"/><rect x="282" y="158" width="4" height="46" class="mute"/><text x="292" y="176" class="ink" font-size="14" text-anchor="start">真實片段 C</text><text x="292" y="198" class="mute" font-size="14" text-anchor="start">取原文替換</text><text x="8" y="174" class="mute" font-size="14" text-anchor="start">適用：短 query、跨語言</text><text x="8" y="196" class="red" font-size="14" text-anchor="start">不適用：型號 / 錯誤碼</text><text x="8" y="218" class="red" font-size="14" text-anchor="start">幻覺：編錯名會穩定查偏</text><text x="8" y="240" class="mute" font-size="14" text-anchor="start">多份假想取平均</text><text x="210" y="226" class="mute" font-size="14" text-anchor="start">快取 / 只對短 query 啟用</text><text x="210" y="248" class="mute" font-size="14" text-anchor="start">每次多一次生成呼叫</text></svg></div>
+<figcaption><b>HyDE 用假想答案去檢索。</b>短 query 先讓模型寫成一段文件式假想答案，再編碼檢索，命中後用原文替換虛構內容。它補足術語與書面措辭，但每次多一次生成，且假想內容編錯會把檢索穩定帶偏；型號類精確查詢通常負收益。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

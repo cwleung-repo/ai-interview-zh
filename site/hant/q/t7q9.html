@@ -8,8 +8,8 @@
 <meta name="description" content="如何在一個索引中對影像、影片和文字構建多模態檢索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何在一個索引中對影像、影片和文字構建多模態檢索？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何在一個索引中對影像、影片和文字構建多模態檢索？", "acceptedAnswer": {"@type": "Answer", "text": "多模態檢索有兩種路線：共享嵌入空間（CLIP 類）把圖/影片幀/文字對映到同一向量空間，支援跨模態查詢；或者為每種模態建獨立索引 + 統一的結果融合層。影片要抽幀/切片並保留時間戳，檢索結果回到具體片段。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">聲音先過 VAD 和 ASR，再進模型，最後 TTS 出聲；每一段都加延遲。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>麥克風</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>VAD</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>ASR</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>LLM</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>TTS</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>揚聲器</div></div><p class="dg-note">VAD 尾點常是最大延遲項；打斷要求 TTS 能立刻停。</p></div>
-<figcaption><b>語音鏈路。</b>多模態檢索有兩種路線：共享嵌入空間（CLIP 類）把圖/影片幀/文字對映到同一向量空間，支援跨模態查詢；或者為每種模態建獨立索引 + 統一的結果融合層。影片要抽幀/切片並保留時間戳，檢索結果回到具體片段。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="多模態索引：查詢分叉到 CLIP 共享嵌入空間與 OCR、向量、後設資料分模態索引，融合後按權限過濾；影片先片段索引再幀級定位到時間碼或 bbox"><text x="16" y="24" class="ink" font-size="14" text-anchor="start" font-weight="600">共享空間 vs 分模態索引，都要能定位</text><rect x="168" y="32" width="64" height="42" rx="3" class="box"/><text x="200" y="58" class="ink" font-size="15" text-anchor="middle" font-weight="600">查詢</text><text x="96" y="70" class="ink" font-size="14" text-anchor="middle" font-weight="600">共享空間</text><ellipse cx="96" cy="112" rx="64" ry="36" class="box"/><circle cx="70" cy="100" r="5" class="ink"/><circle cx="96" cy="92" r="5" class="accent"/><circle cx="122" cy="104" r="5" class="brown"/><text x="96" y="138" class="mute" font-size="14" text-anchor="middle">CLIP 類</text><line x1="168" y1="50" x2="154.6" y2="72.0" class="line"/><polygon points="151.0,78.0 157.4,73.7 151.9,70.4" class="ink"/><text x="248" y="60" class="ink" font-size="14" text-anchor="start" font-weight="600">分模態索引</text><rect x="248" y="70" width="120" height="22" rx="3" class="box"/><text x="258" y="87" class="ink" font-size="14" text-anchor="start">OCR + BM25</text><rect x="248" y="96" width="120" height="22" rx="3" class="box"/><text x="258" y="113" class="ink" font-size="14" text-anchor="start">影像 / 影片向量</text><rect x="248" y="122" width="120" height="22" rx="3" class="box"/><text x="258" y="139" class="ink" font-size="14" text-anchor="start">後設資料過濾</text><line x1="225" y1="74" x2="283.0" y2="68.6" class="line"/><polygon points="290.0,68.0 282.7,65.5 283.3,71.8" class="ink"/><rect x="32" y="156" width="352" height="28" rx="3" class="box"/><text x="208" y="175" class="ink" font-size="14" text-anchor="middle" font-weight="600">融合 + 校準 + 權限過濾</text><line x1="96" y1="148" x2="96.0" y2="148.0" class="line"/><polygon points="96.0,155.0 99.2,148.0 92.8,148.0" class="ink"/><line x1="300" y1="144" x2="300.0" y2="148.0" class="line"/><polygon points="300.0,155.0 303.2,148.0 296.8,148.0" class="ink"/><rect x="16" y="196" width="368" height="34" rx="3" class="box"/><text x="28" y="218" class="ink" font-size="14" text-anchor="start">影片：片段索引 → 幀級定位 → 時間碼 / bbox</text><text x="16" y="250" class="red" font-size="14" text-anchor="start">OCR 缺失，數字與型號就查不到</text></svg></div>
+<figcaption><b>多模態索引：共享空間與分層定位。</b>CLIP 類共享嵌入方便文字查圖，分模態索引在模態內更準但要分數校準；影片先片段索引再幀級定位。型號、錯誤碼要靠 OCR + BM25，結果必須能回到時間碼或 bbox。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

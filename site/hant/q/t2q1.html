@@ -8,8 +8,8 @@
 <meta name="description" content="如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇？什麼時候兩者都需要？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇？什麼時候兩者都需要？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇？什麼時候兩者都需要？", "acceptedAnswer": {"@type": "Answer", "text": "BM25 擅長精確詞、型號、錯誤碼、人名，稠密檢索擅長同義改寫和自然語言問法。技術文件、程式碼、客服工單這類“專有名詞多 + 問法多樣”的語料兩者都要，用 hybrid（RRF 或加權融合）再加重排序。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">文件先切塊再進索引；查詢走召回、過濾、重排，最後才拼上下文。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>兩路各管一段</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>RRF 為什麼省心</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>中文分詞的坑</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>融合後再重排</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>評估要分路看</div></div><p class="dg-note">ACL 過濾必須在檢索前發生；否則越權片段會進入上下文。</p></div>
-<figcaption><b>檢索鏈路。</b>BM25 擅長精確詞、型號、錯誤碼、人名，稠密檢索擅長同義改寫和自然語言問法。技術文件、程式碼、客服工單這類“專有名詞多 + 問法多樣”的語料兩者都要，用 hybrid（RRF 或加權融合）再加重排序。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="BM25 與稠密雙路召回經 RRF 融合"><text x="10" y="20" class="ink" font-size="15" text-anchor="start" font-weight="600">BM25 × Dense：兩路互補</text><rect x="120" y="30" width="160" height="28" class="box"/><text x="128" y="49" class="ink" font-size="14" text-anchor="start">query：錯誤碼</text><line x1="200" y1="58" x2="200" y2="68" class="line"/><line x1="100" y1="68" x2="300" y2="68" class="line"/><line x1="100" y1="68" x2="100" y2="78" class="line"/><line x1="300" y1="68" x2="300" y2="78" class="line"/><polygon points="100,78 96,71 104,71" class="accent"/><polygon points="300,78 296,71 304,71" class="accent"/><rect x="10" y="78" width="180" height="92" class="box"/><rect x="10" y="78" width="180" height="4" class="accent"/><text x="18" y="98" class="ink" font-size="15" text-anchor="start" font-weight="600">BM25 稀疏</text><text x="18" y="120" class="ink" font-size="14" text-anchor="start">IDF × tf 飽和</text><text x="18" y="140" class="ink" font-size="14" text-anchor="start">長度歸一 k1 / b</text><text x="18" y="162" class="brown" font-size="14" text-anchor="start">型號 / 錯誤碼 命中</text><rect x="210" y="78" width="180" height="92" class="box"/><rect x="210" y="78" width="180" height="4" class="brown"/><text x="218" y="98" class="ink" font-size="15" text-anchor="start" font-weight="600">Dense 稠密</text><text x="218" y="120" class="ink" font-size="14" text-anchor="start">同一向量空間</text><text x="218" y="140" class="ink" font-size="14" text-anchor="start">忘記密碼 ≈ 重置</text><text x="218" y="162" class="mute" font-size="14" text-anchor="start">生僻詞易漏</text><rect x="10" y="174" width="180" height="44" class="box"/><text x="18" y="193" class="ink" font-size="14" text-anchor="start">1 型號頁</text><text x="18" y="213" class="ink" font-size="14" text-anchor="start">2 報錯表</text><rect x="210" y="174" width="180" height="44" class="box"/><text x="218" y="193" class="ink" font-size="14" text-anchor="start">1 憑據頁</text><text x="218" y="213" class="ink" font-size="14" text-anchor="start">2 重置流程</text><line x1="100" y1="218" x2="150" y2="226" class="line"/><polygon points="150,226 142,224 148,218" class="accent"/><line x1="300" y1="218" x2="250" y2="226" class="line"/><polygon points="250,226 258,224 252,218" class="accent"/><rect x="120" y="226" width="160" height="28" class="box"/><text x="200" y="245" class="ink" font-size="14" text-anchor="middle">RRF Σ 1/(k+rank)</text><text x="10" y="252" class="mute" font-size="14" text-anchor="start">融合：別漏</text><text x="390" y="252" class="mute" font-size="14" text-anchor="end">重排：排準</text></svg></div>
+<figcaption><b>BM25 與稠密雙路，RRF 融合。</b>稀疏按 IDF、tf 飽和和長度歸一化打分，負責型號與錯誤碼；稠密負責同義改寫。兩路失敗模式互補，用 RRF 按名次融合，再交給交叉編碼重排；評估要按 query 型別分桶看 recall@k。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

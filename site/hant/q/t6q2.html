@@ -8,8 +8,8 @@
 <meta name="description" content="越獄(jailbreaking)和對抗性提示(adversarial prompting)有什麼區別？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "越獄(jailbreaking)和對抗性提示(adversarial prompting)有什麼區別？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "越獄(jailbreaking)和對抗性提示(adversarial prompting)有什麼區別？", "acceptedAnswer": {"@type": "Answer", "text": "越獄是讓模型違反自身策略（繞過安全對齊），目標是“說出本不該說的內容”；對抗性提示是用精心構造的輸入利用模型弱點（可以是越獄手段，也可以是誘導錯誤、洩露提示、繞過分類器）。越獄是目的，對抗性提示是手段之一。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">輸入和輸出都要過濾；工具權限與資料邊界是另一條獨立防線。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>輸入</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>輸入過濾</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>輸出過濾</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>使用者</div></div><p class="dg-note">每一層都只能降低機率；層數不是安全證明，相關失敗會一起漏。</p></div>
-<figcaption><b>護欄分層。</b>越獄是讓模型違反自身策略（繞過安全對齊），目標是“說出本不該說的內容”；對抗性提示是用精心構造的輸入利用模型弱點（可以是越獄手段，也可以是誘導錯誤、洩露提示、繞過分類器）。越獄是目的，對抗性提示是手段之一。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="越獄與對抗性提示的二維圖：縱軸目標、橫軸手法，四象限列出手法"><text x="20" y="28" font-size="16" class="ink" font-weight="700">越獄 vs 對抗性提示</text><text x="20" y="46" font-size="14" class="mute">一個是目的，一個是手段</text><line x1="240" y1="80" x2="240" y2="196"  class="dash"/><line x1="60" y1="140" x2="372" y2="140"  class="dash"/><line x1="60" y1="196" x2="372" y2="196"  class="line"/><polygon points="372,196 367.6698729810778,198.5 367.6698729810778,193.5"  class="ink"/><line x1="60" y1="196" x2="60" y2="78"  class="line"/><polygon points="60,78 62.5,82.3301270189222 57.5,82.3301270189222"  class="ink"/><text x="60" y="72" font-size="14" class="accent" text-anchor="end" font-weight="700">繞過策略</text><text x="60" y="190" font-size="14" class="mute" text-anchor="end">誘導錯誤</text><rect x="90" y="92" width="130" height="44" rx="4"  class="box" style="stroke:#245c9e"/><text x="100" y="112" font-size="14" class="ink" font-weight="600">角色扮演</text><text x="100" y="130" font-size="14" class="mute">多語言編碼</text><rect x="260" y="92" width="104" height="44" rx="4"  class="box" style="stroke:#245c9e"/><text x="270" y="112" font-size="14" class="ink" font-weight="600">GCG 字尾</text><text x="270" y="130" font-size="14" class="mute">自動越獄</text><rect x="90" y="148" width="130" height="40" rx="4"  class="box" style="stroke:#8a5a2b"/><text x="100" y="166" font-size="14" class="ink" font-weight="600">同義改寫</text><text x="100" y="184" font-size="14" class="mute">繞過過濾器</text><rect x="260" y="148" width="104" height="40" rx="4"  class="box" style="stroke:#8a5a2b"/><text x="270" y="166" font-size="14" class="ink" font-weight="600">影像 / 音訊</text><text x="270" y="184" font-size="14" class="mute">模態攻擊</text><text x="216" y="232" font-size="14" class="ink" text-anchor="middle">手法：手工構造 → 自動最佳化</text><text x="20" y="254" font-size="14" class="mute">評估同時報 ASR 與誤拒率</text></svg></div>
+<figcaption><b>越獄與對抗性提示。</b>越獄是目的，讓模型違反自身策略；對抗性提示是手段，包括角色扮演、多語言編碼、同義改寫繞過濾器、GCG 字尾最佳化和影像/音訊模態攻擊。評估要同時報攻擊成功率 ASR 與誤拒率，防禦靠策略模型、輸出檢查與持續紅隊。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

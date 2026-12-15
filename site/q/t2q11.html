@@ -8,8 +8,8 @@
 <meta name="description" content="如何把生成答案中的每一项主张都归因到具体的检索片段？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何把生成答案中的每一项主张都归因到具体的检索片段？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何把生成答案中的每一项主张都归因到具体的检索片段？", "acceptedAnswer": {"@type": "Answer", "text": "把检索片段编号后放进 prompt，要求模型在每个主张后标注 [n]；生成后做引用校验——把每个句子与它引用的片段做蕴含判断，不支持的句子标红或删掉。结构化输出（JSON: claim + citation）比自由文本更可靠。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">文档先切块再进索引；查询走召回、过滤、重排，最后才拼上下文。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>片段编号与格式</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>生成时就约束</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>生成后做校验</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>展示要能核对</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>常见失败</div></div><p class="dg-note">ACL 过滤必须在检索前发生；否则越权片段会进入上下文。</p></div>
-<figcaption><b>检索链路。</b>把检索片段编号后放进 prompt，要求模型在每个主张后标注 [n]；生成后做引用校验——把每个句子与它引用的片段做蕴含判断，不支持的句子标红或删掉。结构化输出（JSON: claim + citation）比自由文本更可靠。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="答案主张的引用编号、片段锚点与逐句校验"><text x="10" y="20" class="ink" font-size="15" text-anchor="start" font-weight="600">每条主张都带编号锚点</text><rect x="8" y="32" width="166" height="170" class="box"/><text x="16" y="50" class="ink" font-size="14" text-anchor="start">答案：主张 + 引用</text><line x1="16" y1="62" x2="166" y2="62" class="dash"/><text x="16" y="82" class="ink" font-size="14" text-anchor="start">主张 1</text><rect x="136" y="66" width="26" height="22" class="box"/><text x="149" y="82" class="accent" font-size="14" text-anchor="middle">[1]</text><text x="16" y="110" class="ink" font-size="14" text-anchor="start">主张 2</text><rect x="136" y="94" width="26" height="22" class="box"/><text x="149" y="110" class="accent" font-size="14" text-anchor="middle">[2]</text><text x="16" y="138" class="ink" font-size="14" text-anchor="start">主张 3（弱支撑）</text><rect x="136" y="122" width="26" height="22" class="box"/><text x="149" y="138" class="red" font-size="14" text-anchor="middle">[3]</text><text x="16" y="166" class="ink" font-size="14" text-anchor="start">主张 4（无支撑）</text><rect x="136" y="150" width="26" height="22" class="box"/><text x="149" y="166" class="red" font-size="14" text-anchor="middle">[9]</text><text x="16" y="194" class="mute" font-size="14" text-anchor="start">锚点：页码 / 句偏移</text><rect x="206" y="32" width="186" height="54" class="box"/><text x="214" y="50" class="mute" font-size="14" text-anchor="start">片段 1</text><rect x="214" y="56" width="4" height="18" class="accent"/><text x="224" y="70" class="ink" font-size="14" text-anchor="start">被引句：支持主张 1</text><rect x="206" y="94" width="186" height="54" class="box"/><text x="214" y="112" class="mute" font-size="14" text-anchor="start">片段 2</text><rect x="214" y="118" width="4" height="18" class="accent"/><text x="224" y="132" class="ink" font-size="14" text-anchor="start">被引句：支持主张 2</text><rect x="206" y="156" width="186" height="54" class="box"/><text x="214" y="174" class="mute" font-size="14" text-anchor="start">片段 3</text><rect x="214" y="180" width="4" height="18" class="brown"/><text x="224" y="194" class="red" font-size="14" text-anchor="start">仅关键词，无结论</text><line x1="162" y1="72" x2="204" y2="62" class="dash"/><polygon points="204,62 197,58 197,66" class="brown"/><line x1="162" y1="100" x2="204" y2="124" class="dash"/><polygon points="204,124 196,122 202,116" class="brown"/><line x1="162" y1="128" x2="204" y2="186" class="dash"/><polygon points="204,186 196,184 202,178" class="brown"/><line x1="162" y1="156" x2="190" y2="156" class="dash"/><text x="194" y="160" class="red" font-size="14" text-anchor="start">✕</text><text x="8" y="220" class="ink" font-size="15" text-anchor="start" font-weight="600">编号存在检查 + 逐句蕴含</text><text x="8" y="242" class="mute" font-size="14" text-anchor="start">不支持：删句 / 标不确定</text><text x="206" y="226" class="red" font-size="14" text-anchor="start">准确率 ≠ 覆盖率</text><text x="206" y="248" class="mute" font-size="14" text-anchor="start">只给标题 = 装饰</text></svg></div>
+<figcaption><b>每句主张都要有可核对锚点。</b>片段稳定编号，要求模型按 JSON 输出主张与引用；生成后检查编号是否存在，并逐句做蕴含判断，不支持的句子删除或标不确定。引用要能点回页码、段落或句偏移，只给文档标题等于没有引用。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

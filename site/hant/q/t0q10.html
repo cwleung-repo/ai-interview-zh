@@ -8,8 +8,8 @@
 <meta name="description" content="解釋預訓練、監督微調與偏好最佳化之間的區別。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋預訓練、監督微調與偏好最佳化之間的區別。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋預訓練、監督微調與偏好最佳化之間的區別。", "acceptedAnswer": {"@type": "Answer", "text": "預訓練學“下一個 token”的通用語言能力，用海量無標註語料；監督微調（SFT）用人工寫的指令-回答對教會模型聽指令、按格式回答；偏好最佳化（RLHF/DPO/GRPO）用成對比較把輸出分佈往人更喜歡的方向推。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">一行 query 對所有 key 打分，softmax 後加權求和；右上角是未來 token 的 mask。</p>
-<div class="qfig-stage"><div class="dg-matrix" role="img" aria-label="因果注意力矩陣：行是 query，列是 key，右上三角被 mask"><div class="dg-axis"></div><div class="dg-axis">K1</div><div class="dg-axis">K2</div><div class="dg-axis">K3</div><div class="dg-axis">K4</div><div class="dg-axis">K5</div><div class="dg-axis">K6</div><div class="dg-axis">Q1</div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q2</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q3</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q4</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q5</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-axis">Q6</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div></div><p class="dg-note">行 = query，列 = key；右上三角是未來 token，因果掩碼把它壓成 0。縮放 1/√d_k 控制 softmax 的銳度。</p><p class="dg-note">本題拆成：三個階段各解決什麼 · SFT 的實現細節 · 偏好最佳化家族的分歧 · 對齊稅與獎勵駭客 · 失敗模式</p></div>
-<figcaption><b>注意力在做什麼。</b>預訓練學“下一個 token”的通用語言能力，用海量無標註語料；監督微調（SFT）用人工寫的指令-回答對教會模型聽指令、按格式回答；偏好最佳化（RLHF/DPO/GRPO）用成對比較把輸出分佈往人更喜歡的方向推。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三階段訓練層：預訓練用無標註文字預測下一 token，SFT 用指令-回答對學格式，偏好最佳化用成對比較學取捨" font-family="Menlo, monospace"><defs><marker id="at0q10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="14">三層訓練：資料、目標與產物都不同</text><rect class="box" x="12" y="42" width="376" height="54"/><rect class="accent" x="12" y="42" width="5" height="54"/><text class="ink" x="22" y="64" font-size="14">預訓練</text><text class="mute" x="22" y="84" font-size="14">無標註</text><rect class="box" x="86" y="50" width="100" height="36"/><text class="ink" x="136" y="72" font-size="14" text-anchor="middle">海量文字</text><rect class="box" x="196" y="50" width="102" height="36"/><text class="ink" x="247" y="72" font-size="14" text-anchor="middle">下一 token</text><text class="brown" x="308" y="72" font-size="14">語言分佈</text><rect class="box" x="12" y="106" width="376" height="54"/><rect class="accent" x="12" y="106" width="5" height="54"/><text class="ink" x="22" y="128" font-size="14">SFT</text><text class="mute" x="22" y="148" font-size="14">人工示範</text><rect class="box" x="86" y="114" width="100" height="36"/><text class="ink" x="136" y="136" font-size="14" text-anchor="middle">指令-回答對</text><rect class="box" x="196" y="114" width="102" height="36"/><text class="ink" x="247" y="136" font-size="14" text-anchor="middle">交叉熵</text><text class="brown" x="308" y="136" font-size="14">格式與遵循</text><rect class="box" x="12" y="170" width="376" height="54"/><rect class="accent" x="12" y="170" width="5" height="54"/><text class="ink" x="22" y="192" font-size="14">偏好</text><text class="mute" x="22" y="212" font-size="14">成對比較</text><rect class="box" x="86" y="178" width="100" height="36"/><text class="ink" x="136" y="200" font-size="14" text-anchor="middle">偏好配對</text><rect class="box" x="196" y="178" width="102" height="36"/><text class="ink" x="247" y="200" font-size="14" text-anchor="middle">DPO / RLHF</text><text class="brown" x="308" y="200" font-size="14">有用與無害</text><line class="line" x1="190" y1="96" x2="190" y2="104" marker-end="url(#at0q10)"/><line class="line" x1="190" y1="160" x2="190" y2="168" marker-end="url(#at0q10)"/><text class="mute" x="10" y="246" font-size="14">順序不能反：知識 → 指令格式 → 人類偏好</text></svg></div>
+<figcaption><b>預訓練、SFT 與偏好最佳化。</b>預訓練在無標註文字上學 p(x_t | x_&lt;t)，得到語言與世界知識；SFT 用人工示範的指令-回答對學格式與任務遵循；偏好最佳化（RLHF/DPO/GRPO）在 chosen/rejected 對上把分佈推向人更喜歡的方向。順序不能反。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

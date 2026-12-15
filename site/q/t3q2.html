@@ -8,8 +8,8 @@
 <meta name="description" content="结构化输出与函数调用(function calling)有什么区别？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "结构化输出与函数调用(function calling)有什么区别？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "结构化输出与函数调用(function calling)有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "结构化输出约束的是“模型回复的格式”（JSON Schema），函数调用是模型主动发起的一次带名字和参数的工具请求，由宿主执行并把结果送回。前者是输出格式问题，后者是控制流问题；实现上函数调用常借用结构化输出能力，但语义不同。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">模型决定下一步动作，工具返回观察，结果再回到模型；没有终止条件就会一直烧钱。</p>
-<div class="qfig-stage"><div class="dg-loop" role="img" aria-label="Agent 循环"><div class="dg-node"><b>01</b>一个是格式一个是流程</div><div class="dg-node"><b>02</b>结构化怎么保证</div><div class="dg-node"><b>03</b>调用协议的细节</div><div class="dg-node"><b>04</b>可靠性差异</div><div class="dg-node"><b>05</b>怎么选</div></div><p class="dg-note">循环直到终止条件；步数、成本或校验失败都能让循环停下。</p></div>
-<figcaption><b>Agent 循环。</b>结构化输出约束的是“模型回复的格式”（JSON Schema），函数调用是模型主动发起的一次带名字和参数的工具请求，由宿主执行并把结果送回。前者是输出格式问题，后者是控制流问题；实现上函数调用常借用结构化输出能力，但语义不同。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="结构化输出的语法约束"><text x="20" y="22" class="mute" font-size="14" text-anchor="start">约束解码：每步只放行语法内 token</text><text x="20" y="44" class="mute" font-size="14" text-anchor="start">JSON Schema · 根对象</text><text x="22" y="108" class="ink" font-size="20" text-anchor="start" font-weight="600">{</text><rect x="44" y="82" width="104" height="40" rx="4" class="box"/><text x="50" y="108" class="ink" font-size="14" text-anchor="start">"id": 整数</text><text x="154" y="108" class="ink" font-size="18" text-anchor="start">,</text><rect x="168" y="82" width="86" height="40" rx="4" class="box"/><text x="175" y="108" class="ink" font-size="14" text-anchor="start">"status":</text><path d="M 254,102 L 262,72 L 268,72" class="line"/><path d="M 254,102 L 262,132 L 268,132" class="line"/><rect x="268" y="56" width="66" height="32" rx="4" class="box"/><text x="301" y="77" class="ink" font-size="14" text-anchor="middle">"open"</text><rect x="268" y="116" width="76" height="32" rx="4" class="box"/><text x="304" y="137" class="ink" font-size="14" text-anchor="middle">"closed"</text><path d="M 334,72 L 350,102" class="line"/><path d="M 344,132 L 350,102" class="line"/><text x="356" y="108" class="ink" font-size="20" text-anchor="start" font-weight="600">}</text><text x="301" y="48" class="mute" font-size="14" text-anchor="middle">枚举可选</text><rect x="20" y="170" width="360" height="34" rx="4" class="dash"/><text x="30" y="192" class="red" font-size="14" text-anchor="start">枚举外取值：该步 token 被掩掉</text><text x="20" y="226" class="red" font-size="14" text-anchor="start">合法 ≠ 正确：值仍要业务校验</text><text x="20" y="250" class="mute" font-size="14" text-anchor="start">函数调用：模型发起动作，宿主执行回传</text></svg></div>
+<figcaption><b>结构化输出的语法约束。</b>约束解码只放行语法内的 token；合法形状不等于业务正确。按 JSON Schema 或语法规则限制每一步可选的 token，结果天然可解析，不用事后补括号。函数调用则是另一回事：模型发起一次请求，宿主执行后回传。形状合法不代表值合理，范围、枚举与交叉字段仍要在业务层校验。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

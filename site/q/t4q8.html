@@ -8,8 +8,8 @@
 <meta name="description" content="做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。再算用 LoRA 的情况。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。再算用 LoRA 的情况。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。再算用 LoRA 的情况。", "acceptedAnswer": {"@type": "Answer", "text": "bf16 全量微调 7B：权重 14 GB、梯度 14 GB、Adam 一阶二阶各 14 GB（bf16）或各 28 GB（fp32），合计 56 GB（bf16 状态）、84 GB（Adam 状态用 fp32）到约 112 GB（保留 fp32 主权重），还没算激活。LoRA r=16：权重 14 GB + 适配器参数与状态不到 0.2 GB，加上激活约 18–20 GB。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">先把权重、KV、激活、优化器分开算，再决定量化或卸载。</p>
-<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="显存构成"><div class="dg-bar"><span>权重</span><i class="" style="width:78%"></i><em>bf16 / 4-bit</em></div><div class="dg-bar"><span>KV</span><i class="b2" style="width:34%"></i><em>随上下文</em></div><div class="dg-bar"><span>激活</span><i class="b3" style="width:20%"></i><em>batch</em></div><div class="dg-bar"><span>优化器</span><i class="b4" style="width:54%"></i><em>仅训练</em></div><div class="dg-bar"><span>碎片</span><i class="b5" style="width:10%"></i><em>预留</em></div></div></div>
-<figcaption><b>显存构成。</b>bf16 全量微调 7B：权重 14 GB、梯度 14 GB、Adam 一阶二阶各 14 GB（bf16）或各 28 GB（fp32），合计 56 GB（bf16 状态）、84 GB（Adam 状态用 fp32）到约 112 GB（保留 fp32 主权重），还没算激活。LoRA r=16：权重 14 GB + 适配器参数与状态不到 0.2 GB，加上激活约 18–20 GB。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="bf16 全量 7B 与 LoRA 的显存构成堆叠对比"><text x="8" y="22" class="ink" font-weight="700" font-size="16">7B 微调显存：112 GB vs 20 GB</text><rect class="accent" x="92" y="206.75" width="64" height="21.25"/><text x="86" y="222.375" class="mute" font-size="14" text-anchor="end">权重 14</text><line class="dash" x1="88" y1="217.375" x2="92" y2="217.375"/><rect class="brown" x="92" y="185.5" width="64" height="21.25"/><text x="86" y="201.125" class="mute" font-size="14" text-anchor="end">梯度 14</text><line class="dash" x1="88" y1="196.125" x2="92" y2="196.125"/><rect class="accent" x="92" y="143.0" width="64" height="42.5" opacity="0.55"/><text x="86" y="169.25" class="mute" font-size="14" text-anchor="end">Adam m 28</text><line class="dash" x1="88" y1="164.25" x2="92" y2="164.25"/><rect class="accent" x="92" y="100.5" width="64" height="42.5" opacity="0.35"/><text x="86" y="126.75" class="mute" font-size="14" text-anchor="end">Adam v 28</text><line class="dash" x1="88" y1="121.75" x2="92" y2="121.75"/><rect class="box" x="92" y="58.0" width="64" height="42.5"/><text x="86" y="84.25" class="mute" font-size="14" text-anchor="end">主权重 28</text><line class="dash" x1="88" y1="79.25" x2="92" y2="79.25"/><text x="124.0" y="46" class="ink" font-size="14" text-anchor="middle">全量 bf16 · ≈112 GB</text><text x="276.0" y="46" class="ink" font-size="14" text-anchor="middle">LoRA · ≈20 GB</text><rect class="accent" x="244" y="206.75" width="64" height="21.25"/><rect class="brown" x="244" y="197.64285714285714" width="64" height="9.107142857142858" opacity="0.75"/><text x="316" y="222" class="mute" font-size="14">基座 14</text><text x="316" y="205" class="mute" font-size="14">其余 4–6</text><line class="dash" x1="312" y1="217" x2="308" y2="217"/><line class="dash" x1="312" y1="202" x2="308" y2="202"/><text x="8" y="250" class="mute" font-size="14">16 B/参数：2+2+4+4+4</text></svg></div>
+<figcaption><b>7B 微调的显存账单。</b>bf16 全量 7B：权重与梯度各 14 GB，Adam m/v 各 28 GB（fp32），加 28 GB 主权重约 112 GB；LoRA 只留 14 GB 基座，加适配器与激活约 18–20 GB。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -102,6 +102,6 @@ LoRA: 14 GB + 适配器(&lt;0.2 GB) + 激活</code></pre></div></details>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

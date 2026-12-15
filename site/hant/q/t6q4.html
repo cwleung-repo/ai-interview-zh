@@ -8,8 +8,8 @@
 <meta name="description" content="什麼是 Constitutional AI？它與 RLHF 有何不同？什麼是 RLAIF？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是 Constitutional AI？它與 RLHF 有何不同？什麼是 RLAIF？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是 Constitutional AI？它與 RLHF 有何不同？什麼是 RLAIF？", "acceptedAnswer": {"@type": "Answer", "text": "Constitutional AI 讓模型按一組書面原則自我批評與修訂，再用 AI 回饋（RLAIF）替代部分人類偏好標註。與 RLHF 的差別在回饋來源：RLHF 用人排序，CAI 用模型按憲法評判；它更可擴充套件、更透明，但原則的覆蓋與衝突處理仍是難點。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">輸入和輸出都要過濾；工具權限與資料邊界是另一條獨立防線。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>輸入</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>輸入過濾</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>輸出過濾</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>使用者</div></div><p class="dg-note">每一層都只能降低機率；層數不是安全證明，相關失敗會一起漏。</p></div>
-<figcaption><b>護欄分層。</b>Constitutional AI 讓模型按一組書面原則自我批評與修訂，再用 AI 回饋（RLAIF）替代部分人類偏好標註。與 RLHF 的差別在回饋來源：RLHF 用人排序，CAI 用模型按憲法評判；它更可擴充套件、更透明，但原則的覆蓋與衝突處理仍是難點。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Constitutional AI 迴路：初始回答、按原則批評、自我修訂、AI 偏好回饋，中心是憲法原則"><text x="20" y="28" font-size="16" class="ink" font-weight="700">Constitutional AI：批評與修訂</text><text x="20" y="46" font-size="14" class="mute">原則書面化，AI 回饋替代部分人工排序</text><rect x="100" y="60" width="80" height="32" rx="4"  class="box"/><text x="140.0" y="81.0" font-size="14" class="ink" text-anchor="middle">初始回答</text><rect x="198" y="134" width="80" height="32" rx="4"  class="box"/><text x="238.0" y="155.0" font-size="14" class="ink" text-anchor="middle">按原則批評</text><rect x="100" y="208" width="80" height="32" rx="4"  class="box"/><text x="140.0" y="229.0" font-size="14" class="ink" text-anchor="middle">自我修訂</text><rect x="2" y="134" width="80" height="32" rx="4"  class="box"/><text x="42.0" y="155.0" font-size="14" class="ink" text-anchor="middle">AI 偏好</text><line x1="180" y1="82" x2="198" y2="138"  class="line"/><polygon points="198,138 194.29486997664176,134.64261835502586 199.05501278306807,133.11257245296025"  class="ink"/><line x1="238" y1="166" x2="180" y2="210"  class="line"/><polygon points="180,210 181.93880819443834,205.39120158987413 184.9607406013095,209.37465794438612"  class="ink"/><line x1="100" y1="220" x2="82" y2="164"  class="line"/><polygon points="82,164 85.70513002335825,167.35738164497414 80.94498721693193,168.88742754703975"  class="ink"/><line x1="42" y1="134" x2="100" y2="82"  class="line"/><polygon points="100,82 98.44478228697291,86.75197831067092 95.10705720821278,83.02913110743846"  class="ink"/><rect x="105" y="132" width="70" height="36" rx="3"  class="box"/><text x="140" y="154" font-size="14" class="ink" text-anchor="middle" font-weight="700">憲法原則</text><text x="290" y="86" font-size="14" class="accent" font-weight="700">回饋來源</text><rect x="290" y="96" width="96" height="44" rx="4"  class="box"/><text x="300" y="112" font-size="14" class="ink" font-weight="700">RLHF</text><text x="300" y="132" font-size="14" class="mute">人排序</text><rect x="290" y="146" width="96" height="44" rx="4"  class="box"/><text x="300" y="164" font-size="14" class="ink" font-weight="700">CAI</text><text x="300" y="182" font-size="14" class="mute">按原則評判</text><rect x="290" y="200" width="96" height="24" rx="4"  class="box"/><text x="338.0" y="217.0" font-size="14" class="ink" text-anchor="middle">RLAIF</text><text x="20" y="254" font-size="14" class="mute">原則衝突時行為不確定；自我評判會繼承偏差</text></svg></div>
+<figcaption><b>CAI 的批評—修訂迴路。</b>Constitutional AI 兩階段：SFT 階段模型按書面原則自我批評並修訂（SL-CAI），RL 階段用 AI 偏好模型做 RLAIF。與 RLHF 的差別在回饋來源：人排序還是模型按憲法評判；原則覆蓋與衝突處理仍是難點。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

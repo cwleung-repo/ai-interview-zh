@@ -8,8 +8,8 @@
 <meta name="description" content="在生產系統中，如何讓 agent 的動作可逆，或至少可審計？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生產系統中，如何讓 agent 的動作可逆，或至少可審計？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生產系統中，如何讓 agent 的動作可逆，或至少可審計？", "acceptedAnswer": {"@type": "Answer", "text": "把動作分成可逆與不可逆：查詢、草稿、預演可自由執行；寫入、支付、刪除必須先落“意圖記錄”（誰、要做什麼、引數、依據），執行後寫“結果記錄”，並支援撤銷（軟刪、補償事務、版本回滾）。審計日誌要不可篡改、可追溯到具體模型版本與提示。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">模型決定下一步動作，工具返回觀察，結果再回到模型；沒有終止條件就會一直燒錢。</p>
-<div class="qfig-stage"><div class="dg-loop" role="img" aria-label="Agent 迴圈"><div class="dg-node"><b>01</b>先按可逆性分類</div><div class="dg-node"><b>02</b>兩階段執行</div><div class="dg-node"><b>03</b>撤銷怎麼設計</div><div class="dg-node"><b>04</b>審計要能追到模型</div><div class="dg-node"><b>05</b>失敗模式</div></div><p class="dg-note">迴圈直到終止條件；步數、成本或校驗失敗都能讓迴圈停下。</p></div>
-<figcaption><b>Agent 迴圈。</b>把動作分成可逆與不可逆：查詢、草稿、預演可自由執行；寫入、支付、刪除必須先落“意圖記錄”（誰、要做什麼、引數、依據），執行後寫“結果記錄”，並支援撤銷（軟刪、補償事務、版本回滾）。審計日誌要不可篡改、可追溯到具體模型版本與提示。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="一次動作的審計記錄"><rect x="10" y="20" width="288" height="214" rx="4" class="box"/><text x="22" y="42" class="ink" font-size="14" text-anchor="start" font-weight="600">審計記錄 · 按 trace 串聯</text><line x1="20" y1="54" x2="288" y2="54" class="dash"/><text x="22" y="76" class="mute" font-size="14" text-anchor="start">發起人</text><text x="140" y="76" class="ink" font-size="14" text-anchor="start">使用者 / 服務</text><text x="22" y="102" class="mute" font-size="14" text-anchor="start">模型 + 提示版本</text><text x="140" y="102" class="ink" font-size="14" text-anchor="start">版本號</text><text x="22" y="128" class="mute" font-size="14" text-anchor="start">工具 + 引數</text><text x="140" y="128" class="ink" font-size="14" text-anchor="start">名稱 · 摘要</text><text x="22" y="154" class="mute" font-size="14" text-anchor="start">影響物件 + diff</text><text x="140" y="154" class="ink" font-size="14" text-anchor="start">結構 diff</text><text x="22" y="180" class="mute" font-size="14" text-anchor="start">批准記錄</text><text x="140" y="180" class="ink" font-size="14" text-anchor="start">批准人 · 時間</text><text x="22" y="206" class="mute" font-size="14" text-anchor="start">執行結果</text><text x="140" y="206" class="ink" font-size="14" text-anchor="start">成功 / 失敗</text><rect x="304" y="50" width="88" height="32" rx="4" class="box"/><text x="311" y="70" class="ink" font-size="14" text-anchor="start">防篡改</text><rect x="304" y="100" width="88" height="32" rx="4" class="box"/><text x="308" y="120" class="ink" font-size="14" text-anchor="start">trace 檢索</text><rect x="304" y="150" width="88" height="32" rx="4" class="box"/><text x="311" y="170" class="ink" font-size="14" text-anchor="start">業務對賬</text><text x="20" y="253" class="red" font-size="14" text-anchor="start">缺模型 / 提示版本 → 無法復現行為</text></svg></div>
+<figcaption><b>一次動作的審計記錄。</b>欄位要能復現行為：trace、模型與提示版本、引數、diff、批准、結果。審計至少記錄 trace、發起人、模型與提示版本、工具、引數、影響物件、diff、批准人和最終結果；日誌防篡改、按時間可檢索，並與業務系統對賬。缺了模型與提示版本，出事無法復現是哪一版行為。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

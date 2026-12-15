@@ -8,8 +8,8 @@
 <meta name="description" content="設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？", "acceptedAnswer": {"@type": "Answer", "text": "線上評估記錄：每次請求的輸入、檢索結果、輸出、引用、延遲、token 成本、使用者回饋（點贊/點踩/改寫/追問）；按流量分層取樣做人工或 LLM 評審；A/B 以會話為單位分流，主指標是任務成功率，護欄指標是延遲、成本、安全違規率。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">先定義樣本與指標，再看區間和門禁；單次分數不是結論。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>評估集</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>模型輸出</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>judge / 指標</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>置信區間</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>門禁</div></div><p class="dg-note">樣本越少，區間越寬；沒有區間的分數不能用來決定上線。</p></div>
-<figcaption><b>評估鏈路。</b>線上評估記錄：每次請求的輸入、檢索結果、輸出、引用、延遲、token 成本、使用者回饋（點贊/點踩/改寫/追問）；按流量分層取樣做人工或 LLM 評審；A/B 以會話為單位分流，主指標是任務成功率，護欄指標是延遲、成本、安全違規率。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="線上 A/B：全部流量按會話雜湊分到 A 對照與 B 實驗兩路"><text x="20" y="28" font-size="16" class="ink" font-weight="700">線上 A/B：按會話雜湊分流</text><text x="20" y="46" font-size="14" class="mute">主指標任務成功；護欄先定</text><rect x="140" y="60" width="120" height="28" rx="4"  class="box"/><text x="200.0" y="79.0" font-size="14" class="ink" text-anchor="middle">全部流量</text><polygon points="200,91 213,98 213,114 200,121 187,114 187,98"  class="accent"/><text x="200" y="111" font-size="14" text-anchor="middle" font-weight="700" fill="#fff">hash</text><line x1="190" y1="118" x2="100" y2="136"  class="line"/><polygon points="100,136 103.00459883215743,133.3594724281314 103.78906337271016,137.2817951308951"  class="ink"/><line x1="210" y1="118" x2="300" y2="136"  class="line"/><polygon points="300,136 296.21093662728987,137.2817951308951 296.9954011678426,133.3594724281314"  class="ink"/><rect x="40" y="136" width="150" height="66" rx="4"  class="box"/><rect x="210" y="136" width="150" height="66" rx="4"  class="box"/><text x="50" y="154" font-size="14" class="ink" font-weight="700">A 對照</text><text x="220" y="154" font-size="14" class="accent" font-weight="700">B 實驗</text><text x="50" y="176" font-size="14" class="accent" font-weight="600">任務成功 ↑</text><text x="50" y="196" font-size="14" class="mute">延遲/成本/安全</text><text x="220" y="176" font-size="14" class="accent" font-weight="600">任務成功 ↑</text><text x="220" y="196" font-size="14" class="mute">延遲/成本/安全</text><rect x="20" y="210" width="100" height="28" rx="4"  class="box"/><text x="70.0" y="229.0" font-size="14" class="ink" text-anchor="middle">會話雜湊</text><rect x="128" y="210" width="96" height="28" rx="4"  class="box"/><text x="176.0" y="229.0" font-size="14" class="ink" text-anchor="middle">先算功效</text><rect x="232" y="210" width="136" height="28" rx="4"  class="box"/><text x="300.0" y="229.0" font-size="14" class="ink" text-anchor="middle">覆蓋周內波動</text></svg></div>
+<figcaption><b>線上 A/B 分流。</b>每次請求記錄輸入、檢索結果、輸出、引用、延遲、token 成本與使用者回饋；按使用者或會話雜湊分流，避免同一使用者在 A/B 兩版之間跳變。主指標是任務成功率，護欄是延遲、成本與安全違規率，先算功效並覆蓋周內波動。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

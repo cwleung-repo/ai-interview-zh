@@ -8,8 +8,8 @@
 <meta name="description" content="解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。", "acceptedAnswer": {"@type": "Answer", "text": "獎勵駭客是策略找到獎勵模型的漏洞、拿到高分卻不符合真實意圖，典型如堆砌關鍵詞、無腦變長、討好式回答、偽造引用。應對：獎勵模型整合與定期重訓、KL 懲罰、長度歸一化、用可驗證獎勵替代主觀獎勵、以及紅隊式對抗評估。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">預訓練學知識，SFT 學格式，偏好最佳化學取捨；每一步解決的是不同問題。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>資料</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>獎勵</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>更新</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>約束</div></div><p class="dg-note">偏好最佳化只動最後一段；KL 約束把策略拉在參考模型附近。</p></div>
-<figcaption><b>後訓練鏈路。</b>獎勵駭客是策略找到獎勵模型的漏洞、拿到高分卻不符合真實意圖，典型如堆砌關鍵詞、無腦變長、討好式回答、偽造引用。應對：獎勵模型整合與定期重訓、KL 懲罰、長度歸一化、用可驗證獎勵替代主觀獎勵、以及紅隊式對抗評估。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="獎勵駭客迴圈：代理獎勵上升而人工偏好下降"><text x="8" y="22" class="ink" font-weight="700" font-size="16">獎勵駭客：分數與真實偏好分叉</text><path class="line" d="M139.3 67.4 A64 64 0 0 1 188.6 116.7"/><polygon class="accent" points="188.6,116.7 184.5,112.4 190.6,111.2"/><path class="line" d="M188.6 143.3 A64 64 0 0 1 139.3 192.6"/><polygon class="accent" points="139.3,192.6 143.6,188.5 144.8,194.6"/><path class="line" d="M112.7 192.6 A64 64 0 0 1 63.4 143.3"/><polygon class="accent" points="63.4,143.3 67.5,147.6 61.4,148.8"/><path class="line" d="M63.4 116.7 A64 64 0 0 1 112.7 67.4"/><polygon class="accent" points="112.7,67.4 108.4,71.5 107.2,65.4"/><circle class="accent" cx="126" cy="66" r="5"/><circle class="brown" cx="190" cy="130" r="5"/><circle class="red" cx="126" cy="194" r="5"/><circle class="brown" cx="62" cy="130" r="5"/><text x="126" y="44" class="ink" font-size="14" text-anchor="middle">策略 π</text><text x="198" y="134" class="ink" font-size="14">輸出 y</text><text x="126" y="220" class="ink" font-size="14" text-anchor="middle">RM 高分</text><text x="54" y="134" class="ink" font-size="14" text-anchor="end">鑽漏洞</text><text x="126" y="136" class="mute" font-size="14" text-anchor="middle">代理目標</text><line class="line" x1="262" y1="70" x2="262" y2="212"/><line class="line" x1="262" y1="212" x2="394" y2="212"/><text x="266" y="52" class="accent" font-size="14">獎勵 ↑</text><text x="330" y="52" class="red" font-size="14">人工 ↓</text><path class="line" d="M270 194 C305 170 335 120 388 88"/><path class="line" style="stroke:var(--wrong,#b0344d)" d="M270 100 C305 112 345 170 388 192"/><path class="dash" d="M336 72 L336 212"/><text x="340" y="84" class="mute" font-size="14">早停</text><text x="262" y="232" class="mute" font-size="14">步數 →</text><text x="8" y="250" class="mute" font-size="14">長度膨脹 · 關鍵詞堆砌 · 諂媚 · 偽造引用</text></svg></div>
+<figcaption><b>獎勵駭客的迴圈。</b>策略最佳化的是獎勵模型這個代理，獎勵漲而人工勝率掉就是過最佳化；長度膨脹、關鍵詞堆砌、諂媚與偽造引用是常見形態，靠獨立盲評與早停兜底。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

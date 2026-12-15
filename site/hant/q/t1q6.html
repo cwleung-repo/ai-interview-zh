@@ -8,8 +8,8 @@
 <meta name="description" content="比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？", "acceptedAnswer": {"@type": "Answer", "text": "張量並行切矩陣、走 NVLink，適合節點內；流水線並行切層、跨節點，有氣泡；資料並行複製模型、同步梯度，最外層；序列並行切序列維，配合長上下文；專家並行切 MoE 專家，靠 all-to-all。真實訓練是 TP×PP×DP（×EP）的組合。"}}]}</script></head>
@@ -50,11 +50,44 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">prefill 一次並行吃 prompt（算力受限）；decode 每步只出一個 token，主要等視訊記憶體頻寬。</p>
-<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="視訊記憶體構成"><div class="dg-bar"><span>權重</span><i class="" style="width:72%"></i><em>bf16</em></div><div class="dg-bar"><span>KV cache</span><i class="b2" style="width:38%"></i><em>隨上下文</em></div><div class="dg-bar"><span>啟用</span><i class="b3" style="width:22%"></i><em>batch</em></div><div class="dg-bar"><span>碎片</span><i class="b4" style="width:9%"></i><em>預留</em></div></div><div class="dg-lanes" role="img" aria-label="階段預算"><div class="dg-lane"><span>prefill</span><i style="width:55%"></i></div><div class="dg-lane"><span>decode</span><i style="width:100%"></i></div></div><p class="dg-note">本題拆成：四種並行切什麼 · 通訊量決定拓撲 · 氣泡怎麼壓 · 組合順序與邊界 · 失敗模式</p></div>
-<figcaption><b>視訊記憶體與兩個階段。</b>張量並行切矩陣、走 NVLink，適合節點內；流水線並行切層、跨節點，有氣泡；資料並行複製模型、同步梯度，最外層；序列並行切序列維，配合長上下文；專家並行切 MoE 專家，靠 all-to-all。真實訓練是 TP×PP×DP（×EP）的組合。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="TP、PP、DP、EP、SP 的切分與二維裝置網格">
+<text x="8" y="32" class="ink" font-size="14" text-anchor="start">模型 4 層</text>
+<rect x="10" y="44" width="64" height="18" class="accent" opacity="0.45"/>
+<text x="42" y="57" class="ink" font-size="14" text-anchor="middle">層 1</text>
+<rect x="10" y="66" width="64" height="18" class="accent" opacity="0.45"/>
+<text x="42" y="79" class="ink" font-size="14" text-anchor="middle">層 2</text>
+<rect x="10" y="88" width="64" height="18" class="brown" opacity="0.45"/>
+<text x="42" y="101" class="ink" font-size="14" text-anchor="middle">層 3</text>
+<rect x="10" y="110" width="64" height="18" class="brown" opacity="0.45"/>
+<text x="42" y="123" class="ink" font-size="14" text-anchor="middle">層 4</text>
+<text x="82" y="58" class="mute" font-size="14" text-anchor="start">PP0</text>
+<text x="82" y="124" class="mute" font-size="14" text-anchor="start">PP1</text>
+<text x="176" y="32" class="ink" font-size="14" text-anchor="start">TP×PP 裝置網格</text>
+<text x="231" y="58" class="mute" font-size="14" text-anchor="middle">TP0</text>
+<text x="344" y="58" class="mute" font-size="14" text-anchor="middle">TP1</text>
+<text x="130" y="92" class="mute" font-size="14" text-anchor="start">PP0</text>
+<text x="130" y="150" class="mute" font-size="14" text-anchor="start">PP1</text>
+<rect x="176" y="64" width="110" height="44" class="box"/>
+<text x="186" y="81" class="mute" font-size="14" text-anchor="start">GPU 0</text>
+<text x="186" y="100" class="ink" font-size="14" text-anchor="start">層1-2 · 左半</text>
+<rect x="292" y="64" width="104" height="44" class="box"/>
+<text x="314" y="81" class="mute" font-size="14" text-anchor="start">GPU 1</text>
+<text x="302" y="100" class="ink" font-size="14" text-anchor="start">層1-2 右半</text>
+<rect x="176" y="120" width="110" height="44" class="box"/>
+<text x="186" y="137" class="mute" font-size="14" text-anchor="start">GPU 2</text>
+<text x="186" y="156" class="ink" font-size="14" text-anchor="start">層3-4 · 左半</text>
+<rect x="292" y="120" width="104" height="44" class="box"/>
+<text x="314" y="137" class="mute" font-size="14" text-anchor="start">GPU 3</text>
+<text x="302" y="156" class="ink" font-size="14" text-anchor="start">層3-4 右半</text>
+<line x1="8" y1="172" x2="390" y2="172" class="dash"/>
+<text x="10" y="192" class="ink" font-size="14" text-anchor="start">DP 複製整組 + 切資料</text>
+<text x="10" y="216" class="ink" font-size="14" text-anchor="start">EP 專家分卡 + all-to-all</text>
+<text x="10" y="240" class="ink" font-size="14" text-anchor="start">SP/CP 序列切段 + 長上下文</text>
+</svg></div>
+<figcaption><b>二維網格：PP 鋪層，TP 切矩陣。</b>模型按層切成 PP 兩段，每段內再用 TP 把矩陣切兩半；DP 在網格外複製整組並切資料，EP 把 MoE 專家分卡，SP/CP 切序列維。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +133,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

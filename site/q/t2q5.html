@@ -8,8 +8,8 @@
 <meta name="description" content="Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？", "acceptedAnswer": {"@type": "Answer", "text": "标准 RAG 是“一次检索 → 一次生成”；Agentic RAG 让模型自己决定何时检索、检索什么、是否要再查、是否调用其他工具，可以多轮迭代。它在多跳问题、需要跨源核对、或问题本身需要澄清时值得引入；代价是延迟、成本和不可控性大幅上升。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">文档先切块再进索引；查询走召回、过滤、重排，最后才拼上下文。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>控制权交给模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>什么时候值得</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>成本按轮数乘</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>工程上要有刹车</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>典型失败</div></div><p class="dg-note">ACL 过滤必须在检索前发生；否则越权片段会进入上下文。</p></div>
-<figcaption><b>检索链路。</b>标准 RAG 是“一次检索 → 一次生成”；Agentic RAG 让模型自己决定何时检索、检索什么、是否要再查、是否调用其他工具，可以多轮迭代。它在多跳问题、需要跨源核对、或问题本身需要澄清时值得引入；代价是延迟、成本和不可控性大幅上升。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="Agentic RAG 循环：计划、行动、观察、证据检查与刹车"><text x="200" y="18" class="ink" font-size="15" text-anchor="middle" font-weight="600">Agentic：retrieval 变成可选动作</text><path d="M240,64 Q268,74 278,106" class="line"/><polygon points="278,106 270,104 276,98" class="accent"/><path d="M304,144 Q292,176 256,188" class="line"/><polygon points="256,188 264,186 258,180" class="accent"/><path d="M172,216 Q138,210 136,148" class="line"/><polygon points="136,148 144,150 138,156" class="accent"/><path d="M100,104 Q120,64 150,50" class="line"/><polygon points="150,50 142,52 148,58" class="accent"/><rect x="148" y="34" width="104" height="36" class="box"/><text x="200" y="56" class="ink" font-size="14" text-anchor="middle">plan 计划</text><rect x="264" y="108" width="104" height="36" class="box"/><text x="316" y="130" class="ink" font-size="14" text-anchor="middle">act 调工具</text><rect x="148" y="182" width="104" height="36" class="box"/><text x="200" y="204" class="ink" font-size="14" text-anchor="middle">observe 观察</text><rect x="32" y="108" width="104" height="36" class="box"/><text x="84" y="130" class="ink" font-size="14" text-anchor="middle">check 足够?</text><rect x="144" y="105" width="112" height="52" class="box"/><rect x="144" y="105" width="4" height="52" class="brown"/><text x="204" y="124" class="ink" font-size="14" text-anchor="middle">外部状态</text><text x="204" y="146" class="mute" font-size="14" text-anchor="middle">子问题清单</text><rect x="300" y="36" width="92" height="52" class="box"/><text x="346" y="56" class="red" font-size="14" text-anchor="middle">max 轮数</text><text x="346" y="78" class="red" font-size="14" text-anchor="middle">预算上限</text><line x1="346" y1="88" x2="346" y2="108" class="dash"/><text x="200" y="234" class="mute" font-size="14" text-anchor="middle">p95 由长尾轮数决定</text><text x="200" y="254" class="ink" font-size="14" text-anchor="middle">成本 ≈ 轮数 × 单轮成本</text></svg></div>
+<figcaption><b>Agentic RAG 的循环与刹车。</b>检索从固定步骤变成模型可选的动作：计划、调工具、观察、判断证据是否足够，不足再查。轮数和上下文一起乘成本，所以必须设最大轮数、工具配额、证据判据和外部状态记录，否则会循环检索或过早收敛。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

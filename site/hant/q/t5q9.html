@@ -8,8 +8,8 @@
 <meta name="description" content="如何評估一個 agent(相對於單次模型回答)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何評估一個 agent(相對於單次模型回答)？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何評估一個 agent(相對於單次模型回答)？", "acceptedAnswer": {"@type": "Answer", "text": "Agent 評估要評軌跡而不只是最終答案：任務成功率、步驟數/成本、工具選擇正確率、引數正確率、錯誤恢復能力、以及是否越權/產生副作用。用可執行環境（沙箱、模擬 API）跑端到端用例，再用 LLM-judge 評過程合理性。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">先定義樣本與指標，再看區間和門禁；單次分數不是結論。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>評估集</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>模型輸出</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>judge / 指標</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>置信區間</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>門禁</div></div><p class="dg-note">樣本越少，區間越寬；沒有區間的分數不能用來決定上線。</p></div>
-<figcaption><b>評估鏈路。</b>Agent 評估要評軌跡而不只是最終答案：任務成功率、步驟數/成本、工具選擇正確率、引數正確率、錯誤恢復能力、以及是否越權/產生副作用。用可執行環境（沙箱、模擬 API）跑端到端用例，再用 LLM-judge 評過程合理性。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="agent 軌跡：任務、選工具、呼叫、觀察、完成；呼叫失敗後恢復並回到觀察"><text x="20" y="28" font-size="16" class="ink" font-weight="700">評 agent：看軌跡，不只看答案</text><text x="20" y="46" font-size="14" class="mute">環境狀態斷言 + 過程指標</text><rect x="24" y="78" width="62" height="34" rx="4"  class="box"/><text x="55.0" y="100" font-size="14" class="ink" text-anchor="middle" font-weight="600">任務</text><rect x="96" y="78" width="62" height="34" rx="4"  class="box"/><text x="127.0" y="100" font-size="14" class="ink" text-anchor="middle" font-weight="600">選工具</text><rect x="168" y="78" width="62" height="34" rx="4"  class="box"/><text x="199.0" y="100" font-size="14" class="ink" text-anchor="middle" font-weight="600">呼叫</text><rect x="240" y="78" width="62" height="34" rx="4"  class="box"/><text x="271.0" y="100" font-size="14" class="ink" text-anchor="middle" font-weight="600">觀察</text><rect x="316" y="78" width="60" height="34" rx="4"  class="box"/><text x="346.0" y="100" font-size="14" class="ink" text-anchor="middle" font-weight="600">完成</text><line x1="86" y1="95" x2="96" y2="95"  class="line"/><polygon points="96,95 92.53589838486225,97.0 92.53589838486225,93.0"  class="ink"/><line x1="158" y1="95" x2="168" y2="95"  class="line"/><polygon points="168,95 164.53589838486224,97.0 164.53589838486224,93.0"  class="ink"/><line x1="230" y1="95" x2="240" y2="95"  class="line"/><polygon points="240,95 236.53589838486224,97.0 236.53589838486224,93.0"  class="ink"/><line x1="302" y1="95" x2="316" y2="95"  class="line"/><polygon points="316,95 312.53589838486226,97.0 312.53589838486226,93.0"  class="ink"/><line x1="199" y1="112" x2="199" y2="140"  class="line" style="stroke:#b0344d;stroke-dasharray:4 3"/><polygon points="199,140 197.0,136.53589838486224 201.0,136.53589838486224"  class="red"/><rect x="156" y="142" width="88" height="30" rx="4"  class="box" style="stroke:#b0344d"/><text x="200" y="162" font-size="14" class="red" text-anchor="middle" font-weight="600">工具失敗</text><line x1="244" y1="157" x2="268" y2="157"  class="line" style="stroke:#b0344d"/><polygon points="268,157 264.53589838486226,159.0 264.53589838486226,155.0"  class="red"/><rect x="270" y="142" width="72" height="30" rx="4"  class="box" style="stroke:#8a5a2b"/><text x="306" y="162" font-size="14" class="brown" text-anchor="middle" font-weight="600">恢復</text><line x1="306" y1="138" x2="276" y2="112"  class="line" style="stroke:#8a5a2b"/><polygon points="276,112 280.9095560613373,112.94670971294582 277.6349033692481,116.7251551268949"  class="brown"/><rect x="20" y="184" width="170" height="30" rx="4"  class="box"/><text x="105.0" y="204.0" font-size="14" class="ink" text-anchor="middle">任務成功</text><rect x="210" y="184" width="170" height="30" rx="4"  class="box"/><text x="295.0" y="204.0" font-size="14" class="ink" text-anchor="middle">步數 / 成本</text><rect x="20" y="218" width="170" height="30" rx="4"  class="box"/><text x="105.0" y="238.0" font-size="14" class="ink" text-anchor="middle">工具 + 引數正確</text><rect x="210" y="218" width="170" height="30" rx="4"  class="box"/><text x="295.0" y="238.0" font-size="14" class="ink" text-anchor="middle">越權 / 副作用</text></svg></div>
+<figcaption><b>agent 軌跡評估。</b>agent 要評軌跡而不是隻看最終答案：任務成功率、步數與成本、工具選擇和引數正確率、錯誤恢復、是否越權或產生副作用。用可執行沙箱覆蓋正常路徑、工具失敗、需要澄清、需要拒絕和長尾多跳，環境版本要凍結。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

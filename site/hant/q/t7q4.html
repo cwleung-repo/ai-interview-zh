@@ -8,8 +8,8 @@
 <meta name="description" content="級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。", "acceptedAnswer": {"@type": "Answer", "text": "級聯式（ASR→LLM→TTS）可控、可觀測、可替換元件，文字中間態便於稽核與記憶，但延遲疊加、會丟掉語氣與副語言資訊；原生語音到語音（SpeechLLM）保留韻律、情感、重疊說話，延遲更低，但訓練資料稀缺、可控性差、難以插入工具與安全過濾。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">聲音先過 VAD 和 ASR，再進模型，最後 TTS 出聲；每一段都加延遲。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>麥克風</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>VAD</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>ASR</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>LLM</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>TTS</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>揚聲器</div></div><p class="dg-note">VAD 尾點常是最大延遲項；打斷要求 TTS 能立刻停。</p></div>
-<figcaption><b>語音鏈路。</b>級聯式（ASR→LLM→TTS）可控、可觀測、可替換元件，文字中間態便於稽核與記憶，但延遲疊加、會丟掉語氣與副語言資訊；原生語音到語音（SpeechLLM）保留韻律、情感、重疊說話，延遲更低，但訓練資料稀缺、可控性差、難以插入工具與安全過濾。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="級聯與原生語音到語音對比：級聯為 ASR 到 LLM 到 TTS，文字是中間態；原生為音訊 token 直通；底部比較可審計接工具與低延遲副語言，並給出混合路線"><text x="16" y="24" class="ink" font-size="14" text-anchor="start" font-weight="600">級聯 vs 原生 S2S：兩種取捨</text><text x="16" y="42" class="ink" font-size="14" text-anchor="start" font-weight="600">級聯：文字是中間態</text><text x="16" y="73" class="mute" font-size="14" text-anchor="start">語音</text><line x1="44" y1="68" x2="48.0" y2="68.0" class="line"/><polygon points="55.0,68.0 48.0,64.8 48.0,71.2" class="ink"/><rect x="56" y="50" width="72" height="36" rx="3" class="box"/><text x="92" y="73" class="ink" font-size="14" text-anchor="middle" font-weight="600">ASR</text><rect x="168" y="50" width="72" height="36" rx="3" class="box"/><text x="204" y="73" class="ink" font-size="14" text-anchor="middle" font-weight="600">LLM</text><rect x="272" y="50" width="72" height="36" rx="3" class="box"/><text x="308" y="73" class="ink" font-size="14" text-anchor="middle" font-weight="600">TTS</text><line x1="128" y1="68" x2="160.0" y2="68.0" class="line"/><polygon points="167.0,68.0 160.0,64.8 160.0,71.2" class="ink"/><line x1="240" y1="68" x2="264.0" y2="68.0" class="line"/><polygon points="271.0,68.0 264.0,64.8 264.0,71.2" class="ink"/><text x="148" y="98" class="mute" font-size="14" text-anchor="middle">文字</text><text x="256" y="98" class="mute" font-size="14" text-anchor="middle">文字</text><line x1="344" y1="68" x2="348.0" y2="68.0" class="line"/><polygon points="355.0,68.0 348.0,64.8 348.0,71.2" class="ink"/><text x="384" y="73" class="mute" font-size="14" text-anchor="end">語音</text><text x="16" y="118" class="ink" font-size="14" text-anchor="start" font-weight="600">原生：音訊直通</text><rect x="56" y="126" width="288" height="44" rx="3" class="box"/><text x="200" y="146" class="ink" font-size="15" text-anchor="middle" font-weight="600">原生 S2S</text><text x="200" y="164" class="mute" font-size="14" text-anchor="middle">音訊 token → 音訊 token</text><line x1="44" y1="147" x2="48.0" y2="147.0" class="line"/><polygon points="55.0,147.0 48.0,143.8 48.0,150.2" class="ink"/><line x1="344" y1="147" x2="348.0" y2="147.0" class="line"/><polygon points="355.0,147.0 348.0,143.8 348.0,150.2" class="ink"/><text x="16" y="150" class="mute" font-size="14" text-anchor="start">語音</text><text x="384" y="150" class="mute" font-size="14" text-anchor="end">語音</text><rect x="16" y="182" width="176" height="28" rx="3" class="box"/><rect x="16" y="182" width="4" height="28" rx="0" class="brown"/><text x="104" y="201" class="ink" font-size="14" text-anchor="middle">可審計 · 接工具</text><rect x="208" y="182" width="176" height="28" rx="3" class="box"/><rect x="208" y="182" width="4" height="28" rx="0" class="accent"/><text x="296" y="201" class="ink" font-size="14" text-anchor="middle">低延遲 · 副語言</text><rect x="16" y="218" width="368" height="28" rx="3" class="box"/><text x="200" y="237" class="ink" font-size="14" text-anchor="middle" font-weight="600">混合：原生前端 + 文字旁路</text></svg></div>
+<figcaption><b>級聯與原生 S2S 的取捨。</b>級聯以文字為中間態，可審計、可接工具、可替換元件，但延遲疊加且會丟副語言；原生 S2S 保留韻律與重疊說話、延遲更低，卻難插工具與安全過濾。混合路線把兩端各取一部分。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

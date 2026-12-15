@@ -8,8 +8,8 @@
 <meta name="description" content="解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。", "acceptedAnswer": {"@type": "Answer", "text": "GRPO 對同一個 prompt 取樣一組（G 個）回答，用組內獎勵的均值/標準差做歸一化得到優勢，從而去掉價值網路。省掉一個與策略同規模的模型，視訊記憶體和訓練穩定性都大幅改善，適合可驗證獎勵（對錯、透過率）的大規模 RL。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">一道題取樣 G 個回答，獎勵減組均值再除以 std，得到每個回答的優勢。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>同一 prompt</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>G 條取樣</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>組內獎勵</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>均值 / std</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>05</b>優勢</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>策略更新</div></div><p class="dg-note">GRPO 用組內均值做 baseline，不再訓練 critic；G 太小，均值和方差都會抖。</p></div>
-<figcaption><b>GRPO 的組內比較。</b>GRPO 對同一個 prompt 取樣一組（G 個）回答，用組內獎勵的均值/標準差做歸一化得到優勢，從而去掉價值網路。省掉一個與策略同規模的模型，視訊記憶體和訓練穩定性都大幅改善，適合可驗證獎勵（對錯、透過率）的大規模 RL。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="GRPO 同一題 G 個樣本按組內均值與標準差歸一化"><text x="8" y="22" class="ink" font-weight="700" font-size="16">GRPO：組內比較，不要 critic</text><text x="8" y="44" class="mute" font-size="14">同一 prompt 採 G 個答案</text><rect class="accent" x="36" y="107" width="338" height="36" opacity="0.10"/><line class="line" x1="48" y1="170" x2="48" y2="154"/><circle class="accent" cx="48" cy="154" r="5"/><line class="line" x1="94" y1="170" x2="94" y2="142"/><circle class="accent" cx="94" cy="142" r="5"/><line class="line" x1="140" y1="170" x2="140" y2="130"/><circle class="accent" cx="140" cy="130" r="5"/><line class="line" x1="186" y1="170" x2="186" y2="126"/><circle class="accent" cx="186" cy="126" r="5"/><line class="line" x1="232" y1="170" x2="232" y2="118"/><circle class="accent" cx="232" cy="118" r="5"/><line class="line" x1="278" y1="170" x2="278" y2="106"/><circle class="accent" cx="278" cy="106" r="5"/><line class="line" x1="324" y1="170" x2="324" y2="94"/><circle class="accent" cx="324" cy="94" r="5"/><line class="line" x1="370" y1="170" x2="370" y2="134"/><circle class="accent" cx="370" cy="134" r="5"/><line class="line" x1="36" y1="170" x2="374" y2="170"/><path class="dash" d="M36 125 L374 125"/><text x="374" y="117" class="mute" font-size="14" text-anchor="end">mean</text><text x="8" y="192" class="ink" font-size="14">Â_i = (r_i − mean) / std</text><text x="8" y="218" class="mute" font-size="14">沒有價值網路：少一個與策略同規模的模型</text><text x="8" y="242" class="mute" font-size="14">代價：每組取樣 G 次，rollout 更貴</text></svg></div>
+<figcaption><b>GRPO 的組內歸一化。</b>同一題取樣 G 個答案，用 Â_i=(r_i−mean)/std 做組內歸一化；去掉 critic 就少一個與策略同規模的價值網路，代價是 rollout 更貴。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -102,6 +102,6 @@ L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre></div></details>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

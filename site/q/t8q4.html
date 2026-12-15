@@ -8,8 +8,8 @@
 <meta name="description" content="设计一个结合分类器与 LLM 的内容审核系统。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个结合分类器与 LLM 的内容审核系统。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个结合分类器与 LLM 的内容审核系统。", "acceptedAnswer": {"@type": "Answer", "text": "两级：便宜的分类器/规则处理高流量与明确违规（色情、暴力、垃圾广告），LLM 处理语义复杂、需要解释的案例（仇恨、隐晦诱导、上下文相关）；LLM 输出结构化判定 + 理由 + 置信度，低置信度转人工，并保留申诉通道。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">请求从入口进来，经过检索与模型，再带着引用和审计出去。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>分层路由</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>分类器与 LLM 分工</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>策略与阈值</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>一致性与对抗</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>申诉与人审</div></div><p class="dg-note">把权限、缓存、限流、故障转移画在同一条链路上，才能看出瓶颈。</p></div>
-<figcaption><b>系统链路。</b>两级：便宜的分类器/规则处理高流量与明确违规（色情、暴力、垃圾广告），LLM 处理语义复杂、需要解释的案例（仇恨、隐晦诱导、上下文相关）；LLM 输出结构化判定 + 理由 + 置信度，低置信度转人工，并保留申诉通道。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="内容审核漏斗：规则与分类器先拦，灰区交 LLM，低置信转人工"><title>内容审核漏斗：规则与分类器先拦，灰区交 LLM，低置信转人工</title><polygon points="20,30 320,30 302,66 38,66" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="170" y="53.0" class="ink" font-size="14" text-anchor="middle" fill="#111111">全部内容</text><polygon points="38,66 302,66 278,102 62,102" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="170" y="89.0" class="ink" font-size="14" text-anchor="middle" fill="#111111">规则 + 分类器</text><polygon points="62,102 278,102 254,142 86,142" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="170" y="127.0" class="ink" font-size="14" text-anchor="middle" fill="#111111">灰区：语义 / 上下文</text><polygon points="86,142 254,142 232,182 108,182" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="170" y="160" class="ink" font-size="14" text-anchor="middle" fill="#111111">LLM 判定</text><text x="170" y="178" class="mute" font-size="14" text-anchor="middle" fill="#6b6b6b">标签·理由·置信度</text><polygon points="108,182 232,182 216,212 124,212" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="170" y="202.0" class="ink" font-size="14" text-anchor="middle" fill="#111111">低置信兜底</text><rect x="306" y="64" width="82" height="40" rx="0" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><rect x="306" y="66" width="4" height="36" class="red" fill="#b0344d"/><text x="312" y="80.0" class="ink" font-size="14" text-anchor="start" fill="#111111">拦截</text><text x="312" y="98.0" class="mute" font-size="14" text-anchor="start" fill="#6b6b6b">明确违规</text><line x1="292" y1="84" x2="306" y2="84" class="line" stroke="#111111" stroke-width="1.5"/><polyline points="300.5,87.3 306,84 300.5,80.7" class="line" fill="none" stroke="#111111" stroke-width="1.5"/><rect x="306" y="148" width="82" height="40" rx="0" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><rect x="306" y="150" width="4" height="36" class="accent" fill="#3553ff"/><text x="312" y="164.0" class="ink" font-size="14" text-anchor="start" fill="#111111">放行</text><text x="312" y="182.0" class="mute" font-size="14" text-anchor="start" fill="#6b6b6b">高置信</text><line x1="246" y1="162" x2="306" y2="162" class="line" stroke="#111111" stroke-width="1.5"/><polyline points="300.5,165.3 306,162 300.5,158.7" class="line" fill="none" stroke="#111111" stroke-width="1.5"/><rect x="306" y="196" width="82" height="40" rx="0" class="dash" fill="none" stroke="#6b6b6b" stroke-width="1"/><text x="312" y="212.0" class="ink" font-size="14" text-anchor="start" fill="#111111">人工复核</text><text x="312" y="230.0" class="mute" font-size="14" text-anchor="start" fill="#6b6b6b">低置信</text><line x1="226" y1="197" x2="306" y2="197" class="dash" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="4 3"/><polyline points="300.5,200.3 306,197 300.5,193.7" class="dash" fill="none" stroke="#6b6b6b" stroke-width="1.5"/><text x="12" y="232" class="mute" font-size="14" text-anchor="start" fill="#6b6b6b">高流量先过便宜模型，灰区才升级</text><text x="12" y="250" class="mute" font-size="14" text-anchor="start" fill="#6b6b6b">申诉通道保留；同形字先归一化</text></svg></div>
+<figcaption><b>分类器 + LLM 的审核漏斗。</b>高流量先过规则与分类器，灰区才交给 LLM 出标签、理由和置信度；低置信转人审，并保留申诉通道。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

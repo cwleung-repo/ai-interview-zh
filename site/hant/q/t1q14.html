@@ -8,8 +8,8 @@
 <meta name="description" content="解釋預填充/解碼分離(prefill/decode disaggregation)式服務，以及它何時才划算。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋預填充/解碼分離(prefill/decode disaggregation)式服務，以及它何時才划算。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋預填充/解碼分離(prefill/decode disaggregation)式服務，以及它何時才划算。", "acceptedAnswer": {"@type": "Answer", "text": "P/D 分離把 prefill 和 decode 放到不同 GPU 池：prefill 池吃算力、decode 池吃頻寬，KV 透過 NVLink/IB 傳輸。它在兩類階段資源需求差異大、且流量規模足夠大時才划算；短 prompt 或小叢集下，傳輸開銷會吃掉收益。"}}]}</script></head>
@@ -50,11 +50,42 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">prefill 一次並行吃 prompt（算力受限）；decode 每步只出一個 token，主要等視訊記憶體頻寬。</p>
-<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="視訊記憶體構成"><div class="dg-bar"><span>權重</span><i class="" style="width:72%"></i><em>bf16</em></div><div class="dg-bar"><span>KV cache</span><i class="b2" style="width:38%"></i><em>隨上下文</em></div><div class="dg-bar"><span>啟用</span><i class="b3" style="width:22%"></i><em>batch</em></div><div class="dg-bar"><span>碎片</span><i class="b4" style="width:9%"></i><em>預留</em></div></div><div class="dg-lanes" role="img" aria-label="階段預算"><div class="dg-lane"><span>prefill</span><i style="width:55%"></i></div><div class="dg-lane"><span>decode</span><i style="width:100%"></i></div></div><p class="dg-note">本題拆成：兩類負載最優配置衝突 · KV 傳輸是新增成本 · 排程要感知 KV 位置 · 什麼場景才划算 · 失敗模式</p></div>
-<figcaption><b>視訊記憶體與兩個階段。</b>P/D 分離把 prefill 和 decode 放到不同 GPU 池：prefill 池吃算力、decode 池吃頻寬，KV 透過 NVLink/IB 傳輸。它在兩類階段資源需求差異大、且流量規模足夠大時才划算；短 prompt 或小叢集下，傳輸開銷會吃掉收益。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="P/D 分離：prefill 算力池與 decode 頻寬池，中間 KV 傳輸">
+<text x="10" y="22" class="ink" font-size="14" text-anchor="start">P/D 分離：兩套配置，兩座池</text>
+<rect x="8" y="34" width="128" height="94" class="box"/>
+<text x="18" y="52" class="ink" font-size="15" text-anchor="start">prefill 池</text>
+<text x="18" y="70" class="mute" font-size="14" text-anchor="start">算力型：大 tile</text>
+<text x="18" y="86" class="mute" font-size="14" text-anchor="start">FP8 / 高並行</text>
+<rect x="16" y="94" width="34" height="24" class="accent" opacity="0.4"/>
+<text x="33" y="111" class="ink" font-size="14" text-anchor="middle">GPU</text>
+<rect x="56" y="94" width="34" height="24" class="accent" opacity="0.4"/>
+<text x="73" y="111" class="ink" font-size="14" text-anchor="middle">GPU</text>
+<rect x="96" y="94" width="34" height="24" class="accent" opacity="0.4"/>
+<text x="113" y="111" class="ink" font-size="14" text-anchor="middle">GPU</text>
+<rect x="252" y="34" width="140" height="94" class="box"/>
+<text x="262" y="52" class="ink" font-size="15" text-anchor="start">decode 池</text>
+<text x="262" y="70" class="mute" font-size="14" text-anchor="start">頻寬型：大 batch</text>
+<text x="262" y="86" class="mute" font-size="14" text-anchor="start">小 KV / 低延遲</text>
+<rect x="260" y="94" width="36" height="24" class="brown" opacity="0.45"/>
+<text x="278" y="111" class="ink" font-size="14" text-anchor="middle">GPU</text>
+<rect x="300" y="94" width="36" height="24" class="brown" opacity="0.45"/>
+<text x="318" y="111" class="ink" font-size="14" text-anchor="middle">GPU</text>
+<rect x="340" y="94" width="36" height="24" class="brown" opacity="0.45"/>
+<text x="358" y="111" class="ink" font-size="14" text-anchor="middle">GPU</text>
+<line x1="142" y1="106" x2="246" y2="106" class="line"/>
+<polygon points="250,106 240,101 240,111" class="ink"/>
+<text x="196" y="86" class="ink" font-size="14" text-anchor="middle">KV 傳輸</text>
+<text x="196" y="124" class="mute" font-size="14" text-anchor="middle">NVLink / IB</text>
+<text x="10" y="146" class="mute" font-size="14" text-anchor="start">傳輸量 = 每 token KV × prompt 長度</text>
+<text x="10" y="168" class="ink" font-size="14" text-anchor="start">划算：長 prompt + 長輸出</text>
+<text x="10" y="190" class="ink" font-size="14" text-anchor="start">高負載 + NVLink/IB + 大叢集</text>
+<text x="10" y="214" class="red" font-size="14" text-anchor="start">不划算：短 prompt / 低 QPS</text>
+<text x="10" y="236" class="red" font-size="14" text-anchor="start">普通乙太網：傳輸成新瓶頸</text>
+</svg></div>
+<figcaption><b>兩個池，各自最優。</b>prefill 池吃算力、decode 池吃頻寬，KV 經 NVLink/IB 從前者傳到後者；只有長 prompt、長輸出、穩定高負載且互聯足夠快時，分離才划算。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +132,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

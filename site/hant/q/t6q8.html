@@ -8,8 +8,8 @@
 <meta name="description" content="你會如何審計一個已部署模型在不同使用者群體上的差異化表現？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "你會如何審計一個已部署模型在不同使用者群體上的差異化表現？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "你會如何審計一個已部署模型在不同使用者群體上的差異化表現？", "acceptedAnswer": {"@type": "Answer", "text": "審計差異化表現要按群體切片評估：先定義受保護群體與切片維度，構造代表性評估集（含交叉切片），比較任務成功率、拒答率、有害輸出率與校準誤差，做統計顯著性檢驗，再追溯到資料與提示環節。沒有切片資料就先補資料，而不是先調模型。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">輸入和輸出都要過濾；工具權限與資料邊界是另一條獨立防線。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>輸入</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>輸入過濾</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>輸出過濾</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>使用者</div></div><p class="dg-note">每一層都只能降低機率；層數不是安全證明，相關失敗會一起漏。</p></div>
-<figcaption><b>護欄分層。</b>審計差異化表現要按群體切片評估：先定義受保護群體與切片維度，構造代表性評估集（含交叉切片），比較任務成功率、拒答率、有害輸出率與校準誤差，做統計顯著性檢驗，再追溯到資料與提示環節。沒有切片資料就先補資料，而不是先調模型。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="公平性切片面板：八個群體切片各自有條形與置信區間，口音 A 標為最差桶，交叉組標註樣本不足；底部為預註冊切片、置信區間、多重校正與最差桶門檻"><text x="16" y="24" class="ink" font-size="14" text-anchor="start" font-weight="600">同一評估集，按切片拆開</text><text x="384" y="24" class="mute" font-size="14" text-anchor="end">指標：任務成功率</text><rect x="16" y="38" width="88" height="64" rx="3" class="box"/><text x="25" y="58" class="ink" font-size="14" text-anchor="start" font-weight="600">非英語</text><rect x="26" y="65" width="56" height="7" rx="3" class="accent"/><line x1="82" y1="61" x2="82" y2="76" class="dash"/><text x="25" y="92" class="red" font-size="14" text-anchor="start">退化</text><rect x="110" y="38" width="88" height="64" rx="3" class="box"/><text x="119" y="58" class="ink" font-size="14" text-anchor="start" font-weight="600">低頻寬</text><rect x="120" y="65" width="64" height="7" rx="3" class="accent"/><line x1="184" y1="61" x2="184" y2="76" class="dash"/><text x="119" y="92" class="mute" font-size="14" text-anchor="start">達標</text><rect x="204" y="38" width="88" height="64" rx="3" class="box"/><text x="213" y="58" class="ink" font-size="14" text-anchor="start" font-weight="600">老年</text><rect x="214" y="65" width="44" height="7" rx="3" class="accent"/><line x1="258" y1="61" x2="258" y2="76" class="dash"/><text x="213" y="92" class="red" font-size="14" text-anchor="start">退化</text><rect x="298" y="38" width="88" height="64" rx="3" class="box"/><text x="307" y="58" class="ink" font-size="14" text-anchor="start" font-weight="600">口音 A</text><rect x="308" y="65" width="28" height="7" rx="3" class="red"/><line x1="336" y1="61" x2="336" y2="76" class="dash"/><text x="307" y="92" class="red" font-size="14" text-anchor="start">最差桶</text><rect x="16" y="114" width="88" height="64" rx="3" class="box"/><text x="25" y="134" class="ink" font-size="14" text-anchor="start" font-weight="600">殘障</text><rect x="26" y="141" width="52" height="7" rx="3" class="accent"/><line x1="78" y1="137" x2="78" y2="152" class="dash"/><text x="25" y="168" class="mute" font-size="14" text-anchor="start">達標</text><rect x="110" y="114" width="88" height="64" rx="3" class="box"/><text x="119" y="134" class="ink" font-size="14" text-anchor="start" font-weight="600">交叉組</text><rect x="120" y="141" width="34" height="7" rx="0" class="dash"/><line x1="154" y1="137" x2="154" y2="152" class="dash"/><text x="119" y="168" class="mute" font-size="14" text-anchor="start">樣本不足</text><rect x="204" y="114" width="88" height="64" rx="3" class="box"/><text x="213" y="134" class="ink" font-size="14" text-anchor="start" font-weight="600">性別</text><rect x="214" y="141" width="66" height="7" rx="3" class="accent"/><line x1="280" y1="137" x2="280" y2="152" class="dash"/><text x="213" y="168" class="mute" font-size="14" text-anchor="start">達標</text><rect x="298" y="114" width="88" height="64" rx="3" class="box"/><text x="307" y="134" class="ink" font-size="14" text-anchor="start" font-weight="600">地區</text><rect x="308" y="141" width="58" height="7" rx="3" class="accent"/><line x1="366" y1="137" x2="366" y2="152" class="dash"/><text x="307" y="168" class="mute" font-size="14" text-anchor="start">達標</text><rect x="16" y="192" width="84" height="28" rx="3" class="box"/><text x="58" y="211" class="ink" font-size="14" text-anchor="middle">先定切片</text><rect x="108" y="192" width="84" height="28" rx="3" class="box"/><text x="150" y="211" class="ink" font-size="14" text-anchor="middle">置信區間</text><rect x="200" y="192" width="84" height="28" rx="3" class="box"/><text x="242" y="211" class="ink" font-size="14" text-anchor="middle">多重校正</text><rect x="292" y="192" width="92" height="28" rx="3" class="box"/><text x="338" y="211" class="ink" font-size="14" text-anchor="middle">最差桶門檻</text><text x="16" y="248" class="red" font-size="14" text-anchor="start">平均值不能用來宣佈公平</text><text x="384" y="248" class="mute" font-size="14" text-anchor="end">示意</text></svg></div>
+<figcaption><b>按切片評估，而不是隻看均值。</b>切片要在評估前定好，並覆蓋交叉組合；每片報絕對差、相對差與置信區間，多切片比較多重比較校正。tokenizer 對非拉丁文字的低效會直接放大某組的成本與截斷率。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

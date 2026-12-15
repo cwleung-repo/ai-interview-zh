@@ -8,8 +8,8 @@
 <meta name="description" content="解釋流式 TTS 的分塊與抖動緩衝(jitter buffer)大小設定。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋流式 TTS 的分塊與抖動緩衝(jitter buffer)大小設定。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋流式 TTS 的分塊與抖動緩衝(jitter buffer)大小設定。", "acceptedAnswer": {"@type": "Answer", "text": "流式 TTS 按句或按語義單元切塊合成，塊太小會導致韻律斷裂、塊太大增加首包延遲；抖動緩衝要覆蓋網路抖動與解碼抖動，通常 100–300 ms，可自適應調整。目標是最小化首包延遲的同時不產生斷音。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">聲音先過 VAD 和 ASR，再進模型，最後 TTS 出聲；每一段都加延遲。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>麥克風</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>VAD</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>ASR</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>LLM</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>TTS</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>揚聲器</div></div><p class="dg-note">VAD 尾點常是最大延遲項；打斷要求 TTS 能立刻停。</p></div>
-<figcaption><b>語音鏈路。</b>流式 TTS 按句或按語義單元切塊合成，塊太小會導致韻律斷裂、塊太大增加首包延遲；抖動緩衝要覆蓋網路抖動與解碼抖動，通常 100–300 ms，可自適應調整。目標是最小化首包延遲的同時不產生斷音。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="流式 TTS 抖動緩衝時間圖：合成塊不規則到達，緩衝佔用在低水位附近波動並出現一次 underrun，播放端以穩定節奏消費"><text x="16" y="24" class="ink" font-size="14" text-anchor="start" font-weight="600">流式 TTS：到達、緩衝、播放</text><text x="12" y="56" class="ink" font-size="14" text-anchor="start" font-weight="600">到達</text><rect x="76" y="38" width="24" height="24" rx="2" class="accent" opacity="0.28"/><text x="88" y="56" class="ink" font-size="14" text-anchor="middle" font-weight="600">1</text><rect x="112" y="38" width="24" height="24" rx="3" class="box"/><text x="124" y="56" class="ink" font-size="14" text-anchor="middle">2</text><rect x="142" y="38" width="24" height="24" rx="3" class="box"/><text x="154" y="56" class="ink" font-size="14" text-anchor="middle">3</text><rect x="196" y="38" width="24" height="24" rx="3" class="box"/><text x="208" y="56" class="ink" font-size="14" text-anchor="middle">4</text><rect x="236" y="38" width="24" height="24" rx="3" class="box"/><text x="248" y="56" class="ink" font-size="14" text-anchor="middle">5</text><rect x="282" y="38" width="24" height="24" rx="3" class="box"/><text x="294" y="56" class="ink" font-size="14" text-anchor="middle">6</text><rect x="318" y="38" width="24" height="24" rx="3" class="box"/><text x="330" y="56" class="ink" font-size="14" text-anchor="middle">7</text><text x="12" y="122" class="ink" font-size="14" text-anchor="start" font-weight="600">緩衝</text><text x="384" y="86" class="mute" font-size="14" text-anchor="end">抖動緩衝 100–300 ms</text><polygon points="76,150 100,122 130,108 176,147 220,102 270,134 306,110 384,146 384,152 76,152" class="accent" opacity="0.12"/><path d="M76,150 L100,122 L130,108 L176,147 L220,102 L270,134 L306,110 L384,146" class="line"/><line x1="76" y1="140" x2="384" y2="140" class="dash"/><text x="384" y="162" class="mute" font-size="14" text-anchor="end">低水位</text><circle cx="176" cy="147" r="3" class="red"/><text x="184" y="138" class="red" font-size="14" text-anchor="start">underrun</text><line x1="90" y1="63" x2="90.0" y2="84.0" class="dash"/><polygon points="90.0,91.0 93.2,84.0 86.8,84.0" class="mute"/><text x="12" y="196" class="ink" font-size="14" text-anchor="start" font-weight="600">播放</text><rect x="76" y="182" width="28" height="20" rx="3" class="box"/><rect x="110" y="182" width="28" height="20" rx="3" class="box"/><rect x="144" y="182" width="28" height="20" rx="3" class="box"/><rect x="178" y="182" width="28" height="20" rx="3" class="box"/><rect x="212" y="182" width="28" height="20" rx="3" class="box"/><rect x="246" y="182" width="28" height="20" rx="3" class="box"/><rect x="280" y="182" width="28" height="20" rx="3" class="box"/><rect x="314" y="182" width="28" height="20" rx="3" class="box"/><rect x="348" y="182" width="28" height="20" rx="3" class="box"/><line x1="90" y1="152" x2="90.0" y2="174.0" class="dash"/><polygon points="90.0,181.0 93.2,174.0 86.8,174.0" class="mute"/><text x="16" y="226" class="ink" font-size="14" text-anchor="start">塊太小韻律斷；塊太大首包慢</text><text x="16" y="246" class="mute" font-size="14" text-anchor="start">按句 / 語義切，不在詞中切</text></svg></div>
+<figcaption><b>流式 TTS 的切塊與抖動緩衝。</b>按句或語義單元切塊，塊太小韻律斷裂、太大首包變慢；抖動緩衝通常 100–300 ms 並按到達方差自適應。緩衝越大越不斷音，但延遲與打斷難度也一起上升。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。", "acceptedAnswer": {"@type": "Answer", "text": "决策顺序：先用提示 + few-shot（小时级、零训练）；不够就上 RAG（知识频繁变、需要引用）；如果问题是“行为/格式/风格/领域语汇”而非“缺知识”，或者 RAG 的延迟/成本不可接受，才微调；最后才考虑继续预训练。成本上提示 \u003c RAG \u003c LoRA \u003c 全量，延迟上微调最低（可合并）、RAG 中等、长提示最高。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">预训练学知识，SFT 学格式，偏好优化学取舍；每一步解决的是不同问题。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>数据</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>奖励</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>更新</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>约束</div></div><p class="dg-note">偏好优化只动最后一段；KL 约束把策略拉在参考模型附近。</p></div>
-<figcaption><b>后训练链路。</b>决策顺序：先用提示 + few-shot（小时级、零训练）；不够就上 RAG（知识频繁变、需要引用）；如果问题是“行为/格式/风格/领域语汇”而非“缺知识”，或者 RAG 的延迟/成本不可接受，才微调；最后才考虑继续预训练。成本上提示 &lt; RAG &lt; LoRA &lt; 全量，延迟上微调最低（可合并）、RAG 中等、长提示最高。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="提示、RAG、微调与继续预训练的决策树"><text x="8" y="22" class="ink" font-weight="700" font-size="16">提示 → RAG → 微调：按缺口分流</text><rect class="box" x="130" y="34" width="140" height="32"/><text x="200" y="55" class="ink" font-size="14" text-anchor="middle">提示够用吗</text><rect class="box" x="6" y="96" width="116" height="64"/><text x="64" y="114" class="ink" font-size="14" text-anchor="middle">提示+few-shot</text><text x="64" y="134" class="mute" font-size="14" text-anchor="middle">零训练 · 小时级</text><text x="64" y="152" class="mute" font-size="14" text-anchor="middle">长提示延迟最高</text><rect class="box" x="262" y="84" width="134" height="32"/><text x="329" y="105" class="ink" font-size="14" text-anchor="middle">要外部知识？</text><rect class="box" x="262" y="138" width="130" height="60"/><text x="327" y="158" class="ink" font-size="14" text-anchor="middle">RAG 检索</text><text x="327" y="178" class="mute" font-size="14" text-anchor="middle">知识常变 · 可引用</text><text x="327" y="194" class="mute" font-size="14" text-anchor="middle">延迟中等</text><rect class="box" x="126" y="140" width="126" height="32"/><text x="189" y="161" class="ink" font-size="14" text-anchor="middle">改行为/格式？</text><rect class="box" x="28" y="200" width="116" height="56"/><text x="86" y="216" class="ink" font-size="14" text-anchor="middle">微调 LoRA</text><text x="86" y="234" class="mute" font-size="14" text-anchor="middle">改行为/格式</text><text x="86" y="252" class="mute" font-size="14" text-anchor="middle">可合并 · 延迟低</text><rect class="box" x="252" y="200" width="128" height="56"/><text x="316" y="216" class="ink" font-size="14" text-anchor="middle">继续预训练</text><text x="316" y="234" class="mute" font-size="14" text-anchor="middle">注入领域语料</text><text x="316" y="252" class="mute" font-size="14" text-anchor="middle">最后才考虑</text><path class="line" d="M130 50 L100 96"/><polygon class="accent" points="100.0,96.0 100.1,90.1 105.3,93.5"/><text x="84" y="86" class="accent" font-size="14" text-anchor="middle">够</text><path class="line" d="M270 50 L315 84"/><polygon class="accent" points="315.0,84.0 309.1,83.5 312.9,78.5"/><text x="306" y="70" class="accent" font-size="14">不够</text><line class="line" x1="329" y1="116" x2="329" y2="136"/><polygon class="accent" points="329.0,136.0 325.9,131.0 332.1,131.0"/><text x="336" y="130" class="accent" font-size="14">是</text><path class="line" d="M310 116 L310 128 L252 128 L252 140"/><polygon class="accent" points="252.0,140.0 257.0,136.9 257.0,143.1"/><text x="258" y="124" class="accent" font-size="14">否</text><path class="line" d="M160 172 L86 200"/><polygon class="accent" points="86.0,200.0 89.6,195.3 91.8,201.1"/><text x="100" y="184" class="accent" font-size="14" text-anchor="middle">是</text><path class="line" d="M218 172 L316 202"/><polygon class="accent" points="316.0,202.0 310.3,203.5 312.1,197.6"/><text x="238" y="196" class="accent" font-size="14" text-anchor="end">否</text></svg></div>
+<figcaption><b>提示 / RAG / 微调的决策树。</b>先试提示 + few-shot；缺知识且要更新、引用就走 RAG；要改行为、格式或风格就上 LoRA 微调；继续预训练最后才考虑。成本 提示&lt;RAG&lt;LoRA&lt;全量，延迟 微调&lt;RAG&lt;长提示。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

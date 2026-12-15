@@ -8,8 +8,8 @@
 <meta name="description" content="什麼情況下你會選擇 vLLM、SGLang、TensorRT-LLM 還是自研棧？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼情況下你會選擇 vLLM、SGLang、TensorRT-LLM 還是自研棧？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼情況下你會選擇 vLLM、SGLang、TensorRT-LLM 還是自研棧？", "acceptedAnswer": {"@type": "Answer", "text": "vLLM 是通用預設選項（PagedAttention、生態最廣）；SGLang 在字首複用、結構化輸出和高併發 agent 負載上更強；TensorRT-LLM 在固定模型、固定 GPU 上效能最好但要編譯、靈活性差；自研只在極端規模或有特殊 kernel 需求時考慮。"}}]}</script></head>
@@ -50,11 +50,36 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">prefill 一次並行吃 prompt（算力受限）；decode 每步只出一個 token，主要等視訊記憶體頻寬。</p>
-<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="視訊記憶體構成"><div class="dg-bar"><span>權重</span><i class="" style="width:72%"></i><em>bf16</em></div><div class="dg-bar"><span>KV cache</span><i class="b2" style="width:38%"></i><em>隨上下文</em></div><div class="dg-bar"><span>啟用</span><i class="b3" style="width:22%"></i><em>batch</em></div><div class="dg-bar"><span>碎片</span><i class="b4" style="width:9%"></i><em>預留</em></div></div><div class="dg-lanes" role="img" aria-label="階段預算"><div class="dg-lane"><span>prefill</span><i style="width:55%"></i></div><div class="dg-lane"><span>decode</span><i style="width:100%"></i></div></div><p class="dg-note">本題拆成：先看模型支援 · 再看負載形態 · 編譯型引擎的取捨 · 自研的隱性成本 · 失敗模式</p></div>
-<figcaption><b>視訊記憶體與兩個階段。</b>vLLM 是通用預設選項（PagedAttention、生態最廣）；SGLang 在字首複用、結構化輸出和高併發 agent 負載上更強；TensorRT-LLM 在固定模型、固定 GPU 上效能最好但要編譯、靈活性差；自研只在極端規模或有特殊 kernel 需求時考慮。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="推理引擎選型：模型支援、負載形態、編譯與自研成本四條分支">
+<text x="10" y="22" class="ink" font-size="14" text-anchor="start">硬門檻：先跑通模型精度</text>
+<rect x="10" y="106" width="110" height="56" class="box"/>
+<text x="65" y="128" class="ink" font-size="15" text-anchor="middle">模型支援</text>
+<text x="65" y="150" class="mute" font-size="14" text-anchor="middle">先對齊精度</text>
+<line x1="120" y1="134" x2="160" y2="134" class="line"/>
+<line x1="160" y1="45" x2="160" y2="195" class="line"/>
+<line x1="160" y1="45" x2="186" y2="45" class="line"/>
+<rect x="186" y="24" width="204" height="42" class="box"/>
+<text x="196" y="42" class="ink" font-size="15" text-anchor="start">SGLang：多輪 agent</text>
+<text x="196" y="60" class="mute" font-size="14" text-anchor="start">字首複用 + 結構化</text>
+<line x1="160" y1="95" x2="186" y2="95" class="line"/>
+<rect x="186" y="74" width="204" height="42" class="box"/>
+<text x="196" y="92" class="ink" font-size="15" text-anchor="start">vLLM：通用預設</text>
+<text x="196" y="110" class="mute" font-size="14" text-anchor="start">生態最廣，跟進快</text>
+<line x1="160" y1="145" x2="186" y2="145" class="line"/>
+<rect x="186" y="124" width="204" height="42" class="box"/>
+<text x="196" y="142" class="ink" font-size="15" text-anchor="start">TensorRT-LLM：固定負載</text>
+<text x="196" y="160" class="mute" font-size="14" text-anchor="start">編譯換峰值效能</text>
+<line x1="160" y1="195" x2="186" y2="195" class="line"/>
+<rect x="186" y="174" width="204" height="42" class="box"/>
+<text x="196" y="192" class="ink" font-size="15" text-anchor="start">自研：極端規模</text>
+<text x="196" y="210" class="mute" font-size="14" text-anchor="start">特殊 kernel，維護貴</text>
+<line x1="10" y1="232" x2="390" y2="232" class="dash"/>
+<text x="10" y="252" class="mute" font-size="14" text-anchor="start">架構支援 &gt; 負載形態 &gt; 編譯與維護成本</text>
+</svg></div>
+<figcaption><b>四種引擎，四類負載。</b>選型先看新架構能否跑通，再看負載形態：多輪 agent 偏 SGLang，通用併發偏 vLLM，固定模型與卡可用 TensorRT-LLM，極端規模或有特殊 kernel 需求才自研。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +126,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

@@ -8,6 +8,8 @@ from __future__ import annotations
 import html
 import re
 from types import SimpleNamespace
+from pathlib import Path
+import json
 
 
 def esc(s: str) -> str:
@@ -90,6 +92,37 @@ def _caption(q) -> str:
     return _clip(short, 220)
 
 
+_ROOT = Path(__file__).resolve().parent.parent
+_CUSTOM: dict[str, dict] = {}
+
+
+def _custom(qid: str):
+    if qid not in _CUSTOM:
+        f = _ROOT / "knowledge" / "viz" / f"{qid}.json"
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+            svg = str(data.get("svg", ""))
+            probe = svg.lower().replace('xmlns="http://www.w3.org/2000/svg"', "")
+            if "<svg" not in svg or "<script" in probe or "http://" in probe or "https://" in probe:
+                data = None
+            _CUSTOM[qid] = data
+        except Exception:
+            _CUSTOM[qid] = None
+    return _CUSTOM[qid]
+
+
+def _custom_figure(qid: str):
+    data = _custom(qid)
+    if not data:
+        return ""
+    return f"""<figure class="qfig qfig-custom">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">{esc(data.get("sub", "一张图看懂这道题的机制。"))}</p>
+<div class="qfig-stage">{data.get("svg", "")}</div>
+<figcaption><b>{esc(data.get("title", "机制图示"))}。</b>{esc(data.get("caption", ""))}</figcaption>
+</figure>"""
+
+
 def _wrap(title: str, sub: str, body: str, cap: str) -> str:
     return f'''<figure class="qfig">
 <h2 class="iv-label">图示</h2>
@@ -101,6 +134,9 @@ def _wrap(title: str, sub: str, body: str, cap: str) -> str:
 
 def figure(q, root: str = "../") -> str:
     """Return one static figure for a question page."""
+    custom = _custom_figure(q.id)
+    if custom:
+        return custom
     tid = q.topic_id
     headings = _headings(q)
     cap = _caption(q)
@@ -223,5 +259,38 @@ def figure(q, root: str = "../") -> str:
 
 
 def topic_figure(t: dict) -> str:
+    custom = _custom_figure("topic-" + t["id"])
+    if custom:
+        return custom
     fake = SimpleNamespace(topic_id=t["id"], id="topic-" + t["id"], know={"short": t.get("desc", ""), "full": []})
     return figure(fake)
+
+
+def company_figure(c: dict) -> str:
+    nodes = [s.get("name", "板块") for s in c.get("sections", [])][:7]
+    if not nodes:
+        nodes = ["公司专属题"]
+    body = _flow(nodes, accent=0, note="按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。")
+    return _wrap(c.get("short", "公司"), "这家公司的专属题版面：先看板块，再进入具体题。", body,
+                 f"{c.get('nq', 0)} 道公司专属题，覆盖 {c.get('ntopics', 0)} 个主题；不把公司内部流程写进图里。")
+
+
+def index_figure() -> str:
+    nodes = ["LLM 内部", "推理服务", "RAG", "Agent", "后训练", "评估", "安全", "多模态", "系统设计", "编码"]
+    return _wrap("题库地图", "十个主题按依赖顺序排列：先机制，再服务、检索、Agent 与对齐。",
+                 _flow(nodes, accent=4, note="从左边的基础机制往右读；每个主题页都有独立图示。"),
+                 "782 道题分成 119 道通用题和 663 道公司专属题；先按主题建立骨架，再用公司页补场景。")
+
+
+def about_figure() -> str:
+    return _wrap("内容来源", "题目、原文链接和中文要点是三样东西，不能混成一条。",
+                 _flow(["公开面经", "题目", "原文链接", "中文要点", "面试表达"], accent=3,
+                       note="原文归原作者；中文要点是本站整理，不是官方答案。"),
+                 "引用原文、标注整理、允许纠错，是这页的边界。")
+
+
+def search_figure() -> str:
+    return _wrap("搜索路径", "关键词只在本地过滤，不上传。",
+                 _flow(["输入关键词", "本地索引", "题目结果", "主题 / 公司页"], accent=1,
+                       note="结果指向题目页；从题目页再回到主题或公司页补上下文。"),
+                 "搜索是入口，不是答案；最终仍要回到具体题目和来源。")

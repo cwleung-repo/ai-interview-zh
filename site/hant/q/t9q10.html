@@ -8,8 +8,8 @@
 <meta name="description" content="在嵌入上實現餘弦相似度檢索，然後解釋為什麼你最終不會直接上線它。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在嵌入上實現餘弦相似度檢索，然後解釋為什麼你最終不會直接上線它。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在嵌入上實現餘弦相似度檢索，然後解釋為什麼你最終不會直接上線它。", "acceptedAnswer": {"@type": "Answer", "text": "餘弦相似度就是歸一化點積，排序取 top-k。但它不該直接上線，因為：O(N·d) 暴力掃描撐不住規模、未歸一化/維度不同會失真、以及語義相似不等於任務相關（需要 rerank 與業務過濾）。所以生產用 ANN 索引 + hybrid + rerank。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">把輸入、狀態變化和輸出畫出來，再決定資料結構與複雜度。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>輸入</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>資料結構</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>操作</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>狀態</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>輸出</div></div><p class="dg-note">先畫狀態和不變數，再寫程式碼；邊界條件就是圖上的分叉。</p></div>
-<figcaption><b>程式碼裡的狀態。</b>餘弦相似度就是歸一化點積，排序取 top-k。但它不該直接上線，因為：O(N·d) 暴力掃描撐不住規模、未歸一化/維度不同會失真、以及語義相似不等於任務相關（需要 rerank 與業務過濾）。所以生產用 ANN 索引 + hybrid + rerank。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="機制圖示" preserveAspectRatio="xMidYMid meet"><text x="16" y="24" font-size="16" class="ink">歸一化後，餘弦就是點積</text><circle cx="88" cy="98" r="56" class="dash"/><line x1="88" y1="98" x2="134" y2="64" class="line"/><polygon points="134,64 131.6,69.2 128.3,64.8" class="ink"/><line x1="88" y1="98" x2="126" y2="138" class="dash"/><polygon points="126,138 120.6,136.3 124.6,132.5" class="ink"/><path d="M110,84 A28,28 0 0 1 112,130" class="dash"/><text x="140" y="58" font-size="14" class="ink">q</text><text x="132" y="150" font-size="14" class="ink">d</text><text x="116" y="112" font-size="14" class="ink">θ</text><circle cx="88" cy="98" r="2" class="accent"/><text x="16" y="174" font-size="14" class="ink">cos θ = q·d（先歸一化）</text><text x="200" y="32" font-size="14" class="ink">相似度排序</text><line x1="200" y1="111" x2="384" y2="111" class="dash"/><text x="350" y="105" font-size="14" class="mute">top-k</text><text x="204" y="60" font-size="14" class="mute">d1</text><rect x="244" y="48" width="118" height="12" rx="1" class="accent"/><text x="204" y="82" font-size="14" class="mute">d2</text><rect x="244" y="70" width="104" height="12" rx="1" class="accent"/><text x="204" y="104" font-size="14" class="mute">d3</text><rect x="244" y="92" width="84" height="12" rx="1" class="accent"/><text x="204" y="126" font-size="14" class="mute">d4</text><rect x="244" y="114" width="54" height="12" rx="1" class="mute"/><text x="204" y="148" font-size="14" class="mute">d5</text><rect x="244" y="136" width="34" height="12" rx="1" class="mute"/><text x="200" y="168" font-size="14" class="red">cos 高 ≠ 任務相關</text><text x="34" y="196" font-size="14" class="mute">延遲</text><line x1="30" y1="246" x2="188" y2="246" class="line"/><line x1="30" y1="190" x2="30" y2="246" class="line"/><path d="M34,240 C80,236 130,214 182,192" class="line"/><circle cx="70" cy="232" r="3" class="brown"/><circle cx="150" cy="202" r="3" class="brown"/><text x="40" y="220" font-size="14" class="mute">HNSW / IVF</text><text x="118" y="251" font-size="14" class="mute">recall →</text><text x="204" y="190" font-size="14" class="ink">上線還差三步</text><circle cx="208" cy="206" r="3" class="brown"/><text x="218" y="210" font-size="14" class="ink">ANN：HNSW / IVF</text><circle cx="208" cy="228" r="3" class="brown"/><text x="218" y="232" font-size="14" class="ink">hybrid：BM25 + 向量</text><circle cx="208" cy="250" r="3" class="brown"/><text x="218" y="254" font-size="14" class="ink">rerank：cross-encoder</text></svg></div>
+<figcaption><b>餘弦只是召回的一路。</b>歸一化後 cosine 等價於點積，批次時一次矩陣乘加 top-k 就得到最近鄰；但暴力檢索是 O(N·d)，百萬級要換 ANN（召回率換延遲），而且嵌入相似不等於任務相關，型號和錯誤碼還得靠關鍵詞與 cross-encoder 重排。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -102,6 +102,6 @@ topk = sims.topk(k, dim=-1).indices</code></pre></div></details>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

@@ -14,7 +14,7 @@ import json
 import re
 from datetime import date
 from pathlib import Path
-from viz_figs import figure, topic_figure
+from viz_figs import figure, topic_figure, company_figure, index_figure, about_figure, search_figure
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "site"
@@ -551,6 +551,8 @@ def build_index():
 {stats_box()}
 </section>
 
+{index_figure()}
+
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">搜索公司 / 岗位 / 主题</label><input id="filterInput" type="search" placeholder="输入关键词（按 / 聚焦）" aria-label="搜索公司、岗位或主题"></div>
 <div class="iv-search-row">
@@ -1016,6 +1018,7 @@ def build_company(c: dict):
 <p class="iv-meta"><span class="iv-kind">{c['nq']} 道专属题</span><span class="iv-min">{c['ntopics']} 个板块</span><span class="iv-min">{know_count} 道有答题思路</span><span class="iv-min">{len(cross)} 道通用题</span></p>
 </header>
 {notes}
+{company_figure(c)}
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
 <p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 {''.join(sections)}
@@ -1083,6 +1086,7 @@ def build_search():
 <p class="iv-lede">在 {TOTAL_Q} 道题里按关键词定位：模型名、技术名词、公司名都可以。数据在浏览器本地过滤，不会上传。</p></div>
 {stats_box()}
 </section>
+{search_figure()}
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="searchInput">搜索 {TOTAL_Q} 道题</label><input id="searchInput" type="search" placeholder="例如：KV 缓存、DPO、提示注入、字节跳动" aria-label="搜索题目"></div>
 <div class="iv-search-row"><span class="iv-count" id="searchCount" role="status" aria-live="polite">输入关键词开始</span></div>
@@ -1117,6 +1121,8 @@ def build_about():
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="index.html">目录</a></li><li aria-current="page">关于</li></ol></nav>
 <header class="iv-q-head"><p class="iv-kicker">About</p><h1>关于这个站点</h1>
 <p class="iv-lede">把一份 41 家公司、{TOTAL_Q} 道题的中文面经清单，做成可以按主题和公司两边翻的速查手册。</p></header>
+
+{about_figure()}
 
 <section class="iv-section"><h2 class="iv-label">内容从哪来</h2>
 <p>题目与公司信息来自 <a href="{REPO}" target="_blank" rel="noopener">ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn</a>（Apache-2.0），它是 <a href="{UPSTREAM}" target="_blank" rel="noopener">pallavi-shekhar/ai-engineering-interview-questions-company-wise</a> 的中文版。题目本身整理自公开报道的面试经历，不包含机密内容。</p>

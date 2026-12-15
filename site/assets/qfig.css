@@ -118,3 +118,16 @@
   .qfig .dg-bar { grid-template-columns: 96px minmax(0, 1fr) 42px; }
   .qfig .dg-matrix { grid-template-columns: 28px repeat(6, minmax(0, 1fr)); }
 }
+
+/* class palette for independently authored SVGs */
+.qfig svg .ink { fill: var(--ink); }
+.qfig svg .mute { fill: var(--ink-mute); }
+.qfig svg .box { fill: var(--bg-surface); stroke: var(--ink); stroke-width: 1; }
+.qfig svg .accent { fill: var(--blueprint); }
+.qfig svg .brown { fill: var(--lab-brown-1, #8a5a2b); }
+.qfig svg .red { fill: var(--wrong, #b0344d); }
+.qfig svg .line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.qfig svg .dash { stroke: var(--ink-mute); stroke-width: 1; stroke-dasharray: 4 3; fill: none; }
+.qfig svg text { font-family: var(--font-mono); }
+
+.qfig svg { display: block; width: 100%; height: auto; max-width: 100%; }

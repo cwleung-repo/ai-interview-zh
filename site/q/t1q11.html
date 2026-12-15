@@ -8,8 +8,8 @@
 <meta name="description" content="你如何把 LLM 服务成本降低 10 倍？请列举所有可用的手段并排序。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "你如何把 LLM 服务成本降低 10 倍？请列举所有可用的手段并排序。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "你如何把 LLM 服务成本降低 10 倍？请列举所有可用的手段并排序。", "acceptedAnswer": {"@type": "Answer", "text": "按收益/成本排序：1) 量化（FP8/INT4，近乎线性省显存带宽）；2) 提高 GPU 利用率（连续批处理、前缀缓存）；3) 路由到小模型/蒸馏；4) 投机解码；5) 压缩 prompt 与输出长度；6) P/D 分离与自动扩缩容；7) 更便宜的硬件/spot。多数系统是几项叠加才到 10 倍。"}}]}</script></head>
@@ -50,11 +50,46 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">prefill 一次并行吃 prompt（算力受限）；decode 每步只出一个 token，主要等显存带宽。</p>
-<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="显存构成"><div class="dg-bar"><span>权重</span><i class="" style="width:72%"></i><em>bf16</em></div><div class="dg-bar"><span>KV cache</span><i class="b2" style="width:38%"></i><em>随上下文</em></div><div class="dg-bar"><span>激活</span><i class="b3" style="width:22%"></i><em>batch</em></div><div class="dg-bar"><span>碎片</span><i class="b4" style="width:9%"></i><em>预留</em></div></div><div class="dg-lanes" role="img" aria-label="阶段预算"><div class="dg-lane"><span>prefill</span><i style="width:55%"></i></div><div class="dg-lane"><span>decode</span><i style="width:100%"></i></div></div><p class="dg-note">本题拆成：先建成本模型 · 按投入产出排杠杆 · 利用率是最便宜的杠杆 · 隐性成本在尾部 · 失败模式</p></div>
-<figcaption><b>显存与两个阶段。</b>按收益/成本排序：1) 量化（FP8/INT4，近乎线性省显存带宽）；2) 提高 GPU 利用率（连续批处理、前缀缓存）；3) 路由到小模型/蒸馏；4) 投机解码；5) 压缩 prompt 与输出长度；6) P/D 分离与自动扩缩容；7) 更便宜的硬件/spot。多数系统是几项叠加才到 10 倍。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="降本杠杆按投入产出排序：量化、利用率、路由、投机、压 token、分离、硬件">
+<text x="10" y="22" class="ink" font-size="14" text-anchor="start">成本 = 输入 token × 单价 + 输出 token × 单价</text>
+<text x="10" y="40" class="mute" font-size="14" text-anchor="start">#</text>
+<text x="42" y="40" class="mute" font-size="14" text-anchor="start">杠杆</text>
+<text x="234" y="40" class="mute" font-size="14" text-anchor="start">主要效果</text>
+<rect x="8" y="48" width="24" height="24" class="accent" opacity="0.4"/>
+<text x="20" y="65" class="ink" font-size="14" text-anchor="middle">1</text>
+<text x="42" y="65" class="ink" font-size="14" text-anchor="start">量化 FP8 / INT4</text>
+<text x="234" y="65" class="mute" font-size="14" text-anchor="start">字节↓，decode 提速</text>
+<rect x="8" y="75" width="24" height="24" class="accent" opacity="0.4"/>
+<text x="20" y="92" class="ink" font-size="14" text-anchor="middle">2</text>
+<text x="42" y="92" class="ink" font-size="14" text-anchor="start">连续批 + 前缀缓存</text>
+<text x="234" y="92" class="mute" font-size="14" text-anchor="start">利用率↑，吞吐↑</text>
+<rect x="8" y="102" width="24" height="24" class="brown" opacity="0.4"/>
+<text x="20" y="119" class="ink" font-size="14" text-anchor="middle">3</text>
+<text x="42" y="119" class="ink" font-size="14" text-anchor="start">路由小模型 / 蒸馏</text>
+<text x="234" y="119" class="mute" font-size="14" text-anchor="start">按难度分流，省大模型</text>
+<rect x="8" y="129" width="24" height="24" class="brown" opacity="0.4"/>
+<text x="20" y="146" class="ink" font-size="14" text-anchor="middle">4</text>
+<text x="42" y="146" class="ink" font-size="14" text-anchor="start">投机解码</text>
+<text x="234" y="146" class="mute" font-size="14" text-anchor="start">低并发、交互场景</text>
+<rect x="8" y="156" width="24" height="24" class="brown" opacity="0.4"/>
+<text x="20" y="173" class="ink" font-size="14" text-anchor="middle">5</text>
+<text x="42" y="173" class="ink" font-size="14" text-anchor="start">压缩 prompt / 输出</text>
+<text x="234" y="173" class="mute" font-size="14" text-anchor="start">输入输出 token 直接↓</text>
+<rect x="8" y="183" width="24" height="24" class="box" opacity="0.55"/>
+<text x="20" y="200" class="ink" font-size="14" text-anchor="middle">6</text>
+<text x="42" y="200" class="ink" font-size="14" text-anchor="start">P/D 分离 + 扩缩容</text>
+<text x="234" y="200" class="mute" font-size="14" text-anchor="start">结构性方案，复杂</text>
+<rect x="8" y="210" width="24" height="24" class="box" opacity="0.55"/>
+<text x="20" y="227" class="ink" font-size="14" text-anchor="middle">7</text>
+<text x="42" y="227" class="ink" font-size="14" text-anchor="start">更便宜硬件 / spot</text>
+<text x="234" y="227" class="mute" font-size="14" text-anchor="start">单价低，迁移有成本</text>
+<line x1="10" y1="240" x2="390" y2="240" class="dash"/>
+<text x="10" y="252" class="mute" font-size="14" text-anchor="start">量化 + 连续批常见 3–5×；10× 要叠加路由与蒸馏</text>
+</svg></div>
+<figcaption><b>七根杠杆，从上往下拧。</b>先建 token 成本模型，再按投入产出排序：量化、提高利用率、路由小模型依次叠加；单靠换硬件很难到 10 倍。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +136,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

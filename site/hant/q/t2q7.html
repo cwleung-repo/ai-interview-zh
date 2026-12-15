@@ -8,8 +8,8 @@
 <meta name="description" content="設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。", "acceptedAnswer": {"@type": "Answer", "text": "權限必須在檢索層強制，而不是在 prompt 裡叮囑模型：文件入庫時寫入 ACL 後設資料，查詢時把使用者身份轉成過濾條件（租戶、組、密級），在向量庫做 pre-filter 或後置校驗，生成前再逐條核對權限，並記錄審計日誌。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">文件先切塊再進索引；查詢走召回、過濾、重排，最後才拼上下文。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>權限在召回層生效</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>ACL 從哪來</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>別漏旁路</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>刪除與撤權</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>用越權用例驗收</div></div><p class="dg-note">ACL 過濾必須在檢索前發生；否則越權片段會進入上下文。</p></div>
-<figcaption><b>檢索鏈路。</b>權限必須在檢索層強制，而不是在 prompt 裡叮囑模型：文件入庫時寫入 ACL 後設資料，查詢時把使用者身份轉成過濾條件（租戶、組、密級），在向量庫做 pre-filter 或後置校驗，生成前再逐條核對權限，並記錄審計日誌。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="ACL 閘門在向量召回前過濾，無權文件不進入上下文"><text x="10" y="20" class="ink" font-size="15" text-anchor="start" font-weight="600">身份 → filter → ACL 閘門 → ANN</text><rect x="8" y="36" width="120" height="46" class="box"/><text x="16" y="54" class="ink" font-size="14" text-anchor="start">使用者 A</text><text x="16" y="76" class="mute" font-size="14" text-anchor="start">組：finance</text><line x1="68" y1="82" x2="68" y2="92" class="line"/><polygon points="68,92 64,85 72,85" class="accent"/><rect x="8" y="92" width="120" height="48" class="box"/><text x="16" y="110" class="ink" font-size="14" text-anchor="start">身份 → filter</text><text x="16" y="132" class="mute" font-size="14" text-anchor="start">tenant · group</text><text x="164" y="46" class="brown" font-size="14" text-anchor="middle">ACL</text><line x1="164" y1="58" x2="164" y2="104" class="dash"/><line x1="164" y1="142" x2="164" y2="196" class="dash"/><line x1="128" y1="116" x2="184" y2="116" class="line"/><polygon points="184,116 177,112 177,120" class="accent"/><circle cx="222" cy="116" r="38" class="box"/><text x="222" y="108" class="ink" font-size="15" text-anchor="middle">ANN</text><text x="222" y="130" class="mute" font-size="14" text-anchor="middle">filtered</text><line x1="260" y1="104" x2="302" y2="84" class="line"/><polygon points="302,84 294,86 300,92" class="accent"/><rect x="302" y="46" width="90" height="72" class="box"/><text x="347" y="64" class="ink" font-size="15" text-anchor="middle">上下文</text><text x="347" y="84" class="mute" font-size="14" text-anchor="middle">僅允許片段</text><rect x="316" y="96" width="62" height="6" class="accent"/><rect x="302" y="132" width="90" height="72" class="box"/><text x="347" y="150" class="ink" font-size="14" text-anchor="middle">候選之外</text><text x="347" y="170" class="red" font-size="14" text-anchor="middle">C / D 排除</text><text x="347" y="190" class="mute" font-size="14" text-anchor="middle">A / B 保留</text><text x="8" y="214" class="red" font-size="14" text-anchor="start">後置過濾：top-k 已含無權內容</text><text x="8" y="240" class="mute" font-size="14" text-anchor="start">快取 / 日誌 / trace / 記憶同規則</text></svg></div>
+<figcaption><b>ACL 閘門放在召回層。</b>權限作為文件後設資料入庫，查詢時把身份翻譯成過濾條件，在 ANN 前做 pre-filter，無權內容不進入候選集、上下文、快取和日誌。後置過濾會漏召回並擴大洩露面；撤權與越權用例要進迴歸。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

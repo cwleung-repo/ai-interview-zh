@@ -8,8 +8,8 @@
 <meta name="description" content="什么能让 agent 循环正确终止？如何限制成本和步数？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么能让 agent 循环正确终止？如何限制成本和步数？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么能让 agent 循环正确终止？如何限制成本和步数？", "acceptedAnswer": {"@type": "Answer", "text": "终止条件要显式：任务完成信号（模型输出 final answer）、达到最大步数、预算耗尽、连续无进展、或触发人工升级。成本控制靠步数上限 + token 预算 + 工具调用配额 + 超时，并在每一步检查是否还值得继续。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">模型决定下一步动作，工具返回观察，结果再回到模型；没有终止条件就会一直烧钱。</p>
-<div class="qfig-stage"><div class="dg-loop" role="img" aria-label="Agent 循环"><div class="dg-node"><b>01</b>显式结束状态</div><div class="dg-node"><b>02</b>硬上限</div><div class="dg-node"><b>03</b>无进展检测</div><div class="dg-node"><b>04</b>预算按会话算</div><div class="dg-node"><b>05</b>提前终止也要防</div></div><p class="dg-note">循环直到终止条件；步数、成本或校验失败都能让循环停下。</p></div>
-<figcaption><b>Agent 循环。</b>终止条件要显式：任务完成信号（模型输出 final answer）、达到最大步数、预算耗尽、连续无进展、或触发人工升级。成本控制靠步数上限 + token 预算 + 工具调用配额 + 超时，并在每一步检查是否还值得继续。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="终止条件与预算上限"><text x="15" y="22" class="mute" font-size="14" text-anchor="start">四类预算，任一触顶</text><text x="15" y="49" class="ink" font-size="14" text-anchor="start">步数</text><rect x="95" y="38" width="110" height="14" rx="0" class="box"/><rect x="95" y="38" width="82" height="14" rx="0" class="accent"/><text x="15" y="89" class="ink" font-size="14" text-anchor="start">token</text><rect x="95" y="78" width="110" height="14" rx="0" class="box"/><rect x="95" y="78" width="70" height="14" rx="0" class="accent"/><text x="15" y="129" class="ink" font-size="14" text-anchor="start">单工具配额</text><rect x="95" y="118" width="110" height="14" rx="0" class="box"/><rect x="95" y="118" width="100" height="14" rx="0" class="red"/><text x="15" y="169" class="ink" font-size="14" text-anchor="start">墙钟时间</text><rect x="95" y="158" width="110" height="14" rx="0" class="box"/><rect x="95" y="158" width="45" height="14" rx="0" class="accent"/><line x1="205" y1="45" x2="228" y2="45" class="line"/><line x1="205" y1="85" x2="228" y2="85" class="line"/><line x1="205" y1="125" x2="228" y2="125" class="line"/><line x1="205" y1="165" x2="228" y2="165" class="line"/><line x1="228" y1="45" x2="228" y2="165" class="line"/><line x1="228" y1="102" x2="250" y2="102" class="line"/><polygon points="250,102 241.2,106.95 241.2,97.05" class="ink"/><rect x="250" y="80" width="138" height="46" rx="4" class="box"/><text x="258" y="102" class="ink" font-size="15" text-anchor="start" font-weight="600">任一触顶</text><text x="258" y="121" class="mute" font-size="14" text-anchor="start">即终止</text><rect x="250" y="22" width="138" height="44" rx="4" class="box"/><text x="258" y="42" class="ink" font-size="14" text-anchor="start">final + 完成判据</text><text x="258" y="59" class="mute" font-size="14" text-anchor="start">→ 正常结束</text><rect x="250" y="148" width="138" height="42" rx="4" class="box"/><text x="258" y="171" class="ink" font-size="14" text-anchor="start">部分结果 + 原因</text><line x1="319" y1="126" x2="319" y2="148" class="line"/><polygon points="319,148 314.05,139.2 323.95,139.2" class="ink"/><text x="15" y="205" class="ink" font-size="14" text-anchor="start">上限按任务类型分档</text><text x="15" y="227" class="mute" font-size="14" text-anchor="start">无进展：动作与观察指纹重复即停</text><text x="15" y="249" class="mute" font-size="14" text-anchor="start">终止记原因，区分卡住与太难</text></svg></div>
+<figcaption><b>终止条件与预算上限。</b>任一预算触顶即终止；final 状态与完成判据单独存在。步数、token、单工具配额、墙钟四类上限任一触发就终止并返回部分结果，且要按任务类型分档。硬上限能停住循环，但不能替代显式 final 与完成判据；无进展检测与过早收敛是另一侧的两个故障。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。", "acceptedAnswer": {"@type": "Answer", "text": "70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。"}}]}</script></head>
@@ -50,11 +50,30 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">先把权重、KV、激活、优化器分开算，再决定量化或卸载。</p>
-<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="显存构成"><div class="dg-bar"><span>权重</span><i class="" style="width:78%"></i><em>bf16 / 4-bit</em></div><div class="dg-bar"><span>KV</span><i class="b2" style="width:34%"></i><em>随上下文</em></div><div class="dg-bar"><span>激活</span><i class="b3" style="width:20%"></i><em>batch</em></div><div class="dg-bar"><span>优化器</span><i class="b4" style="width:54%"></i><em>仅训练</em></div><div class="dg-bar"><span>碎片</span><i class="b5" style="width:10%"></i><em>预留</em></div></div></div>
-<figcaption><b>显存构成。</b>70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="70B 模型单条 32k 请求的显存预算与 2 张 80GB 卡上限">
+<text x="10" y="26" class="ink" font-size="14" text-anchor="start">单条 32k 请求：≈ 170 GB</text>
+<rect x="56" y="58" width="238" height="32" class="accent" opacity="0.5"/>
+<rect x="294" y="58" width="17" height="32" class="brown" opacity="0.5"/>
+<rect x="311" y="58" width="34" height="32" class="box" opacity="0.6"/>
+<rect x="328" y="58" width="17" height="32" class="red" opacity="0.8"/>
+<line x1="328" y1="46" x2="328" y2="102" class="dash"/>
+<text x="328" y="42" class="red" font-size="14" text-anchor="middle">2×80 GB = 160</text>
+<text x="165" y="82" class="ink" font-size="14" text-anchor="middle">140</text>
+<text x="302" y="82" class="ink" font-size="14" text-anchor="middle">10</text>
+<rect x="10" y="114" width="14" height="12" class="accent" opacity="0.8"/>
+<text x="30" y="125" class="ink" font-size="14" text-anchor="start">权重：70B × 2 B = 140 GB</text>
+<rect x="10" y="138" width="14" height="12" class="brown" opacity="0.85"/>
+<text x="30" y="149" class="ink" font-size="14" text-anchor="start">KV：320 KB/token × 32k = 10 GB</text>
+<rect x="10" y="162" width="14" height="12" class="box" opacity="0.6"/>
+<text x="30" y="173" class="ink" font-size="14" text-anchor="start">激活/余量：约 20 GB（含框架开销）</text>
+<text x="10" y="204" class="red" font-size="14" text-anchor="start">170 GB 已越过 2×80 GB；超出 10 GB</text>
+<text x="10" y="228" class="mute" font-size="14" text-anchor="start">短上下文单条勉强；32k 或并发 → 3–4 张</text>
+<text x="10" y="250" class="mute" font-size="14" text-anchor="start">先扣权重与余量，KV 预算再反推上下文×并发</text>
+</svg></div>
+<figcaption><b>170 GB 的单条账，160 GB 的卡。</b>70B bf16 权重 140 GB，32k 上下文每条约 10 GB KV，加激活与框架余量约 20 GB，单条就到 170 GB；两张 80 GB 只够短上下文，长上下文或并发要 3–4 张卡或 KV 量化。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -102,6 +121,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

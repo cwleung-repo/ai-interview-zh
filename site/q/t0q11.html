@@ -8,8 +8,8 @@
 <meta name="description" content="比较贪婪解码、束搜索、top-k、top-p 与温度采样。各自在什么情况下会失效？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比较贪婪解码、束搜索、top-k、top-p 与温度采样。各自在什么情况下会失效？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比较贪婪解码、束搜索、top-k、top-p 与温度采样。各自在什么情况下会失效？", "acceptedAnswer": {"@type": "Answer", "text": "贪婪每步取 argmax，确定但易复读；束搜索保留 k 条候选，适合翻译等有唯一答案的任务，开放生成会平淡；top-k 固定截断 k 个候选；top-p 按累积概率截断，随分布形状自适应；温度缩放 logits 改变分布陡峭度。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">一行 query 对所有 key 打分，softmax 后加权求和；右上角是未来 token 的 mask。</p>
-<div class="qfig-stage"><div class="dg-matrix" role="img" aria-label="因果注意力矩阵：行是 query，列是 key，右上三角被 mask"><div class="dg-axis"></div><div class="dg-axis">K1</div><div class="dg-axis">K2</div><div class="dg-axis">K3</div><div class="dg-axis">K4</div><div class="dg-axis">K5</div><div class="dg-axis">K6</div><div class="dg-axis">Q1</div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q2</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q3</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q4</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q5</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-axis">Q6</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div></div><p class="dg-note">行 = query，列 = key；右上三角是未来 token，因果掩码把它压成 0。缩放 1/√d_k 控制 softmax 的锐度。</p><p class="dg-note">本题拆成：采样与搜索不同目标 · 温度与截断的作用 · 约束解码更可靠 · 投机与采样的兼容 · 失败模式</p></div>
-<figcaption><b>注意力在做什么。</b>贪婪每步取 argmax，确定但易复读；束搜索保留 k 条候选，适合翻译等有唯一答案的任务，开放生成会平淡；top-k 固定截断 k 个候选；top-p 按累积概率截断，随分布形状自适应；温度缩放 logits 改变分布陡峭度。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="解码策略：概率柱按 top-k 截断，前几根按 top-p 累积截断；右侧为累积概率阶梯与 p 阈值" font-family="Menlo, monospace"><defs><marker id="at0q11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="14">解码：先改分布（温度），再截断（top-k / p）</text><rect class="accent" x="25" y="75" width="26" height="105"/><text class="mute" x="38" y="196" font-size="14" text-anchor="middle">p1</text><rect class="accent" x="57" y="102" width="26" height="78"/><text class="mute" x="70" y="196" font-size="14" text-anchor="middle">p2</text><rect class="accent" x="89" y="124" width="26" height="56"/><text class="mute" x="102" y="196" font-size="14" text-anchor="middle">p3</text><rect class="brown" x="121" y="144" width="26" height="36"/><text class="mute" x="134" y="196" font-size="14" text-anchor="middle">p4</text><rect class="box" x="153" y="158" width="26" height="22"/><text class="mute" x="166" y="196" font-size="14" text-anchor="middle">p5</text><rect class="box" x="185" y="168" width="26" height="12"/><text class="mute" x="198" y="196" font-size="14" text-anchor="middle">p6</text><line class="dash" x1="115" y1="66" x2="115" y2="184"/><text class="brown" x="120" y="60" font-size="14">top-k 截断</text><line class="line" x1="25" y1="183" x2="147" y2="183"/><line class="dash" x1="25" y1="179" x2="25" y2="187"/><line class="dash" x1="147" y1="179" x2="147" y2="187"/><text class="brown" x="220" y="206" font-size="14">top-p 累积</text><line class="line" x1="245" y1="170" x2="245" y2="60" marker-end="url(#at0q11)"/><line class="line" x1="245" y1="170" x2="385" y2="170" marker-end="url(#at0q11)"/><path class="line" d="M250 168 L250 140 L275 140 L275 112 L300 112 L300 92 L325 92 L325 78 L350 78 L350 70 L375 70"/><line class="dash" x1="245" y1="100" x2="385" y2="100"/><text class="red" x="380" y="94" font-size="14" text-anchor="end">p=0.9</text><text class="mute" x="10" y="230" font-size="14">top-k 固定 k 个；top-p 按累积概率自适应</text><text class="mute" x="10" y="250" font-size="14">温度缩放 logits：T↓ 更尖，T↑ 更平</text></svg></div>
+<figcaption><b>采样与截断。</b>贪婪每步 argmax，确定但易复读；束搜索保留 k 条完整序列，适合有唯一答案的任务；top-k 固定截断 k 个候选，top-p 按累积概率截断更自适应；温度缩放 logits 改变分布陡峭度。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

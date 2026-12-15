@@ -8,8 +8,8 @@
 <meta name="description" content="解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？", "acceptedAnswer": {"@type": "Answer", "text": "prefill 一次並行處理整段 prompt，矩陣乘規模大、算術強度高，是算力受限；decode 每步只處理一個新 token，卻要把全部權重和 KV 快取從視訊記憶體讀一遍，算術強度極低，是視訊記憶體頻寬受限。"}}]}</script></head>
@@ -50,11 +50,50 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">橫軸算術強度，縱軸 token/s；先看卡在斜線還是平臺。</p>
-<div class="qfig-stage"><div class="dg-lanes" role="img" aria-label="階段預算"><div class="dg-lane"><span>頻寬斜線</span><i style="width:100%"></i></div><div class="dg-lane"><span>算力平臺</span><i style="width:62%"></i></div><div class="dg-lane"><span>ridge 點</span><i style="width:18%"></i></div></div><div class="dg-flow"><div class="dg-node"><b>01</b>小 batch</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>02</b>頻寬受限</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>大 batch</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>算力受限</div></div><p class="dg-note">roofline 的交點就是 ridge；左邊加 batch 漲得快，右邊加 batch 只漲算力。</p></div>
-<figcaption><b>Roofline。</b>prefill 一次並行處理整段 prompt，矩陣乘規模大、算術強度高，是算力受限；decode 每步只處理一個新 token，卻要把全部權重和 KV 快取從視訊記憶體讀一遍，算術強度極低，是視訊記憶體頻寬受限。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="prefill 與 decode 兩張階段圖和 roofline 分割槽">
+<line x1="198" y1="14" x2="198" y2="246" class="dash"/>
+<text x="10" y="24" class="ink" font-size="14" text-anchor="start">prefill：一次算整段</text>
+<rect x="10" y="34" width="22" height="22" class="accent" opacity="0.75"/>
+<rect x="34" y="34" width="22" height="22" class="accent" opacity="0.75"/>
+<rect x="58" y="34" width="22" height="22" class="accent" opacity="0.75"/>
+<rect x="82" y="34" width="22" height="22" class="accent" opacity="0.75"/>
+<rect x="106" y="34" width="22" height="22" class="accent" opacity="0.75"/>
+<rect x="130" y="34" width="22" height="22" class="accent" opacity="0.75"/>
+<text x="10" y="74" class="mute" font-size="14" text-anchor="start">T 個 token 並行</text>
+<line x1="82" y1="80" x2="82" y2="96" class="line"/>
+<polygon points="82,102 78,94 86,94" class="ink"/>
+<rect x="20" y="102" width="144" height="34" class="box"/>
+<text x="92" y="124" class="ink" font-size="15" text-anchor="middle">一次大矩陣乘</text>
+<text x="10" y="154" class="mute" font-size="14" text-anchor="start">算力受限：填滿 SM</text>
+<text x="10" y="182" class="ink" font-size="14" text-anchor="start">decode：每步 1 個 token</text>
+<rect x="10" y="190" width="22" height="22" class="accent" opacity="0.75"/>
+<line x1="36" y1="201" x2="44" y2="201" class="line"/>
+<polygon points="50,201 42,197 42,205" class="ink"/>
+<rect x="52" y="186" width="100" height="30" class="box"/>
+<text x="102" y="206" class="ink" font-size="14" text-anchor="middle">讀權重 + KV</text>
+<rect x="10" y="224" width="168" height="10" class="brown" opacity="0.85"/>
+<text x="10" y="250" class="mute" font-size="14" text-anchor="start">HBM 頻寬先滿</text>
+<text x="210" y="24" class="ink" font-size="14" text-anchor="start">roofline：斜線 vs 平臺</text>
+<line x1="224" y1="206" x2="386" y2="206" class="line"/>
+<line x1="224" y1="206" x2="224" y2="44" class="line"/>
+<line x1="224" y1="206" x2="302" y2="74" class="line"/>
+<line x1="302" y1="74" x2="386" y2="74" class="line"/>
+<line x1="302" y1="74" x2="302" y2="206" class="dash"/>
+<circle cx="240" cy="176" r="4" class="accent"/>
+<circle cx="330" cy="74" r="4" class="brown"/>
+<text x="246" y="190" class="mute" font-size="14" text-anchor="start">decode b=1</text>
+<text x="330" y="62" class="ink" font-size="14" text-anchor="middle">prefill 大 T</text>
+<text x="228" y="120" class="mute" font-size="14" text-anchor="start">頻寬斜線</text>
+<text x="330" y="94" class="mute" font-size="14" text-anchor="start">算力平臺</text>
+<text x="210" y="40" class="mute" font-size="14" text-anchor="start">token/s</text>
+<text x="224" y="232" class="mute" font-size="14" text-anchor="start">算術強度 →</text>
+<text x="334" y="224" class="mute" font-size="14" text-anchor="middle">ridge</text>
+<text x="210" y="250" class="mute" font-size="14" text-anchor="start">左加 batch，右只增延遲</text>
+</svg></div>
+<figcaption><b>prefill 一排，decode 一串。</b>prefill 把整段 prompt 當成一次大矩陣乘，落在 roofline 的算力平臺；decode 每步只出一個 token、卻要讀一遍全部權重和 KV，算術強度約等於 1，卡在頻寬斜線上。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -102,6 +141,6 @@ B=1 時 ≈ 1 FLOP/Byte，遠低於 H100 的 ~295 FLOP/Byte 拐點</code></pre><
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

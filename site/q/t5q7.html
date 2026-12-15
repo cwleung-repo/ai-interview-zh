@@ -8,8 +8,8 @@
 <meta name="description" content="在生产中如何管理 prompt 版本和回滚？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生产中如何管理 prompt 版本和回滚？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "评估与可观测性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生产中如何管理 prompt 版本和回滚？", "acceptedAnswer": {"@type": "Answer", "text": "Prompt 要像代码一样管理：存在版本库、有 diff、有评审、有语义化版本号；运行时按 experiment/租户固定版本；回滚是一键切回上一版本并清理缓存。配套要有 prompt 注册表、模板变量校验和 A/B 分流。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">先定义样本与指标，再看区间和门禁；单次分数不是结论。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>评估集</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>模型输出</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>judge / 指标</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>置信区间</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>门禁</div></div><p class="dg-note">样本越少，区间越宽；没有区间的分数不能用来决定上线。</p></div>
-<figcaption><b>评估链路。</b>Prompt 要像代码一样管理：存在版本库、有 diff、有评审、有语义化版本号；运行时按 experiment/租户固定版本；回滚是一键切回上一版本并清理缓存。配套要有 prompt 注册表、模板变量校验和 A/B 分流。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="prompt 版本时间线：v1 基线、v2 上线、v3 异常后回滚到 v2、v4 候选"><text x="20" y="28" font-size="16" class="ink" font-weight="700">prompt 版本与回滚</text><text x="20" y="46" font-size="14" class="mute">发布走流程；回滚一键切回</text><line x1="40" y1="118" x2="368" y2="118"  class="line"/><rect x="65" y="111" width="14" height="14" rx="1"  class="accent"/><text x="72" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v1</text><text x="72" y="142" font-size="14" class="mute" text-anchor="middle">基线</text><rect x="147" y="111" width="14" height="14" rx="1"  class="accent"/><text x="154" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v2</text><text x="154" y="142" font-size="14" class="mute" text-anchor="middle">上线</text><rect x="243" y="111" width="14" height="14" rx="1"  class="red"/><text x="250" y="100" font-size="14" class="red" text-anchor="middle" font-weight="700">v3</text><text x="250" y="142" font-size="14" class="red" text-anchor="middle">异常</text><rect x="325" y="111" width="14" height="14" rx="1"  class="accent"/><text x="332" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v4</text><text x="332" y="142" font-size="14" class="mute" text-anchor="middle">候选</text><path d="M244 111 C222 74 184 74 160 109" fill="none" stroke="#b0344d" stroke-width="1.5"/><polygon points="160,109 170,104 165,118"  class="red"/><text x="204" y="68" font-size="14" class="red" text-anchor="middle" font-weight="700">一键回滚</text><rect x="20" y="174" width="110" height="40" rx="4"  class="box"/><text x="75.0" y="199.0" font-size="14" class="ink" text-anchor="middle">版本库 + diff</text><rect x="142" y="174" width="132" height="40" rx="4"  class="box"/><text x="208.0" y="199.0" font-size="14" class="ink" text-anchor="middle">变量 schema 校验</text><rect x="286" y="174" width="94" height="40" rx="4"  class="box"/><text x="333.0" y="199.0" font-size="14" class="ink" text-anchor="middle">trace 记版本</text><text x="20" y="230" font-size="14" class="ink">禁止线上直接改字符串</text><text x="190" y="230" font-size="14" class="mute">缓存失效 → TTFT 短时上升</text><text x="20" y="250" font-size="14" class="mute">每次发布记录 prompt_version</text></svg></div>
+<figcaption><b>prompt 版本时间线与回滚。</b>prompt 像代码一样进版本库，有 diff、评审和语义化版本；运行时按 experiment 或租户固定版本，异常时一键切回上一版并清理前缀缓存。模板变量做 schema 校验，trace 记录 prompt_version 才能归因。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

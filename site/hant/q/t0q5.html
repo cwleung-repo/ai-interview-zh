@@ -8,8 +8,8 @@
 <meta name="description" content="位元組對編碼(Byte Pair Encoding)是如何工作的？它有哪些失效場景(數字、程式碼、非拉丁文字)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "位元組對編碼(Byte Pair Encoding)是如何工作的？它有哪些失效場景(數字、程式碼、非拉丁文字)？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "位元組對編碼(Byte Pair Encoding)是如何工作的？它有哪些失效場景(數字、程式碼、非拉丁文字)？", "acceptedAnswer": {"@type": "Answer", "text": "BPE 從字元（或位元組）出發，反覆合併語料中最高頻的相鄰符號對，直到詞表達到目標大小；編碼時按學到的合併順序貪心應用。失效點在數字切分不一致、程式碼縮排與識別符號、以及非拉丁文字（每字元消耗多個 token）。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">詞表是 merge 的結果，不是語言理解。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>原始文字</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>字元</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>BPE merge</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>token</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>詞表</div></div><p class="dg-note">merge 從高頻對開始；數字、程式碼、非拉丁文字常被切碎。</p></div>
-<figcaption><b>BPE 分詞。</b>BPE 從字元（或位元組）出發，反覆合併語料中最高頻的相鄰符號對，直到詞表達到目標大小；編碼時按學到的合併順序貪心應用。失效點在數字切分不一致、程式碼縮排與識別符號、以及非拉丁文字（每字元消耗多個 token）。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BPE 合併階梯：字元 l、o、w、e、r 按合併表逐步合成 token，右側列出合併順序" font-family="Menlo, monospace"><defs><marker id="at0q5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="20" font-size="14">BPE：從字元開始，反覆合併相鄰對</text><rect class="box" x="30" y="40" width="24" height="26"/><text class="ink" x="42" y="58" font-size="14" text-anchor="middle">l</text><rect class="box" x="58" y="40" width="24" height="26"/><text class="ink" x="70" y="58" font-size="14" text-anchor="middle">o</text><rect class="box" x="86" y="40" width="24" height="26"/><text class="ink" x="98" y="58" font-size="14" text-anchor="middle">w</text><rect class="box" x="114" y="40" width="24" height="26"/><text class="ink" x="126" y="58" font-size="14" text-anchor="middle">e</text><rect class="box" x="142" y="40" width="24" height="26"/><text class="ink" x="154" y="58" font-size="14" text-anchor="middle">r</text><rect class="box" x="30" y="76" width="34" height="26"/><text class="ink" x="47.0" y="94" font-size="14" text-anchor="middle">lo</text><rect class="box" x="68" y="76" width="24" height="26"/><text class="ink" x="80.0" y="94" font-size="14" text-anchor="middle">w</text><rect class="box" x="96" y="76" width="24" height="26"/><text class="ink" x="108.0" y="94" font-size="14" text-anchor="middle">e</text><rect class="box" x="124" y="76" width="24" height="26"/><text class="ink" x="136.0" y="94" font-size="14" text-anchor="middle">r</text><rect class="box" x="30" y="112" width="34" height="26"/><text class="ink" x="47.0" y="130" font-size="14" text-anchor="middle">lo</text><rect class="box" x="68" y="112" width="24" height="26"/><text class="ink" x="80.0" y="130" font-size="14" text-anchor="middle">w</text><rect class="box" x="96" y="112" width="34" height="26"/><text class="ink" x="113.0" y="130" font-size="14" text-anchor="middle">er</text><rect class="box" x="30" y="148" width="44" height="26"/><text class="ink" x="52.0" y="166" font-size="14" text-anchor="middle">low</text><rect class="box" x="78" y="148" width="34" height="26"/><text class="ink" x="95.0" y="166" font-size="14" text-anchor="middle">er</text><rect class="box" x="30" y="184" width="58" height="26"/><text class="ink" x="59" y="202" font-size="14" text-anchor="middle">lower</text><path class="dash" d="M42 66 L42 76" marker-end="url(#at0q5)"/><path class="dash" d="M70 66 L58 76" marker-end="url(#at0q5)"/><path class="dash" d="M108 102 L110 112" marker-end="url(#at0q5)"/><path class="dash" d="M136 102 L120 112" marker-end="url(#at0q5)"/><path class="dash" d="M47 138 L44 148" marker-end="url(#at0q5)"/><path class="dash" d="M80 138 L60 148" marker-end="url(#at0q5)"/><path class="dash" d="M52 174 L46 184" marker-end="url(#at0q5)"/><path class="dash" d="M95 174 L70 184" marker-end="url(#at0q5)"/><text class="mute" x="230" y="42" font-size="14">合併順序固定</text><rect class="box" x="230" y="52" width="155" height="130"/><text class="ink" x="240" y="74" font-size="14">學到的合併表</text><text class="ink" x="240" y="100" font-size="14">1. l + o → lo</text><text class="ink" x="240" y="124" font-size="14">2. e + r → er</text><text class="ink" x="240" y="148" font-size="14">3. lo + w → low</text><text class="ink" x="210" y="172" font-size="14">4. low + er → lower</text><text class="mute" x="10" y="232" font-size="14">訓練：反覆合併最高頻相鄰符號對</text><text class="mute" x="10" y="252" font-size="14">數字、程式碼縮排、中文常被切碎</text></svg></div>
+<figcaption><b>BPE 的合併階梯。</b>BPE 從字元出發，反覆把語料中最高頻的相鄰符號對合併成一個新 token，合併順序本身就是詞表；編碼時按同樣的順序貪心應用。數字切分、程式碼縮排/識別符號和非拉丁文字是常見失效點。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

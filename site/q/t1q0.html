@@ -8,8 +8,8 @@
 <meta name="description" content="解释 prefill 和 decode 两个阶段。为什么 prefill 受算力限制，而 decode 受显存带宽限制？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释 prefill 和 decode 两个阶段。为什么 prefill 受算力限制，而 decode 受显存带宽限制？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释 prefill 和 decode 两个阶段。为什么 prefill 受算力限制，而 decode 受显存带宽限制？", "acceptedAnswer": {"@type": "Answer", "text": "prefill 一次并行处理整段 prompt，矩阵乘规模大、算术强度高，是算力受限；decode 每步只处理一个新 token，却要把全部权重和 KV 缓存从显存读一遍，算术强度极低，是显存带宽受限。"}}]}</script></head>
@@ -50,11 +50,50 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">横轴算术强度，纵轴 token/s；先看卡在斜线还是平台。</p>
-<div class="qfig-stage"><div class="dg-lanes" role="img" aria-label="阶段预算"><div class="dg-lane"><span>带宽斜线</span><i style="width:100%"></i></div><div class="dg-lane"><span>算力平台</span><i style="width:62%"></i></div><div class="dg-lane"><span>ridge 点</span><i style="width:18%"></i></div></div><div class="dg-flow"><div class="dg-node"><b>01</b>小 batch</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>02</b>带宽受限</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>大 batch</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>算力受限</div></div><p class="dg-note">roofline 的交点就是 ridge；左边加 batch 涨得快，右边加 batch 只涨算力。</p></div>
-<figcaption><b>Roofline。</b>prefill 一次并行处理整段 prompt，矩阵乘规模大、算术强度高，是算力受限；decode 每步只处理一个新 token，却要把全部权重和 KV 缓存从显存读一遍，算术强度极低，是显存带宽受限。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="prefill 与 decode 两张阶段图和 roofline 分区">
+<line x1="198" y1="14" x2="198" y2="246" class="dash"/>
+<text x="10" y="24" class="ink" font-size="14" text-anchor="start">prefill：一次算整段</text>
+<rect x="10" y="34" width="22" height="22" class="accent" opacity="0.75"/>
+<rect x="34" y="34" width="22" height="22" class="accent" opacity="0.75"/>
+<rect x="58" y="34" width="22" height="22" class="accent" opacity="0.75"/>
+<rect x="82" y="34" width="22" height="22" class="accent" opacity="0.75"/>
+<rect x="106" y="34" width="22" height="22" class="accent" opacity="0.75"/>
+<rect x="130" y="34" width="22" height="22" class="accent" opacity="0.75"/>
+<text x="10" y="74" class="mute" font-size="14" text-anchor="start">T 个 token 并行</text>
+<line x1="82" y1="80" x2="82" y2="96" class="line"/>
+<polygon points="82,102 78,94 86,94" class="ink"/>
+<rect x="20" y="102" width="144" height="34" class="box"/>
+<text x="92" y="124" class="ink" font-size="15" text-anchor="middle">一次大矩阵乘</text>
+<text x="10" y="154" class="mute" font-size="14" text-anchor="start">算力受限：填满 SM</text>
+<text x="10" y="182" class="ink" font-size="14" text-anchor="start">decode：每步 1 个 token</text>
+<rect x="10" y="190" width="22" height="22" class="accent" opacity="0.75"/>
+<line x1="36" y1="201" x2="44" y2="201" class="line"/>
+<polygon points="50,201 42,197 42,205" class="ink"/>
+<rect x="52" y="186" width="100" height="30" class="box"/>
+<text x="102" y="206" class="ink" font-size="14" text-anchor="middle">读权重 + KV</text>
+<rect x="10" y="224" width="168" height="10" class="brown" opacity="0.85"/>
+<text x="10" y="250" class="mute" font-size="14" text-anchor="start">HBM 带宽先满</text>
+<text x="210" y="24" class="ink" font-size="14" text-anchor="start">roofline：斜线 vs 平台</text>
+<line x1="224" y1="206" x2="386" y2="206" class="line"/>
+<line x1="224" y1="206" x2="224" y2="44" class="line"/>
+<line x1="224" y1="206" x2="302" y2="74" class="line"/>
+<line x1="302" y1="74" x2="386" y2="74" class="line"/>
+<line x1="302" y1="74" x2="302" y2="206" class="dash"/>
+<circle cx="240" cy="176" r="4" class="accent"/>
+<circle cx="330" cy="74" r="4" class="brown"/>
+<text x="246" y="190" class="mute" font-size="14" text-anchor="start">decode b=1</text>
+<text x="330" y="62" class="ink" font-size="14" text-anchor="middle">prefill 大 T</text>
+<text x="228" y="120" class="mute" font-size="14" text-anchor="start">带宽斜线</text>
+<text x="330" y="94" class="mute" font-size="14" text-anchor="start">算力平台</text>
+<text x="210" y="40" class="mute" font-size="14" text-anchor="start">token/s</text>
+<text x="224" y="232" class="mute" font-size="14" text-anchor="start">算术强度 →</text>
+<text x="334" y="224" class="mute" font-size="14" text-anchor="middle">ridge</text>
+<text x="210" y="250" class="mute" font-size="14" text-anchor="start">左加 batch，右只增延迟</text>
+</svg></div>
+<figcaption><b>prefill 一排，decode 一串。</b>prefill 把整段 prompt 当成一次大矩阵乘，落在 roofline 的算力平台；decode 每步只出一个 token、却要读一遍全部权重和 KV，算术强度约等于 1，卡在带宽斜线上。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -102,6 +141,6 @@ B=1 时 ≈ 1 FLOP/Byte，远低于 H100 的 ~295 FLOP/Byte 拐点</code></pre><
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

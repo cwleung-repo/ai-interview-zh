@@ -8,8 +8,8 @@
 <meta name="description" content="工具多到什么程度算太多？如何设计 LLM 真的能正确使用的工具 schema？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "工具多到什么程度算太多？如何设计 LLM 真的能正确使用的工具 schema？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "工具多到什么程度算太多？如何设计 LLM 真的能正确使用的工具 schema？", "acceptedAnswer": {"@type": "Answer", "text": "当工具多到模型选错、或 schema 撑爆上下文时就算太多——经验上单次可见工具超过 20–30 个，选择准确率明显下降。设计上要：名字动词开头、描述写清何时用/不用、参数少而扁平、返回结果精简且结构化、按任务动态裁剪工具集。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">模型决定下一步动作，工具返回观察，结果再回到模型；没有终止条件就会一直烧钱。</p>
-<div class="qfig-stage"><div class="dg-loop" role="img" aria-label="Agent 循环"><div class="dg-node"><b>01</b>先认症状</div><div class="dg-node"><b>02</b>名字与描述</div><div class="dg-node"><b>03</b>参数要少而扁</div><div class="dg-node"><b>04</b>返回也要设计</div><div class="dg-node"><b>05</b>规模化靠分层</div></div><p class="dg-note">循环直到终止条件；步数、成本或校验失败都能让循环停下。</p></div>
-<figcaption><b>Agent 循环。</b>当工具多到模型选错、或 schema 撑爆上下文时就算太多——经验上单次可见工具超过 20–30 个，选择准确率明显下降。设计上要：名字动词开头、描述写清何时用/不用、参数少而扁平、返回结果精简且结构化、按任务动态裁剪工具集。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="工具菜单的拥挤点"><text x="20" y="22" class="mute" font-size="14" text-anchor="start">上下文窗口</text><text x="380" y="22" class="red" font-size="14" text-anchor="end">选错率 ↑</text><rect x="20" y="34" width="70" height="24" rx="0" class="accent"/><rect x="90" y="34" width="210" height="24" rx="0" class="brown"/><rect x="300" y="34" width="80" height="24" rx="0" class="box"/><text x="20" y="76" class="mute" font-size="14" text-anchor="start">系统提示</text><text x="130" y="76" class="red" font-size="14" text-anchor="start">工具 schema 挤占窗口</text><text x="340" y="76" class="mute" font-size="14" text-anchor="middle">任务</text><line x1="20" y1="86" x2="380" y2="86" class="dash"/><rect x="18" y="94" width="84" height="26" rx="3" class="box"/><text x="60" y="111" class="ink" font-size="14" text-anchor="middle">查订单</text><rect x="112" y="94" width="84" height="26" rx="3" class="box"/><text x="154" y="111" class="ink" font-size="14" text-anchor="middle">改地址</text><rect x="206" y="94" width="84" height="26" rx="3" class="box"/><text x="248" y="111" class="ink" font-size="14" text-anchor="middle">查物流</text><rect x="300" y="94" width="84" height="26" rx="3" class="box"/><text x="342" y="111" class="ink" font-size="14" text-anchor="middle">开发票</text><rect x="18" y="126" width="84" height="26" rx="3" class="box"/><text x="60" y="143" class="ink" font-size="14" text-anchor="middle">退订单</text><rect x="112" y="126" width="84" height="26" rx="3" class="box"/><text x="154" y="143" class="ink" font-size="14" text-anchor="middle">查库存</text><rect x="206" y="126" width="84" height="26" rx="3" class="box"/><text x="248" y="143" class="ink" font-size="14" text-anchor="middle">改数量</text><rect x="300" y="126" width="84" height="26" rx="3" class="box"/><text x="342" y="143" class="ink" font-size="14" text-anchor="middle">删地址</text><rect x="18" y="158" width="84" height="26" rx="3" class="dash"/><text x="60" y="175" class="red" font-size="14" text-anchor="middle">查订单A</text><rect x="112" y="158" width="84" height="26" rx="3" class="dash"/><text x="154" y="175" class="red" font-size="14" text-anchor="middle">订单服务</text><rect x="206" y="158" width="84" height="26" rx="3" class="box"/><text x="248" y="175" class="ink" font-size="14" text-anchor="middle">查用户</text><rect x="300" y="158" width="84" height="26" rx="3" class="box"/><text x="342" y="175" class="ink" font-size="14" text-anchor="middle">改用户</text><text x="20" y="208" class="mute" font-size="14" text-anchor="start">可见工具 12 个</text><text x="380" y="208" class="red" font-size="14" text-anchor="end">同义工具 → 选错</text><text x="20" y="230" class="ink" font-size="15" text-anchor="start" font-weight="600">经验拐点 30–50 个可见工具</text><text x="20" y="252" class="mute" font-size="14" text-anchor="start">不是硬阈值：看能否稳定区分适用场景</text></svg></div>
+<figcaption><b>工具菜单的拥挤点。</b>schema 占窗口、同义工具互斥，选择准确率随可见数量下降。工具过多有两个可观测症状：选错比例上升，以及工具 schema 占掉大量上下文。Anthropic 文档的经验拐点在 30–50 个可见工具，随模型与工具相似度变化，不是硬阈值。描述用动词开头、写清何时不用，同一动作只留一个入口。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

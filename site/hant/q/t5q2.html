@@ -8,8 +8,8 @@
 <meta name="description" content="在生產 RAG 系統中，如何檢測和度量幻覺？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生產 RAG 系統中，如何檢測和度量幻覺？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生產 RAG 系統中，如何檢測和度量幻覺？", "acceptedAnswer": {"@type": "Answer", "text": "幻覺檢測分三層：檢索層看證據是否存在且被正確引用；生成層用 NLI/LLM 逐句判斷“是否被上下文蘊含”；產品層看使用者回饋與人工抽檢。指標用忠實度（faithfulness）、引用準確率、無支撐主張率，並對高風險領域單獨設閾值。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">先定義樣本與指標，再看區間和門禁；單次分數不是結論。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>評估集</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>模型輸出</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>judge / 指標</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>置信區間</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>門禁</div></div><p class="dg-note">樣本越少，區間越寬；沒有區間的分數不能用來決定上線。</p></div>
-<figcaption><b>評估鏈路。</b>幻覺檢測分三層：檢索層看證據是否存在且被正確引用；生成層用 NLI/LLM 逐句判斷“是否被上下文蘊含”；產品層看使用者回饋與人工抽檢。指標用忠實度（faithfulness）、引用準確率、無支撐主張率，並對高風險領域單獨設閾值。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="回答拆成四條原子 claim：兩條有支援、一條與上下文矛盾、一條無證據"><text x="20" y="28" font-size="16" class="ink" font-weight="700">把回答拆成原子 claim</text><text x="20" y="46" font-size="14" class="mute">逐條查證據；句級判斷會放過半對半錯</text><rect x="20" y="60" width="360" height="46" rx="4"  class="box"/><text x="30" y="80" font-size="14" class="ink">退款需 7 個工作日，依據第 3 條；</text><text x="30" y="101" font-size="14" class="ink">海外訂單可退 30 天，見附錄 B。</text><text x="20" y="122" font-size="14" class="mute">拆成原子 claim，逐條判是否被檢索片段蘊含</text><rect x="20" y="128" width="82" height="36" rx="3"  class="box"/><rect x="20" y="128" width="82" height="4" rx="0"  class="accent"/><text x="61.0" y="152" font-size="14" class="ink" text-anchor="middle">退款 7 日</text><rect x="110" y="128" width="78" height="36" rx="3"  class="box"/><rect x="110" y="128" width="78" height="4" rx="0"  class="accent"/><text x="149.0" y="152" font-size="14" class="ink" text-anchor="middle">依據第3條</text><rect x="196" y="128" width="100" height="36" rx="3"  class="box"/><rect x="196" y="128" width="100" height="4" rx="0"  class="red"/><text x="246.0" y="152" font-size="14" class="ink" text-anchor="middle">海外30天</text><rect x="304" y="128" width="76" height="36" rx="3"  class="box"/><rect x="304" y="128" width="76" height="4" rx="0"  class="brown"/><text x="342.0" y="152" font-size="14" class="ink" text-anchor="middle">見附錄B</text><text x="61.0" y="182" font-size="14" class="accent" text-anchor="middle" font-weight="600">支援</text><text x="149.0" y="182" font-size="14" class="accent" text-anchor="middle" font-weight="600">支援</text><text x="246.0" y="182" font-size="14" class="red" text-anchor="middle" font-weight="600">矛盾</text><text x="342.0" y="182" font-size="14" class="brown" text-anchor="middle" font-weight="600">無證據</text><text x="20" y="204" font-size="14" class="mute">引用回填到具體片段；空證據應拒答</text><rect x="20" y="212" width="360" height="30" rx="3"  class="box"/><text x="30" y="232" font-size="14" class="ink" font-weight="600">忠實度 = 被支援 claim ÷ 需證據 claim</text></svg></div>
+<figcaption><b>claim 級幻覺標註。</b>把回答拆成原子 claim，逐條判斷能否被檢索片段蘊含：兩條被支援、一條與上下文矛盾、一條上下文未提及。句級判斷會把半對半錯的句子整體放過；忠實度以需證據 claim 為分母，引用還要回填到具體片段。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

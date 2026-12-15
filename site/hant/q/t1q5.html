@@ -8,8 +8,8 @@
 <meta name="description" content="在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？", "acceptedAnswer": {"@type": "Answer", "text": "FP16 動態範圍小、易溢位；BF16 與 FP32 同指數範圍，訓練首選；FP8（E4M3 權重/啟用、E5M2 梯度）在 H100 上翻倍算力；INT8 需要逐通道 scale；INT4/NF4 一般只壓權重、配 group scale；FP4（NVFP4）靠塊級縮放，精度損失最大但視訊記憶體最省。"}}]}</script></head>
@@ -50,11 +50,52 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">prefill 一次並行吃 prompt（算力受限）；decode 每步只出一個 token，主要等視訊記憶體頻寬。</p>
-<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="視訊記憶體構成"><div class="dg-bar"><span>權重</span><i class="" style="width:72%"></i><em>bf16</em></div><div class="dg-bar"><span>KV cache</span><i class="b2" style="width:38%"></i><em>隨上下文</em></div><div class="dg-bar"><span>啟用</span><i class="b3" style="width:22%"></i><em>batch</em></div><div class="dg-bar"><span>碎片</span><i class="b4" style="width:9%"></i><em>預留</em></div></div><div class="dg-lanes" role="img" aria-label="階段預算"><div class="dg-lane"><span>prefill</span><i style="width:55%"></i></div><div class="dg-lane"><span>decode</span><i style="width:100%"></i></div></div><p class="dg-note">本題拆成：壓權重與壓啟用 · scale 粒度決定精度 · 精度梯隊的取捨 · 怎樣驗證沒壞 · 失敗模式</p></div>
-<figcaption><b>視訊記憶體與兩個階段。</b>FP16 動態範圍小、易溢位；BF16 與 FP32 同指數範圍，訓練首選；FP8（E4M3 權重/啟用、E5M2 梯度）在 H100 上翻倍算力；INT8 需要逐通道 scale；INT4/NF4 一般只壓權重、配 group scale；FP4（NVFP4）靠塊級縮放，精度損失最大但視訊記憶體最省。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="推理精度階梯：每引數位元組數與主要風險">
+<text x="8" y="22" class="ink" font-size="14" text-anchor="start">格式</text>
+<text x="96" y="22" class="ink" font-size="14" text-anchor="start">位元組</text>
+<text x="234" y="22" class="ink" font-size="14" text-anchor="start">主要風險</text>
+<rect x="8" y="34" width="82" height="22" class="box" opacity="0.55"/>
+<text x="12" y="50" class="ink" font-size="14" text-anchor="start">FP16</text>
+<text x="96" y="50" class="mute" font-size="14" text-anchor="start">2 B</text>
+<rect x="136" y="37" width="90" height="16" class="accent" opacity="0.75"/>
+<text x="234" y="50" class="ink" font-size="14" text-anchor="start">範圍小，易溢位</text>
+<rect x="8" y="62" width="82" height="22" class="box" opacity="0.55"/>
+<text x="12" y="78" class="ink" font-size="14" text-anchor="start">BF16</text>
+<text x="96" y="78" class="mute" font-size="14" text-anchor="start">2 B</text>
+<rect x="136" y="65" width="90" height="16" class="accent" opacity="0.75"/>
+<text x="234" y="78" class="ink" font-size="14" text-anchor="start">訓練預設（FP32 範圍）</text>
+<rect x="8" y="90" width="82" height="22" class="box" opacity="0.55"/>
+<text x="12" y="106" class="ink" font-size="14" text-anchor="start">FP8 E4M3</text>
+<text x="96" y="106" class="mute" font-size="14" text-anchor="start">1 B</text>
+<rect x="136" y="93" width="45" height="16" class="brown" opacity="0.75"/>
+<text x="234" y="106" class="ink" font-size="14" text-anchor="start">權重/啟用，需縮放</text>
+<rect x="8" y="118" width="82" height="22" class="box" opacity="0.55"/>
+<text x="12" y="134" class="ink" font-size="14" text-anchor="start">FP8 E5M2</text>
+<text x="96" y="134" class="mute" font-size="14" text-anchor="start">1 B</text>
+<rect x="136" y="121" width="45" height="16" class="brown" opacity="0.75"/>
+<text x="234" y="134" class="ink" font-size="14" text-anchor="start">梯度，尾數少</text>
+<rect x="8" y="146" width="82" height="22" class="box" opacity="0.55"/>
+<text x="12" y="162" class="ink" font-size="14" text-anchor="start">INT8</text>
+<text x="96" y="162" class="mute" font-size="14" text-anchor="start">1 B</text>
+<rect x="136" y="149" width="45" height="16" class="brown" opacity="0.75"/>
+<text x="234" y="162" class="ink" font-size="14" text-anchor="start">per-channel scale</text>
+<rect x="8" y="174" width="82" height="22" class="box" opacity="0.55"/>
+<text x="12" y="190" class="ink" font-size="14" text-anchor="start">INT4/NF4</text>
+<text x="96" y="190" class="mute" font-size="14" text-anchor="start">0.5 B</text>
+<rect x="136" y="177" width="22" height="16" class="brown" opacity="0.75"/>
+<text x="234" y="190" class="ink" font-size="14" text-anchor="start">權重 + group scale</text>
+<rect x="8" y="202" width="82" height="22" class="box" opacity="0.55"/>
+<text x="12" y="218" class="ink" font-size="14" text-anchor="start">NVFP4</text>
+<text x="96" y="218" class="mute" font-size="14" text-anchor="start">0.5 B</text>
+<rect x="136" y="205" width="22" height="16" class="red" opacity="0.75"/>
+<text x="234" y="218" class="red" font-size="14" text-anchor="start">塊級縮放，損失最大</text>
+<line x1="8" y1="238" x2="390" y2="238" class="dash"/>
+<text x="8" y="252" class="mute" font-size="14" text-anchor="start">降一檔：位元組減半；風險來自離群值與 kernel 支援</text>
+</svg></div>
+<figcaption><b>精度階梯：位元組減半，風險換檔。</b>FP16/BF16 每引數 2 位元組，FP8/INT8 降到 1 位元組，INT4/NF4 與 NVFP4 再減半；每往下一檔，主要風險從動態範圍轉到啟用離群值、scale 粒度與 kernel 支援。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -102,6 +143,6 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre></div></
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

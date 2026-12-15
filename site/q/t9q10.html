@@ -8,8 +8,8 @@
 <meta name="description" content="在嵌入上实现余弦相似度检索，然后解释为什么你最终不会直接上线它。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在嵌入上实现余弦相似度检索，然后解释为什么你最终不会直接上线它。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在嵌入上实现余弦相似度检索，然后解释为什么你最终不会直接上线它。", "acceptedAnswer": {"@type": "Answer", "text": "余弦相似度就是归一化点积，排序取 top-k。但它不该直接上线，因为：O(N·d) 暴力扫描撑不住规模、未归一化/维度不同会失真、以及语义相似不等于任务相关（需要 rerank 与业务过滤）。所以生产用 ANN 索引 + hybrid + rerank。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">把输入、状态变化和输出画出来，再决定数据结构与复杂度。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>输入</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>数据结构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>操作</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>状态</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>输出</div></div><p class="dg-note">先画状态和不变量，再写代码；边界条件就是图上的分叉。</p></div>
-<figcaption><b>代码里的状态。</b>余弦相似度就是归一化点积，排序取 top-k。但它不该直接上线，因为：O(N·d) 暴力扫描撑不住规模、未归一化/维度不同会失真、以及语义相似不等于任务相关（需要 rerank 与业务过滤）。所以生产用 ANN 索引 + hybrid + rerank。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="机制图示" preserveAspectRatio="xMidYMid meet"><text x="16" y="24" font-size="16" class="ink">归一化后，余弦就是点积</text><circle cx="88" cy="98" r="56" class="dash"/><line x1="88" y1="98" x2="134" y2="64" class="line"/><polygon points="134,64 131.6,69.2 128.3,64.8" class="ink"/><line x1="88" y1="98" x2="126" y2="138" class="dash"/><polygon points="126,138 120.6,136.3 124.6,132.5" class="ink"/><path d="M110,84 A28,28 0 0 1 112,130" class="dash"/><text x="140" y="58" font-size="14" class="ink">q</text><text x="132" y="150" font-size="14" class="ink">d</text><text x="116" y="112" font-size="14" class="ink">θ</text><circle cx="88" cy="98" r="2" class="accent"/><text x="16" y="174" font-size="14" class="ink">cos θ = q·d（先归一化）</text><text x="200" y="32" font-size="14" class="ink">相似度排序</text><line x1="200" y1="111" x2="384" y2="111" class="dash"/><text x="350" y="105" font-size="14" class="mute">top-k</text><text x="204" y="60" font-size="14" class="mute">d1</text><rect x="244" y="48" width="118" height="12" rx="1" class="accent"/><text x="204" y="82" font-size="14" class="mute">d2</text><rect x="244" y="70" width="104" height="12" rx="1" class="accent"/><text x="204" y="104" font-size="14" class="mute">d3</text><rect x="244" y="92" width="84" height="12" rx="1" class="accent"/><text x="204" y="126" font-size="14" class="mute">d4</text><rect x="244" y="114" width="54" height="12" rx="1" class="mute"/><text x="204" y="148" font-size="14" class="mute">d5</text><rect x="244" y="136" width="34" height="12" rx="1" class="mute"/><text x="200" y="168" font-size="14" class="red">cos 高 ≠ 任务相关</text><text x="34" y="196" font-size="14" class="mute">延迟</text><line x1="30" y1="246" x2="188" y2="246" class="line"/><line x1="30" y1="190" x2="30" y2="246" class="line"/><path d="M34,240 C80,236 130,214 182,192" class="line"/><circle cx="70" cy="232" r="3" class="brown"/><circle cx="150" cy="202" r="3" class="brown"/><text x="40" y="220" font-size="14" class="mute">HNSW / IVF</text><text x="118" y="251" font-size="14" class="mute">recall →</text><text x="204" y="190" font-size="14" class="ink">上线还差三步</text><circle cx="208" cy="206" r="3" class="brown"/><text x="218" y="210" font-size="14" class="ink">ANN：HNSW / IVF</text><circle cx="208" cy="228" r="3" class="brown"/><text x="218" y="232" font-size="14" class="ink">hybrid：BM25 + 向量</text><circle cx="208" cy="250" r="3" class="brown"/><text x="218" y="254" font-size="14" class="ink">rerank：cross-encoder</text></svg></div>
+<figcaption><b>余弦只是召回的一路。</b>归一化后 cosine 等价于点积，批量时一次矩阵乘加 top-k 就得到最近邻；但暴力检索是 O(N·d)，百万级要换 ANN（召回率换延迟），而且嵌入相似不等于任务相关，型号和错误码还得靠关键词与 cross-encoder 重排。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -102,6 +102,6 @@ topk = sims.topk(k, dim=-1).indices</code></pre></div></details>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

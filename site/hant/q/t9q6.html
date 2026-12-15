@@ -8,8 +8,8 @@
 <meta name="description" content="實現一個令牌桶限流器，然後讓它分散式化。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現一個令牌桶限流器，然後讓它分散式化。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現一個令牌桶限流器，然後讓它分散式化。", "acceptedAnswer": {"@type": "Answer", "text": "令牌桶：桶容量 C，按速率 r 補充令牌，請求取 1 個令牌，取不到就拒絕或排隊。分散式版把桶狀態放 Redis，用 Lua 指令碼原子地“按時間差補桶 + 扣減”，避免併發競態。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">先看桶裡有沒有 token，再看補充速率。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>請求</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>取 token</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>桶空?</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>等待/拒絕</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>補充 token</div></div><p class="dg-note">桶容量限制突發，補充速率限制長期平均；分散式要共享計數或接受近似。</p></div>
-<figcaption><b>令牌桶。</b>令牌桶：桶容量 C，按速率 r 補充令牌，請求取 1 個令牌，取不到就拒絕或排隊。分散式版把桶狀態放 Redis，用 Lua 指令碼原子地“按時間差補桶 + 扣減”，避免併發競態。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="機制圖示" preserveAspectRatio="xMidYMid meet"><rect x="92" y="24" width="112" height="22" rx="2" class="box"/><text x="99" y="40" font-size="14" class="ink">補充 r / 秒</text><line x1="108" y1="50" x2="108" y2="62" class="dash"/><line x1="140" y1="50" x2="140" y2="62" class="dash"/><line x1="172" y1="50" x2="172" y2="62" class="dash"/><path d="M92,64 L92,178 L210,178 L210,64" class="line"/><line x1="88" y1="64" x2="214" y2="64" class="line"/><text x="216" y="72" font-size="14" class="ink">C</text><circle cx="114" cy="86" r="7" class="accent"/><circle cx="138" cy="86" r="7" class="accent"/><circle cx="162" cy="86" r="7" class="accent"/><circle cx="186" cy="86" r="7" class="accent"/><circle cx="114" cy="110" r="7" class="accent"/><circle cx="138" cy="110" r="7" class="accent"/><circle cx="162" cy="110" r="7" class="accent"/><circle cx="186" cy="110" r="7" class="accent"/><circle cx="114" cy="134" r="7" class="accent"/><circle cx="138" cy="134" r="7" class="accent"/><circle cx="162" cy="134" r="7" class="accent"/><circle cx="186" cy="134" r="7" class="accent"/><circle cx="114" cy="158" r="7" class="accent"/><circle cx="138" cy="158" r="7" class="accent"/><circle cx="162" cy="158" r="7" class="accent"/><line x1="20" y1="132" x2="88" y2="132" class="line"/><polygon points="88,132 83.0,134.8 83.0,129.2" class="ink"/><text x="16" y="122" font-size="14" class="ink">請求 cost</text><text x="16" y="194" font-size="14" class="ink">cost ≤ tokens → 放行</text><text x="16" y="214" font-size="14" class="red">不足 → 429 / 排隊</text><line x1="224" y1="180" x2="384" y2="180" class="line"/><line x1="224" y1="58" x2="224" y2="180" class="line"/><text x="228" y="50" font-size="14" class="mute">令牌數</text><line x1="224" y1="72" x2="384" y2="72" class="dash"/><text x="368" y="66" font-size="14" class="mute">C</text><path d="M230,166 L270,120 L270,146 L312,96 L312,122 L350,72 L350,100 L380,84" class="line"/><circle cx="270" cy="120" r="3" class="accent"/><circle cx="312" cy="96" r="3" class="accent"/><circle cx="350" cy="72" r="3" class="accent"/><text x="286" y="151" font-size="14" class="mute">突發</text><text x="240" y="132" font-size="14" class="mute">r</text><text x="336" y="198" font-size="14" class="mute">時間 →</text><text x="16" y="235" font-size="14" class="ink">Redis hash：tokens · last_ts</text><text x="16" y="255" font-size="14" class="ink">Lua 內 TIME() 原子補桶，再扣減</text></svg></div>
+<figcaption><b>令牌桶的兩條約束。</b>桶容量 C 決定一次能放多少突發，補充速率 r 決定長期平均；分散式版把 tokens 與 last_ts 放進一個 Redis hash，在 Lua 內取 TIME() 原子補桶、扣減並設 TTL。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -110,6 +110,6 @@ return 1</code></pre></div></details>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

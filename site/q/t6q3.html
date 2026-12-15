@@ -8,8 +8,8 @@
 <meta name="description" content="为面向消费者的助手设计护栏。输入过滤、输出过滤，还是两者都用？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为面向消费者的助手设计护栏。输入过滤、输出过滤，还是两者都用？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为面向消费者的助手设计护栏。输入过滤、输出过滤，还是两者都用？", "acceptedAnswer": {"@type": "Answer", "text": "两者都要，但职责不同：输入过滤拦已知攻击与高风险意图（成本低、可拦截明显越权），输出过滤拦实际生成的违规内容与泄露（最后一道闸）。再叠加策略模型、工具权限控制与人工升级，才是完整护栏。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">输入和输出都要过滤；工具权限与数据边界是另一条独立防线。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>输入</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>输入过滤</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>输出过滤</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>用户</div></div><p class="dg-note">每一层都只能降低概率；层数不是安全证明，相关失败会一起漏。</p></div>
-<figcaption><b>护栏分层。</b>两者都要，但职责不同：输入过滤拦已知攻击与高风险意图（成本低、可拦截明显越权），输出过滤拦实际生成的违规内容与泄露（最后一道闸）。再叠加策略模型、工具权限控制与人工升级，才是完整护栏。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="护栏链：输入过滤与输出过滤把模型夹在中间，下挂策略模型、工具权限、人工升级"><text x="20" y="28" font-size="16" class="ink" font-weight="700">护栏：输入与输出两侧都设闸</text><text x="20" y="46" font-size="14" class="mute">输入拦意图，输出拦实际内容</text><rect x="18" y="88" width="44" height="32" rx="4"  class="box"/><text x="40.0" y="109.0" font-size="14" class="ink" text-anchor="middle">请求</text><line x1="62" y1="104" x2="76" y2="104"  class="line"/><polygon points="76,104 72.53589838486225,106.0 72.53589838486225,102.0"  class="ink"/><rect x="76" y="88" width="74" height="32" rx="4"  class="accent"/><text x="113.0" y="109.0" font-size="14" text-anchor="middle" fill="#fff">输入过滤</text><line x1="150" y1="104" x2="170" y2="104"  class="line"/><polygon points="170,104 166.53589838486224,106.0 166.53589838486224,102.0"  class="ink"/><rect x="170" y="88" width="64" height="32" rx="4"  class="box"/><text x="202.0" y="109.0" font-size="14" class="ink" text-anchor="middle">模型</text><line x1="234" y1="104" x2="250" y2="104"  class="line"/><polygon points="250,104 246.53589838486224,106.0 246.53589838486224,102.0"  class="ink"/><rect x="250" y="88" width="74" height="32" rx="4"  class="accent"/><text x="287.0" y="109.0" font-size="14" text-anchor="middle" fill="#fff">输出过滤</text><line x1="324" y1="104" x2="338" y2="104"  class="line"/><polygon points="338,104 334.53589838486226,106.0 334.53589838486226,102.0"  class="ink"/><rect x="338" y="88" width="44" height="32" rx="4"  class="box"/><text x="360.0" y="109.0" font-size="14" class="ink" text-anchor="middle">用户</text><line x1="202" y1="120" x2="202" y2="132"  class="dash"/><line x1="148" y1="132" x2="340" y2="132"  class="dash"/><line x1="148" y1="132" x2="148" y2="142"  class="dash"/><line x1="244" y1="132" x2="244" y2="142"  class="dash"/><line x1="340" y1="132" x2="340" y2="142"  class="dash"/><rect x="104" y="142" width="88" height="26" rx="4"  class="box"/><text x="148.0" y="160.0" font-size="14" class="ink" text-anchor="middle">策略模型</text><rect x="200" y="142" width="88" height="26" rx="4"  class="box"/><text x="244.0" y="160.0" font-size="14" class="ink" text-anchor="middle">工具权限</text><rect x="296" y="142" width="88" height="26" rx="4"  class="box"/><text x="340.0" y="160.0" font-size="14" class="ink" text-anchor="middle">人工升级</text><line x1="94" y1="216" x2="314" y2="216"  class="line" style="stroke-width:2"/><line x1="94" y1="216" x2="94" y2="222"  class="line"/><line x1="314" y1="216" x2="314" y2="222"  class="line"/><rect x="54" y="222" width="80" height="22" rx="4"  class="box"/><text x="94.0" y="238.0" font-size="14" class="ink" text-anchor="middle">误拒率</text><rect x="274" y="222" width="80" height="22" rx="4"  class="box"/><text x="314.0" y="238.0" font-size="14" class="ink" text-anchor="middle">漏放率</text><polygon points="202,216 194,234 210,234"  class="accent"/><text x="202" y="250" font-size="14" class="ink" text-anchor="middle" font-weight="600">调阈值</text></svg></div>
+<figcaption><b>护栏的两侧闸门。</b>输入过滤拦已知攻击与高风险意图，输出过滤拦实际生成的违规内容与泄露；再叠加策略模型、工具权限和人工升级。护栏会损失有用性，阈值要同时看误拒率与漏放率，流式输出要边生成边检查。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

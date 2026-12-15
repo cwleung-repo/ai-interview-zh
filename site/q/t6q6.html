@@ -8,8 +8,8 @@
 <meta name="description" content="如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？", "acceptedAnswer": {"@type": "Answer", "text": "PII 要分三层处理：输入侧检测与最小化（能不留就不留）、传输与存储加密 + 脱敏（日志/trace 里打码）、训练数据去标识与访问控制。合规上还要支持删除请求与数据保留策略，并对第三方模型调用做数据不落地的约定。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">输入和输出都要过滤；工具权限与数据边界是另一条独立防线。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>输入</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>输入过滤</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>输出过滤</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>用户</div></div><p class="dg-note">每一层都只能降低概率；层数不是安全证明，相关失败会一起漏。</p></div>
-<figcaption><b>护栏分层。</b>PII 要分三层处理：输入侧检测与最小化（能不留就不留）、传输与存储加密 + 脱敏（日志/trace 里打码）、训练数据去标识与访问控制。合规上还要支持删除请求与数据保留策略，并对第三方模型调用做数据不落地的约定。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="PII 三条路径：会话最小化、日志写入前脱敏、训练去标识与供应商约束；底部删除请求传播到索引缓存向量库备份"><text x="16" y="24" class="ink" font-size="14" text-anchor="start" font-weight="600">同一条数据，三条路径</text><text x="16" y="64" class="ink" font-size="14" text-anchor="start" font-weight="600">会话</text><rect x="96" y="36" width="88" height="44" rx="3" class="box"/><text x="140" y="63" class="ink" font-size="14" text-anchor="middle">输入·最小化</text><line x1="184" y1="58" x2="188.0" y2="58.0" class="line"/><polygon points="195.0,58.0 188.0,54.8 188.0,61.2" class="ink"/><rect x="196" y="36" width="88" height="44" rx="3" class="box"/><text x="240" y="63" class="ink" font-size="14" text-anchor="middle">模型</text><line x1="284" y1="58" x2="288.0" y2="58.0" class="line"/><polygon points="295.0,58.0 288.0,54.8 288.0,61.2" class="ink"/><rect x="296" y="36" width="88" height="44" rx="3" class="box"/><text x="340" y="63" class="ink" font-size="14" text-anchor="middle">即用即弃</text><text x="16" y="122" class="ink" font-size="14" text-anchor="start" font-weight="600">日志</text><rect x="96" y="94" width="88" height="44" rx="3" class="box"/><text x="140" y="121" class="ink" font-size="14" text-anchor="middle">日志 / trace</text><line x1="184" y1="116" x2="188.0" y2="116.0" class="line"/><polygon points="195.0,116.0 188.0,112.8 188.0,119.2" class="ink"/><rect x="196" y="94" width="88" height="44" rx="3" class="box"/><text x="240" y="121" class="ink" font-size="14" text-anchor="middle">正则 + NER</text><line x1="284" y1="116" x2="288.0" y2="116.0" class="line"/><polygon points="295.0,116.0 288.0,112.8 288.0,119.2" class="ink"/><rect x="296" y="94" width="88" height="44" rx="3" class="box"/><rect x="296" y="94" width="4" height="44" rx="0" class="accent"/><text x="340" y="121" class="ink" font-size="14" text-anchor="middle">写入前脱敏</text><text x="16" y="180" class="ink" font-size="14" text-anchor="start" font-weight="600">训练</text><rect x="96" y="152" width="88" height="44" rx="3" class="box"/><text x="140" y="179" class="ink" font-size="14" text-anchor="middle">训练数据</text><line x1="184" y1="174" x2="188.0" y2="174.0" class="line"/><polygon points="195.0,174.0 188.0,170.8 188.0,177.2" class="ink"/><rect x="196" y="152" width="88" height="44" rx="3" class="box"/><text x="240" y="179" class="ink" font-size="14" text-anchor="middle">去标识+审查</text><line x1="284" y1="174" x2="288.0" y2="174.0" class="line"/><polygon points="295.0,174.0 288.0,170.8 288.0,177.2" class="ink"/><rect x="296" y="152" width="88" height="44" rx="3" class="box"/><text x="340" y="179" class="ink" font-size="14" text-anchor="middle">供应商约束</text><rect x="16" y="202" width="368" height="34" rx="3" class="dash"/><text x="30" y="224" class="ink" font-size="14" text-anchor="start">删除请求 → 索引 · 缓存 · 向量库 · 备份</text><text x="30" y="249" class="red" font-size="14" text-anchor="start">删除要有可验证回执，事后清洗已经扩散</text></svg></div>
+<figcaption><b>PII 三层处理与删除传播。</b>最小化、传输存储加密、训练与供应商约束是三层；日志脱敏必须在写入前完成。删除请求要能传播到索引、缓存、向量库与备份，否则只是界面假象。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

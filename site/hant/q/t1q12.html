@@ -8,8 +8,8 @@
 <meta name="description" content="一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。", "acceptedAnswer": {"@type": "Answer", "text": "先確認是“真的變慢”還是“測量變了”，再按層排查：流量結構（prompt 變長、併發上升、快取命中下降）→ 部署配置（batch/ max_num_seqs、chunked prefill、量化開關）→ 基礎設施（GPU 降頻、鄰居干擾、網路、NCCL）→ 上游（閘道器、重試風暴、tokenizer/模板改動）。"}}]}</script></head>
@@ -50,11 +50,40 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">prefill 一次並行吃 prompt（算力受限）；decode 每步只出一個 token，主要等視訊記憶體頻寬。</p>
-<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="視訊記憶體構成"><div class="dg-bar"><span>權重</span><i class="" style="width:72%"></i><em>bf16</em></div><div class="dg-bar"><span>KV cache</span><i class="b2" style="width:38%"></i><em>隨上下文</em></div><div class="dg-bar"><span>啟用</span><i class="b3" style="width:22%"></i><em>batch</em></div><div class="dg-bar"><span>碎片</span><i class="b4" style="width:9%"></i><em>預留</em></div></div><div class="dg-lanes" role="img" aria-label="階段預算"><div class="dg-lane"><span>prefill</span><i style="width:55%"></i></div><div class="dg-lane"><span>decode</span><i style="width:100%"></i></div></div><p class="dg-note">本題拆成：先分清變慢還是測錯 · 按維度切分 · 分層 trace · 二分與重放 · 失敗模式</p></div>
-<figcaption><b>視訊記憶體與兩個階段。</b>先確認是“真的變慢”還是“測量變了”，再按層排查：流量結構（prompt 變長、併發上升、快取命中下降）→ 部署配置（batch/ max_num_seqs、chunked prefill、量化開關）→ 基礎設施（GPU 降頻、鄰居干擾、網路、NCCL）→ 上游（閘道器、重試風暴、tokenizer/模板改動）。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="p99 延遲翻倍的分段排查：口徑、切分、配置、設施、回滾">
+<text x="10" y="22" class="ink" font-size="14" text-anchor="start">p99 翻倍：先核對口徑，再分段 trace</text>
+<rect x="10" y="38" width="60" height="26" class="box" opacity="0.55"/>
+<text x="40.0" y="56" class="ink" font-size="14" text-anchor="middle">閘道器</text>
+<rect x="70" y="38" width="60" height="26" class="box" opacity="0.55"/>
+<text x="100.0" y="56" class="ink" font-size="14" text-anchor="middle">排隊</text>
+<rect x="130" y="38" width="90" height="26" class="red" opacity="0.35"/>
+<text x="175.0" y="56" class="ink" font-size="14" text-anchor="middle">prefill</text>
+<rect x="220" y="38" width="90" height="26" class="box" opacity="0.55"/>
+<text x="265.0" y="56" class="ink" font-size="14" text-anchor="middle">decode</text>
+<rect x="310" y="38" width="70" height="26" class="box" opacity="0.55"/>
+<text x="345.0" y="56" class="ink" font-size="14" text-anchor="middle">回傳</text>
+<text x="130" y="84" class="red" font-size="14" text-anchor="start">模板改動 → 字首快取失效，TTFT↑</text>
+<text x="10" y="108" class="ink" font-size="14" text-anchor="start">按層排查（從流量到設施）</text>
+<rect x="8" y="116" width="54" height="24" class="accent" opacity="0.4"/>
+<text x="35" y="133" class="ink" font-size="14" text-anchor="middle">口徑</text>
+<text x="70" y="133" class="ink" font-size="14" text-anchor="start">重試放大 QPS？取樣範圍變了嗎</text>
+<rect x="8" y="144" width="54" height="24" class="box" opacity="0.55"/>
+<text x="35" y="161" class="ink" font-size="14" text-anchor="middle">切分</text>
+<text x="70" y="161" class="ink" font-size="14" text-anchor="start">租戶 / 長度桶 / 快取命中 / 流式</text>
+<rect x="8" y="172" width="54" height="24" class="box" opacity="0.55"/>
+<text x="35" y="189" class="ink" font-size="14" text-anchor="middle">配置</text>
+<text x="70" y="189" class="ink" font-size="14" text-anchor="start">max_num_seqs、chunked、量化</text>
+<rect x="8" y="200" width="54" height="24" class="box" opacity="0.55"/>
+<text x="35" y="217" class="ink" font-size="14" text-anchor="middle">設施</text>
+<text x="70" y="217" class="ink" font-size="14" text-anchor="start">降頻、鄰居、網路、NCCL</text>
+<rect x="8" y="228" width="54" height="24" class="brown" opacity="0.4"/>
+<text x="35" y="245" class="ink" font-size="14" text-anchor="middle">回滾</text>
+<text x="70" y="245" class="ink" font-size="14" text-anchor="start">恢復即鎖定釋出，再逐項灰度</text>
+</svg></div>
+<figcaption><b>先口徑，再分段，最後回滾二分。</b>p99 翻倍先確認不是測量口徑變化，再按租戶、長度桶、快取命中與流式切分，用分段 trace 對比釋出前後；回滾是最快的二分，恢復即鎖定釋出內容。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +129,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

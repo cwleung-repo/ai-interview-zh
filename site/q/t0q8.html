@@ -8,8 +8,8 @@
 <meta name="description" content="Chinchilla 缩放定律讲了什么？它与早期关于缩放的直觉有何不同？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Chinchilla 缩放定律讲了什么？它与早期关于缩放的直觉有何不同？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "Chinchilla 缩放定律讲了什么？它与早期关于缩放的直觉有何不同？", "acceptedAnswer": {"@type": "Answer", "text": "Chinchilla 说在固定算力下，参数量和数据量应同比例增长，最优约每参数 20 个 token；此前 Kaplan 等人的结论偏向了“模型越大越好”，导致大模型训练不足。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">一行 query 对所有 key 打分，softmax 后加权求和；右上角是未来 token 的 mask。</p>
-<div class="qfig-stage"><div class="dg-matrix" role="img" aria-label="因果注意力矩阵：行是 query，列是 key，右上三角被 mask"><div class="dg-axis"></div><div class="dg-axis">K1</div><div class="dg-axis">K2</div><div class="dg-axis">K3</div><div class="dg-axis">K4</div><div class="dg-axis">K5</div><div class="dg-axis">K6</div><div class="dg-axis">Q1</div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q2</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q3</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q4</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q5</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-axis">Q6</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div></div><p class="dg-note">行 = query，列 = key；右上三角是未来 token，因果掩码把它压成 0。缩放 1/√d_k 控制 softmax 的锐度。</p><p class="dg-note">本题拆成：固定算力下的分配 · 结论与当时的反例 · 为什么今天过度训练 · 缩放律的边界 · 失败模式</p></div>
-<figcaption><b>注意力在做什么。</b>Chinchilla 说在固定算力下，参数量和数据量应同比例增长，最优约每参数 20 个 token；此前 Kaplan 等人的结论偏向了“模型越大越好”，导致大模型训练不足。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chinchilla 的算力权衡图：固定算力线 C=6ND 上，大 N 少 D、D/N≈20 最优点、小 N 多 D 三个位置" font-family="Menlo, monospace"><defs><marker id="at0q8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="14">Chinchilla：固定算力下 N 与 D 怎么分</text><text class="mute" x="48" y="38" font-size="14">N（参数）</text><text class="mute" x="372" y="224" font-size="14" text-anchor="end">D（token）</text><line class="line" x1="55" y1="205" x2="55" y2="45" marker-end="url(#at0q8)"/><line class="line" x1="55" y1="205" x2="375" y2="205" marker-end="url(#at0q8)"/><path class="line" d="M105 62 C180 90 260 130 340 186"/><text class="brown" x="65" y="150" font-size="14">C = 6ND</text><circle class="accent" cx="130" cy="77" r="5"/><text class="ink" x="139" y="68" font-size="14">大 N 少 D</text><circle class="accent" cx="210" cy="112" r="5"/><text class="ink" x="220" y="104" font-size="14">最优 D/N≈20</text><circle class="accent" cx="305" cy="165" r="5"/><text class="ink" x="303" y="200" font-size="14">小 N 多 D</text><line class="dash" x1="210" y1="117" x2="210" y2="205"/><line class="dash" x1="55" y1="112" x2="205" y2="112"/><text class="mute" x="10" y="232" font-size="14">固定算力 C=6ND：N 与 D 应同比例增长</text><text class="mute" x="10" y="252" font-size="14">经验最优 D/N ≈ 20 token / 参数</text></svg></div>
+<figcaption><b>Chinchilla 的算力分配。</b>固定算力 C=6ND 下，参数量 N 与训练 token 数 D 应同比例增长，经验最优点在 D/N ≈ 20 附近；此前把预算几乎都堆给参数量的做法，让大模型长期训练不足。今天为了省推理成本，又普遍反向过度训练。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

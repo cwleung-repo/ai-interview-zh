@@ -8,8 +8,8 @@
 <meta name="description" content="什麼能讓 agent 迴圈正確終止？如何限制成本和步數？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼能讓 agent 迴圈正確終止？如何限制成本和步數？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼能讓 agent 迴圈正確終止？如何限制成本和步數？", "acceptedAnswer": {"@type": "Answer", "text": "終止條件要顯式：任務完成訊號（模型輸出 final answer）、達到最大步數、預算耗盡、連續無進展、或觸發人工升級。成本控制靠步數上限 + token 預算 + 工具呼叫配額 + 超時，並在每一步檢查是否還值得繼續。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">模型決定下一步動作，工具返回觀察，結果再回到模型；沒有終止條件就會一直燒錢。</p>
-<div class="qfig-stage"><div class="dg-loop" role="img" aria-label="Agent 迴圈"><div class="dg-node"><b>01</b>顯式結束狀態</div><div class="dg-node"><b>02</b>硬上限</div><div class="dg-node"><b>03</b>無進展檢測</div><div class="dg-node"><b>04</b>預算按會話算</div><div class="dg-node"><b>05</b>提前終止也要防</div></div><p class="dg-note">迴圈直到終止條件；步數、成本或校驗失敗都能讓迴圈停下。</p></div>
-<figcaption><b>Agent 迴圈。</b>終止條件要顯式：任務完成訊號（模型輸出 final answer）、達到最大步數、預算耗盡、連續無進展、或觸發人工升級。成本控制靠步數上限 + token 預算 + 工具呼叫配額 + 超時，並在每一步檢查是否還值得繼續。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="終止條件與預算上限"><text x="15" y="22" class="mute" font-size="14" text-anchor="start">四類預算，任一觸頂</text><text x="15" y="49" class="ink" font-size="14" text-anchor="start">步數</text><rect x="95" y="38" width="110" height="14" rx="0" class="box"/><rect x="95" y="38" width="82" height="14" rx="0" class="accent"/><text x="15" y="89" class="ink" font-size="14" text-anchor="start">token</text><rect x="95" y="78" width="110" height="14" rx="0" class="box"/><rect x="95" y="78" width="70" height="14" rx="0" class="accent"/><text x="15" y="129" class="ink" font-size="14" text-anchor="start">單工具配額</text><rect x="95" y="118" width="110" height="14" rx="0" class="box"/><rect x="95" y="118" width="100" height="14" rx="0" class="red"/><text x="15" y="169" class="ink" font-size="14" text-anchor="start">牆鍾時間</text><rect x="95" y="158" width="110" height="14" rx="0" class="box"/><rect x="95" y="158" width="45" height="14" rx="0" class="accent"/><line x1="205" y1="45" x2="228" y2="45" class="line"/><line x1="205" y1="85" x2="228" y2="85" class="line"/><line x1="205" y1="125" x2="228" y2="125" class="line"/><line x1="205" y1="165" x2="228" y2="165" class="line"/><line x1="228" y1="45" x2="228" y2="165" class="line"/><line x1="228" y1="102" x2="250" y2="102" class="line"/><polygon points="250,102 241.2,106.95 241.2,97.05" class="ink"/><rect x="250" y="80" width="138" height="46" rx="4" class="box"/><text x="258" y="102" class="ink" font-size="15" text-anchor="start" font-weight="600">任一觸頂</text><text x="258" y="121" class="mute" font-size="14" text-anchor="start">即終止</text><rect x="250" y="22" width="138" height="44" rx="4" class="box"/><text x="258" y="42" class="ink" font-size="14" text-anchor="start">final + 完成判據</text><text x="258" y="59" class="mute" font-size="14" text-anchor="start">→ 正常結束</text><rect x="250" y="148" width="138" height="42" rx="4" class="box"/><text x="258" y="171" class="ink" font-size="14" text-anchor="start">部分結果 + 原因</text><line x1="319" y1="126" x2="319" y2="148" class="line"/><polygon points="319,148 314.05,139.2 323.95,139.2" class="ink"/><text x="15" y="205" class="ink" font-size="14" text-anchor="start">上限按任務型別分檔</text><text x="15" y="227" class="mute" font-size="14" text-anchor="start">無進展：動作與觀察指紋重複即停</text><text x="15" y="249" class="mute" font-size="14" text-anchor="start">終止記原因，區分卡住與太難</text></svg></div>
+<figcaption><b>終止條件與預算上限。</b>任一預算觸頂即終止；final 狀態與完成判據單獨存在。步數、token、單工具配額、牆鍾四類上限任一觸發就終止並返回部分結果，且要按任務型別分檔。硬上限能停住迴圈，但不能替代顯式 final 與完成判據；無進展檢測與過早收斂是另一側的兩個故障。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

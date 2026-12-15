@@ -8,8 +8,8 @@
 <meta name="description" content="從影像到影片，會有什麼變化？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "從影像到影片，會有什麼變化？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "從影像到影片，會有什麼變化？", "acceptedAnswer": {"@type": "Answer", "text": "影片多了時間維：幀取樣策略（均勻/關鍵幀/場景切分）、時序位置編碼、以及 token 爆炸。常見做法是每幀獨立編碼後加時間嵌入，或用時空注意力/3D patch；幀數、解析度和上下文長度三者互相擠壓。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">聲音先過 VAD 和 ASR，再進模型，最後 TTS 出聲；每一段都加延遲。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>麥克風</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>VAD</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>ASR</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>LLM</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>TTS</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>揚聲器</div></div><p class="dg-note">VAD 尾點常是最大延遲項；打斷要求 TTS 能立刻停。</p></div>
-<figcaption><b>語音鏈路。</b>影片多了時間維：幀取樣策略（均勻/關鍵幀/場景切分）、時序位置編碼、以及 token 爆炸。常見做法是每幀獨立編碼後加時間嵌入，或用時空注意力/3D patch；幀數、解析度和上下文長度三者互相擠壓。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="影片 token：時間軸上取樣幀並保留音訊軌，token 隨幀數線性增長並觸及預算，長影片用片段索引、候選檢索與幀級細看分層"><text x="16" y="24" class="ink" font-size="14" text-anchor="start" font-weight="600">幀取樣、token 增長與分層索引</text><text x="16" y="60" class="ink" font-size="14" text-anchor="start" font-weight="600">幀</text><line x1="64" y1="58" x2="384" y2="58" class="line"/><line x1="64" y1="44" x2="64" y2="66" class="dash"/><line x1="108" y1="44" x2="108" y2="66" class="dash"/><line x1="152" y1="44" x2="152" y2="66" class="dash"/><line x1="196" y1="44" x2="196" y2="66" class="dash"/><line x1="240" y1="44" x2="240" y2="66" class="dash"/><line x1="284" y1="44" x2="284" y2="66" class="dash"/><line x1="328" y1="44" x2="328" y2="66" class="dash"/><line x1="372" y1="44" x2="372" y2="66" class="dash"/><rect x="104" y="46" width="8" height="20" rx="0" class="accent"/><rect x="192" y="46" width="8" height="20" rx="0" class="accent"/><rect x="324" y="46" width="8" height="20" rx="0" class="accent"/><text x="16" y="94" class="ink" font-size="14" text-anchor="start" font-weight="600">音訊</text><rect x="80" y="84" width="12" height="9" rx="1" class="brown" opacity="0.75"/><rect x="122" y="84" width="10" height="9" rx="1" class="brown" opacity="0.75"/><rect x="190" y="84" width="18" height="9" rx="1" class="brown" opacity="0.75"/><rect x="250" y="84" width="10" height="9" rx="1" class="brown" opacity="0.75"/><rect x="330" y="84" width="16" height="9" rx="1" class="brown" opacity="0.75"/><text x="384" y="106" class="mute" font-size="14" text-anchor="end">對齊時間戳</text><text x="16" y="124" class="mute" font-size="14" text-anchor="start">token</text><line x1="52" y1="122" x2="52" y2="208" class="line"/><line x1="52" y1="208" x2="252" y2="208" class="line"/><line x1="64" y1="202" x2="244" y2="136" class="line"/><line x1="52" y1="158" x2="252" y2="158" class="dash"/><text x="60" y="154" class="red" font-size="14" text-anchor="start">預算</text><text x="70" y="196" class="mute" font-size="14" text-anchor="start">全幀</text><text x="246" y="226" class="mute" font-size="14" text-anchor="end">分鐘</text><line x1="64" y1="202" x2="67.1" y2="201.4" class="line"/><polygon points="74.0,200.0 66.5,198.2 67.8,204.5" class="ink"/><text x="270" y="128" class="ink" font-size="14" text-anchor="start" font-weight="600">長影片分層</text><rect x="270" y="136" width="114" height="30" rx="3" class="box"/><text x="327" y="156" class="ink" font-size="14" text-anchor="middle">片段摘要 / 索引</text><rect x="282" y="172" width="90" height="28" rx="3" class="box"/><text x="327" y="190" class="ink" font-size="14" text-anchor="middle">檢索候選</text><rect x="294" y="206" width="66" height="28" rx="3" class="box"/><text x="327" y="224" class="ink" font-size="14" text-anchor="middle">幀級細看</text><line x1="327" y1="166" x2="327.0" y2="164.0" class="line"/><polygon points="327.0,171.0 330.2,164.0 323.8,164.0" class="ink"/><line x1="327" y1="200" x2="327.0" y2="198.0" class="line"/><polygon points="327.0,205.0 330.2,198.0 323.8,198.0" class="ink"/><text x="16" y="248" class="mute" font-size="14" text-anchor="start">幀率、解析度、幀數搶同一個 token 預算</text></svg></div>
+<figcaption><b>影片的 token 隨幀數增長。</b>幀數線性推高 token，幾分鐘的全幀注意力就扛不住；稀疏取樣、片段索引與候選片段密集取樣把預算壓回來。時間位置編碼與音訊軌都不能省。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

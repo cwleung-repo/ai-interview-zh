@@ -8,8 +8,8 @@
 <meta name="description" content="為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。", "acceptedAnswer": {"@type": "Answer", "text": "基準漲而使用者說變差，常見原因：基準不代表性（汙染/過易/分佈偏移）、最佳化了錯誤目標（長度、格式分）、真實流量裡的長尾/多語言退化、延遲或成本上升、以及互動層改動（引用消失、語氣變化）。基準測的是能力，使用者感受的是任務完成率與體驗。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">先定義樣本與指標，再看區間和門禁；單次分數不是結論。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>評估集</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>模型輸出</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>judge / 指標</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>置信區間</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>門禁</div></div><p class="dg-note">樣本越少，區間越寬；沒有區間的分數不能用來決定上線。</p></div>
-<figcaption><b>評估鏈路。</b>基準漲而使用者說變差，常見原因：基準不代表性（汙染/過易/分佈偏移）、最佳化了錯誤目標（長度、格式分）、真實流量裡的長尾/多語言退化、延遲或成本上升、以及互動層改動（引用消失、語氣變化）。基準測的是能力，使用者感受的是任務完成率與體驗。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="基準分上升與使用者感知下降的剪刀差，右側分群有升有降"><text x="20" y="28" font-size="16" class="ink" font-weight="700">基準漲 ≠ 使用者變好</text><text x="20" y="46" font-size="14" class="mute">平均分掩蓋分群退化與體驗下降</text><rect x="20" y="58" width="200" height="150" rx="4"  class="box"/><line x1="34" y1="72" x2="54" y2="72"  class="line" style="stroke:#245c9e;stroke-width:2"/><text x="58" y="76" font-size="14" class="accent" font-weight="600">基準分</text><line x1="112" y1="72" x2="132" y2="72"  class="line" style="stroke:#b0344d;stroke-width:2"/><text x="136" y="76" font-size="14" class="red" font-weight="600">使用者感知</text><line x1="44" y1="84" x2="44" y2="176"  class="line"/><line x1="44" y1="176" x2="206" y2="176"  class="line"/><line x1="44" y1="158" x2="200" y2="100"  class="line" style="stroke:#245c9e;stroke-width:2"/><line x1="44" y1="110" x2="200" y2="162"  class="line" style="stroke:#b0344d;stroke-width:2"/><circle cx="200" cy="100" r="4"  class="accent"/><circle cx="200" cy="162" r="4"  class="red"/><text x="206" y="198" font-size="14" class="mute" text-anchor="end">版本 →</text><rect x="232" y="58" width="148" height="150" rx="4"  class="box"/><text x="242" y="78" font-size="14" class="ink" font-weight="700">分群變化</text><line x1="312" y1="88" x2="312" y2="182"  class="dash"/><text x="242" y="104" font-size="14" class="ink">新意圖</text><rect x="312" y="97" width="26" height="8" rx="1"  class="accent"/><text x="242" y="122" font-size="14" class="ink">長尾</text><rect x="288" y="115" width="24" height="8" rx="1"  class="red"/><text x="242" y="140" font-size="14" class="ink">多語言</text><rect x="284" y="133" width="28" height="8" rx="1"  class="red"/><text x="242" y="158" font-size="14" class="ink">短 query</text><rect x="312" y="151" width="16" height="8" rx="1"  class="accent"/><text x="242" y="176" font-size="14" class="ink">高價值</text><rect x="290" y="169" width="22" height="8" rx="1"  class="red"/><text x="312" y="190" font-size="14" class="mute" text-anchor="middle">0</text><rect x="20" y="216" width="84" height="28" rx="4"  class="box"/><text x="62.0" y="235.0" font-size="14" class="ink" text-anchor="middle">汙染/過易</text><rect x="112" y="216" width="84" height="28" rx="4"  class="box"/><text x="154.0" y="235.0" font-size="14" class="ink" text-anchor="middle">分佈偏移</text><rect x="204" y="216" width="84" height="28" rx="4"  class="box"/><text x="246.0" y="235.0" font-size="14" class="ink" text-anchor="middle">延遲/格式</text><rect x="296" y="216" width="84" height="28" rx="4"  class="box"/><text x="338.0" y="235.0" font-size="14" class="ink" text-anchor="middle">風格變化</text></svg></div>
+<figcaption><b>基準與使用者感知的剪刀差。</b>基準測能力，使用者感受的是任務完成率與體驗。常見原因：基準汙染或過易、真實流量分佈偏移、分群退化被平均掩蓋、延遲或格式變化、以及風格變化；補救是把線上失敗樣本回流進評估集。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -100,6 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

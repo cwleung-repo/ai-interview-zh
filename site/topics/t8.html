@@ -8,8 +8,8 @@
 <meta name="description" content="AI 系统设计：企业 RAG、代码助手、客服 agent、Text-to-SQL、LLM 网关。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -37,11 +37,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">10 道题</span><span class="iv-min">4 道附原文答案</span><span class="iv-min">10 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">企业 RAG、代码助手、客服 agent、Text-to-SQL、LLM 网关。</p>
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">请求从入口进来，经过检索与模型，再带着引用和审计出去。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>客户端</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>网关</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>检索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>工具</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>响应</div></div><p class="dg-note">把权限、缓存、限流、故障转移画在同一条链路上，才能看出瓶颈。</p></div>
-<figcaption><b>系统链路。</b>企业 RAG、代码助手、客服 agent、Text-to-SQL、LLM 网关。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="机制图示" preserveAspectRatio="xMidYMid meet"><text x="16" y="24" font-size="16" class="ink">请求穿过网关</text><path d="M82,44 L388,44 L388,194 L82,194 Z" class="dash"/><text x="286" y="38" font-size="14" class="mute">p99 / 成本</text><rect x="16" y="100" width="54" height="32" rx="2" class="box"/><text x="24" y="120" font-size="14" class="ink">客户端</text><line x1="70" y1="116" x2="86" y2="116" class="line"/><polygon points="86,116 81.0,118.8 81.0,113.2" class="ink"/><rect x="88" y="92" width="92" height="48" rx="2" class="box"/><text x="96" y="112" font-size="14" class="ink">网关</text><text x="96" y="132" font-size="14" class="mute">鉴权·限流</text><rect x="210" y="56" width="70" height="32" rx="2" class="box"/><text x="218" y="78" font-size="14" class="ink">缓存</text><rect x="210" y="104" width="70" height="32" rx="2" class="box"/><text x="218" y="126" font-size="14" class="ink">检索</text><rect x="210" y="150" width="70" height="32" rx="2" class="box"/><text x="218" y="172" font-size="14" class="ink">工具</text><rect x="306" y="104" width="78" height="32" rx="2" class="box"/><text x="314" y="126" font-size="14" class="ink">模型池</text><rect x="306" y="150" width="78" height="32" rx="2" class="box"/><text x="314" y="172" font-size="14" class="ink">备用</text><path d="M180,108 Q196,92 208,80" class="line"/><polygon points="208,80 206.4,85.5 202.5,81.6" class="ink"/><line x1="180" y1="116" x2="208" y2="118" class="line"/><polygon points="208,118 202.8,120.4 203.2,114.9" class="ink"/><path d="M180,126 Q196,146 208,164" class="line"/><polygon points="208,164 202.8,161.6 207.2,158.3" class="ink"/><line x1="280" y1="120" x2="304" y2="120" class="line"/><polygon points="304,120 299.0,122.8 299.0,117.2" class="ink"/><path d="M280,160 Q300,148 310,138" class="line"/><polygon points="310,138 307.6,143.2 304.3,138.7" class="ink"/><line x1="320" y1="136" x2="320" y2="148" class="dash"/><polygon points="320,148 317.8,144.0 322.2,144.0" class="ink"/><path d="M345,136 L345,206 L43,206 L43,134" class="dash"/><polygon points="43,134 45.8,139.0 40.2,139.0" class="ink"/><text x="60" y="224" font-size="14" class="mute">响应 + 引用 + 审计</text><text x="210" y="50" font-size="14" class="mute">命中直接回</text></svg></div>
+<figcaption><b>网关分叉，模型兜底。</b>LLM 网关统一鉴权、限流、预算与缓存，再把请求分到检索、工具和模型池；模型供应商故障时切备用，缓存命中直接返回。响应要带引用与审计，SLO 看 p99 和成本，不是只看平均延迟。</figcaption>
 </figure>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
@@ -148,6 +148,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？", "acceptedAnswer": {"@type": "Answer", "text": "假設 agent 一定會被注入，重點限制“注入後能做什麼”：工具最小權限、網路出站白名單、把外部內容與指令隔離在不同通道、敏感資料不出沙箱、URL/圖片代理防外帶、以及對傳送類動作強制人工確認與速率限制。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">輸入和輸出都要過濾；工具權限與資料邊界是另一條獨立防線。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>輸入</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>輸入過濾</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>輸出過濾</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>使用者</div></div><p class="dg-note">每一層都只能降低機率；層數不是安全證明，相關失敗會一起漏。</p></div>
-<figcaption><b>護欄分層。</b>假設 agent 一定會被注入，重點限制“注入後能做什麼”：工具最小權限、網路出站白名單、把外部內容與指令隔離在不同通道、敏感資料不出沙箱、URL/圖片代理防外帶、以及對傳送類動作強制人工確認與速率限制。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="外洩通道：不可信內容經 Agent 權限，從圖片 URL、連結預覽、DNS、工具引數、日誌與檔名出站，底部為出口收口"><text x="16" y="24" class="ink" font-size="14" text-anchor="start" font-weight="600">模型外才是邊界</text><text x="384" y="24" class="mute" font-size="14" text-anchor="end">→ 攻擊者日誌</text><rect x="16" y="40" width="88" height="46" rx="3" class="box"/><text x="60" y="61" class="ink" font-size="14" text-anchor="middle">不可信內容</text><text x="60" y="79" class="mute" font-size="14" text-anchor="middle">網頁 / 郵件</text><line x1="60" y1="86" x2="60.0" y2="96.0" class="line"/><polygon points="60.0,103.0 63.2,96.0 56.8,96.0" class="ink"/><rect x="16" y="104" width="88" height="58" rx="3" class="box"/><text x="60" y="126" class="ink" font-size="15" text-anchor="middle" font-weight="600">Agent</text><text x="60" y="146" class="mute" font-size="14" text-anchor="middle">讀 + 工具</text><line x1="104" y1="133" x2="122.0" y2="133.0" class="line"/><polygon points="129.0,133.0 122.0,129.8 122.0,136.2" class="ink"/><line x1="132" y1="48" x2="132" y2="170" class="dash"/><rect x="148" y="38" width="112" height="46" rx="3" class="box"/><rect x="148" y="48" width="3" height="24" rx="0" class="red"/><text x="160" y="59" class="ink" font-size="14" text-anchor="start" font-weight="600">圖片 URL</text><text x="160" y="78" class="mute" font-size="14" text-anchor="start">渲染時 GET</text><rect x="272" y="38" width="112" height="46" rx="3" class="box"/><rect x="272" y="48" width="3" height="24" rx="0" class="red"/><text x="284" y="59" class="ink" font-size="14" text-anchor="start" font-weight="600">連結預覽</text><text x="284" y="78" class="mute" font-size="14" text-anchor="start">抓取外鏈</text><rect x="148" y="92" width="112" height="46" rx="3" class="box"/><rect x="148" y="102" width="3" height="24" rx="0" class="red"/><text x="160" y="113" class="ink" font-size="14" text-anchor="start" font-weight="600">DNS 查詢</text><text x="160" y="132" class="mute" font-size="14" text-anchor="start">解析請求</text><rect x="272" y="92" width="112" height="46" rx="3" class="box"/><rect x="272" y="102" width="3" height="24" rx="0" class="red"/><text x="284" y="113" class="ink" font-size="14" text-anchor="start" font-weight="600">工具引數</text><text x="284" y="132" class="mute" font-size="14" text-anchor="start">地址欄位</text><rect x="148" y="146" width="112" height="46" rx="3" class="box"/><rect x="148" y="156" width="3" height="24" rx="0" class="red"/><text x="160" y="167" class="ink" font-size="14" text-anchor="start" font-weight="600">錯誤 / 日誌</text><text x="160" y="186" class="mute" font-size="14" text-anchor="start">回顯內容</text><rect x="272" y="146" width="112" height="46" rx="3" class="box"/><rect x="272" y="156" width="3" height="24" rx="0" class="red"/><text x="284" y="167" class="ink" font-size="14" text-anchor="start" font-weight="600">檔名</text><text x="284" y="186" class="mute" font-size="14" text-anchor="start">拼接欄位</text><line x1="132" y1="60" x2="140.0" y2="60.0" class="dash"/><polygon points="147.0,60.0 140.0,56.8 140.0,63.2" class="mute"/><line x1="132" y1="114" x2="140.0" y2="114.0" class="dash"/><polygon points="147.0,114.0 140.0,110.8 140.0,117.2" class="mute"/><line x1="132" y1="168" x2="140.0" y2="168.0" class="dash"/><polygon points="147.0,168.0 140.0,164.8 140.0,171.2" class="mute"/><rect x="16" y="202" width="368" height="42" rx="3" class="dash"/><rect x="16" y="202" width="4" height="42" rx="0" class="accent"/><text x="30" y="220" class="ink" font-size="14" text-anchor="start">出口收口：白名單 + 圖片/連結代理</text><text x="30" y="238" class="mute" font-size="14" text-anchor="start">能讀敏感資料的環境不給出網</text></svg></div>
+<figcaption><b>外洩通道與出口收口。</b>間接注入得手後，資料不一定從答案裡走：圖片 URL、連結預覽、DNS、工具引數、錯誤日誌和檔名都能攜帶內容。防線重點是把出口收成白名單，並讓能讀敏感資料的環境沒有出網能力。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

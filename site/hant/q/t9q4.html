@@ -8,8 +8,8 @@
 <meta name="description" content="在 logits 向量上實現 top-k、top-p 與溫度取樣。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在 logits 向量上實現 top-k、top-p 與溫度取樣。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在 logits 向量上實現 top-k、top-p 與溫度取樣。", "acceptedAnswer": {"@type": "Answer", "text": "溫度先縮放 logits（T→0 趨近 argmax），top-k 保留前 k 個，top-p 按機率降序累加到 p 後截斷，最後重新歸一化並取樣。順序是：溫度 → top-k → top-p → softmax 取樣。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">把輸入、狀態變化和輸出畫出來，再決定資料結構與複雜度。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>輸入</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>資料結構</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>操作</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>狀態</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>輸出</div></div><p class="dg-note">先畫狀態和不變數，再寫程式碼；邊界條件就是圖上的分叉。</p></div>
-<figcaption><b>程式碼裡的狀態。</b>溫度先縮放 logits（T→0 趨近 argmax），top-k 保留前 k 個，top-p 按機率降序累加到 p 後截斷，最後重新歸一化並取樣。順序是：溫度 → top-k → top-p → softmax 取樣。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="取樣：logits 排序柱、top-k 與 top-p 累計品質截斷、四步順序"><title>取樣：logits 排序柱、top-k 與 top-p 累計品質截斷、四步順序</title><text x="12" y="20" class="mute" font-size="14" text-anchor="start" fill="#6b6b6b">按機率排序 ↓</text><rect x="24" y="40" width="30" height="78" class="ink" fill="#111111"/><rect x="60" y="64" width="30" height="54" class="ink" fill="#111111"/><rect x="96" y="82" width="30" height="36" class="ink" fill="#111111"/><rect x="132" y="94" width="30" height="24" class="ink" fill="#111111"/><rect x="168" y="102" width="30" height="16" class="mute" fill="#6b6b6b"/><rect x="204" y="108" width="30" height="10" class="mute" fill="#6b6b6b"/><rect x="240" y="112" width="30" height="6" class="mute" fill="#6b6b6b"/><rect x="24" y="140" width="86" height="18" class="accent" fill="#3553ff"/><rect x="110" y="140" width="58" height="18" class="accent" fill="#3553ff"/><rect x="168" y="140" width="40" height="18" class="accent" fill="#3553ff"/><rect x="208" y="140" width="26" height="18" class="accent" fill="#3553ff"/><rect x="234" y="140" width="18" height="18" class="mute" fill="#6b6b6b"/><rect x="252" y="140" width="11" height="18" class="mute" fill="#6b6b6b"/><rect x="263" y="140" width="7" height="18" class="mute" fill="#6b6b6b"/><line x1="208" y1="136" x2="208" y2="162" class="dash" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="4 3"/><line x1="234" y1="136" x2="234" y2="162" class="dash" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="4 3"/><text x="211" y="132" class="ink" font-size="14" text-anchor="start" fill="#111111">k</text><text x="237" y="132" class="ink" font-size="14" text-anchor="start" fill="#111111">p</text><text x="24" y="176" class="mute" font-size="14" text-anchor="start" fill="#6b6b6b">k 截個數，p 截累計品質</text><rect x="296" y="60" width="92" height="28" rx="0" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="342.0" y="79.0" class="ink" font-size="14" text-anchor="middle" fill="#111111">T 縮放</text><rect x="296" y="96" width="92" height="28" rx="0" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="342.0" y="115.0" class="ink" font-size="14" text-anchor="middle" fill="#111111">top-k</text><rect x="296" y="132" width="92" height="28" rx="0" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="342.0" y="151.0" class="ink" font-size="14" text-anchor="middle" fill="#111111">top-p</text><rect x="296" y="168" width="92" height="28" rx="0" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="342.0" y="187.0" class="ink" font-size="14" text-anchor="middle" fill="#111111">歸一化取樣</text><line x1="342" y1="88" x2="342" y2="96" class="line" stroke="#111111" stroke-width="1.5"/><polyline points="338.7,90.5 342,96 345.3,90.5" class="line" fill="none" stroke="#111111" stroke-width="1.5"/><line x1="342" y1="124" x2="342" y2="132" class="line" stroke="#111111" stroke-width="1.5"/><polyline points="338.7,126.5 342,132 345.3,126.5" class="line" fill="none" stroke="#111111" stroke-width="1.5"/><line x1="342" y1="160" x2="342" y2="168" class="line" stroke="#111111" stroke-width="1.5"/><polyline points="338.7,162.5 342,168 345.3,162.5" class="line" fill="none" stroke="#111111" stroke-width="1.5"/><text x="12" y="200" class="mute" font-size="14" text-anchor="start" fill="#6b6b6b">溫度只改銳度，不改排序</text><text x="12" y="220" class="mute" font-size="14" text-anchor="start" fill="#6b6b6b">順序：T → top-k → top-p</text><text x="12" y="240" class="mute" font-size="14" text-anchor="start" fill="#6b6b6b">T→0 趨近 argmax</text></svg></div>
+<figcaption><b>溫度、top-k 與 top-p。</b>先溫度縮放，再 top-k 截個數，再 top-p 截累計品質，最後重新歸一化取樣；溫度只改銳度不改排序。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -110,6 +110,6 @@ next_token = sorted_idx.gather(-1, choice)</code></pre></div></details>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

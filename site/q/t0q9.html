@@ -8,8 +8,8 @@
 <meta name="description" content="什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs 的前提下扩展模型容量？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs 的前提下扩展模型容量？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs 的前提下扩展模型容量？", "acceptedAnswer": {"@type": "Answer", "text": "MoE 把每个 block 的 FFN 换成 E 个专家加一个路由器，每个 token 只激活 top-k 个专家。总参数量随 E 增长、容量变大，但每 token 的 FLOPs 只按 k 计算，所以能“不加算力地加容量”。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">一行 query 对所有 key 打分，softmax 后加权求和；右上角是未来 token 的 mask。</p>
-<div class="qfig-stage"><div class="dg-matrix" role="img" aria-label="因果注意力矩阵：行是 query，列是 key，右上三角被 mask"><div class="dg-axis"></div><div class="dg-axis">K1</div><div class="dg-axis">K2</div><div class="dg-axis">K3</div><div class="dg-axis">K4</div><div class="dg-axis">K5</div><div class="dg-axis">K6</div><div class="dg-axis">Q1</div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q2</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q3</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q4</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q5</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-axis">Q6</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div></div><p class="dg-note">行 = query，列 = key；右上三角是未来 token，因果掩码把它压成 0。缩放 1/√d_k 控制 softmax 的锐度。</p><p class="dg-note">本题拆成：稀疏激活的账 · 路由与负载均衡 · all-to-all 才是成本 · 训练与微调的问题 · 失败模式</p></div>
-<figcaption><b>注意力在做什么。</b>MoE 把每个 block 的 FFN 换成 E 个专家加一个路由器，每个 token 只激活 top-k 个专家。总参数量随 E 增长、容量变大，但每 token 的 FLOPs 只按 k 计算，所以能“不加算力地加容量”。</figcaption>
+<p class="qfig-sub">一张图看懂这道题的机制。</p>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MoE 路由：token 经 gate 打分后只选 top-2 个专家，专家输出加权求和，其余专家跳过" font-family="Menlo, monospace"><defs><marker id="at0q9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="14">MoE：每个 token 只走 top-k 个专家</text><rect class="box" x="14" y="105" width="72" height="34"/><text class="ink" x="24" y="127" font-size="14">token x</text><line class="line" x1="86" y1="122" x2="102" y2="122" marker-end="url(#at0q9)"/><text class="mute" x="104" y="98" font-size="14">gate 打分</text><rect class="box" x="104" y="105" width="58" height="34"/><text class="ink" x="133" y="127" font-size="14" text-anchor="middle">gate</text><text class="brown" x="104" y="160" font-size="14">top-2</text><rect class="box" x="225" y="42" width="100" height="30"/><rect class="accent" x="225" y="42" width="5" height="30"/><text class="ink" x="234" y="62" font-size="14">专家 1</text><text class="brown" x="286" y="62" font-size="14">激活</text><line class="line" x1="162" y1="122" x2="225" y2="57" marker-end="url(#at0q9)"/><rect class="box" x="225" y="80" width="100" height="30"/><text class="mute" x="234" y="100" font-size="14">专家 2</text><text class="mute" x="286" y="100" font-size="14">跳过</text><line class="dash" x1="162" y1="122" x2="225" y2="95"/><rect class="box" x="225" y="118" width="100" height="30"/><rect class="accent" x="225" y="118" width="5" height="30"/><text class="ink" x="234" y="138" font-size="14">专家 3</text><text class="brown" x="286" y="138" font-size="14">激活</text><line class="line" x1="162" y1="122" x2="225" y2="133" marker-end="url(#at0q9)"/><rect class="box" x="225" y="156" width="100" height="30"/><text class="mute" x="234" y="176" font-size="14">专家 4</text><text class="mute" x="286" y="176" font-size="14">跳过</text><line class="dash" x1="162" y1="122" x2="225" y2="171"/><line class="line" x1="325" y1="57" x2="335" y2="100" marker-end="url(#at0q9)"/><line class="line" x1="325" y1="133" x2="335" y2="140" marker-end="url(#at0q9)"/><rect class="box" x="335" y="95" width="52" height="50"/><text class="ink" x="361" y="126" font-size="18" text-anchor="middle">Σ</text><text class="mute" x="361" y="162" font-size="14" text-anchor="middle">加权和</text><text class="mute" x="10" y="214" font-size="14">总参数随 E 增长；每 token FLOPs 只按 k 算</text><text class="mute" x="10" y="236" font-size="14">全专家常驻显存；all-to-all 是主要成本</text></svg></div>
+<figcaption><b>MoE 的稀疏路由。</b>MoE 把 FFN 换成 E 个专家加路由器，gate 打分后每 token 只激活 top-k（常用 k=2），再加权求和。总参数随 E 增长，但每 token FLOPs 只按 k 计；代价是全专家常驻显存和 all-to-all 通信。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>

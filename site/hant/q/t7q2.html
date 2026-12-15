@@ -8,8 +8,8 @@
 <meta name="description" content="為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
-<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/site.css?v=4ab4f47f44">
+<link rel="stylesheet" href="../assets/qfig.css?v=4ab4f47f44">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？", "acceptedAnswer": {"@type": "Answer", "text": "即時語音的延遲預算通常按端到端 800 ms–1.2 s 設計：VAD 100–200 ms、ASR 150–300 ms（流式部分結果）、LLM 首 token 200–400 ms、TTS 首包 100–200 ms、網路往返 50–150 ms。時間主要花在 LLM 首 token 和 TTS 首包上，所以要做流式與預合成。"}}]}</script></head>
@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<figure class="qfig">
+<figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">聲音先過 VAD 和 ASR，再進模型，最後 TTS 出聲；每一段都加延遲。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>麥克風</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>VAD</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>ASR</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>LLM</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>TTS</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>揚聲器</div></div><p class="dg-note">VAD 尾點常是最大延遲項；打斷要求 TTS 能立刻停。</p></div>
-<figcaption><b>語音鏈路。</b>即時語音的延遲預算通常按端到端 800 ms–1.2 s 設計：VAD 100–200 ms、ASR 150–300 ms（流式部分結果）、LLM 首 token 200–400 ms、TTS 首包 100–200 ms、網路往返 50–150 ms。時間主要花在 LLM 首 token 和 TTS 首包上，所以要做流式與預合成。</figcaption>
+<p class="qfig-sub">一張圖看懂這道題的機制。</p>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="語音延遲瀑布：端到端 800 ms 拆為 VAD 200、上行 50、ASR 100、LLM 首字 300、TTS 首包 100、下行 50，標註 p95 與均值不能當 SLA"><text x="16" y="24" class="ink" font-size="14" text-anchor="start" font-weight="600">延遲預算：按段拆開</text><text x="384" y="24" class="mute" font-size="14" text-anchor="end">端到端 800 ms</text><line x1="16" y1="52" x2="384" y2="52" class="line"/><line x1="16.0" y1="48" x2="16.0" y2="58" class="line"/><text x="16.0" y="44" class="mute" font-size="14" text-anchor="start">0</text><line x1="108.0" y1="48" x2="108.0" y2="58" class="line"/><text x="108.0" y="44" class="mute" font-size="14" text-anchor="middle">200</text><line x1="200.0" y1="48" x2="200.0" y2="58" class="line"/><text x="200.0" y="44" class="mute" font-size="14" text-anchor="middle">400</text><line x1="292.0" y1="48" x2="292.0" y2="58" class="line"/><text x="292.0" y="44" class="mute" font-size="14" text-anchor="middle">600</text><line x1="384.0" y1="48" x2="384.0" y2="58" class="line"/><text x="384.0" y="44" class="mute" font-size="14" text-anchor="end">800 ms</text><rect x="16" y="58" width="92" height="38" rx="3" class="box"/><rect x="108" y="58" width="23" height="38" rx="0" class="brown" opacity="0.30"/><rect x="131" y="58" width="46" height="38" rx="3" class="box"/><rect x="177" y="58" width="138" height="38" rx="0" class="accent" opacity="0.30"/><rect x="315" y="58" width="46" height="38" rx="3" class="box"/><rect x="361" y="58" width="23" height="38" rx="0" class="brown" opacity="0.30"/><line x1="108" y1="58" x2="108" y2="96" class="line"/><line x1="131" y1="58" x2="131" y2="96" class="line"/><line x1="177" y1="58" x2="177" y2="96" class="line"/><line x1="315" y1="58" x2="315" y2="96" class="line"/><line x1="361" y1="58" x2="361" y2="96" class="line"/><text x="62" y="84" class="ink" font-size="14" text-anchor="middle">200</text><text x="154" y="84" class="ink" font-size="14" text-anchor="middle">100</text><text x="246" y="84" class="ink" font-size="14" text-anchor="middle">300</text><text x="338" y="84" class="ink" font-size="14" text-anchor="middle">100</text><line x1="62" y1="96" x2="62" y2="110" class="dash"/><line x1="154" y1="96" x2="154" y2="110" class="dash"/><line x1="338" y1="96" x2="338" y2="110" class="dash"/><line x1="246" y1="96" x2="246" y2="134" class="dash"/><text x="62" y="118" class="ink" font-size="14" text-anchor="middle">VAD 尾點</text><text x="154" y="118" class="ink" font-size="14" text-anchor="middle">ASR</text><text x="338" y="118" class="ink" font-size="14" text-anchor="middle">TTS 首包</text><text x="246" y="142" class="ink" font-size="14" text-anchor="middle">LLM 首字</text><text x="16" y="176" class="mute" font-size="14" text-anchor="start">上行 / 下行網路各 50 ms</text><text x="16" y="202" class="accent" font-size="14" text-anchor="start" font-weight="600">體感 = LLM 首字 + TTS 首包</text><text x="16" y="224" class="ink" font-size="14" text-anchor="start">p95 / 弱網 / 裝置分佈另算</text><text x="16" y="246" class="red" font-size="14" text-anchor="start">平均值不能當 SLA</text></svg></div>
+<figcaption><b>800 ms 的語音延遲預算。</b>按 endpointing 200、上行 50、ASR 100、LLM 首 token 300、TTS 首包 100、下行 50 拆解；體感由首 token 與首包決定，p95 與弱網要另算，不能拿均值當 SLA。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
@@ -101,6 +101,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=79909a948b" defer></script>
+<script src="../assets/site.js?v=4ab4f47f44" defer></script>
 </body>
 </html>
