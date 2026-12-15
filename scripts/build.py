@@ -657,6 +657,7 @@ def build_topic(t: dict):
 <p class="iv-meta"><span class="iv-kind">{len(t['questions'])} 道题</span><span class="iv-min">{sum(1 for q in t['questions'] if q.answers)} 道附原文答案</span><span class="iv-min">{sum(1 for q in t['questions'] if q.know)} 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">{esc(t['desc'])}</p>
+{topic_viz(t)}
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">
@@ -750,6 +751,25 @@ VIZ_SUB = {
     "forget": "改微调步数，看旧任务保留率。",
     "cost": "改上下文，比较不同规模模型的相对成本。",
 }
+
+
+TOPIC_VIZ = {"t0": "attention", "t1": "roofline", "t2": "retrieval", "t3": "agent", "t4": "rlhf",
+            "t5": "eval", "t6": "guard", "t7": "latency", "t8": "capacity", "t9": "complexity"}
+
+
+def topic_viz(t: dict) -> str:
+    kind = TOPIC_VIZ.get(t["id"], "attention")
+    return f"""<section class="qviz" data-kind="{kind}" data-q="topic-{t['id']}">
+<h2 class="iv-label">主题实验</h2>
+<p class="qviz-sub">{esc(VIZ_SUB.get(kind, ""))}</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
+</section>
+
+
+"""
 
 
 def viz_block(q: Question) -> str:

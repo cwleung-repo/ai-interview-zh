@@ -37,6 +37,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">10 道题</span><span class="iv-min">5 道附原文答案</span><span class="iv-min">10 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">提示注入、越狱、护栏、Constitutional AI 与红队。</p>
+<section class="qviz" data-kind="guard" data-q="topic-t6">
+<h2 class="iv-label">主题实验</h2>
+<p class="qviz-sub">改层数和单层拦截率，看组合漏过率。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
+</section>
+
+
+
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">
@@ -141,7 +152,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-
+<script src="../assets/qviz.js?v=ceb5a14fb3" defer></script>
 <script src="../assets/site.js?v=ceb5a14fb3" defer></script>
 </body>
 </html>
