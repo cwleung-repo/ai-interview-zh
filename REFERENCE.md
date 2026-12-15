@@ -15,3 +15,7 @@
 ## Change rule
 
 A reference change voids every prior review wave. Re-lock this file, archive the old build, and do not merge findings earned against the previous reference. Format changes that exceed a conformance delta (≤2 builders, ≤80 lines) are gated by the user before implementation.
+
+## Freezing a review wave
+
+Run `./scripts/freeze.sh /tmp/frozen/<label>` after every build. It runs all gates, hashes `HEAD + scripts + knowledge + assets + src` into a 12-char `BUILD_ID`, copies the built site to the frozen directory, and writes `BUILD_ID` there. Every reviewer must cite that ID; findings against any other build are rejected as stale.
