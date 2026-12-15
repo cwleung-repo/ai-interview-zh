@@ -134,7 +134,6 @@ def _custom_figure(qid: str):
         return ""
     return f"""<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">{esc(data.get("sub", "一张图看懂这道题的机制。"))}</p>
 <div class="qfig-stage">{_tidy_svg(data.get("svg", ""))}</div>
 <figcaption><b>{esc(data.get("title", "机制图示"))}。</b>{esc(data.get("caption", ""))}</figcaption>
 </figure>"""
