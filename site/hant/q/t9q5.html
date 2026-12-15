@@ -52,9 +52,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">把輸入、狀態變化和輸出畫出來，再決定資料結構與複雜度。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>輸入</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>資料結構</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>操作</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>狀態</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>輸出</div></div><p class="dg-note">先畫狀態和不變數，再寫程式碼；邊界條件就是圖上的分叉。</p></div>
-<figcaption><b>程式碼裡的狀態。</b>LRU 用雜湊表 + 雙向連結串列：雜湊表 O(1) 定位節點，連結串列頭是最新、尾是最舊，get/put 都把節點移到頭部，超容量刪尾部。加 TTL 就在節點裡存過期時間，讀取時惰性刪除，並定期清理。</figcaption>
+<p class="qfig-sub">最近使用順序就是資料結構本身。</p>
+<div class="qfig-stage"><div class="dg-loop" role="img" aria-label="Agent 迴圈"><div class="dg-node"><b>01</b>get / put</div><div class="dg-node"><b>02</b>命中?</div><div class="dg-node"><b>03</b>移到頭部</div><div class="dg-node"><b>04</b>淘汰尾部</div><div class="dg-node"><b>05</b>TTL 檢查</div></div><p class="dg-note">雜湊表 + 雙向連結串列給 O(1)；TTL 是第二維狀態。</p></div>
+<figcaption><b>LRU。</b>LRU 用雜湊表 + 雙向連結串列：雜湊表 O(1) 定位節點，連結串列頭是最新、尾是最舊，get/put 都把節點移到頭部，超容量刪尾部。加 TTL 就在節點裡存過期時間，讀取時惰性刪除，並定期清理。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

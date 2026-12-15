@@ -52,9 +52,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">prefill 一次并行吃 prompt（算力受限）；decode 每步只出一个 token，主要等显存带宽。</p>
-<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="显存构成"><div class="dg-bar"><span>权重</span><i class="" style="width:72%"></i><em>bf16</em></div><div class="dg-bar"><span>KV cache</span><i class="b2" style="width:38%"></i><em>随上下文</em></div><div class="dg-bar"><span>激活</span><i class="b3" style="width:22%"></i><em>batch</em></div><div class="dg-bar"><span>碎片</span><i class="b4" style="width:9%"></i><em>预留</em></div></div><div class="dg-lanes" role="img" aria-label="阶段预算"><div class="dg-lane"><span>prefill</span><i style="width:55%"></i></div><div class="dg-lane"><span>decode</span><i style="width:100%"></i></div></div><p class="dg-note">本题拆成：先算权重再算 KV · 并行会改变每一项 · 余量不是可选项 · 算例往哪个方向走 · 失败模式</p></div>
-<figcaption><b>显存与两个阶段。</b>70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。</figcaption>
+<p class="qfig-sub">先把权重、KV、激活、优化器分开算，再决定量化或卸载。</p>
+<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="显存构成"><div class="dg-bar"><span>权重</span><i class="" style="width:78%"></i><em>bf16 / 4-bit</em></div><div class="dg-bar"><span>KV</span><i class="b2" style="width:34%"></i><em>随上下文</em></div><div class="dg-bar"><span>激活</span><i class="b3" style="width:20%"></i><em>batch</em></div><div class="dg-bar"><span>优化器</span><i class="b4" style="width:54%"></i><em>仅训练</em></div><div class="dg-bar"><span>碎片</span><i class="b5" style="width:10%"></i><em>预留</em></div></div></div>
+<figcaption><b>显存构成。</b>70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

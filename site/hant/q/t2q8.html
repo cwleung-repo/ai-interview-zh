@@ -52,9 +52,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">文件先切塊再進索引；查詢走召回、過濾、重排，最後才拼上下文。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>三種索引的本質</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>旋鈕對應什麼</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>記憶體怎麼估</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>過濾會破壞索引</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>怎麼選</div></div><p class="dg-note">ACL 過濾必須在檢索前發生；否則越權片段會進入上下文。</p></div>
-<figcaption><b>檢索鏈路。</b>Flat 是精確暴力檢索，recall 最高、延遲隨 N 線性；HNSW 是圖索引，高 recall、低延遲、記憶體佔用大；IVF-PQ 先聚類再量化，記憶體最省、適合十億級，但 recall 最低、需要調 nprobe。選型看資料規模、記憶體預算和 recall 要求。</figcaption>
+<p class="qfig-sub">在 recall、延遲和記憶體之間選，不是在三種索引裡選一個名字。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>向量</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>flat 精確</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>HNSW 圖</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>IVF-PQ 桶</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>recall / p99</div></div><p class="dg-note">索引越省記憶體/越快，recall 越可能掉；flat 是品質上界，不是預設答案。</p></div>
+<figcaption><b>向量索引。</b>Flat 是精確暴力檢索，recall 最高、延遲隨 N 線性；HNSW 是圖索引，高 recall、低延遲、記憶體佔用大；IVF-PQ 先聚類再量化，記憶體最省、適合十億級，但 recall 最低、需要調 nprobe。選型看資料規模、記憶體預算和 recall 要求。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

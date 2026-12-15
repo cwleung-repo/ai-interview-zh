@@ -52,9 +52,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">預訓練學知識，SFT 學格式，偏好最佳化學取捨；每一步解決的是不同問題。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>資料</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>獎勵</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>更新</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>約束</div></div><p class="dg-note">偏好最佳化只動最後一段；KL 約束把策略拉在參考模型附近。</p></div>
-<figcaption><b>後訓練鏈路。</b>QLoRA 把凍結的基座量化到 4-bit NF4，只訓練半精度的 LoRA 介面卡，再用雙重量化和分頁最佳化器壓掉額外開銷，於是 7B 微調從 ~56 GB 降到 ~6 GB。權衡是反量化帶來的額外計算（約慢 20–40%）、4-bit 的精度損失，以及實現/核心依賴。</figcaption>
+<p class="qfig-sub">先把權重、KV、啟用、最佳化器分開算，再決定量化或解除安裝。</p>
+<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="視訊記憶體構成"><div class="dg-bar"><span>權重</span><i class="" style="width:78%"></i><em>bf16 / 4-bit</em></div><div class="dg-bar"><span>KV</span><i class="b2" style="width:34%"></i><em>隨上下文</em></div><div class="dg-bar"><span>啟用</span><i class="b3" style="width:20%"></i><em>batch</em></div><div class="dg-bar"><span>最佳化器</span><i class="b4" style="width:54%"></i><em>僅訓練</em></div><div class="dg-bar"><span>碎片</span><i class="b5" style="width:10%"></i><em>預留</em></div></div></div>
+<figcaption><b>視訊記憶體構成。</b>QLoRA 把凍結的基座量化到 4-bit NF4，只訓練半精度的 LoRA 介面卡，再用雙重量化和分頁最佳化器壓掉額外開銷，於是 7B 微調從 ~56 GB 降到 ~6 GB。權衡是反量化帶來的額外計算（約慢 20–40%）、4-bit 的精度損失，以及實現/核心依賴。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

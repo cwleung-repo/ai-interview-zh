@@ -52,9 +52,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">prefill 一次並行吃 prompt（算力受限）；decode 每步只出一個 token，主要等視訊記憶體頻寬。</p>
-<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="視訊記憶體構成"><div class="dg-bar"><span>權重</span><i class="" style="width:72%"></i><em>bf16</em></div><div class="dg-bar"><span>KV cache</span><i class="b2" style="width:38%"></i><em>隨上下文</em></div><div class="dg-bar"><span>啟用</span><i class="b3" style="width:22%"></i><em>batch</em></div><div class="dg-bar"><span>碎片</span><i class="b4" style="width:9%"></i><em>預留</em></div></div><div class="dg-lanes" role="img" aria-label="階段預算"><div class="dg-lane"><span>prefill</span><i style="width:55%"></i></div><div class="dg-lane"><span>decode</span><i style="width:100%"></i></div></div><p class="dg-note">本題拆成：頻寬除法 · 實際為什麼打折 · 量化為什麼近乎線性 · batch 增大後轉向 · 失敗模式</p></div>
-<figcaption><b>視訊記憶體與兩個階段。</b>batch=1 的 decode 是純頻寬題：每 token 要把 140 GB 權重讀一遍，H100 的 3.35 TB/s 理論極限約 24 token/s，實際 15–20 token/s。算力根本不是瓶頸——這也說明為什麼量化能近乎線性提速。</figcaption>
+<p class="qfig-sub">橫軸算術強度，縱軸 token/s；先看卡在斜線還是平臺。</p>
+<div class="qfig-stage"><div class="dg-lanes" role="img" aria-label="階段預算"><div class="dg-lane"><span>頻寬斜線</span><i style="width:100%"></i></div><div class="dg-lane"><span>算力平臺</span><i style="width:62%"></i></div><div class="dg-lane"><span>ridge 點</span><i style="width:18%"></i></div></div><div class="dg-flow"><div class="dg-node"><b>01</b>小 batch</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>02</b>頻寬受限</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>大 batch</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>算力受限</div></div><p class="dg-note">roofline 的交點就是 ridge；左邊加 batch 漲得快，右邊加 batch 只漲算力。</p></div>
+<figcaption><b>Roofline。</b>batch=1 的 decode 是純頻寬題：每 token 要把 140 GB 權重讀一遍，H100 的 3.35 TB/s 理論極限約 24 token/s，實際 15–20 token/s。算力根本不是瓶頸——這也說明為什麼量化能近乎線性提速。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

@@ -52,9 +52,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">prefill 一次并行吃 prompt（算力受限）；decode 每步只出一个 token，主要等显存带宽。</p>
-<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="显存构成"><div class="dg-bar"><span>权重</span><i class="" style="width:72%"></i><em>bf16</em></div><div class="dg-bar"><span>KV cache</span><i class="b2" style="width:38%"></i><em>随上下文</em></div><div class="dg-bar"><span>激活</span><i class="b3" style="width:22%"></i><em>batch</em></div><div class="dg-bar"><span>碎片</span><i class="b4" style="width:9%"></i><em>预留</em></div></div><div class="dg-lanes" role="img" aria-label="阶段预算"><div class="dg-lane"><span>prefill</span><i style="width:55%"></i></div><div class="dg-lane"><span>decode</span><i style="width:100%"></i></div></div><p class="dg-note">本题拆成：带宽除法 · 实际为什么打折 · 量化为什么近乎线性 · batch 增大后转向 · 失败模式</p></div>
-<figcaption><b>显存与两个阶段。</b>batch=1 的 decode 是纯带宽题：每 token 要把 140 GB 权重读一遍，H100 的 3.35 TB/s 理论极限约 24 token/s，实际 15–20 token/s。算力根本不是瓶颈——这也说明为什么量化能近乎线性提速。</figcaption>
+<p class="qfig-sub">横轴算术强度，纵轴 token/s；先看卡在斜线还是平台。</p>
+<div class="qfig-stage"><div class="dg-lanes" role="img" aria-label="阶段预算"><div class="dg-lane"><span>带宽斜线</span><i style="width:100%"></i></div><div class="dg-lane"><span>算力平台</span><i style="width:62%"></i></div><div class="dg-lane"><span>ridge 点</span><i style="width:18%"></i></div></div><div class="dg-flow"><div class="dg-node"><b>01</b>小 batch</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>02</b>带宽受限</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>大 batch</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>算力受限</div></div><p class="dg-note">roofline 的交点就是 ridge；左边加 batch 涨得快，右边加 batch 只涨算力。</p></div>
+<figcaption><b>Roofline。</b>batch=1 的 decode 是纯带宽题：每 token 要把 140 GB 权重读一遍，H100 的 3.35 TB/s 理论极限约 24 token/s，实际 15–20 token/s。算力根本不是瓶颈——这也说明为什么量化能近乎线性提速。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

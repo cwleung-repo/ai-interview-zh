@@ -52,9 +52,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">先定義樣本與指標，再看區間和門禁；單次分數不是結論。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>評估集</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>模型輸出</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>judge / 指標</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>置信區間</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>門禁</div></div><p class="dg-note">樣本越少，區間越寬；沒有區間的分數不能用來決定上線。</p></div>
-<figcaption><b>評估鏈路。</b>LLM-as-judge 是用強模型按評分標準給輸出打分或做 pairwise 比較。已知偏差：位置偏置、長度偏置、自我偏好（偏好同族模型）、格式/諂媚偏置、以及標準模糊導致的方差。校正靠交換位置、長度歸一、多評委整合、給出細粒度 rubric 與參考答案、並用人工標註校準。</figcaption>
+<p class="qfig-sub">先證明 judge 與人工一致，再讓它進評估。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>樣本</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>judge 打分</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>位置/長度偏差</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>校準</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>人工對齊</div></div><p class="dg-note">judge 分不是真值；位置偏差、長度偏差和分數刻度都要校正。</p></div>
+<figcaption><b>LLM-as-judge。</b>LLM-as-judge 是用強模型按評分標準給輸出打分或做 pairwise 比較。已知偏差：位置偏置、長度偏置、自我偏好（偏好同族模型）、格式/諂媚偏置、以及標準模糊導致的方差。校正靠交換位置、長度歸一、多評委整合、給出細粒度 rubric 與參考答案、並用人工標註校準。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

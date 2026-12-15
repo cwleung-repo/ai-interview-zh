@@ -52,9 +52,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">预训练学知识，SFT 学格式，偏好优化学取舍；每一步解决的是不同问题。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>数据</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>奖励</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>更新</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>约束</div></div><p class="dg-note">偏好优化只动最后一段；KL 约束把策略拉在参考模型附近。</p></div>
-<figcaption><b>后训练链路。</b>QLoRA 把冻结的基座量化到 4-bit NF4，只训练半精度的 LoRA 适配器，再用双重量化和分页优化器压掉额外开销，于是 7B 微调从 ~56 GB 降到 ~6 GB。权衡是反量化带来的额外计算（约慢 20–40%）、4-bit 的精度损失，以及实现/内核依赖。</figcaption>
+<p class="qfig-sub">先把权重、KV、激活、优化器分开算，再决定量化或卸载。</p>
+<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="显存构成"><div class="dg-bar"><span>权重</span><i class="" style="width:78%"></i><em>bf16 / 4-bit</em></div><div class="dg-bar"><span>KV</span><i class="b2" style="width:34%"></i><em>随上下文</em></div><div class="dg-bar"><span>激活</span><i class="b3" style="width:20%"></i><em>batch</em></div><div class="dg-bar"><span>优化器</span><i class="b4" style="width:54%"></i><em>仅训练</em></div><div class="dg-bar"><span>碎片</span><i class="b5" style="width:10%"></i><em>预留</em></div></div></div>
+<figcaption><b>显存构成。</b>QLoRA 把冻结的基座量化到 4-bit NF4，只训练半精度的 LoRA 适配器，再用双重量化和分页优化器压掉额外开销，于是 7B 微调从 ~56 GB 降到 ~6 GB。权衡是反量化带来的额外计算（约慢 20–40%）、4-bit 的精度损失，以及实现/内核依赖。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

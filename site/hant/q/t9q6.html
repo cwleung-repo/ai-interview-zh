@@ -52,9 +52,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">把輸入、狀態變化和輸出畫出來，再決定資料結構與複雜度。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>輸入</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>資料結構</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>操作</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>狀態</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>輸出</div></div><p class="dg-note">先畫狀態和不變數，再寫程式碼；邊界條件就是圖上的分叉。</p></div>
-<figcaption><b>程式碼裡的狀態。</b>令牌桶：桶容量 C，按速率 r 補充令牌，請求取 1 個令牌，取不到就拒絕或排隊。分散式版把桶狀態放 Redis，用 Lua 指令碼原子地“按時間差補桶 + 扣減”，避免併發競態。</figcaption>
+<p class="qfig-sub">先看桶裡有沒有 token，再看補充速率。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>請求</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>取 token</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>桶空?</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>等待/拒絕</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>補充 token</div></div><p class="dg-note">桶容量限制突發，補充速率限制長期平均；分散式要共享計數或接受近似。</p></div>
+<figcaption><b>令牌桶。</b>令牌桶：桶容量 C，按速率 r 補充令牌，請求取 1 個令牌，取不到就拒絕或排隊。分散式版把桶狀態放 Redis，用 Lua 指令碼原子地“按時間差補桶 + 扣減”，避免併發競態。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

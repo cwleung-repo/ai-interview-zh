@@ -90,6 +90,15 @@ def _caption(q) -> str:
     return _clip(short, 220)
 
 
+def _wrap(title: str, sub: str, body: str, cap: str) -> str:
+    return f'''<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">{esc(sub)}</p>
+<div class="qfig-stage">{body}</div>
+<figcaption><b>{esc(title)}。</b>{esc(cap)}</figcaption>
+</figure>'''
+
+
 def figure(q, root: str = "../") -> str:
     """Return one static figure for a question page."""
     tid = q.topic_id
@@ -97,6 +106,44 @@ def figure(q, root: str = "../") -> str:
     cap = _caption(q)
     note = ""
     accent = -1
+
+    if q.id in ("t0q1", "t0q2", "t0q3"):
+        body = _flow(["token 1", "写 K/V", "KV 缓存栈", "batch × 上下文", "显存"], accent=2,
+                     note="每个 token 在每层、每个 KV 头都留一份 K/V；上下文和并发一起乘上去。")
+        return _wrap("KV 缓存", "历史 token 的 K/V 不再重算，但要在显存里常驻。", body, cap)
+    if q.id in ("t1q0", "t1q9"):
+        body = _lanes([("带宽斜线", 100), ("算力平台", 62), ("ridge 点", 18)]) + _flow(["小 batch", "带宽受限", "大 batch", "算力受限"], accent=1, note="roofline 的交点就是 ridge；左边加 batch 涨得快，右边加 batch 只涨算力。")
+        return _wrap("Roofline", "横轴算术强度，纵轴 token/s；先看卡在斜线还是平台。", body, cap)
+    if q.id in ("t4q8", "t1q7", "t4q4"):
+        body = _stack([("权重", 78, "bf16 / 4-bit"), ("KV", 34, "随上下文"), ("激活", 20, "batch"), ("优化器", 54, "仅训练"), ("碎片", 10, "预留")])
+        return _wrap("显存构成", "先把权重、KV、激活、优化器分开算，再决定量化或卸载。", body, cap)
+    if q.id == "t8q6":
+        body = _flow(["数千张表", "schema 检索", "shortlist k", "SQL 生成", "执行校验"], accent=2,
+                     note="全量 schema 塞不进上下文；先检索几十张候选表，再生成 SQL。")
+        return _wrap("Text-to-SQL", "schema linking 决定上限，SQL 生成只是后半段。", body, cap)
+    if q.id == "t2q8":
+        body = _flow(["向量", "flat 精确", "HNSW 图", "IVF-PQ 桶", "recall / p99"], accent=2,
+                     note="索引越省内存/越快，recall 越可能掉；flat 是质量上界，不是默认答案。")
+        return _wrap("向量索引", "在 recall、延迟和内存之间选，不是在三种索引里选一个名字。", body, cap)
+    if q.id == "t9q5":
+        body = _loop(["get / put", "命中?", "移到头部", "淘汰尾部", "TTL 检查"], "哈希表 + 双向链表给 O(1)；TTL 是第二维状态。")
+        return _wrap("LRU", "最近使用顺序就是数据结构本身。", body, cap)
+    if q.id == "t9q6":
+        body = _flow(["请求", "取 token", "桶空?", "等待/拒绝", "补充 token"], accent=2,
+                     note="桶容量限制突发，补充速率限制长期平均；分布式要共享计数或接受近似。")
+        return _wrap("令牌桶", "先看桶里有没有 token，再看补充速率。", body, cap)
+    if q.id == "t5q0":
+        body = _flow(["样本", "judge 打分", "位置/长度偏差", "校准", "人工对齐"], accent=2,
+                     note="judge 分不是真值；位置偏差、长度偏差和分数刻度都要校正。")
+        return _wrap("LLM-as-judge", "先证明 judge 与人工一致，再让它进评估。", body, cap)
+    if q.id == "t0q5":
+        body = _flow(["原始文本", "字符", "BPE merge", "token", "词表"], accent=2,
+                     note="merge 从高频对开始；数字、代码、非拉丁文字常被切碎。")
+        return _wrap("BPE 分词", "词表是 merge 的结果，不是语言理解。", body, cap)
+    if q.id == "t0q6":
+        body = _flow(["位置", "正弦/可学习", "RoPE 旋转", "相对位置", "外推"], accent=2,
+                     note="RoPE 把位置写成旋转；外推靠插值/YaRN 改频率，不是免费加长度。")
+        return _wrap("位置编码", "位置不是 token 的内容，是 attention 的相对几何。", body, cap)
 
     if tid == "t0":
         body = _matrix()

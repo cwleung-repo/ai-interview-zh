@@ -52,9 +52,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig">
 <h2 class="iv-label">圖示</h2>
-<p class="qfig-sub">請求從入口進來，經過檢索與模型，再帶著引用和審計出去。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>schema 檢索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>生成與候選</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>校驗與執行</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>安全</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>評估</div></div><p class="dg-note">把權限、快取、限流、故障轉移畫在同一條鏈路上，才能看出瓶頸。</p></div>
-<figcaption><b>系統鏈路。</b>Text-to-SQL 的難點不在生成 SQL，而在 schema 選擇與語義歧義。流程：檢索相關表/列（數千張表先裁剪到幾十張）→ 生成候選 SQL → 語法/權限校驗 → 沙箱執行 → 結果自檢（為空/異常時改寫）→ 返回帶解釋的結果。</figcaption>
+<p class="qfig-sub">schema linking 決定上限，SQL 生成只是後半段。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>數千張表</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>schema 檢索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>shortlist k</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>SQL 生成</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>執行校驗</div></div><p class="dg-note">全量 schema 塞不進上下文；先檢索幾十張候選表，再生成 SQL。</p></div>
+<figcaption><b>Text-to-SQL。</b>Text-to-SQL 的難點不在生成 SQL，而在 schema 選擇與語義歧義。流程：檢索相關表/列（數千張表先裁剪到幾十張）→ 生成候選 SQL → 語法/權限校驗 → 沙箱執行 → 結果自檢（為空/異常時改寫）→ 返回帶解釋的結果。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

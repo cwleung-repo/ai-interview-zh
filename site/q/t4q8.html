@@ -52,9 +52,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig">
 <h2 class="iv-label">图示</h2>
-<p class="qfig-sub">预训练学知识，SFT 学格式，偏好优化学取舍；每一步解决的是不同问题。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>数据</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>奖励</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>更新</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>约束</div></div><p class="dg-note">偏好优化只动最后一段；KL 约束把策略拉在参考模型附近。</p></div>
-<figcaption><b>后训练链路。</b>bf16 全量微调 7B：权重 14 GB、梯度 14 GB、Adam 一阶二阶各 14 GB（bf16）或各 28 GB（fp32），合计 56 GB（bf16 状态）、84 GB（Adam 状态用 fp32）到约 112 GB（保留 fp32 主权重），还没算激活。LoRA r=16：权重 14 GB + 适配器参数与状态不到 0.2 GB，加上激活约 18–20 GB。</figcaption>
+<p class="qfig-sub">先把权重、KV、激活、优化器分开算，再决定量化或卸载。</p>
+<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="显存构成"><div class="dg-bar"><span>权重</span><i class="" style="width:78%"></i><em>bf16 / 4-bit</em></div><div class="dg-bar"><span>KV</span><i class="b2" style="width:34%"></i><em>随上下文</em></div><div class="dg-bar"><span>激活</span><i class="b3" style="width:20%"></i><em>batch</em></div><div class="dg-bar"><span>优化器</span><i class="b4" style="width:54%"></i><em>仅训练</em></div><div class="dg-bar"><span>碎片</span><i class="b5" style="width:10%"></i><em>预留</em></div></div></div>
+<figcaption><b>显存构成。</b>bf16 全量微调 7B：权重 14 GB、梯度 14 GB、Adam 一阶二阶各 14 GB（bf16）或各 28 GB（fp32），合计 56 GB（bf16 状态）、84 GB（Adam 状态用 fp32）到约 112 GB（保留 fp32 主权重），还没算激活。LoRA r=16：权重 14 GB + 适配器参数与状态不到 0.2 GB，加上激活约 18–20 GB。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
