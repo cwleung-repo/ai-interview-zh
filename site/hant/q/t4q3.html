@@ -8,8 +8,8 @@
 <meta name="description" content="從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=e1c8b94270">
-<link rel="stylesheet" href="../assets/qviz.css?v=e1c8b94270">
+<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？", "acceptedAnswer": {"@type": "Answer", "text": "LoRA 把權重更新約束成低秩分解 ΔW = BA，B∈R^{d×r}、A∈R^{r×k}，只訓練 A、B，凍結 W。它的依據是微調的權重更新具有低內在秩；r 通常 8–64，任務越複雜、資料越多，r 越大，但超過某個點收益遞減。"}}]}</script></head>
@@ -106,7 +106,7 @@ params = r·(d+k)  vs  全量 d·k</code></pre></div></details>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/qviz.js?v=e1c8b94270" defer></script>
-<script src="../assets/site.js?v=e1c8b94270" defer></script>
+<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
+<script src="../assets/site.js?v=96ed5f501c" defer></script>
 </body>
 </html>

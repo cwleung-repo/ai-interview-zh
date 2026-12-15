@@ -8,8 +8,8 @@
 <meta name="description" content="在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)和 TTS 品質？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=e1c8b94270">
-<link rel="stylesheet" href="../assets/qviz.css?v=e1c8b94270">
+<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)和 TTS 品質？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)和 TTS 品質？", "acceptedAnswer": {"@type": "Answer", "text": "ASR 除了 WER 還要看：實體/數字/專有名詞準確率、標點與分段、時間戳對齊、延遲、以及下游任務成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韻律與情感、說話人相似度、以及流式首包延遲。沒有唯一答案時用成對比較 + 人工評分校準自動指標。"}}]}</script></head>
@@ -50,9 +50,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<section class="qviz" data-kind="latency" data-q="t7q5">
+<section class="qviz" data-kind="eval" data-q="t7q5">
 <h2 class="iv-label">機制實驗</h2>
-<p class="qviz-sub">改網路、ASR、LLM、TTS，看語音延遲預算。</p>
+<p class="qviz-sub">改樣本數和準確率，看 95% 置信區間有多寬。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats"></div>
@@ -104,7 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/qviz.js?v=e1c8b94270" defer></script>
-<script src="../assets/site.js?v=e1c8b94270" defer></script>
+<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
+<script src="../assets/site.js?v=96ed5f501c" defer></script>
 </body>
 </html>
