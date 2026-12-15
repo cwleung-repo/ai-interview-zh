@@ -68,10 +68,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <rect x="10" y="138" width="14" height="12" class="brown" opacity="0.85"/>
 <text x="30" y="149" class="ink" font-size="14" text-anchor="start">KV：320 KB/token × 32k = 10 GB</text>
 <rect x="10" y="162" width="14" height="12" class="box" opacity="0.6"/>
-<text x="30" y="173" class="ink" font-size="14" text-anchor="start">啟用/餘量：約 20 GB（含框架開銷）</text>
-<text x="10" y="204" class="red" font-size="14" text-anchor="start">170 GB 已越過 2×80 GB；超出 10 GB</text>
-<text x="10" y="228" class="mute" font-size="14" text-anchor="start">短上下文單條勉強；32k 或併發 → 3–4 張</text>
-<text x="10" y="250" class="mute" font-size="14" text-anchor="start">先扣權重與餘量，KV 預算再反推上下文×併發</text>
+
+
+
+
 </svg></div>
 <figcaption><b>170 GB 的單條賬，160 GB 的卡。</b>70B bf16 權重 140 GB，32k 上下文每條約 10 GB KV，加啟用與框架餘量約 20 GB，單條就到 170 GB；兩張 80 GB 只夠短上下文，長上下文或併發要 3–4 張卡或 KV 量化。</figcaption>
 </figure>

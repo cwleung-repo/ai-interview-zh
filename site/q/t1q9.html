@@ -69,7 +69,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <rect x="110" y="216" width="216" height="18" class="brown" opacity="0.75"/>
 <text x="332" y="230" class="ink" font-size="14" text-anchor="start">96</text>
 <line x1="10" y1="234" x2="390" y2="234" class="dash"/>
-<text x="10" y="252" class="mute" font-size="14" text-anchor="start">实测 15–20：KV 读取 + kernel 开销</text>
+
 </svg></div>
 <figcaption><b>一次 token 一遍权重。</b>batch=1 的 decode 是纯带宽题：每 token 要把 140 GB 权重读一遍，3.35 TB/s 理论上限约 24 tok/s；权重量化让字节减半，上限随之翻倍。</figcaption>
 </figure>

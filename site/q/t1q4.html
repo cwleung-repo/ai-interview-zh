@@ -88,8 +88,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <text x="178" y="181" class="ink" font-size="14" text-anchor="middle">示例</text>
 <text x="212" y="181" class="ink" font-size="14" text-anchor="middle">问题</text>
 <text x="10" y="206" class="mute" font-size="14" text-anchor="start">前缀错一位 → 后面全部作废</text>
-<text x="10" y="226" class="mute" font-size="14" text-anchor="start">开头加时间戳；换模型/适配器同样失效</text>
-<text x="10" y="248" class="mute" font-size="14" text-anchor="start">缓存块占 HBM：按 LRU 淘汰，多租户隔离</text>
+
+
 </svg></div>
 <figcaption><b>相同前缀复用 KV 块。</b>前缀按 token 逐位匹配，命中直接复用已算好的 KV 块，省掉 prefill、TTFT 下降；开头插入时间戳、换模型或适配器、缓存被淘汰都会让命中归零。</figcaption>
 </figure>

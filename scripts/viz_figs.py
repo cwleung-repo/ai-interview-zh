@@ -111,6 +111,23 @@ def _custom(qid: str):
     return _CUSTOM[qid]
 
 
+def _tidy_svg(svg: str) -> str:
+    """Drop long bottom-band prose that duplicates the figcaption."""
+    def repl(m):
+        attrs, txt = m.group(1), m.group(2)
+        if "transform" in attrs:
+            return m.group(0)
+        ym = re.search(r'y="([0-9.]+)"', attrs)
+        if not ym:
+            return m.group(0)
+        y = float(ym.group(1))
+        plain = re.sub(r"<[^>]+>", "", txt)
+        if y >= 168 and len(plain.strip()) >= 18:
+            return ""
+        return m.group(0)
+    return re.sub(r"<text([^>]*)>(.*?)</text>", repl, svg, flags=re.S)
+
+
 def _custom_figure(qid: str):
     data = _custom(qid)
     if not data:
@@ -118,7 +135,7 @@ def _custom_figure(qid: str):
     return f"""<figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
 <p class="qfig-sub">{esc(data.get("sub", "一张图看懂这道题的机制。"))}</p>
-<div class="qfig-stage">{data.get("svg", "")}</div>
+<div class="qfig-stage">{_tidy_svg(data.get("svg", ""))}</div>
 <figcaption><b>{esc(data.get("title", "机制图示"))}。</b>{esc(data.get("caption", ""))}</figcaption>
 </figure>"""
 

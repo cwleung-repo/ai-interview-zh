@@ -93,7 +93,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <rect x="136" y="205" width="22" height="16" class="red" opacity="0.75"/>
 <text x="234" y="218" class="red" font-size="14" text-anchor="start">塊級縮放，損失最大</text>
 <line x1="8" y1="238" x2="390" y2="238" class="dash"/>
-<text x="8" y="252" class="mute" font-size="14" text-anchor="start">降一檔：位元組減半；風險來自離群值與 kernel 支援</text>
+
 </svg></div>
 <figcaption><b>精度階梯：位元組減半，風險換檔。</b>FP16/BF16 每引數 2 位元組，FP8/INT8 降到 1 位元組，INT4/NF4 與 NVFP4 再減半；每往下一檔，主要風險從動態範圍轉到啟用離群值、scale 粒度與 kernel 支援。</figcaption>
 </figure>

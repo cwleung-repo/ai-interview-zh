@@ -98,7 +98,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <rect x="174" y="180" width="38" height="24" class="accent" opacity="0.4"/>
 <text x="193" y="197" class="ink" font-size="14" text-anchor="middle">t3′</text>
 <text x="224" y="197" class="ink" font-size="14" text-anchor="start">前進 3 個 token</text>
-<text x="10" y="238" class="red" font-size="14" text-anchor="start">分佈不變；接受率低或 draft 慢則收益歸零</text>
+
 </svg></div>
 <figcaption><b>先連猜，再一次驗證。</b>draft 模型自迴歸猜 k 個 token，目標模型一次前向並行驗證；按 min(1, p/q) 接受、拒絕時從修正分佈重取樣，所以輸出分佈不變。大 batch 或低接受率下收益會消失。</figcaption>
 </figure>

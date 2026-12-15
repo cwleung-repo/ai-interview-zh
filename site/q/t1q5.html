@@ -93,7 +93,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <rect x="136" y="205" width="22" height="16" class="red" opacity="0.75"/>
 <text x="234" y="218" class="red" font-size="14" text-anchor="start">块级缩放，损失最大</text>
 <line x1="8" y1="238" x2="390" y2="238" class="dash"/>
-<text x="8" y="252" class="mute" font-size="14" text-anchor="start">降一档：字节减半；风险来自离群值与 kernel 支持</text>
+
 </svg></div>
 <figcaption><b>精度阶梯：字节减半，风险换档。</b>FP16/BF16 每参数 2 字节，FP8/INT8 降到 1 字节，INT4/NF4 与 NVFP4 再减半；每往下一档，主要风险从动态范围转到激活离群值、scale 粒度与 kernel 支持。</figcaption>
 </figure>

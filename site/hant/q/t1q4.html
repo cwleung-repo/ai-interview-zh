@@ -88,8 +88,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <text x="178" y="181" class="ink" font-size="14" text-anchor="middle">示例</text>
 <text x="212" y="181" class="ink" font-size="14" text-anchor="middle">問題</text>
 <text x="10" y="206" class="mute" font-size="14" text-anchor="start">字首錯一位 → 後面全部作廢</text>
-<text x="10" y="226" class="mute" font-size="14" text-anchor="start">開頭加時間戳；換模型/介面卡同樣失效</text>
-<text x="10" y="248" class="mute" font-size="14" text-anchor="start">快取塊佔 HBM：按 LRU 淘汰，多租戶隔離</text>
+
+
 </svg></div>
 <figcaption><b>相同字首複用 KV 塊。</b>字首按 token 逐位匹配，命中直接複用已算好的 KV 塊，省掉 prefill、TTFT 下降；開頭插入時間戳、換模型或介面卡、快取被淘汰都會讓命中歸零。</figcaption>
 </figure>

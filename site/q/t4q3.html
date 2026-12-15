@@ -70,8 +70,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <line x1="308" y1="72" x2="376" y2="72" class="dash"/><line x1="308" y1="86" x2="376" y2="86" class="dash"/><line x1="308" y1="100" x2="376" y2="100" class="dash"/><line x1="308" y1="114" x2="376" y2="114" class="dash"/><line x1="308" y1="128" x2="376" y2="128" class="dash"/>
 <text x="300" y="156" class="ink" font-size="14">W′ = W + BA</text>
 <line x1="262" y1="100" x2="296" y2="100" class="line"/><polygon points="296,100 291,103 291,97" class="accent"/>
-<text x="16" y="196" class="mute" font-size="14">训练参数量 = r·(d+k)，不是 d·k</text>
-<text x="16" y="222" class="mute" font-size="14">B 零初始化 → 初始 ΔW=0；推理可合并</text>
+
+
 </svg></div>
 <figcaption><b>LoRA 的低秩分解。</b>ΔW=BA：B 是 d×r、A 是 r×k，参数量从 d·k 降到 r·(d+k)；A 高斯、B 零初始化保证初始 ΔW=0，推理可合并回 W。</figcaption>
 </figure>

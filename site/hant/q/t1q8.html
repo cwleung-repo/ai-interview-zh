@@ -53,44 +53,30 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
 <p class="qfig-sub">一張圖看懂這道題的機制。</p>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="TTFT、ITL、TPOT 在一次請求時間線上的測量位置">
-<text x="10" y="22" class="ink" font-size="14" text-anchor="start">一次請求：排隊 → prefill → 逐 token 輸出</text>
-<rect x="10" y="60" width="70" height="28" class="box" opacity="0.55"/>
-<text x="45" y="79" class="ink" font-size="14" text-anchor="middle">排隊</text>
-<rect x="80" y="60" width="90" height="28" class="accent" opacity="0.75"/>
-<text x="125" y="79" class="ink" font-size="14" text-anchor="middle">prefill</text>
-<circle cx="180" cy="74" r="7" class="brown" opacity="0.85"/>
-<circle cx="216" cy="74" r="7" class="brown" opacity="0.85"/>
-<circle cx="252" cy="74" r="7" class="brown" opacity="0.85"/>
-<circle cx="288" cy="74" r="7" class="brown" opacity="0.85"/>
-<circle cx="324" cy="74" r="7" class="brown" opacity="0.85"/>
-<circle cx="360" cy="74" r="7" class="brown" opacity="0.85"/>
-<line x1="10" y1="48" x2="180" y2="48" class="line"/>
-<line x1="10" y1="44" x2="10" y2="52" class="line"/>
-<line x1="180" y1="44" x2="180" y2="52" class="line"/>
-<text x="95" y="42" class="ink" font-size="14" text-anchor="middle">TTFT = 排隊 + prefill</text>
-<line x1="180" y1="96" x2="216" y2="96" class="dash"/>
-<line x1="180" y1="92" x2="180" y2="100" class="dash"/>
-<line x1="216" y1="92" x2="216" y2="100" class="dash"/>
-<text x="198" y="114" class="mute" font-size="14" text-anchor="middle">ITL</text>
-<line x1="180" y1="128" x2="360" y2="128" class="line"/>
-<line x1="180" y1="124" x2="180" y2="132" class="line"/>
-<line x1="360" y1="124" x2="360" y2="132" class="line"/>
-<text x="270" y="146" class="ink" font-size="14" text-anchor="middle">TPOT = 平均每 token</text>
-<text x="10" y="168" class="mute" font-size="14" text-anchor="start">吞吐：單位時間的 token 或請求數</text>
-<line x1="20" y1="242" x2="170" y2="242" class="line"/>
-<line x1="20" y1="242" x2="20" y2="188" class="line"/>
-<line x1="24" y1="236" x2="120" y2="198" class="line"/>
-<line x1="120" y1="198" x2="168" y2="198" class="line"/>
-<line x1="24" y1="238" x2="168" y2="192" class="dash"/>
-<text x="26" y="204" class="accent" font-size="14" text-anchor="start">吞吐</text>
-<text x="108" y="214" class="brown" font-size="14" text-anchor="start">TPOT</text>
-<text x="20" y="252" class="mute" font-size="14" text-anchor="start">batch →</text>
-<text x="190" y="200" class="ink" font-size="14" text-anchor="start">batch 變大：吞吐先升</text>
-<text x="190" y="222" class="ink" font-size="14" text-anchor="start">TPOT / ITL 隨之變差</text>
-<text x="190" y="244" class="mute" font-size="14" text-anchor="start">拐點後只增延遲，不增吞吐</text>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="一次請求的時間線：TTFT 從請求發出到首 token，覆蓋 prefill；ITL 是相鄰兩個 decode token 的間隔">
+<text x="14" y="32" class="ink" font-size="14" text-anchor="start">一次請求的時間線</text>
+<text x="82" y="70" class="ink" font-size="14" text-anchor="middle">TTFT</text>
+<line x1="20" y1="86" x2="144" y2="86" class="line"/>
+<line x1="20" y1="79" x2="20" y2="93" class="line"/>
+<line x1="144" y1="79" x2="144" y2="93" class="line"/>
+<text x="82" y="112" class="ink" font-size="14" text-anchor="middle">prefill</text>
+<text x="259" y="112" class="ink" font-size="14" text-anchor="middle">decode token ×8</text>
+<rect x="20" y="121" width="124" height="34" class="accent" opacity="0.75"/>
+<rect x="144" y="121" width="20" height="34" class="brown" opacity="0.85"/>
+<rect x="174" y="121" width="20" height="34" class="brown" opacity="0.85"/>
+<rect x="204" y="121" width="20" height="34" class="brown" opacity="0.85"/>
+<rect x="234" y="121" width="20" height="34" class="brown" opacity="0.85"/>
+<rect x="264" y="121" width="20" height="34" class="brown" opacity="0.85"/>
+<rect x="294" y="121" width="20" height="34" class="brown" opacity="0.85"/>
+<rect x="324" y="121" width="20" height="34" class="brown" opacity="0.85"/>
+<rect x="354" y="121" width="20" height="34" class="brown" opacity="0.85"/>
+<line x1="154" y1="155" x2="154" y2="171" class="line"/>
+<line x1="184" y1="155" x2="184" y2="171" class="line"/>
+<line x1="154" y1="163" x2="184" y2="163" class="line"/>
+<text x="169" y="187" class="ink" font-size="14" text-anchor="middle">ITL</text>
+<text x="20" y="229" class="mute" font-size="14" text-anchor="start">吞吐 ≈ 併發 ÷ ITL</text>
 </svg></div>
-<figcaption><b>TTFT 在頭，ITL 在縫。</b>TTFT 從請求發出到首 token，包含排隊與 prefill；ITL 是相鄰 token 的間隔，p99 才反映卡頓；TPOT 是首 token 之後的平均每 token 時間，三者測的不是同一段。</figcaption>
+<figcaption><b>TTFT 在頭，ITL 在縫。</b>TTFT 從請求發出算到首 token，覆蓋排隊與 prefill；ITL 是相鄰兩個 decode token 的間隔，p99 才反映卡頓，TPOT 可看作它的均值。吞吐（token/s）≈ 併發 ÷ ITL——前兩個量時長，吞吐由它們與併發合成。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

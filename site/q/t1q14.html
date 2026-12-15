@@ -81,8 +81,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <text x="196" y="124" class="mute" font-size="14" text-anchor="middle">NVLink / IB</text>
 <text x="10" y="146" class="mute" font-size="14" text-anchor="start">传输量 = 每 token KV × prompt 长度</text>
 <text x="10" y="168" class="ink" font-size="14" text-anchor="start">划算：长 prompt + 长输出</text>
-<text x="10" y="190" class="ink" font-size="14" text-anchor="start">高负载 + NVLink/IB + 大集群</text>
-<text x="10" y="214" class="red" font-size="14" text-anchor="start">不划算：短 prompt / 低 QPS</text>
+
+
 <text x="10" y="236" class="red" font-size="14" text-anchor="start">普通以太网：传输成新瓶颈</text>
 </svg></div>
 <figcaption><b>两个池，各自最优。</b>prefill 池吃算力、decode 池吃带宽，KV 经 NVLink/IB 从前者传到后者；只有长 prompt、长输出、稳定高负载且互联足够快时，分离才划算。</figcaption>
