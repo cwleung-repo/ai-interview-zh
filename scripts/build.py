@@ -274,7 +274,7 @@ HEADER = """<header class="site-header"><div class="header-inner">
 <a href="{root}index.html"{cur_home}>目录</a>
 <a href="{root}companies.html"{cur_companies}>公司</a>
 <a href="{root}search.html"{cur_search}>搜索</a>
-<a href="{root}labs.html"{cur_labs}>可视化</a>
+<a href="{root}labs.html"{cur_labs}>实验</a>
 <a href="{root}about.html"{cur_about}>关于</a>
 <a href="{repo}" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
@@ -579,7 +579,7 @@ def build_index():
 </section>
 
 <section class="iv-section" id="labs-index">
-<h2 class="iv-label">交互可视化</h2>
+<h2 class="iv-label">交互实验</h2>
 <p>拖动参数看机制：KV 缓存、微调显存、采样分布、吞吐 roofline、注意力热力图。</p>
 <ul class="iv-grid">{lab_cards}</ul>
 </section>
@@ -724,9 +724,9 @@ def build_question(q: Question):
         for lid, title, _ in LABS if lid in lab_ids
     )
     if lab_links:
-        visual = f'动手推导时配合 {lab_links}；全部实验见 <a href="{root}labs.html">可视化实验室</a>'
+        visual = f'动手推导时配合 {lab_links}；全部实验见 <a href="{root}labs.html">交互实验</a>'
     else:
-        visual = f'想动手推导时，打开 <a href="{root}labs.html">可视化实验室</a>'
+        visual = f'想动手推导时，打开 <a href="{root}labs.html">交互实验</a>'
     taught_html = (f'<section class="iv-taught"><h2 class="iv-label">系统学习</h2>'
                    f'<p>回到 <a href="{root}topics/{t["id"]}.html">{esc(t["name"])}</a> 主题页刷同类题；{visual}。</p></section>')
 
@@ -920,13 +920,13 @@ def build_labs():
     )
     body = (tpl / "index.html").read_text(encoding="utf-8").replace("{cards}", cards)
     (OUT / "labs.html").write_text(
-        page("可视化实验室 · " + SITE_NAME, "四个交互实验：KV 缓存、微调显存、采样分布、吞吐 roofline。", "", body, "labs"),
+        page("交互实验 · " + SITE_NAME, "四个交互实验：KV 缓存、微调显存、采样分布、吞吐 roofline。", "", body, "labs"),
         encoding="utf-8")
     (OUT / "labs").mkdir(exist_ok=True)
     for lid, title, desc in LABS:
         body = (tpl / f"{lid}.html").read_text(encoding="utf-8")
         (OUT / "labs" / f"{lid}.html").write_text(
-            page(f"{title} · 可视化 · {SITE_NAME}", desc, "../", body, "labs"), encoding="utf-8")
+            page(f"{title} · 实验 · {SITE_NAME}", desc, "../", body, "labs"), encoding="utf-8")
 
 
 def lab_chips(root: str, qid: str) -> str:
@@ -937,7 +937,7 @@ def lab_chips(root: str, qid: str) -> str:
         f'<li><a href="{root}labs/{lid}.html">{esc(title)}</a></li>'
         for lid, title, _ in LABS if lid in ids
     )
-    return f'<section class="iv-related"><h2>相关可视化</h2><ul>{items}</ul></section>'
+    return f'<section class="iv-related"><h2>相关实验</h2><ul>{items}</ul></section>'
 
 
 def build_search():
