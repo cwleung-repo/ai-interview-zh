@@ -131,8 +131,17 @@
           opacity: .9
         }));
       });
+      // axes
+      [[1, topY + 4], [0, baseY - 4]].forEach(function (a) {
+        var yl = svgEl("text", { x: pad - 8, y: a[1], "text-anchor": "end", fill: "var(--ink-mute)", "font-size": 10 });
+        yl.textContent = a[0];
+        svg.appendChild(yl);
+      });
+      var zl = svgEl("text", { x: pad - 8, y: zeroY + 4, "text-anchor": "end", fill: "var(--ink-mute)", "font-size": 10 });
+      zl.textContent = "0";
+      svg.appendChild(zl);
       var t2 = svgEl("text", { x: pad, y: 258, fill: "var(--ink-mute)", "font-size": 11 });
-      t2.textContent = "優勢 Â_i = (r_i − mean) / std" + (useStd ? "（已除以 std）" : "（未除以 std）");
+      t2.textContent = useStd ? "優勢 Â_i = (r_i − mean) / std" : "優勢 Â_i = r_i − mean（未歸一化）";
       svg.appendChild(t2);
 
       stage.innerHTML = "";
