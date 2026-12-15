@@ -8,7 +8,8 @@
 <meta name="description" content="如何把生成答案中的每一项主张都归因到具体的检索片段？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ce89787cb9">
+<link rel="stylesheet" href="../assets/site.css?v=ceb5a14fb3">
+<link rel="stylesheet" href="../assets/qviz.css?v=ceb5a14fb3">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何把生成答案中的每一项主张都归因到具体的检索片段？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何把生成答案中的每一项主张都归因到具体的检索片段？", "acceptedAnswer": {"@type": "Answer", "text": "把检索片段编号后放进 prompt，要求模型在每个主张后标注 [n]；生成后做引用校验——把每个句子与它引用的片段做蕴含判断，不支持的句子标红或删掉。结构化输出（JSON: claim + citation）比自由文本更可靠。"}}]}</script></head>
@@ -48,6 +49,18 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-prompt-body"><p>如何把生成答案中的每一项主张都归因到具体的检索片段？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
+
+<section class="qviz" data-kind="retrieval" data-q="t2q11">
+<h2 class="iv-label">机制实验</h2>
+<p class="qviz-sub">改 top-k 和混合检索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
+</section>
+
+
+
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -91,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js?v=ce89787cb9" defer></script>
+<script src="../assets/qviz.js?v=ceb5a14fb3" defer></script>
+<script src="../assets/site.js?v=ceb5a14fb3" defer></script>
 </body>
 </html>

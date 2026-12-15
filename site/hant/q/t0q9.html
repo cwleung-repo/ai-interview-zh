@@ -8,7 +8,8 @@
 <meta name="description" content="什麼是混合專家(mixture-of-experts)架構？它如何在不增加 FLOPs 的前提下擴充套件模型容量？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ce89787cb9">
+<link rel="stylesheet" href="../assets/site.css?v=ceb5a14fb3">
+<link rel="stylesheet" href="../assets/qviz.css?v=ceb5a14fb3">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是混合專家(mixture-of-experts)架構？它如何在不增加 FLOPs 的前提下擴充套件模型容量？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是混合專家(mixture-of-experts)架構？它如何在不增加 FLOPs 的前提下擴充套件模型容量？", "acceptedAnswer": {"@type": "Answer", "text": "MoE 把每個 block 的 FFN 換成 E 個專家加一個路由器，每個 token 只啟用 top-k 個專家。總引數量隨 E 增長、容量變大，但每 token 的 FLOPs 只按 k 計算，所以能“不加算力地加容量”。"}}]}</script></head>
@@ -48,6 +49,18 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-prompt-body"><p>什麼是混合專家(mixture-of-experts)架構？它如何在不增加 FLOPs 的前提下擴充套件模型容量？</p></div>
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
+
+<section class="qviz" data-kind="attention" data-q="t0q9">
+<h2 class="iv-label">機制實驗</h2>
+<p class="qviz-sub">滾動序列長度、溫度和因果掩碼，看注意力權重矩陣怎麼變。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats"></div>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；不是靜態配圖。</p>
+</section>
+
+
+
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -92,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/site.js?v=ce89787cb9" defer></script>
+<script src="../assets/qviz.js?v=ceb5a14fb3" defer></script>
+<script src="../assets/site.js?v=ceb5a14fb3" defer></script>
 </body>
 </html>

@@ -8,7 +8,8 @@
 <meta name="description" content="估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ce89787cb9">
+<link rel="stylesheet" href="../assets/site.css?v=ceb5a14fb3">
+<link rel="stylesheet" href="../assets/qviz.css?v=ceb5a14fb3">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。", "acceptedAnswer": {"@type": "Answer", "text": "70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。"}}]}</script></head>
@@ -48,6 +49,18 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-prompt-body"><p>估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
+
+<section class="qviz" data-kind="memory" data-q="t1q7">
+<h2 class="iv-label">机制实验</h2>
+<p class="qviz-sub">改参数量与 batch，对比全量、LoRA、QLoRA 显存。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
+</section>
+
+
+
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -93,6 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js?v=ce89787cb9" defer></script>
+<script src="../assets/qviz.js?v=ceb5a14fb3" defer></script>
+<script src="../assets/site.js?v=ceb5a14fb3" defer></script>
 </body>
 </html>

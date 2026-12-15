@@ -43,7 +43,7 @@ UPSTREAM = "https://github.com/pallavi-shekhar/ai-engineering-interview-question
 SCHOOL = "https://outcomeschool.com/program/ai-and-machine-learning"
 BUILD_DATE = date.today().isoformat()
 ASSET_V = hashlib.sha1(
-    b"".join((ROOT / "assets" / n).read_bytes() for n in ("site.css", "site.js"))
+    b"".join((ROOT / "assets" / n).read_bytes() for n in ("site.css", "site.js", "qviz.css", "qviz.js"))
 ).hexdigest()[:10]
 
 # --------------------------------------------------------------------------- meta
@@ -260,6 +260,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}assets/fonts/fonts.css">
 <link rel="stylesheet" href="{root}assets/site.css?v={ASSET_V}">
+<link rel="stylesheet" href="{root}assets/qviz.css?v={ASSET_V}">
 <script>(function(){{var r=document.documentElement,s='';try{{s=localStorage.getItem('theme')||'';}}catch(_){{}}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));}})();</script>
 </head>
@@ -293,6 +294,7 @@ FOOTER = """<footer class="iv-site-foot">
 <p>{site} · {tag} · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 {date} · 静态站点，无追踪脚本。</p>
 </footer>
+{viz}
 <script src="{root}assets/site.js?v={ASSET_V}" defer></script>
 </body>
 </html>
@@ -310,7 +312,8 @@ def header_html(root: str, cur: str = "") -> str:
 def page(title: str, desc: str, root: str, body: str, cur: str = "", extra_head: str = "") -> str:
     head = HEAD.format(title=esc(title), desc=esc(desc), root=root, header=header_html(root, cur), ASSET_V=ASSET_V)
     head = head.replace("</head>", extra_head + "</head>")
-    foot = FOOTER.format(root=root, repo=REPO, upstream=UPSTREAM, site=SITE_NAME, tag=SITE_TAG, date=BUILD_DATE, ASSET_V=ASSET_V)
+    viz_js = f'<script src="{root}assets/qviz.js?v={ASSET_V}" defer></script>' if 'class="qviz"' in body else ''
+    foot = FOOTER.format(root=root, repo=REPO, upstream=UPSTREAM, site=SITE_NAME, tag=SITE_TAG, date=BUILD_DATE, viz=viz_js, ASSET_V=ASSET_V)
     return head + body + foot
 
 
@@ -671,6 +674,97 @@ def build_topic(t: dict):
         page(f"{t['name']} · 面试题 · {SITE_NAME}", f"{t['name']}：{t['desc']}", root, body), encoding="utf-8")
 
 
+def viz_kind(q: Question) -> str:
+    text = q.text.lower()
+    overrides = {
+        "t0q5": "tokenizer", "t0q6": "rope", "t0q7": "rope", "t0q8": "scaling", "t0q11": "sampling",
+        "t1q1": "batching", "t1q13": "batching", "t1q3": "spec", "t1q5": "quant", "t1q7": "memory",
+        "t1q8": "latency", "t1q11": "cost", "t1q12": "latency", "t1q14": "latency", "t1q2": "kv",
+        "t2q0": "chunk", "t2q9": "chunk", "t2q7": "retrieval",
+        "t4q0": "rlhf", "t4q2": "grpo", "t4q3": "lora", "t4q4": "memory", "t4q5": "lora",
+        "t4q6": "forget", "t4q7": "cost", "t4q8": "memory", "t4q9": "rlhf", "t4q10": "rlhf",
+        "t6q5": "agent", "t6q7": "attention", "t6q8": "eval",
+        "t7q0": "vision", "t7q1": "vision", "t7q9": "retrieval",
+        "t8q0": "retrieval", "t8q1": "agent", "t8q2": "agent", "t8q3": "retrieval", "t8q4": "guard",
+        "t8q5": "agent", "t8q6": "capacity", "t8q7": "latency", "t8q8": "capacity", "t8q9": "capacity",
+        "t9q0": "attention", "t9q1": "attention", "t9q2": "kv", "t9q3": "tokenizer", "t9q4": "sampling",
+        "t9q5": "lru", "t9q6": "rate", "t9q7": "batching", "t9q8": "complexity", "t9q9": "chunk",
+        "t9q10": "retrieval", "t9q11": "agent",
+    }
+    if q.id in overrides:
+        return overrides[q.id]
+    if q.topic_id == "t0":
+        if "kv" in text or "mqa" in text or "gqa" in text or "mla" in text:
+            return "kv"
+        if "采样" in text or "解码" in text:
+            return "sampling"
+        return "attention"
+    if q.topic_id == "t1":
+        return "latency" if ("t tft" in text or "延迟" in text or "成本" in text) else "roofline"
+    if q.topic_id == "t2":
+        return "retrieval"
+    if q.topic_id == "t3":
+        return "agent"
+    if q.topic_id == "t4":
+        return "dpo"
+    if q.topic_id == "t5":
+        return "eval"
+    if q.topic_id == "t6":
+        return "guard"
+    if q.topic_id == "t7":
+        return "latency"
+    if q.topic_id == "t8":
+        return "capacity"
+    if q.topic_id == "t9":
+        return "complexity"
+    return "attention"
+
+
+VIZ_SUB = {
+    "attention": "滚动序列长度、温度和因果掩码，看注意力权重矩阵怎么变。",
+    "kv": "改上下文和并发，算 KV 缓存吃掉的显存。",
+    "roofline": "改 batch 和上下文，看 token/s 被带宽还是算力卡住。",
+    "sampling": "改温度和 top-p，看概率质量怎样被截断。",
+    "retrieval": "改 top-k 和混合检索，看 recall@k 的上界。",
+    "agent": "关掉检索、工具或校验，看成功率和延迟怎么塌。",
+    "grpo": "每次重采样一组回答，看组均值、std 和优势。",
+    "dpo": "改 β 和偏好 margin，看 DPO loss 与梯度。",
+    "lora": "改秩 r，看可训练参数与 7B 的比例。",
+    "eval": "改样本数和准确率，看 95% 置信区间有多宽。",
+    "latency": "改网络、ASR、LLM、TTS，看语音延迟预算。",
+    "capacity": "改副本数和单请求延迟，看理论 QPS。",
+    "guard": "改层数和单层拦截率，看组合漏过率。",
+    "lru": "改缓存容量，看命中率的收益递减。",
+    "rate": "改补充速率和桶容量，看 token bucket 的突发。",
+    "complexity": "改 n，对比 n log n 与 n² 的操作数。",
+    "quant": "改上下文，看不同精度下的权重 + KV 显存。",
+    "scaling": "改参数量，看 scaling law 的示意 loss。",
+    "rope": "改维度与 θ，看 RoPE 频率的衰减。",
+    "tokenizer": "改 merge 次数，看词表大小与压缩率。",
+    "memory": "改参数量与 batch，对比全量、LoRA、QLoRA 显存。",
+    "rlhf": "改 β 与 KL，看奖励—KL 目标怎么取舍。",
+    "vision": "改图像边长，看视觉 token 怎么涨。",
+    "chunk": "改块大小与重叠，看边界切断风险。",
+    "spec": "改接受率与草稿长度，看投机解码加速比。",
+    "batching": "改 batch，看吞吐与延迟的折中。",
+    "forget": "改微调步数，看旧任务保留率。",
+    "cost": "改上下文，比较不同规模模型的相对成本。",
+}
+
+
+def viz_block(q: Question) -> str:
+    kind = viz_kind(q)
+    return f"""<section class="qviz" data-kind="{kind}" data-q="{q.id}">
+<h2 class="iv-label">机制实验</h2>
+<p class="qviz-sub">{esc(VIZ_SUB.get(kind, ""))}</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
+</section>
+
+
+"""
 def build_question(q: Question):
     root = "../"
     t = next(x for x in TOPICS if x["id"] == q.topic_id)
@@ -771,6 +865,8 @@ def build_question(q: Question):
 <div class="iv-prompt-body"><p>{inline(q.text)}</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
+
+{viz_block(q)}
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -1035,7 +1131,7 @@ def build_assets():
     import shutil
     (OUT / "assets").mkdir(parents=True, exist_ok=True)
     (OUT / "assets" / "fonts").mkdir(parents=True, exist_ok=True)
-    for name in ("site.css", "site.js", "search.js", "lab-kv.js", "lab-finetune.js", "lab-sampling.js", "lab-roofline.js", "lab-attention.js"):
+    for name in ("site.css", "qviz.css", "qviz.js", "site.js", "search.js", "lab-kv.js", "lab-finetune.js", "lab-sampling.js", "lab-roofline.js", "lab-attention.js"):
         shutil.copyfile(ROOT / "assets" / name, OUT / "assets" / name)
     shutil.copyfile(ROOT / "assets" / "fonts" / "fonts.css", OUT / "assets" / "fonts" / "fonts.css")
     for f in (ROOT / "assets" / "fonts").glob("*.woff2"):

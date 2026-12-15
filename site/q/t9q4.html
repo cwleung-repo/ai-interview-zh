@@ -8,7 +8,8 @@
 <meta name="description" content="在 logits 向量上实现 top-k、top-p 与温度采样。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ce89787cb9">
+<link rel="stylesheet" href="../assets/site.css?v=ceb5a14fb3">
+<link rel="stylesheet" href="../assets/qviz.css?v=ceb5a14fb3">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在 logits 向量上实现 top-k、top-p 与温度采样。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在 logits 向量上实现 top-k、top-p 与温度采样。", "acceptedAnswer": {"@type": "Answer", "text": "温度先缩放 logits（T→0 趋近 argmax），top-k 保留前 k 个，top-p 按概率降序累加到 p 后截断，最后重新归一化并采样。顺序是：温度 → top-k → top-p → softmax 采样。"}}]}</script></head>
@@ -48,6 +49,18 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-prompt-body"><p>在 logits 向量上实现 top-k、top-p 与温度采样。</p></div>
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
+
+<section class="qviz" data-kind="sampling" data-q="t9q4">
+<h2 class="iv-label">机制实验</h2>
+<p class="qviz-sub">改温度和 top-p，看概率质量怎样被截断。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
+</section>
+
+
+
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -101,6 +114,7 @@ next_token = sorted_idx.gather(-1, choice)</code></pre></div></details>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js?v=ce89787cb9" defer></script>
+<script src="../assets/qviz.js?v=ceb5a14fb3" defer></script>
+<script src="../assets/site.js?v=ceb5a14fb3" defer></script>
 </body>
 </html>
