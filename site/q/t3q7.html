@@ -8,8 +8,8 @@
 <meta name="description" content="agent 如何决定是调用工具还是用自己的知识回答？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
-<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "agent 如何决定是调用工具还是用自己的知识回答？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "agent 如何决定是调用工具还是用自己的知识回答？", "acceptedAnswer": {"@type": "Answer", "text": "靠提示与训练共同决定：系统提示里写清“涉及实时/私有/精确数据必须查工具，常识和写作可直接回答”；工具描述写清适用条件；再用少量示例和评估集调优。模型本质上是在权衡“参数记忆的置信度”与“调用成本”，所以要让不调用的代价可见（例如要求引用）。"}}]}</script></head>
@@ -50,17 +50,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<section class="qviz" data-kind="agent" data-q="t3q7">
-<h2 class="iv-label">机制实验</h2>
-<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
-</section>
-
-
-
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">模型决定下一步动作，工具返回观察，结果再回到模型；没有终止条件就会一直烧钱。</p>
+<div class="qfig-stage"><div class="dg-loop" role="img" aria-label="Agent 循环"><div class="dg-node"><b>01</b>看数据的性质</div><div class="dg-node"><b>02</b>提示写成硬规则</div><div class="dg-node"><b>03</b>工具描述要对齐</div><div class="dg-node"><b>04</b>让不调用的代价可见</div><div class="dg-node"><b>05</b>用二分类集调</div></div><p class="dg-note">循环直到终止条件；步数、成本或校验失败都能让循环停下。</p></div>
+<figcaption><b>Agent 循环。</b>靠提示与训练共同决定：系统提示里写清“涉及实时/私有/精确数据必须查工具，常识和写作可直接回答”；工具描述写清适用条件；再用少量示例和评估集调优。模型本质上是在权衡“参数记忆的置信度”与“调用成本”，所以要让不调用的代价可见（例如要求引用）。</figcaption>
+</figure>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -105,7 +100,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
-<script src="../assets/site.js?v=96ed5f501c" defer></script>
+
+<script src="../assets/site.js?v=79909a948b" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="推理服務與 GPU 效能：prefill/decode、連續批處理、PagedAttention、量化與並行策略。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
-<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -37,17 +37,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">15 道題</span><span class="iv-min">12 道附原文答案</span><span class="iv-min">15 道有本站要點</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">prefill/decode、連續批處理、PagedAttention、量化與並行策略。</p>
-<section class="qviz" data-kind="roofline" data-q="topic-t1">
-<h2 class="iv-label">主題實驗</h2>
-<p class="qviz-sub">改 batch 和上下文，看 token/s 被頻寬還是算力卡住。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖動控制元件，圖上的量會重算；不是靜態配圖。</p>
-</section>
-
-
-
+<figure class="qfig">
+<h2 class="iv-label">圖示</h2>
+<p class="qfig-sub">prefill 一次並行吃 prompt（算力受限）；decode 每步只出一個 token，主要等視訊記憶體頻寬。</p>
+<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="視訊記憶體構成"><div class="dg-bar"><span>權重</span><i class="" style="width:72%"></i><em>bf16</em></div><div class="dg-bar"><span>KV cache</span><i class="b2" style="width:38%"></i><em>隨上下文</em></div><div class="dg-bar"><span>啟用</span><i class="b3" style="width:22%"></i><em>batch</em></div><div class="dg-bar"><span>碎片</span><i class="b4" style="width:9%"></i><em>預留</em></div></div><div class="dg-lanes" role="img" aria-label="階段預算"><div class="dg-lane"><span>prefill</span><i style="width:55%"></i></div><div class="dg-lane"><span>decode</span><i style="width:100%"></i></div></div></div>
+<figcaption><b>視訊記憶體與兩個階段。</b>prefill/decode、連續批處理、PagedAttention、量化與並行策略。</figcaption>
+</figure>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
 <div class="iv-toolbar">
@@ -196,7 +191,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre><p class
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
-<script src="../assets/site.js?v=96ed5f501c" defer></script>
+
+<script src="../assets/site.js?v=79909a948b" defer></script>
 </body>
 </html>

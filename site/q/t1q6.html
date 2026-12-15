@@ -8,8 +8,8 @@
 <meta name="description" content="比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
-<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？", "acceptedAnswer": {"@type": "Answer", "text": "张量并行切矩阵、走 NVLink，适合节点内；流水线并行切层、跨节点，有气泡；数据并行复制模型、同步梯度，最外层；序列并行切序列维，配合长上下文；专家并行切 MoE 专家，靠 all-to-all。真实训练是 TP×PP×DP（×EP）的组合。"}}]}</script></head>
@@ -50,17 +50,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<section class="qviz" data-kind="capacity" data-q="t1q6">
-<h2 class="iv-label">机制实验</h2>
-<p class="qviz-sub">改副本数和单请求延迟，看理论 QPS。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
-</section>
-
-
-
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">prefill 一次并行吃 prompt（算力受限）；decode 每步只出一个 token，主要等显存带宽。</p>
+<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="显存构成"><div class="dg-bar"><span>权重</span><i class="" style="width:72%"></i><em>bf16</em></div><div class="dg-bar"><span>KV cache</span><i class="b2" style="width:38%"></i><em>随上下文</em></div><div class="dg-bar"><span>激活</span><i class="b3" style="width:22%"></i><em>batch</em></div><div class="dg-bar"><span>碎片</span><i class="b4" style="width:9%"></i><em>预留</em></div></div><div class="dg-lanes" role="img" aria-label="阶段预算"><div class="dg-lane"><span>prefill</span><i style="width:55%"></i></div><div class="dg-lane"><span>decode</span><i style="width:100%"></i></div></div><p class="dg-note">本题拆成：四种并行切什么 · 通信量决定拓扑 · 气泡怎么压 · 组合顺序与边界 · 失败模式</p></div>
+<figcaption><b>显存与两个阶段。</b>张量并行切矩阵、走 NVLink，适合节点内；流水线并行切层、跨节点，有气泡；数据并行复制模型、同步梯度，最外层；序列并行切序列维，配合长上下文；专家并行切 MoE 专家，靠 all-to-all。真实训练是 TP×PP×DP（×EP）的组合。</figcaption>
+</figure>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -104,7 +99,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
-<script src="../assets/site.js?v=96ed5f501c" defer></script>
+
+<script src="../assets/site.js?v=79909a948b" defer></script>
 </body>
 </html>

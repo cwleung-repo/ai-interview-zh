@@ -8,8 +8,8 @@
 <meta name="description" content="LLM 内部机制与架构：注意力、KV 缓存、位置编码、MoE、缩放定律——所有后续问题的地基。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
-<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -37,17 +37,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">16 道题</span><span class="iv-min">15 道附原文答案</span><span class="iv-min">16 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">注意力、KV 缓存、位置编码、MoE、缩放定律——所有后续问题的地基。</p>
-<section class="qviz" data-kind="attention" data-q="topic-t0">
-<h2 class="iv-label">主题实验</h2>
-<p class="qviz-sub">滚动序列长度、温度和因果掩码，看注意力权重矩阵怎么变。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
-</section>
-
-
-
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">一行 query 对所有 key 打分，softmax 后加权求和；右上角是未来 token 的 mask。</p>
+<div class="qfig-stage"><div class="dg-matrix" role="img" aria-label="因果注意力矩阵：行是 query，列是 key，右上三角被 mask"><div class="dg-axis"></div><div class="dg-axis">K1</div><div class="dg-axis">K2</div><div class="dg-axis">K3</div><div class="dg-axis">K4</div><div class="dg-axis">K5</div><div class="dg-axis">K6</div><div class="dg-axis">Q1</div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q2</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q3</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q4</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q5</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-axis">Q6</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div></div><p class="dg-note">行 = query，列 = key；右上三角是未来 token，因果掩码把它压成 0。缩放 1/√d_k 控制 softmax 的锐度。</p></div>
+<figcaption><b>注意力在做什么。</b>注意力、KV 缓存、位置编码、MoE、缩放定律——所有后续问题的地基。</figcaption>
+</figure>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">
@@ -208,7 +203,7 @@ Swish(z) = z · sigmoid(βz)</code></pre><p class="q-src">原文答案：<a href
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
-<script src="../assets/site.js?v=96ed5f501c" defer></script>
+
+<script src="../assets/site.js?v=79909a948b" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="实现一个带重叠、且绝不切断语义单元的文本分块器。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
-<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "实现一个带重叠、且绝不切断语义单元的文本分块器。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "实现一个带重叠、且绝不切断语义单元的文本分块器。", "acceptedAnswer": {"@type": "Answer", "text": "先按结构边界（标题、段落、列表、代码块）切，再对超长段落按句子切，最后在块之间加重叠。关键是“边界优先级”：语义单元 > 句子 > 字符，绝不从句子/代码块中间切断。"}}]}</script></head>
@@ -50,17 +50,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<section class="qviz" data-kind="chunk" data-q="t9q9">
-<h2 class="iv-label">机制实验</h2>
-<p class="qviz-sub">改块大小与重叠，看边界切断风险。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
-</section>
-
-
-
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">把输入、状态变化和输出画出来，再决定数据结构与复杂度。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>输入</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>数据结构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>操作</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>状态</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>输出</div></div><p class="dg-note">先画状态和不变量，再写代码；边界条件就是图上的分叉。</p></div>
+<figcaption><b>代码里的状态。</b>先按结构边界（标题、段落、列表、代码块）切，再对超长段落按句子切，最后在块之间加重叠。关键是“边界优先级”：语义单元 &gt; 句子 &gt; 字符，绝不从句子/代码块中间切断。</figcaption>
+</figure>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -118,7 +113,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
-<script src="../assets/site.js?v=96ed5f501c" defer></script>
+
+<script src="../assets/site.js?v=79909a948b" defer></script>
 </body>
 </html>

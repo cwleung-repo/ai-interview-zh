@@ -14,6 +14,7 @@ import json
 import re
 from datetime import date
 from pathlib import Path
+from viz_figs import figure, topic_figure
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "site"
@@ -43,7 +44,7 @@ UPSTREAM = "https://github.com/pallavi-shekhar/ai-engineering-interview-question
 SCHOOL = "https://outcomeschool.com/program/ai-and-machine-learning"
 BUILD_DATE = date.today().isoformat()
 ASSET_V = hashlib.sha1(
-    b"".join((ROOT / "assets" / n).read_bytes() for n in ("site.css", "site.js", "qviz.css", "qviz.js"))
+    b"".join((ROOT / "assets" / n).read_bytes() for n in ("site.css", "site.js", "qfig.css"))
 ).hexdigest()[:10]
 
 # --------------------------------------------------------------------------- meta
@@ -260,7 +261,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}assets/fonts/fonts.css">
 <link rel="stylesheet" href="{root}assets/site.css?v={ASSET_V}">
-<link rel="stylesheet" href="{root}assets/qviz.css?v={ASSET_V}">
+<link rel="stylesheet" href="{root}assets/qfig.css?v={ASSET_V}">
 <script>(function(){{var r=document.documentElement,s='';try{{s=localStorage.getItem('theme')||'';}}catch(_){{}}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));}})();</script>
 </head>
@@ -312,8 +313,7 @@ def header_html(root: str, cur: str = "") -> str:
 def page(title: str, desc: str, root: str, body: str, cur: str = "", extra_head: str = "") -> str:
     head = HEAD.format(title=esc(title), desc=esc(desc), root=root, header=header_html(root, cur), ASSET_V=ASSET_V)
     head = head.replace("</head>", extra_head + "</head>")
-    viz_js = f'<script src="{root}assets/qviz.js?v={ASSET_V}" defer></script>' if 'class="qviz"' in body else ''
-    foot = FOOTER.format(root=root, repo=REPO, upstream=UPSTREAM, site=SITE_NAME, tag=SITE_TAG, date=BUILD_DATE, viz=viz_js, ASSET_V=ASSET_V)
+    foot = FOOTER.format(root=root, repo=REPO, upstream=UPSTREAM, site=SITE_NAME, tag=SITE_TAG, date=BUILD_DATE, viz="", ASSET_V=ASSET_V)
     return head + body + foot
 
 
@@ -657,7 +657,7 @@ def build_topic(t: dict):
 <p class="iv-meta"><span class="iv-kind">{len(t['questions'])} 道题</span><span class="iv-min">{sum(1 for q in t['questions'] if q.answers)} 道附原文答案</span><span class="iv-min">{sum(1 for q in t['questions'] if q.know)} 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">{esc(t['desc'])}</p>
-{topic_viz(t)}
+{topic_figure(t)}
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">
@@ -804,19 +804,6 @@ def topic_viz(t: dict) -> str:
 """
 
 
-def viz_block(q: Question) -> str:
-    kind = viz_kind(q)
-    return f"""<section class="qviz" data-kind="{kind}" data-q="{q.id}">
-<h2 class="iv-label">机制实验</h2>
-<p class="qviz-sub">{esc(VIZ_SUB.get(kind, ""))}</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
-</section>
-
-
-"""
 def build_question(q: Question):
     root = "../"
     t = next(x for x in TOPICS if x["id"] == q.topic_id)
@@ -918,7 +905,7 @@ def build_question(q: Question):
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-{viz_block(q)}
+{figure(q)}
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -1183,7 +1170,7 @@ def build_assets():
     import shutil
     (OUT / "assets").mkdir(parents=True, exist_ok=True)
     (OUT / "assets" / "fonts").mkdir(parents=True, exist_ok=True)
-    for name in ("site.css", "qviz.css", "qviz.js", "site.js", "search.js", "lab-kv.js", "lab-finetune.js", "lab-sampling.js", "lab-roofline.js", "lab-attention.js"):
+    for name in ("site.css", "qfig.css", "site.js", "search.js", "lab-kv.js", "lab-finetune.js", "lab-sampling.js", "lab-roofline.js", "lab-attention.js"):
         shutil.copyfile(ROOT / "assets" / name, OUT / "assets" / name)
     shutil.copyfile(ROOT / "assets" / "fonts" / "fonts.css", OUT / "assets" / "fonts" / "fonts.css")
     for f in (ROOT / "assets" / "fonts").glob("*.woff2"):

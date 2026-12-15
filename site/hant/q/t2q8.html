@@ -8,8 +8,8 @@
 <meta name="description" content="比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
-<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？", "acceptedAnswer": {"@type": "Answer", "text": "Flat 是精確暴力檢索，recall 最高、延遲隨 N 線性；HNSW 是圖索引，高 recall、低延遲、記憶體佔用大；IVF-PQ 先聚類再量化，記憶體最省、適合十億級，但 recall 最低、需要調 nprobe。選型看資料規模、記憶體預算和 recall 要求。"}}]}</script></head>
@@ -50,17 +50,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<section class="qviz" data-kind="ann" data-q="t2q8">
-<h2 class="iv-label">機制實驗</h2>
-<p class="qviz-sub">改索引與 ef/probes，看 recall@k 與 p99 延遲。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖動控制元件，圖上的量會重算；不是靜態配圖。</p>
-</section>
-
-
-
+<figure class="qfig">
+<h2 class="iv-label">圖示</h2>
+<p class="qfig-sub">文件先切塊再進索引；查詢走召回、過濾、重排，最後才拼上下文。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>三種索引的本質</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>旋鈕對應什麼</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>記憶體怎麼估</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>過濾會破壞索引</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>怎麼選</div></div><p class="dg-note">ACL 過濾必須在檢索前發生；否則越權片段會進入上下文。</p></div>
+<figcaption><b>檢索鏈路。</b>Flat 是精確暴力檢索，recall 最高、延遲隨 N 線性；HNSW 是圖索引，高 recall、低延遲、記憶體佔用大；IVF-PQ 先聚類再量化，記憶體最省、適合十億級，但 recall 最低、需要調 nprobe。選型看資料規模、記憶體預算和 recall 要求。</figcaption>
+</figure>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -106,7 +101,7 @@ IVF-PQ: nlist 個簇，查 nprobe 個簇</code></pre></div></details>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
-<script src="../assets/site.js?v=96ed5f501c" defer></script>
+
+<script src="../assets/site.js?v=79909a948b" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1000 萬文件。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
-<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1000 萬文件。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1000 萬文件。", "acceptedAnswer": {"@type": "Answer", "text": "流水線：PDF 解析（版面分析 + OCR）→ 區域分類（表/圖/正文/印章）→ 欄位抽取（結構化 schema + LLM/規則）→ 校驗（跨欄位一致性、金額合計）→ 人工複核佇列 → 落庫。10M 規模靠批處理、去重、增量與失敗重試。"}}]}</script></head>
@@ -50,17 +50,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<section class="qviz" data-kind="vision" data-q="t8q5">
-<h2 class="iv-label">機制實驗</h2>
-<p class="qviz-sub">改影像邊長，看視覺 token 怎麼漲。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖動控制元件，圖上的量會重算；不是靜態配圖。</p>
-</section>
-
-
-
+<figure class="qfig">
+<h2 class="iv-label">圖示</h2>
+<p class="qfig-sub">請求從入口進來，經過檢索與模型，再帶著引用和審計出去。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>解析與版面</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>欄位抽取</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>校驗</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>人審閉環</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>規模與運維</div></div><p class="dg-note">把權限、快取、限流、故障轉移畫在同一條鏈路上，才能看出瓶頸。</p></div>
+<figcaption><b>系統鏈路。</b>流水線：PDF 解析（版面分析 + OCR）→ 區域分類（表/圖/正文/印章）→ 欄位抽取（結構化 schema + LLM/規則）→ 校驗（跨欄位一致性、金額合計）→ 人工複核佇列 → 落庫。10M 規模靠批處理、去重、增量與失敗重試。</figcaption>
+</figure>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -104,7 +99,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
-<script src="../assets/site.js?v=96ed5f501c" defer></script>
+
+<script src="../assets/site.js?v=79909a948b" defer></script>
 </body>
 </html>

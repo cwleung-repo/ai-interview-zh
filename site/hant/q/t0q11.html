@@ -8,8 +8,8 @@
 <meta name="description" content="比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。各自在什麼情況下會失效？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
-<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。各自在什麼情況下會失效？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。各自在什麼情況下會失效？", "acceptedAnswer": {"@type": "Answer", "text": "貪婪每步取 argmax，確定但易復讀；束搜尋保留 k 條候選，適合翻譯等有唯一答案的任務，開放生成會平淡；top-k 固定截斷 k 個候選；top-p 按累積機率截斷，隨分佈形狀自適應；溫度縮放 logits 改變分佈陡峭度。"}}]}</script></head>
@@ -50,17 +50,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </section>
 
-<section class="qviz" data-kind="sampling" data-q="t0q11">
-<h2 class="iv-label">機制實驗</h2>
-<p class="qviz-sub">改溫度和 top-p，看機率品質怎樣被截斷。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖動控制元件，圖上的量會重算；不是靜態配圖。</p>
-</section>
-
-
-
+<figure class="qfig">
+<h2 class="iv-label">圖示</h2>
+<p class="qfig-sub">一行 query 對所有 key 打分，softmax 後加權求和；右上角是未來 token 的 mask。</p>
+<div class="qfig-stage"><div class="dg-matrix" role="img" aria-label="因果注意力矩陣：行是 query，列是 key，右上三角被 mask"><div class="dg-axis"></div><div class="dg-axis">K1</div><div class="dg-axis">K2</div><div class="dg-axis">K3</div><div class="dg-axis">K4</div><div class="dg-axis">K5</div><div class="dg-axis">K6</div><div class="dg-axis">Q1</div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q2</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q3</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q4</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-cell"></div><div class="dg-axis">Q5</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell"></div><div class="dg-axis">Q6</div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div><div class="dg-cell is-on"></div></div><p class="dg-note">行 = query，列 = key；右上三角是未來 token，因果掩碼把它壓成 0。縮放 1/√d_k 控制 softmax 的銳度。</p><p class="dg-note">本題拆成：取樣與搜尋不同目標 · 溫度與截斷的作用 · 約束解碼更可靠 · 投機與取樣的相容 · 失敗模式</p></div>
+<figcaption><b>注意力在做什麼。</b>貪婪每步取 argmax，確定但易復讀；束搜尋保留 k 條候選，適合翻譯等有唯一答案的任務，開放生成會平淡；top-k 固定截斷 k 個候選；top-p 按累積機率截斷，隨分佈形狀自適應；溫度縮放 logits 改變分佈陡峭度。</figcaption>
+</figure>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -105,7 +100,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
-<script src="../assets/site.js?v=96ed5f501c" defer></script>
+
+<script src="../assets/site.js?v=79909a948b" defer></script>
 </body>
 </html>

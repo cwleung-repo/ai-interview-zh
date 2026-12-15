@@ -8,8 +8,8 @@
 <meta name="description" content="推理服务与 GPU 性能：prefill/decode、连续批处理、PagedAttention、量化与并行策略。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
-<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -37,17 +37,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">15 道题</span><span class="iv-min">12 道附原文答案</span><span class="iv-min">15 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">prefill/decode、连续批处理、PagedAttention、量化与并行策略。</p>
-<section class="qviz" data-kind="roofline" data-q="topic-t1">
-<h2 class="iv-label">主题实验</h2>
-<p class="qviz-sub">改 batch 和上下文，看 token/s 被带宽还是算力卡住。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
-</section>
-
-
-
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">prefill 一次并行吃 prompt（算力受限）；decode 每步只出一个 token，主要等显存带宽。</p>
+<div class="qfig-stage"><div class="dg-stack" role="img" aria-label="显存构成"><div class="dg-bar"><span>权重</span><i class="" style="width:72%"></i><em>bf16</em></div><div class="dg-bar"><span>KV cache</span><i class="b2" style="width:38%"></i><em>随上下文</em></div><div class="dg-bar"><span>激活</span><i class="b3" style="width:22%"></i><em>batch</em></div><div class="dg-bar"><span>碎片</span><i class="b4" style="width:9%"></i><em>预留</em></div></div><div class="dg-lanes" role="img" aria-label="阶段预算"><div class="dg-lane"><span>prefill</span><i style="width:55%"></i></div><div class="dg-lane"><span>decode</span><i style="width:100%"></i></div></div></div>
+<figcaption><b>显存与两个阶段。</b>prefill/decode、连续批处理、PagedAttention、量化与并行策略。</figcaption>
+</figure>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">
@@ -196,7 +191,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre><p class
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
-<script src="../assets/site.js?v=96ed5f501c" defer></script>
+
+<script src="../assets/site.js?v=79909a948b" defer></script>
 </body>
 </html>

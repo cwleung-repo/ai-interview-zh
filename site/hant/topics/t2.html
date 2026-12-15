@@ -8,8 +8,8 @@
 <meta name="description" content="RAG 與檢索：分塊、混合檢索、重排序、索引新鮮度與權限感知檢索。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
-<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -37,17 +37,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">12 道題</span><span class="iv-min">7 道附原文答案</span><span class="iv-min">12 道有本站要點</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">分塊、混合檢索、重排序、索引新鮮度與權限感知檢索。</p>
-<section class="qviz" data-kind="retrieval" data-q="topic-t2">
-<h2 class="iv-label">主題實驗</h2>
-<p class="qviz-sub">改 top-k 和混合檢索，看 recall@k 的上界。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖動控制元件，圖上的量會重算；不是靜態配圖。</p>
-</section>
-
-
-
+<figure class="qfig">
+<h2 class="iv-label">圖示</h2>
+<p class="qfig-sub">文件先切塊再進索引；查詢走召回、過濾、重排，最後才拼上下文。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>文件</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>分塊</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>索引</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>檢索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>重排</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>生成</div></div><p class="dg-note">ACL 過濾必須在檢索前發生；否則越權片段會進入上下文。</p></div>
+<figcaption><b>檢索鏈路。</b>分塊、混合檢索、重排序、索引新鮮度與權限感知檢索。</figcaption>
+</figure>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
 <div class="iv-toolbar">
@@ -169,7 +164,7 @@ IVF-PQ: nlist 個簇，查 nprobe 個簇</code></pre><p class="q-src">原文答�
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
 <p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
 </footer>
-<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
-<script src="../assets/site.js?v=96ed5f501c" defer></script>
+
+<script src="../assets/site.js?v=79909a948b" defer></script>
 </body>
 </html>

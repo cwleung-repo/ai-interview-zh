@@ -8,8 +8,8 @@
 <meta name="description" content="AI 系统设计：企业 RAG、代码助手、客服 agent、Text-to-SQL、LLM 网关。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
-<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -37,17 +37,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">10 道题</span><span class="iv-min">4 道附原文答案</span><span class="iv-min">10 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">企业 RAG、代码助手、客服 agent、Text-to-SQL、LLM 网关。</p>
-<section class="qviz" data-kind="capacity" data-q="topic-t8">
-<h2 class="iv-label">主题实验</h2>
-<p class="qviz-sub">改副本数和单请求延迟，看理论 QPS。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
-</section>
-
-
-
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">请求从入口进来，经过检索与模型，再带着引用和审计出去。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>客户端</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>网关</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>检索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>模型</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>工具</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>响应</div></div><p class="dg-note">把权限、缓存、限流、故障转移画在同一条链路上，才能看出瓶颈。</p></div>
+<figcaption><b>系统链路。</b>企业 RAG、代码助手、客服 agent、Text-to-SQL、LLM 网关。</figcaption>
+</figure>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">
@@ -152,7 +147,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
-<script src="../assets/site.js?v=96ed5f501c" defer></script>
+
+<script src="../assets/site.js?v=79909a948b" defer></script>
 </body>
 </html>

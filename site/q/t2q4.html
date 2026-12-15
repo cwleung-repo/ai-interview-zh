@@ -8,8 +8,8 @@
 <meta name="description" content="什么是 HyDE(假设文档嵌入)？它在什么时候优于标准的稠密检索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
-<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是 HyDE(假设文档嵌入)？它在什么时候优于标准的稠密检索？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是 HyDE(假设文档嵌入)？它在什么时候优于标准的稠密检索？", "acceptedAnswer": {"@type": "Answer", "text": "HyDE 让 LLM 先根据问题“编”一个假想答案，再用这个答案的嵌入去检索。它把短问题映射到文档式的语义空间，在问题很短、术语不匹配、或跨语言检索时优于直接查问题；但会引入幻觉，领域偏移时反而变差。"}}]}</script></head>
@@ -50,17 +50,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </section>
 
-<section class="qviz" data-kind="retrieval" data-q="t2q4">
-<h2 class="iv-label">机制实验</h2>
-<p class="qviz-sub">改 top-k 和混合检索，看 recall@k 的上界。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
-</section>
-
-
-
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">文档先切块再进索引；查询走召回、过滤、重排，最后才拼上下文。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>先编答案再检索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>为什么有时有效</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>代价与风险</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>04</b>变体与收敛</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>失败模式</div></div><p class="dg-note">ACL 过滤必须在检索前发生；否则越权片段会进入上下文。</p></div>
+<figcaption><b>检索链路。</b>HyDE 让 LLM 先根据问题“编”一个假想答案，再用这个答案的嵌入去检索。它把短问题映射到文档式的语义空间，在问题很短、术语不匹配、或跨语言检索时优于直接查问题；但会引入幻觉，领域偏移时反而变差。</figcaption>
+</figure>
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
@@ -105,7 +100,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
-<script src="../assets/site.js?v=96ed5f501c" defer></script>
+
+<script src="../assets/site.js?v=79909a948b" defer></script>
 </body>
 </html>

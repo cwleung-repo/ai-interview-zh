@@ -8,8 +8,8 @@
 <meta name="description" content="Agent 与工具调用：ReAct、工具设计、MCP、记忆、终止条件与人在环路。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=96ed5f501c">
-<link rel="stylesheet" href="../assets/qviz.css?v=96ed5f501c">
+<link rel="stylesheet" href="../assets/site.css?v=79909a948b">
+<link rel="stylesheet" href="../assets/qfig.css?v=79909a948b">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -37,17 +37,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">12 道题</span><span class="iv-min">9 道附原文答案</span><span class="iv-min">12 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">ReAct、工具设计、MCP、记忆、终止条件与人在环路。</p>
-<section class="qviz" data-kind="agent" data-q="topic-t3">
-<h2 class="iv-label">主题实验</h2>
-<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats"></div>
-<p class="qviz-note">拖动控件，图上的量会重算；不是静态配图。</p>
-</section>
-
-
-
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">模型决定下一步动作，工具返回观察，结果再回到模型；没有终止条件就会一直烧钱。</p>
+<div class="qfig-stage"><div class="dg-loop" role="img" aria-label="Agent 循环"><div class="dg-node"><b>01</b>请求</div><div class="dg-node"><b>02</b>计划</div><div class="dg-node"><b>03</b>工具</div><div class="dg-node"><b>04</b>观察</div><div class="dg-node"><b>05</b>校验</div><div class="dg-node"><b>06</b>回答</div></div><p class="dg-note">循环直到终止条件；步数、成本或校验失败都能让循环停下。</p></div>
+<figcaption><b>Agent 循环。</b>ReAct、工具设计、MCP、记忆、终止条件与人在环路。</figcaption>
+</figure>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">
@@ -168,7 +163,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
 <p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/qviz.js?v=96ed5f501c" defer></script>
-<script src="../assets/site.js?v=96ed5f501c" defer></script>
+
+<script src="../assets/site.js?v=79909a948b" defer></script>
 </body>
 </html>
