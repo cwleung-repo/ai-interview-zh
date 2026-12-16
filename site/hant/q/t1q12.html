@@ -8,9 +8,9 @@
 <meta name="description" content="一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
-<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
-<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/site.css?v=fac13e34cc">
+<link rel="stylesheet" href="../assets/qfig.css?v=fac13e34cc">
+<link rel="stylesheet" href="../assets/qviz.css?v=fac13e34cc">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。", "acceptedAnswer": {"@type": "Answer", "text": "先確認是“真的變慢”還是“測量變了”，再按層排查：流量結構（prompt 變長、併發上升、快取命中下降）→ 部署配置（batch/ max_num_seqs、chunked prefill、量化開關）→ 基礎設施（GPU 降頻、鄰居干擾、網路、NCCL）→ 上游（閘道器、重試風暴、tokenizer/模板改動）。"}}]}</script></head>
@@ -129,7 +129,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=91b5de47a8" defer></script>
-<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
+<script src="../assets/site.js?v=fac13e34cc" defer></script>
+<script src="../assets/qviz.js?v=fac13e34cc" defer></script>
 </body>
 </html>

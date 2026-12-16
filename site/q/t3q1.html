@@ -8,9 +8,9 @@
 <meta name="description" content="在 agent 循环中，你如何处理工具调用错误、超时和重试？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
-<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
-<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/site.css?v=fac13e34cc">
+<link rel="stylesheet" href="../assets/qfig.css?v=fac13e34cc">
+<link rel="stylesheet" href="../assets/qviz.css?v=fac13e34cc">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在 agent 循环中，你如何处理工具调用错误、超时和重试？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在 agent 循环中，你如何处理工具调用错误、超时和重试？", "acceptedAnswer": {"@type": "Answer", "text": "把工具调用当成不可靠的远程依赖：每个工具定义超时、重试（指数退避 + 抖动）、幂等键；错误分类处理——可重试（429/5xx/超时）、不可重试（400/参数错）、需要人工（权限/业务拒绝）；把结构化错误返回给模型，让它决定改写参数还是换工具，并设总步数与预算上限。"}}]}</script></head>
@@ -106,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=91b5de47a8" defer></script>
-<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
+<script src="../assets/site.js?v=fac13e34cc" defer></script>
+<script src="../assets/qviz.js?v=fac13e34cc" defer></script>
 </body>
 </html>

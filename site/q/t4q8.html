@@ -8,9 +8,9 @@
 <meta name="description" content="做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。再算用 LoRA 的情况。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
-<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
-<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/site.css?v=fac13e34cc">
+<link rel="stylesheet" href="../assets/qfig.css?v=fac13e34cc">
+<link rel="stylesheet" href="../assets/qviz.css?v=fac13e34cc">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。再算用 LoRA 的情况。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。再算用 LoRA 的情况。", "acceptedAnswer": {"@type": "Answer", "text": "bf16 全量微调 7B：权重 14 GB、梯度 14 GB、Adam 一阶二阶各 14 GB（bf16）或各 28 GB（fp32），合计 56 GB（bf16 状态）、84 GB（Adam 状态用 fp32）到约 112 GB（保留 fp32 主权重），还没算激活。LoRA r=16：权重 14 GB + 适配器参数与状态不到 0.2 GB，加上激活约 18–20 GB。"}}]}</script></head>
@@ -107,7 +107,7 @@ LoRA: 14 GB + 适配器(&lt;0.2 GB) + 激活</code></pre></div></details>
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=91b5de47a8" defer></script>
-<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
+<script src="../assets/site.js?v=fac13e34cc" defer></script>
+<script src="../assets/qviz.js?v=fac13e34cc" defer></script>
 </body>
 </html>

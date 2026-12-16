@@ -8,9 +8,9 @@
 <meta name="description" content="美團 的 AI 工程面試題：34 道，覆蓋 8 個板塊。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
-<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
-<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/site.css?v=fac13e34cc">
+<link rel="stylesheet" href="../assets/qfig.css?v=fac13e34cc">
+<link rel="stylesheet" href="../assets/qviz.css?v=fac13e34cc">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-category" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
 <header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">美團</li></ol></nav>
 <p class="iv-kicker">中國網際網路公司</p>
@@ -42,6 +42,16 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="note"><h2>公開報道的面試流程</h2><p>校招常見兩輪技術面 + HR，社招輪次更多。追問方式非常穩定：為什麼這麼選、替代方案是什麼、怎麼驗證、剩下 1%–2% 的壞例怎麼發現。校招企業頁有多名候選人獨立回饋“大模型選擇題 + 演算法 + AI Coding”的組合，官方 Agent 平臺強調長任務、Skill / Subagent、跨會話記憶、憑證隔離、沙箱與全鏈路可觀測。</p></div>
 <div class="note"><h2>另外還要準備</h2><p><a href="../index.html">跨公司通用面試題</a>中標註美團的題目，分佈在 <a href="../topics/t0.html">LLM 內部機制與架構</a>、<a href="../topics/t1.html">推理服務與 GPU 效能</a>、<a href="../topics/t2.html">RAG 與檢索</a>、<a href="../topics/t3.html">Agent 與工具呼叫</a>、<a href="../topics/t4.html">微調後訓練與對齊</a>、<a href="../topics/t5.html">評估與可觀測性</a>、<a href="../topics/t8.html">AI 系統設計</a>、<a href="../topics/t9.html">編碼與資料結構</a>。</p></div>
 </div>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-meituan" aria-labelledby="qviz-company-meituan">
+<h2 id="qviz-company-meituan" class="iv-label">互動演示</h2>
+<p class="qviz-sub">拖動掃描或點板塊，逐個看這家公司的題分佈在哪些板塊。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板塊圖裡的一個節點，不是新的公司事實。</p>
+</section>
+
 <figure class="qfig">
 <h2 class="iv-label">圖示</h2>
 <p class="qfig-sub">這家公司的專屬題版面：先看板塊，再進入具體題。</p>
@@ -128,7 +138,7 @@ o=(softmax(s,-1)@v).transpose(1,2).reshape(B,T,D); o_proj(o)</code></pre><p clas
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=91b5de47a8" defer></script>
-<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
+<script src="../assets/site.js?v=fac13e34cc" defer></script>
+<script src="../assets/qviz.js?v=fac13e34cc" defer></script>
 </body>
 </html>

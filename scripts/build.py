@@ -708,6 +708,17 @@ def qviz_block(q: Question) -> str:
 </section>"""
 
 
+def company_probe(c: dict, root: str = "../") -> str:
+    return f"""<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-{c['id']}" aria-labelledby="qviz-company-{c['id']}">
+<h2 id="qviz-company-{c['id']}" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>"""
+
+
 def build_question(q: Question):
     root = "../"
     t = next(x for x in TOPICS if x["id"] == q.topic_id)
@@ -910,7 +921,7 @@ def build_company(c: dict):
 </div>"""
 
     body = f"""<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-category" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
 <header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="{root}index.html">目录</a></li><li><a href="{root}companies.html">公司</a></li><li aria-current="page">{esc(c['short'])}</li></ol></nav>
 <p class="iv-kicker">{esc(c['category'])}</p>
@@ -918,6 +929,9 @@ def build_company(c: dict):
 <p class="iv-meta"><span class="iv-kind">{c['nq']} 道专属题</span><span class="iv-min">{c['ntopics']} 个板块</span><span class="iv-min">{know_count} 道有答题思路</span><span class="iv-min">{len(cross)} 道通用题</span></p>
 </header>
 {notes}
+
+{company_probe(c)}
+
 {company_figure(c)}
 <div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">{c['nq']} 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>

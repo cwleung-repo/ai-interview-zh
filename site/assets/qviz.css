@@ -67,3 +67,7 @@
 @media (min-width: 641px) {
   .qviz.qviz-probe .qviz-stage svg text { font-size: 14px !important; }
 }
+.iv-category.has-probe > .qfig { display: none; }
+.qviz-probe-html .qviz-stage { max-width: 640px; }
+.qviz .qfig-clone { border: 0; box-shadow: none; background: transparent; padding: 0; margin: 0; }
+.qviz .qfig-clone .dg-node.is-focus { outline: 2px solid var(--lab-brown-1, #8a5a2b); outline-offset: 2px; }

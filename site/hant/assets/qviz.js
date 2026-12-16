@@ -866,8 +866,28 @@
     select(0);
   }
 
+  /* ------------------------------------------------------------- probe HTML */
+  function probeHtml() {
+    var box = document.querySelector(".iv-category .qfig .qfig-stage");
+    if (!box) { note.textContent = "沒有可掃描的板塊圖。"; return; }
+    stage.innerHTML = '<div class="qfig qfig-clone"><div class="qfig-stage">' + box.innerHTML + '</div></div>';
+    var nodes = Array.prototype.slice.call(stage.querySelectorAll(".dg-node"));
+    var s = slider("掃描板塊", 0, Math.max(0, nodes.length - 1), 0, 1, function (v) { return (v | 0) + 1; });
+    function select(i) {
+      i = Math.max(0, Math.min(nodes.length - 1, i | 0));
+      s.input.value = i; s.out.textContent = String(i + 1);
+      nodes.forEach(function (n, j) { n.classList.toggle("is-focus", j === i); });
+      clearStats(); addStat("板塊", nodes[i] ? nodes[i].textContent.trim() : ""); addStat("位置", (i + 1) + " / " + nodes.length);
+      var cap = document.querySelector(".iv-category .qfig figcaption");
+      note.textContent = (cap ? cap.textContent.trim() : "") || "點板塊或拖動掃描，檢視它在公司題分佈中的位置。";
+    }
+    nodes.forEach(function (n, i) { n.style.cursor = "pointer"; n.addEventListener("click", function () { select(i); }); });
+    s.on(function () { select(s.value); });
+    select(0);
+  }
+
   var engines = { attention: attention, kv: kv, roofline: roofline, sampling: sampling, retrieval: retrieval,
     agent: agent, grpo: grpo, dpo: dpo, lora: lora, eval: evalq, latency: latency, capacity: capacity,
-    guard: guard, lru: lru, rate: rate, complexity: complexity, quant: quant, distill: distill, stream: stream, serving_latency: servingLatency, forward: forward, obs: obs, scaling: scaling, rope: rope, tokenizer: tokenizer, memory: memory, rlhf: rlhf, vision: vision, chunk: chunk, spec: spec, batching: batching, forget: forget, cost: cost, probe: probe };
+    guard: guard, lru: lru, rate: rate, complexity: complexity, quant: quant, distill: distill, stream: stream, serving_latency: servingLatency, forward: forward, obs: obs, scaling: scaling, rope: rope, tokenizer: tokenizer, memory: memory, rlhf: rlhf, vision: vision, chunk: chunk, spec: spec, batching: batching, forget: forget, cost: cost, probe: probe, "probe-html": probeHtml };
   (engines[kind] || attention)();
 })();
