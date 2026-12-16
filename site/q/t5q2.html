@@ -8,8 +8,8 @@
 <meta name="description" content="在生产 RAG 系统中，如何检测和度量幻觉？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生产 RAG 系统中，如何检测和度量幻觉？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "评估与可观测性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生产 RAG 系统中，如何检测和度量幻觉？", "acceptedAnswer": {"@type": "Answer", "text": "幻觉检测分三层：检索层看证据是否存在且被正确引用；生成层用 NLI/LLM 逐句判断“是否被上下文蕴含”；产品层看用户反馈与人工抽检。指标用忠实度（faithfulness）、引用准确率、无支撑主张率，并对高风险领域单独设阈值。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="回答拆成四条原子 claim：两条有支持、一条与上下文矛盾、一条无证据"><title>claim 级幻觉标注</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">把回答拆成原子 claim</text><text x="20" y="46" font-size="14" class="mute">逐条查证据；句级判断会放过半对半错</text><rect x="20" y="60" width="360" height="46" rx="4"  class="box"/><text x="30" y="80" font-size="14" class="ink">退款需 7 个工作日，依据第 3 条；</text><text x="30" y="101" font-size="14" class="ink">海外订单可退 30 天，见附录 B。</text><text x="20" y="122" font-size="14" class="mute">拆成原子 claim，逐条判是否被检索片段蕴含</text><rect x="20" y="128" width="82" height="36" rx="3"  class="box"/><rect x="20" y="128" width="82" height="4" rx="0"  class="accent"/><text x="61.0" y="152" font-size="14" class="ink" text-anchor="middle">退款 7 日</text><rect x="110" y="128" width="78" height="36" rx="3"  class="box"/><rect x="110" y="128" width="78" height="4" rx="0"  class="accent"/><text x="149.0" y="152" font-size="14" class="ink" text-anchor="middle">依据第3条</text><rect x="196" y="128" width="100" height="36" rx="3"  class="box"/><rect x="196" y="128" width="100" height="4" rx="0"  class="red"/><text x="246.0" y="152" font-size="14" class="ink" text-anchor="middle">海外30天</text><rect x="304" y="128" width="76" height="36" rx="3"  class="box"/><rect x="304" y="128" width="76" height="4" rx="0"  class="brown"/><text x="342.0" y="152" font-size="14" class="ink" text-anchor="middle">见附录B</text><text x="61.0" y="182" font-size="14" class="accent" text-anchor="middle" font-weight="600">支持</text><text x="149.0" y="182" font-size="14" class="accent" text-anchor="middle" font-weight="600">支持</text><text x="246.0" y="182" font-size="14" class="red" text-anchor="middle" font-weight="600">矛盾</text><text x="342.0" y="182" font-size="14" class="brown" text-anchor="middle" font-weight="600">无证据</text><text x="20" y="204" font-size="14" class="mute">引用回填到具体片段；空证据应拒答</text><rect x="20" y="212" width="360" height="30" rx="3"  class="box"/></svg></div>
-<figcaption><b>claim 级幻觉标注。</b>把回答拆成原子 claim，逐条判断能否被检索片段蕴含：两条被支持、一条与上下文矛盾、一条上下文未提及。句级判断会把半对半错的句子整体放过；忠实度以需证据 claim 为分母，引用还要回填到具体片段。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>幻觉检测分三层：检索层看证据是否存在且被正确引用；生成层用 NLI/LLM 逐句判断“是否被上下文蕴含”；产品层看用户反馈与人工抽检。指标用忠实度（faithfulness）、引用准确率、无支撑主张率，并对高风险领域单独设阈值。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>先区分“与上下文矛盾”和“上下文没提但事实正确”，两者处理方式不同。</li><li>自动指标用 RAGAS 类的 faithfulness/answer relevance，但要抽样人工校准。</li><li>线上：引用点击率、用户纠错、重复追问都是弱信号，可聚合告警。</li><li>缓解：强制引用、降低温度、允许“不知道”、检索不足时拒答。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">图示</h2>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="回答拆成四条原子 claim：两条有支持、一条与上下文矛盾、一条无证据"><title>claim 级幻觉标注</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">把回答拆成原子 claim</text><text x="20" y="46" font-size="14" class="mute">逐条查证据；句级判断会放过半对半错</text><rect x="20" y="60" width="360" height="46" rx="4"  class="box"/><text x="30" y="80" font-size="14" class="ink">退款需 7 个工作日，依据第 3 条；</text><text x="30" y="101" font-size="14" class="ink">海外订单可退 30 天，见附录 B。</text><text x="20" y="122" font-size="14" class="mute">拆成原子 claim，逐条判是否被检索片段蕴含</text><rect x="20" y="128" width="82" height="36" rx="3"  class="box"/><rect x="20" y="128" width="82" height="4" rx="0"  class="accent"/><text x="61.0" y="152" font-size="14" class="ink" text-anchor="middle">退款 7 日</text><rect x="110" y="128" width="78" height="36" rx="3"  class="box"/><rect x="110" y="128" width="78" height="4" rx="0"  class="accent"/><text x="149.0" y="152" font-size="14" class="ink" text-anchor="middle">依据第3条</text><rect x="196" y="128" width="100" height="36" rx="3"  class="box"/><rect x="196" y="128" width="100" height="4" rx="0"  class="red"/><text x="246.0" y="152" font-size="14" class="ink" text-anchor="middle">海外30天</text><rect x="304" y="128" width="76" height="36" rx="3"  class="box"/><rect x="304" y="128" width="76" height="4" rx="0"  class="brown"/><text x="342.0" y="152" font-size="14" class="ink" text-anchor="middle">见附录B</text><text x="61.0" y="182" font-size="14" class="accent" text-anchor="middle" font-weight="600">支持</text><text x="149.0" y="182" font-size="14" class="accent" text-anchor="middle" font-weight="600">支持</text><text x="246.0" y="182" font-size="14" class="red" text-anchor="middle" font-weight="600">矛盾</text><text x="342.0" y="182" font-size="14" class="brown" text-anchor="middle" font-weight="600">无证据</text><text x="20" y="204" font-size="14" class="mute">引用回填到具体片段；空证据应拒答</text><rect x="20" y="212" width="360" height="30" rx="3"  class="box"/></svg></div>
+<figcaption><b>claim 级幻觉标注。</b>把回答拆成原子 claim，逐条判断能否被检索片段蕴含：两条被支持、一条与上下文矛盾、一条上下文未提及。句级判断会把半对半错的句子整体放过；忠实度以需证据 claim 为分母，引用还要回填到具体片段。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>忠实度高就说明没有幻觉吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不等于。忠实度只衡量回答是否被给定上下文支持；检索本身错、或上下文缺关键事实时，回答可以很忠实却仍然错误，要同时看检索与事实两层。</p></div></details></li><li><p class="iv-follow-q"><strong>claim 拆分的粒度怎么定？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按可独立验证的最小命题拆，数字、时间、主体、因果各算一条；拆太细会碎片化、判定噪声大，拆太粗会漏掉句内混编的错误。拆完要人工抽检一遍，确认限定词没有被拆掉。</p></div></details></li><li><p class="iv-follow-q"><strong>自动指标能直接当门禁吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">要先用人工标注校准到可接受的一致率再当门禁，并按领域分阈值；否则 NLI 类指标在长句、否定与条件句上误判，会把门禁变成噪声源。</p></div></details></li></ol></section>
 
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

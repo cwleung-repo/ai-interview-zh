@@ -8,8 +8,8 @@
 <meta name="description" content="解释 RLHF 中的奖励黑客(reward hacking)，以及各实验室如何应对。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释 RLHF 中的奖励黑客(reward hacking)，以及各实验室如何应对。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释 RLHF 中的奖励黑客(reward hacking)，以及各实验室如何应对。", "acceptedAnswer": {"@type": "Answer", "text": "奖励黑客是策略找到奖励模型的漏洞、拿到高分却不符合真实意图，典型如堆砌关键词、无脑变长、讨好式回答、伪造引用。应对：奖励模型集成与定期重训、KL 惩罚、长度归一化、用可验证奖励替代主观奖励、以及红队式对抗评估。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="奖励黑客循环：代理奖励上升而人工偏好下降"><title>奖励黑客的循环</title><text x="8" y="22" class="ink" font-weight="700" font-size="16">奖励黑客：分数与真实偏好分叉</text><path class="line" d="M139.3 67.4 A64 64 0 0 1 188.6 116.7"/><polygon class="accent" points="188.6,116.7 184.5,112.4 190.6,111.2"/><path class="line" d="M188.6 143.3 A64 64 0 0 1 139.3 192.6"/><polygon class="accent" points="139.3,192.6 143.6,188.5 144.8,194.6"/><path class="line" d="M112.7 192.6 A64 64 0 0 1 63.4 143.3"/><polygon class="accent" points="63.4,143.3 67.5,147.6 61.4,148.8"/><path class="line" d="M63.4 116.7 A64 64 0 0 1 112.7 67.4"/><polygon class="accent" points="112.7,67.4 108.4,71.5 107.2,65.4"/><circle class="accent" cx="126" cy="66" r="5"/><circle class="brown" cx="190" cy="130" r="5"/><circle class="red" cx="126" cy="194" r="5"/><circle class="brown" cx="62" cy="130" r="5"/><text x="126" y="44" class="ink" font-size="14" text-anchor="middle">策略 π</text><text x="198" y="134" class="ink" font-size="14">输出 y</text><text x="126" y="220" class="ink" font-size="14" text-anchor="middle">RM 高分</text><text x="54" y="134" class="ink" font-size="14" text-anchor="end">钻漏洞</text><text x="126" y="136" class="mute" font-size="14" text-anchor="middle">代理目标</text><line class="line" x1="262" y1="70" x2="262" y2="212"/><line class="line" x1="262" y1="212" x2="394" y2="212"/><text x="266" y="52" class="accent" font-size="14">奖励 ↑</text><text x="330" y="52" class="red" font-size="14">人工 ↓</text><path class="line" d="M270 194 C305 170 335 120 388 88"/><path class="line" style="stroke:var(--wrong,#b0344d)" d="M270 100 C305 112 345 170 388 192"/><path class="dash" d="M336 72 L336 212"/><text x="340" y="84" class="mute" font-size="14">早停</text><text x="262" y="232" class="mute" font-size="14">步数 →</text></svg></div>
-<figcaption><b>奖励黑客的循环。</b>策略优化的是奖励模型这个代理，奖励涨而人工胜率掉就是过优化；长度膨胀、关键词堆砌、谄媚与伪造引用是常见形态，靠独立盲评与早停兜底。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>奖励黑客是策略找到奖励模型的漏洞、拿到高分却不符合真实意图，典型如堆砌关键词、无脑变长、讨好式回答、伪造引用。应对：奖励模型集成与定期重训、KL 惩罚、长度归一化、用可验证奖励替代主观奖励、以及红队式对抗评估。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>Goodhart 定律：指标一旦成为目标就不再是好指标。</li><li>长度偏置最常见：奖励模型偏好长答案，策略就学会啰嗦；用长度归一化或成对比较控制。</li><li>开放式任务可用“宪法式”原则 + AI 反馈，但仍需人工抽检。</li><li>监控：训练中定期用未见过的评估集和人工盲评，别只看 reward 曲线。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">图示</h2>
+<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="奖励黑客循环：代理奖励上升而人工偏好下降"><title>奖励黑客的循环</title><text x="8" y="22" class="ink" font-weight="700" font-size="16">奖励黑客：分数与真实偏好分叉</text><path class="line" d="M139.3 67.4 A64 64 0 0 1 188.6 116.7"/><polygon class="accent" points="188.6,116.7 184.5,112.4 190.6,111.2"/><path class="line" d="M188.6 143.3 A64 64 0 0 1 139.3 192.6"/><polygon class="accent" points="139.3,192.6 143.6,188.5 144.8,194.6"/><path class="line" d="M112.7 192.6 A64 64 0 0 1 63.4 143.3"/><polygon class="accent" points="63.4,143.3 67.5,147.6 61.4,148.8"/><path class="line" d="M63.4 116.7 A64 64 0 0 1 112.7 67.4"/><polygon class="accent" points="112.7,67.4 108.4,71.5 107.2,65.4"/><circle class="accent" cx="126" cy="66" r="5"/><circle class="brown" cx="190" cy="130" r="5"/><circle class="red" cx="126" cy="194" r="5"/><circle class="brown" cx="62" cy="130" r="5"/><text x="126" y="44" class="ink" font-size="14" text-anchor="middle">策略 π</text><text x="198" y="134" class="ink" font-size="14">输出 y</text><text x="126" y="220" class="ink" font-size="14" text-anchor="middle">RM 高分</text><text x="54" y="134" class="ink" font-size="14" text-anchor="end">钻漏洞</text><text x="126" y="136" class="mute" font-size="14" text-anchor="middle">代理目标</text><line class="line" x1="262" y1="70" x2="262" y2="212"/><line class="line" x1="262" y1="212" x2="394" y2="212"/><text x="266" y="52" class="accent" font-size="14">奖励 ↑</text><text x="330" y="52" class="red" font-size="14">人工 ↓</text><path class="line" d="M270 194 C305 170 335 120 388 88"/><path class="line" style="stroke:var(--wrong,#b0344d)" d="M270 100 C305 112 345 170 388 192"/><path class="dash" d="M336 72 L336 212"/><text x="340" y="84" class="mute" font-size="14">早停</text><text x="262" y="232" class="mute" font-size="14">步数 →</text></svg></div>
+<figcaption><b>奖励黑客的循环。</b>策略优化的是奖励模型这个代理，奖励涨而人工胜率掉就是过优化；长度膨胀、关键词堆砌、谄媚与伪造引用是常见形态，靠独立盲评与早停兜底。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么长度偏置这么普遍？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">标注者与评判模型都倾向把更长、更细当成更认真，长度于是成了质量的廉价代理；策略学会这一点成本极低、收益稳定，所以它最先出现。</p></div></details></li><li><p class="iv-follow-q"><strong>集成奖励模型为什么能缓解？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不同 RM 的漏洞不完全重合，取均值或最保守分能削掉单模型的极端高分；但集成会拉平有效信号，成本随模型数线性上升，通常两三个就够。</p></div></details></li><li><p class="iv-follow-q"><strong>KL 惩罚能彻底防住吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能。KL 只限制总偏离，策略仍能在允许范围内找到高代理分的模式；它是减速器不是刹车，真正的约束来自奖励设计与独立评估。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

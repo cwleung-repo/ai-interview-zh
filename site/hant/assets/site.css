@@ -1779,3 +1779,18 @@ main h2.iv-label { font-size: 1.0625rem; font-weight: 600; }
 .iv-pager a > span { font-size: .75rem; }
 .q-answer > summary { font-size: .8125rem; }
 .note dt { font-size: .75rem; }
+/* Panel round 3: hierarchy + task-page usability */
+main h2.iv-label { font-size: 1.1875rem; font-weight: 700; }
+.iv-prose h3 { font-size: 1.0625rem; font-weight: 600; }
+.note h2 { font-size: 1.0625rem; font-weight: 700; }
+.qfig .dg-node { font-size: .78rem; }
+@media (max-width: 640px) {
+  .iv-tag { min-height: 44px; display: inline-flex; align-items: center; }
+  .iv-crumbs a, .iv-answers-list a { min-height: 44px; display: inline-flex; align-items: center; }
+  .qfig .dg-flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .qfig .dg-arrow { display: none; }
+  .qfig .dg-node { width: auto; min-height: 0; flex: none; }
+}
+@media (max-width: 640px) {
+  .q-tags .iv-tag, .iv-meta .iv-tag, a.iv-tag { min-height: 44px; display: inline-flex; align-items: center; }
+}

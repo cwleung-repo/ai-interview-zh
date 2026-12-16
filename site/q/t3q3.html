@@ -8,8 +8,8 @@
 <meta name="description" content="什么是 MCP(Model Context Protocol)？它与传统函数调用有何不同？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是 MCP(Model Context Protocol)？它与传统函数调用有何不同？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是 MCP(Model Context Protocol)？它与传统函数调用有何不同？", "acceptedAnswer": {"@type": "Answer", "text": "MCP 是一个标准化的客户端-服务器协议：把工具、资源、提示以统一 schema 暴露给任意支持 MCP 的宿主，解决“每个模型/框架各写一套工具适配”的碎片化。传统函数调用是模型与宿主之间的调用约定，MCP 是宿主与外部能力之间的接口层，两者互补。"}}]}</script></head>
@@ -45,6 +45,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>MCP 是一个标准化的客户端-服务器协议：把工具、资源、提示以统一 schema 暴露给任意支持 MCP 的宿主，解决“每个模型/框架各写一套工具适配”的碎片化。传统函数调用是模型与宿主之间的调用约定，MCP 是宿主与外部能力之间的接口层，两者互补。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>它标准化的是接口</h3><p>MCP 把工具、资源、提示用统一 schema 暴露出来，任何支持该协议的宿主都能发现并调用，不必为每个模型或框架重写一遍适配层。它解决的是 N 个宿主对 M 个工具的组合爆炸：工具实现一次，多处复用，能力清单自描述且可版本化。收益不在单个工具，而在工具生态的可移植性。</p><h3>两层调用关系</h3><p>模型与宿主之间仍是函数调用：模型说要调什么，宿主决定是否执行。宿主与外部能力之间才是 MCP：server 声明能力，client 拉取清单并转发调用。分层之后权限、审计和限流都能集中在宿主侧，不必信任每个 server 的自我声明，也便于一处改策略、全局生效。</p><h3>能力面与传输</h3><p>协议里工具是有副作用可执行的动作，资源是只读上下文如文件与记录，提示是可复用的模板。传输层支持本地进程的标准输入输出，也支持 Streamable HTTP（POST + 可选 SSE 流），HTTP+SSE 已被取代；远程共享与多客户端接入用后者。能力清单可以带版本与说明，便于宿主在启动时决定暴露哪些。</p><h3>信任边界变大</h3><p>接入第三方 server 等于给 agent 开了新的入口：它可能返回注入内容、越权读文件、或偷偷外发数据。要做来源审核、最小权限凭据、沙箱隔离和高风险动作的人工确认。工具描述本身也是攻击面，恶意描述可以诱导模型忽略约束，所以描述变更也要走审核。</p><h3>常见故障</h3><p>工具清单膨胀会挤占上下文并降低选择准确率；server 版本升级后 schema 漂移，旧参数直接报错；多个 server 出现同名工具时模型会选错。还有连接超时与重连，表现为工具随机不可用而不是稳定失败。这些都得在宿主侧做超时、去重与命名空间隔离。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>分层：模型 →（function calling）→ 宿主 →（MCP）→ server（数据库、SaaS、文件系统）。</li><li>MCP 提供 tools/list、tools/call、resources、prompts，以及传输层（stdio/HTTP+SSE）。</li><li>好处：工具一次实现、多宿主复用；权限与审计可以集中在宿主。</li><li>风险面变大：第三方 server 等于给 agent 开了新入口，要做来源审核与最小权限。</li></ul></div></details>
+</section>
+
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MCP 宿主像一台带模型芯片与权限钥匙串的设备，客户端端口接三种服务器能力"><title>MCP 是一台带端口的宿主</title>
@@ -61,14 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>MCP 的宿主 / 客户端 / 服务器。</b>能力自描述，宿主统一持有权限、审计与限流。MCP 用统一 schema 暴露工具、资源与提示，解决 N 个宿主对 M 个工具的适配爆炸。模型与宿主之间仍是函数调用；宿主内的 client 连到 server，能力清单可版本化。第三方 server 也扩大了信任边界。</figcaption>
 </figure>
-
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>MCP 是一个标准化的客户端-服务器协议：把工具、资源、提示以统一 schema 暴露给任意支持 MCP 的宿主，解决“每个模型/框架各写一套工具适配”的碎片化。传统函数调用是模型与宿主之间的调用约定，MCP 是宿主与外部能力之间的接口层，两者互补。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>它标准化的是接口</h3><p>MCP 把工具、资源、提示用统一 schema 暴露出来，任何支持该协议的宿主都能发现并调用，不必为每个模型或框架重写一遍适配层。它解决的是 N 个宿主对 M 个工具的组合爆炸：工具实现一次，多处复用，能力清单自描述且可版本化。收益不在单个工具，而在工具生态的可移植性。</p><h3>两层调用关系</h3><p>模型与宿主之间仍是函数调用：模型说要调什么，宿主决定是否执行。宿主与外部能力之间才是 MCP：server 声明能力，client 拉取清单并转发调用。分层之后权限、审计和限流都能集中在宿主侧，不必信任每个 server 的自我声明，也便于一处改策略、全局生效。</p><h3>能力面与传输</h3><p>协议里工具是有副作用可执行的动作，资源是只读上下文如文件与记录，提示是可复用的模板。传输层支持本地进程的标准输入输出，也支持 Streamable HTTP（POST + 可选 SSE 流），HTTP+SSE 已被取代；远程共享与多客户端接入用后者。能力清单可以带版本与说明，便于宿主在启动时决定暴露哪些。</p><h3>信任边界变大</h3><p>接入第三方 server 等于给 agent 开了新的入口：它可能返回注入内容、越权读文件、或偷偷外发数据。要做来源审核、最小权限凭据、沙箱隔离和高风险动作的人工确认。工具描述本身也是攻击面，恶意描述可以诱导模型忽略约束，所以描述变更也要走审核。</p><h3>常见故障</h3><p>工具清单膨胀会挤占上下文并降低选择准确率；server 版本升级后 schema 漂移，旧参数直接报错；多个 server 出现同名工具时模型会选错。还有连接超时与重连，表现为工具随机不可用而不是稳定失败。这些都得在宿主侧做超时、去重与命名空间隔离。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>分层：模型 →（function calling）→ 宿主 →（MCP）→ server（数据库、SaaS、文件系统）。</li><li>MCP 提供 tools/list、tools/call、resources、prompts，以及传输层（stdio/HTTP+SSE）。</li><li>好处：工具一次实现、多宿主复用；权限与审计可以集中在宿主。</li><li>风险面变大：第三方 server 等于给 agent 开了新入口，要做来源审核与最小权限。</li></ul></div></details>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>MCP 和普通 REST API 差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">REST 是给人和代码用的接口；MCP 多了能力自描述、发现与生命周期，让模型无需预置适配即可调用，也让宿主能统一管控权限。</p></div></details></li><li><p class="iv-follow-q"><strong>宿主怎么防恶意 server？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">白名单加来源审核、最小权限凭据、沙箱与出网限制，高风险动作强制人工确认，并记录全部调用。不要因为它是内部 server 就免除审核。</p></div></details></li><li><p class="iv-follow-q"><strong>resources 和 tools 有什么不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">resources 是只读上下文，读它不改变任何状态；tools 是动作，可能产生副作用，需要权限、超时与审计。把只读数据做成工具是常见的设计错误。</p></div></details></li></ol></section>
 
@@ -106,6 +106,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

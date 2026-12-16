@@ -8,8 +8,8 @@
 <meta name="description" content="视觉语言模型如何把图像送进 LLM：投影器、交叉注意力，还是原生 token？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "视觉语言模型如何把图像送进 LLM：投影器、交叉注意力，还是原生 token？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模态语音与音频 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "视觉语言模型如何把图像送进 LLM：投影器、交叉注意力，还是原生 token？", "acceptedAnswer": {"@type": "Answer", "text": "主流做法是“投影器 + 原生 token”：用视觉编码器（ViT/SigLIP）出 patch 特征，经 MLP/Resampler 投影到 LLM 的词嵌入空间，作为一段视觉 token 拼进序列。交叉注意力的变体（Flamingo）成本更低但生态少；原生 token 方案（LLaVA、Qwen-VL）训练简单、效果最好。"}}]}</script></head>
@@ -45,6 +45,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>主流做法是“投影器 + 原生 token”：用视觉编码器（ViT/SigLIP）出 patch 特征，经 MLP/Resampler 投影到 LLM 的词嵌入空间，作为一段视觉 token 拼进序列。交叉注意力的变体（Flamingo）成本更低但生态少；原生 token 方案（LLaVA、Qwen-VL）训练简单、效果最好。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三段式结构</h3><p>视觉编码器（ViT 或 SigLIP）先把图片切成 patch，输出每块的特征向量；投影器（两层 MLP、Q-Former 或 Resampler）把这些特征映射到 LLM 的词嵌入空间；最后视觉 token 与文本 token 拼成同一条序列送进模型。整个过程不需要改 LLM 的结构，工程上最省事，也最容易复用现成的文本训练栈。</p><h3>原生 token 与交叉注意力</h3><p>原生 token 方案（LLaVA、Qwen-VL）把投影后的视觉 token 直接拼进自注意力序列；投影器仍是瓶颈（LLaVA 两层 MLP、Qwen-VL resampler），只有 raw-patch early fusion 才省掉投影。效果通常最好，训练也简单；交叉注意力的变体（Flamingo）让 LLM 用额外层去查询视觉特征，算力更省但要改架构、生态少。选型往往取决于有没有现成的训练与推理栈，而不是理论上的优劣。</p><h3>分辨率决定上限</h3><p>OCR、小字、密集表格的能力几乎完全由输入分辨率与 patch 数量决定。常见手段是切图（tiling）把大图分成若干块分别编码，再用位置编码插值保持坐标一致，代价是 token 数按块数增长。低分辨率模型在自然图像上看起来很好，一遇到截图、票据与文档就明显崩。</p><h3>token 预算</h3><p>一张图可能占几百到几千 token，直接决定延迟、显存与价格。Resampler 把变长 patch 压成固定数量的 query，能省 token 但会丢细节；动态分辨率按内容裁剪，能保住文字又控制成本。产品设计要在“看得清”和“付得起”之间选一个点，这个点通常由最差的那类输入决定。</p><h3>训练与失败模式</h3><p>训练通常先冻结 LLM 只训投影器做模态对齐，再联合微调；数据质量（图文对、OCR、图表问答）比架构更能决定上限。典型失败是幻觉出图中没有的文字、把相似图表读错坐标轴、以及长文档场景下 token 爆炸。评估要单独测小字与计数，整体 caption 分数会把这些全掩盖掉。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>投影器：2 层 MLP 最常见；Q-Former/Resampler 把变长 patch 压成固定数量 query，省 token。</li><li>分辨率决定 OCR 与小字能力：切图（tiling）+ 位置编码插值是常见手段。</li><li>训练通常分阶段：先冻结 LLM 对齐投影器，再联合微调。</li><li>token 成本：一张图可能占几百到几千 token，直接影响延迟与价格。</li></ul></div></details>
+</section>
+
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同一组 patch 的三种接法：投影、交叉注意力、原生 token"><title>同一组 patch，三种接法</title>
@@ -58,14 +66,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>图像进 LLM 的三种接法。</b>同一组 patch 可投影成 token、经交叉注意力被文本查询，或投影成 token 拼进序列；成本、保真与改动量三者取舍。</figcaption>
 </figure>
-
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>主流做法是“投影器 + 原生 token”：用视觉编码器（ViT/SigLIP）出 patch 特征，经 MLP/Resampler 投影到 LLM 的词嵌入空间，作为一段视觉 token 拼进序列。交叉注意力的变体（Flamingo）成本更低但生态少；原生 token 方案（LLaVA、Qwen-VL）训练简单、效果最好。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三段式结构</h3><p>视觉编码器（ViT 或 SigLIP）先把图片切成 patch，输出每块的特征向量；投影器（两层 MLP、Q-Former 或 Resampler）把这些特征映射到 LLM 的词嵌入空间；最后视觉 token 与文本 token 拼成同一条序列送进模型。整个过程不需要改 LLM 的结构，工程上最省事，也最容易复用现成的文本训练栈。</p><h3>原生 token 与交叉注意力</h3><p>原生 token 方案（LLaVA、Qwen-VL）把投影后的视觉 token 直接拼进自注意力序列；投影器仍是瓶颈（LLaVA 两层 MLP、Qwen-VL resampler），只有 raw-patch early fusion 才省掉投影。效果通常最好，训练也简单；交叉注意力的变体（Flamingo）让 LLM 用额外层去查询视觉特征，算力更省但要改架构、生态少。选型往往取决于有没有现成的训练与推理栈，而不是理论上的优劣。</p><h3>分辨率决定上限</h3><p>OCR、小字、密集表格的能力几乎完全由输入分辨率与 patch 数量决定。常见手段是切图（tiling）把大图分成若干块分别编码，再用位置编码插值保持坐标一致，代价是 token 数按块数增长。低分辨率模型在自然图像上看起来很好，一遇到截图、票据与文档就明显崩。</p><h3>token 预算</h3><p>一张图可能占几百到几千 token，直接决定延迟、显存与价格。Resampler 把变长 patch 压成固定数量的 query，能省 token 但会丢细节；动态分辨率按内容裁剪，能保住文字又控制成本。产品设计要在“看得清”和“付得起”之间选一个点，这个点通常由最差的那类输入决定。</p><h3>训练与失败模式</h3><p>训练通常先冻结 LLM 只训投影器做模态对齐，再联合微调；数据质量（图文对、OCR、图表问答）比架构更能决定上限。典型失败是幻觉出图中没有的文字、把相似图表读错坐标轴、以及长文档场景下 token 爆炸。评估要单独测小字与计数，整体 caption 分数会把这些全掩盖掉。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>投影器：2 层 MLP 最常见；Q-Former/Resampler 把变长 patch 压成固定数量 query，省 token。</li><li>分辨率决定 OCR 与小字能力：切图（tiling）+ 位置编码插值是常见手段。</li><li>训练通常分阶段：先冻结 LLM 对齐投影器，再联合微调。</li><li>token 成本：一张图可能占几百到几千 token，直接影响延迟与价格。</li></ul></div></details>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么投影器通常只是一层到两层 MLP？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它要做的只是把视觉特征线性映射到词嵌入空间，容量需求不大；层数太多反而更难对齐，在少量数据上也更容易过拟合。Q-Former 那类结构是为压缩变长输入，不是为了表达力。</p></div></details></li><li><p class="iv-follow-q"><strong>切图之后位置信息怎么保持一致？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每块单独编码后要带回全局坐标，通常用位置编码插值或显式附加行列 id；否则模型知道图里有字，却说不清字在整页的哪个位置，引用与定位都会错。</p></div></details></li><li><p class="iv-follow-q"><strong>视觉 token 太多，长文档场景怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按页面结构裁剪加检索：先定位相关页或区域再做高分辨率编码，其余页只留缩略图；或者分层编码，先粗看再对候选区域细看，把预算花在刀刃上。</p></div></details></li></ol></section>
 
@@ -103,6 +103,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

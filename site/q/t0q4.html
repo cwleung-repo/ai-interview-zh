@@ -8,8 +8,8 @@
 <meta name="description" content="解释 FlashAttention。它并没有减少 FLOPs，为什么却更快？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释 FlashAttention。它并没有减少 FLOPs，为什么却更快？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释 FlashAttention。它并没有减少 FLOPs，为什么却更快？", "acceptedAnswer": {"@type": "Answer", "text": "FlashAttention 不是近似，而是 IO 感知的精确注意力：把 Q/K/V 分块塞进 SRAM，在线 softmax 累加，从不把 T×T 的注意力矩阵写回 HBM。FLOPs 不变，HBM 读写大幅减少，所以更快、显存降到 O(T)。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FlashAttention 的 IO 路径：Q/K/V 分块从 HBM 装入 SRAM，在块内做在线 softmax 累加，T×T 矩阵不写回 HBM" font-family="Menlo, monospace"><title>FlashAttention 的 IO 路径</title><defs><marker id="at0q4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="20" font-size="16" font-weight="700">FlashAttention：分块进 SRAM，不写回 T×T</text><text class="mute" x="16" y="40" font-size="14">HBM</text><rect class="box" x="16" y="45" width="54" height="150"/><rect class="dash" x="22" y="54" width="42" height="24"/><rect class="dash" x="22" y="89" width="42" height="24"/><rect class="dash" x="22" y="124" width="42" height="24"/><rect class="dash" x="22" y="159" width="42" height="24"/><text class="mute" x="16" y="212" font-size="14">T×T 不落盘</text><text class="mute" x="95" y="40" font-size="14">SRAM</text><rect class="dash" x="95" y="45" width="180" height="150"/><rect class="box" x="105" y="55" width="46" height="26"/><text class="ink" x="128" y="73" font-size="14" text-anchor="middle">Q 块</text><rect class="box" x="158" y="55" width="46" height="26"/><text class="ink" x="181" y="73" font-size="14" text-anchor="middle">K 块</text><rect class="box" x="211" y="55" width="46" height="26"/><text class="ink" x="234" y="73" font-size="14" text-anchor="middle">V 块</text><rect class="box" x="105" y="90" width="150" height="46"/><text class="ink" x="113" y="108" font-size="14">在线 softmax</text><text class="ink" x="113" y="130" font-size="14">m / ℓ / O 累加</text><text class="mute" x="105" y="158" font-size="14">Q/K/V 分块迭代</text><text class="mute" x="105" y="180" font-size="14">每块算局部 softmax</text><line class="line" x1="70" y1="58" x2="95" y2="58" marker-end="url(#at0q4)"/><line class="line" x1="275" y1="100" x2="300" y2="88" marker-end="url(#at0q4)"/><rect class="box" x="300" y="65" width="85" height="45"/><text class="ink" x="342" y="92" font-size="14" text-anchor="middle">O 输出</text><text class="mute" x="95" y="220" font-size="14">FLOPs 不变，省 HBM 读写</text><text class="mute" x="95" y="244" font-size="14">显存 O(T²) → O(T)</text></svg></div>
-<figcaption><b>FlashAttention 的 IO 路径。</b>标准注意力把 T×T 的打分矩阵写回 HBM 再读出来，瓶颈是 IO；FlashAttention 把 Q/K/V 分块放进 SRAM，用 running max/sum 做在线 softmax，结果精确等价，FLOPs 不变，显存从 O(T²) 降到 O(T)。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>FlashAttention 不是近似，而是 IO 感知的精确注意力：把 Q/K/V 分块塞进 SRAM，在线 softmax 累加，从不把 T×T 的注意力矩阵写回 HBM。FLOPs 不变，HBM 读写大幅减少，所以更快、显存降到 O(T)。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>标准实现要把 S=QKᵀ 写回 HBM 再读出来做 softmax，HBM 带宽成为瓶颈；FlashAttention 用 tiling + 在线 softmax（running max/sum）分块计算。</li><li>反向传播不保存注意力矩阵，用输出和 softmax 统计量重算，用算力换显存。</li><li>实际收益：长序列上 2–4 倍加速，显存从 O(T²) 降到 O(T)，是长上下文可行的前提之一。</li><li>它不是稀疏或线性注意力，结果与标准注意力数值等价（浮点误差内）。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">图示</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FlashAttention 的 IO 路径：Q/K/V 分块从 HBM 装入 SRAM，在块内做在线 softmax 累加，T×T 矩阵不写回 HBM" font-family="Menlo, monospace"><title>FlashAttention 的 IO 路径</title><defs><marker id="at0q4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="20" font-size="16" font-weight="700">FlashAttention：分块进 SRAM，不写回 T×T</text><text class="mute" x="16" y="40" font-size="14">HBM</text><rect class="box" x="16" y="45" width="54" height="150"/><rect class="dash" x="22" y="54" width="42" height="24"/><rect class="dash" x="22" y="89" width="42" height="24"/><rect class="dash" x="22" y="124" width="42" height="24"/><rect class="dash" x="22" y="159" width="42" height="24"/><text class="mute" x="16" y="212" font-size="14">T×T 不落盘</text><text class="mute" x="95" y="40" font-size="14">SRAM</text><rect class="dash" x="95" y="45" width="180" height="150"/><rect class="box" x="105" y="55" width="46" height="26"/><text class="ink" x="128" y="73" font-size="14" text-anchor="middle">Q 块</text><rect class="box" x="158" y="55" width="46" height="26"/><text class="ink" x="181" y="73" font-size="14" text-anchor="middle">K 块</text><rect class="box" x="211" y="55" width="46" height="26"/><text class="ink" x="234" y="73" font-size="14" text-anchor="middle">V 块</text><rect class="box" x="105" y="90" width="150" height="46"/><text class="ink" x="113" y="108" font-size="14">在线 softmax</text><text class="ink" x="113" y="130" font-size="14">m / ℓ / O 累加</text><text class="mute" x="105" y="158" font-size="14">Q/K/V 分块迭代</text><text class="mute" x="105" y="180" font-size="14">每块算局部 softmax</text><line class="line" x1="70" y1="58" x2="95" y2="58" marker-end="url(#at0q4)"/><line class="line" x1="275" y1="100" x2="300" y2="88" marker-end="url(#at0q4)"/><rect class="box" x="300" y="65" width="85" height="45"/><text class="ink" x="342" y="92" font-size="14" text-anchor="middle">O 输出</text><text class="mute" x="95" y="220" font-size="14">FLOPs 不变，省 HBM 读写</text><text class="mute" x="95" y="244" font-size="14">显存 O(T²) → O(T)</text></svg></div>
+<figcaption><b>FlashAttention 的 IO 路径。</b>标准注意力把 T×T 的打分矩阵写回 HBM 再读出来，瓶颈是 IO；FlashAttention 把 Q/K/V 分块放进 SRAM，用 running max/sum 做在线 softmax，结果精确等价，FLOPs 不变，显存从 O(T²) 降到 O(T)。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>FlashAttention 会改变模型输出吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不改变数学结果，只改变浮点运算顺序，差异在误差范围内；如果观察到明显不同，通常是 mask 或缩放写错了，而不是 kernel 精度差。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么它能把显存降到 O(T)？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因为不再物化 T×T 的分数矩阵，只保留每行的最大值与求和，以及输出本身；中间块算完就丢，显存随序列线性增长，这正是长上下文训练能落地的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>decode 阶段怎么用类似思路？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">decode 只有一行 query，序列维的 tile 失效，要把 KV 切成多段并行计算再归约；这类实现常叫 FlashDecoding，用更多并行把 GPU 填满。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

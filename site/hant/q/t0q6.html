@@ -8,8 +8,8 @@
 <meta name="description" content="Transformer 中的位置編碼是什麼？它是如何演進的(正弦式 → 可學習 → RoPE → ALiBi)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Transformer 中的位置編碼是什麼？它是如何演進的(正弦式 → 可學習 → RoPE → ALiBi)？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "Transformer 中的位置編碼是什麼？它是如何演進的(正弦式 → 可學習 → RoPE → ALiBi)？", "acceptedAnswer": {"@type": "Answer", "text": "位置編碼給無序的自注意力注入順序資訊，演進路線是：正弦式固定編碼 → 可學習絕對編碼 → RoPE 旋轉相對編碼 → ALiBi 線性偏置。今天主流是 RoPE，因為它是相對的、可外推、實現便宜。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="位置編碼四代時間線：正弦式、可學習、RoPE、ALiBi 四代依次出現，只有 RoPE 繼續走向插值/YaRN"><title>四代位置編碼，只有 RoPE 能插值擴長</title><defs><marker id="t0q6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="ink" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="14" y="34" font-size="16" font-weight="700">四代位置編碼，只有 RoPE 能插值擴長</text><line class="line" x1="58" y1="116" x2="376" y2="116"/><line class="line" x1="95" y1="106" x2="95" y2="126"/><line class="line" x1="180" y1="106" x2="180" y2="126"/><circle class="accent" cx="264" cy="116" r="5"/><line class="line" x1="349" y1="106" x2="349" y2="126"/><text class="ink" x="95" y="90" font-size="14" text-anchor="middle">絕·正弦式</text><text class="ink" x="180" y="90" font-size="14" text-anchor="middle">絕·可學習</text><text class="ink" x="264" y="90" font-size="14" text-anchor="middle">相·RoPE</text><text class="ink" x="349" y="90" font-size="14" text-anchor="middle">相·ALiBi</text><text class="mute" x="14" y="166" font-size="14">外推</text><text class="ink" x="95" y="166" font-size="14" text-anchor="middle">差</text><text class="ink" x="180" y="166" font-size="14" text-anchor="middle">無向量</text><text class="ink" x="264" y="166" font-size="14" text-anchor="middle">可插值</text><text class="ink" x="349" y="166" font-size="14" text-anchor="middle">天然</text><path class="line" d="M264 176 L264 212 L352 212" marker-end="url(#t0q6a)"/><text class="ink" x="311" y="200" font-size="14" text-anchor="middle">插值/YaRN</text></svg></div>
-<figcaption><b>四代位置編碼，只有 RoPE 能插值擴長。</b>正弦式與可學習查表都是絕對編碼（圖上簡寫為「絕」）：正弦無引數但外推差，查表在超過最大長度後就沒有向量。RoPE 與 ALiBi 是相對編碼（「相」）：RoPE 把位置寫成旋轉，點積只依賴相對距離，可以插值／YaRN 擴長；ALiBi 給注意力加 −m|i−j| 的線性懲罰，免插值但表達固定。今天主流是 RoPE 加插值／YaRN。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>位置編碼給無序的自注意力注入順序資訊，演進路線是：正弦式固定編碼 → 可學習絕對編碼 → RoPE 旋轉相對編碼 → ALiBi 線性偏置。今天主流是 RoPE，因為它是相對的、可外推、實現便宜。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>正弦式（原版 Transformer）：不同頻率的 sin/cos，無需訓練，但外推差、表達固定。</li><li>可學習絕對編碼（BERT/GPT-2）：簡單，但超過最大長度就沒有對應向量。</li><li>RoPE（LLaMA、Qwen、多數開源模型）：把位置寫成旋轉矩陣作用在 q、k 上，點積只依賴相對距離。</li><li>ALiBi（BLOOM 等）：直接給注意力分數加 -m·|i-j| 的線性懲罰，零引數、外推好，但被 RoPE + 插值方案後來居上。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">圖示</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="位置編碼四代時間線：正弦式、可學習、RoPE、ALiBi 四代依次出現，只有 RoPE 繼續走向插值/YaRN"><title>四代位置編碼，只有 RoPE 能插值擴長</title><defs><marker id="t0q6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="ink" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="14" y="34" font-size="16" font-weight="700">四代位置編碼，只有 RoPE 能插值擴長</text><line class="line" x1="58" y1="116" x2="376" y2="116"/><line class="line" x1="95" y1="106" x2="95" y2="126"/><line class="line" x1="180" y1="106" x2="180" y2="126"/><circle class="accent" cx="264" cy="116" r="5"/><line class="line" x1="349" y1="106" x2="349" y2="126"/><text class="ink" x="95" y="90" font-size="14" text-anchor="middle">絕·正弦式</text><text class="ink" x="180" y="90" font-size="14" text-anchor="middle">絕·可學習</text><text class="ink" x="264" y="90" font-size="14" text-anchor="middle">相·RoPE</text><text class="ink" x="349" y="90" font-size="14" text-anchor="middle">相·ALiBi</text><text class="mute" x="14" y="166" font-size="14">外推</text><text class="ink" x="95" y="166" font-size="14" text-anchor="middle">差</text><text class="ink" x="180" y="166" font-size="14" text-anchor="middle">無向量</text><text class="ink" x="264" y="166" font-size="14" text-anchor="middle">可插值</text><text class="ink" x="349" y="166" font-size="14" text-anchor="middle">天然</text><path class="line" d="M264 176 L264 212 L352 212" marker-end="url(#t0q6a)"/><text class="ink" x="311" y="200" font-size="14" text-anchor="middle">插值/YaRN</text></svg></div>
+<figcaption><b>四代位置編碼，只有 RoPE 能插值擴長。</b>正弦式與可學習查表都是絕對編碼（圖上簡寫為「絕」）：正弦無引數但外推差，查表在超過最大長度後就沒有向量。RoPE 與 ALiBi 是相對編碼（「相」）：RoPE 把位置寫成旋轉，點積只依賴相對距離，可以插值／YaRN 擴長；ALiBi 給注意力加 −m|i−j| 的線性懲罰，免插值但表達固定。今天主流是 RoPE 加插值／YaRN。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>RoPE 的點積為什麼只依賴相對位置？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">旋轉矩陣滿足 R(m)ᵀR(n)=R(n−m)，q、k 各轉自己的位置後，內積裡只剩位置差，絕對位置被消掉，這正是它能替代絕對編碼的關鍵。</p></div></details></li><li><p class="iv-follow-q"><strong>ALiBi 為什麼外推好？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它給分數加的是與距離成正比的線性懲罰，不依賴具體的最大長度，超出訓練長度時懲罰仍然單調；代價是表達固定，長距離資訊被強行壓制。</p></div></details></li><li><p class="iv-follow-q"><strong>RoPE 的高頻和低頻各負責什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">高頻維度轉得快，對相鄰位置敏感，負責區域性順序；低頻維度轉得慢，負責長距離。外推出問題往往是高頻維度先進入未見角度，表現為區域性順序先亂。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="結構化輸出與函式呼叫(function calling)有什麼區別？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "結構化輸出與函式呼叫(function calling)有什麼區別？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "結構化輸出與函式呼叫(function calling)有什麼區別？", "acceptedAnswer": {"@type": "Answer", "text": "結構化輸出約束的是“模型回覆的格式”（JSON Schema），函式呼叫是模型主動發起的一次帶名字和引數的工具請求，由宿主執行並把結果送回。前者是輸出格式問題，後者是控制流問題；實現上函式呼叫常借用結構化輸出能力，但語義不同。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="結構化輸出的語法約束"><title>結構化輸出的語法約束</title><text x="20" y="22" class="mute" font-size="16" text-anchor="start" font-weight="700">約束解碼：每步只放行語法內 token</text><text x="20" y="44" class="mute" font-size="14" text-anchor="start">JSON Schema · 根物件</text><text x="22" y="108" class="ink" font-size="20" text-anchor="start" font-weight="600">{</text><rect x="44" y="82" width="104" height="40" rx="4" class="box"/><text x="50" y="108" class="ink" font-size="14" text-anchor="start">"id": 整數</text><text x="154" y="108" class="ink" font-size="18" text-anchor="start">,</text><rect x="168" y="82" width="86" height="40" rx="4" class="box"/><text x="175" y="108" class="ink" font-size="14" text-anchor="start">"status":</text><path d="M 254,102 L 262,72 L 268,72" class="line"/><path d="M 254,102 L 262,132 L 268,132" class="line"/><rect x="268" y="56" width="66" height="32" rx="4" class="box"/><text x="301" y="77" class="ink" font-size="14" text-anchor="middle">"open"</text><rect x="268" y="116" width="76" height="32" rx="4" class="box"/><text x="304" y="137" class="ink" font-size="14" text-anchor="middle">"closed"</text><path d="M 334,72 L 350,102" class="line"/><path d="M 344,132 L 350,102" class="line"/><text x="356" y="108" class="ink" font-size="20" text-anchor="start" font-weight="600">}</text><text x="301" y="48" class="mute" font-size="14" text-anchor="middle">列舉可選</text><rect x="20" y="170" width="360" height="34" rx="4" class="dash"/><text x="20" y="226" class="red" font-size="14" text-anchor="start">合法 ≠ 正確：值仍要業務校驗</text></svg></div>
-<figcaption><b>結構化輸出的語法約束。</b>約束解碼只放行語法內的 token；合法形狀不等於業務正確。按 JSON Schema 或語法規則限制每一步可選的 token，結果天然可解析，不用事後補括號。函式呼叫則是另一回事：模型發起一次請求，宿主執行後回傳。形狀合法不代表值合理，範圍、列舉與交叉欄位仍要在業務層校驗。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>結構化輸出約束的是“模型回覆的格式”（JSON Schema），函式呼叫是模型主動發起的一次帶名字和引數的工具請求，由宿主執行並把結果送回。前者是輸出格式問題，後者是控制流問題；實現上函式呼叫常借用結構化輸出能力，但語義不同。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>結構化輸出：response_format=json_schema，保證可解析，不涉及副作用。</li><li>函式呼叫：tool_calls 陣列 + tool_call_id，宿主執行後以 tool 角色回傳，模型繼續。</li><li>可靠性：結構化輸出可以 grammmar/CFG 約束解碼，函式呼叫還需要校驗引數語義（型別對不代表值合理）。</li><li>安全：函式呼叫必須在宿主側做權限和白名單校驗，不能信模型給的引數。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">圖示</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="結構化輸出的語法約束"><title>結構化輸出的語法約束</title><text x="20" y="22" class="mute" font-size="16" text-anchor="start" font-weight="700">約束解碼：每步只放行語法內 token</text><text x="20" y="44" class="mute" font-size="14" text-anchor="start">JSON Schema · 根物件</text><text x="22" y="108" class="ink" font-size="20" text-anchor="start" font-weight="600">{</text><rect x="44" y="82" width="104" height="40" rx="4" class="box"/><text x="50" y="108" class="ink" font-size="14" text-anchor="start">"id": 整數</text><text x="154" y="108" class="ink" font-size="18" text-anchor="start">,</text><rect x="168" y="82" width="86" height="40" rx="4" class="box"/><text x="175" y="108" class="ink" font-size="14" text-anchor="start">"status":</text><path d="M 254,102 L 262,72 L 268,72" class="line"/><path d="M 254,102 L 262,132 L 268,132" class="line"/><rect x="268" y="56" width="66" height="32" rx="4" class="box"/><text x="301" y="77" class="ink" font-size="14" text-anchor="middle">"open"</text><rect x="268" y="116" width="76" height="32" rx="4" class="box"/><text x="304" y="137" class="ink" font-size="14" text-anchor="middle">"closed"</text><path d="M 334,72 L 350,102" class="line"/><path d="M 344,132 L 350,102" class="line"/><text x="356" y="108" class="ink" font-size="20" text-anchor="start" font-weight="600">}</text><text x="301" y="48" class="mute" font-size="14" text-anchor="middle">列舉可選</text><rect x="20" y="170" width="360" height="34" rx="4" class="dash"/><text x="20" y="226" class="red" font-size="14" text-anchor="start">合法 ≠ 正確：值仍要業務校驗</text></svg></div>
+<figcaption><b>結構化輸出的語法約束。</b>約束解碼只放行語法內的 token；合法形狀不等於業務正確。按 JSON Schema 或語法規則限制每一步可選的 token，結果天然可解析，不用事後補括號。函式呼叫則是另一回事：模型發起一次請求，宿主執行後回傳。形狀合法不代表值合理，範圍、列舉與交叉欄位仍要在業務層校驗。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>約束解碼會降低生成品質嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可能：強制合法 token 會犧牲部分表達，schema 越複雜越明顯。必要時先自由生成再抽取結構化欄位，或把 schema 拆簡，別讓格式壓過內容。</p></div></details></li><li><p class="iv-follow-q"><strong>不用 tool_calls 協議行不行？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以，用文字 JSON 加解析重試，但很脆弱，缺少呼叫 id、並行與錯誤回傳。長鏈路裡一旦配錯結果，模型會在錯誤前提上繼續推理。</p></div></details></li><li><p class="iv-follow-q"><strong>型別對但值不合理怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">宿主做語義校驗：範圍、列舉、資源是否存在、呼叫者是否有權。schema 只保證形狀，不保證含義，執行前的業務校驗不能省。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

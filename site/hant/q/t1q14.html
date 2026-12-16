@@ -8,8 +8,8 @@
 <meta name="description" content="解釋預填充/解碼分離(prefill/decode disaggregation)式服務，以及它何時才划算。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋預填充/解碼分離(prefill/decode disaggregation)式服務，以及它何時才划算。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋預填充/解碼分離(prefill/decode disaggregation)式服務，以及它何時才划算。", "acceptedAnswer": {"@type": "Answer", "text": "P/D 分離把 prefill 和 decode 放到不同 GPU 池：prefill 池吃算力、decode 池吃頻寬，KV 透過 NVLink/IB 傳輸。它在兩類階段資源需求差異大、且流量規模足夠大時才划算；短 prompt 或小叢集下，傳輸開銷會吃掉收益。"}}]}</script></head>
@@ -44,6 +44,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服務與 GPU 效能</a></p>
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>P/D 分離把 prefill 和 decode 放到不同 GPU 池：prefill 池吃算力、decode 池吃頻寬，KV 透過 NVLink/IB 傳輸。它在兩類階段資源需求差異大、且流量規模足夠大時才划算；短 prompt 或小叢集下，傳輸開銷會吃掉收益。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>兩類負載最優配置衝突</h3><p>prefill 吃算力，喜歡大 tile、低精度矩陣乘和高並行；decode 吃頻寬，喜歡大 batch、小 KV、低延遲 kernel。同一張卡上混跑，兩者的最優 batch 和並行策略互相打架，誰都跑不到最優。分離就是把這兩套配置分別固化到兩個池裡，代價是要多一層排程。</p><h3>KV 傳輸是新增成本</h3><p>分離後 prefill 算出的 KV 要傳到 decode 節點，傳輸量等於每 token KV 乘 prompt 長度，長上下文可達 GB 級；這段傳輸可能比省下的時間還長。只有叢集內有 NVLink、IB 或 RDMA 這類高速互聯，賬才算得過來。普通乙太網下，傳輸會直接變成新瓶頸。</p><h3>排程要感知 KV 位置</h3><p>請求應該路由到已經持有這段 KV 或有親和性的 decode 實例，否則每次都要重傳；層間流水可以邊算邊傳，把傳輸與計算重疊。排程器不看 KV 位置，分離的收益會被搬遷開銷吃掉。KV-aware 路由是 P/D 分離真正難的部分，不是把兩個服務拆開就結束。</p><h3>什麼場景才划算</h3><p>長 prompt、長輸出、穩定高負載、叢集規模足夠大，才值得為分離付出傳輸與排程複雜度；短 prompt 時 prefill 本來就很快，傳輸固定開銷佔比過高，反而不如單池。判斷標準是 prefill 時間在端到端延遲裡的佔比，而不是概念是否先進。</p><h3>失敗模式</h3><p>在普通乙太網叢集上做分離，傳輸成為新瓶頸；decode 池沒有字首親和性，KV 反覆搬遷；prefill 與 decode 池的擴縮容策略不一致，一邊空轉一邊排隊；以及忽略傳輸的尾延遲，p99 反而變差。分離解決的是資源錯配，不是單卡效能。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>收益來源：各自按最優並行策略擴容，避免“一個池子兩種負載互相拖累”；decode 池可以做更激進的量化。</li><li>成本：KV 傳輸頻寬（32k 上下文的 KV 可達 GB 級）、額外一跳延遲、排程複雜度。</li><li>適合：長 prompt + 長輸出、穩定高負載、叢集內有高速互聯（NVLink/IB/RDMA）。</li><li>不適合：prompt 很短、QPS 低、或網路只有普通乙太網。</li></ul></div></details>
+</section>
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
@@ -82,14 +90,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>兩個池，各自最優。</b>prefill 池吃算力、decode 池吃頻寬，KV 經 NVLink/IB 從前者傳到後者；只有長 prompt、長輸出、穩定高負載且互聯足夠快時，分離才划算。</figcaption>
 </figure>
 
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>P/D 分離把 prefill 和 decode 放到不同 GPU 池：prefill 池吃算力、decode 池吃頻寬，KV 透過 NVLink/IB 傳輸。它在兩類階段資源需求差異大、且流量規模足夠大時才划算；短 prompt 或小叢集下，傳輸開銷會吃掉收益。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>兩類負載最優配置衝突</h3><p>prefill 吃算力，喜歡大 tile、低精度矩陣乘和高並行；decode 吃頻寬，喜歡大 batch、小 KV、低延遲 kernel。同一張卡上混跑，兩者的最優 batch 和並行策略互相打架，誰都跑不到最優。分離就是把這兩套配置分別固化到兩個池裡，代價是要多一層排程。</p><h3>KV 傳輸是新增成本</h3><p>分離後 prefill 算出的 KV 要傳到 decode 節點，傳輸量等於每 token KV 乘 prompt 長度，長上下文可達 GB 級；這段傳輸可能比省下的時間還長。只有叢集內有 NVLink、IB 或 RDMA 這類高速互聯，賬才算得過來。普通乙太網下，傳輸會直接變成新瓶頸。</p><h3>排程要感知 KV 位置</h3><p>請求應該路由到已經持有這段 KV 或有親和性的 decode 實例，否則每次都要重傳；層間流水可以邊算邊傳，把傳輸與計算重疊。排程器不看 KV 位置，分離的收益會被搬遷開銷吃掉。KV-aware 路由是 P/D 分離真正難的部分，不是把兩個服務拆開就結束。</p><h3>什麼場景才划算</h3><p>長 prompt、長輸出、穩定高負載、叢集規模足夠大，才值得為分離付出傳輸與排程複雜度；短 prompt 時 prefill 本來就很快，傳輸固定開銷佔比過高，反而不如單池。判斷標準是 prefill 時間在端到端延遲裡的佔比，而不是概念是否先進。</p><h3>失敗模式</h3><p>在普通乙太網叢集上做分離，傳輸成為新瓶頸；decode 池沒有字首親和性，KV 反覆搬遷；prefill 與 decode 池的擴縮容策略不一致，一邊空轉一邊排隊；以及忽略傳輸的尾延遲，p99 反而變差。分離解決的是資源錯配，不是單卡效能。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>收益來源：各自按最優並行策略擴容，避免“一個池子兩種負載互相拖累”；decode 池可以做更激進的量化。</li><li>成本：KV 傳輸頻寬（32k 上下文的 KV 可達 GB 級）、額外一跳延遲、排程複雜度。</li><li>適合：長 prompt + 長輸出、穩定高負載、叢集內有高速互聯（NVLink/IB/RDMA）。</li><li>不適合：prompt 很短、QPS 低、或網路只有普通乙太網。</li></ul></div></details>
-</section>
-
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>P/D 分離的收益從哪來？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">兩類負載各自按最優並行與 batch 配置擴容，不再互相拖累；decode 池還可以用更激進的量化和更小的 batch 換低延遲。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼短 prompt 不適合分離？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">prefill 本身只佔很小一部分時間，KV 傳輸的固定開銷和額外一跳延遲佔比過高，收益抵不過複雜度，小規模叢集尤其如此。</p></div></details></li><li><p class="iv-follow-q"><strong>KV 傳輸怎麼和計算重疊？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按層流水：prefill 算完一層就把該層 KV 發給 decode，decode 側開始接收並準備；整段算完再傳會讓傳輸時間完全暴露。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -126,6 +126,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

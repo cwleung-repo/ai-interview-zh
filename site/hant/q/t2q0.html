@@ -8,8 +8,8 @@
 <meta name="description" content="對大型技術文件語料，你會採用什麼分塊策略？為什麼？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "對大型技術文件語料，你會採用什麼分塊策略？為什麼？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "對大型技術文件語料，你會採用什麼分塊策略？為什麼？", "acceptedAnswer": {"@type": "Answer", "text": "技術文件首選結構感知分塊：按標題層級、程式碼塊、表格切，單塊 300–800 token，相鄰塊留 10–15% 重疊，並把標題路徑寫進塊內容。原因是檢索命中依賴語義完整，而固定視窗會把步驟、參數列和上下文切斷。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="文件樹分塊：標題路徑、表格整塊與麵包屑"><title>按文件樹切塊</title><text x="10" y="24" class="ink" font-size="16" text-anchor="start" font-weight="600">文件樹：只切葉子</text><rect x="10" y="36" width="84" height="26" class="box"/><text x="16" y="54" class="ink" font-size="14" text-anchor="start">H1 產品手冊</text><line x1="49" y1="62" x2="49" y2="156" class="line"/><line x1="49" y1="80" x2="88" y2="80" class="line"/><rect x="88" y="66" width="82" height="28" class="box"/><text x="94" y="85" class="ink" font-size="14" text-anchor="start">H2 計費</text><line x1="170" y1="80" x2="178" y2="80" class="dash"/><circle cx="182" cy="80" r="2" class="brown"/><line x1="49" y1="118" x2="88" y2="118" class="line"/><rect x="88" y="104" width="82" height="28" class="box"/><text x="94" y="123" class="ink" font-size="14" text-anchor="start">H2 退款</text><line x1="170" y1="118" x2="178" y2="118" class="dash"/><circle cx="182" cy="118" r="2" class="brown"/><line x1="49" y1="156" x2="88" y2="156" class="line"/><rect x="88" y="142" width="82" height="28" class="box"/><text x="94" y="161" class="ink" font-size="14" text-anchor="start">H2 附錄</text><line x1="170" y1="156" x2="178" y2="156" class="dash"/><circle cx="182" cy="156" r="2" class="brown"/><text x="10" y="186" class="brown" font-size="14" text-anchor="start">葉子 → 塊</text><text x="10" y="210" class="mute" font-size="14" text-anchor="start">重疊 1–2 句只補邊界</text><rect x="196" y="34" width="196" height="56" class="box"/><rect x="196" y="34" width="4" height="56" class="accent"/><text x="206" y="52" class="mute" font-size="14" text-anchor="start">產品手冊 &gt; 退款 &gt; 條件</text><text x="206" y="74" class="ink" font-size="14" text-anchor="start">300–800 token</text><rect x="196" y="98" width="196" height="56" class="box"/><rect x="196" y="98" width="4" height="56" class="accent"/><text x="206" y="116" class="mute" font-size="14" text-anchor="start">附錄 &gt; 參數列</text><text x="206" y="138" class="ink" font-size="14" text-anchor="start">表頭 + 資料同塊</text><rect x="196" y="162" width="196" height="56" class="box"/><rect x="196" y="162" width="4" height="56" class="accent"/><text x="206" y="180" class="mute" font-size="14" text-anchor="start">附錄 &gt; CLI</text><text x="206" y="202" class="ink" font-size="14" text-anchor="start">程式碼整塊保留</text></svg></div>
-<figcaption><b>按文件樹切塊。</b>先做版面與結構解析，在標題、列表、程式碼塊、表格的葉子邊界切；麵包屑寫進塊文字；表格與程式碼整塊保留。重疊只補邊界，固定字元滑窗會把參數列腰斬。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>技術文件首選結構感知分塊：按標題層級、程式碼塊、表格切，單塊 300–800 token，相鄰塊留 10–15% 重疊，並把標題路徑寫進塊內容。原因是檢索命中依賴語義完整，而固定視窗會把步驟、參數列和上下文切斷。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>先解析文件樹（h1/h2/h3、列表、程式碼塊），再在葉子節點上切；超長葉子按句子邊界二次切。</li><li>每個塊前置 breadcrumb（產品 &gt; 章節 &gt; 小節），既提升嵌入品質，也讓答案能引用來源。</li><li>程式碼塊、命令列、表格儘量整塊保留，不要跨塊切斷；必要時單獨建索引。</li><li>重疊只是補救，不是策略；重疊過多會讓 top-k 全是重複內容，浪費上下文。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">圖示</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="文件樹分塊：標題路徑、表格整塊與麵包屑"><title>按文件樹切塊</title><text x="10" y="24" class="ink" font-size="16" text-anchor="start" font-weight="600">文件樹：只切葉子</text><rect x="10" y="36" width="84" height="26" class="box"/><text x="16" y="54" class="ink" font-size="14" text-anchor="start">H1 產品手冊</text><line x1="49" y1="62" x2="49" y2="156" class="line"/><line x1="49" y1="80" x2="88" y2="80" class="line"/><rect x="88" y="66" width="82" height="28" class="box"/><text x="94" y="85" class="ink" font-size="14" text-anchor="start">H2 計費</text><line x1="170" y1="80" x2="178" y2="80" class="dash"/><circle cx="182" cy="80" r="2" class="brown"/><line x1="49" y1="118" x2="88" y2="118" class="line"/><rect x="88" y="104" width="82" height="28" class="box"/><text x="94" y="123" class="ink" font-size="14" text-anchor="start">H2 退款</text><line x1="170" y1="118" x2="178" y2="118" class="dash"/><circle cx="182" cy="118" r="2" class="brown"/><line x1="49" y1="156" x2="88" y2="156" class="line"/><rect x="88" y="142" width="82" height="28" class="box"/><text x="94" y="161" class="ink" font-size="14" text-anchor="start">H2 附錄</text><line x1="170" y1="156" x2="178" y2="156" class="dash"/><circle cx="182" cy="156" r="2" class="brown"/><text x="10" y="186" class="brown" font-size="14" text-anchor="start">葉子 → 塊</text><text x="10" y="210" class="mute" font-size="14" text-anchor="start">重疊 1–2 句只補邊界</text><rect x="196" y="34" width="196" height="56" class="box"/><rect x="196" y="34" width="4" height="56" class="accent"/><text x="206" y="52" class="mute" font-size="14" text-anchor="start">產品手冊 &gt; 退款 &gt; 條件</text><text x="206" y="74" class="ink" font-size="14" text-anchor="start">300–800 token</text><rect x="196" y="98" width="196" height="56" class="box"/><rect x="196" y="98" width="4" height="56" class="accent"/><text x="206" y="116" class="mute" font-size="14" text-anchor="start">附錄 &gt; 參數列</text><text x="206" y="138" class="ink" font-size="14" text-anchor="start">表頭 + 資料同塊</text><rect x="196" y="162" width="196" height="56" class="box"/><rect x="196" y="162" width="4" height="56" class="accent"/><text x="206" y="180" class="mute" font-size="14" text-anchor="start">附錄 &gt; CLI</text><text x="206" y="202" class="ink" font-size="14" text-anchor="start">程式碼整塊保留</text></svg></div>
+<figcaption><b>按文件樹切塊。</b>先做版面與結構解析，在標題、列表、程式碼塊、表格的葉子邊界切；麵包屑寫進塊文字；表格與程式碼整塊保留。重疊只補邊界，固定字元滑窗會把參數列腰斬。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>答案橫跨多個塊時怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用小塊做嵌入召回，命中後按父子關係回讀父塊或相鄰塊再送進生成。也可以在塊裡寫入所屬章節 id，檢索後按章節聚合，避免模型只看到半段流程。</p></div></details></li><li><p class="iv-follow-q"><strong>麵包屑寫進塊文字會不會浪費 token？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會佔一點預算，但它把短 query 缺的領域詞補上了，召回和引用定位都受益。字首通常只有幾十字，比切碎後多召回幾個無關塊要便宜得多。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼重疊不是主要策略？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">重疊只是補邊界，塊的語義完整性靠結構切分保證。重疊過大時 top-k 全是重複段落，等於把上下文預算浪費在同一處，也讓引用看起來重複。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

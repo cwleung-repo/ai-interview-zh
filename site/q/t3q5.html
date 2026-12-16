@@ -8,8 +8,8 @@
 <meta name="description" content="多 agent 编排是如何工作的？它在什么时候会崩溃？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "多 agent 编排是如何工作的？它在什么时候会崩溃？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "多 agent 编排是如何工作的？它在什么时候会崩溃？", "acceptedAnswer": {"@type": "Answer", "text": "多 agent 通常是一个 orchestrator 拆任务、若干 worker 并行/串行执行、再汇总。它在任务可清晰分解、子任务相互独立、且单 agent 上下文装不下时有效；在需要紧密共享状态、强一致性、或子任务高度耦合时会崩——通信开销和错误传播会吃掉收益。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="多 agent 的任务树"><title>多 agent 的任务树</title><rect x="130" y="18" width="140" height="44" rx="4" class="box"/><text x="200" y="39" class="ink" font-size="16" text-anchor="middle" font-weight="600">编排者</text><text x="200" y="57" class="mute" font-size="14" text-anchor="middle">拆分 · 分派</text><rect x="15" y="104" width="100" height="50" rx="4" class="box"/><text x="65" y="127" class="ink" font-size="15" text-anchor="middle" font-weight="600">子任务 A</text><text x="65" y="146" class="mute" font-size="14" text-anchor="middle">输入输出契约</text><rect x="150" y="104" width="100" height="50" rx="4" class="box"/><text x="200" y="127" class="ink" font-size="15" text-anchor="middle" font-weight="600">子任务 B</text><text x="200" y="146" class="mute" font-size="14" text-anchor="middle">输入输出契约</text><rect x="285" y="104" width="100" height="50" rx="4" class="box"/><text x="335" y="127" class="ink" font-size="15" text-anchor="middle" font-weight="600">子任务 C</text><text x="335" y="146" class="mute" font-size="14" text-anchor="middle">输入输出契约</text><line x1="200" y1="62" x2="68" y2="104" class="line"/><polygon points="68,104 74.88488876059583,96.61482520489722 77.8866049676376,106.04879042702851" class="ink"/><line x1="200" y1="62" x2="200" y2="104" class="line"/><polygon points="200,104 195.05,95.2 204.95,95.2" class="ink"/><line x1="200" y1="62" x2="332" y2="104" class="line"/><polygon points="332,104 322.1133950323624,106.04879042702851 325.1151112394042,96.61482520489722" class="ink"/><rect x="130" y="192" width="140" height="42" rx="4" class="box"/><text x="200" y="212" class="ink" font-size="14" text-anchor="middle">汇总：契约校验</text><text x="200" y="229" class="mute" font-size="14" text-anchor="middle">→ 答案</text><line x1="65" y1="154" x2="160" y2="192" class="line"/><polygon points="160,192 149.9910212722569,193.3277216679659 153.66778896816254,184.13580242820186" class="ink"/><line x1="200" y1="154" x2="200" y2="192" class="line"/><polygon points="200,192 195.05,183.2 204.95,183.2" class="ink"/><line x1="335" y1="154" x2="240" y2="192" class="line"/><polygon points="240,192 246.33221103183746,184.13580242820186 250.0089787277431,193.3277216679659" class="ink"/><text x="200" y="253" class="red" font-size="14" text-anchor="middle">耦合任务：拆分只会多搬状态</text></svg></div>
-<figcaption><b>多 agent 的任务树。</b>契约清晰的子任务才值得拆；汇总要按契约校验。多 agent 成立的前提是子任务有明确的输入输出契约、彼此不依赖隐式状态。orchestrator 拆分、分派、汇总，控制清晰但它是单点；通信与重复读上下文推高成本，早期错误会被下游当事实放大。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>多 agent 通常是一个 orchestrator 拆任务、若干 worker 并行/串行执行、再汇总。它在任务可清晰分解、子任务相互独立、且单 agent 上下文装不下时有效；在需要紧密共享状态、强一致性、或子任务高度耦合时会崩——通信开销和错误传播会吃掉收益。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>常见拓扑：supervisor（中心调度）、handoff（转交）、debate（多视角）、pipeline（流水线）。</li><li>崩溃点：上下文不同步、重复劳动、互相等待、错误被层层放大、成本随 agent 数线性上升。</li><li>判断标准：子任务能否用明确契约（输入/输出 schema）隔离；不能就别拆。</li><li>工程：共享黑板/文件系统、明确的终止条件、每个 agent 的预算与超时。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">图示</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="多 agent 的任务树"><title>多 agent 的任务树</title><rect x="130" y="18" width="140" height="44" rx="4" class="box"/><text x="200" y="39" class="ink" font-size="16" text-anchor="middle" font-weight="600">编排者</text><text x="200" y="57" class="mute" font-size="14" text-anchor="middle">拆分 · 分派</text><rect x="15" y="104" width="100" height="50" rx="4" class="box"/><text x="65" y="127" class="ink" font-size="15" text-anchor="middle" font-weight="600">子任务 A</text><text x="65" y="146" class="mute" font-size="14" text-anchor="middle">输入输出契约</text><rect x="150" y="104" width="100" height="50" rx="4" class="box"/><text x="200" y="127" class="ink" font-size="15" text-anchor="middle" font-weight="600">子任务 B</text><text x="200" y="146" class="mute" font-size="14" text-anchor="middle">输入输出契约</text><rect x="285" y="104" width="100" height="50" rx="4" class="box"/><text x="335" y="127" class="ink" font-size="15" text-anchor="middle" font-weight="600">子任务 C</text><text x="335" y="146" class="mute" font-size="14" text-anchor="middle">输入输出契约</text><line x1="200" y1="62" x2="68" y2="104" class="line"/><polygon points="68,104 74.88488876059583,96.61482520489722 77.8866049676376,106.04879042702851" class="ink"/><line x1="200" y1="62" x2="200" y2="104" class="line"/><polygon points="200,104 195.05,95.2 204.95,95.2" class="ink"/><line x1="200" y1="62" x2="332" y2="104" class="line"/><polygon points="332,104 322.1133950323624,106.04879042702851 325.1151112394042,96.61482520489722" class="ink"/><rect x="130" y="192" width="140" height="42" rx="4" class="box"/><text x="200" y="212" class="ink" font-size="14" text-anchor="middle">汇总：契约校验</text><text x="200" y="229" class="mute" font-size="14" text-anchor="middle">→ 答案</text><line x1="65" y1="154" x2="160" y2="192" class="line"/><polygon points="160,192 149.9910212722569,193.3277216679659 153.66778896816254,184.13580242820186" class="ink"/><line x1="200" y1="154" x2="200" y2="192" class="line"/><polygon points="200,192 195.05,183.2 204.95,183.2" class="ink"/><line x1="335" y1="154" x2="240" y2="192" class="line"/><polygon points="240,192 246.33221103183746,184.13580242820186 250.0089787277431,193.3277216679659" class="ink"/><text x="200" y="253" class="red" font-size="14" text-anchor="middle">耦合任务：拆分只会多搬状态</text></svg></div>
+<figcaption><b>多 agent 的任务树。</b>契约清晰的子任务才值得拆；汇总要按契约校验。多 agent 成立的前提是子任务有明确的输入输出契约、彼此不依赖隐式状态。orchestrator 拆分、分派、汇总，控制清晰但它是单点；通信与重复读上下文推高成本，早期错误会被下游当事实放大。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>supervisor 和 handoff 差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">supervisor 保留中心控制并负责汇总，链路可观测；handoff 把控制权整体移交，原 agent 退出，出错后很难回溯是谁做的决定。</p></div></details></li><li><p class="iv-follow-q"><strong>多 agent 的成本怎么估？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">近似 agent 数乘单 agent 轮数乘上下文长度，汇总轮还要重读全部结果。上下文重复是最主要的浪费，也是延迟的主要来源。</p></div></details></li><li><p class="iv-follow-q"><strong>什么时候单 agent 更合适？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">任务耦合、需要共享隐式状态、或延迟敏感时。拆分只会增加上下文搬运和同步成本，收益却要等子任务真正独立之后才出现，先跑单 agent 基线再判断。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

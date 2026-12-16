@@ -8,8 +8,8 @@
 <meta name="description" content="做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU 視訊記憶體計算。再算用 LoRA 的情況。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU 視訊記憶體計算。再算用 LoRA 的情況。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU 視訊記憶體計算。再算用 LoRA 的情況。", "acceptedAnswer": {"@type": "Answer", "text": "bf16 全量微調 7B：權重 14 GB、梯度 14 GB、Adam 一階二階各 14 GB（bf16）或各 28 GB（fp32），合計 56 GB（bf16 狀態）、84 GB（Adam 狀態用 fp32）到約 112 GB（保留 fp32 主權重），還沒算啟用。LoRA r=16：權重 14 GB + 介面卡引數與狀態不到 0.2 GB，加上啟用約 18–20 GB。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="bf16 全量 7B 與 LoRA 的視訊記憶體構成堆疊對比"><title>7B 微調的視訊記憶體賬單</title><text x="8" y="22" class="ink" font-weight="700" font-size="16">7B 微調視訊記憶體：112 GB vs 20 GB</text><rect class="accent" x="92" y="206.75" width="64" height="21.25"/><text x="86" y="222.375" class="mute" font-size="14" text-anchor="end">權重 14</text><line class="dash" x1="88" y1="217.375" x2="92" y2="217.375"/><rect class="brown" x="92" y="185.5" width="64" height="21.25"/><text x="86" y="201.125" class="mute" font-size="14" text-anchor="end">梯度 14</text><line class="dash" x1="88" y1="196.125" x2="92" y2="196.125"/><rect class="accent" x="92" y="143.0" width="64" height="42.5" opacity="0.55"/><text x="86" y="169.25" class="mute" font-size="14" text-anchor="end">Adam m 28</text><line class="dash" x1="88" y1="164.25" x2="92" y2="164.25"/><rect class="accent" x="92" y="100.5" width="64" height="42.5" opacity="0.35"/><text x="86" y="126.75" class="mute" font-size="14" text-anchor="end">Adam v 28</text><line class="dash" x1="88" y1="121.75" x2="92" y2="121.75"/><rect class="box" x="92" y="58.0" width="64" height="42.5"/><text x="86" y="84.25" class="mute" font-size="14" text-anchor="end">主權重 28</text><line class="dash" x1="88" y1="79.25" x2="92" y2="79.25"/><text x="124.0" y="46" class="ink" font-size="14" text-anchor="middle">全量 bf16 · ≈112 GB</text><text x="276.0" y="46" class="ink" font-size="14" text-anchor="middle">LoRA · ≈20 GB</text><rect class="accent" x="244" y="206.75" width="64" height="21.25"/><rect class="brown" x="244" y="197.64285714285714" width="64" height="9.107142857142858" opacity="0.75"/><text x="316" y="222" class="mute" font-size="14">基座 14</text><text x="316" y="205" class="mute" font-size="14">其餘 4–6</text><line class="dash" x1="312" y1="217" x2="308" y2="217"/><line class="dash" x1="312" y1="202" x2="308" y2="202"/><text x="8" y="250" class="mute" font-size="14">16 B/引數：2+2+4+4+4</text></svg></div>
-<figcaption><b>7B 微調的視訊記憶體賬單。</b>bf16 全量 7B：權重與梯度各 14 GB，Adam m/v 各 28 GB（fp32），加 28 GB 主權重約 112 GB；LoRA 只留 14 GB 基座，加介面卡與啟用約 18–20 GB。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>bf16 全量微調 7B：權重 14 GB、梯度 14 GB、Adam 一階二階各 14 GB（bf16）或各 28 GB（fp32），合計 56 GB（bf16 狀態）、84 GB（Adam 狀態用 fp32）到約 112 GB（保留 fp32 主權重），還沒算啟用。LoRA r=16：權重 14 GB + 介面卡引數與狀態不到 0.2 GB，加上啟用約 18–20 GB。</p></div></details>
@@ -60,6 +54,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
       7e9 × (2+2+4+4+4) ≈ 112 GB (fp32 master)
 LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">圖示</h2>
+<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="bf16 全量 7B 與 LoRA 的視訊記憶體構成堆疊對比"><title>7B 微調的視訊記憶體賬單</title><text x="8" y="22" class="ink" font-weight="700" font-size="16">7B 微調視訊記憶體：112 GB vs 20 GB</text><rect class="accent" x="92" y="206.75" width="64" height="21.25"/><text x="86" y="222.375" class="mute" font-size="14" text-anchor="end">權重 14</text><line class="dash" x1="88" y1="217.375" x2="92" y2="217.375"/><rect class="brown" x="92" y="185.5" width="64" height="21.25"/><text x="86" y="201.125" class="mute" font-size="14" text-anchor="end">梯度 14</text><line class="dash" x1="88" y1="196.125" x2="92" y2="196.125"/><rect class="accent" x="92" y="143.0" width="64" height="42.5" opacity="0.55"/><text x="86" y="169.25" class="mute" font-size="14" text-anchor="end">Adam m 28</text><line class="dash" x1="88" y1="164.25" x2="92" y2="164.25"/><rect class="accent" x="92" y="100.5" width="64" height="42.5" opacity="0.35"/><text x="86" y="126.75" class="mute" font-size="14" text-anchor="end">Adam v 28</text><line class="dash" x1="88" y1="121.75" x2="92" y2="121.75"/><rect class="box" x="92" y="58.0" width="64" height="42.5"/><text x="86" y="84.25" class="mute" font-size="14" text-anchor="end">主權重 28</text><line class="dash" x1="88" y1="79.25" x2="92" y2="79.25"/><text x="124.0" y="46" class="ink" font-size="14" text-anchor="middle">全量 bf16 · ≈112 GB</text><text x="276.0" y="46" class="ink" font-size="14" text-anchor="middle">LoRA · ≈20 GB</text><rect class="accent" x="244" y="206.75" width="64" height="21.25"/><rect class="brown" x="244" y="197.64285714285714" width="64" height="9.107142857142858" opacity="0.75"/><text x="316" y="222" class="mute" font-size="14">基座 14</text><text x="316" y="205" class="mute" font-size="14">其餘 4–6</text><line class="dash" x1="312" y1="217" x2="308" y2="217"/><line class="dash" x1="312" y1="202" x2="308" y2="202"/><text x="8" y="250" class="mute" font-size="14">16 B/引數：2+2+4+4+4</text></svg></div>
+<figcaption><b>7B 微調的視訊記憶體賬單。</b>bf16 全量 7B：權重與梯度各 14 GB，Adam m/v 各 28 GB（fp32），加 28 GB 主權重約 112 GB；LoRA 只留 14 GB 基座，加介面卡與啟用約 18–20 GB。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼混合精度還要 fp32 主權重？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">bf16 尾數位少，直接累加小梯度會丟更新；保留 fp32 副本做引數更新再轉回 bf16，能保住數值精度，代價是每引數多 4 位元組。</p></div></details></li><li><p class="iv-follow-q"><strong>LoRA 視訊記憶體為什麼降不到很小？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">凍結的基座權重仍要常駐視訊記憶體，7B bf16 就是約 14 GB；只有把基座量化到 4-bit（QLoRA）才能把這一塊壓到幾 GB。</p></div></details></li><li><p class="iv-follow-q"><strong>gradient checkpointing 有什麼代價？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">反向時要重算前向，訓練慢約三成，且會打斷部分融合 kernel；小模型上收益不明顯，通常只在長序列或大 batch 時才開。</p></div></details></li></ol></section>
 
@@ -96,6 +96,6 @@ LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

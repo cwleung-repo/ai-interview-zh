@@ -901,8 +901,6 @@ def build_question(q: Question):
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
-{figure(q)}
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>{short_html}</p></div></details>
@@ -910,6 +908,8 @@ def build_question(q: Question):
 <details class="iv-answer"><summary>展开要点清单{ ' + 公式' if k.get('formula') else '' }</summary>
 <div class="iv-answer-body iv-prose"><ul>{points_html}</ul>{formula_html}</div></details>
 </section>
+
+{figure(q)}
 
 {follow_html}
 
@@ -1013,6 +1013,7 @@ def build_company(c: dict):
 </header>
 {notes}
 {company_figure(c)}
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">{c['nq']} 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
 <p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 {''.join(sections)}

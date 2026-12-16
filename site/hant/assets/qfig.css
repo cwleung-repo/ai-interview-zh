@@ -38,7 +38,7 @@
   background: var(--bg-surface);
   padding: 8px 8px;
   font-family: var(--font-mono);
-  font-size: .72rem;
+  font-size: .8rem;
   line-height: 1.4;
 }
 .qfig .dg-node b { display: block; color: var(--blueprint); font-size: .75rem; margin-bottom: 4px; }
@@ -110,10 +110,9 @@
 }
 @media (max-width: 640px) {
   .qfig { padding: 14px 12px 12px; }
-  .qfig .dg-flow { flex-direction: column; overflow: visible; }
-  .qfig .dg-node { flex: none; width: 100%; min-height: 0; }
-  .qfig .dg-arrow { height: 16px; }
-  .qfig .dg-arrow::before { content: "↓"; }
+  .qfig .dg-flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; overflow: visible; }
+  .qfig .dg-node { flex: none; width: auto; min-height: 0; }
+  .qfig .dg-arrow { display: none; }
   .qfig .dg-loop { grid-template-columns: 1fr; }
   .qfig .dg-bar { grid-template-columns: 96px minmax(0, 1fr) 42px; }
   .qfig .dg-matrix { grid-template-columns: 28px repeat(6, minmax(0, 1fr)); }

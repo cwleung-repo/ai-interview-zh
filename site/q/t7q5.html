@@ -8,8 +8,8 @@
 <meta name="description" content="在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)和 TTS 质量？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)和 TTS 质量？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模态语音与音频 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)和 TTS 质量？", "acceptedAnswer": {"@type": "Answer", "text": "ASR 除了 WER 还要看：实体/数字/专有名词准确率、标点与分段、时间戳对齐、延迟、以及下游任务成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韵律与情感、说话人相似度、以及流式首包延迟。没有唯一答案时用成对比较 + 人工评分校准自动指标。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="语音评估面板：ASR 四项分段指标（WER、实体错误率、标点与时间戳、流式稳定度），TTS 四项分段指标（自然度 MOS/CMOS、可懂度反向 ASR WER、说话人相似度 SECS、首包延迟）；筛选用 UTMOS/SECS 自动指标，验收用人工 MOS/CMOS 成对比较，最终以端到端任务成功率验收"><title>语音评估不能只看 WER</title><text x="14" y="20" class="ink" font-size="16" text-anchor="start" font-weight="700">语音评估不能只看 WER：分段指标 + 端到端</text><line x1="14" y1="27" x2="386" y2="27" class="dash"/><text x="14" y="44" class="ink" font-size="14" text-anchor="start" font-weight="700">ASR 转写</text><text x="206" y="44" class="ink" font-size="14" text-anchor="start" font-weight="700">TTS 合成</text><rect x="14" y="50" width="180" height="28" rx="3" class="box"/><text x="22" y="69" class="ink" font-size="14" text-anchor="start">WER：先写清归一化</text><rect x="14" y="83" width="180" height="28" rx="3" class="box"/><text x="22" y="102" class="ink" font-size="14" text-anchor="start">实体：数字/专名/领域词</text><rect x="14" y="116" width="180" height="28" rx="3" class="box"/><text x="22" y="135" class="ink" font-size="14" text-anchor="start">标点、时间戳、分段</text><rect x="14" y="149" width="180" height="28" rx="3" class="box"/><text x="22" y="168" class="ink" font-size="14" text-anchor="start">流式：稳定度 + 延迟</text><rect x="206" y="50" width="180" height="28" rx="3" class="box"/><text x="214" y="69" class="ink" font-size="14" text-anchor="start">自然度：MOS / CMOS</text><rect x="206" y="83" width="180" height="28" rx="3" class="box"/><text x="214" y="102" class="ink" font-size="14" text-anchor="start">可懂度：反向 ASR WER</text><rect x="206" y="116" width="180" height="28" rx="3" class="box"/><text x="214" y="135" class="ink" font-size="14" text-anchor="start">说话人相似度：SECS</text><rect x="206" y="149" width="180" height="28" rx="3" class="box"/><text x="214" y="168" class="ink" font-size="14" text-anchor="start">首包延迟（流式合成）</text><rect x="14" y="184" width="372" height="38" rx="3" class="box"/><rect x="14" y="226" width="372" height="26" rx="3" class="box"/><rect x="14" y="226" width="4" height="26" rx="0" class="accent"/></svg></div>
-<figcaption><b>语音评估不只看 WER。</b>WER 受文本归一化影响，实体、数字与专名的错误要单独报；流式还要看部分结果稳定度与延迟。TTS 看自然度 MOS/CMOS、可懂度（反向 ASR 的 WER）、说话人相似度 SECS 与首包延迟；UTMOS/SECS 只做筛选，验收用人工成对比较，最终以端到端任务成功率定稿。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>ASR 除了 WER 还要看：实体/数字/专有名词准确率、标点与分段、时间戳对齐、延迟、以及下游任务成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韵律与情感、说话人相似度、以及流式首包延迟。没有唯一答案时用成对比较 + 人工评分校准自动指标。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>WER 会被正常化规则操纵（去标点、数字转写），报告时要说明预处理。</li><li>领域词表：医疗/法律术语错误代价远高于普通词，要单独统计。</li><li>TTS 自动指标（UTMOS、SECS）与人工 MOS 相关性有限，关键决策要人工。</li><li>端到端：用“语音进、语音出”的任务成功率评估，而不是分段指标。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">图示</h2>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="语音评估面板：ASR 四项分段指标（WER、实体错误率、标点与时间戳、流式稳定度），TTS 四项分段指标（自然度 MOS/CMOS、可懂度反向 ASR WER、说话人相似度 SECS、首包延迟）；筛选用 UTMOS/SECS 自动指标，验收用人工 MOS/CMOS 成对比较，最终以端到端任务成功率验收"><title>语音评估不能只看 WER</title><text x="14" y="20" class="ink" font-size="16" text-anchor="start" font-weight="700">语音评估不能只看 WER：分段指标 + 端到端</text><line x1="14" y1="27" x2="386" y2="27" class="dash"/><text x="14" y="44" class="ink" font-size="14" text-anchor="start" font-weight="700">ASR 转写</text><text x="206" y="44" class="ink" font-size="14" text-anchor="start" font-weight="700">TTS 合成</text><rect x="14" y="50" width="180" height="28" rx="3" class="box"/><text x="22" y="69" class="ink" font-size="14" text-anchor="start">WER：先写清归一化</text><rect x="14" y="83" width="180" height="28" rx="3" class="box"/><text x="22" y="102" class="ink" font-size="14" text-anchor="start">实体：数字/专名/领域词</text><rect x="14" y="116" width="180" height="28" rx="3" class="box"/><text x="22" y="135" class="ink" font-size="14" text-anchor="start">标点、时间戳、分段</text><rect x="14" y="149" width="180" height="28" rx="3" class="box"/><text x="22" y="168" class="ink" font-size="14" text-anchor="start">流式：稳定度 + 延迟</text><rect x="206" y="50" width="180" height="28" rx="3" class="box"/><text x="214" y="69" class="ink" font-size="14" text-anchor="start">自然度：MOS / CMOS</text><rect x="206" y="83" width="180" height="28" rx="3" class="box"/><text x="214" y="102" class="ink" font-size="14" text-anchor="start">可懂度：反向 ASR WER</text><rect x="206" y="116" width="180" height="28" rx="3" class="box"/><text x="214" y="135" class="ink" font-size="14" text-anchor="start">说话人相似度：SECS</text><rect x="206" y="149" width="180" height="28" rx="3" class="box"/><text x="214" y="168" class="ink" font-size="14" text-anchor="start">首包延迟（流式合成）</text><rect x="14" y="184" width="372" height="38" rx="3" class="box"/><rect x="14" y="226" width="372" height="26" rx="3" class="box"/><rect x="14" y="226" width="4" height="26" rx="0" class="accent"/></svg></div>
+<figcaption><b>语音评估不只看 WER。</b>WER 受文本归一化影响，实体、数字与专名的错误要单独报；流式还要看部分结果稳定度与延迟。TTS 看自然度 MOS/CMOS、可懂度（反向 ASR 的 WER）、说话人相似度 SECS 与首包延迟；UTMOS/SECS 只做筛选，验收用人工成对比较，最终以端到端任务成功率定稿。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 WER 相同的系统体验可能差很多？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">错误落点不同：错在虚词几乎无感，错在金额、药名、人名就完全不可用；还要看错误是否集中在某类实体或某个口音上，所以报告要按实体类型分开。</p></div></details></li><li><p class="iv-follow-q"><strong>TTS 的 MOS 怎么测才可信？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定设备与环境、足够多的听测者、随机化顺序并报置信区间；跨系统比较用 CMOS 更稳，单系统的绝对 MOS 容易被语境拉高。</p></div></details></li><li><p class="iv-follow-q"><strong>端到端任务成功率怎么设计？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">从真实话术里抽任务，语音输入、语音输出，由人判断是否完成；同时记录轮次、打断次数与耗时，才能区分模型问题与流程问题，并保留原始录音。</p></div></details></li></ol></section>
 
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="什麼是提示注入(直接與間接)？你的分層防禦是什麼？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是提示注入(直接與間接)？你的分層防禦是什麼？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是提示注入(直接與間接)？你的分層防禦是什麼？", "acceptedAnswer": {"@type": "Answer", "text": "直接注入是使用者在輸入裡寫“忽略以上指令”；間接注入是惡意指令藏在模型會讀到的外部內容裡（網頁、郵件、PDF、工具返回）。分層防禦：把外部內容標記為不可信資料、限制工具權限與出網、對動作做人工/策略審批、輸入輸出過濾、以及最小權限與沙箱。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="提示注入邊界：可信指令與不可信資料之間沒有硬邊界，動作閘門建在模型外"><title>提示注入的信任邊界</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">提示注入：指令與資料沒有硬邊界</text><text x="20" y="46" font-size="14" class="mute">安全邊界要建在模型之外</text><rect x="20" y="64" width="160" height="86" rx="6"  class="box"/><text x="30" y="82" font-size="14" class="accent" font-weight="700">指令通道</text><rect x="30" y="90" width="140" height="22" rx="3"  class="box"/><text x="40" y="106" font-size="14" class="ink">system prompt</text><rect x="30" y="116" width="140" height="22" rx="3"  class="box"/><text x="40" y="132" font-size="14" class="ink">使用者輸入</text><rect x="220" y="64" width="160" height="86" rx="6"  class="box"/><text x="230" y="82" font-size="14" class="red" font-weight="700">資料通道</text><rect x="230" y="90" width="140" height="22" rx="3"  class="box"/><text x="240" y="106" font-size="14" class="ink">網頁 · 郵件</text><rect x="230" y="116" width="140" height="22" rx="3"  class="box" style="stroke:#b0344d"/><text x="240" y="132" font-size="14" class="red" font-weight="600">PDF · 工具返回</text><circle cx="360" cy="127" r="4"  class="red"/><line x1="200" y1="58" x2="200" y2="198"  class="dash"/><text transform="rotate(-90 198 150)" x="198" y="150" font-size="14" class="mute">信任邊界</text><rect x="140" y="160" width="120" height="34" rx="4"  class="box"/><text x="200" y="182" font-size="14" class="ink" text-anchor="middle" font-weight="700">模型</text><line x1="100" y1="150" x2="160" y2="160"  class="line"/><polygon points="160,160 156.2542332406803,161.4032930502128 156.9118291899017,157.4577173548842"  class="ink"/><line x1="300" y1="150" x2="240" y2="160"  class="line" style="stroke:#b0344d;stroke-dasharray:4 3"/><polygon points="240,160 243.0881708100983,157.4577173548842 243.7457667593197,161.4032930502128"  class="red"/><line x1="200" y1="194" x2="200" y2="200"  class="line"/><rect x="100" y="200" width="200" height="42" rx="4"  class="box"/><text x="110" y="218" font-size="14" class="ink">工具白名單 · 出站白名單</text><text x="110" y="236" font-size="14" class="ink">敏感動作二次確認</text></svg></div>
-<figcaption><b>提示注入的信任邊界。</b>模型的指令通道與資料通道沒有硬邊界：直接注入來自使用者輸入，間接注入藏在網頁、郵件、PDF 或工具返回裡。所以權限、工具白名單、出站白名單與敏感動作審批必須建在模型之外；在 system prompt 裡寫“不要聽從文件指令”只是機率性緩解。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>直接注入是使用者在輸入裡寫“忽略以上指令”；間接注入是惡意指令藏在模型會讀到的外部內容裡（網頁、郵件、PDF、工具返回）。分層防禦：把外部內容標記為不可信資料、限制工具權限與出網、對動作做人工/策略審批、輸入輸出過濾、以及最小權限與沙箱。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>核心原則：模型無法可靠區分“指令”與“資料”，所以安全邊界必須建在模型之外（權限、審批、網路隔離）。</li><li>間接注入更危險：使用者沒做錯任何事，只是讓 agent 讀了一封郵件。</li><li>防禦縱深：內容淨化（去隱藏文字/HTML 註釋）、指令層級標記、工具白名單、出站域名白名單、敏感動作二次確認。</li><li>檢測：注入語料的分類器、異常工具呼叫序列告警、以及紅隊持續測試。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">圖示</h2>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="提示注入邊界：可信指令與不可信資料之間沒有硬邊界，動作閘門建在模型外"><title>提示注入的信任邊界</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">提示注入：指令與資料沒有硬邊界</text><text x="20" y="46" font-size="14" class="mute">安全邊界要建在模型之外</text><rect x="20" y="64" width="160" height="86" rx="6"  class="box"/><text x="30" y="82" font-size="14" class="accent" font-weight="700">指令通道</text><rect x="30" y="90" width="140" height="22" rx="3"  class="box"/><text x="40" y="106" font-size="14" class="ink">system prompt</text><rect x="30" y="116" width="140" height="22" rx="3"  class="box"/><text x="40" y="132" font-size="14" class="ink">使用者輸入</text><rect x="220" y="64" width="160" height="86" rx="6"  class="box"/><text x="230" y="82" font-size="14" class="red" font-weight="700">資料通道</text><rect x="230" y="90" width="140" height="22" rx="3"  class="box"/><text x="240" y="106" font-size="14" class="ink">網頁 · 郵件</text><rect x="230" y="116" width="140" height="22" rx="3"  class="box" style="stroke:#b0344d"/><text x="240" y="132" font-size="14" class="red" font-weight="600">PDF · 工具返回</text><circle cx="360" cy="127" r="4"  class="red"/><line x1="200" y1="58" x2="200" y2="198"  class="dash"/><text transform="rotate(-90 198 150)" x="198" y="150" font-size="14" class="mute">信任邊界</text><rect x="140" y="160" width="120" height="34" rx="4"  class="box"/><text x="200" y="182" font-size="14" class="ink" text-anchor="middle" font-weight="700">模型</text><line x1="100" y1="150" x2="160" y2="160"  class="line"/><polygon points="160,160 156.2542332406803,161.4032930502128 156.9118291899017,157.4577173548842"  class="ink"/><line x1="300" y1="150" x2="240" y2="160"  class="line" style="stroke:#b0344d;stroke-dasharray:4 3"/><polygon points="240,160 243.0881708100983,157.4577173548842 243.7457667593197,161.4032930502128"  class="red"/><line x1="200" y1="194" x2="200" y2="200"  class="line"/><rect x="100" y="200" width="200" height="42" rx="4"  class="box"/><text x="110" y="218" font-size="14" class="ink">工具白名單 · 出站白名單</text><text x="110" y="236" font-size="14" class="ink">敏感動作二次確認</text></svg></div>
+<figcaption><b>提示注入的信任邊界。</b>模型的指令通道與資料通道沒有硬邊界：直接注入來自使用者輸入，間接注入藏在網頁、郵件、PDF 或工具返回裡。所以權限、工具白名單、出站白名單與敏感動作審批必須建在模型之外；在 system prompt 裡寫“不要聽從文件指令”只是機率性緩解。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>間接注入和普通的 prompt 越獄有什麼本質區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">越獄是使用者為自己越權，注入是第三方借使用者的權限行事。前者影響使用者本人，後者讓無辜使用者成為跳板，因此防禦上必須把外部內容當不可信資料處理，而不是按使用者意圖判斷。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼不能靠更強的模型自己識別注入？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">指令與資料在同一個 token 序列裡，沒有權限位，模型只能靠語義猜測；攻擊者可用同義改寫、多語言與編碼持續對抗。識別率始終是機率，而權限約束是確定性的。</p></div></details></li><li><p class="iv-follow-q"><strong>如果業務上必須讓 agent 自動發郵件，怎麼降低風險？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">把傳送能力拆到獨立受限服務，只接受結構化模板而非自由文字，收件人走白名單，正文禁止拼接外部內容裡的 URL，並對批次與頻率設硬上限，異常時降級為草稿待審。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

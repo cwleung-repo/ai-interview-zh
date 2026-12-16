@@ -8,8 +8,8 @@
 <meta name="description" content="你會如何評估 RAG 流水線的品質：分別評估檢索和生成？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "你會如何評估 RAG 流水線的品質：分別評估檢索和生成？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "你會如何評估 RAG 流水線的品質：分別評估檢索和生成？", "acceptedAnswer": {"@type": "Answer", "text": "檢索和生成必須分開評：檢索看 recall@k、nDCG、MRR（有沒有把正確片段找回來），生成看忠實度（答案是否被檢索內容支援）、相關性、完整性和引用正確率。端到端分數只能告訴你“壞了”，分開評才知道該修哪一段。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="RAG 評估矩陣：檢索指標與生成指標分列"><title>檢索層與生成層分開評</title><text x="200" y="20" class="ink" font-size="16" text-anchor="middle" font-weight="600">拆開評：檢索層 / 生成層</text><rect x="8" y="32" width="184" height="28" class="box"/><rect x="8" y="32" width="184" height="4" class="accent"/><text x="100" y="52" class="ink" font-size="14" text-anchor="middle">檢索：找到沒</text><rect x="208" y="32" width="184" height="28" class="box"/><rect x="208" y="32" width="184" height="4" class="brown"/><text x="300" y="52" class="ink" font-size="14" text-anchor="middle">生成：答得對沒</text><line x1="200" y1="36" x2="200" y2="190" class="dash"/><rect x="8" y="68" width="184" height="32" class="box"/><text x="16" y="89" class="ink" font-size="14" text-anchor="start">recall@k：是否召回</text><rect x="8" y="106" width="184" height="32" class="box"/><text x="16" y="127" class="ink" font-size="14" text-anchor="start">nDCG：是否排前</text><rect x="8" y="144" width="184" height="32" class="box"/><text x="16" y="165" class="ink" font-size="14" text-anchor="start">MRR：首個正確名次</text><rect x="208" y="68" width="184" height="32" class="box"/><text x="216" y="89" class="ink" font-size="14" text-anchor="start">忠實度：逐句支援</text><rect x="208" y="106" width="184" height="32" class="box"/><text x="216" y="127" class="ink" font-size="14" text-anchor="start">相關性 + 完整性</text><rect x="208" y="144" width="184" height="32" class="box"/><text x="216" y="165" class="ink" font-size="14" text-anchor="start">拒答：該說不知道</text><rect x="8" y="196" width="384" height="30" class="box"/><rect x="8" y="196" width="4" height="30" class="accent"/><text x="200" y="216" class="ink" font-size="14" text-anchor="middle">端到端分數：只報壞，不定位</text><text x="200" y="244" class="mute" font-size="14" text-anchor="middle">LLM 評委先校準；線上補行為指標</text></svg></div>
-<figcaption><b>檢索層與生成層分開評。</b>檢索看 recall@k、nDCG、MRR 與困難負樣本；生成看忠實度、相關性、完整性和拒答正確率；LLM 評委要先和人工校準。端到端分數只說明壞了，不能定位修哪一段。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>檢索和生成必須分開評：檢索看 recall@k、nDCG、MRR（有沒有把正確片段找回來），生成看忠實度（答案是否被檢索內容支援）、相關性、完整性和引用正確率。端到端分數只能告訴你“壞了”，分開評才知道該修哪一段。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>先構造帶標註的 (query，相關文件 id) 集合，哪怕只有 100–300 條，也能量化檢索改動。</li><li>生成側用 LLM-as-judge 打分 + 人工抽檢校準；忠實度要逐句對照證據，而不是整體印象。</li><li>端到端指標（答案正確率、人工透過率）用於驗收，不用於定位。</li><li>線上補：無答案率、引用點選率、使用者追問率，能反映離線集覆蓋不到的問題。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">圖示</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="RAG 評估矩陣：檢索指標與生成指標分列"><title>檢索層與生成層分開評</title><text x="200" y="20" class="ink" font-size="16" text-anchor="middle" font-weight="600">拆開評：檢索層 / 生成層</text><rect x="8" y="32" width="184" height="28" class="box"/><rect x="8" y="32" width="184" height="4" class="accent"/><text x="100" y="52" class="ink" font-size="14" text-anchor="middle">檢索：找到沒</text><rect x="208" y="32" width="184" height="28" class="box"/><rect x="208" y="32" width="184" height="4" class="brown"/><text x="300" y="52" class="ink" font-size="14" text-anchor="middle">生成：答得對沒</text><line x1="200" y1="36" x2="200" y2="190" class="dash"/><rect x="8" y="68" width="184" height="32" class="box"/><text x="16" y="89" class="ink" font-size="14" text-anchor="start">recall@k：是否召回</text><rect x="8" y="106" width="184" height="32" class="box"/><text x="16" y="127" class="ink" font-size="14" text-anchor="start">nDCG：是否排前</text><rect x="8" y="144" width="184" height="32" class="box"/><text x="16" y="165" class="ink" font-size="14" text-anchor="start">MRR：首個正確名次</text><rect x="208" y="68" width="184" height="32" class="box"/><text x="216" y="89" class="ink" font-size="14" text-anchor="start">忠實度：逐句支援</text><rect x="208" y="106" width="184" height="32" class="box"/><text x="216" y="127" class="ink" font-size="14" text-anchor="start">相關性 + 完整性</text><rect x="208" y="144" width="184" height="32" class="box"/><text x="216" y="165" class="ink" font-size="14" text-anchor="start">拒答：該說不知道</text><rect x="8" y="196" width="384" height="30" class="box"/><rect x="8" y="196" width="4" height="30" class="accent"/><text x="200" y="216" class="ink" font-size="14" text-anchor="middle">端到端分數：只報壞，不定位</text><text x="200" y="244" class="mute" font-size="14" text-anchor="middle">LLM 評委先校準；線上補行為指標</text></svg></div>
+<figcaption><b>檢索層與生成層分開評。</b>檢索看 recall@k、nDCG、MRR 與困難負樣本；生成看忠實度、相關性、完整性和拒答正確率；LLM 評委要先和人工校準。端到端分數只說明壞了，不能定位修哪一段。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>忠實度和正確性差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">忠實度只問答案是否被檢索內容支援，檢索錯了它照樣高分；正確性要拿外部事實核對。兩者一起看才能定位是檢索問題還是生成問題。</p></div></details></li><li><p class="iv-follow-q"><strong>困難負樣本怎麼造？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">從當前系統的高分結果裡挑人工判為不相關的文件，再加入近義主題和同實體不同版本的文件，專門壓住模型最愛混的邊界，數量不必多但要有代表性。</p></div></details></li><li><p class="iv-follow-q"><strong>評估集要多大才夠？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按 query 型別分層，每類幾十條就能看趨勢。關鍵是版本固定、每類都有覆蓋，而不是把總量堆到幾千卻全是一類簡單問題，那樣的分數沒有診斷價值。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

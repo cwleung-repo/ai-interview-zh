@@ -8,8 +8,8 @@
 <meta name="description" content="什麼是基準汙染(benchmark contamination)？如何防範？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是基準汙染(benchmark contamination)？如何防範？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是基準汙染(benchmark contamination)？如何防範？", "acceptedAnswer": {"@type": "Answer", "text": "基準汙染是評測題目（或近似改寫）出現在訓練資料裡，導致分數虛高。防範：訓練資料去重與 n-gram 重疊檢測、用私有/holdout 集與動態生成的題目、時間切分（訓練截止後釋出的題）、以及 canary 字串檢測。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="預訓練語料與基準題目重疊：題目、答案與翻譯版進入訓練集"><title>基準汙染的重疊區</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">汙染：基準題漏進了訓練集</text><text x="20" y="46" font-size="14" class="mute">分數虛高，不等於能力提升</text><rect x="24" y="72" width="212" height="96" rx="8"  class="box"/><rect x="168" y="88" width="208" height="84" rx="8"  class="box"/><rect x="168" y="88" width="68" height="80" rx="0"  class="red" style="stroke:#b0344d;stroke-dasharray:4 3;stroke-width:1" opacity="0.16"/><text x="34" y="92" font-size="14" class="ink" font-weight="700">預訓練語料</text><text x="366" y="106" font-size="14" class="ink" text-anchor="end" font-weight="700">基準題目</text><text x="202" y="106" font-size="14" class="red" text-anchor="middle" font-weight="600">題目</text><text x="202" y="124" font-size="14" class="red" text-anchor="middle" font-weight="600">答案</text><text x="202" y="142" font-size="14" class="red" text-anchor="middle" font-weight="600">翻譯</text><text x="202" y="162" font-size="14" class="red" text-anchor="middle">重疊</text><rect x="20" y="184" width="120" height="28" rx="4"  class="box"/><text x="80.0" y="203.0" font-size="14" class="ink" text-anchor="middle">13-gram 重疊</text><rect x="148" y="184" width="96" height="28" rx="4"  class="box"/><text x="196.0" y="203.0" font-size="14" class="ink" text-anchor="middle">嵌入相似</text><rect x="252" y="184" width="112" height="28" rx="4"  class="box"/><text x="308.0" y="203.0" font-size="14" class="ink" text-anchor="middle">背題探測</text><rect x="20" y="220" width="96" height="28" rx="4"  class="box"/><text x="68.0" y="239.0" font-size="14" class="ink" text-anchor="middle">時間切分</text><rect x="124" y="220" width="128" height="28" rx="4"  class="box"/><text x="188.0" y="239.0" font-size="14" class="ink" text-anchor="middle">私有 holdout</text><rect x="260" y="220" width="108" height="28" rx="4"  class="box"/><text x="314.0" y="239.0" font-size="14" class="ink" text-anchor="middle">canary 檢測</text></svg></div>
-<figcaption><b>基準汙染的重疊區。</b>汙染是題目、答案或翻譯版進入預訓練語料，分數因此虛高。用 13-gram 重疊、嵌入相似度和背題探測檢查；用訓練截止後的時間切分、私有 holdout 與 canary 字串防範，報告分數時附上檢查結論。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>基準汙染是評測題目（或近似改寫）出現在訓練資料裡，導致分數虛高。防範：訓練資料去重與 n-gram 重疊檢測、用私有/holdout 集與動態生成的題目、時間切分（訓練截止後釋出的題）、以及 canary 字串檢測。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>常見形式：題目原文、答案、以及中文翻譯版進入預訓練語料。</li><li>檢測：13-gram 重疊、嵌入相似度、以及對模型做“背題”探測（給題目前半句看能否補全）。</li><li>報告分數時要說明汙染檢查結果，尤其是公開榜單。</li><li>自建評估集要保持私密，避免被下一代模型訓練吸收。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">圖示</h2>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="預訓練語料與基準題目重疊：題目、答案與翻譯版進入訓練集"><title>基準汙染的重疊區</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">汙染：基準題漏進了訓練集</text><text x="20" y="46" font-size="14" class="mute">分數虛高，不等於能力提升</text><rect x="24" y="72" width="212" height="96" rx="8"  class="box"/><rect x="168" y="88" width="208" height="84" rx="8"  class="box"/><rect x="168" y="88" width="68" height="80" rx="0"  class="red" style="stroke:#b0344d;stroke-dasharray:4 3;stroke-width:1" opacity="0.16"/><text x="34" y="92" font-size="14" class="ink" font-weight="700">預訓練語料</text><text x="366" y="106" font-size="14" class="ink" text-anchor="end" font-weight="700">基準題目</text><text x="202" y="106" font-size="14" class="red" text-anchor="middle" font-weight="600">題目</text><text x="202" y="124" font-size="14" class="red" text-anchor="middle" font-weight="600">答案</text><text x="202" y="142" font-size="14" class="red" text-anchor="middle" font-weight="600">翻譯</text><text x="202" y="162" font-size="14" class="red" text-anchor="middle">重疊</text><rect x="20" y="184" width="120" height="28" rx="4"  class="box"/><text x="80.0" y="203.0" font-size="14" class="ink" text-anchor="middle">13-gram 重疊</text><rect x="148" y="184" width="96" height="28" rx="4"  class="box"/><text x="196.0" y="203.0" font-size="14" class="ink" text-anchor="middle">嵌入相似</text><rect x="252" y="184" width="112" height="28" rx="4"  class="box"/><text x="308.0" y="203.0" font-size="14" class="ink" text-anchor="middle">背題探測</text><rect x="20" y="220" width="96" height="28" rx="4"  class="box"/><text x="68.0" y="239.0" font-size="14" class="ink" text-anchor="middle">時間切分</text><rect x="124" y="220" width="128" height="28" rx="4"  class="box"/><text x="188.0" y="239.0" font-size="14" class="ink" text-anchor="middle">私有 holdout</text><rect x="260" y="220" width="108" height="28" rx="4"  class="box"/><text x="314.0" y="239.0" font-size="14" class="ink" text-anchor="middle">canary 檢測</text></svg></div>
+<figcaption><b>基準汙染的重疊區。</b>汙染是題目、答案或翻譯版進入預訓練語料，分數因此虛高。用 13-gram 重疊、嵌入相似度和背題探測檢查；用訓練截止後的時間切分、私有 holdout 與 canary 字串防範，報告分數時附上檢查結論。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>n-gram 重疊為什麼用 13-gram？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">短 n-gram 會大量誤報，常見短語到處都有；13-gram 足夠長，能區分真實複製與巧合，同時仍抓得到大段照抄的題目與解答。</p></div></details></li><li><p class="iv-follow-q"><strong>模型答對但換了數字就答錯說明什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">說明它靠記憶而非推理：原題的數字與答案被繫結，改數字後無法重新計算。這是汙染的強訊號，也可能是訓練資料裡題型過於單一。要同時查語料配比與題型覆蓋。</p></div></details></li><li><p class="iv-follow-q"><strong>私有評估集會洩露嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會，透過日誌、標註外包與模型輸出反推都可能洩露；要限定訪問、脫敏日誌、分批使用，並假設它終將洩露而提前準備替補題集。替補集要提前標好，洩露後再補來不及。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

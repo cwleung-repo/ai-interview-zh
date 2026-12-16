@@ -8,8 +8,8 @@
 <meta name="description" content="设计一个 LLM-as-judge 评估。它有哪些已知偏差？如何校正？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个 LLM-as-judge 评估。它有哪些已知偏差？如何校正？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "评估与可观测性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个 LLM-as-judge 评估。它有哪些已知偏差？如何校正？", "acceptedAnswer": {"@type": "Answer", "text": "LLM-as-judge 是用强模型按评分标准给输出打分或做 pairwise 比较。已知偏差：位置偏置、长度偏置、自我偏好（偏好同族模型）、格式/谄媚偏置、以及标准模糊导致的方差。校正靠交换位置、长度归一、多评委集成、给出细粒度 rubric 与参考答案、并用人工标注校准。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="LLM-as-judge 三类偏差与校正对照表"><title>judge 偏差与校正对照</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">judge 的三类偏差</text><text x="20" y="46" font-size="14" class="mute">分数不是真值：换位、分层、跨家族</text><rect x="20" y="62" width="84" height="26" rx="0"  class="accent"/><rect x="104" y="62" width="146" height="26" rx="0"  class="accent"/><rect x="250" y="62" width="130" height="26" rx="0"  class="accent"/><text x="28" y="80" font-size="14" font-weight="700" fill="#fff">偏差</text><text x="112" y="80" font-size="14" font-weight="700" fill="#fff">症状</text><text x="258" y="80" font-size="14" font-weight="700" fill="#fff">校正</text><rect x="20" y="88" width="360" height="99" rx="0"  class="box"/><line x1="20" y1="121" x2="380" y2="121"  class="line"/><line x1="20" y1="154" x2="380" y2="154"  class="line"/><text x="28" y="110" font-size="14" class="ink" font-weight="600">位置偏置</text><text x="112" y="110" font-size="14" class="ink">偏好先出现的 A</text><text x="258" y="110" font-size="14" class="accent" font-weight="600">交换 A/B 取均值</text><text x="28" y="143" font-size="14" class="ink" font-weight="600">长度偏置</text><text x="112" y="143" font-size="14" class="ink">把啰嗦当细致</text><text x="258" y="143" font-size="14" class="accent" font-weight="600">长度分层比较</text><text x="28" y="176" font-size="14" class="ink" font-weight="600">自我偏好</text><text x="112" y="176" font-size="14" class="ink">偏向同族措辞</text><text x="258" y="176" font-size="14" class="accent" font-weight="600">跨家族评委集成</text><rect x="20" y="198" width="360" height="48" rx="4"  class="box"/></svg></div>
-<figcaption><b>judge 偏差与校正对照。</b>judge 分数不是真值。位置偏置用交换 A/B 取均值校正，长度偏置用长度分层比较，自我偏好用跨家族评委集成；上线前用人工标注算一致率或 Cohen's kappa，空答案、截断和被评文本里的指令都要单独测。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>LLM-as-judge 是用强模型按评分标准给输出打分或做 pairwise 比较。已知偏差：位置偏置、长度偏置、自我偏好（偏好同族模型）、格式/谄媚偏置、以及标准模糊导致的方差。校正靠交换位置、长度归一、多评委集成、给出细粒度 rubric 与参考答案、并用人工标注校准。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>pairwise 比 absolute 打分更稳；必须随机交换 A/B 位置并统计一致性。</li><li>rubric 要可观察（“是否引用了给定文档”），避免“回答得好不好”这种主观维度。</li><li>用 Cohen&#x27;s kappa / 与人工的一致率验证评委，而不是假设它可信。</li><li>成本：评委调用也是 token，离线评估要缓存；在线只能抽样。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">图示</h2>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="LLM-as-judge 三类偏差与校正对照表"><title>judge 偏差与校正对照</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">judge 的三类偏差</text><text x="20" y="46" font-size="14" class="mute">分数不是真值：换位、分层、跨家族</text><rect x="20" y="62" width="84" height="26" rx="0"  class="accent"/><rect x="104" y="62" width="146" height="26" rx="0"  class="accent"/><rect x="250" y="62" width="130" height="26" rx="0"  class="accent"/><text x="28" y="80" font-size="14" font-weight="700" fill="#fff">偏差</text><text x="112" y="80" font-size="14" font-weight="700" fill="#fff">症状</text><text x="258" y="80" font-size="14" font-weight="700" fill="#fff">校正</text><rect x="20" y="88" width="360" height="99" rx="0"  class="box"/><line x1="20" y1="121" x2="380" y2="121"  class="line"/><line x1="20" y1="154" x2="380" y2="154"  class="line"/><text x="28" y="110" font-size="14" class="ink" font-weight="600">位置偏置</text><text x="112" y="110" font-size="14" class="ink">偏好先出现的 A</text><text x="258" y="110" font-size="14" class="accent" font-weight="600">交换 A/B 取均值</text><text x="28" y="143" font-size="14" class="ink" font-weight="600">长度偏置</text><text x="112" y="143" font-size="14" class="ink">把啰嗦当细致</text><text x="258" y="143" font-size="14" class="accent" font-weight="600">长度分层比较</text><text x="28" y="176" font-size="14" class="ink" font-weight="600">自我偏好</text><text x="112" y="176" font-size="14" class="ink">偏向同族措辞</text><text x="258" y="176" font-size="14" class="accent" font-weight="600">跨家族评委集成</text><rect x="20" y="198" width="360" height="48" rx="4"  class="box"/></svg></div>
+<figcaption><b>judge 偏差与校正对照。</b>judge 分数不是真值。位置偏置用交换 A/B 取均值校正，长度偏置用长度分层比较，自我偏好用跨家族评委集成；上线前用人工标注算一致率或 Cohen's kappa，空答案、截断和被评文本里的指令都要单独测。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么评委会有自我偏好？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">评委在预训练与对齐中见到的同族输出更多，措辞与结构更「顺眼」，于是把熟悉度误当成质量。用不同家族的评委集成，或在 rubric 里明确风格中性，能削掉一部分。</p></div></details></li><li><p class="iv-follow-q"><strong>pairwise 的结果怎么汇总？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用 Bradley-Terry 或 Elo 把两两胜负拟合成全局排名，并给出置信区间；样本少时排名不稳，需要保证每条对比被多次、换位地评。</p></div></details></li><li><p class="iv-follow-q"><strong>评委能不能替代人工评估？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能作为唯一依据。它能做高通量筛选与回归告警，但标准模糊、主观维度以及对抗性输出上仍需人工抽检与仲裁，那正是评委最不可靠的地方。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

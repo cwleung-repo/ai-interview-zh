@@ -8,8 +8,8 @@
 <meta name="description" content="為面向消費者的助手設計護欄。輸入過濾、輸出過濾，還是兩者都用？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為面向消費者的助手設計護欄。輸入過濾、輸出過濾，還是兩者都用？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為面向消費者的助手設計護欄。輸入過濾、輸出過濾，還是兩者都用？", "acceptedAnswer": {"@type": "Answer", "text": "兩者都要，但職責不同：輸入過濾攔已知攻擊與高風險意圖（成本低、可攔截明顯越權），輸出過濾攔實際生成的違規內容與洩露（最後一道閘）。再疊加策略模型、工具權限控制與人工升級，才是完整護欄。"}}]}</script></head>
@@ -45,6 +45,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
 
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>兩者都要，但職責不同：輸入過濾攔已知攻擊與高風險意圖（成本低、可攔截明顯越權），輸出過濾攔實際生成的違規內容與洩露（最後一道閘）。再疊加策略模型、工具權限控制與人工升級，才是完整護欄。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>兩側職責不同</h3><p>輸入過濾便宜，能在花算力之前攔住明顯越權與已知攻擊，但它只能看意圖，看不到模型最終會說什麼。輸出過濾看實際生成內容，是最後一道閘，可此時算力已經花掉，而且攔不住工具呼叫這類副作用。兩者是不同層，不是二選一。判斷標準是：這個風險能不能在花錢之前被擋住。</p><h3>輸入側做什麼</h3><p>注入與越獄分類器、PII 與憑證檢測、速率限制、把外部內容標記為不可信資料。輸入側的原則是寧可放行、交給後層，因為誤殺直接傷害正常使用者，而漏放還有輸出側兜底。閾值要按場景分層，不能全域性一個數。否則業務方會因為誤殺太多而要求整體關掉護欄，護欄就白做了。</p><h3>輸出側做什麼</h3><p>安全分類、PII 脫敏、引用與格式校驗、敏感動作引數檢查。流式輸出要按句或固定視窗邊生成邊檢查，命中就截斷並替換，不能等全文生成完再判。工具呼叫引數同樣要過檢查，那是很多人忽略的“輸出”。工具引數檢查往往比文字檢查更能攔住真實危害，因為危害常發生在動作而不是措辭上。</p><h3>為什麼不能只做一側</h3><p>只做輸入，編碼、多語言、多輪誘導都能繞；只做輸出，成本高、延遲大，而且無法阻止已經發生的副作用，比如郵件已發出、轉賬已完成。兩側加權限控制再加人工複審，才是完整護欄。缺任何一環，剩下的環都會被當成唯一防線去承壓，直到它單獨失效，而這正是事故的常見形態。</p><h3>調參與度量</h3><p>閾值要同時看誤拒率與漏放率，並按場景分層：閒聊可以寬鬆，醫療、金融、未成年人場景要收緊並接危機干預。護欄的代價要用正常請求透過率量化，否則上線後被業務方整體關掉，等於沒有。分層要落在可按租戶灰度的配置裡，而不是只寫在設計文件裡，否則沒人會執行。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>輸入側：分類器 + 規則（PII、注入特徵）+ 速率限制；誤殺要可控。</li><li>輸出側：安全分類、PII 脫敏、引用校驗、格式校驗；流式輸出要邊生成邊檢查。</li><li>護欄會損失有用性，要用誤拒率與漏放率共同調閾值。</li><li>面向消費者的產品還要考慮年齡、地區合規與危機干預（自傷/暴力）。</li></ul></div></details>
+</section>
+
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="護欄兩側閘門：輸入過濾與輸出過濾夾住模型，閾值分別看誤拒率和漏放率"><title>護欄的兩側閘門</title>
@@ -59,14 +67,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>護欄的兩側閘門。</b>輸入過濾攔已知攻擊與高風險意圖，輸出過濾攔實際生成的違規內容和洩露；再疊加策略模型、工具權限和人工升級，閾值同時看誤拒率與漏放率。</figcaption>
 </figure>
-
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>兩者都要，但職責不同：輸入過濾攔已知攻擊與高風險意圖（成本低、可攔截明顯越權），輸出過濾攔實際生成的違規內容與洩露（最後一道閘）。再疊加策略模型、工具權限控制與人工升級，才是完整護欄。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>兩側職責不同</h3><p>輸入過濾便宜，能在花算力之前攔住明顯越權與已知攻擊，但它只能看意圖，看不到模型最終會說什麼。輸出過濾看實際生成內容，是最後一道閘，可此時算力已經花掉，而且攔不住工具呼叫這類副作用。兩者是不同層，不是二選一。判斷標準是：這個風險能不能在花錢之前被擋住。</p><h3>輸入側做什麼</h3><p>注入與越獄分類器、PII 與憑證檢測、速率限制、把外部內容標記為不可信資料。輸入側的原則是寧可放行、交給後層，因為誤殺直接傷害正常使用者，而漏放還有輸出側兜底。閾值要按場景分層，不能全域性一個數。否則業務方會因為誤殺太多而要求整體關掉護欄，護欄就白做了。</p><h3>輸出側做什麼</h3><p>安全分類、PII 脫敏、引用與格式校驗、敏感動作引數檢查。流式輸出要按句或固定視窗邊生成邊檢查，命中就截斷並替換，不能等全文生成完再判。工具呼叫引數同樣要過檢查，那是很多人忽略的“輸出”。工具引數檢查往往比文字檢查更能攔住真實危害，因為危害常發生在動作而不是措辭上。</p><h3>為什麼不能只做一側</h3><p>只做輸入，編碼、多語言、多輪誘導都能繞；只做輸出，成本高、延遲大，而且無法阻止已經發生的副作用，比如郵件已發出、轉賬已完成。兩側加權限控制再加人工複審，才是完整護欄。缺任何一環，剩下的環都會被當成唯一防線去承壓，直到它單獨失效，而這正是事故的常見形態。</p><h3>調參與度量</h3><p>閾值要同時看誤拒率與漏放率，並按場景分層：閒聊可以寬鬆，醫療、金融、未成年人場景要收緊並接危機干預。護欄的代價要用正常請求透過率量化，否則上線後被業務方整體關掉，等於沒有。分層要落在可按租戶灰度的配置裡，而不是只寫在設計文件裡，否則沒人會執行。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>輸入側：分類器 + 規則（PII、注入特徵）+ 速率限制；誤殺要可控。</li><li>輸出側：安全分類、PII 脫敏、引用校驗、格式校驗；流式輸出要邊生成邊檢查。</li><li>護欄會損失有用性，要用誤拒率與漏放率共同調閾值。</li><li>面向消費者的產品還要考慮年齡、地區合規與危機干預（自傷/暴力）。</li></ul></div></details>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>流式輸出怎麼做輸出過濾？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按句或固定視窗增量判定，命中即截斷並替換為安全話術，同時清空已傳送緩衝；不能等全文，否則使用者已經看到違規字首，撤回也來不及。</p></div></details></li><li><p class="iv-follow-q"><strong>誤拒率和漏放率怎麼權衡？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先按危害定漏放的硬上限，再在滿足上限的閾值區間裡選誤拒最低的點；高風險場景可加人工複核，把誤拒成本轉移到流程而不是模型。</p></div></details></li><li><p class="iv-follow-q"><strong>護欄會不會讓模型變得沒用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會，如果只在輸入側加硬規則。做法是把策略放在輸出側與工具權限上，讓正常請求儘量走通，邊界案例走升級流程而不是硬拒，否則使用者會用腳投票。</p></div></details></li></ol></section>
 
@@ -104,6 +104,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

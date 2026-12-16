@@ -8,8 +8,8 @@
 <meta name="description" content="工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 schema？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 schema？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 schema？", "acceptedAnswer": {"@type": "Answer", "text": "當工具多到模型選錯、或 schema 撐爆上下文時就算太多——經驗上單次可見工具超過 20–30 個，選擇準確率明顯下降。設計上要：名字動詞開頭、描述寫清何時用/不用、引數少而扁平、返回結果精簡且結構化、按任務動態裁剪工具集。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="工具 schema 前後對比：合併的萬能 order 工具與拆開的 get_order / cancel_order；頂部標出 20–50 個可見工具的經驗區間，Anthropic 文件拐點 30–50，隨模型與相似度變化、無公開硬閾值" font-family="Menlo, monospace"><title>工具太多與 schema 拆分</title><text x="10" y="17" font-size="16" class="ink" font-weight="600">工具 schema：合併 vs 拆分</text><rect x="10" y="26" width="150" height="24" rx="3" class="box"/><text x="85" y="43" font-size="14" class="accent" text-anchor="middle" font-weight="600">20–50 可見工具</text><text x="170" y="36" font-size="14" class="mute">Anthropic 拐點 30–50</text><text x="170" y="53" font-size="14" class="mute">模型/相似度相關，無硬閾值</text><rect x="10" y="58" width="380" height="74" rx="3" class="dash"/><text x="20" y="78" font-size="14" class="red" font-weight="600">✗ 合併：一個萬能工具</text><text x="20" y="100" font-size="14" class="ink">order(action: str, id)</text><text x="20" y="122" font-size="14" class="red">desc「訂單相關都接」→ 5 個動作共用，只能猜</text><polygon class="accent" points="200,144 196,135 204,135"/><rect x="10" y="146" width="380" height="100" rx="3" class="box"/><text x="20" y="164" font-size="14" class="accent" font-weight="600">✓ 拆分：兩個動詞工具</text><text x="212" y="185" font-size="14" class="mute">僅查；不要用於取消</text><line x1="20" y1="195" x2="380" y2="195" class="dash"/><text x="212" y="211" font-size="14" class="mute">僅取消；不要用於查詢</text></svg></div>
-<figcaption><b>工具太多與 schema 拆分。</b>工具太多有兩個症狀：選錯工具的比例上升，schema 本身擠佔上下文。經驗區間是單次可見 20–50 個工具，Anthropic 文件的拐點在 30–50，隨模型與工具相似度變化，沒有公開硬閾值。設計上：一個動作一個工具、名字動詞開頭、引數用 enum 收斂、描述寫清「不要用於」什麼、同義入口只留一個。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>當工具多到模型選錯、或 schema 撐爆上下文時就算太多——經驗上單次可見工具超過 20–30 個，選擇準確率明顯下降。設計上要：名字動詞開頭、描述寫清何時用/不用、引數少而扁平、返回結果精簡且結構化、按任務動態裁剪工具集。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>一個工具只做一件事；把“查詢+修改”合成一個工具會讓模型誤用。</li><li>描述裡給正例和反例（“僅在使用者要取消訂單時使用，不要用於查詢狀態”）。</li><li>引數用 enum/範圍約束，避免自由文字；必填項越少越好。</li><li>工具多時用分層/檢索：先讓模型選工具組，再暴露組內工具；或按角色配置工具白名單。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">圖示</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="工具 schema 前後對比：合併的萬能 order 工具與拆開的 get_order / cancel_order；頂部標出 20–50 個可見工具的經驗區間，Anthropic 文件拐點 30–50，隨模型與相似度變化、無公開硬閾值" font-family="Menlo, monospace"><title>工具太多與 schema 拆分</title><text x="10" y="17" font-size="16" class="ink" font-weight="600">工具 schema：合併 vs 拆分</text><rect x="10" y="26" width="150" height="24" rx="3" class="box"/><text x="85" y="43" font-size="14" class="accent" text-anchor="middle" font-weight="600">20–50 可見工具</text><text x="170" y="36" font-size="14" class="mute">Anthropic 拐點 30–50</text><text x="170" y="53" font-size="14" class="mute">模型/相似度相關，無硬閾值</text><rect x="10" y="58" width="380" height="74" rx="3" class="dash"/><text x="20" y="78" font-size="14" class="red" font-weight="600">✗ 合併：一個萬能工具</text><text x="20" y="100" font-size="14" class="ink">order(action: str, id)</text><text x="20" y="122" font-size="14" class="red">desc「訂單相關都接」→ 5 個動作共用，只能猜</text><polygon class="accent" points="200,144 196,135 204,135"/><rect x="10" y="146" width="380" height="100" rx="3" class="box"/><text x="20" y="164" font-size="14" class="accent" font-weight="600">✓ 拆分：兩個動詞工具</text><text x="212" y="185" font-size="14" class="mute">僅查；不要用於取消</text><line x1="20" y1="195" x2="380" y2="195" class="dash"/><text x="212" y="211" font-size="14" class="mute">僅取消；不要用於查詢</text></svg></div>
+<figcaption><b>工具太多與 schema 拆分。</b>工具太多有兩個症狀：選錯工具的比例上升，schema 本身擠佔上下文。經驗區間是單次可見 20–50 個工具，Anthropic 文件的拐點在 30–50，隨模型與工具相似度變化，沒有公開硬閾值。設計上：一個動作一個工具、名字動詞開頭、引數用 enum 收斂、描述寫清「不要用於」什麼、同義入口只留一個。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>工具描述該寫多長？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">夠區分即可：一句用途、一句何時不用、關鍵引數含義。過長會擠上下文，模型也抓不住重點，把最重要的限制條件寫在前兩句裡，別埋在末尾。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼不該把查詢和修改合到一個工具？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">副作用和權限不同，模型會混淆意圖，審批與審計也無法落到具體動作。拆開才能分級管控：查詢可以放行，修改必須走校驗或人工確認。</p></div></details></li><li><p class="iv-follow-q"><strong>工具很多時怎麼讓模型選對？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先路由到工具組再暴露組內清單，或按任務裁剪可見工具。關鍵是每次只讓它面對能區分的少數選項，而不是把全量清單塞進去，讓它自己排除。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

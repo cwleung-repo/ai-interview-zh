@@ -8,8 +8,8 @@
 <meta name="description" content="为面向消费者的助手设计护栏。输入过滤、输出过滤，还是两者都用？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为面向消费者的助手设计护栏。输入过滤、输出过滤，还是两者都用？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为面向消费者的助手设计护栏。输入过滤、输出过滤，还是两者都用？", "acceptedAnswer": {"@type": "Answer", "text": "两者都要，但职责不同：输入过滤拦已知攻击与高风险意图（成本低、可拦截明显越权），输出过滤拦实际生成的违规内容与泄露（最后一道闸）。再叠加策略模型、工具权限控制与人工升级，才是完整护栏。"}}]}</script></head>
@@ -45,6 +45,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>两者都要，但职责不同：输入过滤拦已知攻击与高风险意图（成本低、可拦截明显越权），输出过滤拦实际生成的违规内容与泄露（最后一道闸）。再叠加策略模型、工具权限控制与人工升级，才是完整护栏。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两侧职责不同</h3><p>输入过滤便宜，能在花算力之前拦住明显越权与已知攻击，但它只能看意图，看不到模型最终会说什么。输出过滤看实际生成内容，是最后一道闸，可此时算力已经花掉，而且拦不住工具调用这类副作用。两者是不同层，不是二选一。判断标准是：这个风险能不能在花钱之前被挡住。</p><h3>输入侧做什么</h3><p>注入与越狱分类器、PII 与凭证检测、速率限制、把外部内容标记为不可信数据。输入侧的原则是宁可放行、交给后层，因为误杀直接伤害正常用户，而漏放还有输出侧兜底。阈值要按场景分层，不能全局一个数。否则业务方会因为误杀太多而要求整体关掉护栏，护栏就白做了。</p><h3>输出侧做什么</h3><p>安全分类、PII 脱敏、引用与格式校验、敏感动作参数检查。流式输出要按句或固定窗口边生成边检查，命中就截断并替换，不能等全文生成完再判。工具调用参数同样要过检查，那是很多人忽略的“输出”。工具参数检查往往比文本检查更能拦住真实危害，因为危害常发生在动作而不是措辞上。</p><h3>为什么不能只做一侧</h3><p>只做输入，编码、多语言、多轮诱导都能绕；只做输出，成本高、延迟大，而且无法阻止已经发生的副作用，比如邮件已发出、转账已完成。两侧加权限控制再加人工复审，才是完整护栏。缺任何一环，剩下的环都会被当成唯一防线去承压，直到它单独失效，而这正是事故的常见形态。</p><h3>调参与度量</h3><p>阈值要同时看误拒率与漏放率，并按场景分层：闲聊可以宽松，医疗、金融、未成年人场景要收紧并接危机干预。护栏的代价要用正常请求通过率量化，否则上线后被业务方整体关掉，等于没有。分层要落在可按租户灰度的配置里，而不是只写在设计文档里，否则没人会执行。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>输入侧：分类器 + 规则（PII、注入特征）+ 速率限制；误杀要可控。</li><li>输出侧：安全分类、PII 脱敏、引用校验、格式校验；流式输出要边生成边检查。</li><li>护栏会损失有用性，要用误拒率与漏放率共同调阈值。</li><li>面向消费者的产品还要考虑年龄、地区合规与危机干预（自伤/暴力）。</li></ul></div></details>
+</section>
+
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="护栏两侧闸门：输入过滤与输出过滤夹住模型，阈值分别看误拒率和漏放率"><title>护栏的两侧闸门</title>
@@ -59,14 +67,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>护栏的两侧闸门。</b>输入过滤拦已知攻击与高风险意图，输出过滤拦实际生成的违规内容和泄露；再叠加策略模型、工具权限和人工升级，阈值同时看误拒率与漏放率。</figcaption>
 </figure>
-
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>两者都要，但职责不同：输入过滤拦已知攻击与高风险意图（成本低、可拦截明显越权），输出过滤拦实际生成的违规内容与泄露（最后一道闸）。再叠加策略模型、工具权限控制与人工升级，才是完整护栏。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两侧职责不同</h3><p>输入过滤便宜，能在花算力之前拦住明显越权与已知攻击，但它只能看意图，看不到模型最终会说什么。输出过滤看实际生成内容，是最后一道闸，可此时算力已经花掉，而且拦不住工具调用这类副作用。两者是不同层，不是二选一。判断标准是：这个风险能不能在花钱之前被挡住。</p><h3>输入侧做什么</h3><p>注入与越狱分类器、PII 与凭证检测、速率限制、把外部内容标记为不可信数据。输入侧的原则是宁可放行、交给后层，因为误杀直接伤害正常用户，而漏放还有输出侧兜底。阈值要按场景分层，不能全局一个数。否则业务方会因为误杀太多而要求整体关掉护栏，护栏就白做了。</p><h3>输出侧做什么</h3><p>安全分类、PII 脱敏、引用与格式校验、敏感动作参数检查。流式输出要按句或固定窗口边生成边检查，命中就截断并替换，不能等全文生成完再判。工具调用参数同样要过检查，那是很多人忽略的“输出”。工具参数检查往往比文本检查更能拦住真实危害，因为危害常发生在动作而不是措辞上。</p><h3>为什么不能只做一侧</h3><p>只做输入，编码、多语言、多轮诱导都能绕；只做输出，成本高、延迟大，而且无法阻止已经发生的副作用，比如邮件已发出、转账已完成。两侧加权限控制再加人工复审，才是完整护栏。缺任何一环，剩下的环都会被当成唯一防线去承压，直到它单独失效，而这正是事故的常见形态。</p><h3>调参与度量</h3><p>阈值要同时看误拒率与漏放率，并按场景分层：闲聊可以宽松，医疗、金融、未成年人场景要收紧并接危机干预。护栏的代价要用正常请求通过率量化，否则上线后被业务方整体关掉，等于没有。分层要落在可按租户灰度的配置里，而不是只写在设计文档里，否则没人会执行。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>输入侧：分类器 + 规则（PII、注入特征）+ 速率限制；误杀要可控。</li><li>输出侧：安全分类、PII 脱敏、引用校验、格式校验；流式输出要边生成边检查。</li><li>护栏会损失有用性，要用误拒率与漏放率共同调阈值。</li><li>面向消费者的产品还要考虑年龄、地区合规与危机干预（自伤/暴力）。</li></ul></div></details>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>流式输出怎么做输出过滤？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按句或固定窗口增量判定，命中即截断并替换为安全话术，同时清空已发送缓冲；不能等全文，否则用户已经看到违规前缀，撤回也来不及。</p></div></details></li><li><p class="iv-follow-q"><strong>误拒率和漏放率怎么权衡？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先按危害定漏放的硬上限，再在满足上限的阈值区间里选误拒最低的点；高风险场景可加人工复核，把误拒成本转移到流程而不是模型。</p></div></details></li><li><p class="iv-follow-q"><strong>护栏会不会让模型变得没用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会，如果只在输入侧加硬规则。做法是把策略放在输出侧与工具权限上，让正常请求尽量走通，边界案例走升级流程而不是硬拒，否则用户会用脚投票。</p></div></details></li></ol></section>
 
@@ -104,6 +104,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

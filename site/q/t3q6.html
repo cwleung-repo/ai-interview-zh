@@ -8,8 +8,8 @@
 <meta name="description" content="为长时间运行的 agent 设计记忆：存什么、存在哪里、如何检索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为长时间运行的 agent 设计记忆：存什么、存在哪里、如何检索？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为长时间运行的 agent 设计记忆：存什么、存在哪里、如何检索？", "acceptedAnswer": {"@type": "Answer", "text": "记忆分三层：工作记忆（当前上下文窗口）、情节记忆（历史会话摘要与事件）、语义记忆（抽取的事实/偏好，存向量库或 KV）。存“对未来决策有用且稳定”的内容，写入时去重与置信度打分，检索时按相关性 + 时间衰减召回，并允许用户查看/删除。"}}]}</script></head>
@@ -45,6 +45,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>记忆分三层：工作记忆（当前上下文窗口）、情节记忆（历史会话摘要与事件）、语义记忆（抽取的事实/偏好，存向量库或 KV）。存“对未来决策有用且稳定”的内容，写入时去重与置信度打分，检索时按相关性 + 时间衰减召回，并允许用户查看/删除。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三层各管什么</h3><p>工作记忆就是当前上下文窗口，容量有限、随会话消失；情节记忆是历史会话的摘要与关键事件，用来回答上次我们改了什么；语义记忆是从交互中抽出的事实与偏好，通常存成键值或向量。三层的写入频率和生命周期完全不同，混成一个库会让短期噪声污染长期事实，而且删除时无法只删其中一层。</p><h3>写什么</h3><p>只写对未来决策有用且相对稳定的内容：用户偏好、已确认的约束、任务结论。按事件触发写入比每轮都写干净得多，比如任务完成、用户纠正、明确要求记住。写入前要去重并与已有记忆比对，冲突时带时间戳和来源，否则同一件事会存出几个互相矛盾的版本，后续召回时无法判断该信哪一条。</p><h3>怎么取</h3><p>召回要综合相关性、重要性和时间衰减：旧的偏好可能仍然有效，但旧的任务状态通常已经过期。注入要有预算上限，只取少量高置信条目，而不是把所有命中都塞进上下文。检索分数接近时宁可不注入，也不要注入互相矛盾的记忆，因为模型没有依据判断该信哪一条，行为会变得不可复现。</p><h3>冲突与遗忘</h3><p>同一事实出现新版本时按时间和来源覆盖旧值，并保留历史版本以便回滚。要有 TTL 和显式遗忘机制，否则错误记忆会永久影响行为，而且越用越像真的。用户必须能查看、纠正和删除自己的记忆，这是合规要求也是质量要求，缺了它记忆就是个黑箱，用户也就不会信任它记住的东西。</p><h3>常见故障</h3><p>最危险的是记忆污染：一次错误的摘要被写入后，后续每轮都基于错误前提，而且看起来很有依据。其次是隐私泄露，跨用户共享记忆库、或把敏感字段写进可召回条目。还有上下文挤占，记忆条目太多反而挤掉当前任务信息，让回答变泛，用户会感觉助手在敷衍，然后就不再使用它。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>不要存原始全文：存摘要 + 指针（会话 id、消息 id），需要时再回读。</li><li>写入策略：事件触发（任务完成、用户纠正）比每轮都写更干净。</li><li>冲突处理：新事实覆盖旧事实要带时间戳与来源，否则记忆会自相矛盾。</li><li>隐私：记忆必须可审计、可删除，跨用户绝不共享。</li></ul></div></details>
+</section>
+
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三层记忆的范围与检索成本：工作记忆最小，情节记忆居中，语义记忆覆盖最广"><title>三层记忆：范围越大，检索越慢</title>
@@ -61,14 +69,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>三层记忆：范围越大，检索越慢。</b>工作记忆是当前上下文窗口；情节记忆是历史会话摘要与事件；语义记忆是事实/偏好，存向量库或 KV。覆盖范围越大，检索成本越高；先近后远，命中即停。</figcaption>
 </figure>
-
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>记忆分三层：工作记忆（当前上下文窗口）、情节记忆（历史会话摘要与事件）、语义记忆（抽取的事实/偏好，存向量库或 KV）。存“对未来决策有用且稳定”的内容，写入时去重与置信度打分，检索时按相关性 + 时间衰减召回，并允许用户查看/删除。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三层各管什么</h3><p>工作记忆就是当前上下文窗口，容量有限、随会话消失；情节记忆是历史会话的摘要与关键事件，用来回答上次我们改了什么；语义记忆是从交互中抽出的事实与偏好，通常存成键值或向量。三层的写入频率和生命周期完全不同，混成一个库会让短期噪声污染长期事实，而且删除时无法只删其中一层。</p><h3>写什么</h3><p>只写对未来决策有用且相对稳定的内容：用户偏好、已确认的约束、任务结论。按事件触发写入比每轮都写干净得多，比如任务完成、用户纠正、明确要求记住。写入前要去重并与已有记忆比对，冲突时带时间戳和来源，否则同一件事会存出几个互相矛盾的版本，后续召回时无法判断该信哪一条。</p><h3>怎么取</h3><p>召回要综合相关性、重要性和时间衰减：旧的偏好可能仍然有效，但旧的任务状态通常已经过期。注入要有预算上限，只取少量高置信条目，而不是把所有命中都塞进上下文。检索分数接近时宁可不注入，也不要注入互相矛盾的记忆，因为模型没有依据判断该信哪一条，行为会变得不可复现。</p><h3>冲突与遗忘</h3><p>同一事实出现新版本时按时间和来源覆盖旧值，并保留历史版本以便回滚。要有 TTL 和显式遗忘机制，否则错误记忆会永久影响行为，而且越用越像真的。用户必须能查看、纠正和删除自己的记忆，这是合规要求也是质量要求，缺了它记忆就是个黑箱，用户也就不会信任它记住的东西。</p><h3>常见故障</h3><p>最危险的是记忆污染：一次错误的摘要被写入后，后续每轮都基于错误前提，而且看起来很有依据。其次是隐私泄露，跨用户共享记忆库、或把敏感字段写进可召回条目。还有上下文挤占，记忆条目太多反而挤掉当前任务信息，让回答变泛，用户会感觉助手在敷衍，然后就不再使用它。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>不要存原始全文：存摘要 + 指针（会话 id、消息 id），需要时再回读。</li><li>写入策略：事件触发（任务完成、用户纠正）比每轮都写更干净。</li><li>冲突处理：新事实覆盖旧事实要带时间戳与来源，否则记忆会自相矛盾。</li><li>隐私：记忆必须可审计、可删除，跨用户绝不共享。</li></ul></div></details>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>记忆和 RAG 有什么不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">RAG 读外部语料，是只读的知识源；记忆读系统自己积累的用户与任务状态，有写入路径、冲突合并和删除问题，治理成本比 RAG 高得多。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么不要每轮都写记忆？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">噪声和重复太多，成本高，错误也会被固化。按事件和显著性触发写入，质量比数量重要，少而准的记忆才敢注入，否则模型会被自己的旧笔记带偏。</p></div></details></li><li><p class="iv-follow-q"><strong>记忆冲突怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">新事实带时间与来源覆盖旧值并保留版本；无法判断时降权而不是删除，避免误删正确信息，也让冲突可回溯，不会悄悄丢掉用户早期提过的约束。</p></div></details></li></ol></section>
 
@@ -106,6 +106,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

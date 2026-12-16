@@ -8,8 +8,8 @@
 <meta name="description" content="什么是基准污染(benchmark contamination)？如何防范？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是基准污染(benchmark contamination)？如何防范？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "评估与可观测性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是基准污染(benchmark contamination)？如何防范？", "acceptedAnswer": {"@type": "Answer", "text": "基准污染是评测题目（或近似改写）出现在训练数据里，导致分数虚高。防范：训练数据去重与 n-gram 重叠检测、用私有/holdout 集与动态生成的题目、时间切分（训练截止后发布的题）、以及 canary 字符串检测。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="预训练语料与基准题目重叠：题目、答案与翻译版进入训练集"><title>基准污染的重叠区</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">污染：基准题漏进了训练集</text><text x="20" y="46" font-size="14" class="mute">分数虚高，不等于能力提升</text><rect x="24" y="72" width="212" height="96" rx="8"  class="box"/><rect x="168" y="88" width="208" height="84" rx="8"  class="box"/><rect x="168" y="88" width="68" height="80" rx="0"  class="red" style="stroke:#b0344d;stroke-dasharray:4 3;stroke-width:1" opacity="0.16"/><text x="34" y="92" font-size="14" class="ink" font-weight="700">预训练语料</text><text x="366" y="106" font-size="14" class="ink" text-anchor="end" font-weight="700">基准题目</text><text x="202" y="106" font-size="14" class="red" text-anchor="middle" font-weight="600">题目</text><text x="202" y="124" font-size="14" class="red" text-anchor="middle" font-weight="600">答案</text><text x="202" y="142" font-size="14" class="red" text-anchor="middle" font-weight="600">翻译</text><text x="202" y="162" font-size="14" class="red" text-anchor="middle">重叠</text><rect x="20" y="184" width="120" height="28" rx="4"  class="box"/><text x="80.0" y="203.0" font-size="14" class="ink" text-anchor="middle">13-gram 重叠</text><rect x="148" y="184" width="96" height="28" rx="4"  class="box"/><text x="196.0" y="203.0" font-size="14" class="ink" text-anchor="middle">嵌入相似</text><rect x="252" y="184" width="112" height="28" rx="4"  class="box"/><text x="308.0" y="203.0" font-size="14" class="ink" text-anchor="middle">背题探测</text><rect x="20" y="220" width="96" height="28" rx="4"  class="box"/><text x="68.0" y="239.0" font-size="14" class="ink" text-anchor="middle">时间切分</text><rect x="124" y="220" width="128" height="28" rx="4"  class="box"/><text x="188.0" y="239.0" font-size="14" class="ink" text-anchor="middle">私有 holdout</text><rect x="260" y="220" width="108" height="28" rx="4"  class="box"/><text x="314.0" y="239.0" font-size="14" class="ink" text-anchor="middle">canary 检测</text></svg></div>
-<figcaption><b>基准污染的重叠区。</b>污染是题目、答案或翻译版进入预训练语料，分数因此虚高。用 13-gram 重叠、嵌入相似度和背题探测检查；用训练截止后的时间切分、私有 holdout 与 canary 字符串防范，报告分数时附上检查结论。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>基准污染是评测题目（或近似改写）出现在训练数据里，导致分数虚高。防范：训练数据去重与 n-gram 重叠检测、用私有/holdout 集与动态生成的题目、时间切分（训练截止后发布的题）、以及 canary 字符串检测。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>常见形式：题目原文、答案、以及中文翻译版进入预训练语料。</li><li>检测：13-gram 重叠、嵌入相似度、以及对模型做“背题”探测（给题目前半句看能否补全）。</li><li>报告分数时要说明污染检查结果，尤其是公开榜单。</li><li>自建评估集要保持私密，避免被下一代模型训练吸收。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">图示</h2>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="预训练语料与基准题目重叠：题目、答案与翻译版进入训练集"><title>基准污染的重叠区</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">污染：基准题漏进了训练集</text><text x="20" y="46" font-size="14" class="mute">分数虚高，不等于能力提升</text><rect x="24" y="72" width="212" height="96" rx="8"  class="box"/><rect x="168" y="88" width="208" height="84" rx="8"  class="box"/><rect x="168" y="88" width="68" height="80" rx="0"  class="red" style="stroke:#b0344d;stroke-dasharray:4 3;stroke-width:1" opacity="0.16"/><text x="34" y="92" font-size="14" class="ink" font-weight="700">预训练语料</text><text x="366" y="106" font-size="14" class="ink" text-anchor="end" font-weight="700">基准题目</text><text x="202" y="106" font-size="14" class="red" text-anchor="middle" font-weight="600">题目</text><text x="202" y="124" font-size="14" class="red" text-anchor="middle" font-weight="600">答案</text><text x="202" y="142" font-size="14" class="red" text-anchor="middle" font-weight="600">翻译</text><text x="202" y="162" font-size="14" class="red" text-anchor="middle">重叠</text><rect x="20" y="184" width="120" height="28" rx="4"  class="box"/><text x="80.0" y="203.0" font-size="14" class="ink" text-anchor="middle">13-gram 重叠</text><rect x="148" y="184" width="96" height="28" rx="4"  class="box"/><text x="196.0" y="203.0" font-size="14" class="ink" text-anchor="middle">嵌入相似</text><rect x="252" y="184" width="112" height="28" rx="4"  class="box"/><text x="308.0" y="203.0" font-size="14" class="ink" text-anchor="middle">背题探测</text><rect x="20" y="220" width="96" height="28" rx="4"  class="box"/><text x="68.0" y="239.0" font-size="14" class="ink" text-anchor="middle">时间切分</text><rect x="124" y="220" width="128" height="28" rx="4"  class="box"/><text x="188.0" y="239.0" font-size="14" class="ink" text-anchor="middle">私有 holdout</text><rect x="260" y="220" width="108" height="28" rx="4"  class="box"/><text x="314.0" y="239.0" font-size="14" class="ink" text-anchor="middle">canary 检测</text></svg></div>
+<figcaption><b>基准污染的重叠区。</b>污染是题目、答案或翻译版进入预训练语料，分数因此虚高。用 13-gram 重叠、嵌入相似度和背题探测检查；用训练截止后的时间切分、私有 holdout 与 canary 字符串防范，报告分数时附上检查结论。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>n-gram 重叠为什么用 13-gram？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">短 n-gram 会大量误报，常见短语到处都有；13-gram 足够长，能区分真实复制与巧合，同时仍抓得到大段照抄的题目与解答。</p></div></details></li><li><p class="iv-follow-q"><strong>模型答对但换了数字就答错说明什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">说明它靠记忆而非推理：原题的数字与答案被绑定，改数字后无法重新计算。这是污染的强信号，也可能是训练数据里题型过于单一。要同时查语料配比与题型覆盖。</p></div></details></li><li><p class="iv-follow-q"><strong>私有评估集会泄露吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会，通过日志、标注外包与模型输出反推都可能泄露；要限定访问、脱敏日志、分批使用，并假设它终将泄露而提前准备替补题集。替补集要提前标好，泄露后再补来不及。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

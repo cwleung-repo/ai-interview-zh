@@ -8,8 +8,8 @@
 <meta name="description" content="什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？", "acceptedAnswer": {"@type": "Answer", "text": "TTFT 是首 token 延迟（排队 + prefill），TPOT 是每输出 token 的平均时间，ITL 是相邻 token 间隔（用户感知的“流畅度”），吞吐是单位时间服务的 token 数。核心权衡：batch 越大吞吐越高但 TPOT/ITL 越差；chunked prefill 用 TTFT 换 ITL 平稳。"}}]}</script></head>
@@ -45,6 +45,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>TTFT 是首 token 延迟（排队 + prefill），TPOT 是每输出 token 的平均时间，ITL 是相邻 token 间隔（用户感知的“流畅度”），吞吐是单位时间服务的 token 数。核心权衡：batch 越大吞吐越高但 TPOT/ITL 越差；chunked prefill 用 TTFT 换 ITL 平稳。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>四个指标的测量点</h3><p>TTFT 从请求发出到首个 token，包含排队、prefill 和网络；TPOT 是首 token 之后平均每个 token 的时间；ITL 是相邻 token 的间隔分布，p99 比均值更能反映卡顿；吞吐则是单位时间产出的 token 或请求数。四个指标测的不是同一件事，混用会得出相反结论。</p><h3>吞吐要说清口径</h3><p>token/s、request/s 和 goodput 是三件事：前者受输出长度影响，中者受请求长度影响，只有 goodput（在满足 SLO 前提下完成的请求量）能反映真实服务能力。报吞吐不报 SLO，数字可以随便做大。对外承诺容量时，应该同时给出延迟约束和请求分布。</p><h3>排队让 p99 爆炸</h3><p>利用率接近饱和时，排队延迟按 1/(1−ρ) 增长，ρ 从 0.7 到 0.9，等待时间可能翻数倍。线上必须留 headroom，并用准入或限流把 ρ 压在安全区间；否则一次流量尖峰就会让 p99 失控。容量规划看的是峰值，而不是日均值，否则容量数字没有可比性。</p><h3>混合负载要分桶</h3><p>长短请求混在一起时，平均值会掩盖长请求的糟糕体验；按 prompt 长度、输出长度、是否命中缓存分桶报告，才能看出是哪一类在拖尾。压测也要用线上真实的长度分布，而不是固定长度。只报一个总体 p99，排查时几乎无法定位，分桶维度要提前定好，否则无法解释尾延迟。</p><h3>失败模式</h3><p>用平均 ITL 汇报，长尾卡顿被抹平；客户端不计流式首包与解析时间，服务端指标很好看但用户仍觉得慢；压测用固定短请求，容量被高估；以及把排队时间算进 prefill，定位错方向。指标口径要在网关、引擎和客户端三处对齐，否则数字互相打架，容量规划也会失真。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>TTFT 受 prompt 长度、排队深度、prefill 算力影响；TPOT 受 decode 带宽、batch、KV 长度影响。</li><li>SLO 通常写成 p95 TTFT &lt; X ms 且 p95 TPOT &lt; Y ms，再在这个约束下最大化吞吐。</li><li>吞吐与延迟不是单调关系：超过某个 batch 后，每 token 时间线性上升，单位时间产出反而下降。</li><li>测量要区分服务端与端到端（含网络、网关、流式解析），否则会低估真实体验。</li></ul></div></details>
+</section>
+
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="一次请求的时间线：TTFT 从请求发出到首个 token，依次切分为排队、prefill、网络三段；ITL 是相邻两个 decode token 的间隔">
@@ -77,14 +85,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>TTFT 在头，ITL 在缝。</b>TTFT 从请求发出算到首 token，依次含排队、prefill 与网络三段——把排队算进 prefill 会定位错方向；ITL 是相邻两个 decode token 的间隔，p99 才反映卡顿，TPOT 可看作它的均值。吞吐（token/s）≈ 并发 ÷ ITL——前两个量时长，吞吐由它们与并发合成。</figcaption>
 </figure>
-
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>TTFT 是首 token 延迟（排队 + prefill），TPOT 是每输出 token 的平均时间，ITL 是相邻 token 间隔（用户感知的“流畅度”），吞吐是单位时间服务的 token 数。核心权衡：batch 越大吞吐越高但 TPOT/ITL 越差；chunked prefill 用 TTFT 换 ITL 平稳。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>四个指标的测量点</h3><p>TTFT 从请求发出到首个 token，包含排队、prefill 和网络；TPOT 是首 token 之后平均每个 token 的时间；ITL 是相邻 token 的间隔分布，p99 比均值更能反映卡顿；吞吐则是单位时间产出的 token 或请求数。四个指标测的不是同一件事，混用会得出相反结论。</p><h3>吞吐要说清口径</h3><p>token/s、request/s 和 goodput 是三件事：前者受输出长度影响，中者受请求长度影响，只有 goodput（在满足 SLO 前提下完成的请求量）能反映真实服务能力。报吞吐不报 SLO，数字可以随便做大。对外承诺容量时，应该同时给出延迟约束和请求分布。</p><h3>排队让 p99 爆炸</h3><p>利用率接近饱和时，排队延迟按 1/(1−ρ) 增长，ρ 从 0.7 到 0.9，等待时间可能翻数倍。线上必须留 headroom，并用准入或限流把 ρ 压在安全区间；否则一次流量尖峰就会让 p99 失控。容量规划看的是峰值，而不是日均值，否则容量数字没有可比性。</p><h3>混合负载要分桶</h3><p>长短请求混在一起时，平均值会掩盖长请求的糟糕体验；按 prompt 长度、输出长度、是否命中缓存分桶报告，才能看出是哪一类在拖尾。压测也要用线上真实的长度分布，而不是固定长度。只报一个总体 p99，排查时几乎无法定位，分桶维度要提前定好，否则无法解释尾延迟。</p><h3>失败模式</h3><p>用平均 ITL 汇报，长尾卡顿被抹平；客户端不计流式首包与解析时间，服务端指标很好看但用户仍觉得慢；压测用固定短请求，容量被高估；以及把排队时间算进 prefill，定位错方向。指标口径要在网关、引擎和客户端三处对齐，否则数字互相打架，容量规划也会失真。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>TTFT 受 prompt 长度、排队深度、prefill 算力影响；TPOT 受 decode 带宽、batch、KV 长度影响。</li><li>SLO 通常写成 p95 TTFT &lt; X ms 且 p95 TPOT &lt; Y ms，再在这个约束下最大化吞吐。</li><li>吞吐与延迟不是单调关系：超过某个 batch 后，每 token 时间线性上升，单位时间产出反而下降。</li><li>测量要区分服务端与端到端（含网络、网关、流式解析），否则会低估真实体验。</li></ul></div></details>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>TPOT 和 ITL 有什么区别？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">TPOT 是整段输出的平均每 token 时间，ITL 是相邻两个 token 的间隔；前者适合报总量，后者才能捕捉卡顿和尖刺。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 p99 比平均值重要？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用户体验由最慢的那部分请求决定，平均值好看但 1% 的请求等十秒，投诉照样集中；SLO 通常就写 p95 或 p99，这也是容量规划要留 headroom 的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>goodput 怎么算？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在给定 SLO 下，单位时间内满足延迟约束的请求数或 token 数；它把吞吐和延迟合成一个数，比单独报 QPS 更难被糊弄。</p></div></details></li></ol></section>
 
@@ -122,6 +122,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

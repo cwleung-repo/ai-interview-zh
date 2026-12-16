@@ -8,8 +8,8 @@
 <meta name="description" content="PagedAttention 是如何工作的？它解决了 KV 缓存的什么碎片化问题？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "PagedAttention 是如何工作的？它解决了 KV 缓存的什么碎片化问题？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "PagedAttention 是如何工作的？它解决了 KV 缓存的什么碎片化问题？", "acceptedAnswer": {"@type": "Answer", "text": "PagedAttention 把 KV 缓存切成固定大小的块（如 16 个 token），用块表把逻辑位置映射到物理块，像操作系统的虚拟内存。它消除了预留最大长度造成的内部碎片和变长分配造成的外部碎片，显存浪费从 60–80% 降到 4% 以下。"}}]}</script></head>
@@ -44,6 +44,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服务与 GPU 性能</a></p>
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>PagedAttention 把 KV 缓存切成固定大小的块（如 16 个 token），用块表把逻辑位置映射到物理块，像操作系统的虚拟内存。它消除了预留最大长度造成的内部碎片和变长分配造成的外部碎片，显存浪费从 60–80% 降到 4% 以下。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两种碎片</h3><p>按最大长度预留连续显存会产生内部碎片：实际只用了预留的一小部分；变长请求各自分配又会产生外部碎片：空闲块零散、拼不出大块。PagedAttention 把 KV 切成固定大小的块，按需分配，浪费被限制在最后一块。省下的显存直接换成更大的 batch，这是吞吐提升的来源。</p><h3>块表怎么翻译地址</h3><p>每个请求维护一张块表，把逻辑块号映射到物理块号；attention kernel 按表 gather K、V，访存不再连续。块大小是权衡：块小则表大、访存碎；块大则最后一块浪费多，常见取值在十几个 token 量级。kernel 必须围绕这个布局重写，否则收益会被访存开销吃掉。</p><h3>共享与写时复制</h3><p>同一 prompt 的多次采样、beam search 的多个分支，前缀 KV 完全相同，可以让块表指向同一批物理块；某个分支要写新 token 时才复制那一块。这把一次 prefill 多次 decode 变成现实，也让前缀缓存有了存储基础。共享是省显存的关键，但写路径必须严格。</p><h3>前缀命中靠哈希链</h3><p>块内容做哈希，并把父块哈希串进来，形成链式 key，只有真正相同的前缀才会命中；不同租户必须加命名空间隔离。命中后直接复用物理块，省掉 prefill 的算力与 TTFT。哈希链还保证块顺序正确，避免不同前缀拼出同一个 key。共享块必须被视为不可变对象，任何写入都要先走复制。</p><h3>失败模式</h3><p>最后一块的有效槽位没清零，attention 把 padding 位置当成真实 token 读进去，输出会莫名漂移；共享块被原地写而没有触发写时复制，多个采样互相污染；块大小与 kernel 假设不一致，导致越界或命中率异常。这些 bug 的共同点是短请求正常、长请求才暴露。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>传统做法按 max_len 预分配连续显存，实际用量远小于预留；PagedAttention 按需分配块，最后一块才可能有少量浪费。</li><li>块表支持共享：同一条 prompt 的多个采样、beam search、前缀缓存都可以 copy-on-write 共享物理块。</li><li>代价是注意力 kernel 要按块索引，访存不连续，需要专门实现（vLLM 的核心）。</li><li>省下的显存直接换成更大的 batch，这是 vLLM 吞吐优势的主要来源。</li></ul></div></details>
+</section>
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
@@ -99,14 +107,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>逻辑块经块表落到不连续物理块。</b>每个请求的 KV 被切成固定大小的块，块表把逻辑块号翻译成物理块号；同一前缀的块可以共享并写时复制，显存浪费被压到最后一块。</figcaption>
 </figure>
 
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>PagedAttention 把 KV 缓存切成固定大小的块（如 16 个 token），用块表把逻辑位置映射到物理块，像操作系统的虚拟内存。它消除了预留最大长度造成的内部碎片和变长分配造成的外部碎片，显存浪费从 60–80% 降到 4% 以下。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两种碎片</h3><p>按最大长度预留连续显存会产生内部碎片：实际只用了预留的一小部分；变长请求各自分配又会产生外部碎片：空闲块零散、拼不出大块。PagedAttention 把 KV 切成固定大小的块，按需分配，浪费被限制在最后一块。省下的显存直接换成更大的 batch，这是吞吐提升的来源。</p><h3>块表怎么翻译地址</h3><p>每个请求维护一张块表，把逻辑块号映射到物理块号；attention kernel 按表 gather K、V，访存不再连续。块大小是权衡：块小则表大、访存碎；块大则最后一块浪费多，常见取值在十几个 token 量级。kernel 必须围绕这个布局重写，否则收益会被访存开销吃掉。</p><h3>共享与写时复制</h3><p>同一 prompt 的多次采样、beam search 的多个分支，前缀 KV 完全相同，可以让块表指向同一批物理块；某个分支要写新 token 时才复制那一块。这把一次 prefill 多次 decode 变成现实，也让前缀缓存有了存储基础。共享是省显存的关键，但写路径必须严格。</p><h3>前缀命中靠哈希链</h3><p>块内容做哈希，并把父块哈希串进来，形成链式 key，只有真正相同的前缀才会命中；不同租户必须加命名空间隔离。命中后直接复用物理块，省掉 prefill 的算力与 TTFT。哈希链还保证块顺序正确，避免不同前缀拼出同一个 key。共享块必须被视为不可变对象，任何写入都要先走复制。</p><h3>失败模式</h3><p>最后一块的有效槽位没清零，attention 把 padding 位置当成真实 token 读进去，输出会莫名漂移；共享块被原地写而没有触发写时复制，多个采样互相污染；块大小与 kernel 假设不一致，导致越界或命中率异常。这些 bug 的共同点是短请求正常、长请求才暴露。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>传统做法按 max_len 预分配连续显存，实际用量远小于预留；PagedAttention 按需分配块，最后一块才可能有少量浪费。</li><li>块表支持共享：同一条 prompt 的多个采样、beam search、前缀缓存都可以 copy-on-write 共享物理块。</li><li>代价是注意力 kernel 要按块索引，访存不连续，需要专门实现（vLLM 的核心）。</li><li>省下的显存直接换成更大的 batch，这是 vLLM 吞吐优势的主要来源。</li></ul></div></details>
-</section>
-
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>PagedAttention 省的是显存还是算力？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">主要是显存：它消除预留和碎片，让同样显存能装更多请求，从而开更大 batch；算力本身没有减少，吞吐提升来自 batch 变大。</p></div></details></li><li><p class="iv-follow-q"><strong>块大小怎么选？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">块小则块表大、gather 更碎，块大则尾部浪费多；要在 kernel 效率、表内存和内部碎片之间取平衡，通常按实测吞吐调，而不是按公式选。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么共享块必须写时复制？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">多个请求的块表指向同一物理块，任何一方写入都会改变另一方看到的历史 KV；只有复制后再写，才能保证各分支互不影响、结果可复现。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -143,6 +143,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

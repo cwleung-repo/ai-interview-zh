@@ -8,8 +8,8 @@
 <meta name="description" content="什么是蒸馏？如何用大模型构建一个强的小模型？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是蒸馏？如何用大模型构建一个强的小模型？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是蒸馏？如何用大模型构建一个强的小模型？", "acceptedAnswer": {"@type": "Answer", "text": "蒸馏是让小模型（学生）模仿大模型（教师）的输出分布或推理轨迹：logit 蒸馏用 KL 对齐软标签，序列蒸馏用教师生成的答案做 SFT，推理蒸馏用教师的思维链。关键在数据质量与覆盖，而不是单纯堆量。"}}]}</script></head>
@@ -45,6 +45,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>蒸馏是让小模型（学生）模仿大模型（教师）的输出分布或推理轨迹：logit 蒸馏用 KL 对齐软标签，序列蒸馏用教师生成的答案做 SFT，推理蒸馏用教师的思维链。关键在数据质量与覆盖，而不是单纯堆量。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三种蒸馏路径</h3><p>logit 蒸馏对齐教师的完整分布，含负类概率即暗知识；推理蒸馏还要学中间思维链；序列蒸馏只学教师采样出的答案。信息量 logit &gt; 推理 &gt; 序列；对教师接口的要求则相反，黑盒 API 只能做后两种。选择取决于能否拿到 logits 与是否有可用的推理轨迹；若教师与学生词表不同，还要先对齐词表或改用序列蒸馏。</p><h3>温度与软标签</h3><p>软标签在高温下更平坦，能暴露类间相似性，但高温也放大教师噪声，还会把长尾概率填成噪声，学生学到的其实是教师的不确定性。通常蒸馏时用中等温度，再用硬标签损失兜底。学生容量远小于教师时，过度追求分布匹配反而学成四不像。温度要与学生规模一起调，小模型适合更高温度，也有做法只用 top-k logits 蒸馏来避开长尾。</p><h3>数据质量优先</h3><p>蒸馏的瓶颈是覆盖与正确性：按任务类型与难度分层采样，过滤教师答错的轨迹，并控制长度分布。数据量翻倍前，先把题型覆盖补齐更划算，只堆同质数据收益很快饱和。学生学到的是复述而不是推理，所以轨迹要按步骤检查，而不只看最终答案。教师答对但过程跳步的轨迹也不应保留，学生学不到可复用的推理。</p><h3>on-policy 更强</h3><p>纯离线模仿只能学到教师走过的路径；让学生自己生成、再由教师打分或纠错，能覆盖学生自己的错误状态，通常比离线蒸馏更稳，但需要教师在线参与，成本更高。蒸馏与 RL 可以交替，用蒸馏保底、用 RL 提上限。在线蒸馏的成本主要是教师调用与延迟，可以用批量打分摊薄。学生太弱时，教师纠错会变成重写，退化成序列蒸馏。</p><h3>怎么评估</h3><p>要在教师没覆盖的分布上测，否则只是测记忆；同时看长度、拒答率与通用能力是否保持，还要测学生是否在长尾输入上过度自信，蒸馏常把教师的语气一起搬过来。蒸馏常与量化、剪枝组合做压缩，但每步都会叠加损失，需要端到端回归。压缩后应重跑安全与拒答评估，量化会放大格式漂移。教师在某项能力上本身弱，学生不会凭空变强。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>logit 蒸馏信息量更大（暗知识），但需要教师 logits 与同词表；黑盒 API 只能做序列蒸馏。</li><li>推理蒸馏：只学最终答案学不到过程，要学完整 CoT，并过滤掉错误轨迹。</li><li>on-policy 蒸馏（学生自己生成、教师打分/纠错）通常优于纯离线模仿。</li><li>评估要包含教师没覆盖的分布，否则只是学会了复述。</li></ul></div></details>
+</section>
+
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="教师的三份材料：软标签直方图、解题过程、答案；软标签直连学生，黑盒只放过程与答案两路"><title>蒸馏的是三份不同的材料</title><defs><marker id="t4q11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="ink" d="M0 0L10 5L0 10Z"/></marker></defs>
@@ -62,14 +70,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <text x="14" y="244" class="mute" font-size="14">黑盒 API 只给过程与答案两路</text></svg></div>
 <figcaption><b>蒸馏的三条通道。</b>logit 蒸馏对齐教师完整分布、信息最多，推理蒸馏学思维链，序列蒸馏只学答案；黑盒 API 只能做后两种，数据覆盖与正确性比数量更重要。</figcaption>
 </figure>
-
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>蒸馏是让小模型（学生）模仿大模型（教师）的输出分布或推理轨迹：logit 蒸馏用 KL 对齐软标签，序列蒸馏用教师生成的答案做 SFT，推理蒸馏用教师的思维链。关键在数据质量与覆盖，而不是单纯堆量。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三种蒸馏路径</h3><p>logit 蒸馏对齐教师的完整分布，含负类概率即暗知识；推理蒸馏还要学中间思维链；序列蒸馏只学教师采样出的答案。信息量 logit &gt; 推理 &gt; 序列；对教师接口的要求则相反，黑盒 API 只能做后两种。选择取决于能否拿到 logits 与是否有可用的推理轨迹；若教师与学生词表不同，还要先对齐词表或改用序列蒸馏。</p><h3>温度与软标签</h3><p>软标签在高温下更平坦，能暴露类间相似性，但高温也放大教师噪声，还会把长尾概率填成噪声，学生学到的其实是教师的不确定性。通常蒸馏时用中等温度，再用硬标签损失兜底。学生容量远小于教师时，过度追求分布匹配反而学成四不像。温度要与学生规模一起调，小模型适合更高温度，也有做法只用 top-k logits 蒸馏来避开长尾。</p><h3>数据质量优先</h3><p>蒸馏的瓶颈是覆盖与正确性：按任务类型与难度分层采样，过滤教师答错的轨迹，并控制长度分布。数据量翻倍前，先把题型覆盖补齐更划算，只堆同质数据收益很快饱和。学生学到的是复述而不是推理，所以轨迹要按步骤检查，而不只看最终答案。教师答对但过程跳步的轨迹也不应保留，学生学不到可复用的推理。</p><h3>on-policy 更强</h3><p>纯离线模仿只能学到教师走过的路径；让学生自己生成、再由教师打分或纠错，能覆盖学生自己的错误状态，通常比离线蒸馏更稳，但需要教师在线参与，成本更高。蒸馏与 RL 可以交替，用蒸馏保底、用 RL 提上限。在线蒸馏的成本主要是教师调用与延迟，可以用批量打分摊薄。学生太弱时，教师纠错会变成重写，退化成序列蒸馏。</p><h3>怎么评估</h3><p>要在教师没覆盖的分布上测，否则只是测记忆；同时看长度、拒答率与通用能力是否保持，还要测学生是否在长尾输入上过度自信，蒸馏常把教师的语气一起搬过来。蒸馏常与量化、剪枝组合做压缩，但每步都会叠加损失，需要端到端回归。压缩后应重跑安全与拒答评估，量化会放大格式漂移。教师在某项能力上本身弱，学生不会凭空变强。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>logit 蒸馏信息量更大（暗知识），但需要教师 logits 与同词表；黑盒 API 只能做序列蒸馏。</li><li>推理蒸馏：只学最终答案学不到过程，要学完整 CoT，并过滤掉错误轨迹。</li><li>on-policy 蒸馏（学生自己生成、教师打分/纠错）通常优于纯离线模仿。</li><li>评估要包含教师没覆盖的分布，否则只是学会了复述。</li></ul></div></details>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>没有教师 logits 怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">只能做序列蒸馏：用教师生成的答案与推理链做 SFT。信息量少一截，但可用更多样的采样、更严的数据筛选与更长的高质量轨迹来弥补。</p></div></details></li><li><p class="iv-follow-q"><strong>蒸馏会让学生学到教师的坏习惯吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会，包括啰嗦、过度 hedging、错误的自信表达。要过滤低质量轨迹、约束长度与风格，并人工抽检确认学生不是照搬句式。</p></div></details></li><li><p class="iv-follow-q"><strong>蒸馏和继续预训练怎么选？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">蒸馏适合把已有能力搬到更小的模型，成本低、目标明确；继续预训练适合注入新领域语料。两者可叠加，但继续预训练后仍需重新对齐或蒸馏。</p></div></details></li></ol></section>
 
@@ -107,6 +107,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

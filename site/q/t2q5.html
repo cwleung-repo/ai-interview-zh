@@ -8,8 +8,8 @@
 <meta name="description" content="Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？", "acceptedAnswer": {"@type": "Answer", "text": "标准 RAG 是“一次检索 → 一次生成”；Agentic RAG 让模型自己决定何时检索、检索什么、是否要再查、是否调用其他工具，可以多轮迭代。它在多跳问题、需要跨源核对、或问题本身需要澄清时值得引入；代价是延迟、成本和不可控性大幅上升。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="Agentic RAG 状态机：plan 计划 → act 调工具 → observe 观察 → check 判定；预算够才执行动作，证据不足且轮数未满则回环，证据够或轮数已满进入 answer 回答；子问题清单作为外部状态"><title>Agentic RAG 状态机：四态闭环 + 刹车</title><text x="8" y="21" class="ink" font-size="16" text-anchor="start" font-weight="600">Agentic RAG 状态机：四态闭环 + 刹车</text><path d="M116,61 H184" class="line"/><polygon points="184,61 175,57 175,65" class="accent"/><text x="150" y="49" class="mute" font-size="14" text-anchor="middle">预算够?</text><path d="M238,82 V114" class="line"/><polygon points="238,114 234,105 242,105" class="accent"/><path d="M184,135 H116" class="line"/><polygon points="116,135 125,131 125,139" class="accent"/><path d="M62,114 V82" class="dash"/><polygon points="62,82 58,91 66,91" class="accent"/><text x="76" y="103" class="mute" font-size="14" text-anchor="start">证据不足 ∧ 轮数&lt;max</text><path d="M62,156 V190" class="line"/><polygon points="62,190 58,181 66,181" class="accent"/><text x="76" y="178" class="mute" font-size="14" text-anchor="start">证据够 ∨ 轮数=max</text><rect x="8" y="40" width="108" height="42" class="box"/><text x="62" y="66" class="ink" font-size="14" text-anchor="middle">plan 计划</text><rect x="184" y="40" width="108" height="42" class="box"/><text x="238" y="66" class="ink" font-size="14" text-anchor="middle">act 调工具</text><rect x="184" y="114" width="108" height="42" class="box"/><text x="238" y="140" class="ink" font-size="14" text-anchor="middle">observe 观察</text><rect x="8" y="114" width="108" height="42" class="box"/><text x="62" y="140" class="ink" font-size="14" text-anchor="middle">check 判定</text><rect x="8" y="190" width="108" height="40" class="box"/><rect x="8" y="190" width="4" height="40" class="accent"/><text x="62" y="215" class="ink" font-size="14" text-anchor="middle">answer 回答</text><rect x="304" y="40" width="88" height="68" class="dash"/><text x="348" y="66" class="ink" font-size="14" text-anchor="middle">外部状态</text><text x="348" y="92" class="mute" font-size="14" text-anchor="middle">子问题清单</text><text x="392" y="246" class="mute" font-size="14" text-anchor="end">成本 ≈ 轮数 × 单轮成本</text></svg></div>
-<figcaption><b>Agentic RAG 状态机：四态闭环 + 刹车。</b>把检索流程写成状态机：plan 决定下一步动作，act 调工具，observe 收结果，check 判断证据。check 回环要求证据不足且轮数未满；证据够或轮数到顶就进 answer，宁可降级作答也不无限循环。每轮开始时先问预算够不够，子问题清单落盘成外部状态，循环才可恢复、可审计。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>标准 RAG 是“一次检索 → 一次生成”；Agentic RAG 让模型自己决定何时检索、检索什么、是否要再查、是否调用其他工具，可以多轮迭代。它在多跳问题、需要跨源核对、或问题本身需要澄清时值得引入；代价是延迟、成本和不可控性大幅上升。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>典型形态：query 改写 → 检索 → 判断证据是否足够 → 不足则再检索/换工具 → 生成并引用。</li><li>适合：研究型问答、合规审查、跨文档对比、需要调用数据库/API 的场景。</li><li>不适合：高频低延迟的 FAQ、答案在单篇文档里的简单查询——直接 RAG 更便宜更稳。</li><li>工程上要设步数上限、证据充分性判据和降级路径，否则会陷入无限检索。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">图示</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="Agentic RAG 状态机：plan 计划 → act 调工具 → observe 观察 → check 判定；预算够才执行动作，证据不足且轮数未满则回环，证据够或轮数已满进入 answer 回答；子问题清单作为外部状态"><title>Agentic RAG 状态机：四态闭环 + 刹车</title><text x="8" y="21" class="ink" font-size="16" text-anchor="start" font-weight="600">Agentic RAG 状态机：四态闭环 + 刹车</text><path d="M116,61 H184" class="line"/><polygon points="184,61 175,57 175,65" class="accent"/><text x="150" y="49" class="mute" font-size="14" text-anchor="middle">预算够?</text><path d="M238,82 V114" class="line"/><polygon points="238,114 234,105 242,105" class="accent"/><path d="M184,135 H116" class="line"/><polygon points="116,135 125,131 125,139" class="accent"/><path d="M62,114 V82" class="dash"/><polygon points="62,82 58,91 66,91" class="accent"/><text x="76" y="103" class="mute" font-size="14" text-anchor="start">证据不足 ∧ 轮数&lt;max</text><path d="M62,156 V190" class="line"/><polygon points="62,190 58,181 66,181" class="accent"/><text x="76" y="178" class="mute" font-size="14" text-anchor="start">证据够 ∨ 轮数=max</text><rect x="8" y="40" width="108" height="42" class="box"/><text x="62" y="66" class="ink" font-size="14" text-anchor="middle">plan 计划</text><rect x="184" y="40" width="108" height="42" class="box"/><text x="238" y="66" class="ink" font-size="14" text-anchor="middle">act 调工具</text><rect x="184" y="114" width="108" height="42" class="box"/><text x="238" y="140" class="ink" font-size="14" text-anchor="middle">observe 观察</text><rect x="8" y="114" width="108" height="42" class="box"/><text x="62" y="140" class="ink" font-size="14" text-anchor="middle">check 判定</text><rect x="8" y="190" width="108" height="40" class="box"/><rect x="8" y="190" width="4" height="40" class="accent"/><text x="62" y="215" class="ink" font-size="14" text-anchor="middle">answer 回答</text><rect x="304" y="40" width="88" height="68" class="dash"/><text x="348" y="66" class="ink" font-size="14" text-anchor="middle">外部状态</text><text x="348" y="92" class="mute" font-size="14" text-anchor="middle">子问题清单</text><text x="392" y="246" class="mute" font-size="14" text-anchor="end">成本 ≈ 轮数 × 单轮成本</text></svg></div>
+<figcaption><b>Agentic RAG 状态机：四态闭环 + 刹车。</b>把检索流程写成状态机：plan 决定下一步动作，act 调工具，observe 收结果，check 判断证据。check 回环要求证据不足且轮数未满；证据够或轮数到顶就进 answer，宁可降级作答也不无限循环。每轮开始时先问预算够不够，子问题清单落盘成外部状态，循环才可恢复、可审计。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎么判断证据已经够了？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先把问题拆成待答子问题，再逐条映射到检索片段。有子问题没有任何片段支持就继续查，全覆盖才进入生成，映射表本身也是可检查的日志。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么它的延迟抖动特别大？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">轮数不固定，每轮上下文长度也不同。一次多跳查询可能三轮也可能十轮，p95 由长尾决定，平均延迟几乎没有参考价值，容量规划要按长尾算。</p></div></details></li><li><p class="iv-follow-q"><strong>多跳问题怎么分解？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先抽实体和关系，拆成有依赖的子查询；前一跳的答案作为下一跳的检索条件，而不是一次并行发出去，否则第二跳会缺关键约束，查到的都是泛泛资料。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

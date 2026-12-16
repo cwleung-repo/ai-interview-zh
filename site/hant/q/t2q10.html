@@ -8,8 +8,8 @@
 <meta name="description" content="當底層語料持續變化時，如何保持索引新鮮？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "當底層語料持續變化時，如何保持索引新鮮？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "當底層語料持續變化時，如何保持索引新鮮？", "acceptedAnswer": {"@type": "Answer", "text": "索引新鮮度靠變更資料捕獲 + 增量索引：源系統 webhook/CDC 觸發文件級 upsert，刪除要軟刪並定期壓實；對無事件的源做定期全量 diff；嵌入按內容雜湊去重，只重算變化的塊。再加版本號與時間戳，讓檢索能按新鮮度加權。"}}]}</script></head>
@@ -44,6 +44,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 與檢索</a></p>
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>索引新鮮度靠變更資料捕獲 + 增量索引：源系統 webhook/CDC 觸發文件級 upsert，刪除要軟刪並定期壓實；對無事件的源做定期全量 diff；嵌入按內容雜湊去重，只重算變化的塊。再加版本號與時間戳，讓檢索能按新鮮度加權。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>變更從哪捕獲</h3><p>新鮮度的起點是知道什麼變了：優先訂閱源系統的 webhook 或 CDC 事件，沒有事件源就用定期全量 diff 比對內容雜湊。事件要按文件 id 去重並保序，否則併發更新會產生互相覆蓋的中間狀態。索引側只接受帶版本號的寫入，亂序事件才不會把舊版本蓋回去。</p><h3>只重算變化的塊</h3><p>文件級雜湊不變就整體跳過；變了再按塊雜湊定位受影響的塊，只重嵌那幾塊。父文件改了但某塊內容沒變，那塊就不該重算，這一步能省掉大部分嵌入成本。嵌入模型本身升級時要全量重嵌，因為向量空間整體換了。跨嵌入模型或版本增量補出的新舊向量不可比；同一模型版本內的增量向量可比，同一查詢不會因增量而落到兩套空間。</p><h3>刪除最難</h3><p>刪除和撤權是最容易漏的一環：源系統刪了文件，向量庫裡可能還留著，快取和摘要裡也可能有副本。做法是寫 tombstone 並保留一段時間，查詢時按狀態過濾，再用定期對賬比較源清單與索引條數。孤兒塊要能被發現和清理，否則檢索會持續返回已不存在的文件。</p><h3>可見性視窗</h3><p>向量庫的更新通常是插入新版本再刪舊版本，兩者之間有一個視窗，可能同時查到新舊兩份，表現為同一段內容重複佔位。寫入時帶生效時間和版本號，查詢按版本過濾，能避免重複命中與舊內容迴流。快取鍵也要帶版本，否則舊答案會一直命中。使用者看到的仍是修改前的內容，會以為系統沒更新。</p><h3>監控什麼</h3><p>核心指標是索引滯後時間、事件積壓量、失敗重試數、孤兒塊比例，以及源文件數與索引文件數的差異。滯後要按百分位看，均值會掩蓋長尾。再抽查一批近期修改的文件，驗證檢索確實能拿到新版本。沒有這些指標，新鮮度只能等使用者回饋，而那時問題往往已經擴散到多個查詢。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>文件級：內容雜湊不變就跳過；變了只重嵌受影響的塊（按塊雜湊）。</li><li>刪除與權限回收是最容易漏的，必須有 tombstone 和定期對賬。</li><li>向量庫的更新是“插入新版本 + 刪舊版本”，要處理近即時可見性與 compaction。</li><li>監控：索引滯後時間、未處理事件數、孤兒塊數量。</li></ul></div></details>
+</section>
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
@@ -97,14 +105,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>新鮮度看 p95，不看單條缺口。</b>橫軸按時間排：上排是變更事件（文件變更→CDC 事件→新版本可查），中間是索引動作（按塊雜湊、只重嵌變塊、插新版刪舊）。兩端缺口只是這一條變更的滯後，不等於 p95：p95 要按多條事件的滯後分佈統計（下排為示意分位線），均值會掩蓋長尾。最下層是刪除泳道：無事件的刪除寫 tombstone，查詢按狀態過濾，定期對賬清孤兒塊。</figcaption>
 </figure>
 
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>索引新鮮度靠變更資料捕獲 + 增量索引：源系統 webhook/CDC 觸發文件級 upsert，刪除要軟刪並定期壓實；對無事件的源做定期全量 diff；嵌入按內容雜湊去重，只重算變化的塊。再加版本號與時間戳，讓檢索能按新鮮度加權。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>變更從哪捕獲</h3><p>新鮮度的起點是知道什麼變了：優先訂閱源系統的 webhook 或 CDC 事件，沒有事件源就用定期全量 diff 比對內容雜湊。事件要按文件 id 去重並保序，否則併發更新會產生互相覆蓋的中間狀態。索引側只接受帶版本號的寫入，亂序事件才不會把舊版本蓋回去。</p><h3>只重算變化的塊</h3><p>文件級雜湊不變就整體跳過；變了再按塊雜湊定位受影響的塊，只重嵌那幾塊。父文件改了但某塊內容沒變，那塊就不該重算，這一步能省掉大部分嵌入成本。嵌入模型本身升級時要全量重嵌，因為向量空間整體換了。跨嵌入模型或版本增量補出的新舊向量不可比；同一模型版本內的增量向量可比，同一查詢不會因增量而落到兩套空間。</p><h3>刪除最難</h3><p>刪除和撤權是最容易漏的一環：源系統刪了文件，向量庫裡可能還留著，快取和摘要裡也可能有副本。做法是寫 tombstone 並保留一段時間，查詢時按狀態過濾，再用定期對賬比較源清單與索引條數。孤兒塊要能被發現和清理，否則檢索會持續返回已不存在的文件。</p><h3>可見性視窗</h3><p>向量庫的更新通常是插入新版本再刪舊版本，兩者之間有一個視窗，可能同時查到新舊兩份，表現為同一段內容重複佔位。寫入時帶生效時間和版本號，查詢按版本過濾，能避免重複命中與舊內容迴流。快取鍵也要帶版本，否則舊答案會一直命中。使用者看到的仍是修改前的內容，會以為系統沒更新。</p><h3>監控什麼</h3><p>核心指標是索引滯後時間、事件積壓量、失敗重試數、孤兒塊比例，以及源文件數與索引文件數的差異。滯後要按百分位看，均值會掩蓋長尾。再抽查一批近期修改的文件，驗證檢索確實能拿到新版本。沒有這些指標，新鮮度只能等使用者回饋，而那時問題往往已經擴散到多個查詢。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>文件級：內容雜湊不變就跳過；變了只重嵌受影響的塊（按塊雜湊）。</li><li>刪除與權限回收是最容易漏的，必須有 tombstone 和定期對賬。</li><li>向量庫的更新是“插入新版本 + 刪舊版本”，要處理近即時可見性與 compaction。</li><li>監控：索引滯後時間、未處理事件數、孤兒塊數量。</li></ul></div></details>
-</section>
-
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼刪除比新增難做好？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">新增有事件可依，刪除常常沒事件，且軟刪不物理移除、快取與摘要裡還留著副本。只能靠 tombstone 加定期對賬，沒有別的銀彈。</p></div></details></li><li><p class="iv-follow-q"><strong>塊級雜湊怎麼算才有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">對規範化後的塊文字連同麵包屑一起雜湊。父文件變了但塊文字沒變就不用重嵌，能省掉大部分計算，也避免無意義地重新整理版本號觸發快取失效。</p></div></details></li><li><p class="iv-follow-q"><strong>近即時的視窗期怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">寫入帶版本號與生效時間，查詢按版本過濾；或用雙索引切換，新索引追平後再切流量。這樣能避免新舊混讀，也便於回滾到上一個可用版本。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -140,6 +140,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

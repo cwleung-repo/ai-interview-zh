@@ -8,8 +8,8 @@
 <meta name="description" content="Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不同？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不同？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不同？", "acceptedAnswer": {"@type": "Answer", "text": "Chinchilla 說在固定算力下，引數量和資料量應同比例增長，最優約每引數 20 個 token；此前 Kaplan 等人的結論偏向了“模型越大越好”，導致大模型訓練不足。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chinchilla 的算力權衡圖：固定算力線 C=6ND 上，大 N 少 D、D/N≈20 最優點、小 N 多 D 三個位置" font-family="Menlo, monospace"><title>Chinchilla 的算力分配</title><defs><marker id="at0q8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="16" font-weight="700">Chinchilla：固定算力下 N 與 D 怎麼分</text><text class="mute" x="48" y="38" font-size="14">N（引數）</text><text class="mute" x="372" y="224" font-size="14" text-anchor="end">D（token）</text><line class="line" x1="55" y1="205" x2="55" y2="45" marker-end="url(#at0q8)"/><line class="line" x1="55" y1="205" x2="375" y2="205" marker-end="url(#at0q8)"/><path class="line" d="M105 62 C180 90 260 130 340 186"/><text class="brown" x="65" y="150" font-size="14">C = 6ND</text><circle class="accent" cx="130" cy="77" r="5"/><text class="ink" x="139" y="68" font-size="14">大 N 少 D</text><circle class="accent" cx="210" cy="112" r="5"/><text class="ink" x="220" y="104" font-size="14">最優 D/N≈20</text><circle class="accent" cx="305" cy="165" r="5"/><text class="ink" x="303" y="200" font-size="14">小 N 多 D</text><line class="dash" x1="210" y1="117" x2="210" y2="205"/><line class="dash" x1="55" y1="112" x2="205" y2="112"/></svg></div>
-<figcaption><b>Chinchilla 的算力分配。</b>固定算力 C=6ND 下，引數量 N 與訓練 token 數 D 應同比例增長，經驗最優點在 D/N ≈ 20 附近；此前把預算幾乎都堆給引數量的做法，讓大模型長期訓練不足。今天為了省推理成本，又普遍反向過度訓練。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>Chinchilla 說在固定算力下，引數量和資料量應同比例增長，最優約每引數 20 個 token；此前 Kaplan 等人的結論偏向了“模型越大越好”，導致大模型訓練不足。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>Chinchilla 70B 用 1.4T token 訓練，在同等算力下全面超過 280B 的 Gopher，說明當時的大模型“餓著”訓練。</li><li>結論修正了縮放配方：算力 C 下，N_opt ∝ C^0.5，D_opt ∝ C^0.5，比例約 D/N ≈ 20。</li><li>今天實際訓練普遍“過度訓練”（Llama 3 8B 用 15T token，遠超 20×8B），因為推理成本遠大於訓練成本，小模型多喂資料更划算。</li><li>面試延伸：這是“訓練最優”與“推理最優”的區別，答題時要主動說出後者。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">圖示</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chinchilla 的算力權衡圖：固定算力線 C=6ND 上，大 N 少 D、D/N≈20 最優點、小 N 多 D 三個位置" font-family="Menlo, monospace"><title>Chinchilla 的算力分配</title><defs><marker id="at0q8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="16" font-weight="700">Chinchilla：固定算力下 N 與 D 怎麼分</text><text class="mute" x="48" y="38" font-size="14">N（引數）</text><text class="mute" x="372" y="224" font-size="14" text-anchor="end">D（token）</text><line class="line" x1="55" y1="205" x2="55" y2="45" marker-end="url(#at0q8)"/><line class="line" x1="55" y1="205" x2="375" y2="205" marker-end="url(#at0q8)"/><path class="line" d="M105 62 C180 90 260 130 340 186"/><text class="brown" x="65" y="150" font-size="14">C = 6ND</text><circle class="accent" cx="130" cy="77" r="5"/><text class="ink" x="139" y="68" font-size="14">大 N 少 D</text><circle class="accent" cx="210" cy="112" r="5"/><text class="ink" x="220" y="104" font-size="14">最優 D/N≈20</text><circle class="accent" cx="305" cy="165" r="5"/><text class="ink" x="303" y="200" font-size="14">小 N 多 D</text><line class="dash" x1="210" y1="117" x2="210" y2="205"/><line class="dash" x1="55" y1="112" x2="205" y2="112"/></svg></div>
+<figcaption><b>Chinchilla 的算力分配。</b>固定算力 C=6ND 下，引數量 N 與訓練 token 數 D 應同比例增長，經驗最優點在 D/N ≈ 20 附近；此前把預算幾乎都堆給引數量的做法，讓大模型長期訓練不足。今天為了省推理成本，又普遍反向過度訓練。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼是 6ND？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">前向每個引數每個 token 約 2 次乘加，反向約 4 次，合計約 6 次浮點運算；這是粗略但夠用的估算，實際會受注意力部分影響。</p></div></details></li><li><p class="iv-follow-q"><strong>過度訓練有上限嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">有。資料重複到一定輪次後收益迅速衰減，小模型容量也有限，loss 會先飽和；所以過度訓練通常伴隨資料清洗和配比最佳化，而不是單純堆量。</p></div></details></li><li><p class="iv-follow-q"><strong>MoE 的資料引數比怎麼算？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用啟用引數算 FLOPs、用總引數算視訊記憶體，兩者不是一回事；按總參套 20 倍會高估資料需求，按啟用參套又低估容量，實踐中以實測 loss 曲線為準。</p></div></details></li></ol></section>
 
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

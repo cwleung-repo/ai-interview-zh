@@ -8,8 +8,8 @@
 <meta name="description" content="什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？", "acceptedAnswer": {"@type": "Answer", "text": "MLA 不缓存完整 K/V，而是把每个 token 的 K/V 联合压缩成一个低秩隐向量（DeepSeek-V2 为 512 维）连同一个小型解耦 RoPE key 一起缓存。相对 MHA 把 KV 缓存压掉约 98%，相比 DeepSeek 67B（GQA）少 93.3%，质量反而略好，代价是实现复杂。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="MLA 结构：h 经 W_dkv 低秩下投影得到 c（512 维）并缓存，k_R 从 h 另取 64 维 RoPE key 不经压缩；解码时 K 由 W_dk 从 c 解压、V 由 W_dv 从 c 解压，W_dk、W_dv 可吸收进 Q/O 投影，不必每步解压"><title>MLA 的低秩 KV 压缩</title><defs><marker id="at0q3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker><marker id="bt0q3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="brown" d="M0 0L10 5L0 10Z"/></marker></defs><text x="12" y="20" class="ink" font-size="16" font-weight="700">MLA：先压成 c，K/V 再从 c 解压</text><line x1="12" y1="27" x2="388" y2="27" class="dash"/><rect class="box" x="142" y="36" width="116" height="28"/><text class="ink" x="200" y="54" font-size="14" text-anchor="middle">h（每 token）</text><path class="line" d="M200 64 L200 84" marker-end="url(#at0q3)"/><text class="mute" x="206" y="78" font-size="14">W_dkv 下投影</text><rect class="box" x="132" y="88" width="136" height="40"/><rect class="accent" x="132" y="88" width="5" height="40"/><text class="ink" x="144" y="106" font-size="14">c：512 维</text><text class="mute" x="144" y="126" font-size="14">低秩 latent</text><rect class="box" x="284" y="88" width="102" height="40"/><text class="ink" x="292" y="106" font-size="14">k_R：64 维</text><text class="mute" x="292" y="126" font-size="14">RoPE，不压缩</text><path class="dash" d="M258 50 L335 50 L335 84" marker-end="url(#bt0q3)"/><text class="mute" x="342" y="66" font-size="14">W_kR</text><path class="line" d="M200 128 L200 142"/><path class="line" d="M149 142 L251 142"/><path class="line" d="M149 142 L149 154" marker-end="url(#at0q3)"/><path class="line" d="M251 142 L251 154" marker-end="url(#at0q3)"/><rect class="box" x="104" y="158" width="90" height="40"/><text class="ink" x="114" y="182" font-size="14">K=W_dk·c</text><rect class="box" x="206" y="158" width="90" height="40"/><text class="ink" x="216" y="182" font-size="14">V=W_dv·c</text></svg></div>
-<figcaption><b>MLA 的低秩 KV 压缩。</b>MLA 不缓存完整 K/V：h 先经 W_dkv 低秩下投影成 latent c（DeepSeek-V2 为 512 维），缓存 c，再由 c 经 W_dk、W_dv 解压出各头的 K、V；另有一支从 h 直接取 64 维解耦 RoPE key，不经压缩。压缩是结构性的；推理时把 W_dk、W_dv 吸收进相邻投影，避免每步解压。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>MLA 不缓存完整 K/V，而是把每个 token 的 K/V 联合压缩成一个低秩隐向量（DeepSeek-V2 为 512 维）连同一个小型解耦 RoPE key 一起缓存。相对 MHA 把 KV 缓存压掉约 98%，相比 DeepSeek 67B（GQA）少 93.3%，质量反而略好，代价是实现复杂。</p></div></details>
@@ -58,6 +52,12 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>做法：K = W_dk · c，V = W_dv · c，c 是低秩 latent；缓存 c（加 RoPE 部分）而不是 K、V 本身，相当于把 KV 缓存做了可学习的低秩分解。</li><li>DeepSeek-V2 报告：KV 缓存比 DeepSeek 67B（GQA）少 93.3%，对 MHA 约少 98%，最大生成吞吐提升 5.76 倍；同时因为低秩瓶颈起到正则作用，效果不降。</li><li>推理时可以把 W_dk、W_dv 吸收进相邻矩阵（absorb），避免每步显式解压，否则低秩反而变慢。</li><li>代价：训练要同时学压缩与解压，kernel 实现复杂，生态支持不如 GQA 广。</li></ul></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">图示</h2>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="MLA 结构：h 经 W_dkv 低秩下投影得到 c（512 维）并缓存，k_R 从 h 另取 64 维 RoPE key 不经压缩；解码时 K 由 W_dk 从 c 解压、V 由 W_dv 从 c 解压，W_dk、W_dv 可吸收进 Q/O 投影，不必每步解压"><title>MLA 的低秩 KV 压缩</title><defs><marker id="at0q3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker><marker id="bt0q3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="brown" d="M0 0L10 5L0 10Z"/></marker></defs><text x="12" y="20" class="ink" font-size="16" font-weight="700">MLA：先压成 c，K/V 再从 c 解压</text><line x1="12" y1="27" x2="388" y2="27" class="dash"/><rect class="box" x="142" y="36" width="116" height="28"/><text class="ink" x="200" y="54" font-size="14" text-anchor="middle">h（每 token）</text><path class="line" d="M200 64 L200 84" marker-end="url(#at0q3)"/><text class="mute" x="206" y="78" font-size="14">W_dkv 下投影</text><rect class="box" x="132" y="88" width="136" height="40"/><rect class="accent" x="132" y="88" width="5" height="40"/><text class="ink" x="144" y="106" font-size="14">c：512 维</text><text class="mute" x="144" y="126" font-size="14">低秩 latent</text><rect class="box" x="284" y="88" width="102" height="40"/><text class="ink" x="292" y="106" font-size="14">k_R：64 维</text><text class="mute" x="292" y="126" font-size="14">RoPE，不压缩</text><path class="dash" d="M258 50 L335 50 L335 84" marker-end="url(#bt0q3)"/><text class="mute" x="342" y="66" font-size="14">W_kR</text><path class="line" d="M200 128 L200 142"/><path class="line" d="M149 142 L251 142"/><path class="line" d="M149 142 L149 154" marker-end="url(#at0q3)"/><path class="line" d="M251 142 L251 154" marker-end="url(#at0q3)"/><rect class="box" x="104" y="158" width="90" height="40"/><text class="ink" x="114" y="182" font-size="14">K=W_dk·c</text><rect class="box" x="206" y="158" width="90" height="40"/><text class="ink" x="216" y="182" font-size="14">V=W_dv·c</text></svg></div>
+<figcaption><b>MLA 的低秩 KV 压缩。</b>MLA 不缓存完整 K/V：h 先经 W_dkv 低秩下投影成 latent c（DeepSeek-V2 为 512 维），缓存 c，再由 c 经 W_dk、W_dv 解压出各头的 K、V；另有一支从 h 直接取 64 维解耦 RoPE key，不经压缩。压缩是结构性的；推理时把 W_dk、W_dv 吸收进相邻投影，避免每步解压。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>MLA 和 GQA 能叠加吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">一般不需要。MLA 已经把 KV 压成 latent，再套 GQA 的共享头意义不大，还会让 kernel 和并行切分更复杂；两者更像替代关系。</p></div></details></li><li><p class="iv-follow-q"><strong>吸收矩阵会改变数值结果吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">数学上等价，但矩阵乘的结合顺序变了，浮点误差和溢出风险随之变化；低精度推理要确认实现用的是哪种顺序，并相应调 scale。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么压缩比对长上下文尤其关键？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">长上下文的 KV 随序列线性增长，压缩比直接决定单条请求占多少显存；压缩比高一个档，能支持的上下文或并发就同比例上升，这是 MLA 在大窗口场景最值钱的地方。</p></div></details></li></ol></section>
 
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

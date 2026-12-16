@@ -8,8 +8,8 @@
 <meta name="description" content="從影像到影片，會有什麼變化？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "從影像到影片，會有什麼變化？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "從影像到影片，會有什麼變化？", "acceptedAnswer": {"@type": "Answer", "text": "影片多了時間維：幀取樣策略（均勻/關鍵幀/場景切分）、時序位置編碼、以及 token 爆炸。常見做法是每幀獨立編碼後加時間嵌入，或用時空注意力/3D patch；幀數、解析度和上下文長度三者互相擠壓。"}}]}</script></head>
@@ -45,6 +45,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
 
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>影片多了時間維：幀取樣策略（均勻/關鍵幀/場景切分）、時序位置編碼、以及 token 爆炸。常見做法是每幀獨立編碼後加時間嵌入，或用時空注意力/3D patch；幀數、解析度和上下文長度三者互相擠壓。</p></div></details>
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>時間維的代價</h3><p>影片比影像多一個時間軸：幀要取樣、時間要有位置編碼、token 數隨幀數線性增長。最省事的做法是每幀獨立過視覺編碼器再加時間嵌入；時空注意力或 3D patch 表達更強，但算力與 token 預算會迅速失控，幾分鐘影片的全幀注意力基本扛不住；稀疏取樣加分層片段索引才能把預算壓回可用範圍。而這正是長影片評測最容易忽略的約束。</p><h3>取樣策略</h3><p>均勻取樣簡單、覆蓋均勻，但會漏掉短促的關鍵動作；按場景切分或視覺變化選關鍵幀，能把預算花在有資訊量的片段上。幀率與解析度互相擠佔同一個上下文預算，先定“要看清什麼”，再反推取樣引數，順序反了就會兩頭不夠。動作識別與影片問答對幀率的要求並不相同，評估要按任務分開看。</p><h3>長影片要分層</h3><p>整段塞進上下文在幾分鐘以上就不可行。實用做法是分層：先抽稀疏幀做片段摘要與索引，按問題檢索相關片段，再對候選片段密集取樣細看。這樣既控制 token，又能回答“第幾分鐘講了什麼”，代價是需要一套片段級索引與時間戳對齊。索引還要增量更新，否則新入庫的影片永遠檢索不到。</p><h3>音訊不能丟</h3><p>純視覺會漏掉一半資訊：誰在說話、語氣、掌聲、警報都只在音訊軌裡。多模態影片模型應把 ASR 轉寫與音訊事件作為並行輸入，時間戳對齊到幀；否則摘要會把“他在開玩笑”寫成“他在陳述”，也會漏掉畫面裡看不見的提示音。字幕與說話人分離結果也要帶時間碼，才能和畫面片段對齊。</p><h3>評估與失敗模式</h3><p>單幀描述分數高不代表懂時序。要專門測先後順序、因果、動作是否完成與跨幀計數；典型失敗是隻看中間幀導致首尾丟失、幀率太低錯過快速動作、以及把相似片段混為一談。評估集要包含倒放與亂序樣本；把正序與亂序的答案差異當成指標，比看總分靈敏得多，也更容易暴露只學了外觀的模型。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>關鍵權衡：幀率 ↑ 時序理解 ↑ 但 token 線性增長；長影片要做層次化摘要或檢索。</li><li>音訊軌是重要訊號（說話人、事件），純視覺會漏掉一半資訊。</li><li>評估要看時序因果（先後順序）而不只是單幀描述。</li><li>工程：抽幀 + 縮圖 + 關鍵片段檢索，比整段塞進上下文更實用。</li></ul></div></details>
+</section>
+
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="影片 token 隨秒數線性增長；全幀、稀疏取樣與候選片段密集取樣三種預算"><title>影片 token 隨時長增長</title>
@@ -60,14 +68,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>影片的 token 隨幀數增長。</b>幀數線性推高 token，幾分鐘的全幀注意力就扛不住；稀疏取樣、片段索引與候選片段密集取樣把預算壓回來。時間位置編碼與音訊軌都不能省。</figcaption>
 </figure>
-
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>影片多了時間維：幀取樣策略（均勻/關鍵幀/場景切分）、時序位置編碼、以及 token 爆炸。常見做法是每幀獨立編碼後加時間嵌入，或用時空注意力/3D patch；幀數、解析度和上下文長度三者互相擠壓。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>時間維的代價</h3><p>影片比影像多一個時間軸：幀要取樣、時間要有位置編碼、token 數隨幀數線性增長。最省事的做法是每幀獨立過視覺編碼器再加時間嵌入；時空注意力或 3D patch 表達更強，但算力與 token 預算會迅速失控，幾分鐘影片的全幀注意力基本扛不住；稀疏取樣加分層片段索引才能把預算壓回可用範圍。而這正是長影片評測最容易忽略的約束。</p><h3>取樣策略</h3><p>均勻取樣簡單、覆蓋均勻，但會漏掉短促的關鍵動作；按場景切分或視覺變化選關鍵幀，能把預算花在有資訊量的片段上。幀率與解析度互相擠佔同一個上下文預算，先定“要看清什麼”，再反推取樣引數，順序反了就會兩頭不夠。動作識別與影片問答對幀率的要求並不相同，評估要按任務分開看。</p><h3>長影片要分層</h3><p>整段塞進上下文在幾分鐘以上就不可行。實用做法是分層：先抽稀疏幀做片段摘要與索引，按問題檢索相關片段，再對候選片段密集取樣細看。這樣既控制 token，又能回答“第幾分鐘講了什麼”，代價是需要一套片段級索引與時間戳對齊。索引還要增量更新，否則新入庫的影片永遠檢索不到。</p><h3>音訊不能丟</h3><p>純視覺會漏掉一半資訊：誰在說話、語氣、掌聲、警報都只在音訊軌裡。多模態影片模型應把 ASR 轉寫與音訊事件作為並行輸入，時間戳對齊到幀；否則摘要會把“他在開玩笑”寫成“他在陳述”，也會漏掉畫面裡看不見的提示音。字幕與說話人分離結果也要帶時間碼，才能和畫面片段對齊。</p><h3>評估與失敗模式</h3><p>單幀描述分數高不代表懂時序。要專門測先後順序、因果、動作是否完成與跨幀計數；典型失敗是隻看中間幀導致首尾丟失、幀率太低錯過快速動作、以及把相似片段混為一談。評估集要包含倒放與亂序樣本；把正序與亂序的答案差異當成指標，比看總分靈敏得多，也更容易暴露只學了外觀的模型。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>關鍵權衡：幀率 ↑ 時序理解 ↑ 但 token 線性增長；長影片要做層次化摘要或檢索。</li><li>音訊軌是重要訊號（說話人、事件），純視覺會漏掉一半資訊。</li><li>評估要看時序因果（先後順序）而不只是單幀描述。</li><li>工程：抽幀 + 縮圖 + 關鍵片段檢索，比整段塞進上下文更實用。</li></ul></div></details>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>影片模型為什麼需要專門的時間位置編碼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每幀編碼後模型只看到一堆無標籤的影像 token，必須靠位置編碼區分先後與間隔；沒有它，倒放與正放對模型是一樣的，動作的因果方向也就無從判斷。</p></div></details></li><li><p class="iv-follow-q"><strong>關鍵幀選擇和均勻取樣怎麼取捨？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">內容平緩時均勻取樣更穩，動作密集時關鍵幀更省預算；實務上先做場景切分，再在每段內均勻抽幀，兼顧覆蓋與資訊量，並用同一批查詢做對比才公平。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼評估模型是否真的理解時序？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">構造順序顛倒、因果替換與動作是否完成的對照題，比較正序與亂序輸入的答案差異；只看單幀描述會明顯高估能力，亂序樣本是必要的對照組。</p></div></details></li></ol></section>
 
@@ -104,6 +104,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

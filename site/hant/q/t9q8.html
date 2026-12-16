@@ -8,8 +8,8 @@
 <meta name="description" content="寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。", "acceptedAnswer": {"@type": "Answer", "text": "SSE 解析要維護一個緩衝區：每次 read 追加到 buffer，按 \\n\\n 切出完整事件，剩下的半截留在 buffer；每行按 `field: value` 解析，data 行拼接後用 \\n 連線，遇到空行派發事件。不要假設一次 read 就是一個事件。"}}]}</script></head>
@@ -45,12 +45,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="半包不出手" preserveAspectRatio="xMidYMid meet"><title>半包不出手</title><text x="16" y="24" font-size="16" class="ink" font-weight="700">chunk 邊界 ≠ 事件邊界</text><rect x="16" y="40" width="368" height="36" rx="2" class="box"/><rect x="16" y="40" width="92" height="36" rx="2" class="box" fill="none"/><text x="20" y="62" font-size="14" class="ink">data: {"msg</text><text x="20" y="92" font-size="14" class="mute">chunk 1</text><rect x="108" y="40" width="112" height="36" rx="2" class="box" fill="none"/><text x="112" y="62" font-size="14" class="ink">": "Hel</text><text x="112" y="92" font-size="14" class="mute">chunk 2</text><rect x="220" y="40" width="100" height="36" rx="2" class="box" fill="none"/><text x="224" y="62" font-size="14" class="ink">lo"}</text><text x="224" y="92" font-size="14" class="mute">chunk 3</text><rect x="320" y="40" width="64" height="36" rx="2" class="box" fill="none"/><text x="324" y="62" font-size="14" class="ink">\n\n</text><text x="324" y="92" font-size="14" class="mute">chunk 4</text><line x1="108" y1="36" x2="108" y2="98" class="dash"/><line x1="220" y1="36" x2="220" y2="98" class="dash"/><line x1="320" y1="36" x2="320" y2="98" class="dash"/><text x="16" y="112" font-size="14" class="ink">buf：拼接後的連續文字</text><rect x="16" y="116" width="368" height="32" rx="2" class="box"/><text x="24" y="138" font-size="14" class="ink">data: …</text><text x="178" y="138" font-size="14" class="ink">data: …</text><text x="324" y="138" font-size="14" class="ink">data: …</text><rect x="170" y="112" width="2" height="40" rx="0" class="red"/><rect x="316" y="112" width="2" height="40" rx="0" class="red"/><text x="300" y="172" font-size="14" class="mute">半截留 buf</text><rect x="16" y="184" width="120" height="30" rx="2" class="box"/><text x="24" y="204" font-size="14" class="ink">\r\n 先歸一</text><rect x="144" y="184" width="124" height="30" rx="2" class="box"/><text x="152" y="204" font-size="14" class="ink">多行 data 拼接</text><rect x="276" y="184" width="108" height="30" rx="2" class="box"/><text x="284" y="204" font-size="14" class="ink">[DONE] 哨兵</text><rect x="16" y="222" width="174" height="30" rx="2" class="box"/><text x="24" y="242" font-size="14" class="ink">: 開頭心跳註釋</text><rect x="198" y="222" width="186" height="30" rx="2" class="box"/><text x="206" y="242" font-size="14" class="ink">buf 設上限，防撐爆</text></svg></div>
-<figcaption><b>半包不出手。</b>網路按任意位元組邊界切塊，一次 read 可能只有半個事件；先把 chunk 追加進 buf，再按空行 \n\n 切完整事件，data 行拼接後才 json.loads。\r\n 要先歸一，[DONE] 單獨判斷，buf 必須有上限。</figcaption>
-</figure>
-
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>SSE 解析要維護一個緩衝區：每次 read 追加到 buffer，按 \n\n 切出完整事件，剩下的半截留在 buffer；每行按 <code>field: value</code> 解析，data 行拼接後用 \n 連線，遇到空行派發事件。不要假設一次 read 就是一個事件。</p></div></details>
@@ -65,6 +59,12 @@ async for chunk in resp.aiter_text():
         data = &#x27;\n&#x27;.join(l[5:].lstrip() for l in raw.splitlines() if l.startswith(&#x27;data:&#x27;))
         if data and data != &#x27;[DONE]&#x27;: yield json.loads(data)</code></pre></div></details>
 </section>
+
+<figure class="qfig qfig-custom">
+<h2 class="iv-label">圖示</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="半包不出手" preserveAspectRatio="xMidYMid meet"><title>半包不出手</title><text x="16" y="24" font-size="16" class="ink" font-weight="700">chunk 邊界 ≠ 事件邊界</text><rect x="16" y="40" width="368" height="36" rx="2" class="box"/><rect x="16" y="40" width="92" height="36" rx="2" class="box" fill="none"/><text x="20" y="62" font-size="14" class="ink">data: {"msg</text><text x="20" y="92" font-size="14" class="mute">chunk 1</text><rect x="108" y="40" width="112" height="36" rx="2" class="box" fill="none"/><text x="112" y="62" font-size="14" class="ink">": "Hel</text><text x="112" y="92" font-size="14" class="mute">chunk 2</text><rect x="220" y="40" width="100" height="36" rx="2" class="box" fill="none"/><text x="224" y="62" font-size="14" class="ink">lo"}</text><text x="224" y="92" font-size="14" class="mute">chunk 3</text><rect x="320" y="40" width="64" height="36" rx="2" class="box" fill="none"/><text x="324" y="62" font-size="14" class="ink">\n\n</text><text x="324" y="92" font-size="14" class="mute">chunk 4</text><line x1="108" y1="36" x2="108" y2="98" class="dash"/><line x1="220" y1="36" x2="220" y2="98" class="dash"/><line x1="320" y1="36" x2="320" y2="98" class="dash"/><text x="16" y="112" font-size="14" class="ink">buf：拼接後的連續文字</text><rect x="16" y="116" width="368" height="32" rx="2" class="box"/><text x="24" y="138" font-size="14" class="ink">data: …</text><text x="178" y="138" font-size="14" class="ink">data: …</text><text x="324" y="138" font-size="14" class="ink">data: …</text><rect x="170" y="112" width="2" height="40" rx="0" class="red"/><rect x="316" y="112" width="2" height="40" rx="0" class="red"/><text x="300" y="172" font-size="14" class="mute">半截留 buf</text><rect x="16" y="184" width="120" height="30" rx="2" class="box"/><text x="24" y="204" font-size="14" class="ink">\r\n 先歸一</text><rect x="144" y="184" width="124" height="30" rx="2" class="box"/><text x="152" y="204" font-size="14" class="ink">多行 data 拼接</text><rect x="276" y="184" width="108" height="30" rx="2" class="box"/><text x="284" y="204" font-size="14" class="ink">[DONE] 哨兵</text><rect x="16" y="222" width="174" height="30" rx="2" class="box"/><text x="24" y="242" font-size="14" class="ink">: 開頭心跳註釋</text><rect x="198" y="222" width="186" height="30" rx="2" class="box"/><text x="206" y="242" font-size="14" class="ink">buf 設上限，防撐爆</text></svg></div>
+<figcaption><b>半包不出手。</b>網路按任意位元組邊界切塊，一次 read 可能只有半個事件；先把 chunk 追加進 buf，再按空行 \n\n 切完整事件，data 行拼接後才 json.loads。\r\n 要先歸一，[DONE] 單獨判斷，buf 必須有上限。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不能假設一次 read 就是一個事件？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">TCP 與 gzip 都按位元組切，一個事件可能被拆到多個 chunk，幾個事件也可能擠在一個 chunk，只有緩衝加分隔符匹配可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>多行 data 怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按規範把多行 data 用換行拼成一個字串再解析；JSON 被拆成多行時正是靠這條規則重新組裝。JSON 跨行時逐行解析一定會失敗。</p></div></details></li><li><p class="iv-follow-q"><strong>斷線重連怎麼不丟訊息？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">服務端給每個事件帶 id，客戶端記住最後收到的 id，重連時用 <code>Last-Event-ID</code> 請求續傳，服務端從該 id 之後重放。</p></div></details></li></ol></section>
 
@@ -102,6 +102,6 @@ async for chunk in resp.aiter_text():
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>

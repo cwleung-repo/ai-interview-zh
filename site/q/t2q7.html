@@ -8,8 +8,8 @@
 <meta name="description" content="设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
-<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。", "acceptedAnswer": {"@type": "Answer", "text": "权限必须在检索层强制，而不是在 prompt 里叮嘱模型：文档入库时写入 ACL 元数据，查询时把用户身份转成过滤条件（租户、组、密级），在向量库做 pre-filter 或后置校验，生成前再逐条核对权限，并记录审计日志。"}}]}</script></head>
@@ -44,6 +44,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 与检索</a></p>
 <p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
+
+<section class="iv-answers" aria-labelledby="answer">
+<h2 id="answer" class="iv-label">答案</h2>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>权限必须在检索层强制，而不是在 prompt 里叮嘱模型：文档入库时写入 ACL 元数据，查询时把用户身份转成过滤条件（租户、组、密级），在向量库做 pre-filter 或后置校验，生成前再逐条核对权限，并记录审计日志。</p></div></details>
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>权限在召回层生效</h3><p>ACL 要作为文档元数据在入库时写好，查询时把用户身份翻译成过滤条件，在向量检索阶段就做 pre-filter。这样无权内容根本不进入候选集，也就不可能进入模型上下文、日志或缓存。prompt 里的叮嘱不是权限控制，只是话术，注入一句就能绕过。</p><h3>ACL 从哪来</h3><p>权限要跟着源系统走：从网盘、知识库、工单系统拉取文档的可见范围，包括组、角色和继承关系。文档级权限常常由父目录继承，索引时必须展开成可过滤的扁平字段，否则查询时无法表达继承语义。权限变更要走增量事件，不能等全量重建，否则撤权会滞后很久，期间这些文档仍可能被检索到。</p><h3>别漏旁路</h3><p>即使检索做对了，缓存、会话历史、trace、长期记忆里仍可能残留无权内容，跨租户共享的前缀缓存尤其危险。多租户共用一个 collection 时要有强制分区或命名空间，不能依赖调用方记得传过滤条件。日志脱敏也要用同一套规则，否则排查问题时顺手就把敏感内容复制到了工单里。</p><h3>删除与撤权</h3><p>撤权比新增更难：源系统删了文档，索引里可能还留着向量和缓存副本。做法是写 tombstone、保留版本与生效时间，查询时按版本过滤，并有定期对账任务比较源系统与索引的文档清单。撤权传播要有明确的时延目标，超过就告警。等到用户投诉才发现，通常意味着期间已经发生了越权访问。</p><h3>用越权用例验收</h3><p>测试不能只验证能查到，还要验证查不到：构造低权限用户查询高密级文档的用例，断言返回为空，而不是靠模型自觉。审计日志要记录每次检索的身份、过滤条件与命中数，便于事后追查异常访问。这类负向用例应该进回归集，每次改检索都跑一遍。权限模型一改就要全量重跑，否则漏测的那条路径就是下一个事故。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>ACL 同步：从源系统（Drive/Confluence/工单）拉取权限，增量更新；删除与撤权要及时传播到索引。</li><li>检索：先用 metadata filter 缩小候选（pre-filter），再做向量搜索；后置过滤会漏召回，但可作为第二道防线。</li><li>缓存与日志同样要隔离：前缀缓存、会话历史、trace 都不能跨租户。</li><li>测试要包含“越权查询”用例，验证返回为空而不是靠模型自觉。</li></ul></div></details>
+</section>
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
@@ -82,14 +90,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>ACL 闸门前移：无权不进候选。</b>ACL 权限随文档元数据入库。同一 10 格文档池，top-k=7，两种闸门位置。pre-filter 把身份翻译成过滤条件，与 ANN 检索一起执行：灰格（无权）不进候选，7 格全部可用，也不会进入上下文、缓存和日志。post-filter 先检索后过滤：灰格已进评分与 top-k，挤掉 3 个可用槽，只剩 4 格可用（漏召回），并在日志、缓存和 trace 留下痕迹（图中红条）。撤权与越权用例要进回归。</figcaption>
 </figure>
 
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>权限必须在检索层强制，而不是在 prompt 里叮嘱模型：文档入库时写入 ACL 元数据，查询时把用户身份转成过滤条件（租户、组、密级），在向量库做 pre-filter 或后置校验，生成前再逐条核对权限，并记录审计日志。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>权限在召回层生效</h3><p>ACL 要作为文档元数据在入库时写好，查询时把用户身份翻译成过滤条件，在向量检索阶段就做 pre-filter。这样无权内容根本不进入候选集，也就不可能进入模型上下文、日志或缓存。prompt 里的叮嘱不是权限控制，只是话术，注入一句就能绕过。</p><h3>ACL 从哪来</h3><p>权限要跟着源系统走：从网盘、知识库、工单系统拉取文档的可见范围，包括组、角色和继承关系。文档级权限常常由父目录继承，索引时必须展开成可过滤的扁平字段，否则查询时无法表达继承语义。权限变更要走增量事件，不能等全量重建，否则撤权会滞后很久，期间这些文档仍可能被检索到。</p><h3>别漏旁路</h3><p>即使检索做对了，缓存、会话历史、trace、长期记忆里仍可能残留无权内容，跨租户共享的前缀缓存尤其危险。多租户共用一个 collection 时要有强制分区或命名空间，不能依赖调用方记得传过滤条件。日志脱敏也要用同一套规则，否则排查问题时顺手就把敏感内容复制到了工单里。</p><h3>删除与撤权</h3><p>撤权比新增更难：源系统删了文档，索引里可能还留着向量和缓存副本。做法是写 tombstone、保留版本与生效时间，查询时按版本过滤，并有定期对账任务比较源系统与索引的文档清单。撤权传播要有明确的时延目标，超过就告警。等到用户投诉才发现，通常意味着期间已经发生了越权访问。</p><h3>用越权用例验收</h3><p>测试不能只验证能查到，还要验证查不到：构造低权限用户查询高密级文档的用例，断言返回为空，而不是靠模型自觉。审计日志要记录每次检索的身份、过滤条件与命中数，便于事后追查异常访问。这类负向用例应该进回归集，每次改检索都跑一遍。权限模型一改就要全量重跑，否则漏测的那条路径就是下一个事故。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>ACL 同步：从源系统（Drive/Confluence/工单）拉取权限，增量更新；删除与撤权要及时传播到索引。</li><li>检索：先用 metadata filter 缩小候选（pre-filter），再做向量搜索；后置过滤会漏召回，但可作为第二道防线。</li><li>缓存与日志同样要隔离：前缀缓存、会话历史、trace 都不能跨租户。</li><li>测试要包含“越权查询”用例，验证返回为空而不是靠模型自觉。</li></ul></div></details>
-</section>
-
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>后置过滤为什么不够？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先取 top-k 再过滤会漏掉本该入选的文档，因为有权文档可能排在第 k+1 名；而且无权内容已经进入了服务内存与日志，泄露面已经打开。</p></div></details></li><li><p class="iv-follow-q"><strong>多租户共用一个索引怎么隔离？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按租户分区或独立命名空间，并在服务层强制注入 filter，不让调用方自己决定。物理隔离更安全但成本高，逻辑隔离必须防漏传。</p></div></details></li><li><p class="iv-follow-q"><strong>撤权后已生成的答案怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">答案缓存要带 ACL 版本，权限一变立即失效。已展示的内容收不回，只能靠审计与通知，所以撤权传播速度和缓存失效策略同样重要。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -125,6 +125,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=8663b7c371" defer></script>
+<script src="../assets/site.js?v=591c8795dd" defer></script>
 </body>
 </html>
