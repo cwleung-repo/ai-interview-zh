@@ -8,8 +8,8 @@
 <meta name="description" content="实现一个令牌桶限流器，然后让它分布式化。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "实现一个令牌桶限流器，然后让它分布式化。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "实现一个令牌桶限流器，然后让它分布式化。", "acceptedAnswer": {"@type": "Answer", "text": "令牌桶：桶容量 C，按速率 r 补充令牌，请求取 1 个令牌，取不到就拒绝或排队。分布式版把桶状态放 Redis，用 Lua 脚本原子地“按时间差补桶 + 扣减”，避免并发竞态。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>令牌桶：桶容量 C，按速率 r 补充令牌，请求取 1 个令牌，取不到就拒绝或排队。分布式版把桶状态放 Redis，用 Lua 脚本原子地“按时间差补桶 + 扣减”，避免并发竞态。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>令牌桶：桶容量 C，按速率 r 补充令牌，请求取 1 个令牌，取不到就拒绝或排队。分布式版把桶状态放 Redis，用 Lua 脚本原子地“按时间差补桶 + 扣减”，避免并发竞态。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>单机算法</h3><p>桶容量 C，按速率 r 每秒补令牌，实际按时间差补而不是起定时器；请求取 cost 个令牌，够就放行，不够就拒绝或排队。容量与速率分离，所以允许短时突发，这正是它比固定窗口计数更好的地方，窗口算法在边界会放过双倍流量。补充量按单调时钟算差值，不受系统时间调整影响。</p><h3>分布式实现</h3><p>把 tokens 与 last_ts 放同一个 Redis hash，用 Lua 脚本一次完成按 <code>now - last_ts</code> 补桶、取 min(C, tokens)、扣减、写回。脚本在 Redis 内单线程执行，天然原子，避免读改写竞态，也避免为了加锁再多一次往返。</p><h3>时间与失败</h3><p>时间必须在脚本里取 <code>redis.call(&#x27;TIME&#x27;)</code>，用客户端时间会因时钟漂移多补或少补令牌。key 要设 TTL 防泄漏；Redis 不可用时明确选 fail-open 放行保可用，还是 fail-closed 拒绝保后端，两种行为不能混着来，否则限流形同随机。</p><h3>多级与成本</h3><p>三层桶各自独立：全局、租户、单用户，任一超限即拒绝并返回 <code>Retry-After</code>。对 LLM 来说 cost 应该是 token 数而不是请求数，否则一个超长上下文和一次短问答同等计价，限额形同虚设，成本却全压在长请求上。成本权重让不同接口共用一个桶，却按实际开销计费，短请求不会被长请求挤死。</p><h3>其他算法与坑</h3><p>漏桶把请求排队匀速流出，平滑但不允许突发；滑动窗口日志精确但要存每次请求，内存随 QPS 增长。热点租户的桶 key 会成为 Redis 单点，可以本地预取一小批令牌减少往返，代价是精度略降、故障时可能多放一点流量。本地预取要设上限，否则 Redis 故障时会成倍放大突发流量。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>允许突发：桶里有积累的令牌时可以短时超速。</li><li>Redis 实现：key 存 tokens 与 last_ts，Lua 里计算 elapsed×rate，min(C, tokens+…) 后扣减并设过期。</li><li>多级限流：租户、用户、全局；用不同 key 前缀。</li><li>时钟漂移用 Redis TIME（脚本内取）而不是客户端时间；key 设 TTL；失败时按 fail-open 或 fail-closed 策略决定。</li></ul><pre><code>-- KEYS[1]=bucket, ARGV: rate, cap, cost
@@ -104,6 +104,6 @@ return 1</code></pre></div></details>
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。", "acceptedAnswer": {"@type": "Answer", "text": "級聯式（ASR→LLM→TTS）可控、可觀測、可替換元件，文字中間態便於稽核與記憶，但延遲疊加、會丟掉語氣與副語言資訊；原生語音到語音（SpeechLLM）保留韻律、情感、重疊說話，延遲更低，但訓練資料稀缺、可控性差、難以插入工具與安全過濾。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>級聯式（ASR→LLM→TTS）可控、可觀測、可替換元件，文字中間態便於稽核與記憶，但延遲疊加、會丟掉語氣與副語言資訊；原生語音到語音（SpeechLLM）保留韻律、情感、重疊說話，延遲更低，但訓練資料稀缺、可控性差、難以插入工具與安全過濾。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>級聯式（ASR→LLM→TTS）可控、可觀測、可替換元件，文字中間態便於稽核與記憶，但延遲疊加、會丟掉語氣與副語言資訊；原生語音到語音（SpeechLLM）保留韻律、情感、重疊說話，延遲更低，但訓練資料稀缺、可控性差、難以插入工具與安全過濾。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>級聯式的結構</h3><p>級聯式是 ASR 轉文字、LLM 生成回覆、TTS 合成語音，文字是中間態。好處是每一段可替換、可觀測、可審計：能存轉寫、能做合規檢查、能接檢索與工具，也能單獨最佳化某一段。代價是延遲疊加與錯誤傳播，ASR 聽錯一個詞，後面全跟著錯。這種錯誤傳播在專名與數字上最明顯。</p><h3>原生 S2S</h3><p>語音到語音模型直接把音訊 token 對映到音訊 token，全雙工 S2S 才能保留重疊說話；回合制 S2S 仍會丟重疊。它能保留韻律、情緒與笑聲，延遲也更低。但訓練資料稀缺、可控性差，很難在中間插入工具呼叫或安全過濾；出錯時也難以定位到底是聽錯、想錯還是說錯。訓練資料的採集與標註成本，是它最主要的落地門檻。</p><h3>怎麼選</h3><p>需要轉寫、合規審計、工具呼叫與文字檢索的企業場景，級聯式更合適；陪伴、情感互動、低延遲對話，原生 S2S 體驗更好。很多產品走混合路線：原生模型出語義，文字側做工具與安全層，兩端各取所長。選型前先問清楚：要不要留證據、要不要接工具，答案往往就定了。</p><h3>成本與副語言</h3><p>原生音訊 token 通常比文字 token 貴得多，長對話成本會明顯上升。級聯式還會丟掉語氣資訊，讓模型把反諷當陳述；緩解辦法是把韻律特徵或情緒標籤顯式傳給 LLM 與 TTS，而不是指望轉寫文字保留這些。副語言資訊的價值在客服與陪伴場景裡最高。</p><h3>失敗模式</h3><p>級聯式最常見的失敗是同音詞與專名聽錯後被模型合理化，輸出一段自信的錯誤答案；原生 S2S 的失敗是無法審計、無法引用，以及幻覺出使用者沒說過的話。評估要把這兩類錯誤分開統計，否則最佳化會互相抵消。兩套指標也要並列彙報，合成一個總分只會掩蓋差異。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>級聯式適合企業場景：需要轉寫、合規審計、工具呼叫、文字檢索。</li><li>原生 S2S 適合陪伴、情感互動、低延遲對話，但錯誤難定位。</li><li>混合：原生模型出語義 token，再走文字側的工具與安全層。</li><li>成本：原生音訊 token 通常比文字 token 貴得多。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

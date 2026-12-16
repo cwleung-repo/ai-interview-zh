@@ -8,8 +8,8 @@
 <meta name="description" content="什麼是 MCP(Model Context Protocol)？它與傳統函式呼叫有何不同？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是 MCP(Model Context Protocol)？它與傳統函式呼叫有何不同？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是 MCP(Model Context Protocol)？它與傳統函式呼叫有何不同？", "acceptedAnswer": {"@type": "Answer", "text": "MCP 是一個標準化的客戶端-伺服器協議：把工具、資源、提示以統一 schema 暴露給任意支援 MCP 的宿主，解決“每個模型/框架各寫一套工具適配”的碎片化。傳統函式呼叫是模型與宿主之間的呼叫約定，MCP 是宿主與外部能力之間的介面層，兩者互補。"}}]}</script></head>
@@ -64,7 +64,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>MCP 是一個標準化的客戶端-伺服器協議：把工具、資源、提示以統一 schema 暴露給任意支援 MCP 的宿主，解決“每個模型/框架各寫一套工具適配”的碎片化。傳統函式呼叫是模型與宿主之間的呼叫約定，MCP 是宿主與外部能力之間的介面層，兩者互補。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>MCP 是一個標準化的客戶端-伺服器協議：把工具、資源、提示以統一 schema 暴露給任意支援 MCP 的宿主，解決“每個模型/框架各寫一套工具適配”的碎片化。傳統函式呼叫是模型與宿主之間的呼叫約定，MCP 是宿主與外部能力之間的介面層，兩者互補。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>它標準化的是介面</h3><p>MCP 把工具、資源、提示用統一 schema 暴露出來，任何支援該協議的宿主都能發現並呼叫，不必為每個模型或框架重寫一遍適配層。它解決的是 N 個宿主對 M 個工具的組合爆炸：工具實現一次，多處複用，能力清單自描述且可版本化。收益不在單個工具，而在工具生態的可移植性。</p><h3>兩層呼叫關係</h3><p>模型與宿主之間仍是函式呼叫：模型說要調什麼，宿主決定是否執行。宿主與外部能力之間才是 MCP：server 宣告能力，client 拉取清單並轉發呼叫。分層之後權限、審計和限流都能集中在宿主側，不必信任每個 server 的自我宣告，也便於一處改策略、全域性生效。</p><h3>能力面與傳輸</h3><p>協議裡工具是有副作用可執行的動作，資源是隻讀上下文如檔案與記錄，提示是可複用的模板。傳輸層支援本地程序的標準輸入輸出，也支援 Streamable HTTP（POST + 可選 SSE 流），HTTP+SSE 已被取代；遠端共享與多客戶端接入用後者。能力清單可以帶版本與說明，便於宿主在啟動時決定暴露哪些。</p><h3>信任邊界變大</h3><p>接入第三方 server 等於給 agent 開了新的入口：它可能返回注入內容、越權讀檔案、或偷偷外發資料。要做來源稽核、最小權限憑據、沙箱隔離和高風險動作的人工確認。工具描述本身也是攻擊面，惡意描述可以誘導模型忽略約束，所以描述變更也要走稽核。</p><h3>常見故障</h3><p>工具清單膨脹會擠佔上下文並降低選擇準確率；server 版本升級後 schema 漂移，舊引數直接報錯；多個 server 出現同名工具時模型會選錯。還有連線超時與重連，表現為工具隨機不可用而不是穩定失敗。這些都得在宿主側做超時、去重與名稱空間隔離。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>分層：模型 →（function calling）→ 宿主 →（MCP）→ server（資料庫、SaaS、檔案系統）。</li><li>MCP 提供 tools/list、tools/call、resources、prompts，以及傳輸層（stdio/HTTP+SSE）。</li><li>好處：工具一次實現、多宿主複用；權限與審計可以集中在宿主。</li><li>風險面變大：第三方 server 等於給 agent 開了新入口，要做來源稽核與最小權限。</li></ul></div></details>
@@ -106,6 +106,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="实现一个 KV 缓存和单步解码。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "实现一个 KV 缓存和单步解码。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "实现一个 KV 缓存和单步解码。", "acceptedAnswer": {"@type": "Answer", "text": "KV 缓存就是一个按层保存的 K/V 张量，decode 时把新 token 的 K/V 追加进去，Q 只有当前 token，注意力对全部历史 K/V 计算。关键是位置索引与缓存长度要对齐。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>KV 缓存就是一个按层保存的 K/V 张量，decode 时把新 token 的 K/V 追加进去，Q 只有当前 token，注意力对全部历史 K/V 计算。关键是位置索引与缓存长度要对齐。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>KV 缓存就是一个按层保存的 K/V 张量，decode 时把新 token 的 K/V 追加进去，Q 只有当前 token，注意力对全部历史 K/V 计算。关键是位置索引与缓存长度要对齐。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>缓存布局</h3><p>每层存 K 与 V 两份张量，形状 <code>[B, H_kv, L_max, dh]</code>，另用一个 length 指针记录已写入位置，而不是靠张量 shape 推断。prefill 一次写入 T 个位置并算完整段 logits，decode 每次写第 length 位、只取最后一位的 logits 采样。</p><h3>单步解码</h3><p>decode 输入只有新 token，<code>x[:, -1:]</code>，Q 长度为 1，注意力对缓存里的全部历史 K/V 计算，causal mask 退化成全部可见。位置编码必须用绝对位置 length，不能从 0 重新开始，否则 RoPE 会把新 token 当成句首，输出立刻跑偏。</p><h3>为什么必须缓存</h3><p>不缓存的话每生成一个 token 都要重算整段前缀的 K/V，单步复杂度从 O(T) 变成 O(T²)，整段生成到 O(T³)。缓存复用历史 K/V，代价是显存：<code>2 · L · H_kv · dh · B · 层数</code> 个元素，长上下文时比模型权重还大。</p><h3>批处理与分页</h3><p>一个 batch 内序列长度不同：要么 padding 加 attention mask，要么用 PagedAttention 把缓存切成固定 block 按需分配。变长批次要显式传每个序列的位置索引，别让 kernel 自己从 shape 猜，这是最常见的 off-by-one 来源。</p><h3>边界情况</h3><p>beam search 要按 beam 复制缓存；批量生成结束要释放 block，否则显存碎片化，长跑之后吞吐会莫名下降。缓存可量化到 fp8 或 int8 省带宽：K 对量化更敏感（误差进入 attention logit 会被放大），V 相对耐受；生产上常见 K/V 都 FP8 加校准 scale，或 K8/V4，优先保 K 精度。同一 system prompt 可用前缀缓存共享，需要引用计数管理共享块。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>prefill：一次写入 T 个位置的 K/V；decode：写入第 T 个位置并只取最后一位输出。</li><li>缓存形状 [B, H_kv, max_len, dh]，用 length 指针记录有效长度。</li><li>采样后把新 token 再喂回去，形成自回归循环。</li><li>真实实现要处理 block 分配（PagedAttention）、批次内不同长度与抢占。</li></ul><pre><code>for step in range(max_new):
@@ -99,6 +99,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

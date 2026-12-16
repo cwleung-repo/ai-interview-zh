@@ -8,8 +8,8 @@
 <meta name="description" content="為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？", "acceptedAnswer": {"@type": "Answer", "text": "記憶分三層：工作記憶（當前上下文視窗）、情節記憶（歷史會話摘要與事件）、語義記憶（抽取的事實/偏好，存向量庫或 KV）。存“對未來決策有用且穩定”的內容，寫入時去重與置信度打分，檢索時按相關性 + 時間衰減召回，並允許使用者檢視/刪除。"}}]}</script></head>
@@ -60,7 +60,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>記憶分三層：工作記憶（當前上下文視窗）、情節記憶（歷史會話摘要與事件）、語義記憶（抽取的事實/偏好，存向量庫或 KV）。存“對未來決策有用且穩定”的內容，寫入時去重與置信度打分，檢索時按相關性 + 時間衰減召回，並允許使用者檢視/刪除。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>記憶分三層：工作記憶（當前上下文視窗）、情節記憶（歷史會話摘要與事件）、語義記憶（抽取的事實/偏好，存向量庫或 KV）。存“對未來決策有用且穩定”的內容，寫入時去重與置信度打分，檢索時按相關性 + 時間衰減召回，並允許使用者檢視/刪除。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>三層各管什麼</h3><p>工作記憶就是當前上下文視窗，容量有限、隨會話消失；情節記憶是歷史會話的摘要與關鍵事件，用來回答上次我們改了什麼；語義記憶是從互動中抽出的事實與偏好，通常存成鍵值或向量。三層的寫入頻率和生命週期完全不同，混成一個庫會讓短期噪聲汙染長期事實，而且刪除時無法只刪其中一層。</p><h3>寫什麼</h3><p>只寫對未來決策有用且相對穩定的內容：使用者偏好、已確認的約束、任務結論。按事件觸發寫入比每輪都寫乾淨得多，比如任務完成、使用者糾正、明確要求記住。寫入前要去重並與已有記憶比對，衝突時帶時間戳和來源，否則同一件事會存出幾個互相矛盾的版本，後續召回時無法判斷該信哪一條。</p><h3>怎麼取</h3><p>召回要綜合相關性、重要性和時間衰減：舊的偏好可能仍然有效，但舊的任務狀態通常已經過期。注入要有預算上限，只取少量高置信條目，而不是把所有命中都塞進上下文。檢索分數接近時寧可不注入，也不要注入互相矛盾的記憶，因為模型沒有依據判斷該信哪一條，行為會變得不可復現。</p><h3>衝突與遺忘</h3><p>同一事實出現新版本時按時間和來源覆蓋舊值，並保留歷史版本以便回滾。要有 TTL 和顯式遺忘機制，否則錯誤記憶會永久影響行為，而且越用越像真的。使用者必須能檢視、糾正和刪除自己的記憶，這是合規要求也是品質要求，缺了它記憶就是個黑箱，使用者也就不會信任它記住的東西。</p><h3>常見故障</h3><p>最危險的是記憶汙染：一次錯誤的摘要被寫入後，後續每輪都基於錯誤前提，而且看起來很有依據。其次是隱私洩露，跨使用者共享記憶庫、或把敏感欄位寫進可召回條目。還有上下文擠佔，記憶條目太多反而擠掉當前任務資訊，讓回答變泛，使用者會感覺助手在敷衍，然後就不再使用它。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>不要存原始全文：存摘要 + 指標（會話 id、訊息 id），需要時再回讀。</li><li>寫入策略：事件觸發（任務完成、使用者糾正）比每輪都寫更乾淨。</li><li>衝突處理：新事實覆蓋舊事實要帶時間戳與來源，否則記憶會自相矛盾。</li><li>隱私：記憶必須可審計、可刪除，跨使用者絕不共享。</li></ul></div></details>
@@ -102,6 +102,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

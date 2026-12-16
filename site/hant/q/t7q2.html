@@ -8,8 +8,8 @@
 <meta name="description" content="為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？", "acceptedAnswer": {"@type": "Answer", "text": "即時語音的延遲預算通常按端到端 800 ms–1.2 s 設計：VAD 100–200 ms、ASR 150–300 ms（流式部分結果）、LLM 首 token 200–400 ms、TTS 首包 100–200 ms、網路往返 50–150 ms。時間主要花在 LLM 首 token 和 TTS 首包上，所以要做流式與預合成。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>即時語音的延遲預算通常按端到端 800 ms–1.2 s 設計：VAD 100–200 ms、ASR 150–300 ms（流式部分結果）、LLM 首 token 200–400 ms、TTS 首包 100–200 ms、網路往返 50–150 ms。時間主要花在 LLM 首 token 和 TTS 首包上，所以要做流式與預合成。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>即時語音的延遲預算通常按端到端 800 ms–1.2 s 設計：VAD 100–200 ms、ASR 150–300 ms（流式部分結果）、LLM 首 token 200–400 ms、TTS 首包 100–200 ms、網路往返 50–150 ms。時間主要花在 LLM 首 token 和 TTS 首包上，所以要做流式與預合成。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>預算怎麼分</h3><p>端到端目標通常按 800 ms 到 1.2 s 設計；一次典型拆解：endpointing 200 ms + 上行 50 ms + ASR 最終結果 100 ms + LLM 首 token 300 ms + TTS 首包 100 ms + 下行 50 ms = 800 ms。這裡把網路按單程計；p95 與弱網要另算，不能拿平均值當 SLA。每一段都要並行或提前啟動，任何地方序列等待都會直接超標。</p><h3>瓶頸在首包</h3><p>使用者感知的是“多久有反應”，不是“總共說了多久”。LLM 首 token 與 TTS 首包決定體感，總時長隻影響耐心。最佳化順序應該是先壓這兩段，再考慮整體吞吐；反過來做，指標好看但使用者仍然覺得慢。把首 token 與首包分開打點，才知道該壓哪一段。</p><h3>怎麼壓</h3><p>ASR 用流式部分結果提前觸發 LLM，但要用穩定度閾值控制誤觸發；系統提示儘量短、限制輸出長度；TTS 按句流式合成，常用開場白預合成快取。每一段都要能邊出邊用，而不是等完整結果再交給下一段。預合成要按場景分桶，否則快取命中率會很低，等於白做。</p><h3>權衡</h3><p>提前觸發會帶來誤觸發與重複回答，需要回滾機制；過度壓縮提示會掉品質；快取犧牲個性化。延遲最佳化本質是在體驗、正確率與成本之間找一個可接受的點，把所有指標都壓到最低通常換來的是更差的回答和更高的成本。這些取捨要寫進產品指標，否則每次評審都會重新吵一遍。</p><h3>失敗模式</h3><p>只看平均值不看 p95，線上仍會明顯示卡頓；沒有抖動緩衝，網路一抖就斷音；各段單獨最佳化但序列執行，端到端沒有改善。測量要在真實網路與真實裝置上做，實驗室裡的首包數字往往好得不可信。上線後要按裝置、網路型別與地區分別看延遲分佈，平均值會把長尾糊住。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>ASR 用流式部分結果可以提前觸發 LLM，但會增加誤觸發，需要用穩定度閾值。</li><li>TTS 首包延遲比總時長更影響體感；按句切分流式合成。</li><li>LLM 側用短系統提示、限制輸出長度、快取常用回覆模板。</li><li>要留抖動緩衝，否則網路抖動會造成斷音。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

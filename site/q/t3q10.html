@@ -8,8 +8,8 @@
 <meta name="description" content="为一个会执行有后果动作的 agent 设计人在环路(human-in-the-loop)审批。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为一个会执行有后果动作的 agent 设计人在环路(human-in-the-loop)审批。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为一个会执行有后果动作的 agent 设计人在环路(human-in-the-loop)审批。", "acceptedAnswer": {"@type": "Answer", "text": "人工审批要设计成“有足够上下文的一次决策”：展示待执行动作、影响范围、依据与风险，给出批准/拒绝/修改三个选项，超时默认拒绝；审批结果回写为结构化事件，agent 继续或终止。高风险动作强制审批，低风险可抽样审批。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>人工审批要设计成“有足够上下文的一次决策”：展示待执行动作、影响范围、依据与风险，给出批准/拒绝/修改三个选项，超时默认拒绝；审批结果回写为结构化事件，agent 继续或终止。高风险动作强制审批，低风险可抽样审批。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>人工审批要设计成“有足够上下文的一次决策”：展示待执行动作、影响范围、依据与风险，给出批准/拒绝/修改三个选项，超时默认拒绝；审批结果回写为结构化事件，agent 继续或终止。高风险动作强制审批，低风险可抽样审批。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>审批是一次决策</h3><p>审批界面要给足做决定的信息：要执行什么动作、影响哪些对象、依据是什么、最坏后果是什么，最好直接展示 diff。让审批人读一屏 JSON 等于逼他盖章，出了事也无法说他知情。上下文缺失是审批失效的主要原因，比审批人能力不足更常见，却很少被当成流程问题来修。</p><h3>三个选项</h3><p>批准、拒绝、修改三选一，而不是只有通过和否决；修改路径能让审批人改参数后重跑，避免整轮重来。超时必须默认拒绝，因为默认通过会把没人看变成授权。审批结果要以结构化事件回写，明确 agent 是继续、重试还是终止，不能让它自己猜，猜错的代价是一次静默失败。</p><h3>分级与抽样</h3><p>按风险分级：不可逆、对外可见、涉及金额的动作强制审批；低风险动作事后审计加抽样复核。全量弹窗会迅速导致疲劳，审批人开始无脑点通过，反而比不审批更危险，因为流程看起来有控制点。阈值要随事故复盘调整，而不是一次设完就永久不动，风险分布本来就会随业务变化。</p><h3>批量操作</h3><p>批量动作可以按批次审批，但每批要有明确上限和聚合后的影响面，并允许部分批准。逐条展开的 diff 要能随时查看，否则批量的全部通过会掩盖个别高风险条目。批次之间要能暂停，一旦前一批出了异常，后面的批次不该继续自动推进，否则一次异常会扩散成一批。</p><h3>合规与复盘</h3><p>记录审批人、时间、理由和看到的上下文版本，支持事后追责与审计。定期统计通过率、平均决策时长和修改率：通过率接近全通说明审批形同虚设，修改率高说明 agent 的计划质量有问题。这两类指标比单次事故更能反映流程健康度，也比重读一遍日志快得多。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>审批界面要能一键看到 diff 和受影响对象，不能让审批人读一屏 JSON。</li><li>批量操作要按批次审批，但每批要有明确上限。</li><li>审批人疲劳是最大风险：阈值分级 + 抽样 + 事后审计，而不是所有动作都弹窗。</li><li>合规：记录审批人、时间、理由，支持事后追责。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

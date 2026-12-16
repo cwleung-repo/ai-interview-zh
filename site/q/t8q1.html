@@ -8,8 +8,8 @@
 <meta name="description" content="设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。", "acceptedAnswer": {"@type": "Answer", "text": "代码助手分四块：仓库索引（AST/符号 + 嵌入 + 依赖图）、上下文组装（当前文件 + 相关符号 + 检索片段 + 编辑历史）、编辑应用（结构化 diff/patch，校验语法与测试）、评估（单测通过率 + 人工接受率）。关键是“给出可应用的编辑”，而不是只聊天。"}}]}</script></head>
@@ -63,7 +63,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>代码助手分四块：仓库索引（AST/符号 + 嵌入 + 依赖图）、上下文组装（当前文件 + 相关符号 + 检索片段 + 编辑历史）、编辑应用（结构化 diff/patch，校验语法与测试）、评估（单测通过率 + 人工接受率）。关键是“给出可应用的编辑”，而不是只聊天。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>代码助手分四块：仓库索引（AST/符号 + 嵌入 + 依赖图）、上下文组装（当前文件 + 相关符号 + 检索片段 + 编辑历史）、编辑应用（结构化 diff/patch，校验语法与测试）、评估（单测通过率 + 人工接受率）。关键是“给出可应用的编辑”，而不是只聊天。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（4 节）</summary><div class="iv-answer-body iv-prose"><h3>索引：语法感知切块</h3><p>用 tree-sitter 按函数、类、方法切块，保留签名、docstring 与文件路径，而不是按行数硬切；一个块几百 token 为宜，太大稀释嵌入、太小丢上下文。除嵌入外还要建符号表与引用图：谁定义、谁调用、被哪些测试覆盖，这层结构化信息在补全时比向量更准。索引按 git commit 增量更新，文件内容哈希做缓存键，删文件要同时删符号。</p><h3>上下文组装</h3><p>上下文按优先级拼：光标附近的代码、import 图上的邻居、当前失败的测试、最近编辑过的文件，最后才是语义检索片段；再用仓库地图（签名压缩成的树）给模型一个全局视图。总预算按模型窗口分配，超出就按距离光标越远越先丢，而不是随机截断。跨文件任务里，被调用方的函数体比调用点更重要。</p><h3>可应用的编辑</h3><p>让模型输出 search/replace 块或统一 diff，服务端按原文精确匹配定位，不依赖行号，因为行号会随用户编辑漂移。落盘前做语法与类型检查，落盘后在隔离分支跑相关单测，失败就回滚并把错误回灌给模型重试。代码助手与聊天机器人的分界线在这里：交付的是可应用的补丁，不是建议。</p><h3>评估与反馈闭环</h3><p>仓库级任务（修 bug、加测试）用单测通过率或 pass@1 衡量，交互质量看建议接受率、撤销率与补全的首字延迟。日志要能还原三段：给了什么上下文、模型改了什么、用户接受还是撤销，这三段数据才是后续微调与检索调参的训练集。离线基准涨了但接受率不涨，通常说明上下文组装与真实仓库分布不匹配。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>索引：按函数/类切块，保留签名与 docstring；用 tree-sitter 做语法感知分块。</li><li>上下文：优先光标附近与 import 图上的邻居，再补语义检索；控制 token 预算。</li><li>编辑：让模型输出统一 diff 或 search/replace 块，服务端校验冲突后再落盘。</li><li>评估：仓库级任务（修 bug、加测试）用单测通过率；交互指标看建议接受率与撤销率。</li></ul></div></details>
@@ -105,6 +105,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

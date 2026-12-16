@@ -8,8 +8,8 @@
 <meta name="description" content="實現多頭注意力，然後把它改造成分組查詢注意力。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現多頭注意力，然後把它改造成分組查詢注意力。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現多頭注意力，然後把它改造成分組查詢注意力。", "acceptedAnswer": {"@type": "Answer", "text": "多頭就是把 d 維切成 H 份，各自做注意力再拼接投影。改成 GQA 只需把 K/V 的投影輸出改成 H_kv 份，前向時把 K/V 按組 repeat 到 H 份再算注意力，最後仍然拼回 d 維。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>多頭就是把 d 維切成 H 份，各自做注意力再拼接投影。改成 GQA 只需把 K/V 的投影輸出改成 H_kv 份，前向時把 K/V 按組 repeat 到 H 份再算注意力，最後仍然拼回 d 維。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>多頭就是把 d 維切成 H 份，各自做注意力再拼接投影。改成 GQA 只需把 K/V 的投影輸出改成 H_kv 份，前向時把 K/V 按組 repeat 到 H 份再算注意力，最後仍然拼回 d 維。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（4 節）</summary><div class="iv-answer-body iv-prose"><h3>多頭拆維</h3><p>把 d 拆成 H 份 <code>dh = d/H</code>：<code>q.view(B,T,H,dh).transpose(1,2)</code> 得到 <code>[B,H,T,dh]</code>，每個頭獨立做注意力，再 transpose 回來 <code>reshape(B,T,d)</code> 過輸出投影。頭之間不共享引數，拆維是為了平行計算與讓不同子空間各自關注不同關係。</p><h3>改成 GQA</h3><p>GQA 只改 K/V 的投影：<code>k_proj</code> 輸出 <code>H_kv</code> 個頭而不是 H 個，前向時把 K/V 沿頭維重複 <code>G = H/H_kv</code> 次再與 Q 對齊。Q 仍是 H 個頭，所以輸出形狀不變；<code>repeat_interleave(G, dim=1)</code> 的分組順序必須與 Q 的頭順序一致，否則每組 Q 看到的 KV 張冠李戴。</p><h3>引數與頻寬</h3><p>引數量從 <code>4d²</code>（Q/K/V/O 各 d²）降到約 <code>2d² + 2d·H_kv·dh</code>；KV 快取從 H 份降到 H_kv 份，decode 每步要讀的位元組同比減少。decode 是視訊記憶體頻寬瓶頸，所以 GQA 的加速主要來自少讀 KV，而不是少算 FLOPs，這也是它比單純剪枝更受歡迎的原因。</p><h3>實現坑</h3><p>真的 repeat 會複製視訊記憶體，推理框架常用 stride 檢視或 expand，但部分 kernel 要求 contiguous；<code>F.scaled_dot_product_attention</code> 支援 <code>enable_gqa=True</code> 直接傳 H_kv 個頭。頭數不能整除、dh 不是 8 的倍數都會讓 kernel 退化甚至報錯，選配置時要先看這條。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>Q: [B,T,d] → [B,T,H,dh] → [B,H,T,dh]；K/V 同理但頭數是 H_kv。</li><li>repeat_kv：把 [B,H_kv,T,dh] 沿 head 維重複 H/H_kv 次，再與 Q 對齊。</li><li>引數量從 4d² 降到 2d² + 2d·H_kv·dh，KV 快取降到 H_kv/H。</li><li>注意 repeat 會複製視訊記憶體，效能實現裡常用 stride/索引而不是真的 repeat。</li></ul><pre><code>q = q_proj(x).view(B, T, H, dh).transpose(1, 2)
@@ -99,6 +99,6 @@ out = attention(q, k, v).transpose(1, 2).reshape(B, T, d)</code></pre></div></de
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

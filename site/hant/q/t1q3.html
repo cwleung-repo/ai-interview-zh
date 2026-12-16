@@ -8,8 +8,8 @@
 <meta name="description" content="什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？", "acceptedAnswer": {"@type": "Answer", "text": "投機解碼用一個小 draft 模型先連續猜 k 個 token，再用目標模型一次前向並行驗證，按拒絕取樣規則接受字首。它不改變輸出分佈，因為驗證階段嚴格按目標模型的機率接受/拒絕；當 draft 命中率低、draft 本身太慢或目標模型已是算力受限（大 batch）時，收益會消失甚至變負。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>投機解碼用一個小 draft 模型先連續猜 k 個 token，再用目標模型一次前向並行驗證，按拒絕取樣規則接受字首。它不改變輸出分佈，因為驗證階段嚴格按目標模型的機率接受/拒絕；當 draft 命中率低、draft 本身太慢或目標模型已是算力受限（大 batch）時，收益會消失甚至變負。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>投機解碼用一個小 draft 模型先連續猜 k 個 token，再用目標模型一次前向並行驗證，按拒絕取樣規則接受字首。它不改變輸出分佈，因為驗證階段嚴格按目標模型的機率接受/拒絕；當 draft 命中率低、draft 本身太慢或目標模型已是算力受限（大 batch）時，收益會消失甚至變負。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先猜後驗的結構</h3><p>draft 模型自迴歸地連續猜 k 個 token，目標模型把這 k 個候選連同已有上下文一次性前向，得到每個位置的真實分佈。驗證是並行的，k 個 token 的成本接近一次普通 decode，所以只要接受率高，就攤薄了多次序列取樣的開銷。猜得越準，省下的步數越多。</p><h3>為什麼不改分佈</h3><p>每個候選 token 按 min(1, p_target/p_draft) 的機率被接受；一旦拒絕，就從 max(0, p_target − p_draft) 歸一化後的分佈重新取樣。這樣接受的 token 與直接從目標分佈取樣等價，最終輸出的邊緣分佈嚴格不變。所以它是加速而不是近似，任何改變接受規則的簡化都會破壞這個性質。</p><h3>收益何時消失</h3><p>加速比取決於接受率、每次驗證的 token 數和驗證本身的開銷。大 batch 下 decode 已從頻寬受限轉為算力受限，投機要額外算 draft 與驗證，反而擠佔算力；draft 與目標分佈差異大、或任務高度不確定時，接受率低，收益也會歸零。所以它最適合低併發、對延遲敏感的互動場景。</p><h3>變體與工程形態</h3><p>Medusa 在目標模型上加多個預測頭，免去獨立 draft 模型；EAGLE 在特徵層做 draft，接受率更高；樹形驗證讓一次前向覆蓋多條候選路徑。共同點是 draft 必須與目標共享 tokenizer，否則 token 邊界對不上。共享詞表保證 token 邊界一致，但 draft 仍需自己的 embedding 與輸出頭，權重複用是額外設計選擇。</p><h3>失敗模式</h3><p>draft 與 target 的 tokenizer 或 chat 模板不一致，接受率極低卻看不出原因；temperature 大於 0 時驗證仍按貪心接受，分佈會偏移；只看平均接受率不看長尾，p99 可能因為連續拒絕而變差。上線前要用真實流量分佈測接受率，而不是用固定樣例。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>正確性來自 speculative sampling：對每個候選 token，以 min(1, p_target/p_draft) 接受，拒絕時從修正分佈重取樣。</li><li>加速比 ≈ 接受率 × 每次驗證的 token 數 / 驗證開銷；典型 1.5–3 倍。</li><li>不適合：高併發大 batch（decode 已變成算力受限）、draft 與目標分佈差異大、任務高度不確定（創意寫作）。</li><li>變體：Medusa/EAGLE 用額外頭或特徵預測，免去獨立 draft 模型；與量化、SGLang 的樹形驗證可疊加。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

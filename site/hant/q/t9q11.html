@@ -8,8 +8,8 @@
 <meta name="description" content="實現一個最小 agent 迴圈，包含工具分發、錯誤處理和步數預算。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現一個最小 agent 迴圈，包含工具分發、錯誤處理和步數預算。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現一個最小 agent 迴圈，包含工具分發、錯誤處理和步數預算。", "acceptedAnswer": {"@type": "Answer", "text": "最小 agent 迴圈 = 訊息歷史 + 工具表 + while 迴圈：調模型 → 若返回 tool_calls 則逐個執行、把結果以 tool 訊息追加 → 否則輸出最終答案；同時維護步數預算、超時、錯誤處理與終止條件。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>最小 agent 迴圈 = 訊息歷史 + 工具表 + while 迴圈：調模型 → 若返回 tool_calls 則逐個執行、把結果以 tool 訊息追加 → 否則輸出最終答案；同時維護步數預算、超時、錯誤處理與終止條件。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>最小 agent 迴圈 = 訊息歷史 + 工具表 + while 迴圈：調模型 → 若返回 tool_calls 則逐個執行、把結果以 tool 訊息追加 → 否則輸出最終答案；同時維護步數預算、超時、錯誤處理與終止條件。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>迴圈骨架</h3><p>維護 messages 與工具 schema 列表，迴圈：調模型，若返回 tool_calls 就逐個執行，把結果作為 tool 訊息按 call_id 追加，否則把 content 作為最終答案返回。每輪檢查步數預算，超了就返回已獲得的部分結果，而不是硬撐到超時。</p><h3>工具分發</h3><p><code>dispatch = {name: fn}</code>，呼叫前用 JSON Schema 校驗引數，呼叫後用統一結構包裝結果，成功資料或錯誤資訊。工具描述要寫清輸入約束與何時使用，模型選錯工具多半是描述含糊而不是能力不足，所以改 prompt 之前先改描述。</p><h3>錯誤處理</h3><p>把異常轉成 observation 交回模型：<code>{&#x27;error&#x27;: &#x27;timeout&#x27;, &#x27;hint&#x27;: ...}</code>，讓它換引數或換工具重試，而不是把異常直接拋給使用者。但同一工具連續失敗兩次就該停止重試，轉兜底或轉人工，否則會在一個壞掉的工具上反覆燒預算。</p><h3>終止條件</h3><p>終止有三種：沒有 tool_calls、達到 max_steps、檢測到重複呼叫，即相同工具加相同引數出現兩次。再加總超時與 token 預算，防止單輪把額度燒光；死迴圈的典型訊號是引數在幾個值之間來回跳，用呼叫簽名去重就能抓住。預算與步數分別設限，一個防死迴圈，一個防單輪超支。</p><h3>安全</h3><p>工具白名單加引數校驗是第一道；有副作用的操作，轉賬、發郵件、刪資料，要兩階段確認或人工審批，並用冪等鍵防重複執行。全程記錄每步的模型輸入輸出與工具結果，否則出錯後無法覆盤是哪一步跑偏，也沒法回放復現。高風險工具預設關閉，按租戶顯式開啟並保留審計記錄。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>工具分發表：name → callable + JSON schema 校驗 + 異常包裝。</li><li>錯誤要作為 observation 返回給模型，讓它自我修正，而不是直接拋給使用者。</li><li>終止：無 tool_calls、達到 max_steps、或連續重複相同呼叫。</li><li>安全：工具白名單、引數校驗、副作用操作需審批、全程 trace。</li></ul><pre><code>for step in range(max_steps):
@@ -103,6 +103,6 @@ return fallback(&#x27;step budget exhausted&#x27;)</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

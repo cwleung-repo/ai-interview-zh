@@ -8,8 +8,8 @@
 <meta name="description" content="解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。", "acceptedAnswer": {"@type": "Answer", "text": "RoPE 把 q、k 按位置旋轉一個角度，使內積只與相對位置有關。要超出訓練長度，位置插值把位置索引按 1/s 壓縮排訓練區間；YaRN 進一步做 NTK-aware 的基頻調整、分段縮放和注意力溫度修正，少量微調即可擴到 32k–128k。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>RoPE 把 q、k 按位置旋轉一個角度，使內積只與相對位置有關。要超出訓練長度，位置插值把位置索引按 1/s 壓縮排訓練區間；YaRN 進一步做 NTK-aware 的基頻調整、分段縮放和注意力溫度修正，少量微調即可擴到 32k–128k。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>RoPE 把 q、k 按位置旋轉一個角度，使內積只與相對位置有關。要超出訓練長度，位置插值把位置索引按 1/s 壓縮排訓練區間；YaRN 進一步做 NTK-aware 的基頻調整、分段縮放和注意力溫度修正，少量微調即可擴到 32k–128k。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>旋轉的複數視角</h3><p>把每對維度看成複數，RoPE 就是乘以單位複數 e^{i m θ}，模長不變、只改相位。模長不變意味著注意力分數的尺度不會被位置放大；相位差對應相對距離，模型看到的是 n−m 而不是兩個絕對位置。這兩條性質是它取代絕對編碼、並能在長上下文裡做插值擴充套件的基礎。</p><h3>插值為什麼傷高頻</h3><p>位置插值把所有位置索引按 1/s 壓縮，等價於把所有頻率等比降低，長距離對上了，但相鄰 token 的角度差也變小，區域性順序變得難分辨。表現是短文字尚可、長文字里實體順序和指代開始錯亂；這在需要精確引用位置的檢索任務上尤其明顯。理解這一點，才能解釋為什麼縮放位置索引和縮放 base 的效果不同。</p><h3>NTK-aware 與分段策略</h3><p>NTK-aware 不動位置索引，而是調大 base，讓頻率分配整體右移：高頻幾乎不變、低頻被拉長，從而在不損失區域性解析度的前提下擴長。YaRN 在此基礎上按波長分段，短波長維度不插值、長波長維度插值，再補一個注意力溫度修正，因為頻率改變後 logits 分佈會變尖或變平。</p><h3>擴長度要動四處配置</h3><p>位置擴充套件不是改一個數字：模型 config 的 rope_scaling、tokenizer 的最大長度、推理引擎的對應引數、以及微調資料的長度分佈必須一致。任何一處不同步，位置就會算錯；實踐中建議把整套配置固化在模型目錄裡，由服務端直接讀取，而不是在部署指令碼里手寫。</p><h3>失敗模式</h3><p>只擴位置不擴訓練，困惑度在訓練長度內就開始劣化；scaling factor 設得比實際需要更大，短文字品質先被犧牲；溫度修正漏掉，長文注意力會過於平坦或過於尖銳。評測不能只看 needle 命中，要加上多跳、順序依賴和長文摘要，否則會高估擴充套件效果。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>旋轉角 θ_i = base^(-2i/d)，base 預設 10000；每對維度轉一個頻率，低頻維度負責長距離。</li><li>直接外推會在訓練長度之外崩掉：未見過的角度導致注意力分佈失控；位置插值（PI）線性壓縮位置，代價是高頻解析度下降。</li><li>YaRN：NTK-aware 改 base（如 10000 → 500000）保住高頻、分段插值保住低頻、再按 1/√t 縮放 q、k（等價於把注意力溫度調到 t）；通常還需幾百步微調。</li><li>工程上要同時改 tokenizer 的最大長度、RoPE scaling 配置和推理框架引數，改錯一處就會出現復讀或胡言亂語。</li></ul><pre><code>q&#x27;_m = R(θ, m) q,  k&#x27;_n = R(θ, n) k
@@ -96,6 +96,6 @@ q&#x27;ᵀk&#x27; = qᵀ R(θ, n-m) k   → 只依賴相對位置 n-m</code></pr
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

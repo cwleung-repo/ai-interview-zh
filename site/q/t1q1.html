@@ -8,8 +8,8 @@
 <meta name="description" content="什么是连续批处理(在途批处理)？它为什么取代了静态批处理？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是连续批处理(在途批处理)？它为什么取代了静态批处理？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是连续批处理(在途批处理)？它为什么取代了静态批处理？", "acceptedAnswer": {"@type": "Answer", "text": "连续批处理在每一步 decode 时重新组批：谁生成完就立刻退出、新请求立刻补位，而不是等整批结束。它取代静态批处理，因为静态批要等最长序列、还要为 padding 浪费算力，GPU 利用率低、尾延迟差。"}}]}</script></head>
@@ -122,7 +122,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>连续批处理在每一步 decode 时重新组批：谁生成完就立刻退出、新请求立刻补位，而不是等整批结束。它取代静态批处理，因为静态批要等最长序列、还要为 padding 浪费算力，GPU 利用率低、尾延迟差。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>连续批处理在每一步 decode 时重新组批：谁生成完就立刻退出、新请求立刻补位，而不是等整批结束。它取代静态批处理，因为静态批要等最长序列、还要为 padding 浪费算力，GPU 利用率低、尾延迟差。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>静态批的浪费</h3><p>静态批把一组请求凑齐后一起跑到底，必须等到最长的那条生成完才能回收整批；短请求结束后槽位空转，padding 还在占算力。批内长度方差越大，浪费越明显，这也是尾延迟差的根源。平均利用率看起来还行，p99 已经很难看，因为最慢的那条决定了整批的完成时间。</p><h3>迭代级调度</h3><p>连续批处理在每一个 decode step 前重新组批：已经生成 EOS 的请求立刻退出，新到达的请求立刻补位，调度器按 token 预算而不是请求数决定这一批放多少。这样 GPU 在整段时间里都保持接近满载，短请求也不用陪跑。它优化的是并发利用率，而不是单条请求的绝对速度。</p><h3>为什么要分页 KV</h3><p>每次重新组批都会改变请求在批内的位置，如果 KV 必须连续存放，组批就得搬数据；PagedAttention 用块表做非连续映射，请求进出批只是改指针。这也是连续批处理在工程上真正落地的前提，两者是配套而非独立优化。没有分页 KV 的连续批处理，通常只能在小规模上跑。</p><h3>显存不足怎么办</h3><p>调度器发现 KV 预算不足时，要么抢占并换出到 CPU 内存，代价是 PCIe 往返；要么直接丢弃 KV 重新计算，代价是算力。前者适合前缀长、重算贵的请求，后者适合短前缀；策略选错会表现为延迟尖刺或吞吐骤降，而且从指标上看像是硬件抖动。这是 PagedAttention 之外的另一层调度决策。</p><h3>失败模式</h3><p>只开连续批处理而不开 chunked prefill，长 prompt 仍会占满 GPU，其它请求的 ITL 照样尖刺；调度器只按请求数限流而不按 token 预算，长短混杂时容易 OOM；优先级设置不当，长请求还会被持续饿死。这些都不是引擎 bug，而是调度参数与负载不匹配。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>迭代级调度：每个 decode step 前，调度器按 token 预算选择 running + waiting 请求组成新 batch。</li><li>静态批的浪费：一个 8k 请求和一个 100 token 请求同批，短请求结束后槽位空转。</li><li>配套机制：chunked prefill（把长 prompt 切块混入 decode 批）、优先级/公平调度、抢占与重算。</li><li>效果：同等 GPU 下吞吐常见 2–10 倍提升，且 p99 更平稳。</li></ul></div></details>
@@ -164,6 +164,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

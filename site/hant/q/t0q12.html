@@ -8,8 +8,8 @@
 <meta name="description" content="長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)問題是什麼？如何緩解？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "長上下文中的\"中間遺忘\"(lost-in-the-middle)問題是什麼？如何緩解？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "長上下文中的\"中間遺忘\"(lost-in-the-middle)問題是什麼？如何緩解？", "acceptedAnswer": {"@type": "Answer", "text": "長上下文模型對開頭和結尾的資訊召回好，對中間段落明顯變差，呈 U 形曲線，這就是 lost-in-the-middle。緩解靠把關鍵資訊放在首尾、先檢索重排再截斷、以及針對長上下文做訓練和位置魯棒性評估。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>長上下文模型對開頭和結尾的資訊召回好，對中間段落明顯變差，呈 U 形曲線，這就是 lost-in-the-middle。緩解靠把關鍵資訊放在首尾、先檢索重排再截斷、以及針對長上下文做訓練和位置魯棒性評估。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>長上下文模型對開頭和結尾的資訊召回好，對中間段落明顯變差，呈 U 形曲線，這就是 lost-in-the-middle。緩解靠把關鍵資訊放在首尾、先檢索重排再截斷、以及針對長上下文做訓練和位置魯棒性評估。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>現象怎麼測出來</h3><p>把同一份關鍵文件放在長上下文的不同相對位置，測模型能否召回，得到的曲線是兩頭高、中間低的 U 形。單針檢索會高估能力，因為它只要求找到一句話；多文件問答、多跳和帶干擾項的設定下，中間位置的資訊損失更明顯。想讓曲線可信，必須固定干擾項數量和位置分佈。</p><h3>為什麼會發生</h3><p>訓練資料裡關鍵資訊常出現在開頭（標題、摘要）或結尾（問題、結論），中間多是背景敘述，模型學到的是位置先驗而不是均勻利用。更主要的是訓練分佈裡的位置先驗：模型在首尾位置見過更多關鍵資訊；softmax 歸一化本身只是把權重分給所有 token，不是 U 形曲線的主因。位置編碼在長距離上的解析度下降會進一步放大這個問題。</p><h3>工程上的緩解</h3><p>最有效的是減少無關上下文：先檢索重排，只放最相關的幾篇，再截斷到預算內；把問題和指令放在最後，利用近因效應；給片段編號並要求引用，強迫模型逐段使用。分段摘要適合超長文件，但會丟失跨段細節，需要再用原始片段核對關鍵結論，否則摘要會退化成另一層資訊丟失。</p><h3>評估要按位置分桶</h3><p>報告平均分沒有意義，要按文件位置、上下文長度、干擾項數量分桶畫曲線；同時測“應當拒答”的負樣本，避免模型在資訊缺失時編造。只測 128k 的 needle 透過率，不能說明模型在真實長文任務上的可用性。評估集要覆蓋不同長度，否則一條曲線會被單點拉平。</p><h3>失敗模式</h3><p>產品側最常見的錯誤是把檢索到的十幾篇文件按時間順序堆進 prompt，最相關的那篇恰好在中間；另一個是把系統指令放在最前面，長對話後被徹底稀釋。長上下文模型宣稱支援的長度和穩定可用的長度往往不是一回事，容量規劃要按後者算。上線後按實際上下文長度做 SLO，比按標稱視窗做更安全。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>成因與訓練資料的位置分佈、注意力衰減、以及位置編碼在長距離上的解析度下降都有關。</li><li>產品側最有效：把問題與關鍵文件放在 prompt 末尾，檢索結果按相關性排序而不是按時間堆疊。</li><li>評估要用“大海撈針”之外的多人稱、多跳任務，單針檢索會高估長上下文能力。</li><li>結構化提示（先給提綱再給細節）、顯式引用編號，也能顯著降低中間資訊丟失。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

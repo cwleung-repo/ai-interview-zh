@@ -8,8 +8,8 @@
 <meta name="description" content="什麼情況下你會選擇 vLLM、SGLang、TensorRT-LLM 還是自研棧？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼情況下你會選擇 vLLM、SGLang、TensorRT-LLM 還是自研棧？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼情況下你會選擇 vLLM、SGLang、TensorRT-LLM 還是自研棧？", "acceptedAnswer": {"@type": "Answer", "text": "vLLM 是通用預設選項（PagedAttention、生態最廣）；SGLang 在字首複用、結構化輸出和高併發 agent 負載上更強；TensorRT-LLM 在固定模型、固定 GPU 上效能最好但要編譯、靈活性差；自研只在極端規模或有特殊 kernel 需求時考慮。"}}]}</script></head>
@@ -63,7 +63,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>vLLM 是通用預設選項（PagedAttention、生態最廣）；SGLang 在字首複用、結構化輸出和高併發 agent 負載上更強；TensorRT-LLM 在固定模型、固定 GPU 上效能最好但要編譯、靈活性差；自研只在極端規模或有特殊 kernel 需求時考慮。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>vLLM 是通用預設選項（PagedAttention、生態最廣）；SGLang 在字首複用、結構化輸出和高併發 agent 負載上更強；TensorRT-LLM 在固定模型、固定 GPU 上效能最好但要編譯、靈活性差；自研只在極端規模或有特殊 kernel 需求時考慮。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先看模型支援</h3><p>選型的第一道門檻是架構支援：MLA、MoE、混合注意力、新位置編碼，跟進速度差別很大；引擎不支援就只能回退到慢路徑或自己寫 kernel。新模型上線前先用目標引擎跑通精度對齊，再談效能。跑不通的引擎，benchmark 再高也沒有意義，這是排他性的硬條件。</p><h3>再看負載形態</h3><p>多輪對話和 agent 負載字首命中率高，字首樹複用強的引擎收益明顯；離線大批次與固定長度適合編譯型引擎；高併發短請求則看重排程與連續批處理。脫離負載談引擎效能沒有意義，同一個引擎在不同流量形態下可能差出數倍。選型報告至少要把長度分佈和快取命中率寫清楚。</p><h3>編譯型引擎的取捨</h3><p>TensorRT-LLM 在固定模型、固定 GPU、固定精度下能壓出最好的 kernel，但每次改模型或換卡都要重新編譯，長尾模型支援慢。它適合穩定的大規模部署，不適合快速迭代的研究或小團隊。編譯時間本身就是迭代成本，上線節奏會被構建流水線綁住。</p><h3>自研的隱性成本</h3><p>自研引擎的賬不能只算開發，還要算持續跟進：每出一個新架構就要重寫 attention 和量化 kernel，每換一代 GPU 就要重新調。除非規模足夠大或有不規則負載，否則用開源引擎加閘道器路由更划算。自研最貴的部分是兩年後還在維護它的人，人走了程式碼就成了負債。</p><h3>失敗模式</h3><p>只看公開 benchmark 選型，忽略自己的 prompt 長度分佈與快取命中率；混用多引擎但閘道器沒有統一 tokenizer 與計費，統計對不上；以及低估升級成本，模型換代時被引擎卡住。選型失敗的代價通常不是慢一點，而是新模型上不了線，或者要重寫整個服務層。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>選型先看模型支援：新架構（MLA、MoE、混合注意力）通常 vLLM/SGLang 跟進最快。</li><li>看負載形態：多輪/agent（字首命中高）偏 SGLang；離線大批次偏 TensorRT-LLM/vLLM。</li><li>看團隊：自研棧的隱性成本是持續跟進新模型和 kernel，通常不划算。</li><li>可以組合：閘道器層做路由，後端按模型/負載選不同引擎。</li></ul></div></details>
@@ -105,6 +105,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="如何在檢索流水線中處理表格、圖和多欄 PDF？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何在檢索流水線中處理表格、圖和多欄 PDF？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何在檢索流水線中處理表格、圖和多欄 PDF？", "acceptedAnswer": {"@type": "Answer", "text": "表格、圖和多欄 PDF 不能當純文字切：先做版面分析（檢測欄、表、圖、標題），按閱讀順序重排；表格轉成 Markdown/HTML 並保留表頭，圖用多模態模型生成描述或直接走視覺檢索；多欄要按欄切分再拼接，避免左右欄序列。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>表格、圖和多欄 PDF 不能當純文字切：先做版面分析（檢測欄、表、圖、標題），按閱讀順序重排；表格轉成 Markdown/HTML 並保留表頭，圖用多模態模型生成描述或直接走視覺檢索；多欄要按欄切分再拼接，避免左右欄序列。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>表格、圖和多欄 PDF 不能當純文字切：先做版面分析（檢測欄、表、圖、標題），按閱讀順序重排；表格轉成 Markdown/HTML 並保留表頭，圖用多模態模型生成描述或直接走視覺檢索；多欄要按欄切分再拼接，避免左右欄序列。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先版面再文字</h3><p>多欄 PDF、報表和幻燈片不能按字元流抽：先做版面分析，檢測欄、表、圖、標題的包圍框，再按閱讀順序重新串接。多欄如果不先分欄，左右兩欄會被交錯讀成一句話，語義完全錯亂。分塊邊界要對齊版面邊界，而不是頁碼或字元數，否則再好的嵌入也救不回來，因為語義單元已經被打散。</p><h3>表格怎麼入庫</h3><p>表格轉成 Markdown 或 HTML 並保留表頭，讓表頭和資料行在同一塊裡；行數太多就按行分組，每組重複表頭。另一種做法是把每行轉成一句自然語言描述，便於語義檢索。單元格要保留行列座標，追問某季度數值時才能定位。沒有表頭的續頁是典型陷阱，數字看起來完整其實列含義已經丟了。</p><h3>圖片與圖表</h3><p>插圖、流程圖、截圖要靠多模態模型生成描述，並把圖注和周圍正文一起寫入索引，單靠圖注常常太短、檢索命中率很低。查詢時可以同時檢索文字嵌入與影像嵌入，命中後把原圖放進上下文。圖表讀數不可靠，能取到底層資料表就不要靠模型看圖，視覺模型對座標軸和刻度的誤讀非常常見。</p><h3>聚合問題不是 RAG</h3><p>求和、比較、排名這類問題需要看全表而不是幾個片段，檢索式 RAG 天然做不到。這類查詢應走 Text-to-SQL 或程式碼執行，讓模型生成查詢再計算。把整張表硬塞進上下文既超預算又容易算錯，還會讓模型編出數字。區分問題型別是設計檢索層時就要做的事，而不是等答錯了再補。</p><h3>常見故障</h3><p>掃描件 OCR 錯字會讓專有名詞和數字失真，跨頁表格斷成兩半後第二頁沒有表頭，頁首頁尾被當成正文混進塊裡。圖片裡的數值被語言模型讀出來時最容易出錯，看起來精確，實際全是猜的。這些錯誤往往不影響答案流暢度，所以只能靠結構化校驗和抽樣人工核對發現。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>工具：PyMuPDF/pdfplumber 取文字與座標，LayoutLM/版面模型判區域，Camelot 抽表格，OCR 兜底掃描件。</li><li>表格檢索：保留表頭 + 行上下文，或把每行轉成一句自然語言；聚合類問題需要 Text-to-SQL 而非 RAG。</li><li>圖：生成 caption + 周圍文字一起索引，查詢時同時檢索文字與影像嵌入。</li><li>面試加分：說明“分塊邊界要跟版面邊界對齊”，否則再好的嵌入也救不回來。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="你的 agent 跑久了之後跑偏了，還很自信地在做錯的事。請診斷。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "你的 agent 跑久了之後跑偏了，還很自信地在做錯的事。請診斷。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "你的 agent 跑久了之後跑偏了，還很自信地在做錯的事。請診斷。", "acceptedAnswer": {"@type": "Answer", "text": "“跑偏還自信”通常是上下文汙染 + 目標漂移：早期錯誤 observation 被當作事實反覆引用、記憶寫入錯誤、工具返回被誤讀、或子目標完成後沒有回到主目標。診斷要看 trace：從哪一步開始偏離、當時的 observation 與計劃是什麼、是否有未驗證的假設被固化。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>“跑偏還自信”通常是上下文汙染 + 目標漂移：早期錯誤 observation 被當作事實反覆引用、記憶寫入錯誤、工具返回被誤讀、或子目標完成後沒有回到主目標。診斷要看 trace：從哪一步開始偏離、當時的 observation 與計劃是什麼、是否有未驗證的假設被固化。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>“跑偏還自信”通常是上下文汙染 + 目標漂移：早期錯誤 observation 被當作事實反覆引用、記憶寫入錯誤、工具返回被誤讀、或子目標完成後沒有回到主目標。診斷要看 trace：從哪一步開始偏離、當時的 observation 與計劃是什麼、是否有未驗證的假設被固化。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>漂移怎麼發生</h3><p>跑偏通常不是突然的，而是某一步的結論超出了當時證據，之後每輪都把它當前提。常見起點是誤讀工具返回、把摘要當成原文、或子目標完成後沒有回到主目標。模型越自信，往往說明錯誤前提已經被反覆引用固化，而不是它對答案真有把握。這時追問也很難問出問題，因為它已經把錯誤前提當成了已知事實。</p><h3>從 trace 定位</h3><p>沿 trace 逐步對照計劃與觀察，找第一步結論強於證據的位置，那之後基本都是連鎖錯誤。看當時的上下文是否被截斷、觀察是否被誤解析、有沒有未驗證的假設被寫進狀態。定位到起點再談修復，否則改提示只是治標，換個任務又會以同樣方式跑偏，同一個 bug 會反覆出現。</p><h3>線上糾偏</h3><p>每若干步重述一次目標與已完成事項，讓模型重新對齊；關鍵事實要求附來源，沒有來源的標為待驗證。發現偏離時回滾到最後可信狀態重跑，而不是在錯誤前提上繼續修補。必要時中斷並升級人工，繼續跑只會讓錯誤前提被更多輪引用，修復成本更高，而且錯誤前提可能已經寫進外部狀態。</p><h3>架構層預防</h3><p>把目標和已完成清單寫到外部狀態，每次從那裡重讀，不依賴上下文記憶；限制單步觀察長度並做壓縮，壓縮時必須保留原始目標。關鍵決策落盤而不是隻存在對話裡，這樣回滾才有錨點可退。目標是讓跑偏可檢測、可回退，而不是假設它不會發生，這也是長任務能夠收斂的前提。</p><h3>用測試暴露</h3><p>構造長鏈任務並注入干擾：無關的長文件、偶發失敗的工具、前後矛盾的兩份資料，看它是否仍收斂到正確結果。迴歸集要覆蓋中途被糾正後能否改回來，這一類最容易退化。只看單輪問答測不出漂移，必須放到多步任務上跑。等線上暴露時，往往已經執行了錯誤動作，代價遠不止延遲。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>常見機制：錯誤摘要進入長期記憶 → 後續每輪都基於錯誤前提；或上下文被長工具輸出擠佔，原始目標被擠出視窗。</li><li>修復：每 N 步重述目標與已完成事項（scratchpad 重寫）、對關鍵事實要求引用來源、錯誤時回滾到最後可信狀態。</li><li>加“自我檢查”步驟：讓模型列出當前假設與證據，缺證據的假設標為待驗證。</li><li>工程：限制單步 observation 長度、定期壓縮並保留原始目標、關鍵決策寫外部狀態而非依賴上下文。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="什麼是重排序器(reranker)？何時該用它？交叉編碼器(cross-encoder)的代價是什麼？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是重排序器(reranker)？何時該用它？交叉編碼器(cross-encoder)的代價是什麼？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是重排序器(reranker)？何時該用它？交叉編碼器(cross-encoder)的代價是什麼？", "acceptedAnswer": {"@type": "Answer", "text": "重排序器對“query + 候選文件”做交叉編碼，直接輸出相關性分數，比雙塔的點積更準；代價是每個候選都要過一次模型，延遲隨候選數線性增長，所以只對 top 50–100 做。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>重排序器對“query + 候選文件”做交叉編碼，直接輸出相關性分數，比雙塔的點積更準；代價是每個候選都要過一次模型，延遲隨候選數線性增長，所以只對 top 50–100 做。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>重排序器對“query + 候選文件”做交叉編碼，直接輸出相關性分數，比雙塔的點積更準；代價是每個候選都要過一次模型，延遲隨候選數線性增長，所以只對 top 50–100 做。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>雙塔與交叉編碼</h3><p>雙塔把 query 和文件分別編碼成向量再點積，文件向量可以離線預算，所以能掃百萬級。cross-encoder 把兩者拼在一起過同一個模型，token 級互動能捕捉否定、條件和限定詞，判斷更準。代價是每個候選都要一次完整前向，無法預計算，所以它只適合小候選集。</p><h3>只對候選重排</h3><p>正因為不能預計算，重排只能作用在召回後的幾十到上百條上，不可能全庫跑。典型流水線是召回幾百條、重排取前五到十、再交給生成。這一步通常是整條鏈路裡價效比最高的改動：延遲增加有限，精度提升明顯。但候選集的品質決定了它的上限，召回裡沒有正確答案時重排無從發揮。</p><h3>打分能用來拒答</h3><p>重排分數是相關性訊號，可以設閾值做證據不足就拒答，比讓生成模型自評更可靠，因為它獨立於生成上下文，但仍受 query/文件措辭與訓練分佈影響；跨領域需校準或微調。但閾值要按 query 型別校準：事實型問題和開放式問題的分數分佈不同，統一閾值會一邊誤拒一邊放行。用標註集畫出分數與正確率的曲線，再按桶定閾值。</p><h3>加速與折中</h3><p>工程上常用小引數重排模型、ONNX 或量化推理、批次打包，把百條候選壓到幾十毫秒。另一種折中是 late interaction：文件 token 向量可預計算，查詢時做輕量互動，精度介於雙塔與交叉編碼之間，代價是儲存膨脹到每文件幾百個向量。選哪種取決於延遲預算和儲存成本，而不是論文分數。</p><h3>它救不了召回</h3><p>重排只能在候選集內重新排序，召回階段沒進來的文件永遠不會出現。所以遇到答案明明在庫裡卻答不出，先查召回，而不是換更大的重排模型。另一個常見問題是長文件被截斷，重排只看前若干 token，關鍵段落在後面就白排。還有領域錯配，通用重排模型會把專業文件壓低。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>典型流水線：召回 100–500 → 重排取 top 5–10 → 送進 LLM；重排通常是價效比最高的一步。</li><li>代價：cross-encoder 不能預計算，GPU 上 100 條的延遲約幾十毫秒；用小的 reranker（如 0.6B）或 ONNX/量化。</li><li>也可以讓 LLM 做 listwise 重排，但成本和延遲更高，適合離線或低 QPS。</li><li>重排會放大召回的偏差：召回沒進來的文件永遠排不上，別指望它救召回。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

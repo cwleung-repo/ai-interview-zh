@@ -8,8 +8,8 @@
 <meta name="description" content="比较贪婪解码、束搜索、top-k、top-p 与温度采样。各自在什么情况下会失效？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比较贪婪解码、束搜索、top-k、top-p 与温度采样。各自在什么情况下会失效？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比较贪婪解码、束搜索、top-k、top-p 与温度采样。各自在什么情况下会失效？", "acceptedAnswer": {"@type": "Answer", "text": "贪婪每步取 argmax，确定但易复读；束搜索保留 k 条候选，适合翻译等有唯一答案的任务，开放生成会平淡；top-k 固定截断 k 个候选；top-p 按累积概率截断，随分布形状自适应；温度缩放 logits 改变分布陡峭度。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>贪婪每步取 argmax，确定但易复读；束搜索保留 k 条候选，适合翻译等有唯一答案的任务，开放生成会平淡；top-k 固定截断 k 个候选；top-p 按累积概率截断，随分布形状自适应；温度缩放 logits 改变分布陡峭度。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>贪婪每步取 argmax，确定但易复读；束搜索保留 k 条候选，适合翻译等有唯一答案的任务，开放生成会平淡；top-k 固定截断 k 个候选；top-p 按累积概率截断，随分布形状自适应；温度缩放 logits 改变分布陡峭度。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>采样与搜索不同目标</h3><p>最大似然解码追求整句概率最高，但开放生成里概率最高的句子往往平淡、重复；采样则从分布里抽，牺牲确定性换多样性。翻译、抽取这类有唯一答案的任务适合搜索，创作和对话适合采样。选错方向比调参更致命，因为参数只能在既定解码目标内微调，这也是产品与研究的常见分歧点。</p><h3>温度与截断的作用</h3><p>温度是给 logits 除以 T 再 softmax：T&lt;1 让分布更尖，T&gt;1 更平；top-k 固定保留前 k 个，top-p 保留累积概率达到 p 的最小集合，后者随分布形状自适应。repetition penalty 一类是在 logits 上做后处理，和截断策略正交，叠在一起调很容易互相抵消。</p><h3>约束解码更可靠</h3><p>要求模型输出 JSON 时，靠 prompt 请求格式会偶发失败；约束解码把语法或 schema 编译成状态机，在每一步把非法 token 的 logit 置为负无穷，从而保证结构合法。代价是每步多一次掩码计算，且约束过严会让模型无法表达必要内容。</p><h3>投机与采样的兼容</h3><p>投机采样能保持目标分布，前提是 draft 与 target 使用同一 tokenizer/词表，并严格按 target 的概率做接受/拒绝；同一套截断规则只是效率上的便利。若 target 用了 top-p 而 draft 没截断，接受率会下降，但只要验证按 target 分布计算 min(1,p/q)，目标分布不会变。温度大于 0 时，验证也要按同一温度做拒绝采样。</p><h3>失败模式</h3><p>温度设为 0 也不保证可复现：batch 组成、kernel 非确定性、MoE 路由都会让结果漂移。约束解码与 top-p 同时开启时，合法 token 可能全被截掉，出现空输出或卡死；重复惩罚过强则会让模型刻意回避常用词，句子变得别扭。这类问题只能靠固定种子和小步对比复现。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>贪婪/温度为 0：可复现，但容易循环、缺乏多样性，不适合创作。</li><li>束搜索：最大化序列概率，BLEU 类指标好，但开放对话会退化成安全废话，且成本 ×k。</li><li>top-k：k 固定，分布平坦时截掉合理候选、分布尖锐时引入垃圾；top-p（nucleus）按累积概率 p 截断，更自适应，通常 p=0.9–0.95。</li><li>温度与 top-p 会互相影响：高温先把分布拉平、抬高尾部概率，低 top-p 再把尾部截掉，调参要一起看。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

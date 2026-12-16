@@ -8,8 +8,8 @@
 <meta name="description" content="為語音 agent 設計打斷(barge-in)處理。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為語音 agent 設計打斷(barge-in)處理。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為語音 agent 設計打斷(barge-in)處理。", "acceptedAnswer": {"@type": "Answer", "text": "打斷處理 = 檢測 + 停止 + 理解 + 續接：VAD 檢測使用者開口後立即停止 TTS 播放並取消未完成的合成，把已播放的部分轉寫進上下文，讓 LLM 知道被打斷的位置，再基於新輸入重新規劃。要避免誤打斷（咳嗽、背景音）和“搶話”失敗。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>打斷處理 = 檢測 + 停止 + 理解 + 續接：VAD 檢測使用者開口後立即停止 TTS 播放並取消未完成的合成，把已播放的部分轉寫進上下文，讓 LLM 知道被打斷的位置，再基於新輸入重新規劃。要避免誤打斷（咳嗽、背景音）和“搶話”失敗。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>打斷處理 = 檢測 + 停止 + 理解 + 續接：VAD 檢測使用者開口後立即停止 TTS 播放並取消未完成的合成，把已播放的部分轉寫進上下文，讓 LLM 知道被打斷的位置，再基於新輸入重新規劃。要避免誤打斷（咳嗽、背景音）和“搶話”失敗。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>四步鏈路</h3><p>打斷處理是檢測、停止、理解、續接四步：VAD 判斷使用者開口，立即停掉 TTS 播放並取消未完成的合成請求，把已播放的文字寫回上下文並標註打斷位置，再基於新輸入重新規劃回答。任何一步缺失，使用者都會覺得系統要麼沒聽見，要麼自顧自說。狀態機與取消令牌最好在協議層定義，而不是散落在各個服務裡。</p><h3>取消要貫穿全鏈路</h3><p>只停播放不停合成，下一次開口時會突然吐出舊內容；只停 TTS 不停 LLM，會繼續燒算力並讓上下文錯位。取消要能傳到 LLM 生成、TTS 佇列與播放緩衝三層，每層都要有超時與冪等處理，否則恢復時狀態會對不上。冪等尤其重要：重複的取消請求不能誤傷新一輪生成。</p><h3>誤打斷</h3><p>咳嗽、背景人聲、自己的回聲都會觸發假打斷。要有回聲消除（AEC）、最短語音時長與置信度門檻，寧可慢 100 ms 也不要頻繁誤停；移動端還要區分近講與擴音，閾值不能一套用到底。閾值最好按裝置型別分檔，並在設定裡給使用者一個靈敏度開關，否則總有一端不舒服。</p><h3>上下文怎麼寫</h3><p>被打斷的半句要不要保留，取決於關鍵資訊是否已經傳達。通常標註“使用者在第 N 句打斷”，讓模型知道哪些已說、哪些沒說；否則它會重複開場白，或者接著錯誤的位置往下講，使用者會覺得它沒在聽。標註方式要統一，否則同一段對話在不同輪次裡的解釋會不一致。</p><h3>失敗模式</h3><p>典型故障是回聲導致自我打斷、狀態機卡在 speaking 不回到 listening、以及播放緩衝沒清空導致舊音訊殘留。上線前要用真實裝置與揚聲器測，耳機場景往往會把這些毛病全掩蓋掉。所以迴歸必須覆蓋外放、擴音與回聲路徑，並把失敗錄音留下來。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>狀態機：listening → thinking → speaking → interrupted → listening。</li><li>取消要貫穿整條鏈路：LLM 生成、TTS 合成、音訊播放緩衝。</li><li>回聲消除（AEC）必須做好，否則 agent 會聽到自己的聲音。</li><li>打斷後的上下文要標註“使用者在第 N 句打斷”，否則模型會重複已說內容。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

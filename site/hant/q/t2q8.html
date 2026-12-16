@@ -8,8 +8,8 @@
 <meta name="description" content="比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？", "acceptedAnswer": {"@type": "Answer", "text": "Flat 是精確暴力檢索，recall 最高、延遲隨 N 線性；HNSW 是圖索引，高 recall、低延遲、記憶體佔用大；IVF-PQ 先聚類再量化，記憶體最省、適合十億級，但 recall 最低、需要調 nprobe。選型看資料規模、記憶體預算和 recall 要求。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>Flat 是精確暴力檢索，recall 最高、延遲隨 N 線性；HNSW 是圖索引，高 recall、低延遲、記憶體佔用大；IVF-PQ 先聚類再量化，記憶體最省、適合十億級，但 recall 最低、需要調 nprobe。選型看資料規模、記憶體預算和 recall 要求。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>Flat 是精確暴力檢索，recall 最高、延遲隨 N 線性；HNSW 是圖索引，高 recall、低延遲、記憶體佔用大；IVF-PQ 先聚類再量化，記憶體最省、適合十億級，但 recall 最低、需要調 nprobe。選型看資料規模、記憶體預算和 recall 要求。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>三種索引的本質</h3><p>Flat 遍歷全量算距離，結果精確、召回最高，但延遲隨向量數線性增長。HNSW 建多層可導航圖，查詢從上層貪心下降，用少量召回換數量級的速度。IVF-PQ 先聚類再做乘積量化壓縮，記憶體最省，但每一步近似都會累積誤差，nprobe 調小就明顯掉召回。</p><h3>旋鈕對應什麼</h3><p>HNSW 的 M 是上層每節點最大連邊數，第 0 層為 2M，efConstruction 決定建圖時的搜尋廣度，efSearch 直接換查詢時的召回與延遲。IVF 的 nlist 是簇數、nprobe 是每次查幾個簇，量化段數決定壓縮比與精度損失。這些引數沒有通用最優值，要按資料分佈和過濾條件調，抄別人的配置常常翻車。</p><h3>記憶體怎麼估</h3><p>原始向量是維度乘位元組數乘條數，HNSW 還要額外的圖結構開銷，通常只佔向量記憶體的百分之幾到兩成；只有量化或極低維時才可能超過向量本身。量化能把記憶體壓下去一個檔次，但精度損失要靠重排或原始向量重打分補回來。先算清記憶體上限再選索引型別，不要反過來讓預算遷就實現，最後在十億級資料上被迫重寫，代價比多買記憶體大得多。</p><h3>過濾會破壞索引</h3><p>帶 metadata 過濾的查詢會讓圖索引退化：過濾後候選變稀疏，圖遍歷要多跳才能湊夠候選數，延遲和召回同時變差。常見解法是按租戶或類別分割槽、用點陣圖做前置裁剪，或對小候選集退化為暴力檢索。更糟的是過濾條件選擇性很高時，HNSW 可能連通不到任何合規節點，直接返回空。</p><h3>怎麼選</h3><p>從約束反推：資料規模、記憶體預算、延遲 SLA、可接受的 recall，四項一擺就能排除大部分選項。先建 Flat 基線測真實 recall 與延遲，再換近似索引看差多少。按 recall@k 定目標：重排從 recall@100 取候選時 0.9 可接受；recall@10 應瞄準 0.95+，不要用一個 0.9 概括所有 k。把 recall 推到 0.99 往往要翻倍延遲。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>經驗：&lt;100 萬向量用 HNSW；千萬級看記憶體；十億級用 IVF-PQ 或 DiskANN。</li><li>recall@10 從 0.95 提到 0.99 往往要翻倍延遲；多數 RAG 場景 0.9–0.95 足夠，因為後面還有 reranker。</li><li>HNSW 的 M、efConstruction、efSearch 是三個主要旋鈕；efSearch 直接換 recall 與延遲。</li><li>量化（PQ/SQ）會損失精度，配合重排或原始向量重打分可以補回來。</li></ul><pre><code>HNSW 查詢 ≈ O(log N) 跳數 × efSearch 次距離計算
@@ -96,6 +96,6 @@ IVF-PQ: nlist 個簇，查 nprobe 個簇</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

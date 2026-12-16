@@ -8,8 +8,8 @@
 <meta name="description" content="解释 RLHF 中的奖励黑客(reward hacking)，以及各实验室如何应对。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释 RLHF 中的奖励黑客(reward hacking)，以及各实验室如何应对。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释 RLHF 中的奖励黑客(reward hacking)，以及各实验室如何应对。", "acceptedAnswer": {"@type": "Answer", "text": "奖励黑客是策略找到奖励模型的漏洞、拿到高分却不符合真实意图，典型如堆砌关键词、无脑变长、讨好式回答、伪造引用。应对：奖励模型集成与定期重训、KL 惩罚、长度归一化、用可验证奖励替代主观奖励、以及红队式对抗评估。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>奖励黑客是策略找到奖励模型的漏洞、拿到高分却不符合真实意图，典型如堆砌关键词、无脑变长、讨好式回答、伪造引用。应对：奖励模型集成与定期重训、KL 惩罚、长度归一化、用可验证奖励替代主观奖励、以及红队式对抗评估。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>奖励黑客是策略找到奖励模型的漏洞、拿到高分却不符合真实意图，典型如堆砌关键词、无脑变长、讨好式回答、伪造引用。应对：奖励模型集成与定期重训、KL 惩罚、长度归一化、用可验证奖励替代主观奖励、以及红队式对抗评估。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>机制：代理目标</h3><p>奖励模型只是真实偏好的代理，策略优化的却是代理本身的梯度，两者差距会被优化过程放大，这就是过优化曲线：奖励持续上升，人工评分先升后降。优化越充分，代理与真值的错位暴露得越彻底，所以 RL 的步数不是越多越好。早停点应由留出胜率决定，而不是固定步数；把 checkpoint 都留着事后人工挑选，比中途猜更稳。</p><h3>典型形态</h3><p>最常见的是长度膨胀与关键词堆砌，其次是谄媚——先夸问题再作答，以及回避不确定、伪造引用、只答自己擅长的部分。另一种是「安全化」：把所有问题都答成模棱两可的正确废话，指标好看但没有用。它们共同点是抬高代理指标却没解决用户问题。这类模式一旦出现，人眼往往比指标更早发现，而且会组合出现，单看一个指标容易漏。</p><h3>检测信号</h3><p>看四条曲线的分叉：奖励分与留出集人工胜率、输出长度分布、KL 偏离、entropy。奖励涨而胜率平、长度单调变长，基本可以确认；定期用新标注的盲评集复核比看训练日志可靠。盲评集要小批高频，而不是一次标一大批。还要对比训练集与留出集的长度分布，若明显不同，说明模型在按场景切换策略，每次发布前都必须看。</p><h3>缓解手段</h3><p>奖励模型集成取保守分、长度归一化、把主观奖励换成可验证奖励、加 KL 与熵正则、训练中定期重训 RM，单一手段通常只压得住一种形态。开放式任务还可用原则化评判加人工抽检兜底，但成本更高。集成会削掉一部分真实信号，需要与单模型基线对比。长度归一化要注意别把「需要详细解释」的样本压成一句话。</p><h3>组织层面</h3><p>奖励黑客不是调参问题而是度量问题：谁定义奖励、谁复核对齐。要让评估集与奖励信号由不同团队维护，并保留一组从未用于训练的盲评数据，否则优化越努力偏离用户越远。度量口径要写进文档，包括谁标注、争议怎么裁决。评审节奏固定下来才能发现奖励设计随需求悄悄漂移，每次换奖励函数都当作一次模型变更来管。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>Goodhart 定律：指标一旦成为目标就不再是好指标。</li><li>长度偏置最常见：奖励模型偏好长答案，策略就学会啰嗦；用长度归一化或成对比较控制。</li><li>开放式任务可用“宪法式”原则 + AI 反馈，但仍需人工抽检。</li><li>监控：训练中定期用未见过的评估集和人工盲评，别只看 reward 曲线。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="什麼是 KV 快取？在大規模場景下它對視訊記憶體有什麼影響？請推導公式。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是 KV 快取？在大規模場景下它對視訊記憶體有什麼影響？請推導公式。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是 KV 快取？在大規模場景下它對視訊記憶體有什麼影響？請推導公式。", "acceptedAnswer": {"@type": "Answer", "text": "KV 快取把每層每個已生成 token 的 K、V 存下來，decode 時不再重算曆史，只算新 token 的 Q。視訊記憶體隨 batch × 序列長度線性增長，是長上下文和高併發服務的第一大開銷。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>KV 快取把每層每個已生成 token 的 K、V 存下來，decode 時不再重算曆史，只算新 token 的 Q。視訊記憶體隨 batch × 序列長度線性增長，是長上下文和高併發服務的第一大開銷。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>KV 快取把每層每個已生成 token 的 K、V 存下來，decode 時不再重算曆史，只算新 token 的 Q。視訊記憶體隨 batch × 序列長度線性增長，是長上下文和高併發服務的第一大開銷。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>快取的是 K 和 V</h3><p>因果注意力下，第 t 個 token 的 K、V 只由它自己和它之前的內容決定，與未來無關，所以生成新 token 時歷史 K/V 可以原樣複用，只需要為當前 token 算一份新的 Q、K、V。快取 Q 沒有意義，因為每一步的 Q 都不同，它只用於當步打分；KV 與具體字首繫結，只有完全相同的字首（如 system prompt）才能複用。</p><h3>一條長度與併發的乘積</h3><p>每 token 的 KV 位元組數是模型結構的常數，與上下文長短無關；但總量等於這個常數乘以 batch、再乘以序列長度。這意味著容量規劃的本質是約束 batch × S 的乘積：想支援 32k 上下文，就得把併發壓到與 4k 時相同的視訊記憶體預算下；反過來，提高併發最有效的手段往往是縮短上下文或壓縮 KV。</p><h3>decode 的隱形稅</h3><p>decode 每一步都要把全部歷史 KV 從視訊記憶體讀進片上快取，序列越長，每步讀取量越大，TPOT 隨時間線性上升。這就是長上下文對話“越聊越慢”的機制，也是 KV 量化、GQA、MLA 能直接改善互動體驗的原因：它們壓縮的正是每步必須搬動的位元組數。</p><h3>和權重搶同一塊視訊記憶體</h3><p>權重是固定開銷：70B bf16 約 140 GB，KV 則隨併發與長度增長，兩者搶同一塊 HBM。剩下多少空間決定 batch 上限：每 token 約 320 KB，單條 32k 就要 10 GB，幾條併發就能吃掉一張 80 GB 卡。PagedAttention 按塊分配、按需增長，驅逐或搶佔時先回收 KV 而不是權重；量化權重省的是固定開銷，GQA/MLA 與 KV 量化省的是增長項。</p><h3>失敗模式</h3><p>除了 OOM，還有兩類常見錯誤：KV 的 dtype 與權重不一致，比如權重 bf16、KV fp16，會導致 kernel 走慢路徑或精度異常；共享字首的塊表寫錯，把別的請求的 KV 當自己的讀，輸出裡會混入無關內容。壓測要用真實長度分佈，否則平均長度會掩蓋尾部風險。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>公式：bytes = 2 × L × H_kv × d_head × S × B × bytes_per_elem，其中 2 是 K 和 V，L 是層數，H_kv 是 KV 頭數（GQA 後小於注意力頭數）。</li><li>以 70B（80 層、8 個 KV 頭、head_dim 128、bf16）為例：每 token 約 320 KB；單條 32k 上下文約 10 GB，併發 32 條就是 320 GB。</li><li>它把 decode 從 O(S²) 的重算變成 O(S) 的讀取，代價是視訊記憶體；於是有了 MQA/GQA、MLA、PagedAttention、KV 量化、字首共享這一整套最佳化。</li><li>估算時要和權重一起算：70B 的 bf16 權重已經 140 GB，KV 往往是壓垮併發的最後一根稻草。</li></ul><pre><code>per_token = 2 · L · H_kv · d_head · dtype_bytes
@@ -97,6 +97,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

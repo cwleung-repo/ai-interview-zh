@@ -8,8 +8,8 @@
 <meta name="description" content="在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)和 TTS 质量？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)和 TTS 质量？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模态语音与音频 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)和 TTS 质量？", "acceptedAnswer": {"@type": "Answer", "text": "ASR 除了 WER 还要看：实体/数字/专有名词准确率、标点与分段、时间戳对齐、延迟、以及下游任务成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韵律与情感、说话人相似度、以及流式首包延迟。没有唯一答案时用成对比较 + 人工评分校准自动指标。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>ASR 除了 WER 还要看：实体/数字/专有名词准确率、标点与分段、时间戳对齐、延迟、以及下游任务成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韵律与情感、说话人相似度、以及流式首包延迟。没有唯一答案时用成对比较 + 人工评分校准自动指标。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>ASR 除了 WER 还要看：实体/数字/专有名词准确率、标点与分段、时间戳对齐、延迟、以及下游任务成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韵律与情感、说话人相似度、以及流式首包延迟。没有唯一答案时用成对比较 + 人工评分校准自动指标。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>WER 不够用</h3><p>WER 会被文本归一化规则操纵：去标点、数字转写、繁简统一都能让数字变好看，报告时必须写清预处理。更重要的是错误分布：实体、数字、专有名词错一个，代价远高于虚词错三个，所以要单独报实体错误率，而不是只给一个总数。同一套系统换个归一化脚本，WER 就能差出好几个点。</p><h3>ASR 还要看什么</h3><p>标点与分段影响可读性与下游理解；时间戳对齐决定字幕与检索能不能用；流式场景要看部分结果的稳定度与延迟，而不只是最终 WER。最实用的是下游任务成功率：转写对了但答错了，对用户来说等于没用。标点与时间戳在字幕、会议记录这类产品里是硬指标，不是锦上添花。</p><h3>TTS 看什么</h3><p>自然度用 MOS 或 CMOS，可懂度用反向 ASR 的 WER，韵律与情感要看是否与语义匹配，说话人相似度用 SECS，流式还要报首包延迟。单一 MOS 高分掩盖不了“念数字时断句奇怪”这类问题，听感好坏往往是多个指标的组合。听测要覆盖数字、专名与长句三类难例。</p><h3>自动指标与人工</h3><p>UTMOS 估计 MOS、SECS 量说话人相似度，两者与人工 MOS 的相关性都有限，适合做筛选，不适合做验收。关键决策要用成对比较加人工评分校准，并固定听测环境与设备；否则换个耳机，结论就会翻转。筛选用自动指标、验收用人工，是性价比最高的组合，反过来做成本会失控。</p><h3>端到端评估</h3><p>最终要评“语音进、语音出”的任务成功率，而不是把分段指标加权平均。典型失败是平均 WER 很好但领域词全错、MOS 很高但打断后接不上。端到端场景要覆盖打断、插话、噪声与弱网，这些只有整条链路一起测才暴露得出来。上线后再把打断率与重试率并入完成率。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>WER 会被正常化规则操纵（去标点、数字转写），报告时要说明预处理。</li><li>领域词表：医疗/法律术语错误代价远高于普通词，要单独统计。</li><li>TTS 自动指标（UTMOS、SECS）与人工 MOS 相关性有限，关键决策要人工。</li><li>端到端：用“语音进、语音出”的任务成功率评估，而不是分段指标。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

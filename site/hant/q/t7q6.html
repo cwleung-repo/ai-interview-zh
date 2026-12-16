@@ -8,8 +8,8 @@
 <meta name="description" content="在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？", "acceptedAnswer": {"@type": "Answer", "text": "語碼轉換和口音的主要問題是訓練資料覆蓋不足與發音詞典缺失。做法：混合語言語料 + 語言邊界標註、用多語言模型共享子詞、為口音做資料增強與微調、在解碼時允許雙語詞表，並針對口音做分層評估而不是隻看平均 WER。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>語碼轉換和口音的主要問題是訓練資料覆蓋不足與發音詞典缺失。做法：混合語言語料 + 語言邊界標註、用多語言模型共享子詞、為口音做資料增強與微調、在解碼時允許雙語詞表，並針對口音做分層評估而不是隻看平均 WER。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>語碼轉換和口音的主要問題是訓練資料覆蓋不足與發音詞典缺失。做法：混合語言語料 + 語言邊界標註、用多語言模型共享子詞、為口音做資料增強與微調、在解碼時允許雙語詞表，並針對口音做分層評估而不是隻看平均 WER。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>根因在覆蓋</h3><p>語碼轉換與口音的難點都在覆蓋：訓練資料裡混合語言句子少，發音詞典又沒有對應的跨語言發音，聲學模型與語言模型兩側都缺上下文。結果是把英文詞按中文發音硬讀，或者把專名切成幾個無意義音節，聽起來像另一個詞。這類錯誤在專名、金額與藥名上最致命，使用者往往當場就能察覺。</p><h3>資料與建模</h3><p>做法是混合語言語料加語言邊界標註，用多語言子詞共享詞表，解碼時允許雙語候選。語碼轉換常發生在實體、數字與專業詞上，要保證這些詞不被強行翻譯或切碎；必要時給領域詞表加權，讓專名優先於語言模型的語言偏好。這部分的成本主要落在詞表維護與標註上，不在模型結構。</p><h3>口音</h3><p>重取樣、速度擾動、加噪只是輔助，合成資料無法替代真實口音，因為口音的偏差是有結構的，不是隨機噪聲。可行路徑是收集真實口音資料做微調或加輕量介面卡，並按口音分組評估，避免平均值掩蓋某一組的嚴重退化。介面卡比對全量微調更省資料，也更不容易災難性遺忘。</p><h3>評估</h3><p>按口音與語言對分桶，報告每桶 WER 與最差桶，而不是一個總數；同時看實體錯誤率，因為專名往往錯得最多。分桶樣本少時要給置信區間，否則調參只是在噪聲上過擬合，調完在真實流量上並不改善。最差桶比平均值更能說明產品能不能上線，因為體驗由最差的那群使用者決定。</p><h3>產品兜底</h3><p>讓使用者確認或編輯關鍵實體，是比模型最佳化更快的止損手段；轉寫可編輯、可回讀確認，能顯著降低誤識別帶來的業務損失。失敗模式是把口音問題當成使用者說話不清，從而一直不去修資料與詞表。不分桶的投訴記錄無法歸因，同一類問題會反覆出現，卻始終沒人修到根上。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>語碼轉換常發生在實體、數字、專業詞上，要保證這些詞不被強行翻譯或切碎。</li><li>口音：重取樣、速度擾動、以及真實口音資料（合成資料無法替代）。</li><li>評估按口音/語言對分桶，避免平均值掩蓋某群體嚴重退化。</li><li>產品側兜底：允許使用者確認/編輯轉寫結果。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

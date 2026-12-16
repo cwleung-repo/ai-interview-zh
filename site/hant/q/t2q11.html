@@ -8,8 +8,8 @@
 <meta name="description" content="如何把生成答案中的每一項主張都歸因到具體的檢索片段？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何把生成答案中的每一項主張都歸因到具體的檢索片段？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何把生成答案中的每一項主張都歸因到具體的檢索片段？", "acceptedAnswer": {"@type": "Answer", "text": "把檢索片段編號後放進 prompt，要求模型在每個主張後標註 [n]；生成後做引用校驗——把每個句子與它引用的片段做蘊含判斷，不支援的句子標紅或刪掉。結構化輸出（JSON: claim + citation）比自由文字更可靠。"}}]}</script></head>
@@ -63,7 +63,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>把檢索片段編號後放進 prompt，要求模型在每個主張後標註 [n]；生成後做引用校驗——把每個句子與它引用的片段做蘊含判斷，不支援的句子標紅或刪掉。結構化輸出（JSON: claim + citation）比自由文字更可靠。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>把檢索片段編號後放進 prompt，要求模型在每個主張後標註 [n]；生成後做引用校驗——把每個句子與它引用的片段做蘊含判斷，不支援的句子標紅或刪掉。結構化輸出（JSON: claim + citation）比自由文字更可靠。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>片段編號與格式</h3><p>把檢索到的片段按順序編號後放進上下文，要求每個事實性主張後面標註對應編號。結構化輸出比自由文字可靠：直接要 JSON，每條包含主張和引用欄位，解析後逐條校驗，避免正文裡漏標或標錯。編號要穩定，不能中途重排，否則模型引用的編號和最終展示的片段對不上。</p><h3>生成時就約束</h3><p>提示裡明確只能使用給定片段，無法支援就輸出不知道，並給出引用格式與示例。更穩的做法是先讓模型抽取證據句，再基於證據寫答案，減少自由發揮的空間。片段之間衝突時要顯式指出，而不是悄悄選一個。生成時就約束比事後修補有效，因為事後無法判斷某句話到底從哪來。</p><h3>生成後做校驗</h3><p>後校驗是硬約束：檢查引用的編號是否存在、被引片段是否真的蘊含該句，不支援的句子刪除或標為不確定。逐句做蘊含判斷比整體打分更能定位問題，也便於統計引用準確率。校驗失敗時寧可重新生成，也不要放行。校驗器本身也會誤判，所以閾值和人工抽檢要一起用。</p><h3>展示要能核對</h3><p>引用要能點回原文的具體位置：頁碼、段落錨點或句子偏移，最好高亮被引的那一句。只給文件標題的引用等於沒有引用，使用者無法判斷是原文說的還是模型編的。多句共用一個引用時，要點出每句各自的支撐片段，否則表面引用齊全，實際只有一句有依據，這類問題最難靠人眼發現。</p><h3>常見失敗</h3><p>引用編號正確但支援很弱是典型問題：片段只是提到了關鍵詞，並沒有給出結論，模型卻當成依據。還有引用錯位，標了第二段而實際依據來自第三段；以及一句話引了五個片段，實際只有第一個相關。這些都能透過逐句蘊含校驗抓出來，前提是校驗器按句而不是按段工作。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>提示層：明確“只能使用給定片段，無法支援就說不知道”，並給引用格式。</li><li>校驗層：用小模型或 NLI 模型逐句驗蘊含；引用不存在的編號直接判失敗。</li><li>展示層：點選引用跳到原文位置（頁碼/段落錨點），讓使用者能核對。</li><li>評估：引用準確率（引用的片段確實支援該句）與覆蓋率（有主張沒引用）分開統計。</li></ul></div></details>
@@ -104,6 +104,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

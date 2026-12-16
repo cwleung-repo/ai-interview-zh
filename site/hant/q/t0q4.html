@@ -8,8 +8,8 @@
 <meta name="description" content="解釋 FlashAttention。它並沒有減少 FLOPs，為什麼卻更快？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 FlashAttention。它並沒有減少 FLOPs，為什麼卻更快？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 FlashAttention。它並沒有減少 FLOPs，為什麼卻更快？", "acceptedAnswer": {"@type": "Answer", "text": "FlashAttention 不是近似，而是 IO 感知的精確注意力：把 Q/K/V 分塊塞進 SRAM，線上 softmax 累加，從不把 T×T 的注意力矩陣寫回 HBM。FLOPs 不變，HBM 讀寫大幅減少，所以更快、視訊記憶體降到 O(T)。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>FlashAttention 不是近似，而是 IO 感知的精確注意力：把 Q/K/V 分塊塞進 SRAM，線上 softmax 累加，從不把 T×T 的注意力矩陣寫回 HBM。FLOPs 不變，HBM 讀寫大幅減少，所以更快、視訊記憶體降到 O(T)。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>FlashAttention 不是近似，而是 IO 感知的精確注意力：把 Q/K/V 分塊塞進 SRAM，線上 softmax 累加，從不把 T×T 的注意力矩陣寫回 HBM。FLOPs 不變，HBM 讀寫大幅減少，所以更快、視訊記憶體降到 O(T)。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>瓶頸是 IO 不是算力</h3><p>標準實現要把 T×T 的分數矩陣寫回 HBM 再讀出來做 softmax，讀寫量隨序列平方增長，而 SRAM 頻寬比 HBM 高一個數量級。FlashAttention 的思路是把 Q、K、V 分塊搬進 SRAM，在片上算完再寫回，減少的是 HBM 往返次數，不是 FLOPs。</p><h3>線上 softmax 怎麼精確</h3><p>分塊計算時還沒看到全部 key，無法先知道全域性最大值，於是維護 running max 和 running sum：每來一塊就更新最大值，並把已累積的輸出按指數差重新縮放。這樣每個塊的貢獻都能正確歸入最終結果，數學上等價於一次性 softmax，不是近似。</p><h3>反向靠重算省視訊記憶體</h3><p>前向只儲存輸出和每行的 softmax 統計量，反向傳播時重新計算分數矩陣，用算力換視訊記憶體。這讓訓練啟用從 O(T²) 降到 O(T)，長序列才能塞進視訊記憶體；代價是反向多了一次前向重算，通常仍比反覆讀寫完整矩陣划算。如果只按 FLOPs 比較，會誤判它在小序列上沒有價值。</p><h3>不是所有場景都更快</h3><p>序列短到裝得進一個 tile 時，FlashAttention 的分塊和統計量維護反而是額外開銷；decode 階段每步只有一行 query，標準 tile 策略失效，需要按 KV 維切分的變體。因果 mask 下可以跳過上三角塊，能省掉近一半計算，這也是實現裡必須利用的結構。</p><h3>失敗模式</h3><p>常見誤解是把它當成稀疏或線性注意力，擔心精度損失而不敢用；實際誤差只來自浮點運算順序。工程上的坑在於 head_dim 超過 kernel 支援上限時會靜默回退到慢路徑，以及 mask 處理不當，讓被遮住的位置仍然貢獻了 softmax 統計量。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>標準實現要把 S=QKᵀ 寫回 HBM 再讀出來做 softmax，HBM 頻寬成為瓶頸；FlashAttention 用 tiling + 線上 softmax（running max/sum）分塊計算。</li><li>反向傳播不儲存注意力矩陣，用輸出和 softmax 統計量重算，用算力換視訊記憶體。</li><li>實際收益：長序列上 2–4 倍加速，視訊記憶體從 O(T²) 降到 O(T)，是長上下文可行的前提之一。</li><li>它不是稀疏或線性注意力，結果與標準注意力數值等價（浮點誤差內）。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

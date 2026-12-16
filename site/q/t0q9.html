@@ -8,8 +8,8 @@
 <meta name="description" content="什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs 的前提下扩展模型容量？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs 的前提下扩展模型容量？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs 的前提下扩展模型容量？", "acceptedAnswer": {"@type": "Answer", "text": "MoE 把每个 block 的 FFN 换成 E 个专家加一个路由器，每个 token 只激活 top-k 个专家。总参数量随 E 增长、容量变大，但每 token 的 FLOPs 只按 k 计算，所以能“不加算力地加容量”。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>MoE 把每个 block 的 FFN 换成 E 个专家加一个路由器，每个 token 只激活 top-k 个专家。总参数量随 E 增长、容量变大，但每 token 的 FLOPs 只按 k 计算，所以能“不加算力地加容量”。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>MoE 把每个 block 的 FFN 换成 E 个专家加一个路由器，每个 token 只激活 top-k 个专家。总参数量随 E 增长、容量变大，但每 token 的 FLOPs 只按 k 计算，所以能“不加算力地加容量”。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>稀疏激活的账</h3><p>稠密模型里，参数量同时决定显存和每 token 的 FLOPs；MoE 把 FFN 拆成多个专家，每个 token 只走 top-k 个，于是总参数决定显存，激活参数决定算力。这让“更大容量”不再等于“更贵的前向”，代价是显存必须装下所有专家，显存成了新的门槛。</p><h3>路由与负载均衡</h3><p>gate 给每个专家打分，取 top-k 后按权重加权求和；如果某些专家持续被选中，其它专家训练不足，所以需要辅助负载均衡损失，或给每个专家设容量上限。容量满了之后溢出的 token 会被丢弃或绕过，训练时这种丢弃是静默的，必须监控。只报一个总参数字，会误导容量规划。</p><h3>all-to-all 才是成本</h3><p>专家放在不同 GPU 上时，token 要跨卡发送到对应专家再发回来，通信量与 batch × hidden 成正比，且是 many-to-many 的 all-to-all。专家并行组越大，通信越贵；decode 小 batch 时通信固定开销占比更高，MoE 反而可能比同激活量的稠密模型更慢。这是 MoE 推理比训练更难调度的主要原因。</p><h3>训练与微调的问题</h3><p>MoE 在同等激活 FLOPs 下通常质量更好，但路由是离散选择，梯度只流向被选中的专家，训练更容易不稳定。微调阶段如果数据分布单一，路由会塌缩到少数专家，有效容量下降；监控路由熵和专家负载分布，比看总 loss 更能提前发现问题。这两件事在日志里通常没有现成指标，需要自己埋点。</p><h3>失败模式</h3><p>宣传总参数、实际按激活参数运行，容量和成本被混为一谈；推理框架不支持专家并行，单卡装不下全部专家只能降精度；batch 太小时专家利用率低，吞吐不如稠密模型。还有就是负载均衡损失权重调太大，模型为了均衡牺牲质量，这类质量损失通常要过几周才在业务指标上显现。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>路由：gate 打分 → top-k（常用 k=2）→ 加权求和专家输出；负载均衡靠 aux loss 或 capacity factor 约束。</li><li>收益：同等 FLOPs 下质量更好（Mixtral 8×7B 总参 47B、激活 13B）；代价是显存要装下全部专家。</li><li>工程难点：专家并行带来的 all-to-all 通信、负载不均导致的热点专家、batch 小时专家利用不足。</li><li>推理时的 batch 越大越划算，单条低并发场景反而不如稠密模型。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

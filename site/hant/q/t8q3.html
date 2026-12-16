@@ -8,8 +8,8 @@
 <meta name="description" content="為大型商品目錄設計語義搜尋。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為大型商品目錄設計語義搜尋。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為大型商品目錄設計語義搜尋。", "acceptedAnswer": {"@type": "Answer", "text": "商品語義搜尋 = 查詢理解（品類/屬性/意圖）+ 多路召回（BM25、向量、類目導航、行為協同）+ 排序（相關性 + 業務目標）+ 多樣化。關鍵是屬性結構化與 query-product 對齊，純向量搜不出“紅色 32G 防水”這種組合約束。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>商品語義搜尋 = 查詢理解（品類/屬性/意圖）+ 多路召回（BM25、向量、類目導航、行為協同）+ 排序（相關性 + 業務目標）+ 多樣化。關鍵是屬性結構化與 query-product 對齊，純向量搜不出“紅色 32G 防水”這種組合約束。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>商品語義搜尋 = 查詢理解（品類/屬性/意圖）+ 多路召回（BM25、向量、類目導航、行為協同）+ 排序（相關性 + 業務目標）+ 多樣化。關鍵是屬性結構化與 query-product 對齊，純向量搜不出“紅色 32G 防水”這種組合約束。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>查詢理解</h3><p>先把 query 拆成硬約束與軟意圖：品類、品牌、價格區間、容量是可過濾的結構化條件，風格、場景、用途是軟偏好。屬性要規範化，紅色、大紅、正紅對映到同一色系，32G 與 32GB 等價，否則在向量空間裡它們就是三個不同的東西，召回全靠運氣。</p><h3>多路召回</h3><p>BM25 負責型號、SKU、專有名詞這類精確匹配；向量負責適合送女友的禮物這種語義；類目導航與行為協同（同 query 點選、同店共購）補長尾。多路各取幾十條再融合，單靠向量在組合約束上必然翻車，因為嵌入不會把紅色、防水、32G 當成三個必須同時滿足的條件。</p><h3>排序與業務目標</h3><p>粗排用小模型壓到幾百條，精排用 cross-encoder 或 GBDT 融合文字相關性、類目匹配、銷量、轉化率、退貨率與毛利。排序不是純相關性：低退貨率和高毛利的商品可以小幅上浮，但必須設上限，否則搜尋會慢慢退化成廣告位，相關性被業務分吃掉。</p><h3>零結果與魯棒性</h3><p>零結果走降級鏈：拼寫糾正、同義擴充套件、放寬價格與屬性、退到類目頁，並明確告訴使用者放寬了什麼。硬約束過多是零結果主因，所以查詢解析要區分使用者說的和系統推斷的，推斷屬性預設只做 boost 不做 filter，寧可選錯也不要不給結果。降級順序按使用者可接受度排，先放寬最不重要的屬性，再動價格。</p><h3>評估與冷啟動</h3><p>離線看 nDCG、recall@k 與零結果率，線上看 CTR、CVR、加購與退貨。位置偏差會讓點選日誌失真，訓練排序時用 IPS 或隨機曝光做無偏估計；新品沒有行為資料，靠內容特徵與類目先給保底分，再用探索流量收集回饋。新品要給固定的探索曝光位，否則永遠拿不到行為資料，冷啟動死迴圈。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>商品標題/屬性/圖片分別建索引；屬性做規範化（顏色、尺碼、容量）。</li><li>查詢解析出硬約束（品類、價格區間）做 filter，軟意圖（風格、場景）走向量。</li><li>排序特徵：文字相關性、類目匹配、銷量、轉化率、退貨率、多樣性懲罰。</li><li>評估：離線 nDCG/recall，線上 CTR/CVR/零結果率。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

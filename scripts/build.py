@@ -653,7 +653,7 @@ def build_topic(t: dict):
     body = f"""<main id="main" class="iv-page" tabindex="-1">
 <article class="iv-article iv-category" style="--group:{t['color']}">
 <header class="iv-q-head iv-card-head">
-<nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li aria-current="page">{esc(t['name'])}</li></ol></nav>
+<nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li aria-current="page">主题</li></ol></nav>
 <p class="iv-kicker">主题</p>
 <h1>{esc(t['name'])}</h1>
 <p class="iv-meta"><span class="iv-kind">{len(t['questions'])} 道题</span><span class="iv-min">{sum(1 for q in t['questions'] if q.answers)} 道附原文答案</span><span class="iv-min">{sum(1 for q in t['questions'] if q.know)} 道有本站要点</span></p>
@@ -905,7 +905,7 @@ def build_question(q: Question):
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>{short_html}</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>{short_html}</p></div></details>
 {full_html}
 <details class="iv-answer"><summary>展开要点清单{ ' + 公式' if k.get('formula') else '' }</summary>
 <div class="iv-answer-body iv-prose"><ul>{points_html}</ul>{formula_html}</div></details>
@@ -1074,7 +1074,7 @@ def lab_chips(root: str, qid: str) -> str:
 
 def build_search():
     root = ""
-    body = f"""<main id="main" class="iv-page" tabindex="-1">
+    body = f"""<main id="main" class="iv-page iv-search-page" tabindex="-1">
 <section class="iv-hero">
 <div><p class="iv-kicker">Search</p><h1>题目与要点搜索</h1>
 <p class="iv-lede">在 {TOTAL_Q} 道题里按关键词定位：模型名、技术名词、公司名都可以。数据在浏览器本地过滤，不会上传。</p></div>

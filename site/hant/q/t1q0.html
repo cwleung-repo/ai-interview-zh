@@ -8,8 +8,8 @@
 <meta name="description" content="解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？", "acceptedAnswer": {"@type": "Answer", "text": "prefill 一次並行處理整段 prompt，矩陣乘規模大、算術強度高，是算力受限；decode 每步只處理一個新 token，卻要把全部權重和 KV 快取從視訊記憶體讀一遍，算術強度極低，是視訊記憶體頻寬受限。"}}]}</script></head>
@@ -92,7 +92,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>prefill 一次並行處理整段 prompt，矩陣乘規模大、算術強度高，是算力受限；decode 每步只處理一個新 token，卻要把全部權重和 KV 快取從視訊記憶體讀一遍，算術強度極低，是視訊記憶體頻寬受限。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>prefill 一次並行處理整段 prompt，矩陣乘規模大、算術強度高，是算力受限；decode 每步只處理一個新 token，卻要把全部權重和 KV 快取從視訊記憶體讀一遍，算術強度極低，是視訊記憶體頻寬受限。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>兩個階段兩張圖</h3><p>prefill 把整段 prompt 當成一次大矩陣乘，T 越大越能填滿 GPU；decode 每步只處理一個新 token，是 GEMV，算力大量閒置。所以同一張卡跑 prefill 時接近算力上限，跑 decode 時只用到算力的一小部分，頻寬接近飽和。這也是為什麼同一個模型、同一張卡，兩個階段的效能數字完全不能互相推斷。</p><h3>roofline 決定方向</h3><p>算術強度是 FLOPs 與位元組數之比：prefill 隨 T 增長，落在算力受限區；decode 每步都要讀一遍權重，算術強度約等於 batch，落在頻寬受限區。前者該用更大的 tile、FP8 和 FlashAttention，後者該用 GQA、KV 量化、更大 batch 和投機解碼。手段用反了，投入越多效果越差。</p><h3>指標怎樣對應</h3><p>TTFT 近似等於排隊時間加 prefill 時間，prompt 越長、佇列越深，首字越慢；TPOT 由每步的權重讀取和 KV 讀取決定，序列越長越慢。混合流量下，一個長 prefill 會插進 decode 的節奏，造成其它請求的 ITL 尖刺。這正是 chunked prefill 與 P/D 分離要解決的問題。</p><h3>batch 紅利</h3><p>decode 每步的算力需求隨 batch 線性增長，而權重讀取量幾乎不變，所以加 batch 相當於把同一份權重攤給更多請求，單位 token 成本下降。直到算術強度越過拐點、變成算力受限，繼續加 batch 就只增延遲不增吞吐。拐點的位置取決於模型大小、量化精度和 GPU 的算力頻寬比。</p><h3>失敗模式</h3><p>拿離線吞吐 benchmark 來評估互動式產品，結論會完全錯：離線是大 batch 長輸出，線上是短請求高併發。另一個常見錯誤是隻看 TTFT 不看 ITL，首字很快但吐字卡頓，體驗同樣不合格。小 batch 下還要算上 kernel launch 開銷，否則實測會明顯低於頻寬上限。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>算術強度（FLOPs / Byte）決定落在 roofline 的哪一段：prefill 約為 O(T)，decode 約為 O(batch)。</li><li>decode 每生成一個 token 都要讀一遍權重，所以 batch=1 時 GPU 算力利用率通常只有個位數百分比。</li><li>這解釋了兩條最佳化主線：prefill 用 FlashAttention、更大 tile、FP8；decode 用 GQA/MLA、量化、連續批處理、投機解碼。</li><li>服務指標上：prefill 決定 TTFT，decode 決定 TPOT/ITL。</li></ul><pre><code>decode 算術強度 ≈ 2·B·N_params / (2·N_params + KV_bytes)
@@ -135,6 +135,6 @@ B=1 時 ≈ 1 FLOP/Byte，遠低於 H100 的 ~295 FLOP/Byte 拐點</code></pre><
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

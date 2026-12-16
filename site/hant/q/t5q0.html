@@ -8,8 +8,8 @@
 <meta name="description" content="設計一個 LLM-as-judge 評估。它有哪些已知偏差？如何校正？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個 LLM-as-judge 評估。它有哪些已知偏差？如何校正？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個 LLM-as-judge 評估。它有哪些已知偏差？如何校正？", "acceptedAnswer": {"@type": "Answer", "text": "LLM-as-judge 是用強模型按評分標準給輸出打分或做 pairwise 比較。已知偏差：位置偏置、長度偏置、自我偏好（偏好同族模型）、格式/諂媚偏置、以及標準模糊導致的方差。校正靠交換位置、長度歸一、多評委整合、給出細粒度 rubric 與參考答案、並用人工標註校準。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>LLM-as-judge 是用強模型按評分標準給輸出打分或做 pairwise 比較。已知偏差：位置偏置、長度偏置、自我偏好（偏好同族模型）、格式/諂媚偏置、以及標準模糊導致的方差。校正靠交換位置、長度歸一、多評委整合、給出細粒度 rubric 與參考答案、並用人工標註校準。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>LLM-as-judge 是用強模型按評分標準給輸出打分或做 pairwise 比較。已知偏差：位置偏置、長度偏置、自我偏好（偏好同族模型）、格式/諂媚偏置、以及標準模糊導致的方差。校正靠交換位置、長度歸一、多評委整合、給出細粒度 rubric 與參考答案、並用人工標註校準。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>pairwise 優於打分</h3><p>絕對打分要模型自己定義量表，跨樣本不可比，同一段文字在不同批次裡可能得到不同分數。pairwise 只判斷相對好壞，方差更小、與人工一致性更高，代價是比較次數隨候選數平方增長。候選多時先分桶粗排、再在桶內做 pairwise，可把呼叫量壓回線性，跨桶用共享基線對齊。真正要盯的是與人工的一致率，而不是分數的絕對值。</p><h3>三類系統性偏差</h3><p>位置偏置讓評委偏好先出現的一方，長度偏置讓它把囉嗦當細緻，自我偏好讓它偏向同族模型的措辭。校正方式是交換位置取平均、長度分層比較，以及用不同家族的評委做整合。這些偏差不會互相抵消，疊加後可能把明顯更好的回答判輸。上線前要用一批帶已知優劣的對照樣本驗證評委方向是否正確。</p><h3>rubric 怎麼寫</h3><p>評分項要可觀察、可判定，比如「是否引用了給定文件」「數字是否與表格一致」，而不是「回答得好不好」。每檔給錨點示例，讓評委做的是識別而不是審美判斷，分歧才會下降。維度控制在五六個以內，太多會讓評委在各項之間自相矛盾。rubric 要隨任務迭代，但每次改動都要重新校準。</p><h3>校準與驗收</h3><p>用一批人工標註樣本算與評委的一致率或 Cohen&#x27;s kappa，低於閾值就不能上線當門禁。還要測魯棒性：被評輸出裡藏指令、超長截斷、空答案，都會讓評委給出離譜分數。評委模型換代也要重新校準，評分標準可能已經悄悄變了。最容易忽略的是空輸入，它常被評成「簡潔」；空答案與拒答要分開評，二者含義完全不同。</p><h3>成本與位置</h3><p>評委呼叫本身就是 token 開銷，離線評估要快取結果、按樣本雜湊複用，線上只能抽樣。評委適合做篩選與迴歸門禁，不適合作為唯一驗收，高風險場景仍需人工複核。把評委分當唯一指標，很快會演化出針對評委的最佳化。評委的輸出也要留存原文，否則分歧無法覆盤；快取命中率也應計入評委成本，否則預算會失真。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>pairwise 比 absolute 打分更穩；必須隨機交換 A/B 位置並統計一致性。</li><li>rubric 要可觀察（“是否引用了給定文件”），避免“回答得好不好”這種主觀維度。</li><li>用 Cohen&#x27;s kappa / 與人工的一致率驗證評委，而不是假設它可信。</li><li>成本：評委呼叫也是 token，離線評估要快取；線上只能抽樣。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

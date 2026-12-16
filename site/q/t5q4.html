@@ -8,8 +8,8 @@
 <meta name="description" content="为什么基准分数提升了，用户却说系统变差了？请列举原因。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为什么基准分数提升了，用户却说系统变差了？请列举原因。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "评估与可观测性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为什么基准分数提升了，用户却说系统变差了？请列举原因。", "acceptedAnswer": {"@type": "Answer", "text": "基准涨而用户说变差，常见原因：基准不代表性（污染/过易/分布偏移）、优化了错误目标（长度、格式分）、真实流量里的长尾/多语言退化、延迟或成本上升、以及交互层改动（引用消失、语气变化）。基准测的是能力，用户感受的是任务完成率与体验。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>基准涨而用户说变差，常见原因：基准不代表性（污染/过易/分布偏移）、优化了错误目标（长度、格式分）、真实流量里的长尾/多语言退化、延迟或成本上升、以及交互层改动（引用消失、语气变化）。基准测的是能力，用户感受的是任务完成率与体验。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>基准涨而用户说变差，常见原因：基准不代表性（污染/过易/分布偏移）、优化了错误目标（长度、格式分）、真实流量里的长尾/多语言退化、延迟或成本上升、以及交互层改动（引用消失、语气变化）。基准测的是能力，用户感受的是任务完成率与体验。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先排除非质量因素</h3><p>用户感知的「变差」常来自延迟、流式卡顿、格式变化导致前端解析失败、引用消失，这些都不体现在基准分上。先看 TTFT、p95、错误率与前端渲染，再谈模型能力。把体验问题误判成能力问题，会白训一版模型。发布记录要带上这些非质量指标，才能和投诉时间对上；发布说明要写清这次改的是模型还是链路。</p><h3>分群看退化</h3><p>平均分掩盖结构性变化：新模型可能在推理题大涨、在多语言或长尾意图上暴跌。按意图、语言、长度、租户拆开对比，找出涨的是哪群、跌的是哪群。没有分群报表，争论只能停留在个人体感。分群要细到能量出样本量的程度，太细的切片只会得到噪声；同时把投诉文本按主题聚类，才看得出是同一类问题在反复出现。</p><h3>基准不代表流量</h3><p>公开基准偏学术、题目干净、分布集中；真实流量短、口语化、带错别字、混多语言。基准涨只说明那类能力涨，与任务完成率之间还隔着检索、工具与交互。评估集要把线上真实输入原样搬进来一部分，包括那些看起来很脏的样本。否则基准永远测的是另一个产品；同时定期用线上新样本替换旧题，否则评估集会随产品演进而过期。</p><h3>优化了错误目标</h3><p>如果迭代一直在刷某个评委分或长度分，模型会朝那个方向演化，用户要的简洁与直接反而丢了。这类「指标涨、体验跌」是典型的代理目标错配。要定期用不带指标提示的盲评校准一次方向。指标优化越久，越要回到原始用户任务上验一次；同时把优化目标写进发布说明，让评审者看得见这次到底在换什么。</p><h3>怎么闭环</h3><p>把线上失败样本与投诉分类回流进评估集，建立离线分与用户感知指标的映射，并对每次发布做分群 diff。长期看，用户感知指标应进入发布门禁，而不只是离线基准。没有这条映射，基准分永远无法解释体验。映射本身要定期复核，业务变了它也会失效；同时保留一版人工抽检的原始记录，映射关系才有可核对的依据。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>先看分群指标：新模型可能在某类 query 上大涨、另一类上暴跌，平均分掩盖了问题。</li><li>检查非质量因素：TTFT 变慢、流式卡顿、格式变化导致前端解析失败。</li><li>用户的主观“变差”常来自风格变化（更啰嗦/更冷淡）而非正确率。</li><li>补救：把线上失败样本回流进评估集，建立“用户感知指标”与离线指标的映射。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

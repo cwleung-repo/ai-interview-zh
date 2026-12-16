@@ -8,8 +8,8 @@
 <meta name="description" content="用 NumPy 或 PyTorch 从零实现带因果掩码的缩放点积注意力。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "用 NumPy 或 PyTorch 从零实现带因果掩码的缩放点积注意力。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "用 NumPy 或 PyTorch 从零实现带因果掩码的缩放点积注意力。", "acceptedAnswer": {"@type": "Answer", "text": "核心是四步：QKᵀ / √d → 加因果 mask（上三角 -inf）→ 按最后一维 softmax → 乘 V。用 PyTorch 的 masked_fill + softmax 即可，注意 dtype 与 mask 的广播形状。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>核心是四步：QKᵀ / √d → 加因果 mask（上三角 -inf）→ 按最后一维 softmax → 乘 V。用 PyTorch 的 masked_fill + softmax 即可，注意 dtype 与 mask 的广播形状。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>核心是四步：QKᵀ / √d → 加因果 mask（上三角 -inf）→ 按最后一维 softmax → 乘 V。用 PyTorch 的 masked_fill + softmax 即可，注意 dtype 与 mask 的广播形状。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（4 节）</summary><div class="iv-answer-body iv-prose"><h3>形状与四步</h3><p>输入 q、k、v 形状为 <code>[B,H,T,d]</code>。四步：<code>s = q @ k.transpose(-2,-1) / sqrt(d)</code> 得到 <code>[B,H,T,T]</code>；加因果 mask；对最后一维 softmax；<code>p @ v</code> 得 <code>[B,H,T,d]</code>。d 用 <code>q.size(-1)</code> 取，不要硬编码，dropout 放在 softmax 之后、乘 v 之前。</p><h3>掩码与缩放</h3><p>mask 必须在 softmax 之前加到 scores 上，未来位置填 <code>-inf</code> 或 <code>torch.finfo(dtype).min</code>，填 0 等于让未来 token 正常参与加权。缩放除以 <code>sqrt(d)</code> 是因为点积方差随维度线性增长，不缩放会让 softmax 饱和成 one-hot，梯度几乎消失。</p><h3>数值与边界</h3><p>整行被 mask 掉时 softmax 会得到 NaN（<code>-inf − -inf</code>），<code>T=1</code> 和空序列要单独处理；<code>-inf</code> 本身在 fp16 里可表示，不是溢出。用 <code>finfo.min</code> 并检测全 mask 行返回零，更稳。训练时关掉 causal mask 就是双向注意力；cross-attention 的 mask 来自另一端序列长度，形状是 <code>[T_q, T_k]</code>。</p><h3>复杂度与生产</h3><p>时间 <code>O(T²·d)</code>、显存 <code>O(T²)</code>，因为要物化注意力矩阵，T 到几万时既慢又爆显存。生产用 <code>F.scaled_dot_product_attention</code>，FlashAttention 后端分块计算、不落盘 T×T 矩阵，显存降到线性；手写版只用于理解与调试。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>mask 要在 softmax 之前加，且用 -inf 或极小值（-1e9），不能用 0。</li><li>缩放放在 QKᵀ 之后或预先缩放 Q 都可以，数值上等价。</li><li>批量维度：[B, H, T, d]；mask 形状 [T, T] 可广播。</li><li>生产环境用 F.scaled_dot_product_attention（FlashAttention 后端），手写只用于理解。</li></ul><pre><code>def attention(q, k, v, causal=True):
@@ -103,6 +103,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

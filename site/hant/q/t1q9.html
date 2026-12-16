@@ -8,8 +8,8 @@
 <meta name="description" content="做一下 roofline 計算：一張 H100 在 batch size 為 1 時，為一個 70B 模型每秒能產生多少 token？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "做一下 roofline 計算：一張 H100 在 batch size 為 1 時，為一個 70B 模型每秒能產生多少 token？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "做一下 roofline 計算：一張 H100 在 batch size 為 1 時，為一個 70B 模型每秒能產生多少 token？", "acceptedAnswer": {"@type": "Answer", "text": "batch=1 的 decode 是純頻寬題：每 token 要把 140 GB 權重讀一遍，H100 的 3.35 TB/s 理論極限約 24 token/s，實際 15–20 token/s。算力根本不是瓶頸——這也說明為什麼量化能近乎線性提速。"}}]}</script></head>
@@ -70,7 +70,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>batch=1 的 decode 是純頻寬題：每 token 要把 140 GB 權重讀一遍，H100 的 3.35 TB/s 理論極限約 24 token/s，實際 15–20 token/s。算力根本不是瓶頸——這也說明為什麼量化能近乎線性提速。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>batch=1 的 decode 是純頻寬題：每 token 要把 140 GB 權重讀一遍，H100 的 3.35 TB/s 理論極限約 24 token/s，實際 15–20 token/s。算力根本不是瓶頸——這也說明為什麼量化能近乎線性提速。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>頻寬除法</h3><p>batch=1 時每生成一個 token 要把全部權重從 HBM 讀一遍，bf16 下位元組數就是引數量的兩倍，所以 tok/s 約等於頻寬除以模型位元組數。算力在這個場景幾乎全程閒置，換更強的算力卡幫助有限。頻寬才是這個場景的硬上限，任何算力最佳化都改不了這條除法。</p><h3>實際為什麼打折</h3><p>除了權重，每步還要讀 KV 和做 attention，kernel launch 與 GEMV 的低 SM 佔用也會拉低效率；實測通常比理論上限低一截。序列越長，KV 讀取佔比越高，tok/s 越差，這也是長上下文對話變慢的直接原因。最佳化時要分別測權重讀取和 KV 讀取的佔比。</p><h3>量化為什麼近乎線性</h3><p>位元組數減半，理論上限就翻倍，因為瓶頸是讀而不是算；但反量化本身要花指令，kernel 也可能走非最優路徑，實測收益通常小於理論值。INT4 還要看是否支援融合反量化，否則收益會被額外訪存吃掉。所以量化選型要看 kernel 實現，而不只看位寬。</p><h3>batch 增大後轉向</h3><p>batch 變大，權重讀取被攤薄，每步算力需求線性上升，算術強度隨之提高，直到越過 roofline 拐點變成算力受限。拐點之後再加 batch，每 token 時間上升，單位時間產出不再增長，只增延遲。找拐點的辦法是掃 batch 畫吞吐-延遲曲線，而不是拍一個數。</p><h3>失敗模式</h3><p>用 batch=1 的 tok/s 推斷生產吞吐，往往差一個數量級；把首 token 時間算進 tok/s，數字虛高；忽略 KV 長度，用短上下文的結果代表長上下文；以及沒關掉後臺任務，GPU 被別的程序佔著頻寬。這些錯誤的共同點是拿單點資料外推到整條曲線。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>roofline：bf16 每引數讀 2 位元組、算 2 FLOP，算術強度 ≈ 1 FLOP/Byte，遠低於 H100 拐點 ~295，所以效能 = 頻寬 / 位元組數。</li><li>加上 KV 讀取和 kernel 開銷，實測通常再打 20–30% 折扣。</li><li>若權重量化到 INT8，位元組減半，理論上限翻倍到 ~48 token/s；INT4 約 ~96 token/s。</li><li>batch 增大後逐漸轉為算力受限，roofline 的點會向右移動。</li></ul><pre><code>tokens/s ≈ HBM_BW / model_bytes
@@ -113,6 +113,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="嵌入檢索中的語義漂移(semantic drift)由什麼引起？如何檢測？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "嵌入檢索中的語義漂移(semantic drift)由什麼引起？如何檢測？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "嵌入檢索中的語義漂移(semantic drift)由什麼引起？如何檢測？", "acceptedAnswer": {"@type": "Answer", "text": "語義漂移指嵌入空間裡“看起來近但語義無關”的匹配，常見成因是領域語料與嵌入模型訓練分佈不匹配、長文件被截斷、多語言混用、以及模型版本升級。檢測靠人工標註的困難負樣本、分桶召回率監控和嵌入分佈漂移指標。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>語義漂移指嵌入空間裡“看起來近但語義無關”的匹配，常見成因是領域語料與嵌入模型訓練分佈不匹配、長文件被截斷、多語言混用、以及模型版本升級。檢測靠人工標註的困難負樣本、分桶召回率監控和嵌入分佈漂移指標。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>語義漂移指嵌入空間裡“看起來近但語義無關”的匹配，常見成因是領域語料與嵌入模型訓練分佈不匹配、長文件被截斷、多語言混用、以及模型版本升級。檢測靠人工標註的困難負樣本、分桶召回率監控和嵌入分佈漂移指標。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>近鄰不等於相關</h3><p>嵌入空間裡的距離只表示在訓練分佈下語義相近，不表示對當前任務有用。語義漂移就是這種錯位：查詢和文件向量很近，但文件答的不是這個問題。它通常不是模型壞了，而是語料分佈和模型的訓練分佈對不上，所以換更大的模型往往也修不好，它更像資料與索引的問題，而不是模型容量問題。</p><h3>幾個常見成因</h3><p>領域術語被模型當成通用詞、長文件被截斷後池化成一個大雜燴向量、多語言混在同一個索引、以及嵌入模型悄悄升級，都會造成漂移。最隱蔽的是長文件：一段裡講了五個主題，平均後的向量和任何一個主題都不接近，檢索時既可能命中也可能完全不命中，表現為隨機性。查詢側缺限定詞同樣會讓向量落到寬泛區域。</p><h3>怎麼發現</h3><p>離線靠困難負樣本集：專門收集高分但不相關的配對，看新模型是否把它們壓下去。線上按 query 型別分桶監控 recall、零結果率、引用點選率，再監控嵌入均值與協方差的變化。失敗案例聚類常能直接暴露是哪一類語義被混淆，比看總均值有效得多，也能直接變成新的困難負樣本。</p><h3>怎麼緩解</h3><p>短期用混合檢索和重排糾偏，讓詞面訊號把跑偏的語義拉回來。中期做領域對比學習微調，用困難負樣本訓練，並保留通用集防退化。也可以按語言、產品線分索引，減少一個空間裡塞太多主題。查詢側做實體擴充套件能補上缺失的限定詞，這是最便宜的一招，不需要重訓模型。</p><h3>版本要當變更管理</h3><p>換嵌入模型等於換整個向量空間，舊索引和新查詢不可混用，必須全量重嵌並重跑評估集。穩妥做法是雙寫影子索引、並行對比一段時間再切流量。很多線上事故就發生在只升了模型沒重建索引這種靜默變更上，而且現象是相關性突然變差，很難第一時間歸因，容易被當成資料問題排查很久。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>典型表現：查詢“退款政策”召回“退貨物流”，向量很近但答非所問。</li><li>檢測：構造 hard negatives 評估集；線上按 query 型別分桶看 recall 與點選率；監控嵌入均值/協方差的漂移。</li><li>緩解：領域微調嵌入模型、加關鍵詞混合檢索、用 reranker 糾偏、按語言/領域分索引。</li><li>版本升級要重新跑評估集，嵌入模型換代常是“靜默故障”的來源。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

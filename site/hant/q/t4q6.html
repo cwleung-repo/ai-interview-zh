@@ -8,8 +8,8 @@
 <meta name="description" content="什麼是災難性遺忘？微調時如何緩解？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是災難性遺忘？微調時如何緩解？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是災難性遺忘？微調時如何緩解？", "acceptedAnswer": {"@type": "Answer", "text": "災難性遺忘是微調把引數推離預訓練分佈，導致通用能力（推理、寫作、其他語言）下降。緩解：小學習率 + 少 epoch、LoRA 等引數高效方法、混入 5–20% 通用資料回放、KL 正則約束偏離、以及按能力分層的評估集。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>災難性遺忘是微調把引數推離預訓練分佈，導致通用能力（推理、寫作、其他語言）下降。緩解：小學習率 + 少 epoch、LoRA 等引數高效方法、混入 5–20% 通用資料回放、KL 正則約束偏離、以及按能力分層的評估集。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>災難性遺忘是微調把引數推離預訓練分佈，導致通用能力（推理、寫作、其他語言）下降。緩解：小學習率 + 少 epoch、LoRA 等引數高效方法、混入 5–20% 通用資料回放、KL 正則約束偏離、以及按能力分層的評估集。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>遺忘的機制</h3><p>微調把引數推離預訓練最優點，那些沒在微調資料裡出現的輸入模式，其表示被順帶改寫，表現為通用能力下降。學習率越大、步數越多、資料越單一，漂移越遠；這不是比喻，而是分佈外表示被系統性破壞。小資料上尤其明顯，因為梯度幾乎只由少數樣本決定。表徵漂移可以用微調前後在同一批通用輸入上的輸出差異來度量，而不必看引數範數。</p><h3>資料配比的作用</h3><p>混入通用指令資料，等於在微調分佈裡保留預訓練的回放錨點：常見做法是領域資料為主、通用資料佔一成上下，具體看領域偏離程度。純領域資料訓得越久，格式與語種崩塌越明顯。回放比例過高又會稀釋領域效果，需要用兩組探針同時盯。回放資料最好與領域資料同步打散，而不是訓完再補，否則錨點作用很有限。</p><h3>正則與引數高效</h3><p>對參考模型加 KL 正則能顯式限制偏離，LoRA 的低秩約束則隱式限制可漂移的子空間，兩者都比裸全量微調更抗遺忘。但 LoRA 不是免疫：r 大、步數多時同樣會忘，只是程度輕。真正決定遺忘的是有效學習率與總更新量，而非方法名稱。把學習率壓到明顯低於全量微調的水平，往往比換方法更有效地減少遺忘。</p><h3>評估怎麼做</h3><p>按能力分層建探針：通用問答、長文寫作、多語言、程式碼、數學各留一小批，每次微調前後都跑，且要用生成式任務而不是隻測困惑度，後者對退化不敏感。只看目標任務漲點是最常見的疏漏，上線後才發現模型變笨卻無法歸因。探針集要小而固定，否則每次比較都引入噪聲；每次只改一個變數，才能把退化落到具體原因上。</p><h3>忘了怎麼補</h3><p>已經遺忘可用少量預訓練或通用資料做恢復性微調，或把微調權重與基座做任務算術與融合，找回部分通用能力。恢復性微調只需很少的步數，訓久了又會把領域能力沖掉，要按插值係數搜尋而不是固定比例。根本辦法仍是回到資料配比與訓練預算；若遺忘嚴重到格式崩塌，回滾到上一個 checkpoint 比修復更快。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>最容易被忽略的是評估：只看目標任務漲點，沒測通用能力，上線後才發現變笨。</li><li>資料配比：領域資料 + 通用指令資料混合，比純領域資料更穩。</li><li>LoRA 的低秩約束天然起到正則作用，遺忘通常小於全量微調。</li><li>已經遺忘可以用模型融合（task arithmetic）或回放部分預訓練資料恢復。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

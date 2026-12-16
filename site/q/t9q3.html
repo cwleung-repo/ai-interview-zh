@@ -8,8 +8,8 @@
 <meta name="description" content="从零实现 BPE 的训练与编码。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "从零实现 BPE 的训练与编码。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "从零实现 BPE 的训练与编码。", "acceptedAnswer": {"@type": "Answer", "text": "训练：统计相邻符号对频次，重复合并最高频对并记录 merge 规则，直到词表达标。编码：把文本拆成初始符号，按 merge 的先后顺序反复应用（用 rank 表贪心合并相邻对）。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>训练：统计相邻符号对频次，重复合并最高频对并记录 merge 规则，直到词表达标。编码：把文本拆成初始符号，按 merge 的先后顺序反复应用（用 rank 表贪心合并相邻对）。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>训练：统计相邻符号对频次，重复合并最高频对并记录 merge 规则，直到词表达标。编码：把文本拆成初始符号，按 merge 的先后顺序反复应用（用 rank 表贪心合并相邻对）。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（4 节）</summary><div class="iv-answer-body iv-prose"><h3>训练</h3><p>先预分词，按空白与标点切词，统计词频；每轮统计所有相邻符号对的加权频次，合并最高频的一对，记录 <code>(a,b)</code> 与顺序，重复到词表达标。字节级初始词表是 256 个字节，保证任何文本都不会出现 UNK；统计必须按词频加权，否则罕见长词会被高频短词淹没。</p><h3>编码</h3><p>把文本拆成字符或字节序列，再按训练得到的 merge 优先级反复合并：维护 <code>rank[(a,b)]</code> 表，每轮找 rank 最小的相邻对合并，直到没有可合并的对。顺序不能乱，按任意顺序合并会拼出词表里不存在的 token，解码时再拼回去就对不上。</p><h3>复杂度与优化</h3><p>朴素训练每轮重扫全语料是 <code>O(V·N)</code>，编码一个词是 <code>O(n²)</code>。生产实现用优先队列维护 pair 计数、双向链表做合并，编码用按词的缓存加 rank 表贪心；同一个词在语料里重复出现时，缓存能把长文档编码降到接近线性。训练与编码必须用同一份 merges，版本不一致解码就会错乱。</p><h3>边界情况</h3><p>GPT-2 用正则预分词，避免跨词与跨数字合并；空格常作为前缀的一部分参与合并，否则词首与词中无法区分。中文按字节会被拆成多个 token，所以中文词表通常在字符级训练；emoji 与罕见文字靠字节兜底，不会报错但会多占 token。词表里要给特殊 token 留出位置，别让它们和合并出来的符号撞名。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>初始词表可以是字符，也可以是字节（GPT-2 用字节，保证无 UNK）。</li><li>编码时要按 merge rank 从小到大合并，不能按任意顺序。</li><li>中文按字节会被拆成 3 个 token，所以中文 BPE 常在字符级训练。</li><li>复杂度：朴素实现 O(V·N)；生产用优先队列/heap 优化。</li></ul><pre><code>merges = []
@@ -104,6 +104,6 @@ for _ in range(vocab_size - 256):
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

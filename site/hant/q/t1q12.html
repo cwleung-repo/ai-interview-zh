@@ -8,8 +8,8 @@
 <meta name="description" content="一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。", "acceptedAnswer": {"@type": "Answer", "text": "先確認是“真的變慢”還是“測量變了”，再按層排查：流量結構（prompt 變長、併發上升、快取命中下降）→ 部署配置（batch/ max_num_seqs、chunked prefill、量化開關）→ 基礎設施（GPU 降頻、鄰居干擾、網路、NCCL）→ 上游（閘道器、重試風暴、tokenizer/模板改動）。"}}]}</script></head>
@@ -63,7 +63,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>先確認是“真的變慢”還是“測量變了”，再按層排查：流量結構（prompt 變長、併發上升、快取命中下降）→ 部署配置（batch/ max_num_seqs、chunked prefill、量化開關）→ 基礎設施（GPU 降頻、鄰居干擾、網路、NCCL）→ 上游（閘道器、重試風暴、tokenizer/模板改動）。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>先確認是“真的變慢”還是“測量變了”，再按層排查：流量結構（prompt 變長、併發上升、快取命中下降）→ 部署配置（batch/ max_num_seqs、chunked prefill、量化開關）→ 基礎設施（GPU 降頻、鄰居干擾、網路、NCCL）→ 上游（閘道器、重試風暴、tokenizer/模板改動）。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先分清變慢還是測錯</h3><p>先確認指標口徑有沒有變：監控取樣、客戶端重試、統計範圍、SLO 定義。很多效能迴歸其實是重試放大 QPS 或快取命中統計口徑改了，直接排查引擎會白忙一場。先花十分鐘核對口徑，往往能省掉一天的 GPU 排查，也能避免把一次統計調整當成事故。口徑對齊應該排在所有最佳化之前。</p><h3>按維度切分</h3><p>把延遲按租戶、模型、prompt 長度桶、是否命中快取、是否流式拆開，通常能立刻看到是某一類請求變慢，而不是全域性。全域性變慢再看基礎設施，區域性變慢先查流量結構和模板變更。切分維度要覆蓋你懷疑的所有變數，否則會漏掉真正的相關項，切分粒度要到能解釋差異為止。</p><h3>分層 trace</h3><p>把一次請求拆成閘道器排隊、排程等待、prefill、decode、流式回傳，逐段對比釋出前後，能定位到底哪一段變長。常見元兇是新 prompt 模板讓字首快取全失效，TTFT 整體抬升，但 GPU 指標看起來正常。沒有分段 trace，就只能靠猜，而猜錯方向會浪費更多時間。</p><h3>二分與重放</h3><p>回滾是最快的二分：回滾後恢復就鎖定釋出內容，再逐項灰度。固定請求集重放比線上觀察更快，能把變數控制住；對比時要保證輸入、併發和快取狀態一致，否則結論不可信。灰度時一次只動一個變數，否則恢復也說不清是誰的功勞，灰度就只是換個地方猜；灰度前先寫好判定標準。</p><h3>失敗模式</h3><p>一上來懷疑 GPU 降頻或硬體故障，實際是模板改動；只盯平均延遲錯過 p99；回滾沒恢復就繼續加機器，把根因掩蓋成容量問題；以及壓測環境和線上差太多，復現不出來。排查記錄要寫明每步排除了什麼，否則換人接手會重走一遍，記錄本身就是下次的起點。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>對比釋出前後的 p50/p99、TTFT/TPOT、輸入輸出 token 分佈、快取命中率，先定位是排隊、prefill 還是 decode。</li><li>常見元兇：新 prompt 模板讓字首快取全失效；max_num_seqs 調小；某租戶流量暴漲；KV 碎片導致頻繁搶佔。</li><li>用 trace 把一次請求拆成閘道器 → 排隊 → prefill → decode → 流式回傳，逐段對比。</li><li>回滾驗證是最快的二分：回滾後 p99 恢復即鎖定釋出內容，再逐項灰度。</li></ul></div></details>
@@ -104,6 +104,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

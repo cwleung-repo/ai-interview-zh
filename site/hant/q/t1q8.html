@@ -8,8 +8,8 @@
 <meta name="description" content="什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？", "acceptedAnswer": {"@type": "Answer", "text": "TTFT 是首 token 延遲（排隊 + prefill），TPOT 是每輸出 token 的平均時間，ITL 是相鄰 token 間隔（使用者感知的“流暢度”），吞吐是單位時間服務的 token 數。核心權衡：batch 越大吞吐越高但 TPOT/ITL 越差；chunked prefill 用 TTFT 換 ITL 平穩。"}}]}</script></head>
@@ -75,7 +75,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>TTFT 是首 token 延遲（排隊 + prefill），TPOT 是每輸出 token 的平均時間，ITL 是相鄰 token 間隔（使用者感知的“流暢度”），吞吐是單位時間服務的 token 數。核心權衡：batch 越大吞吐越高但 TPOT/ITL 越差；chunked prefill 用 TTFT 換 ITL 平穩。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>TTFT 是首 token 延遲（排隊 + prefill），TPOT 是每輸出 token 的平均時間，ITL 是相鄰 token 間隔（使用者感知的“流暢度”），吞吐是單位時間服務的 token 數。核心權衡：batch 越大吞吐越高但 TPOT/ITL 越差；chunked prefill 用 TTFT 換 ITL 平穩。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>四個指標的測量點</h3><p>TTFT 從請求發出到首個 token，包含排隊、prefill 和網路；TPOT 是首 token 之後平均每個 token 的時間；ITL 是相鄰 token 的間隔分佈，p99 比均值更能反映卡頓；吞吐則是單位時間產出的 token 或請求數。四個指標測的不是同一件事，混用會得出相反結論。</p><h3>吞吐要說清口徑</h3><p>token/s、request/s 和 goodput 是三件事：前者受輸出長度影響，中者受請求長度影響，只有 goodput（在滿足 SLO 前提下完成的請求量）能反映真實服務能力。報吞吐不報 SLO，數字可以隨便做大。對外承諾容量時，應該同時給出延遲約束和請求分佈。</p><h3>排隊讓 p99 爆炸</h3><p>利用率接近飽和時，排隊延遲按 1/(1−ρ) 增長，ρ 從 0.7 到 0.9，等待時間可能翻數倍。線上必須留 headroom，並用准入或限流把 ρ 壓在安全區間；否則一次流量尖峰就會讓 p99 失控。容量規劃看的是峰值，而不是日均值，否則容量數字沒有可比性。</p><h3>混合負載要分桶</h3><p>長短請求混在一起時，平均值會掩蓋長請求的糟糕體驗；按 prompt 長度、輸出長度、是否命中快取分桶報告，才能看出是哪一類在拖尾。壓測也要用線上真實的長度分佈，而不是固定長度。只報一個總體 p99，排查時幾乎無法定位，分桶維度要提前定好，否則無法解釋尾延遲。</p><h3>失敗模式</h3><p>用平均 ITL 彙報，長尾卡頓被抹平；客戶端不計流式首包與解析時間，服務端指標很好看但使用者仍覺得慢；壓測用固定短請求，容量被高估；以及把排隊時間算進 prefill，定位錯方向。指標口徑要在閘道器、引擎和客戶端三處對齊，否則數字互相打架，容量規劃也會失真。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>TTFT 受 prompt 長度、排隊深度、prefill 算力影響；TPOT 受 decode 頻寬、batch、KV 長度影響。</li><li>SLO 通常寫成 p95 TTFT &lt; X ms 且 p95 TPOT &lt; Y ms，再在這個約束下最大化吞吐。</li><li>吞吐與延遲不是單調關係：超過某個 batch 後，每 token 時間線性上升，單位時間產出反而下降。</li><li>測量要區分服務端與端到端（含網路、閘道器、流式解析），否則會低估真實體驗。</li></ul></div></details>
@@ -117,6 +117,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

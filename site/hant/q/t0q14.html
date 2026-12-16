@@ -8,8 +8,8 @@
 <meta name="description" content="解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。", "acceptedAnswer": {"@type": "Answer", "text": "SwiGLU 是帶門控的前饋層：FFN(x) = (Swish(W₁x) ⊙ W₃x) W₂，一條支路做非線性啟用當門，去乘另一條線性支路。相比 ReLU/GELU，同等引數量下困惑度更低，已經成為 LLaMA、PaLM 等模型的標準配置。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>SwiGLU 是帶門控的前饋層：FFN(x) = (Swish(W₁x) ⊙ W₃x) W₂，一條支路做非線性啟用當門，去乘另一條線性支路。相比 ReLU/GELU，同等引數量下困惑度更低，已經成為 LLaMA、PaLM 等模型的標準配置。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>SwiGLU 是帶門控的前饋層：FFN(x) = (Swish(W₁x) ⊙ W₃x) W₂，一條支路做非線性啟用當門，去乘另一條線性支路。相比 ReLU/GELU，同等引數量下困惑度更低，已經成為 LLaMA、PaLM 等模型的標準配置。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>門控在做什麼</h3><p>SwiGLU 有兩條升維支路：一條過 Swish 當門，一條保持線性，兩者逐元素相乘後再降維。門控讓網路能按輸入內容開關通道，相當於做了一次輸入相關的線性變換，比單純逐元素啟用表達力更強，這也是 GLU 家族普遍優於 ReLU/GELU 的原因。</p><h3>引數賬與維度取整</h3><p>多了一個投影矩陣，若 FFN 維仍取 4d，引數量會變成 1.5 倍，所以通常把維度降到 8/3·d 左右以保持總參不變。實際實現還會取整到硬體友好的倍數，比如為對齊 kernel tile 而略偏離 8/3d，這個細節會直接影響視訊記憶體和速度。</p><h3>為什麼訓練更順</h3><p>Swish 在負半軸仍有非零梯度，不會像 ReLU 那樣出現整片神經元死亡；乘法門控又讓梯度可以沿兩條支路回傳，單條支路的飽和不至於完全阻斷學習。代價是低精度下乘法會放大離群值，需要 per-tensor 或 per-channel 的縮放。</p><h3>kernel 決定實際收益</h3><p>三個矩陣乘如果不融合，中間結果要多次寫入 HBM，頻寬開銷會吃掉一部分收益；主流推理框架都提供 fused SwiGLU，把啟用與逐元素乘合併進同一個 kernel。自研或匯出到不支援融合的後端時，速度可能反而不如 GELU 的兩層 MLP。</p><h3>失敗模式</h3><p>換了門控卻沿用 4d 的 FFN 維，引數和視訊記憶體同時上漲，還容易訓練不穩。只把 ReLU 換成 Swish 而不加門控，收益很小；低精度量化時把門控支路和線性支路用同一個 scale，乘完後動態範圍翻倍導致溢位。這類錯誤在匯出到新後端時最常見。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>門控讓網路可以學著“按輸入內容開關通道”，比逐元素啟用表達力更強。</li><li>代價是多一個投影矩陣，通常把隱藏維從 4d 降到 8/3·d，保持總引數量不變。</li><li>PaLM 論文的消融顯示同引數預算下 SwiGLU 最好；但 kernel 更復雜，低精度下要注意數值範圍。</li><li>相關變體：GeGLU、ReGLU，結論類似——門控比啟用函式本身更重要。</li></ul><pre><code>SwiGLU(x) = (Swish(xW₁) ⊙ xW₃) W₂
@@ -96,6 +96,6 @@ Swish(z) = z · sigmoid(βz)</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="什么是机制可解释性(mechanistic interpretability)？实验室为什么投入它？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是机制可解释性(mechanistic interpretability)？实验室为什么投入它？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是机制可解释性(mechanistic interpretability)？实验室为什么投入它？", "acceptedAnswer": {"@type": "Answer", "text": "机制可解释性试图把模型拆成可理解的电路：神经元、注意力头、特征方向、以及它们组成的算法。实验室投入它，是因为它是少数能在部署前给出内部证据的路径之一：检测欺骗、找出危险能力、在模型输出之前发现异常，而不是靠事后抽样。"}}]}</script></head>
@@ -71,7 +71,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>机制可解释性试图把模型拆成可理解的电路：神经元、注意力头、特征方向、以及它们组成的算法。实验室投入它，是因为它是少数能在部署前给出内部证据的路径之一：检测欺骗、找出危险能力、在模型输出之前发现异常，而不是靠事后抽样。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>机制可解释性试图把模型拆成可理解的电路：神经元、注意力头、特征方向、以及它们组成的算法。实验室投入它，是因为它是少数能在部署前给出内部证据的路径之一：检测欺骗、找出危险能力、在模型输出之前发现异常，而不是靠事后抽样。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>它想解决什么</h3><p>机制可解释性试图把权重拆成可命名的特征与电路，让“模型内部发生了什么”成为可观测变量，而不只是对输入输出采样。它回答的是为什么，行为评估只记录了什么。所以它的产出是机制假设与可干预的抓手，价值在于可以据此设计干预实验并验证因果，而不只是给现象贴标签。</p><h3>方法栈</h3><p>稀疏自编码器（SAE）把激活分解成稀疏、单义的特征方向；激活修补与因果追踪定位“改动这里输出就变”；注意力头与电路分析找跨层的算法结构；logit lens 看中间层已经在预测什么。方法不同，目标都是把关联变成因果。同一现象常有多个解释，因果实验才是裁判。</p><h3>实验室为什么投入</h3><p>行为评估只能覆盖采样到的输入，而内部证据可以在部署前指向危险能力、欺骗性行为、后门与异常激活。前沿模型的安全案例需要这类证据支撑，监管与客户也开始要求可验证的说法。换句话说，它给的是关于内部机制的结构性证据，而不是又一轮抽样得到的评测分数，两者不能互相替代。</p><h3>局限</h3><p>规模大、成本高；解释本身可能是幻觉，必须用因果实验验证，而不是看特征标签觉得合理。SAE 特征不完备、覆盖率未知，找到的电路也可能只是众多路径之一，删掉它模型可能照样会做同一件事。所以论文里的解释要配删除实验与替换实验才算站得住，单看可视化没有意义。</p><h3>在产品里怎么用</h3><p>它不是护栏的替代品，而是与分类器、红队、输出过滤互补：用于预警（危险特征被触发、异常激活）与事后归因（为什么这次答错）。把它当成能证明模型安全的工具，是最典型的误用。真正可用的场景很窄：线上监控、事故复盘与危险能力筛查，而不是通用安全认证。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>方法：稀疏自编码器（SAE）找单义特征、激活修补定位因果、注意力头分析、电路追踪。</li><li>价值：从“行为观察”升级到“内部状态监测”，可用于欺骗检测与越狱预警。</li><li>局限：规模大、成本高、解释的可信度本身需要验证（解释性幻觉）。</li><li>与政策的关系：前沿模型的安全案例（safety case）需要内部证据支撑。</li></ul></div></details>
@@ -112,6 +112,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

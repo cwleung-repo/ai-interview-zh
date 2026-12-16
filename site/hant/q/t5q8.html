@@ -8,8 +8,8 @@
 <meta name="description" content="設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？", "acceptedAnswer": {"@type": "Answer", "text": "線上評估記錄：每次請求的輸入、檢索結果、輸出、引用、延遲、token 成本、使用者回饋（點贊/點踩/改寫/追問）；按流量分層取樣做人工或 LLM 評審；A/B 以會話為單位分流，主指標是任務成功率，護欄指標是延遲、成本、安全違規率。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>線上評估記錄：每次請求的輸入、檢索結果、輸出、引用、延遲、token 成本、使用者回饋（點贊/點踩/改寫/追問）；按流量分層取樣做人工或 LLM 評審；A/B 以會話為單位分流，主指標是任務成功率，護欄指標是延遲、成本、安全違規率。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>線上評估記錄：每次請求的輸入、檢索結果、輸出、引用、延遲、token 成本、使用者回饋（點贊/點踩/改寫/追問）；按流量分層取樣做人工或 LLM 評審；A/B 以會話為單位分流，主指標是任務成功率，護欄指標是延遲、成本、安全違規率。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>分流單位</h3><p>按使用者或會話雜湊分流，保證同一使用者在實驗期內固定在一版；按請求隨機分流會讓同一會話在兩版之間跳變，指標被汙染。分流還要避開內部賬號與爬蟲，否則樣本里混進非目標流量。分桶比例要事先算好，否則小流量組永遠跑不出顯著性；同時記錄分流日誌，事後才能確認樣本確實按雜湊均勻落桶。</p><h3>主指標與護欄</h3><p>主指標要貼業務：任務成功率、解決率、轉化或留存；護欄指標先定好延遲、成本、安全違規率與投訴率。為了效果犧牲護欄的實驗，即使主指標漲也不該上。護欄要在實驗前寫死，事後補一條往往是找理由。主指標最好只有一個，多了等於沒有取捨；同時給護欄設硬閾值，觸線就停實驗，而不是等評審會討論。</p><h3>樣本量與週期</h3><p>上線前先算功效：要檢測多小的差異、指標方差多大、每天多少流量，決定跑幾天。週期要覆蓋周內波動，且不能在期間反覆 peek 後提前停，否則假陽性率飆升。樣本不夠時寧可不髮結論，也不要給一個沒方向的數字。序貫檢驗可以提前停，但規則必須先寫死；同時在實驗登記表裡寫清假設與預期方向，避免事後編故事。</p><h3>日誌與偏差</h3><p>線上日誌記錄輸入、檢索、輸出、引用、延遲、成本與回饋，但回饋本身有偏：只有強烈不滿的使用者會點踩。要用抽樣人工評審與隱式訊號（改寫、追問、複製）補足。回饋率極低時，任何比例變化都不該被當成訊號。隱式訊號也要防刷，重複點選不等於滿意；同時把回饋與請求日誌對齊時間戳，才能判斷是哪個版本引發的。</p><h3>實驗後的動作</h3><p>實驗結束要把失敗樣本回流評估集，並把結論寫進版本記錄；長期要看留存與信任類指標，短期指標漲、長期流失是常見的反向結局。結論要能回答「為什麼」，否則下一版還會重複同樣的賭注。實驗設計本身也要覆盤，很多結論錯在分流單位而不是模型；同時把實驗期間的外部事件記下來，大促或故障會讓指標整體偏移。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>分流要按使用者/會話雜湊，避免同一使用者在兩版之間跳變。</li><li>主指標要貼近業務（解決率、轉化、留存），而不是 token 相似度。</li><li>護欄指標先定，避免為了效果犧牲延遲/安全。</li><li>實驗週期要覆蓋周內波動，樣本量先算功效。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

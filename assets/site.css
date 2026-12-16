@@ -1750,3 +1750,32 @@ pre code { font-size: 1em; }
 @media (max-width: 640px) {
   .header-nav a[href$="index.html"] { display: none; }
 }
+
+/* UIUX reviewer: heading and metadata hierarchy */
+main h2.iv-label { font-size: 1.0625rem; font-weight: 600; }
+.iv-prose h3 { font-size: 1.125rem; line-height: 1.4; letter-spacing: .01em; font-weight: 600; }
+.note h2 { font-size: 1rem; letter-spacing: .02em; }
+.iv-row-meta { font-size: .8125rem; }
+.q-tags, .q-tags .iv-tag { font-size: .75rem; }
+.iv-answer[open] > summary { background: var(--bg-surface); }
+
+@media (max-width: 640px) {
+  .iv-search-page .iv-hero { grid-template-columns: 1fr; padding-block: 18px; }
+  .iv-search-page .iv-hero .iv-stats { display: none; }
+  .iv-search-page .iv-controls { margin-top: 0; }
+}
+@media (max-width: 640px) {
+  .iv-search-page .iv-hero h1 { font-size: 44px; line-height: 1.05; }
+}
+@media (max-width: 640px) {
+  .header-nav a[href$="index.html"]:not(.lang-switch) { display: none; }
+  .header-nav a[href$="index.html"].lang-switch { display: inline-flex; }
+}
+.iv-filter legend { font-size: .75rem; }
+.iv-plan { font-size: .75rem; }
+.iv-answers-list .iv-src { font-size: .75rem; }
+.iv-answer-small > summary { font-size: .8125rem; }
+.qfig .dg-node b { font-size: .75rem; }
+.iv-pager a > span { font-size: .75rem; }
+.q-answer > summary { font-size: .8125rem; }
+.note dt { font-size: .75rem; }

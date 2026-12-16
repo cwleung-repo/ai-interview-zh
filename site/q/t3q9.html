@@ -8,8 +8,8 @@
 <meta name="description" content="在生产系统中，如何让 agent 的动作可逆，或至少可审计？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生产系统中，如何让 agent 的动作可逆，或至少可审计？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生产系统中，如何让 agent 的动作可逆，或至少可审计？", "acceptedAnswer": {"@type": "Answer", "text": "把动作分成可逆与不可逆：查询、草稿、预演可自由执行；写入、支付、删除必须先落“意图记录”（谁、要做什么、参数、依据），执行后写“结果记录”，并支持撤销（软删、补偿事务、版本回滚）。审计日志要不可篡改、可追溯到具体模型版本与提示。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>把动作分成可逆与不可逆：查询、草稿、预演可自由执行；写入、支付、删除必须先落“意图记录”（谁、要做什么、参数、依据），执行后写“结果记录”，并支持撤销（软删、补偿事务、版本回滚）。审计日志要不可篡改、可追溯到具体模型版本与提示。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>把动作分成可逆与不可逆：查询、草稿、预演可自由执行；写入、支付、删除必须先落“意图记录”（谁、要做什么、参数、依据），执行后写“结果记录”，并支持撤销（软删、补偿事务、版本回滚）。审计日志要不可篡改、可追溯到具体模型版本与提示。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先按可逆性分类</h3><p>动作要先按可逆性分层：读、草稿、预演可以自由执行；写入、支付、删除、对外发送属于不可逆或高影响，必须先拦截。分类要落到工具粒度，同一个工具的不同参数也可能风险不同，比如改备注和改金额。按工具名一刀切，会把高风险调用藏在低风险工具的某个参数里。</p><h3>两阶段执行</h3><p>不可逆动作走 prepare 与 commit 两段：先生成计划、影响面、diff 和依据，交给策略或人批准后再执行。prepare 阶段要真的调用预演接口或影子环境，而不是让模型口头描述会发生什么。两段之间要有超时与失效，否则批准的是一小时前的计划，执行的却是另一份状态。</p><h3>撤销怎么设计</h3><p>撤销靠软删、补偿事务和版本回滚，而不是指望外部系统支持事务。补偿操作本身也可能失败，所以要有状态机和人工兜底，明确哪些动作补偿不了。删除类操作留宽限期，让误操作可挽回。设计时先问哪一步不可逆，再决定在哪一步加确认，而不是等出事后再补日志，宽限期内还要有人确认状态。</p><h3>审计要能追到模型</h3><p>审计字段至少包括 trace、发起人、模型与提示版本、工具、参数、影响对象、diff、批准人和最终结果。日志要防篡改、按时间可检索，并与业务系统对账。没有模型与提示版本，出了事无法复现是哪一版行为，也就无法判断是提示回归还是模型升级导致的，回归时同样无从复现。</p><h3>失败模式</h3><p>常见的是补偿失败后状态悬空、审计缺字段导致无法追责、以及模型在计划里声称已获批准而实际没有批准记录。还有幂等键复用导致第二次操作被静默吞掉，看起来成功实际没执行。这些都要靠独立的执行状态机校验，不能只看模型的自述，要以业务系统的实际状态为准。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>两阶段：prepare（生成计划与影响面）→ commit（人工或策略批准后执行）。</li><li>幂等键 + 补偿操作（取消订单、回滚部署）让重试安全。</li><li>审计字段：trace_id、actor、model、prompt_version、tool、params、diff、结果。</li><li>高风险工具默认关闭，按租户/角色白名单开启。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="解释预填充/解码分离(prefill/decode disaggregation)式服务，以及它何时才划算。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释预填充/解码分离(prefill/decode disaggregation)式服务，以及它何时才划算。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释预填充/解码分离(prefill/decode disaggregation)式服务，以及它何时才划算。", "acceptedAnswer": {"@type": "Answer", "text": "P/D 分离把 prefill 和 decode 放到不同 GPU 池：prefill 池吃算力、decode 池吃带宽，KV 通过 NVLink/IB 传输。它在两类阶段资源需求差异大、且流量规模足够大时才划算；短 prompt 或小集群下，传输开销会吃掉收益。"}}]}</script></head>
@@ -84,7 +84,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>P/D 分离把 prefill 和 decode 放到不同 GPU 池：prefill 池吃算力、decode 池吃带宽，KV 通过 NVLink/IB 传输。它在两类阶段资源需求差异大、且流量规模足够大时才划算；短 prompt 或小集群下，传输开销会吃掉收益。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>P/D 分离把 prefill 和 decode 放到不同 GPU 池：prefill 池吃算力、decode 池吃带宽，KV 通过 NVLink/IB 传输。它在两类阶段资源需求差异大、且流量规模足够大时才划算；短 prompt 或小集群下，传输开销会吃掉收益。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两类负载最优配置冲突</h3><p>prefill 吃算力，喜欢大 tile、低精度矩阵乘和高并行；decode 吃带宽，喜欢大 batch、小 KV、低延迟 kernel。同一张卡上混跑，两者的最优 batch 和并行策略互相打架，谁都跑不到最优。分离就是把这两套配置分别固化到两个池里，代价是要多一层调度。</p><h3>KV 传输是新增成本</h3><p>分离后 prefill 算出的 KV 要传到 decode 节点，传输量等于每 token KV 乘 prompt 长度，长上下文可达 GB 级；这段传输可能比省下的时间还长。只有集群内有 NVLink、IB 或 RDMA 这类高速互联，账才算得过来。普通以太网下，传输会直接变成新瓶颈。</p><h3>调度要感知 KV 位置</h3><p>请求应该路由到已经持有这段 KV 或有亲和性的 decode 实例，否则每次都要重传；层间流水可以边算边传，把传输与计算重叠。调度器不看 KV 位置，分离的收益会被搬迁开销吃掉。KV-aware 路由是 P/D 分离真正难的部分，不是把两个服务拆开就结束。</p><h3>什么场景才划算</h3><p>长 prompt、长输出、稳定高负载、集群规模足够大，才值得为分离付出传输与调度复杂度；短 prompt 时 prefill 本来就很快，传输固定开销占比过高，反而不如单池。判断标准是 prefill 时间在端到端延迟里的占比，而不是概念是否先进。</p><h3>失败模式</h3><p>在普通以太网集群上做分离，传输成为新瓶颈；decode 池没有前缀亲和性，KV 反复搬迁；prefill 与 decode 池的扩缩容策略不一致，一边空转一边排队；以及忽略传输的尾延迟，p99 反而变差。分离解决的是资源错配，不是单卡性能。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>收益来源：各自按最优并行策略扩容，避免“一个池子两种负载互相拖累”；decode 池可以做更激进的量化。</li><li>成本：KV 传输带宽（32k 上下文的 KV 可达 GB 级）、额外一跳延迟、调度复杂度。</li><li>适合：长 prompt + 长输出、稳定高负载、集群内有高速互联（NVLink/IB/RDMA）。</li><li>不适合：prompt 很短、QPS 低、或网络只有普通以太网。</li></ul></div></details>
@@ -126,6 +126,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

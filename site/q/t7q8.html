@@ -8,8 +8,8 @@
 <meta name="description" content="设计一个说话人分离(diarisation)系统，并解释如何归属角色，而不只是聚类。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个说话人分离(diarisation)系统，并解释如何归属角色，而不只是聚类。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模态语音与音频 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个说话人分离(diarisation)系统，并解释如何归属角色，而不只是聚类。", "acceptedAnswer": {"@type": "Answer", "text": "说话人分离是“谁在什么时候说话”：先做 VAD 分段，再提取说话人嵌入聚类，得到 diarization 结果；角色归属则要把聚类 id 映射到具体角色（医生/患者），靠自我介绍、声纹库、对话结构（谁提问）和业务元数据，而不是只靠聚类。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>说话人分离是“谁在什么时候说话”：先做 VAD 分段，再提取说话人嵌入聚类，得到 diarization 结果；角色归属则要把聚类 id 映射到具体角色（医生/患者），靠自我介绍、声纹库、对话结构（谁提问）和业务元数据，而不是只靠聚类。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>说话人分离是“谁在什么时候说话”：先做 VAD 分段，再提取说话人嵌入聚类，得到 diarization 结果；角色归属则要把聚类 id 映射到具体角色（医生/患者），靠自我介绍、声纹库、对话结构（谁提问）和业务元数据，而不是只靠聚类。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两件不同的事</h3><p>说话人分离回答“谁在什么时候说话”，输出的是说话人编号与时间段；角色归属回答“这个编号对应谁”，比如医生与患者。前者是聚类问题，后者是映射问题，把两者混为一谈是这类系统最常见的设计错误。有的团队把 DER 降下来就宣布角色识别成功，其实完全没做映射。</p><h3>流水线</h3><p>经典流程是 VAD 分段、提取说话人嵌入（ECAPA 或 x-vector）、聚类（AHC 层次聚类或 VB-HMM 重分段）、再重分段修正边界。端到端模型（pyannote、EEND）在重叠语音与短回合上表现更好，但更依赖标注数据，部署成本也更高。选端到端还是流水线，取决于重叠语音的比例。</p><h3>角色怎么定</h3><p>聚类编号本身没有语义，要靠自我介绍、声纹库、对话结构（谁提问、谁下指令）以及业务元数据（会议名单、工单角色）去映射。可以用规则加 LLM 推断，但要有置信度与人工纠正入口，否则一次错映射会污染整段记录。角色映射错了，后面所有结构化输出都会跟着错。</p><h3>评估</h3><p>分离用 DER，它包含漏检、误检与说话人混淆三部分；角色归属必须单独算准确率，因为映射错了并不影响 DER。重叠语音与极短回合是主要误差源，评估集要专门覆盖这两类，否则分数会虚高。分桶报告要写清重叠比例与回合长度分布，否则跨系统不可比，这也是很多论文数字对不上的原因。</p><h3>失败模式</h3><p>把 diarization 结果直接当角色、两人音色相近导致编号互换、短句无法聚类被归到别人名下。生产环境还要处理麦克风远近与背景音乐，实验室指标好看不代表能用；上线前要用真实录音重测。真实录音里的远场与混响是实验室最难复现的部分，只能靠现场录。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>经典流水线：VAD → 分段 → 嵌入（ECAPA/x-vector）→ 聚类（谱聚类/AGR）→ 重分段。</li><li>端到端模型（pyannote、EEND）在重叠语音上更好。</li><li>角色归属可用规则 + LLM：谁先说、谁提问、称呼、以及会议参与者列表。</li><li>评估用 DER（diarization error rate），角色归属要单独算准确率。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

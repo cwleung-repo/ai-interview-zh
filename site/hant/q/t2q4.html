@@ -8,8 +8,8 @@
 <meta name="description" content="什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？", "acceptedAnswer": {"@type": "Answer", "text": "HyDE 讓 LLM 先根據問題“編”一個假想答案，再用這個答案的嵌入去檢索。它把短問題對映到文件式的語義空間，在問題很短、術語不匹配、或跨語言檢索時優於直接查問題；但會引入幻覺，領域偏移時反而變差。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>HyDE 讓 LLM 先根據問題“編”一個假想答案，再用這個答案的嵌入去檢索。它把短問題對映到文件式的語義空間，在問題很短、術語不匹配、或跨語言檢索時優於直接查問題；但會引入幻覺，領域偏移時反而變差。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>HyDE 讓 LLM 先根據問題“編”一個假想答案，再用這個答案的嵌入去檢索。它把短問題對映到文件式的語義空間，在問題很短、術語不匹配、或跨語言檢索時優於直接查問題；但會引入幻覺，領域偏移時反而變差。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先編答案再檢索</h3><p>HyDE 讓模型先針對問題寫一段假想答案，再把這段答案編碼成向量去檢索。它改變的是被檢索物件的形態：從一句疑問變成一段文件式陳述，因而更接近庫裡真實段落的措辭與結構。命中後再用原文替換假想內容，生成階段並不依賴那份虛構文字，虛構只用於定位。</p><h3>為什麼有時有效</h3><p>短 query 的資訊量太低，幾個詞很難定位到長段落，向量也容易落在通用語義區。假想答案補出了可能出現的術語、同義詞和上下文，相當於讓模型先猜文件長什麼樣。在跨語言或口語化提問上尤其明顯，因為模型會順手把它轉寫成書面表達，縮小與索引文字的差距。</p><h3>代價與風險</h3><p>每次查詢多一次生成呼叫，延遲和成本都上升，高頻場景要快取或只對短 query 啟用。更大的風險是幻覺：假想答案如果編錯了 API 名或流程，檢索會被穩定地帶到錯誤方向，而且看起來很有說服力。精確查詢上它通常是負收益，因為假想內容會把原詞的字面訊號沖淡。</p><h3>變體與收斂</h3><p>常見改進是生成多份假想文件取平均向量，降低單次幻覺的方差。也可以改用領域內小模型生成，措辭更貼近語料；或把原 query 向量與假想答案向量一起檢索再融合，保留精確匹配能力。跨語言檢索時先生成目標語言段落效果更好，但要注意生成模型本身的翻譯偏差會被帶進檢索。</p><h3>失敗模式</h3><p>典型故障是假想答案自信地寫出了一個不存在的配置項，檢索於是穩定命中講相似概念的另一篇文件，答案看似合理卻答錯版本。另一類是時效問題：模型憑引數記憶編出的內容已經過期，檢索跟著過期，且錯誤會被引用包裝得很像真的。離線評估時這類錯誤常被平均分掩蓋。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>適用：問題只有幾個詞、文件是長段落、query 與文件措辭差異大。</li><li>不適用：事實型精確查詢（型號、錯誤碼），假想答案可能把檢索帶偏。</li><li>成本：每次查詢多一次 LLM 呼叫，延遲增加；可以快取或只對短 query 啟用。</li><li>改進：生成多個假想文件取平均、或用領域內的小模型生成，減少幻覺。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

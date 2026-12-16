@@ -8,8 +8,8 @@
 <meta name="description" content="Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不同？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不同？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不同？", "acceptedAnswer": {"@type": "Answer", "text": "Chinchilla 說在固定算力下，引數量和資料量應同比例增長，最優約每引數 20 個 token；此前 Kaplan 等人的結論偏向了“模型越大越好”，導致大模型訓練不足。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>Chinchilla 說在固定算力下，引數量和資料量應同比例增長，最優約每引數 20 個 token；此前 Kaplan 等人的結論偏向了“模型越大越好”，導致大模型訓練不足。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>Chinchilla 說在固定算力下，引數量和資料量應同比例增長，最優約每引數 20 個 token；此前 Kaplan 等人的結論偏向了“模型越大越好”，導致大模型訓練不足。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>固定算力下的分配</h3><p>訓練算力大致是 6 × 引數 × token，所以給定預算，引數和資料是可以互相替換的兩種資源。Chinchilla 用一組不同規模的小模型畫出等算力曲線，取每條曲線的最低點再擬合冪律，得出引數量和資料量應同步增長的結論，而不是隻把模型做大。</p><h3>結論與當時的反例</h3><p>70B 配 1.4T token 在同等算力下超過 280B 的 Gopher，說明此前的大模型普遍訓練不足：引數堆上去了，資料沒跟上。這個結論改的是配方而不是架構，但它直接改變了此後幾年的模型尺寸選擇，也讓“更大一定更好”的直覺失效。所以 Chinchilla 的貢獻常被概括為“把資料補上”，而不是提出新架構。</p><h3>為什麼今天過度訓練</h3><p>訓練是一次性成本，推理是持續成本：模型上線後每生成一個 token 都要付錢，所以把模型做小、把資料喂多，往往在總擁有成本上更划算。這就是“推理最優”取代“訓練最優”的原因，也解釋了為什麼小模型的資料引數比遠高於 20。這也是為什麼現在的開源小模型動輒訓練上萬億 token。</p><h3>縮放律的邊界</h3><p>縮放律假設資料充足、架構與分詞器不變、訓練配方一致；資料枯竭或大量重複時，增加引數的邊際收益下降，最優點會向小模型偏移。MoE 還要區分總引數和啟用引數，用總參算資料比會低估所需 token，用啟用參算又會高估容量。忽略這些邊界，縮放律會被當成萬能公式，做出錯誤的外推。</p><h3>失敗模式</h3><p>把 20 倍當成硬規則，會在該多訓的時候不敢訓，或者反過來在小模型上無限堆資料導致收益飽和。另一個常見錯誤是用不同分詞器、不同評測口徑的曲線直接對比，結論完全不可比；縮放實驗必須固定評測集和訓練配方，並顯式記錄資料重複輪次，否則不同實驗之間無法公平比較。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>Chinchilla 70B 用 1.4T token 訓練，在同等算力下全面超過 280B 的 Gopher，說明當時的大模型“餓著”訓練。</li><li>結論修正了縮放配方：算力 C 下，N_opt ∝ C^0.5，D_opt ∝ C^0.5，比例約 D/N ≈ 20。</li><li>今天實際訓練普遍“過度訓練”（Llama 3 8B 用 15T token，遠超 20×8B），因為推理成本遠大於訓練成本，小模型多喂資料更划算。</li><li>面試延伸：這是“訓練最優”與“推理最優”的區別，答題時要主動說出後者。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="寫一個針對 API 的非同步批處理器，支援併發限制、帶抖動的重試和錯誤隔離。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "寫一個針對 API 的非同步批處理器，支援併發限制、帶抖動的重試和錯誤隔離。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "寫一個針對 API 的非同步批處理器，支援併發限制、帶抖動的重試和錯誤隔離。", "acceptedAnswer": {"@type": "Answer", "text": "用 asyncio.Semaphore 限制併發，worker 池消費佇列；每個任務包一層重試（指數退避 + 抖動，只重試可重試錯誤），用 gather(return_exceptions=True) 做錯誤隔離，最後彙總成功/失敗並保證不丟任務。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>用 asyncio.Semaphore 限制併發，worker 池消費佇列；每個任務包一層重試（指數退避 + 抖動，只重試可重試錯誤），用 gather(return_exceptions=True) 做錯誤隔離，最後彙總成功/失敗並保證不丟任務。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>用 asyncio.Semaphore 限制併發，worker 池消費佇列；每個任務包一層重試（指數退避 + 抖動，只重試可重試錯誤），用 gather(return_exceptions=True) 做錯誤隔離，最後彙總成功/失敗並保證不丟任務。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（4 節）</summary><div class="iv-answer-body iv-prose"><h3>併發與背壓</h3><p>用 <code>asyncio.Semaphore(N)</code> 限制同時在途的請求數，任務從有界佇列取；生產快於消費時 <code>await queue.put()</code> 阻塞而不是無限堆記憶體。併發上限按對方 API 速率與自身記憶體定，拍一個很大的數只會在故障時把對方和服務自己一起打掛。</p><h3>重試分類</h3><p>只有可重試錯誤才重試：429、5xx、超時、連線重置；4xx 引數錯誤重試只會放大問題。退避用 <code>min(cap, base·2^n)</code> 乘 <code>random(0.5, 1.5)</code> 抖動，避免所有 worker 同時重試形成風暴；429 要尊重 <code>Retry-After</code>，別自作聰明縮短。</p><h3>錯誤隔離</h3><p><code>gather(..., return_exceptions=True)</code> 讓單個失敗不拖垮整批，結果裡區分成功值與異常物件，最後彙總成功數、失敗數與錯誤分佈。失敗項落盤或進重試佇列保證不丟，用 <code>asyncio.timeout</code> 給每個任務單獨時限，超時按可重試處理。</p><h3>取消與資源</h3><p>致命錯誤（配額耗盡、鑑權失敗）應取消剩餘任務，而不是繼續燒錢；<code>TaskGroup</code> 在異常時會自動取消兄弟任務。同步 SDK 要放進 <code>to_thread</code>，否則會阻塞事件迴圈，讓併發限制完全失效，表現為程式沒跑滿卻一直超時。取消要向下傳播到正在等待的 HTTP 請求，否則協程取消了連線還掛著。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>併發上限用 Semaphore，不要用固定 sleep 控制速率。</li><li>重試要區分 429/5xx/超時與 4xx 引數錯誤；429 要尊重 Retry-After。</li><li>抖動避免重試風暴：sleep = min(cap, base·2^n) × random(0.5, 1.5)。</li><li>背壓：佇列有界，生產快於消費時阻塞而不是無限堆記憶體。</li></ul><pre><code>sem = asyncio.Semaphore(100)
@@ -102,6 +102,6 @@ res = await asyncio.gather(*(call(i) for i in items), return_exceptions=True)</c
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

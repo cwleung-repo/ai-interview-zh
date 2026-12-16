@@ -8,8 +8,8 @@
 <meta name="description" content="解释缩放点积注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 缩放因子的作用。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释缩放点积注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 缩放因子的作用。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释缩放点积注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 缩放因子的作用。", "acceptedAnswer": {"@type": "Answer", "text": "注意力就是 softmax(QKᵀ/√d_k)·V：先算每个 query 与所有 key 的相似度，归一化成权重，再对 value 加权求和。除以 √d_k 是把点积的方差拉回 1，防止 softmax 进入饱和区、梯度消失。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>注意力就是 softmax(QKᵀ/√d_k)·V：先算每个 query 与所有 key 的相似度，归一化成权重，再对 value 加权求和。除以 √d_k 是把点积的方差拉回 1，防止 softmax 进入饱和区、梯度消失。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>注意力就是 softmax(QKᵀ/√d_k)·V：先算每个 query 与所有 key 的相似度，归一化成权重，再对 value 加权求和。除以 √d_k 是把点积的方差拉回 1，防止 softmax 进入饱和区、梯度消失。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>注意力是加权检索</h3><p>把每个 token 的 query 想成“我要找什么”，key 是“我身上有什么标签”，value 是“我实际提供的内容”。softmax 保证权重非负且和为 1，所以输出只能是已有 value 的凸组合，模型无法靠注意力凭空造出新信息；知识的存储主要落在 FFN 的参数里，注意力负责的是按需搬运和混合。</p><h3>缩放是在调温度</h3><p>除以 √d_k 的本质，是让 logits 的方差与 head_dim 解耦。d_k 变大时若不缩放，等于隐式把 softmax 温度调低，注意力接近 one-hot，调大 head_dim 就得重新调学习率和初始化，训练配方无法复用。QK-Norm 是在同一处做归一化的另一条思路，代价是多两个可学习参数和一次归一化开销。</p><h3>mask 的三个坑</h3><p>因果 mask 要在 softmax 之前把未来位置的分数置成负无穷，而不是先算出权重再置 0，后者会让每行的分母少算一项，权重和不再为 1。实现时常用很大的负数近似，但如果一整行都被 mask（比如纯 padding 行），行最大值也是这个负数，减法后会出现 inf 或 NaN。另一个隐蔽故障是 mask 方向写反：训练 loss 会异常低，因为模型在偷看下一个 token，上线后却完全不会生成。</p><h3>注意力汇聚与熵</h3><p>softmax 每行必须归一化，模型于是需要一个“没用处”的落点把多余注意力丢过去，这就是 attention sink：开头几个 token 往往吸走大量权重。它解释了为什么流式推理丢掉开头后质量会崩，也解释了为什么保留少量初始 token 能让长对话稳定。另一端是注意力熵坍缩，权重过度集中会让模型只依赖单一位置，长文里表现为漏读。</p><h3>复杂度落在哪里</h3><p>标准注意力要物化 T×T 的分数矩阵，时间和显存都是 O(T²)，这是长上下文成本的根本来源；FlashAttention 只改 IO 与显存占用，不改 FLOPs。推理时 prefill 走大矩阵乘，decode 每步只算一行，两个阶段的瓶颈完全不同，优化手段不能互换。忽略这一点，往往会把长 prompt 的慢和长输出的慢混为一谈。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>若 q、k 各分量独立、均值 0 方差 1，则 q·k 的方差是 d_k，标准差随 √d_k 增长；不缩放时 d_k=128 的 logits 量级约 ±11，softmax 会接近 one-hot。</li><li>softmax 饱和后最大概率接近 1，梯度 ∂p/∂z 接近 0，反向传播几乎学不动，且对权重初始化极其敏感。</li><li>除以 √d_k 后方差恒为 1，logits 落在 softmax 的敏感区间，训练稳定、可用较大学习率。</li><li>工程上还要乘 causal mask（上三角置 -inf），以及按 1/√d_k 预先缩放 q 以省一次除法。</li></ul><pre><code>Attention(Q,K,V) = softmax(QKᵀ / √d_k + M) V
@@ -97,6 +97,6 @@ d_k=128 时未缩放 logits 标准差 ≈ 11.3</code></pre></div></details>
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

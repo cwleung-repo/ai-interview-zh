@@ -41,7 +41,7 @@
   font-size: .72rem;
   line-height: 1.4;
 }
-.qfig .dg-node b { display: block; color: var(--blueprint); font-size: .66rem; margin-bottom: 4px; }
+.qfig .dg-node b { display: block; color: var(--blueprint); font-size: .75rem; margin-bottom: 4px; }
 .qfig .dg-node.is-accent { border-top-color: var(--lab-brown-1, #8a5a2b); }
 .qfig .dg-arrow {
   flex: 0 0 18px;
@@ -104,7 +104,7 @@
 .qfig .dg-note {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: .72rem;
+  font-size: .75rem;
   line-height: 1.5;
   color: var(--ink-mute);
 }

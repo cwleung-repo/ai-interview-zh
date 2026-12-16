@@ -8,8 +8,8 @@
 <meta name="description" content="为什么现代 Transformer 把 LayerNorm 放在每个 block 之前？什么是 RMSNorm？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为什么现代 Transformer 把 LayerNorm 放在每个 block 之前？什么是 RMSNorm？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为什么现代 Transformer 把 LayerNorm 放在每个 block 之前？什么是 RMSNorm？", "acceptedAnswer": {"@type": "Answer", "text": "Pre-LN 把归一化放在子层之前，残差路径上是一条干净的恒等通路，梯度可以直达底层，因此训练稳定、对 warmup 不敏感，深层模型才能训得起来。RMSNorm 去掉均值中心化、只除以均方根，少一次减法和求均值，速度更快、效果相当。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>Pre-LN 把归一化放在子层之前，残差路径上是一条干净的恒等通路，梯度可以直达底层，因此训练稳定、对 warmup 不敏感，深层模型才能训得起来。RMSNorm 去掉均值中心化、只除以均方根，少一次减法和求均值，速度更快、效果相当。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>Pre-LN 把归一化放在子层之前，残差路径上是一条干净的恒等通路，梯度可以直达底层，因此训练稳定、对 warmup 不敏感，深层模型才能训得起来。RMSNorm 去掉均值中心化、只除以均方根，少一次减法和求均值，速度更快、效果相当。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>残差通路是主干</h3><p>Pre-LN 把归一化放在子层之前，残差相加的路径上没有归一化，梯度可以从输出一路恒等地回到 embedding，深层网络才训得动。代价是残差流的范数随深度累积增长，所以最后必须有一个 final norm，否则 logits 尺度会随层数漂移。</p><h3>warmup 为何不再必须</h3><p>Post-LN 在每次相加后归一化，初期子层输出方差大，梯度会被放大，必须靠 warmup 慢慢起步；Pre-LN 把子层输出压成增量，梯度范数与深度解耦，可以用更大学习率、更短 warmup。这不是绝对优劣，而是稳定性与表达力的交换，也是深层模型训练配方里 warmup 比例差别很大的原因。</p><h3>RMSNorm 省掉了什么</h3><p>RMSNorm 只除以均方根、不减均值、也不加偏置，少了一次求均值和一次减法，在带宽受限的归一化 kernel 上更快。代价是失去了对整体平移的消除能力，输入的整体偏移会保留下来，所以前置的 bias 或 embedding 缩放要相应调整。</p><h3>深模型为何还要 QK-Norm</h3><p>注意力 logits 的幅度会随训练漂移，过大时 softmax 饱和、注意力熵坍缩，过小时注意力近乎均匀。QK-Norm 在算分数前对 q、k 各自归一化，把 logits 尺度钉住，深模型、低精度训练和 MoE 里常用来换稳定性；它和缩放 √d_k 解决的是同一类问题。</p><h3>失败模式</h3><p>RMSNorm 的 ε 设得太小，fp16 下遇到接近零的输入会除出 inf；Pre-LN 忘了 final norm，logits 量级随深度增长，采样温度实际失效；Post-LN 直接上大学习率不做 warmup，前几百步就发散。这些都是配置级错误，但表现像模型能力问题。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>Post-LN（原版）在残差相加后归一化，深层时梯度容易爆炸，需要精心的 warmup。</li><li>Pre-LN 的代价是表达力略降（有研究用 Post-LN 初始化技巧追回），但工程上稳定优先。</li><li>RMSNorm：y = x / sqrt(mean(x²) + ε) · γ，不减均值、不加偏置；LLaMA 系列默认。</li><li>还有 QK-Norm（对 q、k 单独归一化）用于超深模型或低精度训练的稳定性。</li></ul><pre><code>LayerNorm: (x - μ) / √(σ² + ε) · γ + β
@@ -96,6 +96,6 @@ RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

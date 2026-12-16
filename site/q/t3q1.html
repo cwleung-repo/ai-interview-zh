@@ -8,8 +8,8 @@
 <meta name="description" content="在 agent 循环中，你如何处理工具调用错误、超时和重试？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在 agent 循环中，你如何处理工具调用错误、超时和重试？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在 agent 循环中，你如何处理工具调用错误、超时和重试？", "acceptedAnswer": {"@type": "Answer", "text": "把工具调用当成不可靠的远程依赖：每个工具定义超时、重试（指数退避 + 抖动）、幂等键；错误分类处理——可重试（429/5xx/超时）、不可重试（400/参数错）、需要人工（权限/业务拒绝）；把结构化错误返回给模型，让它决定改写参数还是换工具，并设总步数与预算上限。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>把工具调用当成不可靠的远程依赖：每个工具定义超时、重试（指数退避 + 抖动）、幂等键；错误分类处理——可重试（429/5xx/超时）、不可重试（400/参数错）、需要人工（权限/业务拒绝）；把结构化错误返回给模型，让它决定改写参数还是换工具，并设总步数与预算上限。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>把工具调用当成不可靠的远程依赖：每个工具定义超时、重试（指数退避 + 抖动）、幂等键；错误分类处理——可重试（429/5xx/超时）、不可重试（400/参数错）、需要人工（权限/业务拒绝）；把结构化错误返回给模型，让它决定改写参数还是换工具，并设总步数与预算上限。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先给错误分类</h3><p>工具调用是不可靠的远程依赖，错误要先分类再决定动作：超时、限流、5xx 属于可重试；参数错、权限不足、业务规则拒绝属于不可重试；需要人工授权的单独一类。分类错了会把该放弃的错误重试到超时，也会把该重试的瞬时故障直接判死，最终表现出来都是一个笼统的失败。</p><h3>重试必须配幂等</h3><p>重试的前提是重复执行安全：写操作要带幂等键，服务端据此识别重复请求，避免重复下单或重复发信。退避要带抖动，否则大量客户端会在同一时刻再次打满下游。重试预算按工具和会话分别设，不能让一个坏工具吃掉整轮预算，也不能让无限重试掩盖真实的容量问题。</p><h3>错误要可操作</h3><p>回给模型的错误不能只有状态码，要有字段名、期望类型、合法取值和建议的下一步。模型拿到参数无效只能瞎猜，拿到起始日期必须是 ISO 格式且不能晚于结束日期，才知道怎么改。堆栈和内部路径不要外泄，但字段级的约束必须写清楚，否则它会原样再发一次。</p><h3>熔断与降级</h3><p>连续失败要短路该工具，返回暂不可用并让模型换路径或说明限制，而不是继续拖垮整轮。关键工具有备用实现时可以做降级，但要保证返回结构一致，否则模型会按旧格式解析，产生更隐蔽的错。熔断开关要能自动探测恢复，不能永久关闭，否则下游修好了功能仍然不可用，团队还会误判成持续故障。</p><h3>可观测与复盘</h3><p>每次调用记录工具名、参数摘要、耗时、状态码、重试次数和最终结果，串在同一个 trace 下。复盘时能看出是模型选错工具、参数生成不稳，还是下游真的故障，而不是只看到最终答案错了。缺了这些字段，团队只能反复改提示碰运气，改完也不知道有没有效果，回归集也无从构造。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>幂等：写操作必须带 idempotency key，重试不会重复下单/发邮件。</li><li>熔断与降级：连续失败就短路该工具，返回“暂不可用”，避免拖垮整个循环。</li><li>错误信息要给模型可操作的内容（字段名、合法值），不要只回“error”。</li><li>可观测：每次调用记录工具名、参数摘要、耗时、状态码、重试次数。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

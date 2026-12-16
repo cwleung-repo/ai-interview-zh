@@ -8,8 +8,8 @@
 <meta name="description" content="在 agent 迴圈中，你如何處理工具呼叫錯誤、超時和重試？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在 agent 迴圈中，你如何處理工具呼叫錯誤、超時和重試？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在 agent 迴圈中，你如何處理工具呼叫錯誤、超時和重試？", "acceptedAnswer": {"@type": "Answer", "text": "把工具呼叫當成不可靠的遠端依賴：每個工具定義超時、重試（指數退避 + 抖動）、冪等鍵；錯誤分類處理——可重試（429/5xx/超時）、不可重試（400/引數錯）、需要人工（權限/業務拒絕）；把結構化錯誤返回給模型，讓它決定改寫引數還是換工具，並設總步數與預算上限。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>把工具呼叫當成不可靠的遠端依賴：每個工具定義超時、重試（指數退避 + 抖動）、冪等鍵；錯誤分類處理——可重試（429/5xx/超時）、不可重試（400/引數錯）、需要人工（權限/業務拒絕）；把結構化錯誤返回給模型，讓它決定改寫引數還是換工具，並設總步數與預算上限。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>把工具呼叫當成不可靠的遠端依賴：每個工具定義超時、重試（指數退避 + 抖動）、冪等鍵；錯誤分類處理——可重試（429/5xx/超時）、不可重試（400/引數錯）、需要人工（權限/業務拒絕）；把結構化錯誤返回給模型，讓它決定改寫引數還是換工具，並設總步數與預算上限。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先給錯誤分類</h3><p>工具呼叫是不可靠的遠端依賴，錯誤要先分類再決定動作：超時、限流、5xx 屬於可重試；引數錯、權限不足、業務規則拒絕屬於不可重試；需要人工授權的單獨一類。分類錯了會把該放棄的錯誤重試到超時，也會把該重試的瞬時故障直接判死，最終表現出來都是一個籠統的失敗。</p><h3>重試必須配冪等</h3><p>重試的前提是重複執行安全：寫操作要帶冪等鍵，服務端據此識別重複請求，避免重複下單或重複發信。退避要帶抖動，否則大量客戶端會在同一時刻再次打滿下游。重試預算按工具和會話分別設，不能讓一個壞工具吃掉整輪預算，也不能讓無限重試掩蓋真實的容量問題。</p><h3>錯誤要可操作</h3><p>回給模型的錯誤不能只有狀態碼，要有欄位名、期望型別、合法取值和建議的下一步。模型拿到引數無效只能瞎猜，拿到起始日期必須是 ISO 格式且不能晚於結束日期，才知道怎麼改。堆疊和內部路徑不要外洩，但欄位級的約束必須寫清楚，否則它會原樣再發一次。</p><h3>熔斷與降級</h3><p>連續失敗要短路該工具，返回暫不可用並讓模型換路徑或說明限制，而不是繼續拖垮整輪。關鍵工具有備用實現時可以做降級，但要保證返回結構一致，否則模型會按舊格式解析，產生更隱蔽的錯。熔斷開關要能自動探測恢復，不能永久關閉，否則下游修好了功能仍然不可用，團隊還會誤判成持續故障。</p><h3>可觀測與覆盤</h3><p>每次呼叫記錄工具名、引數摘要、耗時、狀態碼、重試次數和最終結果，串在同一個 trace 下。覆盤時能看出是模型選錯工具、引數生成不穩，還是下游真的故障，而不是只看到最終答案錯了。缺了這些欄位，團隊只能反覆改提示碰運氣，改完也不知道有沒有效果，迴歸集也無從構造。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>冪等：寫操作必須帶 idempotency key，重試不會重複下單/發郵件。</li><li>熔斷與降級：連續失敗就短路該工具，返回“暫不可用”，避免拖垮整個迴圈。</li><li>錯誤資訊要給模型可操作的內容（欄位名、合法值），不要只回“error”。</li><li>可觀測：每次呼叫記錄工具名、引數摘要、耗時、狀態碼、重試次數。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

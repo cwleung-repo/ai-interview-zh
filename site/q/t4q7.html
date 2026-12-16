@@ -8,8 +8,8 @@
 <meta name="description" content="提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。", "acceptedAnswer": {"@type": "Answer", "text": "决策顺序：先用提示 + few-shot（小时级、零训练）；不够就上 RAG（知识频繁变、需要引用）；如果问题是“行为/格式/风格/领域语汇”而非“缺知识”，或者 RAG 的延迟/成本不可接受，才微调；最后才考虑继续预训练。成本上提示 \u003c RAG \u003c LoRA \u003c 全量，延迟上微调最低（可合并）、RAG 中等、长提示最高。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>决策顺序：先用提示 + few-shot（小时级、零训练）；不够就上 RAG（知识频繁变、需要引用）；如果问题是“行为/格式/风格/领域语汇”而非“缺知识”，或者 RAG 的延迟/成本不可接受，才微调；最后才考虑继续预训练。成本上提示 &lt; RAG &lt; LoRA &lt; 全量，延迟上微调最低（可合并）、RAG 中等、长提示最高。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>决策顺序：先用提示 + few-shot（小时级、零训练）；不够就上 RAG（知识频繁变、需要引用）；如果问题是“行为/格式/风格/领域语汇”而非“缺知识”，或者 RAG 的延迟/成本不可接受，才微调；最后才考虑继续预训练。成本上提示 &lt; RAG &lt; LoRA &lt; 全量，延迟上微调最低（可合并）、RAG 中等、长提示最高。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先问问题类型</h3><p>先判断缺的是知识还是行为：知识会变、要引用、要权限，选 RAG；格式、语气、术语、拒答策略这类行为，微调更划算。两者都有就先 RAG 保证事实，再用 LoRA 调行为，别指望一个手段全包。判断不清时先做提示基线，一周内就能看出瓶颈在哪。反过来，若问题是「模型不懂我们的缩写」，那多半是术语与行为，检索层解决不了。</p><h3>成本的排序</h3><p>提示工程最便宜，只有 token 成本；RAG 要索引、嵌入与检索服务；LoRA 要标注、训练与评估；全量或继续预训练要 GPU 集群与重新对齐。总拥有成本还要算每次调用 token 与长期维护评估集的投入。训练成本常被高估，维护成本常被低估。算总成本时把评估集的维护人力算进去，往往比训练卡时更贵。</p><h3>延迟的排序</h3><p>合并后的 LoRA 与基座同价，延迟最低；RAG 多一次检索与重排，通常增加几十到几百毫秒；超长 few-shot 提示最贵，prefill 随时长线性增长。延迟预算紧时，微调常比堆提示更省。RAG 的尾延迟波动也更大，因为依赖外部检索系统。若检索与生成串行，端到端延迟是两者之和，缓存只能压掉重复查询。</p><h3>混合的常见形态</h3><p>生产里多是组合：RAG 提供证据，LoRA 教会模型「只用给定证据作答并输出引用」。这种组合把知识更新留给检索，把行为稳定性交给微调，两边可独立迭代，故障也能分开归因，代价是评估要同时覆盖检索与生成两层。评估时要能分别关掉检索或适配器做消融，否则说不清收益来自哪一层；上线后索引与适配器版本也要各自可回滚。</p><h3>最容易踩的坑</h3><p>用微调灌知识：模型记住的是措辞而不是事实，问法一变就错，还会自信地编造；反过来用 RAG 解决格式问题，会把复杂度堆到 prompt 上，长尾一多就崩。判断办法很简单：把同一批问题换个问法，若微调模型明显退化，就是记住了措辞。选错手段比选错模型更常见，也更容易在项目后期才暴露，用一组改写样本就能提前发现。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>判断标准：知识型 → RAG；能力型（遵循复杂格式、特定推理风格）→ 微调；两者都有 → 先 RAG 再 LoRA。</li><li>RAG 的优势是可更新、可引用、可权限控制；微调的知识更新要重训，且容易幻觉。</li><li>成本要算总拥有成本：数据标注、训练、评估、部署、以及每次调用的 token。</li><li>常见错误：用微调灌知识——模型记住的是措辞不是事实，问法一变就错。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？", "acceptedAnswer": {"@type": "Answer", "text": "FP16 動態範圍小、易溢位；BF16 與 FP32 同指數範圍，訓練首選；FP8（E4M3 權重/啟用、E5M2 梯度）在 H100 上翻倍算力；INT8 需要逐通道 scale；INT4/NF4 一般只壓權重、配 group scale；FP4（NVFP4）靠塊級縮放，精度損失最大但視訊記憶體最省。"}}]}</script></head>
@@ -94,7 +94,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>FP16 動態範圍小、易溢位；BF16 與 FP32 同指數範圍，訓練首選；FP8（E4M3 權重/啟用、E5M2 梯度）在 H100 上翻倍算力；INT8 需要逐通道 scale；INT4/NF4 一般只壓權重、配 group scale；FP4（NVFP4）靠塊級縮放，精度損失最大但視訊記憶體最省。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>FP16 動態範圍小、易溢位；BF16 與 FP32 同指數範圍，訓練首選；FP8（E4M3 權重/啟用、E5M2 梯度）在 H100 上翻倍算力；INT8 需要逐通道 scale；INT4/NF4 一般只壓權重、配 group scale；FP4（NVFP4）靠塊級縮放，精度損失最大但視訊記憶體最省。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>壓權重與壓啟用</h3><p>只壓權重省的是視訊記憶體和 decode 的讀取位元組，幾乎線性提速；同時壓權重與啟用才能用上低精度 tensor core，提速 prefill。把這兩者混為一談，就會出現“量化後視訊記憶體降了但吞吐沒變”的困惑，也會讓評測結論互相矛盾。這也是很多量化報告看起來互相矛盾的原因。</p><h3>scale 粒度決定精度</h3><p>per-tensor 一個 scale 最省，但一個離群通道就能毀掉整層；per-channel 和 per-group 把粒度細化到通道或幾十個元素一組，代價是反量化時多一次查表。啟用側常用 per-token，SmoothQuant 把啟用的離群值遷移到權重，AWQ 則保護顯著通道。粒度越細越準，也越吃 kernel 支援。</p><h3>精度梯隊的取捨</h3><p>bf16 動態範圍與 fp32 相同，訓練預設；fp8 分 E4M3 與 E5M2，前者精度高但範圍窄，需要縮放，後者範圍大但尾數少；INT8 依賴整數張量核，INT4 與 NF4 通常只壓權重，NF4 的量化網格按正態分佈設計，比均勻 INT4 更省精度。選擇哪一檔，取決於硬體支援和任務容忍度。</p><h3>怎樣驗證沒壞</h3><p>困惑度只能篩掉明顯壞掉的配置，真實迴歸要看任務級指標：抽取、程式碼、多語言、長上下文各取一組固定樣本對比。KV 量化還要單獨測長上下文，因為誤差會隨序列累積，短文字上看不出來。校準集也要覆蓋線上分佈，否則量化引數會偏向訓練語料，離線集上好看也沒用。</p><h3>失敗模式</h3><p>只壓權重卻期待 prefill 變快；INT4 用 per-tensor scale 導致整層精度塌陷；量化後忘了同步 draft 模型，投機解碼的分佈對不上；以及校準集與線上分佈差異過大，離線指標正常、線上大量退化。量化的問題幾乎都不是“精度低一點”，而是“錯在某一類輸入上”。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>每降一檔的主要風險：啟用離群值（需 per-token/per-channel scale 或 SmoothQuant）、累積誤差、以及 kernel/硬體支援不完整。</li><li>權重-only 量化（INT4/NF4）對生成品質影響小，因為 decode 是頻寬受限，收益直接體現在吞吐。</li><li>KV 快取量化（FP8/INT8）能顯著提升併發，但要小心長上下文下的誤差累積。</li><li>訓練側：BF16 是預設；FP8 訓練需要延遲縮放（delayed scaling）和 amax 歷史，否則梯度下溢。</li></ul><pre><code>視訊記憶體 ↓ 與算力 ↑ 不是同一件事
@@ -137,6 +137,6 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre></div></
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

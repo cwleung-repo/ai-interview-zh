@@ -8,8 +8,8 @@
 <meta name="description" content="如何在一个索引中对图像、视频和文本构建多模态检索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何在一个索引中对图像、视频和文本构建多模态检索？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模态语音与音频 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何在一个索引中对图像、视频和文本构建多模态检索？", "acceptedAnswer": {"@type": "Answer", "text": "多模态检索有两种路线：共享嵌入空间（CLIP 类）把图/视频帧/文本映射到同一向量空间，支持跨模态查询；或者为每种模态建独立索引 + 统一的结果融合层。视频要抽帧/切片并保留时间戳，检索结果回到具体片段。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>多模态检索有两种路线：共享嵌入空间（CLIP 类）把图/视频帧/文本映射到同一向量空间，支持跨模态查询；或者为每种模态建独立索引 + 统一的结果融合层。视频要抽帧/切片并保留时间戳，检索结果回到具体片段。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>多模态检索有两种路线：共享嵌入空间（CLIP 类）把图/视频帧/文本映射到同一向量空间，支持跨模态查询；或者为每种模态建独立索引 + 统一的结果融合层。视频要抽帧/切片并保留时间戳，检索结果回到具体片段。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两条路线</h3><p>共享嵌入空间（CLIP 类）把图像、视频帧与文本映射到同一向量空间，支持用文字查图；另一种是每种模态建独立索引，再加统一的结果融合层。前者跨模态查询方便，后者在模态内精度更高，但要做分数校准，否则融合时一种模态会压过另一种。两条路线也可以并存，按查询类型路由。</p><h3>视频要分层</h3><p>视频不能只做帧级索引：先切片做片段级索引，再对命中片段做帧级定位，保留时间戳。用户问“哪一段讲了部署”，要能回到具体分钟与秒，而不是只给一条视频链接，否则还得自己拖进度条找。片段索引最好带摘要文本，用户不用点开视频，就能判断这段值不值得看。</p><h3>混合检索</h3><p>BM25 负责 OCR 文本与字幕这类精确匹配，向量负责语义相似，元数据做时间、来源与权限过滤。图表与截图类内容尤其依赖 OCR，纯视觉嵌入对数字、型号与错误码几乎无能为力，这部分必须靠文本索引兜住。OCR 质量差，整条检索链路就废了一半，所以要先修 OCR 再谈嵌入。</p><h3>可定位</h3><p>结果要能回到时间码、图像区域 bbox 或 PDF 页码，否则用户无法验证也无法引用。定位精度本身就是检索质量的一部分，很多系统只报 recall 不报定位，实际交付时才发现不可用。在合规场景里，不能定位的结果就等于没有证据，审计时无法回溯。</p><h3>评估与失败模式</h3><p>用跨模态 recall@k 评估，并单独看罕见实体与细粒度属性（颜色、数量、型号）。典型失败是整体 recall 不错但结果无法定位、OCR 缺失导致数字查不到，以及权限过滤没做导致越权返回片段。权限过滤要在召回阶段做，事后过滤只能算补救。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>文本查图用 CLIP；图查图用视觉嵌入；视频用帧级 + 片段级两层索引。</li><li>混合检索：BM25（OCR 文本、字幕）+ 向量 + 元数据过滤。</li><li>结果要能定位：视频时间码、图像区域（bbox）、PDF 页码。</li><li>评估用跨模态 recall@k，并单独看罕见实体。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

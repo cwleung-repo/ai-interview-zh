@@ -8,8 +8,8 @@
 <meta name="description" content="PagedAttention 是如何工作的？它解決了 KV 快取的什麼碎片化問題？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "PagedAttention 是如何工作的？它解決了 KV 快取的什麼碎片化問題？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "PagedAttention 是如何工作的？它解決了 KV 快取的什麼碎片化問題？", "acceptedAnswer": {"@type": "Answer", "text": "PagedAttention 把 KV 快取切成固定大小的塊（如 16 個 token），用塊表把邏輯位置對映到物理塊，像作業系統的虛擬記憶體。它消除了預留最大長度造成的內部碎片和變長分配造成的外部碎片，視訊記憶體浪費從 60–80% 降到 4% 以下。"}}]}</script></head>
@@ -101,7 +101,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>PagedAttention 把 KV 快取切成固定大小的塊（如 16 個 token），用塊表把邏輯位置對映到物理塊，像作業系統的虛擬記憶體。它消除了預留最大長度造成的內部碎片和變長分配造成的外部碎片，視訊記憶體浪費從 60–80% 降到 4% 以下。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>PagedAttention 把 KV 快取切成固定大小的塊（如 16 個 token），用塊表把邏輯位置對映到物理塊，像作業系統的虛擬記憶體。它消除了預留最大長度造成的內部碎片和變長分配造成的外部碎片，視訊記憶體浪費從 60–80% 降到 4% 以下。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>兩種碎片</h3><p>按最大長度預留連續視訊記憶體會產生內部碎片：實際只用了預留的一小部分；變長請求各自分配又會產生外部碎片：空閒塊零散、拼不出大塊。PagedAttention 把 KV 切成固定大小的塊，按需分配，浪費被限制在最後一塊。省下的視訊記憶體直接換成更大的 batch，這是吞吐提升的來源。</p><h3>塊表怎麼翻譯地址</h3><p>每個請求維護一張塊表，把邏輯塊號對映到物理塊號；attention kernel 按表 gather K、V，訪存不再連續。塊大小是權衡：塊小則表大、訪存碎；塊大則最後一塊浪費多，常見取值在十幾個 token 量級。kernel 必須圍繞這個佈局重寫，否則收益會被訪存開銷吃掉。</p><h3>共享與寫時複製</h3><p>同一 prompt 的多次取樣、beam search 的多個分支，字首 KV 完全相同，可以讓塊表指向同一批物理塊；某個分支要寫新 token 時才複製那一塊。這把一次 prefill 多次 decode 變成現實，也讓字首快取有了儲存基礎。共享是省視訊記憶體的關鍵，但寫路徑必須嚴格。</p><h3>字首命中靠雜湊鏈</h3><p>塊內容做雜湊，並把父塊雜湊串進來，形成鏈式 key，只有真正相同的字首才會命中；不同租戶必須加名稱空間隔離。命中後直接複用物理塊，省掉 prefill 的算力與 TTFT。雜湊鏈還保證塊順序正確，避免不同字首拼出同一個 key。共享塊必須被視為不可變物件，任何寫入都要先走複製。</p><h3>失敗模式</h3><p>最後一塊的有效槽位沒清零，attention 把 padding 位置當成真實 token 讀進去，輸出會莫名漂移；共享塊被原地寫而沒有觸發寫時複製，多個取樣互相汙染；塊大小與 kernel 假設不一致，導致越界或命中率異常。這些 bug 的共同點是短請求正常、長請求才暴露。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>傳統做法按 max_len 預分配連續視訊記憶體，實際用量遠小於預留；PagedAttention 按需分配塊，最後一塊才可能有少量浪費。</li><li>塊表支援共享：同一條 prompt 的多個取樣、beam search、字首快取都可以 copy-on-write 共享物理塊。</li><li>代價是注意力 kernel 要按塊索引，訪存不連續，需要專門實現（vLLM 的核心）。</li><li>省下的視訊記憶體直接換成更大的 batch，這是 vLLM 吞吐優勢的主要來源。</li></ul></div></details>
@@ -143,6 +143,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

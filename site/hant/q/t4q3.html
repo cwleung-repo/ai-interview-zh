@@ -8,8 +8,8 @@
 <meta name="description" content="從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？", "acceptedAnswer": {"@type": "Answer", "text": "LoRA 把權重更新約束成低秩分解 ΔW = BA，B∈R^{d×r}、A∈R^{r×k}，只訓練 A、B，凍結 W。它的依據是微調的權重更新具有低內在秩；r 通常 8–64，任務越複雜、資料越多，r 越大，但超過某個點收益遞減。"}}]}</script></head>
@@ -72,7 +72,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>LoRA 把權重更新約束成低秩分解 ΔW = BA，B∈R^{d×r}、A∈R^{r×k}，只訓練 A、B，凍結 W。它的依據是微調的權重更新具有低內在秩；r 通常 8–64，任務越複雜、資料越多，r 越大，但超過某個點收益遞減。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>LoRA 把權重更新約束成低秩分解 ΔW = BA，B∈R^{d×r}、A∈R^{r×k}，只訓練 A、B，凍結 W。它的依據是微調的權重更新具有低內在秩；r 通常 8–64，任務越複雜、資料越多，r 越大，但超過某個點收益遞減。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>低秩假設從哪來</h3><p>微調時的權重更新矩陣往往集中在很小的子空間裡，有效秩遠小於維度，這是低秩假設的經驗依據。於是用 B·A 兩個窄矩陣引數化 ΔW，訓練只需擬合這個子空間的方向與幅度，而不必改動整個權重。這也解釋了為什麼 LoRA 在風格與格式適配上學得快，在注入新知識時明顯吃力。低秩假設在注意力投影上最成立，嵌入層與輸出層往往需要更大的秩。</p><h3>rank 與 α 的配合</h3><p>r 決定子空間容量，α/r 決定更新的有效步長：α 固定時調大 r 等於調小每維步長，所以換 r 通常要同步調 α 與學習率。任務越接近預訓練分佈、資料越少，r 可以越小；資料多且任務新才需要更大 r。判斷拐點看驗證集，而不是訓練 loss。掃參時先定 r 再定 α 與學習率，反過來會得到互相矛盾的結論。</p><h3>掛哪些層</h3><p>只掛 q、v 是最省的經典配置，掛全 q、k、v、o 加 MLP 投影效果更好但引數翻幾倍。容量不足表現為訓練 loss 下不去，容量過剩則是驗證集先降後升，用小 r 掃一遍比猜更可靠。層數越深，MLP 投影上的收益通常越明顯。若只在最後一層試，通常看不出容量問題，至少要覆蓋後半數層再判斷。</p><h3>推理與部署</h3><p>單任務可把 BA 合併回 W，推理零額外延遲；多工保留介面卡按請求路由，但同一 batch 混多個 LoRA 會打散 kernel、吞吐下降。量化基座上合併要小心反量化再量化的精度損失。上線前應在合併後的權重上重跑一遍評估，別隻測介面卡版本。多介面卡服務要按租戶預熱，冷啟動的首包延遲會比基座高出一截。</p><h3>什麼時候不夠用</h3><p>需要注入大量新知識、改 tokenizer 或詞表、或做長上下文擴充套件時，低秩旁路容量不夠，往往要全量微調或繼續預訓練。LoRA 擅長的是行為與風格層面的適配，不是重新學習一門語言。判斷標準很簡單：目標任務的知識是否已經存在於基座。若資料裡全是基座沒見過的實體與術語，先補語料再談方法，換更大的 r 也救不回來。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>引數量從 d·k 降到 r·(d+k)；7B 模型 r=16 時介面卡只有幾百萬引數。</li><li>初始化：A 高斯、B 為零，保證訓練開始時 ΔW=0，不破壞基座。</li><li>縮放 α/r 控制更新幅度；常用 α=2r。</li><li>推理可合併回 W（無額外延遲），也可保留介面卡做多工切換。</li></ul><pre><code>W&#x27; = W + (α/r)·BA,  B ∈ R^{d×r}, A ∈ R^{r×k}
@@ -115,6 +115,6 @@ params = r·(d+k)  vs  全量 d·k</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <meta name="description" content="估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。", "acceptedAnswer": {"@type": "Answer", "text": "70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。"}}]}</script></head>
@@ -72,7 +72,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先算權重再算 KV</h3><p>權重是固定項，按引數量乘 dtype 位元組直接得到；KV 是可變項，等於每 token 位元組乘併發乘序列長度。規劃時先減掉權重和框架開銷，剩下的才是 KV 預算，再用它反推能支援的最大上下文與併發組合。先算 KV 再算卡數，順序反了就會反覆返工。</p><h3>並行會改變每一項</h3><p>TP 把權重按矩陣切到各卡，每卡約 1/TP，但 KV 按頭切，KV 頭數少於 TP 度時只能複製，視訊記憶體不會按比例下降。embedding 和 lm_head 在詞表大時也是大頭，tied embedding 能省一份；核算要按卡而不是按模型總量。忽略複製，就會出現“加了卡反而沒多裝”的怪現象。</p><h3>餘量不是可選項</h3><p>CUDA context、NCCL buffer、kernel workspace、分頁塊的碎片都要佔視訊記憶體，通常按總量留出固定比例；把 gpu_memory_utilization 設到極限，反而會在長請求到來時 OOM。餘量的意義是吸收流量方差，不是浪費，留得太緊會把容量問題推遲到最壞時刻爆發。</p><h3>算例往哪個方向走</h3><p>70B bf16 權重約 140 GB，兩張 80 GB 卡只剩二十幾 GB 給 KV、啟用和餘量，短上下文單條能跑，32k 一條就要十 GB，併發幾乎沒有空間。要支援長上下文或併發，就得三到四張卡，或者把 KV 量化、換更小的模型。這張賬要在選卡之前算，而不是上線後再補。</p><h3>失敗模式</h3><p>只按權重估容量，上線後被長請求打爆；按平均長度而不是 p99 長度規劃；加了 TP 卻發現 KV 頭被複制，視訊記憶體沒降；忘記啟用峰值，prefill 一段長 prompt 時瞬間 OOM。這些錯誤的共同點是用了平均值，而視訊記憶體約束由最壞情況決定。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>權重：70e9 × 2 B = 140 GB；INT8 減半、INT4 約 35 GB。</li><li>KV：2 × 80 層 × 8 KV 頭 × 128 × 2 B = 320 KB/token；32k × 32 併發 ≈ 320 GB——通常先卡在 KV 上；單條 32k 的總視訊記憶體約 170 GB（權重 140 + KV 10 + 啟用/餘量 20），已經超過 2×80 GB。</li><li>啟用：prefill 時約 batch × seq × hidden × 層數 × 幾倍，FlashAttention 後大幅下降。</li><li>框架開銷：CUDA context、NCCL buffer、碎片，按 5–10% 預留，否則會出現“算著夠卻 OOM”。</li></ul><pre><code>總視訊記憶體 ≈ 權重 + KV×併發 + 啟用峰值 + 10% 餘量
@@ -115,6 +115,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

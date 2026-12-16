@@ -8,8 +8,8 @@
 <meta name="description" content="什么是多查询注意力(MQA)和分组查询注意力(GQA)？它们分别牺牲了什么？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是多查询注意力(MQA)和分组查询注意力(GQA)？它们分别牺牲了什么？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是多查询注意力(MQA)和分组查询注意力(GQA)？它们分别牺牲了什么？", "acceptedAnswer": {"@type": "Answer", "text": "MQA 让所有 query 头共享一组 K/V，GQA 让每 H/G 个 query 头共享一组，共 G 组。两者都按比例压缩 KV 缓存和 decode 时的显存带宽，牺牲的是表达能力和训练稳定性：MQA 最激进，GQA 是质量与成本的折中。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>MQA 让所有 query 头共享一组 K/V，GQA 让每 H/G 个 query 头共享一组，共 G 组。两者都按比例压缩 KV 缓存和 decode 时的显存带宽，牺牲的是表达能力和训练稳定性：MQA 最激进，GQA 是质量与成本的折中。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>MQA 让所有 query 头共享一组 K/V，GQA 让每 H/G 个 query 头共享一组，共 G 组。两者都按比例压缩 KV 缓存和 decode 时的显存带宽，牺牲的是表达能力和训练稳定性：MQA 最激进，GQA 是质量与成本的折中。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>差别只在 KV 头数</h3><p>MHA 每个 query 头配一组 KV，MQA 全局共享一组，GQA 折中成 G 组。缓存字节数正比于 KV 头数，所以从 MHA 到 GQA 的压缩比就是 H/H_kv；注意变的只是 KV 的宽度与读取量，query 头数和注意力的计算量基本不动。</p><h3>省的是带宽不是算力</h3><p>prefill 阶段 GPU 被矩阵乘填满，KV 大小对速度影响有限；decode 阶段每步要读权重和全部历史 KV，短上下文、batch=1 时权重读取占主导，GQA 的提速有限。长上下文或大 batch 时 KV 读取随 B·L 增长并成为带宽瓶颈，GQA 压缩 KV 才显著提高吞吐与可服务并发；它的主战场是长上下文容量与吞吐，不是单条低延迟。</p><h3>从 MHA 转 GQA 的路径</h3><p>直接把训好的 MHA 权重按头分组平均会掉点，常见做法是保留原模型、用 GQA 结构做少量 uptraining，让模型适应共享 KV。转换本身不贵，但必须做评测回归，尤其是长上下文与需要精确回忆的任务，那里对 KV 的表达能力最敏感；转换后还要重跑小语种与代码评测，掉点往往藏在这些切片上。</p><h3>和并行策略的耦合</h3><p>GQA 改变 KV 头数后，张量并行的切分维度要跟着改：按 KV 头切还是按 query 头切，决定 all-gather/reduce-scatter 的通信量；流水线并行下每层 KV 的归属也要与 stage 对齐。推理框架若仍按 MHA 预分配 KV，换 GQA 后要同步改 block table 与 kernel，否则显存账算不对、速度也不会提升。</p><h3>失败模式</h3><p>最常见的 bug 是把 repeat_kv 的维度顺序弄错：该在头维扩展却扩到了序列维，训练 loss 看起来正常，效果却明显变差。另一个问题是用 GQA 压了缓存但没同步改 kernel，decode 仍按 MHA 读 KV，速度和显存都没有改善。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>MHA：H 个 query 头对应 H 组 KV，KV 缓存最大；MQA：1 组 KV，缓存降到 1/H，但质量下降、训练易不稳。</li><li>GQA：H/G 组 KV（Llama 3 70B 用 8 组、64 个 query 头），缓存降到 G/H，质量接近 MHA，是当前主流。</li><li>收益主要来自 decode：decode 是显存带宽受限，KV 越小每步读得越少，batch 才能开大。</li><li>实现上就是把 K、V 投影成 H_kv 组，前向时 repeat_kv 到 H 组；不能简单在 head 维求平均。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

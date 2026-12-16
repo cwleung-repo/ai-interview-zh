@@ -8,8 +8,8 @@
 <meta name="description" content="什么是灾难性遗忘？微调时如何缓解？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是灾难性遗忘？微调时如何缓解？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是灾难性遗忘？微调时如何缓解？", "acceptedAnswer": {"@type": "Answer", "text": "灾难性遗忘是微调把参数推离预训练分布，导致通用能力（推理、写作、其他语言）下降。缓解：小学习率 + 少 epoch、LoRA 等参数高效方法、混入 5–20% 通用数据回放、KL 正则约束偏离、以及按能力分层的评估集。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>灾难性遗忘是微调把参数推离预训练分布，导致通用能力（推理、写作、其他语言）下降。缓解：小学习率 + 少 epoch、LoRA 等参数高效方法、混入 5–20% 通用数据回放、KL 正则约束偏离、以及按能力分层的评估集。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>灾难性遗忘是微调把参数推离预训练分布，导致通用能力（推理、写作、其他语言）下降。缓解：小学习率 + 少 epoch、LoRA 等参数高效方法、混入 5–20% 通用数据回放、KL 正则约束偏离、以及按能力分层的评估集。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>遗忘的机制</h3><p>微调把参数推离预训练最优点，那些没在微调数据里出现的输入模式，其表示被顺带改写，表现为通用能力下降。学习率越大、步数越多、数据越单一，漂移越远；这不是比喻，而是分布外表示被系统性破坏。小数据上尤其明显，因为梯度几乎只由少数样本决定。表征漂移可以用微调前后在同一批通用输入上的输出差异来度量，而不必看参数范数。</p><h3>数据配比的作用</h3><p>混入通用指令数据，等于在微调分布里保留预训练的回放锚点：常见做法是领域数据为主、通用数据占一成上下，具体看领域偏离程度。纯领域数据训得越久，格式与语种崩塌越明显。回放比例过高又会稀释领域效果，需要用两组探针同时盯。回放数据最好与领域数据同步打散，而不是训完再补，否则锚点作用很有限。</p><h3>正则与参数高效</h3><p>对参考模型加 KL 正则能显式限制偏离，LoRA 的低秩约束则隐式限制可漂移的子空间，两者都比裸全量微调更抗遗忘。但 LoRA 不是免疫：r 大、步数多时同样会忘，只是程度轻。真正决定遗忘的是有效学习率与总更新量，而非方法名称。把学习率压到明显低于全量微调的水平，往往比换方法更有效地减少遗忘。</p><h3>评估怎么做</h3><p>按能力分层建探针：通用问答、长文写作、多语言、代码、数学各留一小批，每次微调前后都跑，且要用生成式任务而不是只测困惑度，后者对退化不敏感。只看目标任务涨点是最常见的疏漏，上线后才发现模型变笨却无法归因。探针集要小而固定，否则每次比较都引入噪声；每次只改一个变量，才能把退化落到具体原因上。</p><h3>忘了怎么补</h3><p>已经遗忘可用少量预训练或通用数据做恢复性微调，或把微调权重与基座做任务算术与融合，找回部分通用能力。恢复性微调只需很少的步数，训久了又会把领域能力冲掉，要按插值系数搜索而不是固定比例。根本办法仍是回到数据配比与训练预算；若遗忘严重到格式崩塌，回滚到上一个 checkpoint 比修复更快。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>最容易被忽略的是评估：只看目标任务涨点，没测通用能力，上线后才发现变笨。</li><li>数据配比：领域数据 + 通用指令数据混合，比纯领域数据更稳。</li><li>LoRA 的低秩约束天然起到正则作用，遗忘通常小于全量微调。</li><li>已经遗忘可以用模型融合（task arithmetic）或回放部分预训练数据恢复。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

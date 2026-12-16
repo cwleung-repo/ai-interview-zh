@@ -8,8 +8,8 @@
 <meta name="description" content="為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)審批。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)審批。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)審批。", "acceptedAnswer": {"@type": "Answer", "text": "人工審批要設計成“有足夠上下文的一次決策”：展示待執行動作、影響範圍、依據與風險，給出批准/拒絕/修改三個選項，超時預設拒絕；審批結果回寫為結構化事件，agent 繼續或終止。高風險動作強制審批，低風險可抽樣審批。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>人工審批要設計成“有足夠上下文的一次決策”：展示待執行動作、影響範圍、依據與風險，給出批准/拒絕/修改三個選項，超時預設拒絕；審批結果回寫為結構化事件，agent 繼續或終止。高風險動作強制審批，低風險可抽樣審批。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>人工審批要設計成“有足夠上下文的一次決策”：展示待執行動作、影響範圍、依據與風險，給出批准/拒絕/修改三個選項，超時預設拒絕；審批結果回寫為結構化事件，agent 繼續或終止。高風險動作強制審批，低風險可抽樣審批。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>審批是一次決策</h3><p>審批介面要給足做決定的資訊：要執行什麼動作、影響哪些物件、依據是什麼、最壞後果是什麼，最好直接展示 diff。讓審批人讀一屏 JSON 等於逼他蓋章，出了事也無法說他知情。上下文缺失是審批失效的主要原因，比審批人能力不足更常見，卻很少被當成流程問題來修。</p><h3>三個選項</h3><p>批准、拒絕、修改三選一，而不是隻有透過和否決；修改路徑能讓審批人改引數後重跑，避免整輪重來。超時必須預設拒絕，因為預設透過會把沒人看變成授權。審批結果要以結構化事件回寫，明確 agent 是繼續、重試還是終止，不能讓它自己猜，猜錯的代價是一次靜默失敗。</p><h3>分級與抽樣</h3><p>按風險分級：不可逆、對外可見、涉及金額的動作強制審批；低風險動作事後審計加抽樣複核。全量彈窗會迅速導致疲勞，審批人開始無腦點透過，反而比不審批更危險，因為流程看起來有控制點。閾值要隨事故覆盤調整，而不是一次設完就永久不動，風險分佈本來就會隨業務變化。</p><h3>批次操作</h3><p>批次動作可以按批次審批，但每批要有明確上限和聚合後的影響面，並允許部分批准。逐條展開的 diff 要能隨時檢視，否則批次的全部透過會掩蓋個別高風險條目。批次之間要能暫停，一旦前一批出了異常，後面的批次不該繼續自動推進，否則一次異常會擴散成一批。</p><h3>合規與覆盤</h3><p>記錄審批人、時間、理由和看到的上下文版本，支援事後追責與審計。定期統計透過率、平均決策時長和修改率：透過率接近全通說明審批形同虛設，修改率高說明 agent 的計劃品質有問題。這兩類指標比單次事故更能反映流程健康度，也比重讀一遍日誌快得多。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>審批介面要能一鍵看到 diff 和受影響物件，不能讓審批人讀一屏 JSON。</li><li>批次操作要按批次審批，但每批要有明確上限。</li><li>審批人疲勞是最大風險：閾值分級 + 抽樣 + 事後審計，而不是所有動作都彈窗。</li><li>合規：記錄審批人、時間、理由，支援事後追責。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

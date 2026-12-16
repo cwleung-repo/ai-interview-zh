@@ -8,8 +8,8 @@
 <meta name="description" content="設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。", "acceptedAnswer": {"@type": "Answer", "text": "權限必須在檢索層強制，而不是在 prompt 裡叮囑模型：文件入庫時寫入 ACL 後設資料，查詢時把使用者身份轉成過濾條件（租戶、組、密級），在向量庫做 pre-filter 或後置校驗，生成前再逐條核對權限，並記錄審計日誌。"}}]}</script></head>
@@ -84,7 +84,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>權限必須在檢索層強制，而不是在 prompt 裡叮囑模型：文件入庫時寫入 ACL 後設資料，查詢時把使用者身份轉成過濾條件（租戶、組、密級），在向量庫做 pre-filter 或後置校驗，生成前再逐條核對權限，並記錄審計日誌。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>權限必須在檢索層強制，而不是在 prompt 裡叮囑模型：文件入庫時寫入 ACL 後設資料，查詢時把使用者身份轉成過濾條件（租戶、組、密級），在向量庫做 pre-filter 或後置校驗，生成前再逐條核對權限，並記錄審計日誌。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>權限在召回層生效</h3><p>ACL 要作為文件後設資料在入庫時寫好，查詢時把使用者身份翻譯成過濾條件，在向量檢索階段就做 pre-filter。這樣無權內容根本不進入候選集，也就不可能進入模型上下文、日誌或快取。prompt 裡的叮囑不是權限控制，只是話術，注入一句就能繞過。</p><h3>ACL 從哪來</h3><p>權限要跟著源系統走：從網盤、知識庫、工單系統拉取文件的可見範圍，包括組、角色和繼承關係。文件級權限常常由父目錄繼承，索引時必須展開成可過濾的扁平欄位，否則查詢時無法表達繼承語義。權限變更要走增量事件，不能等全量重建，否則撤權會滯後很久，期間這些文件仍可能被檢索到。</p><h3>別漏旁路</h3><p>即使檢索做對了，快取、會話歷史、trace、長期記憶裡仍可能殘留無權內容，跨租戶共享的字首快取尤其危險。多租戶共用一個 collection 時要有強制分割槽或名稱空間，不能依賴呼叫方記得傳過濾條件。日誌脫敏也要用同一套規則，否則排查問題時順手就把敏感內容複製到了工單裡。</p><h3>刪除與撤權</h3><p>撤權比新增更難：源系統刪了文件，索引裡可能還留著向量和快取副本。做法是寫 tombstone、保留版本與生效時間，查詢時按版本過濾，並有定期對賬任務比較源系統與索引的文件清單。撤權傳播要有明確的時延目標，超過就告警。等到使用者投訴才發現，通常意味著期間已經發生了越權訪問。</p><h3>用越權用例驗收</h3><p>測試不能只驗證能查到，還要驗證查不到：構造低權限使用者查詢高密級文件的用例，斷言返回為空，而不是靠模型自覺。審計日誌要記錄每次檢索的身份、過濾條件與命中數，便於事後追查異常訪問。這類負向用例應該進迴歸集，每次改檢索都跑一遍。權限模型一改就要全量重跑，否則漏測的那條路徑就是下一個事故。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>ACL 同步：從源系統（Drive/Confluence/工單）拉取權限，增量更新；刪除與撤權要及時傳播到索引。</li><li>檢索：先用 metadata filter 縮小候選（pre-filter），再做向量搜尋；後置過濾會漏召回，但可作為第二道防線。</li><li>快取與日誌同樣要隔離：字首快取、會話歷史、trace 都不能跨租戶。</li><li>測試要包含“越權查詢”用例，驗證返回為空而不是靠模型自覺。</li></ul></div></details>
@@ -125,6 +125,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

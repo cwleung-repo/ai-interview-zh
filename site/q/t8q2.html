@@ -8,8 +8,8 @@
 <meta name="description" content="设计一个能执行真实动作、并可升级到人工的客服 agent。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个能执行真实动作、并可升级到人工的客服 agent。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个能执行真实动作、并可升级到人工的客服 agent。", "acceptedAnswer": {"@type": "Answer", "text": "客服 agent = 意图识别 + 知识检索 + 工具调用（查单/退款/改地址）+ 策略引擎（能不能做、要不要审批）+ 人工升级。所有写操作幂等并可撤销，高风险动作强制人工确认，失败时带着完整上下文转人工，而不是让用户重述。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>客服 agent = 意图识别 + 知识检索 + 工具调用（查单/退款/改地址）+ 策略引擎（能不能做、要不要审批）+ 人工升级。所有写操作幂等并可撤销，高风险动作强制人工确认，失败时带着完整上下文转人工，而不是让用户重述。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>客服 agent = 意图识别 + 知识检索 + 工具调用（查单/退款/改地址）+ 策略引擎（能不能做、要不要审批）+ 人工升级。所有写操作幂等并可撤销，高风险动作强制人工确认，失败时带着完整上下文转人工，而不是让用户重述。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>对话状态机</h3><p>把对话拆成识别、澄清、执行、确认、关闭五个状态，每步维护结构化槽位：订单号、诉求类型、金额、地址。模型只负责填槽与生成话术，能不能执行由状态机决定，这样同一句话在不同状态下走不同动作，也不会因为模型换了个说法就重复执行同一次退款。每次状态转移都写事件日志，事后能定位对话卡在哪一步。</p><h3>工具与幂等</h3><p>查询类工具直接调用；写入类走 prepare/commit 两阶段，先返回将要做什么让用户确认，再带幂等键提交，失败可补偿（改地址失败就回滚到原地址）。工具返回结构化结果与错误码，不返回自然语言，解释交给模型，判断留在代码里。每个工具都要有超时与重试上限，别让整轮对话挂在一个卡死的下游调用上。</p><h3>策略与审批</h3><p>策略层独立于 prompt：金额阈值、可退款窗口、地域限制、黑名单都写成规则，命中就强制人工或直接拒绝。让模型自己判断这笔能不能退，迟早会给出公司做不到的承诺，这类承诺外泄是客服 agent 最贵的故障，比多转几次人工贵得多。规则要能热更新，改一次退款政策不该等一次模型发版。</p><h3>升级到人工</h3><p>触发条件要写死：置信度低、金额超阈值、用户明确要求、连续两次工具失败、检测到情绪升级。转人工时把槽位、已执行动作、完整对话与检索到的政策一起带过去，用户不必重述，人工也不用重新查单；升级不是甩锅，是带上下文交接。交接摘要要标注哪些动作不可撤销，人工接手才不会重复执行。</p><h3>质量与评测</h3><p>指标分四类：解决率与一次解决率、转人工率、错误动作率（做错事比不做更贵）、CSAT。上线前用模拟用户跑场景集，覆盖退款、改地址、恶意套利、越权查询，每次策略变更都回归一遍，否则修好一个场景会悄悄弄坏另一个。线上再抽少量真实对话做人工复核，补齐模拟场景覆盖不到的长尾。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>对话状态机：识别 → 澄清 → 执行 → 确认 → 关闭；每步记录结构化槽位。</li><li>工具：查询类直接调，写入类走 prepare/commit 两阶段 + 幂等键。</li><li>升级：置信度低、涉及金额超阈值、用户要求人工、或连续两次失败。</li><li>质量：解决率、一次解决率、转人工率、CSAT、以及错误动作率。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

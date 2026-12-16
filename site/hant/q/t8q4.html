@@ -8,8 +8,8 @@
 <meta name="description" content="設計一個結合分類器與 LLM 的內容稽核系統。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個結合分類器與 LLM 的內容稽核系統。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個結合分類器與 LLM 的內容稽核系統。", "acceptedAnswer": {"@type": "Answer", "text": "兩級：便宜的分類器/規則處理高流量與明確違規（色情、暴力、垃圾廣告），LLM 處理語義複雜、需要解釋的案例（仇恨、隱晦誘導、上下文相關）；LLM 輸出結構化判定 + 理由 + 置信度，低置信度轉人工，並保留申訴通道。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>兩級：便宜的分類器/規則處理高流量與明確違規（色情、暴力、垃圾廣告），LLM 處理語義複雜、需要解釋的案例（仇恨、隱晦誘導、上下文相關）；LLM 輸出結構化判定 + 理由 + 置信度，低置信度轉人工，並保留申訴通道。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>兩級：便宜的分類器/規則處理高流量與明確違規（色情、暴力、垃圾廣告），LLM 處理語義複雜、需要解釋的案例（仇恨、隱晦誘導、上下文相關）；LLM 輸出結構化判定 + 理由 + 置信度，低置信度轉人工，並保留申訴通道。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>分層路由</h3><p>按風險與流量分層：已知的色情、暴力、垃圾廣告模板交給毫秒級分類器；語義複雜、需要解釋的隱晦仇恨、反諷、上下文相關案例交給 LLM；中間地帶用分類器打分，只有落在灰區才升級。這樣絕大多數流量走便宜路徑，預算和延遲都留給難例。分流閾值用離線標註集調，不能照抄別人給的比例。</p><h3>分類器與 LLM 分工</h3><p>分類器從大模型蒸餾而來，負責高吞吐與穩定閾值；LLM 輸出結構化判定：命中的 policy 條目、嚴重級別、證據片段、置信度，而不是一句違規。有了證據片段，人審只需看爭議處，這些欄位也才能與分類器分數做校準；否則申訴時連命中哪條政策都說不清。</p><h3>策略與閾值</h3><p>同一套分數按風險分檔處置：刪除、限流、打標、放行，各檔閾值不同，誤殺代價也不同，誤殺與漏放的代價要按風險分檔，不能一概而論：兒童安全、法律內容漏放可能遠高於誤刪一條普通廣告。閾值要按業務的 precision/recall 曲線選，而不是拍一個 0.5；不同語種、不同內容形態要分別校準。閾值上調要看誤殺投訴，下調要看漏放事故，兩邊都得有數。</p><h3>一致性與對抗</h3><p>給 LLM 明確 rubric 與 few-shot，定期用人工標註集測一致性；使用者會不斷改寫規避，同音字、拆字、圖片化層層升級，所以樣本要持續迴流，分類器做對抗訓練，規則要能熱更新而不發版，否則永遠追在攻擊者後面。新變體要能在小時級進入樣本集，否則規則永遠滯後於攻擊。</p><h3>申訴與人審</h3><p>人審佇列按風險排序，優先處理高曝光、高金額、創作者申訴的案例；每次人審結果迴流成標註，形成模型判、人複核、再訓練的閉環。申訴通道要有時限承諾，誤殺拖久了就從技術問題變成公關事件，處理成本遠高於當時多審一條。申訴處理時長本身也要監控，它是誤殺成本的直接體現。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>分類器：蒸餾的小模型，延遲毫秒級，負責召回大部分；LLM 負責難例與二審。</li><li>策略：按風險分級（刪除/限流/打標/放行），不同級別不同稽核強度。</li><li>一致性：給 LLM 明確 policy rubric 與 few-shot，定期用人工標註校準。</li><li> adversarial：使用者會改寫規避，需要持續更新樣本與對抗訓練。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

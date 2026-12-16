@@ -8,8 +8,8 @@
 <meta name="description" content="生產級 LLM 系統需要哪些可觀測性：traces、spans、成本、回饋？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "生產級 LLM 系統需要哪些可觀測性：traces、spans、成本、回饋？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "生產級 LLM 系統需要哪些可觀測性：traces、spans、成本、回饋？", "acceptedAnswer": {"@type": "Answer", "text": "生產可觀測性要覆蓋：請求級 trace（每一步的 prompt、檢索片段、工具呼叫、token 數、耗時、成本）、會話級上下文、品質訊號（使用者回饋、引用點選、重試）、以及系統指標（QPS、錯誤率、GPU 利用率、快取命中）。核心是能把“一次壞回答”完整回放。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>生產可觀測性要覆蓋：請求級 trace（每一步的 prompt、檢索片段、工具呼叫、token 數、耗時、成本）、會話級上下文、品質訊號（使用者回饋、引用點選、重試）、以及系統指標（QPS、錯誤率、GPU 利用率、快取命中）。核心是能把“一次壞回答”完整回放。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>生產可觀測性要覆蓋：請求級 trace（每一步的 prompt、檢索片段、工具呼叫、token 數、耗時、成本）、會話級上下文、品質訊號（使用者回饋、引用點選、重試）、以及系統指標（QPS、錯誤率、GPU 利用率、快取命中）。核心是能把“一次壞回答”完整回放。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>請求級 trace</h3><p>一次請求要能拆成 span：gateway → 檢索 → 重排 → LLM → 後處理，每段獨立記錄輸入、耗時、token、成本與錯誤。只有最終輸出的話，無法判斷是召回錯了還是生成跑偏。span 要帶父子關係，否則並行的檢索呼叫會亂成一團。每段還要能單獨重放，才能做消融。</p><h3>回放所需欄位</h3><p>回放要固定模型版本、prompt 版本、解碼引數、檢索快照與工具返回。少任何一項都復現不出同樣的壞回答；這也是 prompt 與索引必須版本化的原因。回放能力要在設計時就留，事後補資料是補不回來的。抽樣回放要常態化，別等到事故才第一次用；同時給回放加一個可分享的連結，排查時不必每個人自己拼引數。</p><h3>取樣與隱私</h3><p>後設資料全量保留，正文只按比例取樣並在入庫前脫敏，PII 一律先打碼，保留期限按合規要求分級。存得太多是負債，存得不夠則無法定位問題。含敏感欄位的記錄要能按租戶策略整段丟棄。脫敏要保留結構，把實體替換成語義等價的佔位符；脫敏規則也要按欄位型別分檔，手機號與郵箱不能用同一種打碼方式。</p><h3>品質訊號</h3><p>使用者回饋、引用點選、改寫與追問、評委抽樣分，都是弱訊號，需要聚合與基線對比才能看出漂移。單條差評不是問題，某切片差評率上升才是。弱訊號要按會話聚合，單條請求上的回饋幾乎不可解釋。同時要防刷：同一賬號的高頻點踩要先剔除；同時記錄回饋來源的渠道，不同入口的點選率天然不可比。</p><h3>成本與告警</h3><p>成本要按租戶、功能、模型拆分歸因，否則無法回答「誰在燒錢」。告警看錯誤率、p99、無答案率、快取命中與評委分下滑，並對每個告警配一條可執行的排查路徑。沒有排查路徑的告警只會被靜音。告警閾值要隨流量自適應，固定閾值在低峰期會誤報；同時給每個告警標註負責人，否則它會一直停在「待確認」。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>trace/span 模型：gateway → retrieval → rerank → LLM → postprocess，每段獨立計時與計費。</li><li>取樣：全量存後設資料，正文按比例取樣或脫敏後儲存。</li><li>成本要按租戶/功能拆分，否則無法定位“誰在燒錢”。</li><li>告警：錯誤率、p99、無答案率、judge 分數下滑、快取命中驟降。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

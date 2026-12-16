@@ -8,8 +8,8 @@
 <meta name="description" content="完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。", "acceptedAnswer": {"@type": "Answer", "text": "RLHF 三步：SFT 打底 → 用人類偏好比較訓練獎勵模型 r(x,y) → 用 PPO 最佳化策略 π，最大化 r 並減去 KL(π‖π_ref) 懲罰；裁剪（clip）與 KL 係數一起控制每步更新幅度。KL 項防止策略為了刷分而輸出退化文字，同時保留預訓練能力。"}}]}</script></head>
@@ -65,7 +65,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>RLHF 三步：SFT 打底 → 用人類偏好比較訓練獎勵模型 r(x,y) → 用 PPO 最佳化策略 π，最大化 r 並減去 KL(π‖π_ref) 懲罰；裁剪（clip）與 KL 係數一起控制每步更新幅度。KL 項防止策略為了刷分而輸出退化文字，同時保留預訓練能力。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>RLHF 三步：SFT 打底 → 用人類偏好比較訓練獎勵模型 r(x,y) → 用 PPO 最佳化策略 π，最大化 r 並減去 KL(π‖π_ref) 懲罰；裁剪（clip）與 KL 係數一起控制每步更新幅度。KL 項防止策略為了刷分而輸出退化文字，同時保留預訓練能力。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>三段各自學什麼</h3><p>SFT 把「按指令作答」的格式與基礎能力裝進去，偏好資料只提供同一 prompt 內的排序訊號，PPO 才真正最佳化期望獎勵。三段資料分佈要接近：SFT 全是短答、偏好資料全是長文時，策略先被拉長再被 KL 拽回，獎勵與 KL 會來回震盪。更隱蔽的是 SFT 只覆蓋單輪、偏好資料卻是多輪，PPO 會把多輪的禮貌套話遷移到單輪上。</p><h3>獎勵模型為何失真</h3><p>獎勵模型是在 SFT 策略的分佈上訓練的，PPO 一旦把策略推離該分佈，RM 給出的分數就是外推，策略會去鑽外推區的空子。所以 RM 要隨策略迭代重訓，並用留出 prompt 監控它與人工評分的相關性，而不是隻看訓練 loss。最省的做法是每輪 RL 用新策略取樣一批比較資料，人工只標其中分歧大的部分。</p><h3>四個模型與視訊記憶體</h3><p>視訊記憶體裡同時放策略、參考、獎勵、價值四個模型：參考只做前向，可用低精度甚至放 CPU；價值網路與策略同規模，是最大開銷。常見做法是共享主幹、把 value head 掛在策略上，或用 GRPO 這類無 critic 的方法直接把這份視訊記憶體省掉。代價是參考模型的前向也要算力，長序列時它佔總計算的比例並不低。</p><h3>KL 與裁剪的取捨</h3><p>KL 係數大，策略保守、學得慢但不容易退化；係數小則獎勵佔主導，容易出現囉嗦與堆砌關鍵詞。裁剪限制單步策略比率，防止一次更新把分佈推太遠；訓練中還要看 KL 是否自適到目標值、entropy 是否驟降。二者要一起調：只調 KL 不調裁剪，更新仍可能在單步內過沖。實踐中先固定裁剪範圍，再用 KL 自適應控制偏離；裁剪過窄會讓有效學習率驟降，表現為獎勵長時間不動。</p><h3>上線前看什麼</h3><p>只看 reward 曲線會漏掉真實退化：要同時看留出集的人類偏好勝率、長度分佈、拒答率與通用能力抽測。若獎勵漲而勝率不漲、長度持續膨脹，基本可判定為獎勵駭客，應換更可驗證的獎勵或加長度歸一化。驗收還應包含一組對抗 prompt，專門檢驗模型是否學會討好式作答。同時要留一版舊模型的輸出做盲評對照，避免「都差不多」的錯覺。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>獎勵模型通常在 SFT 模型上用 pairwise loss：-log σ(r(chosen) - r(rejected))，資料是同一 prompt 的多條排序。</li><li>PPO 目標：E[r(x,y)] - β·KL(π‖π_ref)，還要用 GAE 估優勢、clip 比率限制更新幅度。</li><li>四個模型同時在視訊記憶體裡：策略、參考、獎勵、價值；視訊記憶體約為 SFT 的 3–4 倍，取決於 critic 與獎勵模型的規模。</li><li>失敗模式：獎勵駭客、長度偏置（獎勵模型偏好長答案）、KL 坍塌或發散。</li></ul><pre><code>max_π E_{x~D, y~π(·|x)} [ r(x,y) - β·KL(π(y|x) ‖ π_ref(y|x)) ]</code></pre></div></details>
@@ -107,6 +107,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

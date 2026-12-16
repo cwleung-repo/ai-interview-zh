@@ -8,8 +8,8 @@
 <meta name="description" content="工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 schema？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 schema？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 schema？", "acceptedAnswer": {"@type": "Answer", "text": "當工具多到模型選錯、或 schema 撐爆上下文時就算太多——經驗上單次可見工具超過 20–30 個，選擇準確率明顯下降。設計上要：名字動詞開頭、描述寫清何時用/不用、引數少而扁平、返回結果精簡且結構化、按任務動態裁剪工具集。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>當工具多到模型選錯、或 schema 撐爆上下文時就算太多——經驗上單次可見工具超過 20–30 個，選擇準確率明顯下降。設計上要：名字動詞開頭、描述寫清何時用/不用、引數少而扁平、返回結果精簡且結構化、按任務動態裁剪工具集。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>當工具多到模型選錯、或 schema 撐爆上下文時就算太多——經驗上單次可見工具超過 20–30 個，選擇準確率明顯下降。設計上要：名字動詞開頭、描述寫清何時用/不用、引數少而扁平、返回結果精簡且結構化、按任務動態裁剪工具集。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先認症狀</h3><p>工具太多有兩個可觀測症狀：模型選錯工具的比例上升，以及工具 schema 本身佔掉大量上下文。Anthropic 文件的經驗拐點是 30–50 個可見工具，且隨模型與工具相似度變化；二三十不是硬閾值。判斷標準不是數量，而是模型能否穩定區分每個工具的適用場景；兩個工具描述讀起來像同義詞時，問題就已經存在。</p><h3>名字與描述</h3><p>名字用動詞開頭、說明動作物件，比如查訂單、改地址，而不是籠統的訂單服務。描述要寫清何時用、何時不要用，並給一個反例，因為模型最容易犯的錯是把相似工具混用。同一個動作只保留一個入口，別名工具會讓選擇更難，模型分不清該走哪一個。描述過長同樣有害，關鍵約束要放前面，否則模型只記住最後一句。</p><h3>引數要少而扁</h3><p>引數越多、巢狀越深，模型填錯的可能越大；必填項只保留真正必需的，其餘給預設值。取值範圍用列舉和區間約束，不要留自由文字，否則模型會自己發明取值。讓模型在引數裡傳自然語言指令是設計錯誤，那應該拆成獨立工具。一個引數同時承擔兩種含義，呼叫側就無法做精確校驗，出錯時也給不出可操作的提示。</p><h3>返回也要設計</h3><p>返回給模型的內容要精簡、結構化、可繼續推理：只給需要的欄位，長列表分頁，錯誤資訊可操作。把整個 API 響應原樣回傳會擠佔上下文並引入無關噪聲，模型還可能拿錯欄位。欄位名要穩定，改名字等於讓模型重新學一遍，舊提示裡的引用也會全部失效。欄位順序同樣不該承載語義，否則換一版序列化就全錯。</p><h3>規模化靠分層</h3><p>工具多到無法扁平展示時，先讓模型選工具組，再暴露組內工具；或按角色和任務動態裁剪可見集合。另一種思路是讓模型生成程式碼呼叫 SDK，把幾十個介面壓成一個程式設計動作，但需要沙箱與權限約束。分層會多一次選擇，所以組的劃分要跟使用者意圖對齊，而不是跟團隊組織架構對齊，否則模型第一跳就會選錯組。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>一個工具只做一件事；把“查詢+修改”合成一個工具會讓模型誤用。</li><li>描述裡給正例和反例（“僅在使用者要取消訂單時使用，不要用於查詢狀態”）。</li><li>引數用 enum/範圍約束，避免自由文字；必填項越少越好。</li><li>工具多時用分層/檢索：先讓模型選工具組，再暴露組內工具；或按角色配置工具白名單。</li></ul></div></details>
@@ -95,6 +95,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

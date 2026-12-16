@@ -8,8 +8,8 @@
 <meta name="description" content="比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？", "acceptedAnswer": {"@type": "Answer", "text": "張量並行切矩陣、走 NVLink，適合節點內；流水線並行切層、跨節點，有氣泡；資料並行複製模型、同步梯度，最外層；序列並行切序列維，配合長上下文；專家並行切 MoE 專家，靠 all-to-all。真實訓練是 TP×PP×DP（×EP）的組合。"}}]}</script></head>
@@ -86,7 +86,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>張量並行切矩陣、走 NVLink，適合節點內；流水線並行切層、跨節點，有氣泡；資料並行複製模型、同步梯度，最外層；序列並行切序列維，配合長上下文；專家並行切 MoE 專家，靠 all-to-all。真實訓練是 TP×PP×DP（×EP）的組合。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>張量並行切矩陣、走 NVLink，適合節點內；流水線並行切層、跨節點，有氣泡；資料並行複製模型、同步梯度，最外層；序列並行切序列維，配合長上下文；專家並行切 MoE 專家，靠 all-to-all。真實訓練是 TP×PP×DP（×EP）的組合。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>四種並行切什麼</h3><p>TP 切每層的矩陣，PP 切層、按階段流水，DP 複製模型、切資料，EP 切 MoE 專家；序列並行（SP）切 LayerNorm/dropout 的序列維啟用，主要省啟用視訊記憶體，長上下文要靠上下文並行（CP）/Ring Attention 切整段序列與注意力。每種並行對應不同的通訊原語，也就對應不同的拓撲約束。</p><h3>通訊量決定拓撲</h3><p>TP 每層要做兩次 all-reduce，通訊量與啟用大小成正比，所以必須留在 NVLink 域內，通常不超過單機 8 卡；PP 只在階段邊界傳啟用，跨節點可接受，代價是氣泡；DP 的梯度 all-reduce 可用 ZeRO 分片降低。通訊量決定了哪種並行能跨機。</p><h3>氣泡怎麼壓</h3><p>PP 的氣泡來自流水填充與排空，微批越多氣泡佔比越小；1F1B 讓前向與反向交錯，interleaved 1F1B 再把每個 rank 的層切成多段，氣泡進一步下降，但通訊次數上升。微批數太少時，PP 的利用率會非常難看，甚至不如單卡。所以 interleaved 是用通訊換氣泡。</p><h3>組合順序與邊界</h3><p>常見做法是節點內 TP、節點間 PP、最外層 DP：先讓單層放得下，再讓層數鋪開，最後用資料並行擴吞吐。長上下文再加序列或上下文並行，MoE 再加專家並行；每加一種並行，都要重新算通訊預算，否則某一段會成為瓶頸。拓撲規劃錯了，加卡也不會變快。</p><h3>失敗模式</h3><p>TP 跨節點走乙太網，all-reduce 直接吃掉大部分時間；PP 微批數太少，氣泡比計算還長；DP 規模超過臨界點後梯度同步時間超過前向；ZeRO-3 與 PP 組合時引數排程與啟用峰值錯配，出現 OOM。並行度不是越大越好，超過臨界點後吞吐會下降。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>TP 通訊量最大，一般 ≤8（單機 NVLink 域）；PP 通訊少但有 bubble，用 interleaved/1F1B 緩解；DP 通訊是梯度 all-reduce，可用 ZeRO/FSDP 分片。</li><li>選擇順序：先讓單層放得下（TP），再讓模型層數鋪開（PP），最後用 DP 擴吞吐。</li><li>序列/上下文並行（SP/CP，含 Ring Attention）在長上下文時把序列切到多卡，避免單卡啟用爆炸。</li><li>EP 用於 MoE，專家放不同卡，需要高速 all-to-all；通訊規劃不好會成為瓶頸。</li></ul></div></details>
@@ -127,6 +127,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

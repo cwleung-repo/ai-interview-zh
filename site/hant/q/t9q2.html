@@ -8,8 +8,8 @@
 <meta name="description" content="實現一個 KV 快取和單步解碼。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現一個 KV 快取和單步解碼。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現一個 KV 快取和單步解碼。", "acceptedAnswer": {"@type": "Answer", "text": "KV 快取就是一個按層儲存的 K/V 張量，decode 時把新 token 的 K/V 追加進去，Q 只有當前 token，注意力對全部歷史 K/V 計算。關鍵是位置索引與快取長度要對齊。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>KV 快取就是一個按層儲存的 K/V 張量，decode 時把新 token 的 K/V 追加進去，Q 只有當前 token，注意力對全部歷史 K/V 計算。關鍵是位置索引與快取長度要對齊。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>KV 快取就是一個按層儲存的 K/V 張量，decode 時把新 token 的 K/V 追加進去，Q 只有當前 token，注意力對全部歷史 K/V 計算。關鍵是位置索引與快取長度要對齊。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>快取佈局</h3><p>每層存 K 與 V 兩份張量，形狀 <code>[B, H_kv, L_max, dh]</code>，另用一個 length 指標記錄已寫入位置，而不是靠張量 shape 推斷。prefill 一次寫入 T 個位置並算完整段 logits，decode 每次寫第 length 位、只取最後一位的 logits 取樣。</p><h3>單步解碼</h3><p>decode 輸入只有新 token，<code>x[:, -1:]</code>，Q 長度為 1，注意力對快取裡的全部歷史 K/V 計算，causal mask 退化成全部可見。位置編碼必須用絕對位置 length，不能從 0 重新開始，否則 RoPE 會把新 token 當成句首，輸出立刻跑偏。</p><h3>為什麼必須快取</h3><p>不快取的話每生成一個 token 都要重算整段字首的 K/V，單步複雜度從 O(T) 變成 O(T²)，整段生成到 O(T³)。快取複用歷史 K/V，代價是視訊記憶體：<code>2 · L · H_kv · dh · B · 層數</code> 個元素，長上下文時比模型權重還大。</p><h3>批處理與分頁</h3><p>一個 batch 內序列長度不同：要麼 padding 加 attention mask，要麼用 PagedAttention 把快取切成固定 block 按需分配。變長批次要顯式傳每個序列的位置索引，別讓 kernel 自己從 shape 猜，這是最常見的 off-by-one 來源。</p><h3>邊界情況</h3><p>beam search 要按 beam 複製快取；批次生成結束要釋放 block，否則視訊記憶體碎片化，長跑之後吞吐會莫名下降。快取可量化到 fp8 或 int8 省頻寬：K 對量化更敏感（誤差進入 attention logit 會被放大），V 相對耐受；生產上常見 K/V 都 FP8 加校準 scale，或 K8/V4，優先保 K 精度。同一 system prompt 可用字首快取共享，需要引用計數管理共享塊。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>prefill：一次寫入 T 個位置的 K/V；decode：寫入第 T 個位置並只取最後一位輸出。</li><li>快取形狀 [B, H_kv, max_len, dh]，用 length 指標記錄有效長度。</li><li>取樣後把新 token 再喂回去，形成自迴歸迴圈。</li><li>真實實現要處理 block 分配（PagedAttention）、批次內不同長度與搶佔。</li></ul><pre><code>for step in range(max_new):
@@ -99,6 +99,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

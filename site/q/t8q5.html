@@ -8,8 +8,8 @@
 <meta name="description" content="设计一个文档智能流水线：输入扫描版 PDF，输出结构化字段，规模 1000 万文档。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个文档智能流水线：输入扫描版 PDF，输出结构化字段，规模 1000 万文档。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个文档智能流水线：输入扫描版 PDF，输出结构化字段，规模 1000 万文档。", "acceptedAnswer": {"@type": "Answer", "text": "流水线：PDF 解析（版面分析 + OCR）→ 区域分类（表/图/正文/印章）→ 字段抽取（结构化 schema + LLM/规则）→ 校验（跨字段一致性、金额合计）→ 人工复核队列 → 落库。10M 规模靠批处理、去重、增量与失败重试。"}}]}</script></head>
@@ -65,7 +65,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>流水线：PDF 解析（版面分析 + OCR）→ 区域分类（表/图/正文/印章）→ 字段抽取（结构化 schema + LLM/规则）→ 校验（跨字段一致性、金额合计）→ 人工复核队列 → 落库。10M 规模靠批处理、去重、增量与失败重试。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>流水线：PDF 解析（版面分析 + OCR）→ 区域分类（表/图/正文/印章）→ 字段抽取（结构化 schema + LLM/规则）→ 校验（跨字段一致性、金额合计）→ 人工复核队列 → 落库。10M 规模靠批处理、去重、增量与失败重试。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>解析与版面</h3><p>扫描件先做图像增强，去噪、纠偏、去阴影，再做版面分析：分出正文、表格、图、印章、页眉页脚，按区域类型分别处理。OCR 只跑需要文字的区域，表格单独走结构还原，行列线检测加合并单元格，别指望 OCR 直接吐出可用的表格。解析失败的页要留原图与区域坐标，方便人工比对而不是重跑整批。</p><h3>字段抽取</h3><p>为每类文档定义 schema：字段名、类型、是否必填、取值范围；抽取时把 schema 与版面文本一起给模型，输出带原文位置的 JSON。不同模板走不同抽取器，先用文档分类路由再决定 prompt 与规则，一个 prompt 打天下会在版式变化时整批失效。</p><h3>校验</h3><p>机器校验比模型自信更可靠：金额合计等于明细之和、日期先后合理、税号校验位、跨页字段一致。校验不过的字段降置信度进人审，而不是直接丢弃；置信度要按字段校准，模型自报的概率通常偏乐观，拿它当阈值会漏掉大量错值。阈值按字段分别定，金额与日期的宽容度本来就不一样。</p><h3>人审闭环</h3><p>复核界面把原图区域高亮，审核员只确认有争议的字段，一次点击完成；复核结果回流成标注，用于微调抽取器与校准阈值。人审吞吐是瓶颈，所以哪些字段值得人看也要做成模型决策，否则所有低置信字段都涌进队列，等于没筛。队列要能看到每类字段的积压量与平均处理时长，才知道瓶颈在哪。</p><h3>规模与运维</h3><p>千万级文档按文件哈希去重，任务队列分片、幂等、断点续跑；按页计成本与限流，单页重试三次后进死信队列，不阻塞整批。增量按源系统变更拉取，全量重建要能灰度切换，避免一次性重跑打爆配额与下游库。重跑前先在小样本上 dry run，确认下游 schema 兼容再放开。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>先做文档分类与路由，不同模板走不同抽取器，别用一个 prompt 打天下。</li><li>表格用专用模型/库抽取，保留单元格坐标；扫描件质量差时先做图像增强。</li><li>置信度低的字段进入人工复核，复核结果回流做训练数据。</li><li>吞吐：按页计费与限流，任务队列 + 幂等 + 断点续跑。</li></ul></div></details>
@@ -106,6 +106,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

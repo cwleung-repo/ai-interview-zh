@@ -8,8 +8,8 @@
 <meta name="description" content="設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。", "acceptedAnswer": {"@type": "Answer", "text": "迴歸門禁 = 固定評估集 + 明確閾值 + 自動跑批 + 人工複核。每次 prompt/模型/檢索改動跑同一套離線評估（任務準確率、忠實度、安全、延遲、成本），任何一項跌破閾值就阻斷；再做小流量灰度，對比線上指標後才全量。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>迴歸門禁 = 固定評估集 + 明確閾值 + 自動跑批 + 人工複核。每次 prompt/模型/檢索改動跑同一套離線評估（任務準確率、忠實度、安全、延遲、成本），任何一項跌破閾值就阻斷；再做小流量灰度，對比線上指標後才全量。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>迴歸門禁 = 固定評估集 + 明確閾值 + 自動跑批 + 人工複核。每次 prompt/模型/檢索改動跑同一套離線評估（任務準確率、忠實度、安全、延遲、成本），任何一項跌破閾值就阻斷；再做小流量灰度，對比線上指標後才全量。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>門禁的組成</h3><p>固定評估集、明確閾值、自動跑批、人工複核，四件缺一不可。評估集分層覆蓋核心任務、邊界與對抗樣本、歷史事故用例；閾值按業務定，並區分「必須不降」與「允許波動」。只設一個總分閾值，等於預設所有任務同等重要。閾值要寫進配置檔案並納入評審，臨時調低就等於取消門禁；閾值評審要有記錄，誰改的、為什麼改都要留痕。</p><h3>配對比較而非均分</h3><p>同一批樣本上新舊版本逐條比較，逐條二元結果用 McNemar；連續評委分用配對 bootstrap/置換檢驗（或 Wilcoxon），並報效應量與置信區間，比看兩個總分更可靠。總分持平可能是一邊漲一邊跌，必須輸出逐條 diff 報告。報告要能點開每條樣本，否則沒人會認真看。差異還要按任務族聚合，避免個別長尾樣本主導結論；顯著性檢驗的前提是樣本同分布，跨版本換題後不再成立。</p><h3>降方差</h3><p>生成有隨機性，評估本身會 flaky：固定溫度與解碼策略、多次取樣取聚合、快取評委結果，並記錄每次執行的模型與 prompt 版本。flaky 的門禁最終會被團隊繞過，繞過之後就沒有門禁了。先把方差測出來，再定閾值，否則閾值只是拍腦袋。評委快取要按樣本與 rubric 版本雙鍵，避免錯用舊結果。</p><h3>灰度與線上指標</h3><p>離線過關後先小流量灰度，把解決率、追問與投訴、p95 延遲與成本放在一起看；線上與離線不一致時以線上為準，並把失敗樣本回流進評估集。灰度要按使用者雜湊分流，避免同一使用者體驗兩版。灰度比例與觀察期要事先寫清，否則會變成憑感覺放量；同時提前定好回滾條件，觸線就立刻切回。</p><h3>門禁的自我腐化</h3><p>反覆針對同一評估集調 prompt，評估集就變成了訓練集，分數漲而泛化不漲。要留一份不參與調優的盲測集，並定期換題、加新事故用例。所有權也要分清：做迭代的人不應有權修改閾值。門禁報告要長期存檔，才能看出標準是不是在悄悄放鬆；同時記錄每次閾值調整的理由，否則門禁會變成事後追認的工具。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>評估集要覆蓋：核心任務、邊界/對抗樣本、歷史事故迴歸用例。</li><li>閾值按業務定，並區分“必須不降”和“允許波動”；用置信區間而不是單點。</li><li>把評估跑進 CI，輸出 diff 報告（哪條變好/變壞），而不是一個總分。</li><li>灰度階段看真實指標：任務成功率、追問率、投訴率、p95 延遲。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

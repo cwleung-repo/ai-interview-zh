@@ -8,8 +8,8 @@
 <meta name="description" content="設計一個會議助手：錄音、說話人分離、摘要、待辦事項、整合。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個會議助手：錄音、說話人分離、摘要、待辦事項、整合。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個會議助手：錄音、說話人分離、摘要、待辦事項、整合。", "acceptedAnswer": {"@type": "Answer", "text": "會議助手 = 採集（多軌音訊）→ ASR + 說話人分離 → 對齊與角色歸屬 → 分段摘要 + 待辦抽取 → 與日曆/文件/IM 整合。核心挑戰是長音訊、重疊說話、專有名詞，以及“誰承諾了什麼”的歸屬準確性。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展開簡短答案</summary><div class="iv-answer-body"><p>會議助手 = 採集（多軌音訊）→ ASR + 說話人分離 → 對齊與角色歸屬 → 分段摘要 + 待辦抽取 → 與日曆/文件/IM 整合。核心挑戰是長音訊、重疊說話、專有名詞，以及“誰承諾了什麼”的歸屬準確性。</p></div></details>
+<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>會議助手 = 採集（多軌音訊）→ ASR + 說話人分離 → 對齊與角色歸屬 → 分段摘要 + 待辦抽取 → 與日曆/文件/IM 整合。核心挑戰是長音訊、重疊說話、專有名詞，以及“誰承諾了什麼”的歸屬準確性。</p></div></details>
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>採集與 ASR</h3><p>優先每人一路音軌，混音單軌再靠 diarization 分離，前者在重疊說話時準確率高得多。ASR 要帶時間戳與熱詞表，參會人姓名、專案名、縮寫提前從議程與參會人列表注入，否則專有名詞一路錯到底，整份紀要直接不可用。識別結果要保留詞級置信度，低置信段落單獨標註。</p><h3>說話人歸屬</h3><p>把聲紋聚類結果與日曆參會人對齊，再用誰在回應誰的對話結構修正；短句和笑聲容易聚錯，要按 turn 邊界合併。歸屬一錯待辦的 owner 就錯，這比摘要寫得差嚴重得多，所以低置信度的句子寧可標未知，也不要硬指給某個人。跨語言會議用多語種聲紋嵌入即可；語種識別只用於 ASR 路由，不是聚類前提，硬做 LID 反而可能把雙語說話人拆開。</p><h3>分層摘要</h3><p>長會議不能一次餵給模型：先按話題分段做段內摘要，再把段摘要滾動合併成全域性紀要，最後單獨生成決議與待辦。分段邊界用話題切換與靜默時長檢測，硬按時間切會把一個議題劈成兩半，後半段摘要缺前提，讀起來全是代詞。分段結果保留原文引用與時間範圍，摘要出錯時能回跳核對。</p><h3>待辦與整合</h3><p>待辦必須帶 owner、deadline、原文引用與時間戳，寫進任務系統前讓人確認；deadline 常是相對時間，下週三前要用會議日期換算成絕對日期，還要處理時區。整合到日曆、文件與 IM 時，權限沿用會議本身的可見範圍，不要預設全員可見。</p><h3>隱私與合規</h3><p>錄音要事先取得參會人同意，支援中途退出即停止對該音軌的處理與儲存；儲存加密、按區域落盤、按策略自動刪除。會議內容是高敏資料，檢索與摘要日誌不能留原文，否則一次合規審計就能讓整個產品下線。保留策略要按文件分類分級，法務與人事會議的預設保留期應更短。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>多軌（每人一路）比單軌混音好處理；單軌靠 diarization。</li><li>摘要分層：先分段摘要，再滾動彙總，避免超長上下文丟失細節。</li><li>待辦要帶 owner + deadline + 原文引用，方便核對。</li><li>隱私：錄音加密、保留策略、參會人同意、以及區域化儲存。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

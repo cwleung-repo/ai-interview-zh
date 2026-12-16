@@ -8,8 +8,8 @@
 <meta name="description" content="讲讲 LLM 应用的 OWASP Top 10，以及哪些在实践中真的会造成危害。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "讲讲 LLM 应用的 OWASP Top 10，以及哪些在实践中真的会造成危害。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "讲讲 LLM 应用的 OWASP Top 10，以及哪些在实践中真的会造成危害。", "acceptedAnswer": {"@type": "Answer", "text": "OWASP LLM Top 10（2025）大致是：提示注入、敏感信息泄露、供应链、数据与模型投毒、不当输出处理、过度代理权限、系统提示泄露、向量与嵌入弱点、错误信息、无边界资源消耗。实践中最常造成真实危害的是提示注入 + 过度权限、以及输出未净化导致的 XSS/SSRF。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>OWASP LLM Top 10（2025）大致是：提示注入、敏感信息泄露、供应链、数据与模型投毒、不当输出处理、过度代理权限、系统提示泄露、向量与嵌入弱点、错误信息、无边界资源消耗。实践中最常造成真实危害的是提示注入 + 过度权限、以及输出未净化导致的 XSS/SSRF。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>OWASP LLM Top 10（2025）大致是：提示注入、敏感信息泄露、供应链、数据与模型投毒、不当输出处理、过度代理权限、系统提示泄露、向量与嵌入弱点、错误信息、无边界资源消耗。实践中最常造成真实危害的是提示注入 + 过度权限、以及输出未净化导致的 XSS/SSRF。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先排序再背清单</h3><p>OWASP LLM Top 10 是分类框架，不是检查表。答题时按“影响 × 可能性”排序：提示注入叠加过度代理、输出未净化、供应链、敏感信息泄露通常排在最前，因为它们已经在真实产品里造成过事故。顺序比完整性重要，能把清单讲成优先级，才说明你参加过上线评审。</p><h3>组合风险最致命</h3><p>单条往往可控，组合起来才出事：能读邮件加能发 HTTP 请求等于数据外泄通道；能检索外部网页加能调用写接口等于间接注入落地。评估时要看权限的组合矩阵，而不是逐条打勾。这张矩阵画不出来，通常说明权限边界本来就没有设计过，只是靠流程里的默契在维持。</p><h3>每条配一个可测控制</h3><p>注入对应指令层级与工具白名单；敏感信息泄露对应输入最小化与日志写入前脱敏；供应链对应依赖锁定、SBOM 与模型来源校验；不当输出处理对应按上下文编码与参数化查询；无边界消耗对应 token、步数与并发配额。控制必须能被测试验证，否则只是一段文档。这一条在评审里最容易被追问到具体配置与责任人。</p><h3>常被低估的两项</h3><p>系统提示泄露本身危害有限，但它暴露护栏逻辑与内部工具名，等于给攻击者一张地图，后续攻击可以精准绕开。向量与嵌入弱点包括跨租户检索串数据与嵌入反演，必须在索引层做租户隔离与字段过滤。这两项在检查表里权重低，出事时却最难收场，也最难向业务方解释。</p><h3>答题结构</h3><p>一句威胁模型、三条最高优先级风险、每条的控制与验证方法，最后说残余风险怎么监控。这个结构比把十个英文条目念一遍更能体现判断力，也能自然带出你实际卡过的上线取舍。面试官追问时，你答的是为什么这样排、代价是什么，而不是背下来的英文名词与教科书定义。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>过度代理（excessive agency）常和注入组合：能读邮件 + 能发请求 = 数据外泄。</li><li>不当输出处理：把模型输出直接拼进 SQL/HTML/shell，等于把 LLM 变成注入入口。</li><li>无边界消耗：没有 token/步数上限，被刷或死循环会直接烧钱。</li><li>答题时按“影响 × 可能性”排序，并给出对应控制，而不是背清单。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>

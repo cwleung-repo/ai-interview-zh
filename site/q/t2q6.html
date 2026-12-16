@@ -8,8 +8,8 @@
 <meta name="description" content="嵌入检索中的语义漂移(semantic drift)由什么引起？如何检测？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
-<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/site.css?v=8663b7c371">
+<link rel="stylesheet" href="../assets/qfig.css?v=8663b7c371">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "嵌入检索中的语义漂移(semantic drift)由什么引起？如何检测？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "嵌入检索中的语义漂移(semantic drift)由什么引起？如何检测？", "acceptedAnswer": {"@type": "Answer", "text": "语义漂移指嵌入空间里“看起来近但语义无关”的匹配，常见成因是领域语料与嵌入模型训练分布不匹配、长文档被截断、多语言混用、以及模型版本升级。检测靠人工标注的困难负样本、分桶召回率监控和嵌入分布漂移指标。"}}]}</script></head>
@@ -53,7 +53,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>语义漂移指嵌入空间里“看起来近但语义无关”的匹配，常见成因是领域语料与嵌入模型训练分布不匹配、长文档被截断、多语言混用、以及模型版本升级。检测靠人工标注的困难负样本、分桶召回率监控和嵌入分布漂移指标。</p></div></details>
+<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>语义漂移指嵌入空间里“看起来近但语义无关”的匹配，常见成因是领域语料与嵌入模型训练分布不匹配、长文档被截断、多语言混用、以及模型版本升级。检测靠人工标注的困难负样本、分桶召回率监控和嵌入分布漂移指标。</p></div></details>
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>近邻不等于相关</h3><p>嵌入空间里的距离只表示在训练分布下语义相近，不表示对当前任务有用。语义漂移就是这种错位：查询和文档向量很近，但文档答的不是这个问题。它通常不是模型坏了，而是语料分布和模型的训练分布对不上，所以换更大的模型往往也修不好，它更像数据与索引的问题，而不是模型容量问题。</p><h3>几个常见成因</h3><p>领域术语被模型当成通用词、长文档被截断后池化成一个大杂烩向量、多语言混在同一个索引、以及嵌入模型悄悄升级，都会造成漂移。最隐蔽的是长文档：一段里讲了五个主题，平均后的向量和任何一个主题都不接近，检索时既可能命中也可能完全不命中，表现为随机性。查询侧缺限定词同样会让向量落到宽泛区域。</p><h3>怎么发现</h3><p>离线靠困难负样本集：专门收集高分但不相关的配对，看新模型是否把它们压下去。线上按 query 类型分桶监控 recall、零结果率、引用点击率，再监控嵌入均值与协方差的变化。失败案例聚类常能直接暴露是哪一类语义被混淆，比看总均值有效得多，也能直接变成新的困难负样本。</p><h3>怎么缓解</h3><p>短期用混合检索和重排纠偏，让词面信号把跑偏的语义拉回来。中期做领域对比学习微调，用困难负样本训练，并保留通用集防退化。也可以按语言、产品线分索引，减少一个空间里塞太多主题。查询侧做实体扩展能补上缺失的限定词，这是最便宜的一招，不需要重训模型。</p><h3>版本要当变更管理</h3><p>换嵌入模型等于换整个向量空间，旧索引和新查询不可混用，必须全量重嵌并重跑评估集。稳妥做法是双写影子索引、并行对比一段时间再切流量。很多线上事故就发生在只升了模型没重建索引这种静默变更上，而且现象是相关性突然变差，很难第一时间归因，容易被当成数据问题排查很久。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>典型表现：查询“退款政策”召回“退货物流”，向量很近但答非所问。</li><li>检测：构造 hard negatives 评估集；线上按 query 类型分桶看 recall 与点击率；监控嵌入均值/协方差的漂移。</li><li>缓解：领域微调嵌入模型、加关键词混合检索、用 reranker 纠偏、按语言/领域分索引。</li><li>版本升级要重新跑评估集，嵌入模型换代常是“静默故障”的来源。</li></ul></div></details>
@@ -94,6 +94,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=41b3f00070" defer></script>
+<script src="../assets/site.js?v=8663b7c371" defer></script>
 </body>
 </html>
