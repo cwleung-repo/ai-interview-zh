@@ -8,8 +8,8 @@
 <meta name="description" content="在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=83f436d025">
-<link rel="stylesheet" href="../assets/qfig.css?v=83f436d025">
+<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？", "acceptedAnswer": {"@type": "Answer", "text": "FP16 動態範圍小、易溢位；BF16 與 FP32 同指數範圍，訓練首選；FP8（E4M3 權重/啟用、E5M2 梯度）在 H100 上翻倍算力；INT8 需要逐通道 scale；INT4/NF4 一般只壓權重、配 group scale；FP4（NVFP4）靠塊級縮放，精度損失最大但視訊記憶體最省。"}}]}</script></head>
@@ -25,7 +25,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../about.html">關於</a>
 <a class="lang-switch" href="../../q/t1q5.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
@@ -34,21 +34,16 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
-<li aria-current="page">在推理服務中比較 FP16、BF16、FP8、INT8…</li></ol></nav>
+<li aria-current="page">本題</li></ol></nav>
 <h1 class="q-title q-long">在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答題要點</span>
-<span class="iv-min">5 家公司出現</span>
+<span class="iv-min">出現於 5 家公司</span>
 <span class="iv-min">1 條原文答案</span>
 </p>
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服務與 GPU 效能</a></p>
+<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
 </header>
-
-<section class="iv-prompt" aria-labelledby="prompt">
-<h2 id="prompt" class="iv-label">題目</h2>
-<div class="iv-prompt-body"><p>在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？</p></div>
-<p class="iv-try">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
-</section>
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
@@ -139,9 +134,9 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre></div></
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-15 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=83f436d025" defer></script>
+<script src="../assets/site.js?v=41b3f00070" defer></script>
 </body>
 </html>

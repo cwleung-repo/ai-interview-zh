@@ -745,7 +745,7 @@ a.iv-tag:hover {
   padding-top: 10px;
   border-top: 1px dashed var(--rule-soft);
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.86rem;
   color: var(--ink-soft);
 }
 
@@ -1728,4 +1728,25 @@ pre code { font-size: 1em; }
   details > .iv-answer-body, details > .q-answer-body { display: block !important; }
   .iv-answer, .q-answer { border-color: #bbb; background: #fff; }
   html, body { background: #fff !important; }
+}
+
+/* Collapsed full index: keeps the homepage readable on mobile. */
+.iv-all { border-top: 1px solid var(--ink); }
+.iv-all summary {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; padding: 14px 0; cursor: pointer;
+  font-family: var(--font-mono); font-size: .92rem; letter-spacing: .01em;
+  list-style: none;
+}
+.iv-all summary::-webkit-details-marker { display: none; }
+.iv-all summary::after { content: "展开 ↓"; color: var(--ink-mute); font-size: .76rem; }
+.iv-all[open] summary::after { content: "收起 ↑"; }
+.iv-all[open] summary { border-bottom: 1px solid var(--ink); margin-bottom: 0; }
+.theme-toggle span { font-size: 1.05rem; line-height: 1; }
+@media (max-width: 640px) {
+  .logo { font-size: 1rem; }
+  .header-nav a { min-width: 44px; justify-content: center; padding: 0 4px; }
+}
+@media (max-width: 640px) {
+  .header-nav a[href$="index.html"] { display: none; }
 }

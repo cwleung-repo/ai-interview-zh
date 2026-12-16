@@ -9,7 +9,7 @@
     var icon = document.getElementById("themeIcon");
     if (!icon) return;
     var light = root.getAttribute("data-theme") === "light";
-    icon.textContent = light ? "N" : "D";
+    icon.textContent = light ? "☾" : "☀";
     var btn = document.getElementById("themeToggle");
     if (btn) btn.setAttribute("aria-label", light ? "切换到暗色主题" : "切换到亮色主题");
   }
@@ -34,6 +34,7 @@
   var countEl = document.getElementById("filterCount");
   var chips = Array.prototype.slice.call(document.querySelectorAll("input[name='cat']"));
   var groups = Array.prototype.slice.call(document.querySelectorAll("[data-group-block]"));
+  var allDetails = document.querySelector(".iv-all");
 
   function activeCat() {
     for (var i = 0; i < chips.length; i++) if (chips[i].checked) return chips[i].value;
@@ -44,6 +45,7 @@
     var q = (input && input.value ? input.value : "").trim().toLowerCase();
     var cat = activeCat();
     var shown = 0;
+    if (allDetails && q) allDetails.open = true;
     items.forEach(function (el) {
       var hay = (el.getAttribute("data-search") || "").toLowerCase();
       var okText = !q || hay.indexOf(q) !== -1;

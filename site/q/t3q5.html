@@ -8,8 +8,8 @@
 <meta name="description" content="多 agent 编排是如何工作的？它在什么时候会崩溃？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=83f436d025">
-<link rel="stylesheet" href="../assets/qfig.css?v=83f436d025">
+<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "多 agent 编排是如何工作的？它在什么时候会崩溃？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "多 agent 编排是如何工作的？它在什么时候会崩溃？", "acceptedAnswer": {"@type": "Answer", "text": "多 agent 通常是一个 orchestrator 拆任务、若干 worker 并行/串行执行、再汇总。它在任务可清晰分解、子任务相互独立、且单 agent 上下文装不下时有效；在需要紧密共享状态、强一致性、或子任务高度耦合时会崩——通信开销和错误传播会吃掉收益。"}}]}</script></head>
@@ -25,7 +25,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../about.html">关于</a>
 <a class="lang-switch" href="../hant/q/t3q5.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
@@ -34,21 +34,16 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t3.html">Agent 与工具调用</a></li>
-<li aria-current="page">多 agent 编排是如何工作的？它在什么时候会崩溃？</li></ol></nav>
+<li aria-current="page">本题</li></ol></nav>
 <h1 class="q-title">多 agent 编排是如何工作的？它在什么时候会崩溃？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
-<span class="iv-min">5 家公司出现</span>
+<span class="iv-min">出现于 5 家公司</span>
 <span class="iv-min">2 条原文答案</span>
 </p>
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t3.html">Agent 与工具调用</a></p>
+<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
-
-<section class="iv-prompt" aria-labelledby="prompt">
-<h2 id="prompt" class="iv-label">题目</h2>
-<div class="iv-prompt-body"><p>多 agent 编排是如何工作的？它在什么时候会崩溃？</p></div>
-<p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
-</section>
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
@@ -97,9 +92,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=83f436d025" defer></script>
+<script src="../assets/site.js?v=41b3f00070" defer></script>
 </body>
 </html>

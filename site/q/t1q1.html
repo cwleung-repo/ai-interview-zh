@@ -8,8 +8,8 @@
 <meta name="description" content="什么是连续批处理(在途批处理)？它为什么取代了静态批处理？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=83f436d025">
-<link rel="stylesheet" href="../assets/qfig.css?v=83f436d025">
+<link rel="stylesheet" href="../assets/site.css?v=41b3f00070">
+<link rel="stylesheet" href="../assets/qfig.css?v=41b3f00070">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是连续批处理(在途批处理)？它为什么取代了静态批处理？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是连续批处理(在途批处理)？它为什么取代了静态批处理？", "acceptedAnswer": {"@type": "Answer", "text": "连续批处理在每一步 decode 时重新组批：谁生成完就立刻退出、新请求立刻补位，而不是等整批结束。它取代静态批处理，因为静态批要等最长序列、还要为 padding 浪费算力，GPU 利用率低、尾延迟差。"}}]}</script></head>
@@ -25,7 +25,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../about.html">关于</a>
 <a class="lang-switch" href="../hant/q/t1q1.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
@@ -34,21 +34,16 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t1.html">推理服务与 GPU 性能</a></li>
-<li aria-current="page">什么是连续批处理(在途批处理)？它为什么取代了静态批处理？</li></ol></nav>
+<li aria-current="page">本题</li></ol></nav>
 <h1 class="q-title">什么是连续批处理(在途批处理)？它为什么取代了静态批处理？</h1>
 <p class="iv-meta">
 <span class="iv-kind">有答题要点</span>
-<span class="iv-min">5 家公司出现</span>
+<span class="iv-min">出现于 5 家公司</span>
 <span class="iv-min">1 条原文答案</span>
 </p>
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服务与 GPU 性能</a></p>
+<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
-
-<section class="iv-prompt" aria-labelledby="prompt">
-<h2 id="prompt" class="iv-label">题目</h2>
-<div class="iv-prompt-body"><p>什么是连续批处理(在途批处理)？它为什么取代了静态批处理？</p></div>
-<p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
-</section>
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
@@ -166,9 +161,9 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-15 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=83f436d025" defer></script>
+<script src="../assets/site.js?v=41b3f00070" defer></script>
 </body>
 </html>

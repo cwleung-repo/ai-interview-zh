@@ -279,7 +279,7 @@ HEADER = """<header class="site-header"><div class="header-inner">
 <a href="{root}labs.html"{cur_labs}>实验</a>
 <a href="{root}about.html"{cur_about}>关于</a>
 <a href="{repo}" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 """
 
@@ -578,8 +578,9 @@ def build_index():
 {''.join(blocks)}
 
 <section class="iv-section" id="all-items" data-group-block>
-<h2 class="iv-label">全部题目（{TOTAL_Q}）</h2>
+<details class="iv-all"><summary>全部题目（{TOTAL_Q}）</summary>
 <ol class="iv-list">{all_items}</ol>
+</details>
 </section>
 
 <section class="iv-section" id="labs-index">
@@ -889,21 +890,16 @@ def build_question(q: Question):
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="{root}index.html">目录</a></li>
 <li><a href="{root}topics/{t['id']}.html">{esc(t['name'])}</a></li>
-<li aria-current="page">{inline(clip(q.text, 34))}</li></ol></nav>
+<li aria-current="page">本题</li></ol></nav>
 <h1 class="q-title{long}">{inline(q.text)}</h1>
 <p class="iv-meta">
 <span class="iv-kind">{'有答题要点' if q.know else '仅有原文链接'}</span>
-<span class="iv-min">{len(q.companies)} 家公司出现</span>
+<span class="iv-min">{f"出现于 {len(q.companies)} 家公司" if q.companies else "未标注公司"}</span>
 <span class="iv-min">{len(q.answers)} 条原文答案</span>
 </p>
 <p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="{root}topics/{t['id']}.html">{esc(t['name'])}</a></p>
+<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
 </header>
-
-<section class="iv-prompt" aria-labelledby="prompt">
-<h2 id="prompt" class="iv-label">题目</h2>
-<div class="iv-prompt-body"><p>{inline(q.text)}</p></div>
-<p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
-</section>
 
 {figure(q)}
 
