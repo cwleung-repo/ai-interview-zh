@@ -51,12 +51,13 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>FP16 动态范围小、易溢出；BF16 与 FP32 同指数范围，训练首选；FP8（E4M3 权重/激活、E5M2 梯度）在 H100 上翻倍算力；INT8 需要逐通道 scale；INT4/NF4 一般只压权重、配 group scale；FP4（NVFP4）靠块级缩放，精度损失最大但显存最省。</p></div></details>
 
 <section class="qviz" data-kind="quant" data-q="t1q5" aria-labelledby="qviz-t1q5">
+
 <h2 id="qviz-t1q5" class="iv-label">交互演示</h2>
 <p class="qviz-sub">改上下文，看不同精度下的权重 + KV 显存。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>压权重与压激活</h3><p>只压权重省的是显存和 decode 的读取字节，几乎线性提速；同时压权重与激活才能用上低精度 tensor core，提速 prefill。把这两者混为一谈，就会出现“量化后显存降了但吞吐没变”的困惑，也会让评测结论互相矛盾。这也是很多量化报告看起来互相矛盾的原因。</p><h3>scale 粒度决定精度</h3><p>per-tensor 一个 scale 最省，但一个离群通道就能毁掉整层；per-channel 和 per-group 把粒度细化到通道或几十个元素一组，代价是反量化时多一次查表。激活侧常用 per-token，SmoothQuant 把激活的离群值迁移到权重，AWQ 则保护显著通道。粒度越细越准，也越吃 kernel 支持。</p><h3>精度梯队的取舍</h3><p>bf16 动态范围与 fp32 相同，训练默认；fp8 分 E4M3 与 E5M2，前者精度高但范围窄，需要缩放，后者范围大但尾数少；INT8 依赖整数张量核，INT4 与 NF4 通常只压权重，NF4 的量化网格按正态分布设计，比均匀 INT4 更省精度。选择哪一档，取决于硬件支持和任务容忍度。</p><h3>怎样验证没坏</h3><p>困惑度只能筛掉明显坏掉的配置，真实回归要看任务级指标：抽取、代码、多语言、长上下文各取一组固定样本对比。KV 量化还要单独测长上下文，因为误差会随序列累积，短文本上看不出来。校准集也要覆盖线上分布，否则量化参数会偏向训练语料，离线集上好看也没用。</p><h3>失败模式</h3><p>只压权重却期待 prefill 变快；INT4 用 per-tensor scale 导致整层精度塌陷；量化后忘了同步 draft 模型，投机解码的分布对不上；以及校准集与线上分布差异过大，离线指标正常、线上大量退化。量化的问题几乎都不是“精度低一点”，而是“错在某一类输入上”。</p></div></details>
@@ -64,53 +65,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-answer-body iv-prose"><ul><li>每降一档的主要风险：激活离群值（需 per-token/per-channel scale 或 SmoothQuant）、累积误差、以及 kernel/硬件支持不完整。</li><li>权重-only 量化（INT4/NF4）对生成质量影响小，因为 decode 是带宽受限，收益直接体现在吞吐。</li><li>KV 缓存量化（FP8/INT8）能显著提升并发，但要小心长上下文下的误差累积。</li><li>训练侧：BF16 是默认；FP8 训练需要延迟缩放（delayed scaling）和 amax 历史，否则梯度下溢。</li></ul><pre><code>显存 ↓ 与算力 ↑ 不是同一件事
 H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="推理精度阶梯：每参数字节数与主要风险"><title>精度阶梯：字节减半，风险换档</title>
-<text x="8" y="22" class="ink" font-size="16" text-anchor="start" font-weight="700">格式</text>
-<text x="96" y="22" class="ink" font-size="14" text-anchor="start">字节</text>
-<text x="234" y="22" class="ink" font-size="14" text-anchor="start">主要风险</text>
-<rect x="8" y="34" width="82" height="22" class="box" opacity="0.55"/>
-<text x="12" y="50" class="ink" font-size="14" text-anchor="start">FP16</text>
-<text x="96" y="50" class="mute" font-size="14" text-anchor="start">2 B</text>
-<rect x="136" y="37" width="90" height="16" class="accent" opacity="0.75"/>
-<text x="234" y="50" class="ink" font-size="14" text-anchor="start">范围小，易溢出</text>
-<rect x="8" y="62" width="82" height="22" class="box" opacity="0.55"/>
-<text x="12" y="78" class="ink" font-size="14" text-anchor="start">BF16</text>
-<text x="96" y="78" class="mute" font-size="14" text-anchor="start">2 B</text>
-<rect x="136" y="65" width="90" height="16" class="accent" opacity="0.75"/>
-<text x="234" y="78" class="ink" font-size="14" text-anchor="start">训练默认（FP32 范围）</text>
-<rect x="8" y="90" width="82" height="22" class="box" opacity="0.55"/>
-<text x="12" y="106" class="ink" font-size="14" text-anchor="start">FP8 E4M3</text>
-<text x="96" y="106" class="mute" font-size="14" text-anchor="start">1 B</text>
-<rect x="136" y="93" width="45" height="16" class="brown" opacity="0.75"/>
-<text x="234" y="106" class="ink" font-size="14" text-anchor="start">权重/激活，需缩放</text>
-<rect x="8" y="118" width="82" height="22" class="box" opacity="0.55"/>
-<text x="12" y="134" class="ink" font-size="14" text-anchor="start">FP8 E5M2</text>
-<text x="96" y="134" class="mute" font-size="14" text-anchor="start">1 B</text>
-<rect x="136" y="121" width="45" height="16" class="brown" opacity="0.75"/>
-<text x="234" y="134" class="ink" font-size="14" text-anchor="start">梯度，尾数少</text>
-<rect x="8" y="146" width="82" height="22" class="box" opacity="0.55"/>
-<text x="12" y="162" class="ink" font-size="14" text-anchor="start">INT8</text>
-<text x="96" y="162" class="mute" font-size="14" text-anchor="start">1 B</text>
-<rect x="136" y="149" width="45" height="16" class="brown" opacity="0.75"/>
-<text x="234" y="162" class="ink" font-size="14" text-anchor="start">per-channel scale</text>
-<rect x="8" y="174" width="82" height="22" class="box" opacity="0.55"/>
-<text x="12" y="190" class="ink" font-size="14" text-anchor="start">INT4/NF4</text>
-<text x="96" y="190" class="mute" font-size="14" text-anchor="start">0.5 B</text>
-<rect x="136" y="177" width="22" height="16" class="brown" opacity="0.75"/>
-<text x="234" y="190" class="ink" font-size="14" text-anchor="start">权重 + group scale</text>
-<rect x="8" y="202" width="82" height="22" class="box" opacity="0.55"/>
-<text x="12" y="218" class="ink" font-size="14" text-anchor="start">NVFP4</text>
-<text x="96" y="218" class="mute" font-size="14" text-anchor="start">0.5 B</text>
-<rect x="136" y="205" width="22" height="16" class="red" opacity="0.75"/>
-<text x="234" y="218" class="red" font-size="14" text-anchor="start">块级缩放，损失最大</text>
-<line x1="8" y1="238" x2="390" y2="238" class="dash"/>
-
-</svg></div>
-<figcaption><b>精度阶梯：字节减半，风险换档。</b>FP16/BF16 每参数 2 字节，FP8/INT8 降到 1 字节，INT4/NF4 与 NVFP4 再减半；每往下一档，主要风险从动态范围转到激活离群值、scale 粒度与 kernel 支持。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 decode 更受益于权重量化？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">decode 每步要把全部权重读一遍，字节数减半，理论上限就翻倍；算力本来就不是瓶颈，所以收益会直接体现在生成速度上，这就是量化的主要收益来源。</p></div></details></li><li><p class="iv-follow-q"><strong>FP8 的 E4M3 和 E5M2 怎么分工？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">E4M3 尾数多、精度高，用于权重和激活；E5M2 范围大、精度低，用于梯度，避免反向时下溢。两者不能随意互换，混用会直接掉点。</p></div></details></li><li><p class="iv-follow-q"><strong>KV 量化为什么比权重量化更敏感？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KV 会在长上下文里累积误差，且 K 的离群值集中在少数通道、V 分布在 token 维，需要 per-channel 与 per-token 的不同粒度；粒度选错，长文会明显退化。</p></div></details></li></ol></section>
 

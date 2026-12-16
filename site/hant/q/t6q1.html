@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>OWASP LLM Top 10（2025）大致是：提示注入、敏感資訊洩露、供應鏈、資料與模型投毒、不當輸出處理、過度代理權限、系統提示洩露、向量與嵌入弱點、錯誤資訊、無邊界資源消耗。實踐中最常造成真實危害的是提示注入 + 過度權限、以及輸出未淨化導致的 XSS/SSRF。</p></div></details>
 
 <section class="qviz" data-kind="guard" data-q="t6q1" aria-labelledby="qviz-t6q1">
+
 <h2 id="qviz-t6q1" class="iv-label">互動演示</h2>
 <p class="qviz-sub">改層數與單層攔截率，看組合漏過率。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先排序再背清單</h3><p>OWASP LLM Top 10 是分類框架，不是檢查表。答題時按“影響 × 可能性”排序：提示注入疊加過度代理、輸出未淨化、供應鏈、敏感資訊洩露通常排在最前，因為它們已經在真實產品裡造成過事故。順序比完整性重要，能把清單講成優先順序，才說明你參加過上線評審。</p><h3>組合風險最致命</h3><p>單條往往可控，組合起來才出事：能讀郵件加能發 HTTP 請求等於資料外洩通道；能檢索外部網頁加能呼叫寫介面等於間接注入落地。評估時要看權限的組合矩陣，而不是逐條打勾。這張矩陣畫不出來，通常說明權限邊界本來就沒有設計過，只是靠流程裡的默契在維持。</p><h3>每條配一個可測控制</h3><p>注入對應指令層級與工具白名單；敏感資訊洩露對應輸入最小化與日誌寫入前脫敏；供應鏈對應依賴鎖定、SBOM 與模型來源校驗；不當輸出處理對應按上下文編碼與引數化查詢；無邊界消耗對應 token、步數與併發配額。控制必須能被測試驗證，否則只是一段文件。這一條在評審裡最容易被追問到具體配置與責任人。</p><h3>常被低估的兩項</h3><p>系統提示洩露本身危害有限，但它暴露護欄邏輯與內部工具名，等於給攻擊者一張地圖，後續攻擊可以精準繞開。向量與嵌入弱點包括跨租戶檢索串資料與嵌入反演，必須在索引層做租戶隔離與欄位過濾。這兩項在檢查表裡權重低，出事時卻最難收場，也最難向業務方解釋。</p><h3>答題結構</h3><p>一句威脅模型、三條最高優先順序風險、每條的控制與驗證方法，最後說殘餘風險怎麼監控。這個結構比把十個英文條目念一遍更能體現判斷力，也能自然帶出你實際卡過的上線取捨。面試官追問時，你答的是為什麼這樣排、代價是什麼，而不是背下來的英文名詞與教科書定義。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>過度代理（excessive agency）常和注入組合：能讀郵件 + 能發請求 = 資料外洩。</li><li>不當輸出處理：把模型輸出直接拼進 SQL/HTML/shell，等於把 LLM 變成注入入口。</li><li>無邊界消耗：沒有 token/步數上限，被刷或死迴圈會直接燒錢。</li><li>答題時按“影響 × 可能性”排序，並給出對應控制，而不是背清單。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="兩條輸入匯聚成一條外洩：提示注入（不可信指令）與過度代理（工具權限）同時成立才導致資料外洩"><title>最常見的外洩 = 注入 + 過度代理</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">最常見的外洩 = 注入 + 過度代理</text><rect x="40" y="76" width="128" height="64" rx="3" class="box"/><text x="104" y="101" class="ink" font-size="14" text-anchor="middle" font-weight="600">提示注入</text><text x="104" y="123" class="mute" font-size="14" text-anchor="middle">指令混進資料</text><rect x="232" y="76" width="128" height="64" rx="3" class="box"/><rect x="232" y="76" width="6" height="64" class="accent"/><text x="296" y="101" class="ink" font-size="14" text-anchor="middle" font-weight="700">過度代理</text><text x="296" y="123" class="mute" font-size="14" text-anchor="middle">讀郵件 + 發請求</text><line x1="104" y1="140" x2="200" y2="174" class="line"/><line x1="296" y1="140" x2="200" y2="174" class="line"/><line x1="200" y1="174" x2="200" y2="181" class="line"/><polygon points="200,188 196.5,181.5 203.5,181.5" class="ink"/><rect x="120" y="190" width="160" height="32" rx="3" class="box" stroke="#b0344d"/><text x="200" y="211" class="red" font-size="14" text-anchor="middle" font-weight="700">資料外洩</text></svg></div>
-<figcaption><b>最常見的外洩 = 注入 + 過度代理。</b>OWASP LLM Top 10（2025）含提示注入、敏感資訊洩露、供應鏈、資料與模型投毒、不當輸出處理、過度代理、系統提示洩露、向量與嵌入弱點、錯誤資訊、無邊界資源消耗。實踐中最常造成外洩的是組合：注入把不可信指令帶進來，過度代理讓模型既能讀郵件又能發請求，兩者同時成立才走通外傳路徑。輸出未淨化（直接拼進 SQL/HTML/shell）是另一條危害鏈，XSS/SSRF 由此而來。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼“過度代理”經常排在注入之後？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">注入是入口，過度代理是放大器。沒有過寬權限，注入最多騙出一段錯文字；有了寫介面與出網能力，同樣的注入就變成資料外洩或破壞動作，危害等級直接跳一檔。</p></div></details></li><li><p class="iv-follow-q"><strong>輸出未淨化具體會造成什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">把模型輸出直接拼進 SQL、HTML、shell 或模板，等於讓模型成為注入入口。使用者可透過被投毒的檢索內容影響輸出，進而讀寫資料庫、執行命令或竊取會話。</p></div></details></li><li><p class="iv-follow-q"><strong>如果只能先修一項，你選哪個？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先收緊工具與出站權限，它能一次性切斷多條危害鏈；過濾與分類器可以迭代，權限事故往往不可逆，修復成本也最高，且常牽涉架構改動。</p></div></details></li></ol></section>
 

@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>ReAct 把“思考”和“行动”交替起来：模型输出 Thought → Action（调工具）→ Observation，再继续推理。相比纯 CoT，它能获取外部事实、校验中间结果，把只靠参数记忆的推理变成有证据的推理。</p></div></details>
 
 <section class="qviz" data-kind="agent" data-q="t3q0" aria-labelledby="qviz-t3q0">
+
 <h2 id="qviz-t3q0" class="iv-label">交互演示</h2>
 <p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>循环的三拍</h3><p>ReAct 的基本节奏是思考、行动、观察三步循环：模型先写出当前计划和待验证的假设，再选一个工具并给出参数，宿主执行后把结果作为观察回填上下文，模型据此修订下一步。关键在于观察会改变后续推理，形成带外部反馈的闭环，而不是一次性写完整段长思考再回答。</p><h3>和 CoT 的差别</h3><p>纯 CoT 只在参数内部自洽，越想越长也越容易把猜测写成事实，中间没有任何校验机会。ReAct 把事实获取外包给工具，让中间结论可被外部数据推翻，也让每一步可审计、可复现。代价是每次行动都有延迟和失败可能，链路比一次性生成脆弱得多，错误也会沿着观察累积。</p><h3>现代实现形态</h3><p>早期实现靠解析文本里的动作字段，现在多数用原生 function calling：模型直接返回结构化的工具名与参数，宿主执行并以工具角色回传结果。协议化之后可以并行调用、可以带调用 id 做配对，也更容易做权限校验与重试。循环结构没变，变的只是输入输出的编解码方式。</p><h3>上下文会被撑爆</h3><p>每次工具返回都进上下文，几轮之后长文档和日志会把窗口占满，原始指令被挤到边缘。做法是只回传需要的字段、对长结果做摘要并保留指针、必要时把中间状态写到外部存储。观察太长还会稀释注意力，让模型忽略关键约束，表现为回答正确方向但漏掉用户明确要求。</p><h3>典型失败</h3><p>工具描述含糊导致选错工具、参数缺字段导致连续失败、观察里的噪声被当成事实、以及不收敛地反复调用同一个工具。另一种是过度行动：明明可以直接回答，却每一步都要查一次，把简单问题拖成十几轮。诊断时先看是哪一类，因为修法完全不同：前者改描述，后者改决策规则。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>CoT 的问题是“想得越多越可能编”，没有与外界交互的纠错机会。</li><li>ReAct 的关键是 observation 进入上下文后触发重新规划，形成闭环。</li><li>现代实现多用原生 function calling 而不是文本解析，但循环结构不变。</li><li>失败模式：工具描述不清、observation 太长污染上下文、循环不收敛。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="ReAct 的三拍循环"><title>ReAct 的三拍循环</title><text x="20" y="20" class="mute" font-size="16" text-anchor="start" font-weight="700">三拍闭环</text><text x="380" y="20" class="mute" font-size="14" text-anchor="end">每步可审计</text><rect x="125" y="32" width="150" height="48" rx="4" class="box"/><text x="200" y="56" class="ink" font-size="16" text-anchor="middle" font-weight="600">思考</text><text x="200" y="74" class="mute" font-size="14" text-anchor="middle">计划 + 假设</text><rect x="235" y="116" width="150" height="48" rx="4" class="box"/><text x="310" y="140" class="ink" font-size="16" text-anchor="middle" font-weight="600">行动</text><text x="310" y="158" class="mute" font-size="14" text-anchor="middle">工具 + 参数</text><rect x="15" y="116" width="150" height="48" rx="4" class="box"/><text x="90" y="140" class="ink" font-size="16" text-anchor="middle" font-weight="600">观察</text><text x="90" y="158" class="mute" font-size="14" text-anchor="middle">结果回填</text><line x1="258" y1="80" x2="298" y2="116" class="line"/><polygon points="298,116 288.14763609149384,113.79241638564592 294.7703869345561,106.43380433779897" class="ink"/><line x1="235" y1="145" x2="165" y2="145" class="line"/><polygon points="165,145 173.8,140.05 173.8,149.95" class="ink"/><line x1="108" y1="116" x2="172" y2="80" class="line"/><polygon points="172,80 166.75692840948514,88.62859781753303 161.9033421371228,80.0" class="ink"/><text x="200" y="138" class="mute" font-size="14" text-anchor="middle">宿主执行</text><text x="60" y="104" class="mute" font-size="14" text-anchor="start">据此修订</text><text x="200" y="108" class="accent" font-size="16" text-anchor="middle" font-weight="600">闭环</text><rect x="15" y="196" width="370" height="44" rx="4" class="dash"/></svg></div>
-<figcaption><b>ReAct 的三拍循环。</b>思考 → 行动 → 观察，观察回填后改写下一步推理。循环的每一拍都改变下一步：模型写计划与假设，选工具给参数，宿主执行后把结果作为观察回填。与一次性写完整段长思考再回答的 CoT 不同，中间结论可被外部数据推翻，也因此每一步可审计；代价是延迟、失败面与观察累积。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>ReAct 一定比 CoT 好吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">需要外部事实或计算时更好，因为中间结论可被数据推翻。纯推理题上工具无用，反而增加延迟和出错面，直接回答或 CoT 更合适。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么观察要裁剪？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">长返回挤占窗口、稀释指令，噪声还会被当成证据。只回传关键字段加摘要，原始内容留指针按需回读，既省上下文又不丢可追溯性，模型也更容易抓住重点。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么防止不收敛？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">设步数上限、检测重复的工具加参数组合、要求每步声明推进了哪个子目标，并定义显式的结束动作。停滞时换策略或升级人工，而不是继续加轮数。</p></div></details></li></ol></section>
 

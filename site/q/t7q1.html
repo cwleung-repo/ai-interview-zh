@@ -51,34 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>视频多了时间维：帧采样策略（均匀/关键帧/场景切分）、时序位置编码、以及 token 爆炸。常见做法是每帧独立编码后加时间嵌入，或用时空注意力/3D patch；帧数、分辨率和上下文长度三者互相挤压。</p></div></details>
 
 <section class="qviz" data-kind="vision" data-q="t7q1" aria-labelledby="qviz-t7q1">
+
 <h2 id="qviz-t7q1" class="iv-label">交互演示</h2>
 <p class="qviz-sub">改图像边长，看视觉 token 怎么涨。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>时间维的代价</h3><p>视频比图像多一个时间轴：帧要采样、时间要有位置编码、token 数随帧数线性增长。最省事的做法是每帧独立过视觉编码器再加时间嵌入；时空注意力或 3D patch 表达更强，但算力与 token 预算会迅速失控，几分钟视频的全帧注意力基本扛不住；稀疏采样加分层片段索引才能把预算压回可用范围。而这正是长视频评测最容易忽略的约束。</p><h3>采样策略</h3><p>均匀采样简单、覆盖均匀，但会漏掉短促的关键动作；按场景切分或视觉变化选关键帧，能把预算花在有信息量的片段上。帧率与分辨率互相挤占同一个上下文预算，先定“要看清什么”，再反推采样参数，顺序反了就会两头不够。动作识别与视频问答对帧率的要求并不相同，评估要按任务分开看。</p><h3>长视频要分层</h3><p>整段塞进上下文在几分钟以上就不可行。实用做法是分层：先抽稀疏帧做片段摘要与索引，按问题检索相关片段，再对候选片段密集采样细看。这样既控制 token，又能回答“第几分钟讲了什么”，代价是需要一套片段级索引与时间戳对齐。索引还要增量更新，否则新入库的视频永远检索不到。</p><h3>音频不能丢</h3><p>纯视觉会漏掉一半信息：谁在说话、语气、掌声、警报都只在音频轨里。多模态视频模型应把 ASR 转写与音频事件作为并行输入，时间戳对齐到帧；否则摘要会把“他在开玩笑”写成“他在陈述”，也会漏掉画面里看不见的提示音。字幕与说话人分离结果也要带时间码，才能和画面片段对齐。</p><h3>评估与失败模式</h3><p>单帧描述分数高不代表懂时序。要专门测先后顺序、因果、动作是否完成与跨帧计数；典型失败是只看中间帧导致首尾丢失、帧率太低错过快速动作、以及把相似片段混为一谈。评估集要包含倒放与乱序样本；把正序与乱序的答案差异当成指标，比看总分灵敏得多，也更容易暴露只学了外观的模型。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>关键权衡：帧率 ↑ 时序理解 ↑ 但 token 线性增长；长视频要做层次化摘要或检索。</li><li>音频轨是重要信号（说话人、事件），纯视觉会漏掉一半信息。</li><li>评估要看时序因果（先后顺序）而不只是单帧描述。</li><li>工程：抽帧 + 缩略图 + 关键片段检索，比整段塞进上下文更实用。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="视频 token 随秒数线性增长；全帧、稀疏采样与候选片段密集采样三种预算"><title>视频 token 随时长增长</title>
-<text x="8" y="22" class="ink" font-size="16" font-weight="700">帧数线性推高 token，预算不跟着涨</text>
-<line x1="48" y1="52" x2="48" y2="210" class="dash"/><line x1="48" y1="210" x2="372" y2="210" class="dash"/>
-<text x="8" y="132" class="mute" font-size="14" transform="rotate(-90 8 132)">tokens</text>
-<text x="320" y="236" class="mute" font-size="14">时长 →</text>
-<line x1="48" y1="162" x2="372" y2="162" class="dash"/><text x="54" y="156" class="mute" font-size="14">上下文预算</text>
-<line x1="48" y1="210" x2="360" y2="76" class="red"/><text x="330" y="70" class="red" font-size="14">全帧</text>
-<line x1="48" y1="210" x2="360" y2="184" class="brown"/><text x="330" y="202" class="brown" font-size="14">稀疏</text>
-<polyline points="48,210 120,192 160,192 200,176 240,176 300,160 360,160" class="accent"/><text x="294" y="148" class="accent" font-size="14">候选密集</text>
-<text x="8" y="246" class="mute" font-size="14">时间位置编码与音频轨不能省</text>
-</svg></div>
-<figcaption><b>视频的 token 随帧数增长。</b>帧数线性推高 token，几分钟的全帧注意力就扛不住；稀疏采样、片段索引与候选片段密集采样把预算压回来。时间位置编码与音频轨都不能省。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>视频模型为什么需要专门的时间位置编码？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每帧编码后模型只看到一堆无标签的图像 token，必须靠位置编码区分先后与间隔；没有它，倒放与正放对模型是一样的，动作的因果方向也就无从判断。</p></div></details></li><li><p class="iv-follow-q"><strong>关键帧选择和均匀采样怎么取舍？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">内容平缓时均匀采样更稳，动作密集时关键帧更省预算；实务上先做场景切分，再在每段内均匀抽帧，兼顾覆盖与信息量，并用同一批查询做对比才公平。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么评估模型是否真的理解时序？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">构造顺序颠倒、因果替换与动作是否完成的对照题，比较正序与乱序输入的答案差异；只看单帧描述会明显高估能力，乱序样本是必要的对照组。</p></div></details></li></ol></section>
 

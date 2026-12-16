@@ -51,21 +51,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>vLLM 是通用預設選項（PagedAttention、生態最廣）；SGLang 在字首複用、結構化輸出和高併發 agent 負載上更強；TensorRT-LLM 在固定模型、固定 GPU 上效能最好但要編譯、靈活性差；自研只在極端規模或有特殊 kernel 需求時考慮。</p></div></details>
 
 <section class="qviz qviz-probe" data-kind="probe" data-q="t1q10" aria-labelledby="qviz-t1q10">
-<h2 id="qviz-t1q10" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
-</section>
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先看模型支援</h3><p>選型的第一道門檻是架構支援：MLA、MoE、混合注意力、新位置編碼，跟進速度差別很大；引擎不支援就只能回退到慢路徑或自己寫 kernel。新模型上線前先用目標引擎跑通精度對齊，再談效能。跑不通的引擎，benchmark 再高也沒有意義，這是排他性的硬條件。</p><h3>再看負載形態</h3><p>多輪對話和 agent 負載字首命中率高，字首樹複用強的引擎收益明顯；離線大批次與固定長度適合編譯型引擎；高併發短請求則看重排程與連續批處理。脫離負載談引擎效能沒有意義，同一個引擎在不同流量形態下可能差出數倍。選型報告至少要把長度分佈和快取命中率寫清楚。</p><h3>編譯型引擎的取捨</h3><p>TensorRT-LLM 在固定模型、固定 GPU、固定精度下能壓出最好的 kernel，但每次改模型或換卡都要重新編譯，長尾模型支援慢。它適合穩定的大規模部署，不適合快速迭代的研究或小團隊。編譯時間本身就是迭代成本，上線節奏會被構建流水線綁住。</p><h3>自研的隱性成本</h3><p>自研引擎的賬不能只算開發，還要算持續跟進：每出一個新架構就要重寫 attention 和量化 kernel，每換一代 GPU 就要重新調。除非規模足夠大或有不規則負載，否則用開源引擎加閘道器路由更划算。自研最貴的部分是兩年後還在維護它的人，人走了程式碼就成了負債。</p><h3>失敗模式</h3><p>只看公開 benchmark 選型，忽略自己的 prompt 長度分佈與快取命中率；混用多引擎但閘道器沒有統一 tokenizer 與計費，統計對不上；以及低估升級成本，模型換代時被引擎卡住。選型失敗的代價通常不是慢一點，而是新模型上不了線，或者要重寫整個服務層。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>選型先看模型支援：新架構（MLA、MoE、混合注意力）通常 vLLM/SGLang 跟進最快。</li><li>看負載形態：多輪/agent（字首命中高）偏 SGLang；離線大批次偏 TensorRT-LLM/vLLM。</li><li>看團隊：自研棧的隱性成本是持續跟進新模型和 kernel，通常不划算。</li><li>可以組合：閘道器層做路由，後端按模型/負載選不同引擎。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="引擎選擇 2x2：負載形態與運維約束"><title>四種引擎，四類負載</title>
 <text x="8" y="22" class="ink" font-size="16" font-weight="700">先按負載與運維約束選引擎</text>
 <line x1="96" y1="52" x2="96" y2="216" class="dash"/><line x1="96" y1="216" x2="372" y2="216" class="dash"/>
@@ -78,7 +65,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <text x="8" y="58" class="mute" font-size="14">硬門檻：模型支援 / 精度先跑通</text>
 </svg></div>
 <figcaption><b>四種引擎，四類負載。</b>選擇是二維的：負載形態（通用併發 vs 多輪/專用 agent）與運維約束（通用生態 vs 特殊 kernel/極端規模）；硬門檻是模型支援與精度先跑通。</figcaption>
-</figure>
+</figure></div>
+<h2 id="qviz-t1q10" class="iv-label">互動演示</h2>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
+</section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先看模型支援</h3><p>選型的第一道門檻是架構支援：MLA、MoE、混合注意力、新位置編碼，跟進速度差別很大；引擎不支援就只能回退到慢路徑或自己寫 kernel。新模型上線前先用目標引擎跑通精度對齊，再談效能。跑不通的引擎，benchmark 再高也沒有意義，這是排他性的硬條件。</p><h3>再看負載形態</h3><p>多輪對話和 agent 負載字首命中率高，字首樹複用強的引擎收益明顯；離線大批次與固定長度適合編譯型引擎；高併發短請求則看重排程與連續批處理。脫離負載談引擎效能沒有意義，同一個引擎在不同流量形態下可能差出數倍。選型報告至少要把長度分佈和快取命中率寫清楚。</p><h3>編譯型引擎的取捨</h3><p>TensorRT-LLM 在固定模型、固定 GPU、固定精度下能壓出最好的 kernel，但每次改模型或換卡都要重新編譯，長尾模型支援慢。它適合穩定的大規模部署，不適合快速迭代的研究或小團隊。編譯時間本身就是迭代成本，上線節奏會被構建流水線綁住。</p><h3>自研的隱性成本</h3><p>自研引擎的賬不能只算開發，還要算持續跟進：每出一個新架構就要重寫 attention 和量化 kernel，每換一代 GPU 就要重新調。除非規模足夠大或有不規則負載，否則用開源引擎加閘道器路由更划算。自研最貴的部分是兩年後還在維護它的人，人走了程式碼就成了負債。</p><h3>失敗模式</h3><p>只看公開 benchmark 選型，忽略自己的 prompt 長度分佈與快取命中率；混用多引擎但閘道器沒有統一 tokenizer 與計費，統計對不上；以及低估升級成本，模型換代時被引擎卡住。選型失敗的代價通常不是慢一點，而是新模型上不了線，或者要重寫整個服務層。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>選型先看模型支援：新架構（MLA、MoE、混合注意力）通常 vLLM/SGLang 跟進最快。</li><li>看負載形態：多輪/agent（字首命中高）偏 SGLang；離線大批次偏 TensorRT-LLM/vLLM。</li><li>看團隊：自研棧的隱性成本是持續跟進新模型和 kernel，通常不划算。</li><li>可以組合：閘道器層做路由，後端按模型/負載選不同引擎。</li></ul></div></details>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>什麼負載適合 SGLang？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">多輪對話、agent、結構化輸出這類字首重複高、需要約束解碼的負載；它的字首樹複用和壓縮狀態機能明顯降低重複 prefill。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼編譯型引擎靈活性差？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它在編譯期就把層融合、切分和精度固定下來，模型結構或並行配置一變就要重新編譯，無法像執行時引擎那樣動態適配新模型和硬體。</p></div></details></li><li><p class="iv-follow-q"><strong>閘道器路由多引擎有什麼代價？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">要統一 tokenizer、計費口徑和監控指標，還要維護多套部署與版本；好處是按負載選最優引擎，壞處是運維複雜度和一致性風險上升。</p></div></details></li></ol></section>
 

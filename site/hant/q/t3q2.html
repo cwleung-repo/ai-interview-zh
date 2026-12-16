@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>結構化輸出約束的是“模型回覆的格式”（JSON Schema），函式呼叫是模型主動發起的一次帶名字和引數的工具請求，由宿主執行並把結果送回。前者是輸出格式問題，後者是控制流問題；實現上函式呼叫常借用結構化輸出能力，但語義不同。</p></div></details>
 
 <section class="qviz" data-kind="agent" data-q="t3q2" aria-labelledby="qviz-t3q2">
+
 <h2 id="qviz-t3q2" class="iv-label">互動演示</h2>
 <p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>一個是格式一個是流程</h3><p>結構化輸出約束的是模型回覆的形狀：按給定 schema 產出可解析的欄位，不涉及執行任何動作。函式呼叫是模型主動發起的一次請求，帶工具名和引數，由宿主執行再把結果送回，模型據此繼續。前者是輸出格式問題，後者是控制流問題；實現上常借用同一套約束解碼能力，語義卻完全不同。</p><h3>結構化怎麼保證</h3><p>結構化輸出通常靠約束解碼實現：按 JSON Schema 或語法規則限制每一步可選的 token，使結果天然合法，不需要事後修補括號。但合法不等於正確，欄位可能填了無意義的值，列舉也可能選到業務上不存在的那一檔。業務層還要做範圍、列舉和交叉欄位校驗，尤其是數字和日期。</p><h3>呼叫協議的細節</h3><p>函式呼叫在訊息層面表現為工具呼叫陣列，每項有 id、名字和引數，宿主執行後以工具角色回傳並帶上同一個 id，模型才能把結果和請求配對。並行呼叫時這點尤其重要，配錯 id 會讓模型把 A 的結果當成 B 的，得出完全相反的結論。多輪裡舊的呼叫記錄也不能隨手刪。</p><h3>可靠性差異</h3><p>結構化輸出不會產生副作用，失敗最多是解析不了或內容空洞，重試一次就好。函式呼叫可能改變外部狀態（寫操作尤其），讀工具無副作用，所以引數必須在宿主側做語義與權限校驗。模型給的型別對不代表值合理，比如給它一個格式合法但根本不存在的訂單號，直接執行就會寫髒資料，而且很難追溯是哪一次呼叫寫進去的。</p><h3>怎麼選</h3><p>只是要把答案變成可入庫的欄位，用結構化輸出，簡單且無需往返。要讓模型決定做什麼、需要多步或呼叫外部系統，才用函式呼叫。很多系統兩者都用：先用函式呼叫取數，再用結構化輸出定稿，這樣格式穩定性和控制流能力各自發揮，不必二選一，也不必為同一份 schema 維護兩套提示詞。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>結構化輸出：response_format=json_schema，保證可解析，不涉及副作用。</li><li>函式呼叫：tool_calls 陣列 + tool_call_id，宿主執行後以 tool 角色回傳，模型繼續。</li><li>可靠性：結構化輸出可以 grammmar/CFG 約束解碼，函式呼叫還需要校驗引數語義（型別對不代表值合理）。</li><li>安全：函式呼叫必須在宿主側做權限和白名單校驗，不能信模型給的引數。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="結構化輸出的語法約束"><title>結構化輸出的語法約束</title><text x="20" y="22" class="mute" font-size="16" text-anchor="start" font-weight="700">約束解碼：每步只放行語法內 token</text><text x="20" y="44" class="mute" font-size="14" text-anchor="start">JSON Schema · 根物件</text><text x="22" y="108" class="ink" font-size="20" text-anchor="start" font-weight="600">{</text><rect x="44" y="82" width="104" height="40" rx="4" class="box"/><text x="50" y="108" class="ink" font-size="14" text-anchor="start">"id": 整數</text><text x="154" y="108" class="ink" font-size="18" text-anchor="start">,</text><rect x="168" y="82" width="86" height="40" rx="4" class="box"/><text x="175" y="108" class="ink" font-size="14" text-anchor="start">"status":</text><path d="M 254,102 L 262,72 L 268,72" class="line"/><path d="M 254,102 L 262,132 L 268,132" class="line"/><rect x="268" y="56" width="66" height="32" rx="4" class="box"/><text x="301" y="77" class="ink" font-size="14" text-anchor="middle">"open"</text><rect x="268" y="116" width="76" height="32" rx="4" class="box"/><text x="304" y="137" class="ink" font-size="14" text-anchor="middle">"closed"</text><path d="M 334,72 L 350,102" class="line"/><path d="M 344,132 L 350,102" class="line"/><text x="356" y="108" class="ink" font-size="20" text-anchor="start" font-weight="600">}</text><text x="301" y="48" class="mute" font-size="14" text-anchor="middle">列舉可選</text><rect x="20" y="170" width="360" height="34" rx="4" class="dash"/><text x="20" y="226" class="red" font-size="14" text-anchor="start">合法 ≠ 正確：值仍要業務校驗</text></svg></div>
-<figcaption><b>結構化輸出的語法約束。</b>約束解碼只放行語法內的 token；合法形狀不等於業務正確。按 JSON Schema 或語法規則限制每一步可選的 token，結果天然可解析，不用事後補括號。函式呼叫則是另一回事：模型發起一次請求，宿主執行後回傳。形狀合法不代表值合理，範圍、列舉與交叉欄位仍要在業務層校驗。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>約束解碼會降低生成品質嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可能：強制合法 token 會犧牲部分表達，schema 越複雜越明顯。必要時先自由生成再抽取結構化欄位，或把 schema 拆簡，別讓格式壓過內容。</p></div></details></li><li><p class="iv-follow-q"><strong>不用 tool_calls 協議行不行？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以，用文字 JSON 加解析重試，但很脆弱，缺少呼叫 id、並行與錯誤回傳。長鏈路裡一旦配錯結果，模型會在錯誤前提上繼續推理。</p></div></details></li><li><p class="iv-follow-q"><strong>型別對但值不合理怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">宿主做語義校驗：範圍、列舉、資源是否存在、呼叫者是否有權。schema 只保證形狀，不保證含義，執行前的業務校驗不能省。</p></div></details></li></ol></section>
 

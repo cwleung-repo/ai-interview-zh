@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>QLoRA 把冻结的基座量化到 4-bit NF4，只训练半精度的 LoRA 适配器，再用双重量化和分页优化器压掉额外开销，于是 7B 微调从 ~56 GB 降到 ~6 GB。权衡是反量化带来的额外计算（约慢 20–40%）、4-bit 的精度损失，以及实现/内核依赖。</p></div></details>
 
 <section class="qviz" data-kind="memory" data-q="t4q4" aria-labelledby="qviz-t4q4">
+
 <h2 id="qviz-t4q4" class="iv-label">交互演示</h2>
 <p class="qviz-sub">改参数量与 batch，对比全量、LoRA、QLoRA 显存。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>NF4 为什么有效</h3><p>预训练权重近似正态分布，NF4 把 16 个量化电平放在正态分位点上，让每个电平覆盖等概率质量而非等间距。同样 4 bit 预算下量化误差更接近信息论下界，比均匀 int4 的困惑度损失更小。对已经偏离正态的权重，分位点会错配，这也是量化前要做异常值处理的原因。异常值通常集中在少数通道，按通道缩放比全局分位点更稳。</p><h3>双重量化省什么</h3><p>每个 block 的 scale 本身也是浮点数，块越小 scale 越多，开销不可忽略。双重量化把这些 scale 再按 8 bit 量化并分块，7B 规模能省下零点几 GB，对小显存卡是实打实的余量。块大小是精度与开销的折中，块太小收益会被 scale 吃掉。省下的这点显存对 7B 不算多，到 65B 级别的模型才有明显意义。</p><h3>计算路径</h3><p>前向时 4-bit 权重在 kernel 内反量化到 bf16 再参与矩阵乘，所以省的是显存容量与带宽，不是算力；反量化有额外开销，训练通常比 bf16 LoRA 慢两三成。梯度只回传到 bf16 适配器，基座不更新。推理若也走 4-bit kernel，加速才明显。所以 QLoRA 的收益是「能跑起来」，而不是「跑得更快」。</p><h3>质量边界</h3><p>基座压到 4 bit 后，长尾 token 与需要精确 logit 的任务损失更明显，比如依赖校准概率或 logprob 特征的下游。普通指令微调差异很小，但别指望量化基座在精细判别任务上追平 bf16。需要概率校准的场景应在反量化后的权重上做。要做偏好打分或不确定性估计时，优先用 bf16 基座而不是量化版本。</p><h3>踩坑清单</h3><p>分页优化器能防 OOM，但显存紧张时频繁换页、吞吐骤降；把适配器直接合并进 4-bit 权重会二次量化掉精度，应先合并到反量化后的 bf16 权重再另存。还要确认 kernel 与 flash-attention 版本匹配。长序列训练时激活往往比权重更先撞上限。另外，量化基座上的适配器收敛更慢，早停要看验证集而不是固定步数。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>NF4：16 个量化电平放在正态分布的分位点上，比均匀 4-bit 更适合权重分布。</li><li>双重量化：对每 64 个权重一组的 scale 再做 8-bit 量化，7B 模型省约 0.3 GB。</li><li>分页优化器：显存不足时把优化器状态换到 CPU，避免 OOM（吞吐换稳定）。</li><li>质量：原论文在多项基准上 QLoRA r=64 追平全量微调；r=16 略低但差距很小。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QLoRA 与 bf16 全量微调在 7B 上的训练显存总账对比：约 56 GB 对约 6 GB；权重由 bf16 的 2 字节/参数压到 NF4 的约 0.5 字节/参数"><title>QLoRA：7B 训练显存 ~56 GB → ~6 GB</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">QLoRA：7B 训练显存 ~56 GB → ~6 GB</text><line x1="128" y1="56" x2="128" y2="152" class="dash"/><rect x="128" y="64" width="210" height="28" class="mute"/><text x="120" y="83" class="ink" font-size="14" text-anchor="end">bf16 全量</text><text x="338" y="58" class="mute" font-size="14" text-anchor="end">~56 GB</text><rect x="128" y="116" width="22.5" height="28" class="accent"/><text x="120" y="135" class="ink" font-size="14" text-anchor="end">QLoRA</text><text x="158" y="135" class="mute" font-size="14">~6 GB</text><text x="16" y="180" class="ink" font-size="14">权重：2 → ~0.5 字节/参数</text><text x="16" y="206" class="ink" font-size="14">双重量化：再省 ~0.3 GB</text></svg></div>
-<figcaption><b>QLoRA：7B 训练显存 ~56 GB → ~6 GB。</b>省的是冻结基座的权重存储：bf16 每参数 2 字节，NF4 约 0.5 字节，双重量化再把每组 scale 压到 8-bit、7B 模型再省约 0.3 GB；适配器仍以 bf16 训练，代价是反量化开销，训练慢 20–40%。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>QLoRA 和 LoRA 的显存差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">差在冻结基座的存储：LoRA 放 bf16 全量权重，QLoRA 只放 4-bit 权重加少量 scale。梯度与优化器状态两者都只覆盖适配器，差距基本就是权重从 2 字节降到约 0.5 字节。</p></div></details></li><li><p class="iv-follow-q"><strong>4-bit 基座能做全量微调吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不行。全量微调要对权重求梯度并更新，4-bit 表示承载不了这种更新；量化基座只能配参数高效方法，梯度写在独立的适配器上。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么训练变慢还要用 QLoRA？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因为瓶颈是显存而不是时间。单卡放不下 bf16 基座时，QLoRA 是唯一能跑起来的方案，慢两三成换来能训通常划算，多卡场景则不必要。</p></div></details></li></ol></section>
 

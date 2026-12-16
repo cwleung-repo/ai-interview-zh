@@ -51,12 +51,13 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。</p></div></details>
 
 <section class="qviz" data-kind="quant" data-q="t1q7" aria-labelledby="qviz-t1q7">
+
 <h2 id="qviz-t1q7" class="iv-label">互動演示</h2>
 <p class="qviz-sub">改上下文，看不同精度下的權重 + KV 視訊記憶體。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先算權重再算 KV</h3><p>權重是固定項，按引數量乘 dtype 位元組直接得到；KV 是可變項，等於每 token 位元組乘併發乘序列長度。規劃時先減掉權重和框架開銷，剩下的才是 KV 預算，再用它反推能支援的最大上下文與併發組合。先算 KV 再算卡數，順序反了就會反覆返工。</p><h3>並行會改變每一項</h3><p>TP 把權重按矩陣切到各卡，每卡約 1/TP，但 KV 按頭切，KV 頭數少於 TP 度時只能複製，視訊記憶體不會按比例下降。embedding 和 lm_head 在詞表大時也是大頭，tied embedding 能省一份；核算要按卡而不是按模型總量。忽略複製，就會出現“加了卡反而沒多裝”的怪現象。</p><h3>餘量不是可選項</h3><p>CUDA context、NCCL buffer、kernel workspace、分頁塊的碎片都要佔視訊記憶體，通常按總量留出固定比例；把 gpu_memory_utilization 設到極限，反而會在長請求到來時 OOM。餘量的意義是吸收流量方差，不是浪費，留得太緊會把容量問題推遲到最壞時刻爆發。</p><h3>算例往哪個方向走</h3><p>70B bf16 權重約 140 GB，兩張 80 GB 卡只剩二十幾 GB 給 KV、啟用和餘量，短上下文單條能跑，32k 一條就要十 GB，併發幾乎沒有空間。要支援長上下文或併發，就得三到四張卡，或者把 KV 量化、換更小的模型。這張賬要在選卡之前算，而不是上線後再補。</p><h3>失敗模式</h3><p>只按權重估容量，上線後被長請求打爆；按平均長度而不是 p99 長度規劃；加了 TP 卻發現 KV 頭被複制，視訊記憶體沒降；忘記啟用峰值，prefill 一段長 prompt 時瞬間 OOM。這些錯誤的共同點是用了平均值，而視訊記憶體約束由最壞情況決定。</p></div></details>
@@ -64,31 +65,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-answer-body iv-prose"><ul><li>權重：70e9 × 2 B = 140 GB；INT8 減半、INT4 約 35 GB。</li><li>KV：2 × 80 層 × 8 KV 頭 × 128 × 2 B = 320 KB/token；32k × 32 併發 ≈ 320 GB——通常先卡在 KV 上；單條 32k 的總視訊記憶體約 170 GB（權重 140 + KV 10 + 啟用/餘量 20），已經超過 2×80 GB。</li><li>啟用：prefill 時約 batch × seq × hidden × 層數 × 幾倍，FlashAttention 後大幅下降。</li><li>框架開銷：CUDA context、NCCL buffer、碎片，按 5–10% 預留，否則會出現“算著夠卻 OOM”。</li></ul><pre><code>總視訊記憶體 ≈ 權重 + KV×併發 + 啟用峰值 + 10% 餘量
 140 GB + 10 GB×B + ~20 GB</code></pre></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="70B 模型單條 32k 請求的視訊記憶體預算與 2 張 80GB 卡上限"><title>170 GB 的單條賬，160 GB 的卡</title>
-<text x="10" y="26" class="ink" font-size="16" text-anchor="start" font-weight="700">單條 32k 請求：≈ 170 GB</text>
-<rect x="56" y="58" width="238" height="32" class="accent" opacity="0.5"/>
-<rect x="294" y="58" width="17" height="32" class="brown" opacity="0.5"/>
-<rect x="311" y="58" width="34" height="32" class="box" opacity="0.6"/>
-<rect x="328" y="58" width="17" height="32" class="red" opacity="0.8"/>
-<line x1="328" y1="46" x2="328" y2="102" class="dash"/>
-<text x="328" y="42" class="red" font-size="14" text-anchor="middle">2×80 GB = 160</text>
-<text x="165" y="82" class="ink" font-size="14" text-anchor="middle">140</text>
-<text x="302" y="82" class="ink" font-size="14" text-anchor="middle">10</text>
-<rect x="10" y="114" width="14" height="12" class="accent" opacity="0.8"/>
-<text x="30" y="125" class="ink" font-size="14" text-anchor="start">權重：70B × 2 B = 140 GB</text>
-<rect x="10" y="138" width="14" height="12" class="brown" opacity="0.85"/>
-<text x="30" y="149" class="ink" font-size="14" text-anchor="start">KV：320 KB/token × 32k = 10 GB</text>
-<rect x="10" y="162" width="14" height="12" class="box" opacity="0.6"/>
-
-
-
-
-</svg></div>
-<figcaption><b>170 GB 的單條賬，160 GB 的卡。</b>70B bf16 權重 140 GB，32k 上下文每條約 10 GB KV，加啟用與框架餘量約 20 GB，單條就到 170 GB；兩張 80 GB 只夠短上下文，長上下文或併發要 3–4 張卡或 KV 量化。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 KV 往往比權重先成為瓶頸？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">權重是常數，KV 隨併發和長度線性增長；一旦開始接流量，KV 會持續逼近上限，而權重不會變，所以容量規劃的實際約束通常是 KV。</p></div></details></li><li><p class="iv-follow-q"><strong>TP=16 時 8 個 KV 頭會怎樣？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">頭數不夠分，多出來的卡只能複製同一份 KV，每卡視訊記憶體不降，相對收益變差；這時要麼減 TP，要麼換 KV 頭更多的模型，這也是很多部署報告裡視訊記憶體對不上的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>餘量留多少合適？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按框架和碎片實測，通常留固定比例並壓測最壞長度；餘量太小會在長請求上 OOM，太大則會浪費本可服務的併發，寧可保守一點。</p></div></details></li></ol></section>
 

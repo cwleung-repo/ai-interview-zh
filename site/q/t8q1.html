@@ -51,34 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>代码助手分四块：仓库索引（AST/符号 + 嵌入 + 依赖图）、上下文组装（当前文件 + 相关符号 + 检索片段 + 编辑历史）、编辑应用（结构化 diff/patch，校验语法与测试）、评估（单测通过率 + 人工接受率）。关键是“给出可应用的编辑”，而不是只聊天。</p></div></details>
 
 <section class="qviz" data-kind="agent" data-q="t8q1" aria-labelledby="qviz-t8q1">
+
 <h2 id="qviz-t8q1" class="iv-label">交互演示</h2>
 <p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（4 节）</summary><div class="iv-answer-body iv-prose"><h3>索引：语法感知切块</h3><p>用 tree-sitter 按函数、类、方法切块，保留签名、docstring 与文件路径，而不是按行数硬切；一个块几百 token 为宜，太大稀释嵌入、太小丢上下文。除嵌入外还要建符号表与引用图：谁定义、谁调用、被哪些测试覆盖，这层结构化信息在补全时比向量更准。索引按 git commit 增量更新，文件内容哈希做缓存键，删文件要同时删符号。</p><h3>上下文组装</h3><p>上下文按优先级拼：光标附近的代码、import 图上的邻居、当前失败的测试、最近编辑过的文件，最后才是语义检索片段；再用仓库地图（签名压缩成的树）给模型一个全局视图。总预算按模型窗口分配，超出就按距离光标越远越先丢，而不是随机截断。跨文件任务里，被调用方的函数体比调用点更重要。</p><h3>可应用的编辑</h3><p>让模型输出 search/replace 块或统一 diff，服务端按原文精确匹配定位，不依赖行号，因为行号会随用户编辑漂移。落盘前做语法与类型检查，落盘后在隔离分支跑相关单测，失败就回滚并把错误回灌给模型重试。代码助手与聊天机器人的分界线在这里：交付的是可应用的补丁，不是建议。</p><h3>评估与反馈闭环</h3><p>仓库级任务（修 bug、加测试）用单测通过率或 pass@1 衡量，交互质量看建议接受率、撤销率与补全的首字延迟。日志要能还原三段：给了什么上下文、模型改了什么、用户接受还是撤销，这三段数据才是后续微调与检索调参的训练集。离线基准涨了但接受率不涨，通常说明上下文组装与真实仓库分布不匹配。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>索引：按函数/类切块，保留签名与 docstring；用 tree-sitter 做语法感知分块。</li><li>上下文：优先光标附近与 import 图上的邻居，再补语义检索；控制 token 预算。</li><li>编辑：让模型输出统一 diff 或 search/replace 块，服务端校验冲突后再落盘。</li><li>评估：仓库级任务（修 bug、加测试）用单测通过率；交互指标看建议接受率与撤销率。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="编辑器光标为中心：同文件、邻文件、仓库三层上下文，修改落在光标处并过测试"><title>光标是上下文的圆心</title>
-<text x="8" y="22" class="ink" font-size="16" font-weight="700">光标取上下文，不取整文件</text>
-<circle cx="58" cy="116" r="40" class="dash"/><circle cx="58" cy="116" r="28" class="dash"/><circle cx="58" cy="116" r="16" class="box"/>
-<text x="14" y="64" class="mute" font-size="14">仓库</text><text x="14" y="96" class="mute" font-size="14">邻文件</text><text x="22" y="120" class="ink" font-size="14">同文件</text>
-<rect x="136" y="52" width="154" height="124" class="box"/><line x1="198" y1="52" x2="198" y2="176" class="accent"/><text x="144" y="78" class="mute" font-size="14">def f():</text><text x="144" y="104" class="mute" font-size="14">  ...</text><text x="144" y="156" class="red" font-size="14">光标</text>
-<rect x="310" y="52" width="78" height="56" class="box"/><text x="316" y="74" class="mute" font-size="14">diff</text><text x="316" y="94" class="mute" font-size="14">只改此处</text>
-<rect x="310" y="126" width="78" height="50" class="box"/><text x="316" y="148" class="mute" font-size="14">语法</text><text x="316" y="168" class="mute" font-size="14">测试门</text>
-<line x1="290" y1="80" x2="306" y2="80" class="line"/><line x1="290" y1="150" x2="306" y2="150" class="line"/>
-<text x="8" y="216" class="mute" font-size="14">上下文按距离分层，越远越少给</text>
-<text x="8" y="240" class="red" font-size="14">整文件塞进去只会淹没光标</text>
-</svg></div>
-<figcaption><b>代码助手的上下文与编辑。</b>以光标为中心按距离取上下文：同文件、邻文件、仓库三层；修改只落在光标处，并过语法与测试门；整文件塞入会淹没光标。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么按函数切块而不是按行切？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按行切会把签名和函数体分到两个块，检索到的片段缺参数与返回类型，模型只能猜；按函数切保证语义单元完整，符号名还能支撑跨文件跳转，比向量更可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>编辑应用为什么不用行号？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模型看到的行号来自它读到的旧版本，用户或工具可能已经改过文件，行号会偏移；用原文 search/replace 精确匹配，匹配不到就拒绝而不是猜。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么防止助手改坏仓库？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">写入前过 linter 与类型检查，写入后在隔离分支跑相关单测，失败回滚；迁移、配置、依赖这类高风险改动要求人工确认 diff。</p></div></details></li></ol></section>
 

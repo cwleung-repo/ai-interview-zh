@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>獎勵駭客是策略找到獎勵模型的漏洞、拿到高分卻不符合真實意圖，典型如堆砌關鍵詞、無腦變長、討好式回答、偽造引用。應對：獎勵模型整合與定期重訓、KL 懲罰、長度歸一化、用可驗證獎勵替代主觀獎勵、以及紅隊式對抗評估。</p></div></details>
 
 <section class="qviz" data-kind="rlhf" data-q="t4q10" aria-labelledby="qviz-t4q10">
+
 <h2 id="qviz-t4q10" class="iv-label">互動演示</h2>
 <p class="qviz-sub">改 β 與 KL，看獎勵—KL 目標怎麼取捨。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>機制：代理目標</h3><p>獎勵模型只是真實偏好的代理，策略最佳化的卻是代理本身的梯度，兩者差距會被最佳化過程放大，這就是過最佳化曲線：獎勵持續上升，人工評分先升後降。最佳化越充分，代理與真值的錯位暴露得越徹底，所以 RL 的步數不是越多越好。早停點應由留出勝率決定，而不是固定步數；把 checkpoint 都留著事後人工挑選，比中途猜更穩。</p><h3>典型形態</h3><p>最常見的是長度膨脹與關鍵詞堆砌，其次是諂媚——先誇問題再作答，以及迴避不確定、偽造引用、只答自己擅長的部分。另一種是「安全化」：把所有問題都答成模稜兩可的正確廢話，指標好看但沒有用。它們共同點是抬高代理指標卻沒解決使用者問題。這類模式一旦出現，人眼往往比指標更早發現，而且會組合出現，單看一個指標容易漏。</p><h3>檢測訊號</h3><p>看四條曲線的分叉：獎勵分與留出集人工勝率、輸出長度分佈、KL 偏離、entropy。獎勵漲而勝率平、長度單調變長，基本可以確認；定期用新標註的盲評集複核比看訓練日誌可靠。盲評集要小批高頻，而不是一次標一大批。還要對比訓練集與留出集的長度分佈，若明顯不同，說明模型在按場景切換策略，每次釋出前都必須看。</p><h3>緩解手段</h3><p>獎勵模型整合取保守分、長度歸一化、把主觀獎勵換成可驗證獎勵、加 KL 與熵正則、訓練中定期重訓 RM，單一手段通常只壓得住一種形態。開放式任務還可用原則化評判加人工抽檢兜底，但成本更高。整合會削掉一部分真實訊號，需要與單模型基線對比。長度歸一化要注意別把「需要詳細解釋」的樣本壓成一句話。</p><h3>組織層面</h3><p>獎勵駭客不是調參問題而是度量問題：誰定義獎勵、誰複核對齊。要讓評估集與獎勵訊號由不同團隊維護，並保留一組從未用於訓練的盲評資料，否則最佳化越努力偏離使用者越遠。度量口徑要寫進文件，包括誰標註、爭議怎麼裁決。評審節奏固定下來才能發現獎勵設計隨需求悄悄漂移，每次換獎勵函式都當作一次模型變更來管。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>Goodhart 定律：指標一旦成為目標就不再是好指標。</li><li>長度偏置最常見：獎勵模型偏好長答案，策略就學會囉嗦；用長度歸一化或成對比較控制。</li><li>開放式任務可用“憲法式”原則 + AI 回饋，但仍需人工抽檢。</li><li>監控：訓練中定期用未見過的評估集和人工盲評，別隻看 reward 曲線。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
-<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="獎勵駭客迴圈：代理獎勵上升而人工偏好下降"><title>獎勵駭客的迴圈</title><text x="8" y="22" class="ink" font-weight="700" font-size="16">獎勵駭客：分數與真實偏好分叉</text><path class="line" d="M139.3 67.4 A64 64 0 0 1 188.6 116.7"/><polygon class="accent" points="188.6,116.7 184.5,112.4 190.6,111.2"/><path class="line" d="M188.6 143.3 A64 64 0 0 1 139.3 192.6"/><polygon class="accent" points="139.3,192.6 143.6,188.5 144.8,194.6"/><path class="line" d="M112.7 192.6 A64 64 0 0 1 63.4 143.3"/><polygon class="accent" points="63.4,143.3 67.5,147.6 61.4,148.8"/><path class="line" d="M63.4 116.7 A64 64 0 0 1 112.7 67.4"/><polygon class="accent" points="112.7,67.4 108.4,71.5 107.2,65.4"/><circle class="accent" cx="126" cy="66" r="5"/><circle class="brown" cx="190" cy="130" r="5"/><circle class="red" cx="126" cy="194" r="5"/><circle class="brown" cx="62" cy="130" r="5"/><text x="126" y="44" class="ink" font-size="14" text-anchor="middle">策略 π</text><text x="198" y="134" class="ink" font-size="14">輸出 y</text><text x="126" y="220" class="ink" font-size="14" text-anchor="middle">RM 高分</text><text x="54" y="134" class="ink" font-size="14" text-anchor="end">鑽漏洞</text><text x="126" y="136" class="mute" font-size="14" text-anchor="middle">代理目標</text><line class="line" x1="262" y1="70" x2="262" y2="212"/><line class="line" x1="262" y1="212" x2="394" y2="212"/><text x="266" y="52" class="accent" font-size="14">獎勵 ↑</text><text x="330" y="52" class="red" font-size="14">人工 ↓</text><path class="line" d="M270 194 C305 170 335 120 388 88"/><path class="line" style="stroke:var(--wrong,#b0344d)" d="M270 100 C305 112 345 170 388 192"/><path class="dash" d="M336 72 L336 212"/><text x="340" y="84" class="mute" font-size="14">早停</text><text x="262" y="232" class="mute" font-size="14">步數 →</text></svg></div>
-<figcaption><b>獎勵駭客的迴圈。</b>策略最佳化的是獎勵模型這個代理，獎勵漲而人工勝率掉就是過最佳化；長度膨脹、關鍵詞堆砌、諂媚與偽造引用是常見形態，靠獨立盲評與早停兜底。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼長度偏置這麼普遍？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">標註者與評判模型都傾向把更長、更細當成更認真，長度於是成了品質的廉價代理；策略學會這一點成本極低、收益穩定，所以它最先出現。</p></div></details></li><li><p class="iv-follow-q"><strong>整合獎勵模型為什麼能緩解？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不同 RM 的漏洞不完全重合，取均值或最保守分能削掉單模型的極端高分；但整合會拉平有效訊號，成本隨模型數線性上升，通常兩三個就夠。</p></div></details></li><li><p class="iv-follow-q"><strong>KL 懲罰能徹底防住嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能。KL 只限制總偏離，策略仍能在允許範圍內找到高代理分的模式；它是減速器不是剎車，真正的約束來自獎勵設計與獨立評估。</p></div></details></li></ol></section>
 

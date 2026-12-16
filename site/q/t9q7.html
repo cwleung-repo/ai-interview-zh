@@ -51,12 +51,13 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>用 asyncio.Semaphore 限制并发，worker 池消费队列；每个任务包一层重试（指数退避 + 抖动，只重试可重试错误），用 gather(return_exceptions=True) 做错误隔离，最后汇总成功/失败并保证不丢任务。</p></div></details>
 
 <section class="qviz" data-kind="batching" data-q="t9q7" aria-labelledby="qviz-t9q7">
+
 <h2 id="qviz-t9q7" class="iv-label">交互演示</h2>
 <p class="qviz-sub">改 batch，看吞吐与延迟的折中。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（4 节）</summary><div class="iv-answer-body iv-prose"><h3>并发与背压</h3><p>用 <code>asyncio.Semaphore(N)</code> 限制同时在途的请求数，任务从有界队列取；生产快于消费时 <code>await queue.put()</code> 阻塞而不是无限堆内存。并发上限按对方 API 速率与自身内存定，拍一个很大的数只会在故障时把对方和服务自己一起打挂。</p><h3>重试分类</h3><p>只有可重试错误才重试：429、5xx、超时、连接重置；4xx 参数错误重试只会放大问题。退避用 <code>min(cap, base·2^n)</code> 乘 <code>random(0.5, 1.5)</code> 抖动，避免所有 worker 同时重试形成风暴；429 要尊重 <code>Retry-After</code>，别自作聪明缩短。</p><h3>错误隔离</h3><p><code>gather(..., return_exceptions=True)</code> 让单个失败不拖垮整批，结果里区分成功值与异常对象，最后汇总成功数、失败数与错误分布。失败项落盘或进重试队列保证不丢，用 <code>asyncio.timeout</code> 给每个任务单独时限，超时按可重试处理。</p><h3>取消与资源</h3><p>致命错误（配额耗尽、鉴权失败）应取消剩余任务，而不是继续烧钱；<code>TaskGroup</code> 在异常时会自动取消兄弟任务。同步 SDK 要放进 <code>to_thread</code>，否则会阻塞事件循环，让并发限制完全失效，表现为程序没跑满却一直超时。取消要向下传播到正在等待的 HTTP 请求，否则协程取消了连接还挂着。</p></div></details>
@@ -71,12 +72,6 @@ async def call(item):
     raise
 res = await asyncio.gather(*(call(i) for i in items), return_exceptions=True)</code></pre></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="有界队列经 Semaphore 门控进入上游 API：成功落盘，429/5xx 按 Retry-After 退回队列重试，非 429 的 4xx" preserveAspectRatio="xMidYMid meet"><title>并发、背压与退避</title><text x="16" y="26" font-size="16" font-weight="700" class="ink">并发、背压与退避</text><text x="72" y="52" font-size="14" class="mute" text-anchor="middle">有界队列</text><text x="180" y="52" font-size="14" class="mute" text-anchor="middle">Semaphore N</text><text x="280" y="52" font-size="14" class="mute" text-anchor="middle">上游 API</text><rect x="16" y="60" width="112" height="56" rx="2" class="box"/><rect x="152" y="60" width="56" height="56" rx="2" class="box"/><rect x="232" y="60" width="96" height="56" rx="2" class="box"/><text x="28" y="90" font-size="14" class="mute">在途≤N</text><rect x="26" y="96" width="92" height="14" class="box"/><rect x="28" y="98" width="54" height="10" class="accent"/><circle cx="168" cy="76" r="5" class="accent"/><circle cx="192" cy="76" r="5" class="accent"/><circle cx="168" cy="100" r="5" class="accent"/><circle cx="192" cy="100" r="5" class="box"/><line x1="128" y1="88" x2="152" y2="88" class="line"/><polygon points="152,88 147,90.8 147,85.2" class="ink"/><line x1="208" y1="88" x2="232" y2="88" class="line"/><polygon points="232,88 227,90.8 227,85.2" class="ink"/><line x1="312" y1="116" x2="312" y2="136" class="line"/><line x1="312" y1="136" x2="72" y2="136" class="line"/><line x1="72" y1="136" x2="72" y2="116" class="line"/><polygon points="72,116 74.8,121 69.2,121" class="ink"/><text x="304" y="132" font-size="14" class="mute" text-anchor="end">429·5xx</text><text x="192" y="132" font-size="14" class="mute" text-anchor="middle">Retry-After</text><line x1="280" y1="116" x2="280" y2="180" class="line"/><polygon points="280,180 282.8,175 277.2,175" class="ink"/><line x1="280" y1="156" x2="172" y2="156" class="dash"/><line x1="172" y1="156" x2="172" y2="180" class="dash"/><rect x="232" y="180" width="96" height="36" rx="2" class="box"/><text x="280" y="203" font-size="14" class="ink" text-anchor="middle">成功·落盘</text><rect x="128" y="180" width="88" height="36" rx="2" class="dash"/><text x="172" y="202" font-size="14" class="red" text-anchor="middle">非 429 的 4xx</text></svg></div>
-<figcaption><b>并发、背压与退避。</b>Semaphore 限制在途请求数，有界队列阻止生产快于消费时堆内存；只对 429/5xx/超时重试，退避取 min(cap, base·2^n) 再乘 0.5–1.5 抖动，并用 return_exceptions=True 把失败隔离开。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么重试要加抖动？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定退避会让所有失败 worker 在同一时刻重试，形成同步脉冲；抖动把重试打散、削平尖峰，也避免把刚恢复的下游再次打挂。</p></div></details></li><li><p class="iv-follow-q"><strong>Semaphore 和队列各自解决什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Semaphore 控制同时在途数量，有界队列控制待处理积压；只限并发不设队列上限，生产快于消费时内存会一直涨，最后被 OOM 杀掉。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么保证批处理不丢任务？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先用幂等键记录已完成项，失败项写入持久队列再重跑；进程崩溃后从检查点恢复，不必整批从头再来，也不会对同一个请求计费两次。</p></div></details></li></ol></section>
 

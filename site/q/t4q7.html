@@ -51,21 +51,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>决策顺序：先用提示 + few-shot（小时级、零训练）；不够就上 RAG（知识频繁变、需要引用）；如果问题是“行为/格式/风格/领域语汇”而非“缺知识”，或者 RAG 的延迟/成本不可接受，才微调；最后才考虑继续预训练。成本上提示 &lt; RAG &lt; LoRA &lt; 全量，延迟上微调最低（可合并）、RAG 中等、长提示最高。</p></div></details>
 
 <section class="qviz qviz-probe" data-kind="probe" data-q="t4q7" aria-labelledby="qviz-t4q7">
-<h2 id="qviz-t4q7" class="iv-label">交互演示</h2>
-<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
-</section>
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先问问题类型</h3><p>先判断缺的是知识还是行为：知识会变、要引用、要权限，选 RAG；格式、语气、术语、拒答策略这类行为，微调更划算。两者都有就先 RAG 保证事实，再用 LoRA 调行为，别指望一个手段全包。判断不清时先做提示基线，一周内就能看出瓶颈在哪。反过来，若问题是「模型不懂我们的缩写」，那多半是术语与行为，检索层解决不了。</p><h3>成本的排序</h3><p>提示工程最便宜，只有 token 成本；RAG 要索引、嵌入与检索服务；LoRA 要标注、训练与评估；全量或继续预训练要 GPU 集群与重新对齐。总拥有成本还要算每次调用 token 与长期维护评估集的投入。训练成本常被高估，维护成本常被低估。算总成本时把评估集的维护人力算进去，往往比训练卡时更贵。</p><h3>延迟的排序</h3><p>合并后的 LoRA 与基座同价，延迟最低；RAG 多一次检索与重排，通常增加几十到几百毫秒；超长 few-shot 提示最贵，prefill 随时长线性增长。延迟预算紧时，微调常比堆提示更省。RAG 的尾延迟波动也更大，因为依赖外部检索系统。若检索与生成串行，端到端延迟是两者之和，缓存只能压掉重复查询。</p><h3>混合的常见形态</h3><p>生产里多是组合：RAG 提供证据，LoRA 教会模型「只用给定证据作答并输出引用」。这种组合把知识更新留给检索，把行为稳定性交给微调，两边可独立迭代，故障也能分开归因，代价是评估要同时覆盖检索与生成两层。评估时要能分别关掉检索或适配器做消融，否则说不清收益来自哪一层；上线后索引与适配器版本也要各自可回滚。</p><h3>最容易踩的坑</h3><p>用微调灌知识：模型记住的是措辞而不是事实，问法一变就错，还会自信地编造；反过来用 RAG 解决格式问题，会把复杂度堆到 prompt 上，长尾一多就崩。判断办法很简单：把同一批问题换个问法，若微调模型明显退化，就是记住了措辞。选错手段比选错模型更常见，也更容易在项目后期才暴露，用一组改写样本就能提前发现。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>判断标准：知识型 → RAG；能力型（遵循复杂格式、特定推理风格）→ 微调；两者都有 → 先 RAG 再 LoRA。</li><li>RAG 的优势是可更新、可引用、可权限控制；微调的知识更新要重训，且容易幻觉。</li><li>成本要算总拥有成本：数据标注、训练、评估、部署、以及每次调用的 token。</li><li>常见错误：用微调灌知识——模型记住的是措辞不是事实，问法一变就错。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="决策阶梯：提示够用就走提示+few-shot；要外部知识走 RAG；知识缺口与行为缺口都有时两路并成 RAG+LoRA；要改行为或格式，或 RAG 延迟/成本不可接受，走微调 LoRA；都不满足才继续预训练"><title>按缺口分流：RAG 补知识，LoRA 补行为</title><text x="14" y="24" class="ink" font-size="16" font-weight="700">按缺口分流：RAG 补知识，LoRA 补行为</text>
 <rect x="14" y="44" width="130" height="34" class="box"/><text x="79" y="66" class="ink" font-size="14" text-anchor="middle">提示够用？</text>
 <rect x="14" y="100" width="130" height="34" class="box"/><text x="79" y="122" class="ink" font-size="14" text-anchor="middle">要外部知识？</text>
@@ -86,7 +73,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <rect x="288" y="128" width="90" height="34" class="box"/><text x="333" y="150" class="accent" font-size="14" font-weight="700" text-anchor="middle">RAG+LoRA</text>
 </svg></div>
 <figcaption><b>按缺口分流：RAG 补知识，LoRA 补行为。</b>实线＝是，虚线＝继续判断或条件旁路。提示 + few-shot 零训练、小时级，但长提示延迟最高；知识会变、要引用才走 RAG，延迟中等；行为、格式或风格问题，或 RAG 的延迟/成本不可接受，才上 LoRA，可合并、延迟低；知识缺口与行为缺口都有时，先 RAG 保证事实再叠加 LoRA 调行为，两边可独立迭代；继续预训练要注入领域语料，最后才考虑。成本 提示&lt;RAG&lt;LoRA&lt;全量，延迟 微调&lt;RAG&lt;长提示。</figcaption>
-</figure>
+</figure></div>
+<h2 id="qviz-t4q7" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
+</section>
+
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先问问题类型</h3><p>先判断缺的是知识还是行为：知识会变、要引用、要权限，选 RAG；格式、语气、术语、拒答策略这类行为，微调更划算。两者都有就先 RAG 保证事实，再用 LoRA 调行为，别指望一个手段全包。判断不清时先做提示基线，一周内就能看出瓶颈在哪。反过来，若问题是「模型不懂我们的缩写」，那多半是术语与行为，检索层解决不了。</p><h3>成本的排序</h3><p>提示工程最便宜，只有 token 成本；RAG 要索引、嵌入与检索服务；LoRA 要标注、训练与评估；全量或继续预训练要 GPU 集群与重新对齐。总拥有成本还要算每次调用 token 与长期维护评估集的投入。训练成本常被高估，维护成本常被低估。算总成本时把评估集的维护人力算进去，往往比训练卡时更贵。</p><h3>延迟的排序</h3><p>合并后的 LoRA 与基座同价，延迟最低；RAG 多一次检索与重排，通常增加几十到几百毫秒；超长 few-shot 提示最贵，prefill 随时长线性增长。延迟预算紧时，微调常比堆提示更省。RAG 的尾延迟波动也更大，因为依赖外部检索系统。若检索与生成串行，端到端延迟是两者之和，缓存只能压掉重复查询。</p><h3>混合的常见形态</h3><p>生产里多是组合：RAG 提供证据，LoRA 教会模型「只用给定证据作答并输出引用」。这种组合把知识更新留给检索，把行为稳定性交给微调，两边可独立迭代，故障也能分开归因，代价是评估要同时覆盖检索与生成两层。评估时要能分别关掉检索或适配器做消融，否则说不清收益来自哪一层；上线后索引与适配器版本也要各自可回滚。</p><h3>最容易踩的坑</h3><p>用微调灌知识：模型记住的是措辞而不是事实，问法一变就错，还会自信地编造；反过来用 RAG 解决格式问题，会把复杂度堆到 prompt 上，长尾一多就崩。判断办法很简单：把同一批问题换个问法，若微调模型明显退化，就是记住了措辞。选错手段比选错模型更常见，也更容易在项目后期才暴露，用一组改写样本就能提前发现。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>判断标准：知识型 → RAG；能力型（遵循复杂格式、特定推理风格）→ 微调；两者都有 → 先 RAG 再 LoRA。</li><li>RAG 的优势是可更新、可引用、可权限控制；微调的知识更新要重训，且容易幻觉。</li><li>成本要算总拥有成本：数据标注、训练、评估、部署、以及每次调用的 token。</li><li>常见错误：用微调灌知识——模型记住的是措辞不是事实，问法一变就错。</li></ul></div></details>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么微调不适合灌知识？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">微调能把片段记进参数，但更新不可靠、无法溯源、换问法易失败、会与旧知识冲突；知识更新要重训，模型也给不出处，问法一变就答错，还会把邻近知识混成幻觉。</p></div></details></li><li><p class="iv-follow-q"><strong>RAG 延迟太高，能用微调替代吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">如果问题真是缺知识，微调替代不了，只能优化检索链路：缓存、并行、减少重排。微调能替代的是行为部分，比如让模型更会用短上下文。</p></div></details></li><li><p class="iv-follow-q"><strong>什么时候值得做继续预训练？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">当领域语料规模足够大、术语与语法差异明显、且有算力重做对齐时。否则 LoRA 加领域指令数据就够，继续预训练容易冲掉原有能力且成本高。</p></div></details></li></ol></section>
 

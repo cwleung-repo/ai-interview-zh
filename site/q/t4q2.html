@@ -51,12 +51,13 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>GRPO 对同一个 prompt 采样一组（G 个）回答，用组内奖励的均值/标准差做归一化得到优势，从而去掉价值网络。省掉一个与策略同规模的模型，显存和训练稳定性都大幅改善，适合可验证奖励（对错、通过率）的大规模 RL。</p></div></details>
 
 <section class="qviz" data-kind="grpo" data-q="t4q2" aria-labelledby="qviz-t4q2">
+
 <h2 id="qviz-t4q2" class="iv-label">交互演示</h2>
 <p class="qviz-sub">重采样一组回答，看组均值、std 与优势。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>组内 baseline</h3><p>GRPO 用同一 prompt 的 G 条采样互相做 baseline：组均值替代 critic 的价值估计，组内标准差做尺度归一化。优势只依赖相对好坏，省掉与策略同规模的价值网络，也避免 critic 没训好时带偏策略。代价是每条样本都要多次 rollout，长思维链任务上采样成本会成倍上涨。</p><h3>方差与组大小</h3><p>G 太小，均值与标准差噪声大，优势符号容易翻；G 大则 rollout 成本线性上升。更隐蔽的问题是奖励饱和：一组全对或全错时标准差为零，优势消失，这些样本等于白采，需要难度筛选或动态采样。工程上常把无效组直接丢弃并记录比例，作为课程难度的监控指标。G 的取值还受显存与序列长度限制，长思维链上往往只能取小值。</p><h3>归一化的副作用</h3><p>用组内 std 归一化会把「大家都差不多」的简单题放大成强信号，也引入难度偏置：组内越一致，1/σ 越大，简单题被放大；长度偏置来自 token 级目标的 1/|o_i|，不是 std 本身。Dr. GRPO 同时去掉 1/|o_i| 与 1/std。Dr. GRPO 去掉 std、DAPO 用 token 级损失与 clip-higher，都是针对这类偏置的修正。改归一化方式等于改有效学习率，通常要同步重扫超参。</p><h3>奖励怎么设计</h3><p>可验证任务里通常把奖励拆成正确性与格式两项：正确性用规则或单测判定，格式只做小幅加分，避免模型学会只输出格式正确的废话。全错组没有梯度，需要课程学习从易到难，或用拒绝采样补 SFT 数据。奖励权重一旦定下就不宜频繁改，否则前后 checkpoint 不可比。格式项最好用解析器直接判失败，而不是给部分分，避免模型在垃圾输出上也能拿分。</p><h3>训练稳定性</h3><p>无 critic 后梯度方差更大，靠大 batch、组内多条采样与裁剪来压；还要监控 entropy，熵塌缩后采样趋同、组内方差消失，RL 就停在局部最优。必要时加 entropy bonus 或调高采样温度。温度太高又会让组内奖励全错，两者需要一起调。若熵已经很低，先降学习率再谈加 bonus，否则只是把噪声放大。</p></div></details>
@@ -64,12 +65,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-answer-body iv-prose"><ul><li>优势 Â_i = (r_i - mean(r)) / std(r)，组内比较，天然适配“同一题多个解”的设定。</li><li>没有 critic 就不用训练价值函数，也不用 GAE；代价是每组必须采样多次，rollout 成本上升。</li><li>DeepSeek-R1 用它做 RLVR：奖励是答案是否正确 + 格式，训练出长链推理。</li><li>变体：Dr.GRPO（去长度偏置）、DAPO（解耦裁剪、动态采样）等，解决长度与难度偏置。</li></ul><pre><code>Â_i = (r_i - mean(r_1..r_G)) / std(r_1..r_G)
 L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="GRPO 同一题 G 个样本按组内均值与标准差归一化"><title>GRPO 的组内归一化</title><text x="8" y="22" class="ink" font-weight="700" font-size="16">GRPO：组内比较，不要 critic</text><text x="8" y="44" class="mute" font-size="14">同一 prompt 采 G 个答案</text><rect class="accent" x="36" y="107" width="338" height="36" opacity="0.10"/><line class="line" x1="48" y1="170" x2="48" y2="154"/><circle class="accent" cx="48" cy="154" r="5"/><line class="line" x1="94" y1="170" x2="94" y2="142"/><circle class="accent" cx="94" cy="142" r="5"/><line class="line" x1="140" y1="170" x2="140" y2="130"/><circle class="accent" cx="140" cy="130" r="5"/><line class="line" x1="186" y1="170" x2="186" y2="126"/><circle class="accent" cx="186" cy="126" r="5"/><line class="line" x1="232" y1="170" x2="232" y2="118"/><circle class="accent" cx="232" cy="118" r="5"/><line class="line" x1="278" y1="170" x2="278" y2="106"/><circle class="accent" cx="278" cy="106" r="5"/><line class="line" x1="324" y1="170" x2="324" y2="94"/><circle class="accent" cx="324" cy="94" r="5"/><line class="line" x1="370" y1="170" x2="370" y2="134"/><circle class="accent" cx="370" cy="134" r="5"/><line class="line" x1="36" y1="170" x2="374" y2="170"/><path class="dash" d="M36 125 L374 125"/><text x="374" y="117" class="mute" font-size="14" text-anchor="end">mean</text></svg></div>
-<figcaption><b>GRPO 的组内归一化。</b>同一题采样 G 个答案，用 Â_i=(r_i−mean)/std 做组内归一化；去掉 critic 就少一个与策略同规模的价值网络，代价是 rollout 更贵。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GRPO 为什么可以不要 critic？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">同一 prompt 的多条采样天然构成一组；组均值是期望回报的蒙特卡洛估计，作为只依赖当前 prompt 的 baseline，组内标准差另行估计方差尺度，比学一个价值函数更省也更稳。</p></div></details></li><li><p class="iv-follow-q"><strong>一组全答对时怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">标准差为零时优势全为零，这条样本对梯度没有贡献，等于白采。做法是提高题目难度、按通过率筛题，或改成动态采样直到组内出现分化。</p></div></details></li><li><p class="iv-follow-q"><strong>GRPO 和 PPO 的裁剪有什么不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">目标形式相同，都是比率裁剪；差别在优势来源与尺度。GRPO 的优势是组内相对、量级更小更稳，PPO 的优势来自 critic 与 GAE，尺度随价值估计漂移。</p></div></details></li></ol></section>
 

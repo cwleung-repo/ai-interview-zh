@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>全量微調改所有引數，效果上限最高、視訊記憶體最貴；LoRA 加低秩旁路，價效比最高、可多介面卡切換；prefix tuning 在每層前加可訓練字首向量，引數極少但佔上下文、效果不穩；prompt tuning 只學輸入端的軟提示，最省但能力最弱。</p></div></details>
 
 <section class="qviz" data-kind="lora" data-q="t4q5" aria-labelledby="qviz-t4q5">
+
 <h2 id="qviz-t4q5" class="iv-label">互動演示</h2>
 <p class="qviz-sub">改秩 r，看可訓練引數與 7B 的比例。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>四類的注入位置</h3><p>LoRA 在權重旁加低秩增量，prefix tuning 在每層注意力的 K/V 前拼可訓練向量，prompt tuning 只在輸入嵌入前學一段軟提示，adapter 在層間插小前饋模組。位置決定影響力：越靠內部，改動能力越強。引數再少，只要注入位置靠外，也只能改條件分佈而不改表示。</p><h3>引數量與效果</h3><p>同等引數預算下 LoRA 通常最好，因為它直接改表示變換；prefix 與 prompt tuning 引數更少，但對初始化敏感、收斂慢，生成任務常明顯落後。引數量不是唯一變數，注入位置的資訊頻寬更關鍵。分類任務對這類方法更寬容，因為標籤空間小。如果評估只看一個任務，LoRA 的優勢會被高估，多工下差距更明顯。</p><h3>推理代價</h3><p>LoRA 可合併、零延遲；prefix 會佔 KV cache，且訓練與推理的字首長度必須一致；prompt tuning 需要推理框架支援軟提示，否則要退化成硬 prompt。部署側支援程度常比效果差異更影響選型。多租戶路由框架對 LoRA 的支援最成熟。選型時先確認推理棧支援哪種，再回頭比較效果，順序反了會白做。</p><h3>多工與路由</h3><p>多租戶場景用共享基座加每任務一個 LoRA，按請求路由，切換成本只是一次權重載入；但同一 batch 混多個 LoRA 會降低 kernel 效率。prefix 與 adapter 更難批處理，適合單租戶獨立部署。租戶上千後，介面卡儲存與冷啟動也會變成問題。介面卡數量上升後，註冊、版本與權限管理本身就成了一個系統。</p><h3>選型判斷</h3><p>資料少於一萬條、單任務、要快速迭代，用 LoRA r=8–16；要極致效果且有多卡，上全量；只做風格或分類，prompt 與 prefix 夠用。別為了省引數選一個連訓練都收斂不了的方法，調參成本往往比省下的視訊記憶體更貴。選型前先量清訓練資料量與視訊記憶體上限，這兩個約束基本就決定了答案。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>資料量 &lt;1 萬條、單任務：LoRA r=8–16 足夠；要極致效果且有多卡：全量。</li><li>多租戶/多工：每個任務一個 LoRA，基座共享，切換成本低。</li><li>Prefix/prompt tuning 適合分類、風格控制等輕量任務，生成品質通常不如 LoRA。</li><li>選擇還要看推理：LoRA 可合併，prefix 會佔 KV/上下文，prompt tuning 需要模型支援軟提示。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
-<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="全量、LoRA、prefix tuning、prompt tuning 的可訓練位置對比"><title>四種微調改哪裡</title><text x="8" y="22" class="ink" font-weight="700" font-size="16">四種微調：改哪裡、花多少</text><text x="52" y="58" class="ink" font-size="14" text-anchor="middle">全量微調</text><rect class="box" x="16" y="70" width="72" height="76"/><rect class="accent" x="16" y="70" width="72" height="76" opacity="0.85"/><text x="52" y="178" class="mute" font-size="14" text-anchor="middle">所有 W</text><rect class="accent" x="12" y="188" width="76" height="8"/><text x="148" y="58" class="ink" font-size="14" text-anchor="middle">LoRA</text><rect class="box" x="112" y="70" width="72" height="76"/><rect class="accent" x="160" y="82" width="16" height="42"/><text x="148" y="178" class="mute" font-size="14" text-anchor="middle">旁路 BA</text><rect class="accent" x="108" y="188" width="22" height="8"/><text x="244" y="58" class="ink" font-size="14" text-anchor="middle">Prefix</text><rect class="box" x="208" y="70" width="72" height="76"/><rect class="accent" x="212" y="78" width="10" height="60"/><text x="244" y="178" class="mute" font-size="14" text-anchor="middle">每層字首</text><rect class="accent" x="204" y="188" width="12" height="8"/><text x="340" y="58" class="ink" font-size="14" text-anchor="middle">Prompt</text><rect class="box" x="304" y="70" width="72" height="76"/><rect class="accent" x="316" y="132" width="48" height="8"/><text x="340" y="178" class="mute" font-size="14" text-anchor="middle">輸入端</text><rect class="accent" x="300" y="188" width="6" height="8"/><text x="8" y="210" class="mute" font-size="14">全量上限最高，視訊記憶體也最貴</text></svg></div>
-<figcaption><b>四種微調改哪裡。</b>全量改所有引數、上限最高；LoRA 只學低秩旁路，可合併、可切多介面卡；prefix 每層加字首並佔上下文；prompt 只學輸入端軟提示，最省也最弱。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 prefix tuning 效果常不如 LoRA？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">字首只透過注意力的 K/V 施加影響，容量受限且要佔上下文位置；訓練時字首長度固定，推理換長度就失配，穩定性天然差一截。</p></div></details></li><li><p class="iv-follow-q"><strong>多個 LoRA 能同時載入嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以，框架支援按請求選介面卡或加權合併多個；但同一 batch 內混用會打斷融合 kernel、吞吐下降，高併發下常按租戶分組批處理。</p></div></details></li><li><p class="iv-follow-q"><strong>全量微調和 LoRA 差距有多大？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在指令微調規模的資料上差距很小，LoRA 用大 r 加全層注入常能追平；差距明顯的是需要注入新知識或改 tokenizer 的場景，那裡低秩容量不夠。</p></div></details></li></ol></section>
 

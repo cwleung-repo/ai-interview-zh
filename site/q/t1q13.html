@@ -51,55 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>分块预填充把长 prompt 切成固定 token 预算的块，和 decode 请求混在同一批里跑，避免一个 32k prompt 独占 GPU 造成其他请求的 ITL 尖刺。它把长 prefill 的延迟摊平，主要改善混合流量下的尾延迟。</p></div></details>
 
 <section class="qviz" data-kind="serving_latency" data-q="t1q13" aria-labelledby="qviz-t1q13">
+
 <h2 id="qviz-t1q13" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>长 prefill 独占 GPU</h3><p>一个几万 token 的 prefill 会连续占用 GPU 若干步，正在 decode 的请求只能等，相邻 token 间隔被拉长成尖刺。流量里长 prompt 占比越高，p99 ITL 越难看，平均值却可能正常。这种尖刺在监控上通常表现为周期性的锯齿，而不是持续升高。</p><h3>按 token 预算切块</h3><p>调度器每步设一个 token 预算，先满足所有 decode 请求，再用剩余预算推进 prefill 的一块；一个长请求跨多步完成，KV 分块写入。这样长 prefill 被摊到多步，decode 的节奏不被打断。预算的单位必须是 token，而不是请求数，否则长短请求无法公平比较。</p><h3>代价落在 TTFT</h3><p>prefill 被切开后，长请求的首 token 要等更多步才能算完，TTFT 上升；预算越小，ITL 越平稳但 TTFT 越差。参数要根据 SLO 调：交互式产品优先 ITL，离线批量可以关掉分块换 TTFT。两个目标不能同时最优，必须明确哪个是硬约束。</p><h3>和其他机制的关系</h3><p>分块预填充是单池内的折中，P/D 分离是结构性的解法，两者可以叠加：prefill 池内部同样可以分块，避免单个长请求拖慢同池其它请求。与投机解码同开时要重新算预算，否则 decode 的验证前向会挤掉 prefill 的份额。预算是一个全局资源，任何新机制都要从里面分一块。</p><h3>失败模式</h3><p>预算按请求数而不是 token 数设置，长 prompt 仍能霸占 GPU；分块边界与 attention tile 不对齐，重复计算或额外访存；KV 分块写入与前缀缓存的块哈希不一致，命中率下降。这些问题的共同点是只看调度层，没有对齐底层 kernel 和缓存的假设。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>调度器每步设一个 token 预算（如 2048），先满足 decode，再用剩余预算推进 prefill 块。</li><li>代价：被切开的请求 TTFT 略增，但 p99 ITL 显著下降。</li><li>与 chunked prefill 配套的是优先级和抢占策略，否则长请求仍可能饿死短请求。</li><li>注意与 FlashAttention 的块大小、KV 写入对齐，否则会有额外开销。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="分块预填充：不分块时 32k prompt 占满一步、decode 停摆；分块后每步先跑一小片 decode，再用剩余预算跑一块 prefill，始终不超预算"><title>长 prefill 切片，decode 不再等</title>
-<rect x="20" y="132" width="40" height="64" class="box" opacity="0.45"/>
-<rect x="68" y="132" width="40" height="64" class="box" opacity="0.45"/>
-<rect x="116" y="132" width="40" height="64" class="box" opacity="0.45"/>
-<rect x="164" y="132" width="40" height="64" class="box" opacity="0.45"/>
-<rect x="212" y="132" width="40" height="64" class="box" opacity="0.45"/>
-<rect x="260" y="132" width="40" height="64" class="box" opacity="0.45"/>
-<rect x="20" y="182" width="88" height="14" class="accent" opacity="0.3"/>
-<rect x="164" y="182" width="40" height="14" class="accent" opacity="0.3"/>
-<rect x="164" y="132" width="40" height="50" class="accent" opacity="0.8"/>
-<rect x="212" y="182" width="40" height="14" class="accent" opacity="0.3"/>
-<rect x="212" y="132" width="40" height="50" class="accent" opacity="0.8"/>
-<rect x="260" y="182" width="40" height="14" class="accent" opacity="0.3"/>
-<rect x="260" y="132" width="40" height="50" class="accent" opacity="0.8"/>
-<rect x="116" y="66" width="40" height="130" class="accent" opacity="0.8"/>
-<rect x="20" y="132" width="40" height="64" class="box" opacity="0.7" style="fill:none"/>
-<rect x="68" y="132" width="40" height="64" class="box" opacity="0.7" style="fill:none"/>
-<rect x="116" y="132" width="40" height="64" class="box" opacity="0.7" style="fill:none"/>
-<rect x="164" y="132" width="40" height="64" class="box" opacity="0.7" style="fill:none"/>
-<rect x="212" y="132" width="40" height="64" class="box" opacity="0.7" style="fill:none"/>
-<rect x="260" y="132" width="40" height="64" class="box" opacity="0.7" style="fill:none"/>
-<text x="16" y="22" class="ink" font-size="16" text-anchor="start" font-weight="700">分块预填充：decode 先占，余量推进一块</text>
-<text x="136" y="54" class="ink" font-size="14" text-anchor="middle">32k prompt</text>
-<text x="108" y="96" class="red" font-size="14" text-anchor="end">decode 停摆</text>
-<text x="20" y="172" class="ink" font-size="14" text-anchor="start">decode 切片</text>
-<text x="306" y="122" class="ink" font-size="14" text-anchor="start">每步预算</text>
-<text x="306" y="166" class="ink" font-size="14" text-anchor="start">prefill 块</text>
-<text x="88" y="224" class="ink" font-size="14" text-anchor="middle">未分块</text>
-<text x="232" y="224" class="ink" font-size="14" text-anchor="middle">分块</text>
-<text x="386" y="246" class="mute" font-size="14" text-anchor="end">每列 = 一个调度步</text>
-<line x1="20" y1="206" x2="300" y2="206" class="dash"/>
-</svg></div>
-<figcaption><b>长 prefill 切片，decode 不再等。</b>分块预填充给每一步设 token 预算，先满足所有 decode，再用剩余预算推进长 prompt 的一块；长 prefill 不再独占 GPU，p99 ITL 变稳，代价是长请求 TTFT 略升。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>分块预填充改善哪个指标？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">主要是 p99 ITL：长 prefill 不再独占 GPU，decode 请求的相邻 token 间隔更平稳；代价是长请求的 TTFT 略有上升。</p></div></details></li><li><p class="iv-follow-q"><strong>预算设太小会怎样？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">prefill 被切得太碎，长请求要很多步才能算完，TTFT 明显变差，调度开销和 kernel 启动次数也上升，极端情况下长请求会一直排不上。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么它不能替代 P/D 分离？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它只是让两类负载共享同一张卡时更平滑，资源仍然互相挤占；P/D 分离让两类负载各自按最优配置独立扩容，是结构性的解法，代价是复杂度。</p></div></details></li></ol></section>
 

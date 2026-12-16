@@ -51,12 +51,13 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>GRPO 對同一個 prompt 取樣一組（G 個）回答，用組內獎勵的均值/標準差做歸一化得到優勢，從而去掉價值網路。省掉一個與策略同規模的模型，視訊記憶體和訓練穩定性都大幅改善，適合可驗證獎勵（對錯、透過率）的大規模 RL。</p></div></details>
 
 <section class="qviz" data-kind="grpo" data-q="t4q2" aria-labelledby="qviz-t4q2">
+
 <h2 id="qviz-t4q2" class="iv-label">互動演示</h2>
 <p class="qviz-sub">重取樣一組回答，看組均值、std 與優勢。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>組內 baseline</h3><p>GRPO 用同一 prompt 的 G 條取樣互相做 baseline：組均值替代 critic 的價值估計，組內標準差做尺度歸一化。優勢只依賴相對好壞，省掉與策略同規模的價值網路，也避免 critic 沒訓好時帶偏策略。代價是每條樣本都要多次 rollout，長思維鏈任務上取樣成本會成倍上漲。</p><h3>方差與組大小</h3><p>G 太小，均值與標準差噪聲大，優勢符號容易翻；G 大則 rollout 成本線性上升。更隱蔽的問題是獎勵飽和：一組全對或全錯時標準差為零，優勢消失，這些樣本等於白採，需要難度篩選或動態取樣。工程上常把無效組直接丟棄並記錄比例，作為課程難度的監控指標。G 的取值還受視訊記憶體與序列長度限制，長思維鏈上往往只能取小值。</p><h3>歸一化的副作用</h3><p>用組內 std 歸一化會把「大家都差不多」的簡單題放大成強訊號，也引入難度偏置：組內越一致，1/σ 越大，簡單題被放大；長度偏置來自 token 級目標的 1/|o_i|，不是 std 本身。Dr. GRPO 同時去掉 1/|o_i| 與 1/std。Dr. GRPO 去掉 std、DAPO 用 token 級損失與 clip-higher，都是針對這類偏置的修正。改歸一化方式等於改有效學習率，通常要同步重掃超參。</p><h3>獎勵怎麼設計</h3><p>可驗證任務裡通常把獎勵拆成正確性與格式兩項：正確性用規則或單測判定，格式只做小幅加分，避免模型學會只輸出格式正確的廢話。全錯組沒有梯度，需要課程學習從易到難，或用拒絕取樣補 SFT 資料。獎勵權重一旦定下就不宜頻繁改，否則前後 checkpoint 不可比。格式項最好用解析器直接判失敗，而不是給部分分，避免模型在垃圾輸出上也能拿分。</p><h3>訓練穩定性</h3><p>無 critic 後梯度方差更大，靠大 batch、組內多條取樣與裁剪來壓；還要監控 entropy，熵塌縮後取樣趨同、組內方差消失，RL 就停在區域性最優。必要時加 entropy bonus 或調高取樣溫度。溫度太高又會讓組內獎勵全錯，兩者需要一起調。若熵已經很低，先降學習率再談加 bonus，否則只是把噪聲放大。</p></div></details>
@@ -64,12 +65,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-answer-body iv-prose"><ul><li>優勢 Â_i = (r_i - mean(r)) / std(r)，組內比較，天然適配“同一題多個解”的設定。</li><li>沒有 critic 就不用訓練價值函式，也不用 GAE；代價是每組必須取樣多次，rollout 成本上升。</li><li>DeepSeek-R1 用它做 RLVR：獎勵是答案是否正確 + 格式，訓練出長鏈推理。</li><li>變體：Dr.GRPO（去長度偏置）、DAPO（解耦裁剪、動態取樣）等，解決長度與難度偏置。</li></ul><pre><code>Â_i = (r_i - mean(r_1..r_G)) / std(r_1..r_G)
 L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
-<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="GRPO 同一題 G 個樣本按組內均值與標準差歸一化"><title>GRPO 的組內歸一化</title><text x="8" y="22" class="ink" font-weight="700" font-size="16">GRPO：組內比較，不要 critic</text><text x="8" y="44" class="mute" font-size="14">同一 prompt 採 G 個答案</text><rect class="accent" x="36" y="107" width="338" height="36" opacity="0.10"/><line class="line" x1="48" y1="170" x2="48" y2="154"/><circle class="accent" cx="48" cy="154" r="5"/><line class="line" x1="94" y1="170" x2="94" y2="142"/><circle class="accent" cx="94" cy="142" r="5"/><line class="line" x1="140" y1="170" x2="140" y2="130"/><circle class="accent" cx="140" cy="130" r="5"/><line class="line" x1="186" y1="170" x2="186" y2="126"/><circle class="accent" cx="186" cy="126" r="5"/><line class="line" x1="232" y1="170" x2="232" y2="118"/><circle class="accent" cx="232" cy="118" r="5"/><line class="line" x1="278" y1="170" x2="278" y2="106"/><circle class="accent" cx="278" cy="106" r="5"/><line class="line" x1="324" y1="170" x2="324" y2="94"/><circle class="accent" cx="324" cy="94" r="5"/><line class="line" x1="370" y1="170" x2="370" y2="134"/><circle class="accent" cx="370" cy="134" r="5"/><line class="line" x1="36" y1="170" x2="374" y2="170"/><path class="dash" d="M36 125 L374 125"/><text x="374" y="117" class="mute" font-size="14" text-anchor="end">mean</text></svg></div>
-<figcaption><b>GRPO 的組內歸一化。</b>同一題取樣 G 個答案，用 Â_i=(r_i−mean)/std 做組內歸一化；去掉 critic 就少一個與策略同規模的價值網路，代價是 rollout 更貴。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GRPO 為什麼可以不要 critic？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">同一 prompt 的多條取樣天然構成一組；組均值是期望回報的蒙特卡洛估計，作為只依賴當前 prompt 的 baseline，組內標準差另行估計方差尺度，比學一個價值函式更省也更穩。</p></div></details></li><li><p class="iv-follow-q"><strong>一組全答對時怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">標準差為零時優勢全為零，這條樣本對梯度沒有貢獻，等於白採。做法是提高題目難度、按透過率篩題，或改成動態取樣直到組內出現分化。</p></div></details></li><li><p class="iv-follow-q"><strong>GRPO 和 PPO 的裁剪有什麼不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">目標形式相同，都是比率裁剪；差別在優勢來源與尺度。GRPO 的優勢是組內相對、量級更小更穩，PPO 的優勢來自 critic 與 GAE，尺度隨價值估計漂移。</p></div></details></li></ol></section>
 

@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>RLHF 三步：SFT 打底 → 用人类偏好比较训练奖励模型 r(x,y) → 用 PPO 优化策略 π，最大化 r 并减去 KL(π‖π_ref) 惩罚；裁剪（clip）与 KL 系数一起控制每步更新幅度。KL 项防止策略为了刷分而输出退化文本，同时保留预训练能力。</p></div></details>
 
 <section class="qviz" data-kind="rlhf" data-q="t4q0" aria-labelledby="qviz-t4q0">
+
 <h2 id="qviz-t4q0" class="iv-label">交互演示</h2>
 <p class="qviz-sub">改 β 与 KL，看奖励—KL 目标怎么取舍。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三段各自学什么</h3><p>SFT 把「按指令作答」的格式与基础能力装进去，偏好数据只提供同一 prompt 内的排序信号，PPO 才真正优化期望奖励。三段数据分布要接近：SFT 全是短答、偏好数据全是长文时，策略先被拉长再被 KL 拽回，奖励与 KL 会来回震荡。更隐蔽的是 SFT 只覆盖单轮、偏好数据却是多轮，PPO 会把多轮的礼貌套话迁移到单轮上。</p><h3>奖励模型为何失真</h3><p>奖励模型是在 SFT 策略的分布上训练的，PPO 一旦把策略推离该分布，RM 给出的分数就是外推，策略会去钻外推区的空子。所以 RM 要随策略迭代重训，并用留出 prompt 监控它与人工评分的相关性，而不是只看训练 loss。最省的做法是每轮 RL 用新策略采样一批比较数据，人工只标其中分歧大的部分。</p><h3>四个模型与显存</h3><p>显存里同时放策略、参考、奖励、价值四个模型：参考只做前向，可用低精度甚至放 CPU；价值网络与策略同规模，是最大开销。常见做法是共享主干、把 value head 挂在策略上，或用 GRPO 这类无 critic 的方法直接把这份显存省掉。代价是参考模型的前向也要算力，长序列时它占总计算的比例并不低。</p><h3>KL 与裁剪的取舍</h3><p>KL 系数大，策略保守、学得慢但不容易退化；系数小则奖励占主导，容易出现啰嗦与堆砌关键词。裁剪限制单步策略比率，防止一次更新把分布推太远；训练中还要看 KL 是否自适到目标值、entropy 是否骤降。二者要一起调：只调 KL 不调裁剪，更新仍可能在单步内过冲。实践中先固定裁剪范围，再用 KL 自适应控制偏离；裁剪过窄会让有效学习率骤降，表现为奖励长时间不动。</p><h3>上线前看什么</h3><p>只看 reward 曲线会漏掉真实退化：要同时看留出集的人类偏好胜率、长度分布、拒答率与通用能力抽测。若奖励涨而胜率不涨、长度持续膨胀，基本可判定为奖励黑客，应换更可验证的奖励或加长度归一化。验收还应包含一组对抗 prompt，专门检验模型是否学会讨好式作答。同时要留一版旧模型的输出做盲评对照，避免「都差不多」的错觉。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>奖励模型通常在 SFT 模型上用 pairwise loss：-log σ(r(chosen) - r(rejected))，数据是同一 prompt 的多条排序。</li><li>PPO 目标：E[r(x,y)] - β·KL(π‖π_ref)，还要用 GAE 估优势、clip 比率限制更新幅度。</li><li>四个模型同时在显存里：策略、参考、奖励、价值；显存约为 SFT 的 3–4 倍，取决于 critic 与奖励模型的规模。</li><li>失败模式：奖励黑客、长度偏置（奖励模型偏好长答案）、KL 坍塌或发散。</li></ul><pre><code>max_π E_{x~D, y~π(·|x)} [ r(x,y) - β·KL(π(y|x) ‖ π_ref(y|x)) ]</code></pre></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SFT 之后四个模型常驻：策略、参考、价值各占一份 SFT 大小的显存，奖励模型更小，共用 0 到 1× 的基线，四份合计约 3–4 倍"><title>四个模型常驻 ≈3–4× SFT 显存</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">四个模型常驻 ≈3–4× SFT 显存</text><text x="14" y="50" class="mute" font-size="14">相对 SFT</text><line x1="88" y1="56" x2="178" y2="56" class="line"/><line x1="88" y1="56" x2="88" y2="176" class="line"/><line x1="178" y1="56" x2="178" y2="62" class="line"/><text x="88" y="50" class="mute" font-size="14" text-anchor="middle">0</text><text x="178" y="50" class="mute" font-size="14" text-anchor="middle">1×</text><rect x="88" y="76" width="90" height="16" class="accent"/><rect x="88" y="104" width="90" height="16" class="mute"/><rect x="88" y="132" width="45" height="16" class="mute"/><rect x="88" y="160" width="90" height="16" class="mute"/><text x="80" y="88" class="ink" font-size="14" text-anchor="end">策略</text><text x="80" y="116" class="ink" font-size="14" text-anchor="end">参考</text><text x="80" y="144" class="ink" font-size="14" text-anchor="end">奖励</text><text x="80" y="172" class="ink" font-size="14" text-anchor="end">价值</text><path d="M194 76 H190 V176 H194" class="line"/><text x="202" y="132" class="ink" font-size="14" font-weight="600">四份合计 ≈3–4×</text></svg></div>
-<figcaption><b>四个模型常驻 ≈3–4× SFT 显存。</b>SFT 打底、用偏好比较训练奖励模型、再用 PPO 最大化奖励并减 KL；策略、参考、奖励、价值四个模型常驻，约是 SFT 的 3–4 倍显存。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么奖励模型不能一直用同一个？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">策略在变，RM 看到的输入分布也在变，不重训就会在外推区给出失真分数，策略转而优化这些假高分。做法是定期用新策略的采样重训，并保留一批人工评分做校准。</p></div></details></li><li><p class="iv-follow-q"><strong>PPO 里的参考模型能不能省掉？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以用固定 SFT checkpoint 的 logprob 做 KL 估计来省一个在线模型，但完全去掉 KL 约束后策略很快偏离语言模型分布、输出退化，所以至少要保留一个轻量参考。</p></div></details></li><li><p class="iv-follow-q"><strong>KL 已经很小了还要继续训吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KL 小但胜率不涨，说明奖励信号本身没有信息量，继续训只会过优化。此时应回去检查偏好数据的覆盖与标注一致性，而不是继续调 PPO 超参。</p></div></details></li></ol></section>
 

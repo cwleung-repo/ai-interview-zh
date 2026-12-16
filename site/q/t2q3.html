@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>检索和生成必须分开评：检索看 recall@k、nDCG、MRR（有没有把正确片段找回来），生成看忠实度（答案是否被检索内容支持）、相关性、完整性和引用正确率。端到端分数只能告诉你“坏了”，分开评才知道该修哪一段。</p></div></details>
 
 <section class="qviz" data-kind="retrieval" data-q="t2q3" aria-labelledby="qviz-t2q3">
+
 <h2 id="qviz-t2q3" class="iv-label">交互演示</h2>
 <p class="qviz-sub">改 top-k 与混合检索，看 recall@k 的上界。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先把两段拆开</h3><p>RAG 出错可能出在检索没找到，也可能出在找到了却答歪。端到端指标把两者混在一起，只能告诉你坏了，无法告诉你修哪一段。评估必须先拆成检索层与生成层，各自有独立指标与独立数据集。拆开之后，任何一次改动都能归因到具体一段，也避免用生成模型的流畅度掩盖检索的空洞。</p><h3>检索怎么标</h3><p>检索评估需要一个带标注的 query 与相关文档对集合，哪怕只有几百条，也能量化改动。标注要覆盖 query 类型，并刻意加入困难负样本：当前系统排在前列但实际不相关的文档，这类样本才真正压得住边界。指标上 recall@k 看有没有找回，nDCG 和 MRR 看排得靠不靠前，两者回答的是不同问题。</p><h3>生成看忠实度</h3><p>生成侧最核心的是忠实度：把答案拆成可核验的主张，逐条判断是否被所引片段支持，而不是整体印象打分。再补相关性、完整性和拒答正确率，也就是该说不知道时有没有说。这些维度要分开统计，否则流畅但编造的答案会拿到高分。忠实度高而正确性低的组合，几乎一定意味着检索本身错了。</p><h3>评委要校准</h3><p>用 LLM 做评委便宜，但有系统偏差：偏爱长答案、偏爱排在前面的选项、对格式敏感。做法是固定评分细则、随机交换候选顺序、再用一批人工标注算一致性。一致性不达标时，评委分数只能当趋势，不能当验收线。跨版本比较时裁判模型也不能换，否则分数变化说不清是系统变了还是评委变了。</p><h3>线上补离线</h3><p>离线集覆盖不到真实分布，线上要补无答案率、引用点击率、追问率、会话中止率这些行为指标。它们不直接等于质量，但能指向具体缺口：追问率高通常意味着答案不完整，引用点击率低可能意味着引用不可信。再按 query 类型分桶看这些指标，才能区分是某一类问题坏了还是整体退化。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>先构造带标注的 (query，相关文档 id) 集合，哪怕只有 100–300 条，也能量化检索改动。</li><li>生成侧用 LLM-as-judge 打分 + 人工抽检校准；忠实度要逐句对照证据，而不是整体印象。</li><li>端到端指标（答案正确率、人工通过率）用于验收，不用于定位。</li><li>线上补：无答案率、引用点击率、用户追问率，能反映离线集覆盖不到的问题。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="RAG 评估矩阵：检索指标与生成指标分列"><title>检索层与生成层分开评</title><text x="200" y="20" class="ink" font-size="16" text-anchor="middle" font-weight="600">拆开评：检索层 / 生成层</text><rect x="8" y="32" width="184" height="28" class="box"/><rect x="8" y="32" width="184" height="4" class="accent"/><text x="100" y="52" class="ink" font-size="14" text-anchor="middle">检索：找到没</text><rect x="208" y="32" width="184" height="28" class="box"/><rect x="208" y="32" width="184" height="4" class="brown"/><text x="300" y="52" class="ink" font-size="14" text-anchor="middle">生成：答得对没</text><line x1="200" y1="36" x2="200" y2="190" class="dash"/><rect x="8" y="68" width="184" height="32" class="box"/><text x="16" y="89" class="ink" font-size="14" text-anchor="start">recall@k：是否召回</text><rect x="8" y="106" width="184" height="32" class="box"/><text x="16" y="127" class="ink" font-size="14" text-anchor="start">nDCG：是否排前</text><rect x="8" y="144" width="184" height="32" class="box"/><text x="16" y="165" class="ink" font-size="14" text-anchor="start">MRR：首个正确名次</text><rect x="208" y="68" width="184" height="32" class="box"/><text x="216" y="89" class="ink" font-size="14" text-anchor="start">忠实度：逐句支持</text><rect x="208" y="106" width="184" height="32" class="box"/><text x="216" y="127" class="ink" font-size="14" text-anchor="start">相关性 + 完整性</text><rect x="208" y="144" width="184" height="32" class="box"/><text x="216" y="165" class="ink" font-size="14" text-anchor="start">拒答：该说不知道</text><rect x="8" y="196" width="384" height="30" class="box"/><rect x="8" y="196" width="4" height="30" class="accent"/><text x="200" y="216" class="ink" font-size="14" text-anchor="middle">端到端分数：只报坏，不定位</text><text x="200" y="244" class="mute" font-size="14" text-anchor="middle">LLM 评委先校准；线上补行为指标</text></svg></div>
-<figcaption><b>检索层与生成层分开评。</b>检索看 recall@k、nDCG、MRR 与困难负样本；生成看忠实度、相关性、完整性和拒答正确率；LLM 评委要先和人工校准。端到端分数只说明坏了，不能定位修哪一段。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>忠实度和正确性差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">忠实度只问答案是否被检索内容支持，检索错了它照样高分；正确性要拿外部事实核对。两者一起看才能定位是检索问题还是生成问题。</p></div></details></li><li><p class="iv-follow-q"><strong>困难负样本怎么造？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">从当前系统的高分结果里挑人工判为不相关的文档，再加入近义主题和同实体不同版本的文档，专门压住模型最爱混的边界，数量不必多但要有代表性。</p></div></details></li><li><p class="iv-follow-q"><strong>评估集要多大才够？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按 query 类型分层，每类几十条就能看趋势。关键是版本固定、每类都有覆盖，而不是把总量堆到几千却全是一类简单问题，那样的分数没有诊断价值。</p></div></details></li></ol></section>
 

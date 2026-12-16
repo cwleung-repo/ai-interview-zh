@@ -51,21 +51,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>蒸馏是让小模型（学生）模仿大模型（教师）的输出分布或推理轨迹：logit 蒸馏用 KL 对齐软标签，序列蒸馏用教师生成的答案做 SFT，推理蒸馏用教师的思维链。关键在数据质量与覆盖，而不是单纯堆量。</p></div></details>
 
 <section class="qviz qviz-probe" data-kind="probe" data-q="t4q11" aria-labelledby="qviz-t4q11">
-<h2 id="qviz-t4q11" class="iv-label">交互演示</h2>
-<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
-</section>
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三种蒸馏路径</h3><p>logit 蒸馏对齐教师的完整分布，含负类概率即暗知识；推理蒸馏还要学中间思维链；序列蒸馏只学教师采样出的答案。信息量 logit &gt; 推理 &gt; 序列；对教师接口的要求则相反，黑盒 API 只能做后两种。选择取决于能否拿到 logits 与是否有可用的推理轨迹；若教师与学生词表不同，还要先对齐词表或改用序列蒸馏。</p><h3>温度与软标签</h3><p>软标签在高温下更平坦，能暴露类间相似性，但高温也放大教师噪声，还会把长尾概率填成噪声，学生学到的其实是教师的不确定性。通常蒸馏时用中等温度，再用硬标签损失兜底。学生容量远小于教师时，过度追求分布匹配反而学成四不像。温度要与学生规模一起调，小模型适合更高温度，也有做法只用 top-k logits 蒸馏来避开长尾。</p><h3>数据质量优先</h3><p>蒸馏的瓶颈是覆盖与正确性：按任务类型与难度分层采样，过滤教师答错的轨迹，并控制长度分布。数据量翻倍前，先把题型覆盖补齐更划算，只堆同质数据收益很快饱和。学生学到的是复述而不是推理，所以轨迹要按步骤检查，而不只看最终答案。教师答对但过程跳步的轨迹也不应保留，学生学不到可复用的推理。</p><h3>on-policy 更强</h3><p>纯离线模仿只能学到教师走过的路径；让学生自己生成、再由教师打分或纠错，能覆盖学生自己的错误状态，通常比离线蒸馏更稳，但需要教师在线参与，成本更高。蒸馏与 RL 可以交替，用蒸馏保底、用 RL 提上限。在线蒸馏的成本主要是教师调用与延迟，可以用批量打分摊薄。学生太弱时，教师纠错会变成重写，退化成序列蒸馏。</p><h3>怎么评估</h3><p>要在教师没覆盖的分布上测，否则只是测记忆；同时看长度、拒答率与通用能力是否保持，还要测学生是否在长尾输入上过度自信，蒸馏常把教师的语气一起搬过来。蒸馏常与量化、剪枝组合做压缩，但每步都会叠加损失，需要端到端回归。压缩后应重跑安全与拒答评估，量化会放大格式漂移。教师在某项能力上本身弱，学生不会凭空变强。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>logit 蒸馏信息量更大（暗知识），但需要教师 logits 与同词表；黑盒 API 只能做序列蒸馏。</li><li>推理蒸馏：只学最终答案学不到过程，要学完整 CoT，并过滤掉错误轨迹。</li><li>on-policy 蒸馏（学生自己生成、教师打分/纠错）通常优于纯离线模仿。</li><li>评估要包含教师没覆盖的分布，否则只是学会了复述。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="教师的三份材料：软标签直方图、解题过程、答案；软标签直连学生，黑盒只放过程与答案两路"><title>软标签最贵，答案最便宜</title><defs><marker id="t4q11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="ink" d="M0 0L10 5L0 10Z"/></marker></defs>
 <text x="14" y="24" class="ink" font-size="16" font-weight="700">软标签最贵，答案最便宜</text>
 <text x="14" y="56" class="mute" font-size="14">教师</text><text x="250" y="56" class="mute" font-size="14">学生笔记</text>
@@ -80,7 +67,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <line x1="144" y1="196" x2="162" y2="196" class="line" marker-end="url(#t4q11a)"/><line x1="226" y1="196" x2="246" y2="196" class="line" marker-end="url(#t4q11a)"/>
 </svg></div>
 <figcaption><b>蒸馏的三条通道。</b>logit 蒸馏对齐教师完整分布、信息最多，推理蒸馏学思维链，序列蒸馏只学答案；黑盒 API 只能做后两种，数据覆盖与正确性比数量更重要。</figcaption>
-</figure>
+</figure></div>
+<h2 id="qviz-t4q11" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
+</section>
+
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三种蒸馏路径</h3><p>logit 蒸馏对齐教师的完整分布，含负类概率即暗知识；推理蒸馏还要学中间思维链；序列蒸馏只学教师采样出的答案。信息量 logit &gt; 推理 &gt; 序列；对教师接口的要求则相反，黑盒 API 只能做后两种。选择取决于能否拿到 logits 与是否有可用的推理轨迹；若教师与学生词表不同，还要先对齐词表或改用序列蒸馏。</p><h3>温度与软标签</h3><p>软标签在高温下更平坦，能暴露类间相似性，但高温也放大教师噪声，还会把长尾概率填成噪声，学生学到的其实是教师的不确定性。通常蒸馏时用中等温度，再用硬标签损失兜底。学生容量远小于教师时，过度追求分布匹配反而学成四不像。温度要与学生规模一起调，小模型适合更高温度，也有做法只用 top-k logits 蒸馏来避开长尾。</p><h3>数据质量优先</h3><p>蒸馏的瓶颈是覆盖与正确性：按任务类型与难度分层采样，过滤教师答错的轨迹，并控制长度分布。数据量翻倍前，先把题型覆盖补齐更划算，只堆同质数据收益很快饱和。学生学到的是复述而不是推理，所以轨迹要按步骤检查，而不只看最终答案。教师答对但过程跳步的轨迹也不应保留，学生学不到可复用的推理。</p><h3>on-policy 更强</h3><p>纯离线模仿只能学到教师走过的路径；让学生自己生成、再由教师打分或纠错，能覆盖学生自己的错误状态，通常比离线蒸馏更稳，但需要教师在线参与，成本更高。蒸馏与 RL 可以交替，用蒸馏保底、用 RL 提上限。在线蒸馏的成本主要是教师调用与延迟，可以用批量打分摊薄。学生太弱时，教师纠错会变成重写，退化成序列蒸馏。</p><h3>怎么评估</h3><p>要在教师没覆盖的分布上测，否则只是测记忆；同时看长度、拒答率与通用能力是否保持，还要测学生是否在长尾输入上过度自信，蒸馏常把教师的语气一起搬过来。蒸馏常与量化、剪枝组合做压缩，但每步都会叠加损失，需要端到端回归。压缩后应重跑安全与拒答评估，量化会放大格式漂移。教师在某项能力上本身弱，学生不会凭空变强。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>logit 蒸馏信息量更大（暗知识），但需要教师 logits 与同词表；黑盒 API 只能做序列蒸馏。</li><li>推理蒸馏：只学最终答案学不到过程，要学完整 CoT，并过滤掉错误轨迹。</li><li>on-policy 蒸馏（学生自己生成、教师打分/纠错）通常优于纯离线模仿。</li><li>评估要包含教师没覆盖的分布，否则只是学会了复述。</li></ul></div></details>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>没有教师 logits 怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">只能做序列蒸馏：用教师生成的答案与推理链做 SFT。信息量少一截，但可用更多样的采样、更严的数据筛选与更长的高质量轨迹来弥补。</p></div></details></li><li><p class="iv-follow-q"><strong>蒸馏会让学生学到教师的坏习惯吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会，包括啰嗦、过度 hedging、错误的自信表达。要过滤低质量轨迹、约束长度与风格，并人工抽检确认学生不是照搬句式。</p></div></details></li><li><p class="iv-follow-q"><strong>蒸馏和继续预训练怎么选？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">蒸馏适合把已有能力搬到更小的模型，成本低、目标明确；继续预训练适合注入新领域语料。两者可叠加，但继续预训练后仍需重新对齐或蒸馏。</p></div></details></li></ol></section>
 

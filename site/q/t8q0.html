@@ -51,40 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>分层：文档接入（解析/分块/ACL 同步）→ 索引（向量 + 关键词 + 元数据）→ 检索（pre-filter + hybrid + rerank）→ 生成（引用 + 拒答）→ 服务（缓存、限流、trace）。每用户权限在检索前用 metadata filter 强制，10M 文档按租户/密级分片，索引增量更新。</p></div></details>
 
 <section class="qviz" data-kind="retrieval" data-q="t8q0" aria-labelledby="qviz-t8q0">
+
 <h2 id="qviz-t8q0" class="iv-label">交互演示</h2>
 <p class="qviz-sub">改 top-k 与混合检索，看 recall@k 的上界。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先框定约束</h3><p>1000 万文档、逐用户权限、企业级，三个条件同时成立才难：检索不能越权、答案必须可引用、索引要跟得上源系统。先问清文档类型与更新频率、租户数量、单租户最大文档量、p95 延迟与并发，它们决定分片粒度和缓存策略；答不上来说明需求还没到能设计的程度。</p><h3>接入与 ACL 建模</h3><p>连接器拉文档时同步拉权限：文档继承目录 ACL，再叠加个人例外，落成 tenant_id、group_ids、classification、updated_at 四个可过滤字段。解析按结构分块，表格与代码不切断。全量建库后走 CDC 增量，按内容哈希去重；删除必须软删并传播到向量库、答案缓存与引用快照，否则用户还能看到已撤权的旧答案。</p><h3>索引与分片</h3><p>按租户或密级分索引，而不是一个全局索引靠 filter 兜底：HNSW 这类图索引在过滤率高时连通性变差，召回会掉，分片后每次查询只在自己分片里搜。向量与关键词分开建，元数据字段建倒排供 hard filter。嵌入只重算内容变化的块，冷租户放对象存储按需加载，不为长尾付常驻内存。按每篇 5 页、每页 500 token、每块 500 token 估，10M 文档约 50M 块；1200 维 fp32 向量约 4.8 KB/块，原始向量约 240 GB，加 HNSW 图约两成、两副本约 600 GB，这决定分片与冷热分层。</p><h3>检索与重排</h3><p>查询先改写（同义、实体、时间范围），再 hybrid 召回 BM25 与向量各取几十条，在召回阶段用 ACL pre-filter 剪掉无权文档，最后 cross-encoder 重排取 top 8。过滤太激进会误杀、太松又浪费算力；ACL 过滤要与召回在同一次查询里下推（filter-aware ANN / 分区索引），不要先宽召回再事后过滤，后者会漏候选并把无权内容带进重排。片段带来源、页码、更新时间，供生成层引用。</p><h3>生成与验收</h3><p>prompt 里给片段编号，要求逐句引用，证据不足时明确说未找到并给下一步，而不是自由发挥。服务层做答案缓存、前缀缓存、每租户限流与全链路 trace。验收分三层：检索看 recall@k 与 ACL 违规率（应为 0），生成看引用准确率与忠实度，系统看 p95、缓存命中与删除传播时延，并常备一组应当拒答的负样本。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>接入：连接器拉取文档与权限，解析成块，写入 ACL 字段（tenant_id、group_ids、classification），变更走 CDC。</li><li>索引：向量库按 tenant 分区；ACL 用可过滤的字段；为高频过滤字段建倒排。</li><li>检索：query 改写 → hybrid 召回 → ACL filter → rerank → 取 top 8，附带来源与更新时间。</li><li>生成：要求逐句引用，证据不足时明确说“未找到”，并给出可点击的来源。</li><li>非功能：p95 延迟、每租户 QPS、缓存（答案 + 前缀）、审计日志、删除传播。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="企业 RAG 双通道：离线写入 ACL 并建索引，在线先按 ACL 过滤再检索重排"><title>离线建索引，在线按人筛</title>
-<text x="14" y="22" class="ink" font-size="16" font-weight="700">离线建索引，在线按人筛</text>
-<rect x="14" y="56" width="112" height="34" class="box"/><text x="24" y="78" class="ink" font-size="14">文档 + ACL</text>
-<line x1="126" y1="73" x2="135" y2="73" class="line"/><polygon points="142,73 135,69 135,77" class="ink"/>
-<rect x="142" y="56" width="112" height="34" class="box"/><text x="152" y="78" class="mute" font-size="14">写 ACL 字段</text>
-<line x1="254" y1="73" x2="263" y2="73" class="line"/><polygon points="270,73 263,69 263,77" class="ink"/>
-<rect x="270" y="56" width="112" height="34" class="box"/><text x="280" y="78" class="ink" font-size="14">建索引</text>
-<line x1="326" y1="90" x2="326" y2="124" class="dash"/><polygon points="326,130 322,123 330,123" class="ink"/>
-<rect x="14" y="130" width="112" height="34" class="box"/><text x="24" y="152" class="ink" font-size="14">用户 query</text>
-<line x1="126" y1="147" x2="135" y2="147" class="line"/><polygon points="142,147 135,143 135,151" class="ink"/>
-<rect x="142" y="130" width="112" height="34" class="box"/>
-<rect x="142" y="130" width="4" height="34" class="accent"/>
-<text x="152" y="152" class="ink" font-size="14">ACL 筛</text>
-<line x1="254" y1="147" x2="263" y2="147" class="line"/><polygon points="270,147 263,143 263,151" class="ink"/>
-<rect x="270" y="130" width="112" height="34" class="box"/><text x="280" y="152" class="ink" font-size="14">检索 + 重排</text>
-<text x="198" y="182" class="red" font-size="14" text-anchor="middle">先筛再搜，否则漏权</text>
-</svg></div>
-<figcaption><b>10M 文档 + 每用户 ACL 的 RAG。</b>离线摄取写入 ACL 字段并建索引；在线查询在检索前按同一权限过滤，不能只在 prompt 里筛；漏权是事故。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>ACL 在源系统里变了，索引怎么跟上？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">优先订阅权限变更事件，把 ACL 当独立字段做增量更新；没有事件源就定期全量 diff，查询时再按用户身份校验一次，用双层防线容忍索引滞后。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么不在生成后再过滤无权内容？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">内容一旦进上下文就可能被改写、摘要或跨句泄露，事后过滤只能删可见文本，收不回模型已经看到的信息；权限必须在召回前生效。生成层只做第二道校验，不能当成唯一防线。</p></div></details></li><li><p class="iv-follow-q"><strong>10M 文档怎么控成本？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按租户与热度分层：热数据常驻内存索引，冷数据按需加载；只对变化块重算嵌入；缓存优先给命中率高的租户，其余走更小的重排模型。</p></div></details></li></ol></section>
 

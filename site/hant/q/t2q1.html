@@ -51,42 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>BM25 擅長精確詞、型號、錯誤碼、人名，稠密檢索擅長同義改寫和自然語言問法。技術文件、程式碼、客服工單這類“專有名詞多 + 問法多樣”的語料兩者都要，用 hybrid（RRF 或加權融合）再加重排序。</p></div></details>
 
 <section class="qviz" data-kind="retrieval" data-q="t2q1" aria-labelledby="qviz-t2q1">
+
 <h2 id="qviz-t2q1" class="iv-label">互動演示</h2>
 <p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>兩路各管一段</h3><p>BM25 按 IDF × tf 飽和項 × 文件長度歸一化（k1、b）打分，不是裸詞頻 × IDF，天然對齊型號、錯誤碼、函式名這類罕見詞，只要詞面出現就能命中。稠密檢索把 query 和文件對映到同一語義空間，能匹配忘了密碼與重置憑據這種措辭差異。兩者的失敗模式幾乎互補：稀疏怕改寫，稠密怕生僻詞。所以技術文件、工單、程式碼庫這類語料通常需要雙路召回，再交給重排收斂。</p><h3>RRF 為什麼省心</h3><p>RRF 只用名次：每路給候選一個 1/(k+rank) 的分數再相加，不需要把 BM25 分數和餘弦相似度歸一化到同一尺度。加權分數融合看起來更可控，但權重要在標註集上調，換個領域或換嵌入模型就失效，而且很容易過擬合到幾百條樣本。候選集小、標註少時，RRF 幾乎總是更穩的選擇，代價是不能表達某一路更重要。</p><h3>中文分詞的坑</h3><p>中文稀疏檢索的效果很大程度取決於分詞：粒度太粗會把退款申請和退款到賬混為一談，太細又讓短語失去意義。常見做法是主索引用詞典分詞，另建字元級 n-gram 兜底，型號和編號按字元切，避免詞典把它們切碎。同義詞與別名表也要維護，否則使用者的口語說法永遠召不回，雙路就退化成單路。</p><h3>融合後再重排</h3><p>雙路融合輸出的是幾十到上百個候選，直接送模型會稀釋注意力，通常還要過 cross-encoder 重排取前幾。融合階段的目標是別漏，重排階段的目標是排準，兩者職責分開調參才不會互相掩蓋問題。若重排後仍然失敗，就回頭查是哪一路沒召回。反過來，只調融合權重而不看重排，常常是在補一個本來不存在的召回問題。</p><h3>評估要分路看</h3><p>只看融合後的總召回，無法判斷稀疏側是否真的有用。按 query 型別分桶統計：型號類、錯誤碼類、自然語言問法各看 recall@k，再對比單路與雙路的差值。若某類 query 雙路並無提升，就不必為它付雙份索引與延遲成本。這種分桶看差值的方法，也能量出融合權重在哪個桶上開始傷害效果。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>純稠密在罕見詞上會失敗（模型沒見過內部代號）；純稀疏在“怎麼重置密碼”和“密碼忘了怎麼辦”之間匹配不上。</li><li>融合：RRF（按名次倒數求和）無需調權重，魯棒；加權分數融合需要歸一化，容易過擬合。</li><li>中文要配好分詞（jieba/字元級 BM25），否則稀疏側退化。</li><li>評估時分開看 recall@k：如果稀疏召回補上了稠密漏掉的 10–20%，就值得雙路。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="混合檢索：query 分兩路各取前 k，BM25 與稠密向量各召回一份名次表，帶箭頭匯入 RRF 融合；兩路都漏的文件在融合入口是空槽，融合補不回召回">
-<title>各補短板，RRF 只重排</title>
-<text x="16" y="22" class="ink" font-size="16" font-weight="700">各補短板，RRF 只重排</text>
-<rect x="16" y="104" width="64" height="28" class="box"/>
-<text x="24" y="123" class="ink" font-size="14">query</text>
-<line x1="80" y1="114" x2="99.7" y2="82.8" class="line"/><polygon points="104.0,76.0 102.4,84.5 97.0,81.1" class="ink"/><line x1="80" y1="122" x2="99.7" y2="153.2" class="line"/><polygon points="104.0,160.0 97.0,154.9 102.4,151.5" class="ink"/>
-<rect x="108" y="44" width="124" height="44" class="box"/>
-<text x="116" y="63" class="ink" font-size="14">BM25 精確詞</text>
-<text x="116" y="80" class="mute" font-size="14">各取前 k</text>
-<rect x="108" y="144" width="124" height="44" class="box"/>
-<text x="116" y="163" class="ink" font-size="14">向量 語義近</text>
-<text x="116" y="180" class="mute" font-size="14">各取前 k</text>
-<line x1="232" y1="72" x2="281.5" y2="107.4" class="line"/><polygon points="288.0,112.0 279.6,110.0 283.4,104.7" class="ink"/><line x1="232" y1="160" x2="280.5" y2="142.7" class="line"/><polygon points="288.0,140.0 281.5,145.7 279.4,139.7" class="ink"/>
-<rect x="292" y="92" width="92" height="76" class="accent"/>
-<text x="300" y="133" class="ink" font-size="14">RRF 融合</text>
-<rect x="300" y="36" width="56" height="28" class="dash"/>
-<text x="328" y="55" class="red" font-size="14" text-anchor="middle">漏召回</text>
-<line x1="328" y1="64" x2="328.0" y2="80.0" class="dash"/><polygon points="328.0,88.0 324.8,80.0 331.2,80.0" class="ink"/>
-</svg></div>
-<figcaption><b>各補短板，RRF 只重排。</b>兩路各自前 k 召回後按名次倒數求和融合；RRF 只重排已有候選，兩路都漏的文件在融合入口是空槽，補不回召回。詞面補語義漂移，語義補同義改寫。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>RRF 裡的 k 起什麼作用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它是平滑常數，壓低頭部名次的相對優勢，讓多路都排進前列的文件得分更高。取值偏大時融合更平緩，偏小則更看重單路的第一名，常用幾十量級。</p></div></details></li><li><p class="iv-follow-q"><strong>只用稠密檢索為什麼會漏型號？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">內部型號在預訓練語料裡罕見，會被切成無意義的子詞，向量缺乏區分度。稀疏側靠精確詞頻反而能直接命中，所以這類 query 不能只靠稠密。</p></div></details></li><li><p class="iv-follow-q"><strong>加權融合什麼時候值得用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">有足夠標註、兩路分數分佈穩定、且能定期迴歸時才值得。否則權重一換領域就偏，RRF 那種零調參的方式在多數團隊更省心，也更容易解釋。</p></div></details></li></ol></section>
 

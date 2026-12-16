@@ -51,33 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>Agent 评估要评轨迹而不只是最终答案：任务成功率、步骤数/成本、工具选择正确率、参数正确率、错误恢复能力、以及是否越权/产生副作用。用可执行环境（沙箱、模拟 API）跑端到端用例，再用 LLM-judge 评过程合理性。</p></div></details>
 
 <section class="qviz" data-kind="eval" data-q="t5q9" aria-labelledby="qviz-t5q9">
+
 <h2 id="qviz-t5q9" class="iv-label">交互演示</h2>
 <p class="qviz-sub">改样本数与准确率，看 95% 置信区间有多宽。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>评轨迹不评答案</h3><p>Agent 的价值在「做了什么」，所以评估要断言环境状态：文件是否改对、订单是否创建、数据库是否一致。只看最终文本，会把侥幸路径和越权操作都放过。状态断言要写死期望值，而不是让评委看日志说「差不多对」。断言还要覆盖不该发生的事，比如没有发出任何外部请求；断言失败要给出实际值，而不是只说「不符合预期」。</p><h3>可执行环境</h3><p>用沙箱与模拟 API 跑端到端用例，工具返回可控、状态可查、失败可重放。环境版本要冻结，否则工具行为一变，历史结果就不可比。模拟 API 要保留真实接口的错误码与限流，否则测不出恢复能力。桩数据要覆盖空结果与部分失败，而不只是成功响应；同时把环境镜像版本写进报告，换镜像后历史分数不能直接横比。</p><h3>用例矩阵</h3><p>覆盖正常路径、工具失败与超时、需要澄清、需要拒绝、多跳长尾。只测顺利路径的 agent，一遇 API 报错就崩，而这类故障在真实流量里占多数。每个拒绝类用例都要断言「没有产生副作用」。用例要按风险排序，高风险场景先跑，别被大量简单用例淹没；用例数量要控制，跑不完的矩阵等于没跑。</p><h3>指标</h3><p>任务成功率（多次尝试的 pass@k）、平均步数、无效调用率、工具与参数正确率、错误恢复率、人工介入率。成功率要与成本一起看，多花十倍步数换来的一点提升未必值得。指标要按任务族分组，平均值会掩盖某一类的崩溃。失败要分类计数，才能知道该修工具还是修 prompt；成本要按实际计费单价算，别用估算值。</p><h3>过程评估与安全</h3><p>轨迹合理性可用 LLM-judge 评，但要以环境断言为准；同时专测越权与副作用：删了不该删的文件、发了不该发的消息。高风险工具要默认拒绝并留审批点。judge 只看轨迹文本，容易被 agent 自己的解释说服。轨迹里要记录每次工具调用的入参与返回，否则复盘只能看结论。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>单次回答评估只看文本；agent 要看“做了什么”，所以必须有环境状态断言。</li><li>用例要包含：正常路径、工具失败、需要澄清、需要拒绝、长尾多跳。</li><li>指标：pass@k（多次尝试成功率）、平均步数、无效调用率、人工介入率。</li><li>回归集要冻结环境版本，否则工具行为变化会让结果不可比。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="agent 轨迹：assistant 与 tool 消息逐层增长，右侧标注步数、成本和成功率"><title>agent 轨迹评估</title>
-<text x="8" y="22" class="ink" font-size="16" font-weight="700">评轨迹，不只看最后一句</text>
-<line x1="28" y1="40" x2="28" y2="220" class="dash"/>
-<rect x="42" y="44" width="230" height="30" class="box"/><text x="50" y="64" class="ink" font-size="14">assistant: 计划</text>
-<rect x="42" y="80" width="270" height="30" class="box"/><text x="50" y="100" class="ink" font-size="14">tool: search</text>
-<rect x="42" y="116" width="210" height="30" class="box"/><text x="50" y="136" class="ink" font-size="14">assistant: 观察</text>
-<rect x="42" y="152" width="290" height="30" class="box"/><text x="50" y="172" class="ink" font-size="14">tool: fetch</text>
-<rect x="42" y="188" width="160" height="30" class="accent"/><text x="50" y="208" class="ink" font-size="14">assistant: 回答</text>
-<text x="316" y="64" class="mute" font-size="14">步数</text><text x="316" y="100" class="mute" font-size="14">成本</text><text x="316" y="136" class="mute" font-size="14">工具正确率</text><text x="316" y="172" class="mute" font-size="14">错误恢复</text><text x="316" y="208" class="red" font-size="14">越权/副作用</text>
-</svg></div>
-<figcaption><b>agent 轨迹评估。</b>agent 要评轨迹：任务成功率、步数与成本、工具选择/参数、错误恢复、越权或副作用；沙箱覆盖正常、工具失败、澄清、拒绝和长尾多跳。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么最终答案对也可能算失败？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因为过程可能越权、产生副作用，或依赖不可复现的偶然；评估要同时断言状态与副作用，否则会把危险的成功路径当成正例。成功但越权的路径要单独记为失败。</p></div></details></li><li><p class="iv-follow-q"><strong>pass@k 怎么用在 agent 上？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">同一任务多次独立运行，统计至少一次成功的比例，同时记录平均步数与成本；k、n 必须固定并写进报告，用无偏估计 1−C(n−c,k)/C(n,k)，并保证 n≥k；每次运行重置环境与种子，分报 pass@1 与 pass@k，多次运行的方差也要一并报告。</p></div></details></li><li><p class="iv-follow-q"><strong>环境不稳定导致 flaky 怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">冻结工具版本与初始状态，给网络与超时加确定性桩，失败重跑并记录 flaky 率；flaky 用例必须修环境，而不是调低阈值。</p></div></details></li></ol></section>
 

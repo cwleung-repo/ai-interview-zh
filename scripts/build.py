@@ -698,13 +698,18 @@ def qviz_block(q: Question) -> str:
     kind = viz_kind(q)
     sub = VIZ_SUB.get(kind, "拖动控件，图上的量会重算。")
     cls = "qviz qviz-probe" if kind == "probe" else "qviz"
+    src = ""
+    if kind == "probe":
+        src_html = figure(q).replace('<h2 class="iv-label">结论图</h2>', '', 1)
+        src = f'<div class="qfig-source" hidden>{src_html}</div>'
     return f"""<section class="{cls}" data-kind="{kind}" data-q="{q.id}" aria-labelledby="qviz-{q.id}">
+{src}
 <h2 id="qviz-{q.id}" class="iv-label">交互演示</h2>
 <p class="qviz-sub">{esc(sub)}</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>"""
 
 
@@ -825,8 +830,6 @@ def build_question(q: Question):
 <details class="iv-answer"><summary>展开要点清单{ ' + 公式' if k.get('formula') else '' }</summary>
 <div class="iv-answer-body iv-prose"><ul>{points_html}</ul>{formula_html}</div></details>
 </section>
-
-{figure(q)}
 
 {follow_html}
 

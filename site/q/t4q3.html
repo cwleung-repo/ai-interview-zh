@@ -51,12 +51,13 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>LoRA 把权重更新约束成低秩分解 ΔW = BA，B∈R^{d×r}、A∈R^{r×k}，只训练 A、B，冻结 W。它的依据是微调的权重更新具有低内在秩；r 通常 8–64，任务越复杂、数据越多，r 越大，但超过某个点收益递减。</p></div></details>
 
 <section class="qviz" data-kind="lora" data-q="t4q3" aria-labelledby="qviz-t4q3">
+
 <h2 id="qviz-t4q3" class="iv-label">交互演示</h2>
 <p class="qviz-sub">改秩 r，看可训练参数与 7B 的比例。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>低秩假设从哪来</h3><p>微调时的权重更新矩阵往往集中在很小的子空间里，有效秩远小于维度，这是低秩假设的经验依据。于是用 B·A 两个窄矩阵参数化 ΔW，训练只需拟合这个子空间的方向与幅度，而不必改动整个权重。这也解释了为什么 LoRA 在风格与格式适配上学得快，在注入新知识时明显吃力。低秩假设在注意力投影上最成立，嵌入层与输出层往往需要更大的秩。</p><h3>rank 与 α 的配合</h3><p>r 决定子空间容量，α/r 决定更新的有效步长：α 固定时调大 r 等于调小每维步长，所以换 r 通常要同步调 α 与学习率。任务越接近预训练分布、数据越少，r 可以越小；数据多且任务新才需要更大 r。判断拐点看验证集，而不是训练 loss。扫参时先定 r 再定 α 与学习率，反过来会得到互相矛盾的结论。</p><h3>挂哪些层</h3><p>只挂 q、v 是最省的经典配置，挂全 q、k、v、o 加 MLP 投影效果更好但参数翻几倍。容量不足表现为训练 loss 下不去，容量过剩则是验证集先降后升，用小 r 扫一遍比猜更可靠。层数越深，MLP 投影上的收益通常越明显。若只在最后一层试，通常看不出容量问题，至少要覆盖后半数层再判断。</p><h3>推理与部署</h3><p>单任务可把 BA 合并回 W，推理零额外延迟；多任务保留适配器按请求路由，但同一 batch 混多个 LoRA 会打散 kernel、吞吐下降。量化基座上合并要小心反量化再量化的精度损失。上线前应在合并后的权重上重跑一遍评估，别只测适配器版本。多适配器服务要按租户预热，冷启动的首包延迟会比基座高出一截。</p><h3>什么时候不够用</h3><p>需要注入大量新知识、改 tokenizer 或词表、或做长上下文扩展时，低秩旁路容量不够，往往要全量微调或继续预训练。LoRA 擅长的是行为与风格层面的适配，不是重新学习一门语言。判断标准很简单：目标任务的知识是否已经存在于基座。若数据里全是基座没见过的实体与术语，先补语料再谈方法，换更大的 r 也救不回来。</p></div></details>
@@ -64,31 +65,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-answer-body iv-prose"><ul><li>参数量从 d·k 降到 r·(d+k)；7B 模型 r=16 时适配器只有几百万参数。</li><li>初始化：A 高斯、B 为零，保证训练开始时 ΔW=0，不破坏基座。</li><li>缩放 α/r 控制更新幅度；常用 α=2r。</li><li>推理可合并回 W（无额外延迟），也可保留适配器做多任务切换。</li></ul><pre><code>W&#x27; = W + (α/r)·BA,  B ∈ R^{d×r}, A ∈ R^{r×k}
 params = r·(d+k)  vs  全量 d·k</code></pre></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LoRA 把权重更新分解为窄矩阵 B 和 A，冻结原权重 W">
-<title>LoRA 的低秩分解</title>
-<text x="8" y="22" class="ink" font-size="16" font-weight="700">LoRA：ΔW = BA，只训旁路</text>
-<text x="8" y="42" class="mute" font-size="14">冻结 W，只学两个窄矩阵；r 远小于 d、k</text>
-<rect x="16" y="60" width="104" height="80" class="box"/>
-<line x1="22" y1="72" x2="114" y2="72" class="dash"/><line x1="22" y1="86" x2="114" y2="86" class="dash"/><line x1="22" y1="100" x2="114" y2="100" class="dash"/><line x1="22" y1="114" x2="114" y2="114" class="dash"/><line x1="22" y1="128" x2="114" y2="128" class="dash"/>
-<text x="16" y="156" class="ink" font-size="14">W · d×k · 冻结</text>
-<rect x="152" y="60" width="28" height="80" class="accent"/>
-<text x="152" y="156" class="ink" font-size="14">B · d×r</text>
-<rect x="188" y="100" width="70" height="20" class="brown"/>
-<text x="188" y="136" class="ink" font-size="14">A · r×k</text>
-<text x="220" y="158" class="ink" font-size="14">ΔW = BA</text>
-<line x1="124" y1="100" x2="148" y2="100" class="line"/><polygon points="148,100 143,103 143,97" class="accent"/>
-<rect x="300" y="60" width="84" height="80" class="box"/>
-<line x1="308" y1="72" x2="376" y2="72" class="dash"/><line x1="308" y1="86" x2="376" y2="86" class="dash"/><line x1="308" y1="100" x2="376" y2="100" class="dash"/><line x1="308" y1="114" x2="376" y2="114" class="dash"/><line x1="308" y1="128" x2="376" y2="128" class="dash"/>
-<text x="300" y="156" class="ink" font-size="14">W′ = W + BA</text>
-<line x1="262" y1="100" x2="296" y2="100" class="line"/><polygon points="296,100 291,103 291,97" class="accent"/>
-
-
-</svg></div>
-<figcaption><b>LoRA 的低秩分解。</b>ΔW=BA：B 是 d×r、A 是 r×k，参数量从 d·k 降到 r·(d+k)；A 高斯、B 零初始化保证初始 ΔW=0，推理可合并回 W。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>r 是不是越大越好？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。r 增大提升容量也提升过拟合风险与显存；多数指令微调在 r=8–32 就饱和，继续加大只增参数不涨点，要用验证集确认拐点。</p></div></details></li><li><p class="iv-follow-q"><strong>LoRA 能不能合并后继续训？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以，但合并后梯度会写回整个权重，等于放弃参数高效；要继续训应保留未合并的基座与适配器，合并只用于导出推理权重，并在合并后重跑评估。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 LoRA 的学习率通常更高？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可训练参数少、每步只更新低秩方向，梯度尺度更小，用全量微调的学习率会学得太慢。常见做法是取全量的 5–10 倍，并配 warmup 与余弦衰减。</p></div></details></li></ol></section>
 

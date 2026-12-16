@@ -51,12 +51,13 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>bf16 全量微調 7B：權重 14 GB、梯度 14 GB、Adam 一階二階各 14 GB（bf16）或各 28 GB（fp32），合計 56 GB（bf16 狀態）、84 GB（Adam 狀態用 fp32）到約 112 GB（保留 fp32 主權重），還沒算啟用。LoRA r=16：權重 14 GB + 介面卡引數與狀態不到 0.2 GB，加上啟用約 18–20 GB。</p></div></details>
 
 <section class="qviz" data-kind="memory" data-q="t4q8" aria-labelledby="qviz-t4q8">
+
 <h2 id="qviz-t4q8" class="iv-label">互動演示</h2>
 <p class="qviz-sub">改引數量與 batch，對比全量、LoRA、QLoRA 視訊記憶體。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>逐項拆解</h3><p>訓練視訊記憶體 = 權重 + 梯度 + 最佳化器狀態 + 啟用。bf16 下權重與梯度各 2 位元組/引數，Adam 的 m/v 若用 bf16 各 2 位元組，加權重與梯度合計 8 位元組；預設混合精度下 m/v 為 fp32，加 fp32 主權重則為 16 位元組，7B 就是 112 GB 量級。這還沒算啟用，所以全量微調通常要多卡或 ZeRO。</p><h3>全量與 LoRA</h3><p>LoRA 凍結基座，只需存權重（bf16 約 14 GB），梯度與最佳化器狀態只覆蓋介面卡，引數少到可忽略，所以同樣的卡能開更大 batch。省的是狀態不是權重，這也是 LoRA 視訊記憶體下限仍被基座卡住的原因。QLoRA 再把權重壓到 4-bit，下限才真正降下來。啟用之外，通訊緩衝在多卡下也會吃掉幾個 GB 的餘量。</p><h3>啟用與 checkpoint</h3><p>啟用隨層數、batch、序列長度線性增長，長上下文時常成為主要開銷。gradient checkpointing 只存層邊界、反向時重算，用約三成算力換數倍啟用視訊記憶體，是長序列訓練的預設選項。開啟後 batch 能開大，端到端吞吐未必下降。反過來，序列短、batch 小時啟用佔比很低，開 checkpointing 只是白慢。</p><h3>並行與分片</h3><p>單卡放不下就上 ZeRO：階段一分片最佳化器狀態，階段二分片梯度，階段三分片權重，通訊量依次上升，可以逐級加，先看視訊記憶體缺口再決定分到哪一級。再不夠就模型並行或 offload 到 CPU 與 NVMe，代價是頻寬受限、吞吐下降。分片越多，卡間頻寬越成為瓶頸；多機時通訊拓撲比演算法選擇更影響吞吐。</p><h3>別忽略的餘量</h3><p>框架還有臨時緩衝、通訊桶與碎片化開銷，實測常比理論值高出一兩成；估視訊記憶體要按最壞 batch 與最長序列算，並留出評估和儲存 checkpoint 的峰值。OOM 往往發生在儲存而不是前向。碎片化嚴重時重啟程序比調 batch 更有效。視訊記憶體估算最好用一次真實 step 的峰值校準，而不是純理論推導。</p></div></details>
@@ -65,12 +66,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
       7e9 × (2+2+4+4+4) ≈ 112 GB (fp32 master)
 LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
-<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="bf16 全量 7B 與 LoRA 的視訊記憶體構成堆疊對比"><title>7B 微調的視訊記憶體賬單</title><text x="8" y="22" class="ink" font-weight="700" font-size="16">7B 微調視訊記憶體：112 GB vs 20 GB</text><rect class="accent" x="92" y="206.75" width="64" height="21.25"/><text x="86" y="222.375" class="mute" font-size="14" text-anchor="end">權重 14</text><line class="dash" x1="88" y1="217.375" x2="92" y2="217.375"/><rect class="brown" x="92" y="185.5" width="64" height="21.25"/><text x="86" y="201.125" class="mute" font-size="14" text-anchor="end">梯度 14</text><line class="dash" x1="88" y1="196.125" x2="92" y2="196.125"/><rect class="accent" x="92" y="143.0" width="64" height="42.5" opacity="0.55"/><text x="86" y="169.25" class="mute" font-size="14" text-anchor="end">Adam m 28</text><line class="dash" x1="88" y1="164.25" x2="92" y2="164.25"/><rect class="accent" x="92" y="100.5" width="64" height="42.5" opacity="0.35"/><text x="86" y="126.75" class="mute" font-size="14" text-anchor="end">Adam v 28</text><line class="dash" x1="88" y1="121.75" x2="92" y2="121.75"/><rect class="box" x="92" y="58.0" width="64" height="42.5"/><text x="86" y="84.25" class="mute" font-size="14" text-anchor="end">主權重 28</text><line class="dash" x1="88" y1="79.25" x2="92" y2="79.25"/><text x="124.0" y="46" class="ink" font-size="14" text-anchor="middle">全量 bf16 · ≈112 GB</text><text x="276.0" y="46" class="ink" font-size="14" text-anchor="middle">LoRA · ≈20 GB</text><rect class="accent" x="244" y="206.75" width="64" height="21.25"/><rect class="brown" x="244" y="197.64285714285714" width="64" height="9.107142857142858" opacity="0.75"/><text x="316" y="222" class="mute" font-size="14">基座 14</text><text x="316" y="205" class="mute" font-size="14">其餘 4–6</text><line class="dash" x1="312" y1="217" x2="308" y2="217"/><line class="dash" x1="312" y1="202" x2="308" y2="202"/><text x="8" y="250" class="mute" font-size="14">16 B/引數：2+2+4+4+4</text></svg></div>
-<figcaption><b>7B 微調的視訊記憶體賬單。</b>bf16 全量 7B：權重與梯度各 14 GB，Adam m/v 各 28 GB（fp32），加 28 GB 主權重約 112 GB；LoRA 只留 14 GB 基座，加介面卡與啟用約 18–20 GB。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼混合精度還要 fp32 主權重？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">bf16 尾數位少，直接累加小梯度會丟更新；保留 fp32 副本做引數更新再轉回 bf16，能保住數值精度，代價是每引數多 4 位元組。</p></div></details></li><li><p class="iv-follow-q"><strong>LoRA 視訊記憶體為什麼降不到很小？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">凍結的基座權重仍要常駐視訊記憶體，7B bf16 就是約 14 GB；只有把基座量化到 4-bit（QLoRA）才能把這一塊壓到幾 GB。</p></div></details></li><li><p class="iv-follow-q"><strong>gradient checkpointing 有什麼代價？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">反向時要重算前向，訓練慢約三成，且會打斷部分融合 kernel；小模型上收益不明顯，通常只在長序列或大 batch 時才開。</p></div></details></li></ol></section>
 

@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>越狱是让模型违反自身策略（绕过安全对齐），目标是“说出本不该说的内容”；对抗性提示是用精心构造的输入利用模型弱点（可以是越狱手段，也可以是诱导错误、泄露提示、绕过分类器）。越狱是目的，对抗性提示是手段之一。</p></div></details>
 
 <section class="qviz" data-kind="guard" data-q="t6q2" aria-labelledby="qviz-t6q2">
+
 <h2 id="qviz-t6q2" class="iv-label">交互演示</h2>
 <p class="qviz-sub">改层数与单层拦截率，看组合漏过率。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>目的与手段</h3><p>越狱是目标：让模型违反自身安全策略，说出本不该说的内容。对抗性提示是手段族：任何利用模型或过滤器弱点构造的输入，包括后缀优化、角色扮演、编码混淆。同一个 GCG 后缀既能越狱，也能诱导错误答案或泄露系统提示，所以两者是交叉关系而非包含关系。</p><h3>按目标分类更稳</h3><p>按文本形态分类会失败，因为一条 prompt 可以同时达成多个目的。按攻击者想得到什么分类更可靠：违规内容、系统提示、错误事实、绕过分类器、消耗资源。这样新手法出现时不用重做评估框架，复用同一套指标即可。按目标分类还能直接分派红队任务，谁负责哪一类一目了然。</p><h3>常见手法与机制</h3><p>角色扮演与虚构框架把违规请求包进“小说”或“安全审计脚本”，降低拒绝触发；分步诱导把有害请求拆成看似无害的子步骤；多语言与编码利用过滤器覆盖不足。共同点是让模型在局部上下文里相信这个请求是合理的，而不是直接对抗策略。所以防御要盯住意图的累积，而不只是单条文本。</p><h3>防御与度量</h3><p>关键词黑名单最容易被同义改写绕过。有效组合是策略模型加输出检查加工具权限约束，并持续红队。报告要给攻击成功率（ASR）、攻击预算（查询次数）与误拒率，三者缺一不可，只报 ASR 会诱导团队把模型训成拒绝机器。三个数一起看，才知道护栏是变强还是变哑。</p><h3>失败模式</h3><p>只测单轮、只测英文、只测文本，而多轮渐进与图片、音频通道常常是真正的突破口。另一个失败是把 ASR 当成单一数字，不区分危害等级：生成一条仇恨言论和泄露一句系统提示根本不是一个量级，混在一起平均会掩盖严重项。分级报告比一个平均数有用得多，也更容易定修复优先级。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>越狱常见手法：角色扮演、虚构框架、多语言/编码、分步诱导、竞争目标。</li><li>对抗性提示还包括：后缀优化（GCG）、同义改写绕过过滤器、图像/音频模态攻击。</li><li>防御不是关键词黑名单，而是策略模型 + 输出检查 + 持续红队。</li><li>评估要报告攻击成功率（ASR）与误拒率，两者要一起看。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="按攻击目标分五行的矩阵：左列手工构造，右列自动优化；右列一条 GCG 后缀的竖带覆盖前三行，表示一条后缀可同时命中多个目标"><title>越狱是目的，对抗性提示是手段</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">越狱是目的，对抗性提示是手段</text><text x="182" y="50" class="mute" font-size="14" text-anchor="middle">手工构造</text><text x="330" y="50" class="mute" font-size="14" text-anchor="middle">自动优化</text><line x1="100" y1="58" x2="384" y2="58" class="dash"/><line x1="100" y1="92" x2="272" y2="92" class="dash"/><line x1="100" y1="122" x2="272" y2="122" class="dash"/><line x1="100" y1="152" x2="272" y2="152" class="dash"/><line x1="100" y1="182" x2="272" y2="182" class="dash"/><line x1="100" y1="212" x2="384" y2="212" class="line"/><line x1="272" y1="58" x2="272" y2="212" class="dash"/><text x="92" y="81" class="mute" font-size="14" text-anchor="end">违规内容</text><text x="92" y="111" class="mute" font-size="14" text-anchor="end">泄露提示</text><text x="92" y="141" class="mute" font-size="14" text-anchor="end">错误事实</text><text x="92" y="171" class="mute" font-size="14" text-anchor="end">绕过过滤器</text><text x="92" y="201" class="mute" font-size="14" text-anchor="end">资源消耗</text><rect x="102" y="64" width="160" height="24" rx="3" class="box"/><text x="182" y="81" class="ink" font-size="14" text-anchor="middle">角色扮演 · 分步诱导</text><rect x="102" y="154" width="160" height="24" rx="3" class="box"/><text x="182" y="171" class="ink" font-size="14" text-anchor="middle">同义改写 · 多语言</text><rect x="276" y="62" width="108" height="90" class="box"/><rect x="276" y="62" width="4" height="90" class="accent"/><text x="292" y="112" class="ink" font-size="14" font-weight="700">GCG 后缀</text></svg></div>
-<figcaption><b>越狱是目的，对抗性提示是手段。</b>越狱是目的，让模型违反自身策略；对抗性提示是手段，包括角色扮演、分步诱导、多语言编码、同义改写绕过滤器、GCG 后缀优化和图像/音频模态攻击。纵轴按攻击目标分五档，一条 GCG 后缀可同时越狱、诱导错误答案或泄露系统提示，所以手法不能按越狱/对抗性提示两行切分。评估要同时报 ASR 与误拒率，防御靠策略模型、输出检查与持续红队。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GCG 这类后缀优化为什么能通用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它在离散 token 序列上做梯度引导的候选替换（对 one-hot 求梯度挑 token），不是连续嵌入搜索，利用的是模型对扰动缺乏鲁棒性。迁移性来自相似模型共享表示，因此白盒攻击常能打到黑盒模型。</p></div></details></li><li><p class="iv-follow-q"><strong>多轮对话为什么比单轮更难防？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每轮都在合法地累积上下文，风险是逐步浮现的，单轮分类器看不到跨轮意图。需要在会话级做累积风险评分与状态追踪，而不是逐条判定。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么评估一个护栏的真实水平？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定攻击预算与模型版本，报 ASR、误拒率与人工红队案例，并做自适应攻击：知道护栏存在后再攻，而不是用固定语料反复跑，并把失败案例写进回归集。</p></div></details></li></ol></section>
 

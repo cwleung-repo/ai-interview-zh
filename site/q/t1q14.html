@@ -51,55 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>P/D 分离把 prefill 和 decode 放到不同 GPU 池：prefill 池吃算力、decode 池吃带宽，KV 通过 NVLink/IB 传输。它在两类阶段资源需求差异大、且流量规模足够大时才划算；短 prompt 或小集群下，传输开销会吃掉收益。</p></div></details>
 
 <section class="qviz" data-kind="serving_latency" data-q="t1q14" aria-labelledby="qviz-t1q14">
+
 <h2 id="qviz-t1q14" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两类负载最优配置冲突</h3><p>prefill 吃算力，喜欢大 tile、低精度矩阵乘和高并行；decode 吃带宽，喜欢大 batch、小 KV、低延迟 kernel。同一张卡上混跑，两者的最优 batch 和并行策略互相打架，谁都跑不到最优。分离就是把这两套配置分别固化到两个池里，代价是要多一层调度。</p><h3>KV 传输是新增成本</h3><p>分离后 prefill 算出的 KV 要传到 decode 节点，传输量等于每 token KV 乘 prompt 长度，长上下文可达 GB 级；这段传输可能比省下的时间还长。只有集群内有 NVLink、IB 或 RDMA 这类高速互联，账才算得过来。普通以太网下，传输会直接变成新瓶颈。</p><h3>调度要感知 KV 位置</h3><p>请求应该路由到已经持有这段 KV 或有亲和性的 decode 实例，否则每次都要重传；层间流水可以边算边传，把传输与计算重叠。调度器不看 KV 位置，分离的收益会被搬迁开销吃掉。KV-aware 路由是 P/D 分离真正难的部分，不是把两个服务拆开就结束。</p><h3>什么场景才划算</h3><p>长 prompt、长输出、稳定高负载、集群规模足够大，才值得为分离付出传输与调度复杂度；短 prompt 时 prefill 本来就很快，传输固定开销占比过高，反而不如单池。判断标准是 prefill 时间在端到端延迟里的占比，而不是概念是否先进。</p><h3>失败模式</h3><p>在普通以太网集群上做分离，传输成为新瓶颈；decode 池没有前缀亲和性，KV 反复搬迁；prefill 与 decode 池的扩缩容策略不一致，一边空转一边排队；以及忽略传输的尾延迟，p99 反而变差。分离解决的是资源错配，不是单卡性能。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>收益来源：各自按最优并行策略扩容，避免“一个池子两种负载互相拖累”；decode 池可以做更激进的量化。</li><li>成本：KV 传输带宽（32k 上下文的 KV 可达 GB 级）、额外一跳延迟、调度复杂度。</li><li>适合：长 prompt + 长输出、稳定高负载、集群内有高速互联（NVLink/IB/RDMA）。</li><li>不适合：prompt 很短、QPS 低、或网络只有普通以太网。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="P/D 分离：prefill 算力池与 decode 带宽池，中间 KV 传输"><title>两个池，各自最优</title>
-<text x="10" y="22" class="ink" font-size="16" text-anchor="start" font-weight="700">P/D 分离：两套配置，两座池</text>
-<rect x="8" y="34" width="128" height="94" class="box"/>
-<text x="18" y="52" class="ink" font-size="15" text-anchor="start">prefill 池</text>
-<text x="18" y="70" class="mute" font-size="14" text-anchor="start">算力型：大 tile</text><text x="18" y="89" class="mute" font-size="14" text-anchor="start">FP8 / 高并行</text>
-
-<rect x="16" y="94" width="34" height="24" class="accent" opacity="0.4"/>
-<text x="33" y="111" class="ink" font-size="14" text-anchor="middle">GPU</text>
-<rect x="56" y="94" width="34" height="24" class="accent" opacity="0.4"/>
-<text x="73" y="111" class="ink" font-size="14" text-anchor="middle">GPU</text>
-<rect x="96" y="94" width="34" height="24" class="accent" opacity="0.4"/>
-<text x="113" y="111" class="ink" font-size="14" text-anchor="middle">GPU</text>
-<rect x="252" y="34" width="140" height="94" class="box"/>
-<text x="262" y="52" class="ink" font-size="15" text-anchor="start">decode 池</text>
-<text x="262" y="70" class="mute" font-size="14" text-anchor="start">带宽型：大 batch</text><text x="262" y="89" class="mute" font-size="14" text-anchor="start">小 KV / 低延迟</text>
-
-<rect x="260" y="94" width="36" height="24" class="brown" opacity="0.45"/>
-<text x="278" y="111" class="ink" font-size="14" text-anchor="middle">GPU</text>
-<rect x="300" y="94" width="36" height="24" class="brown" opacity="0.45"/>
-<text x="318" y="111" class="ink" font-size="14" text-anchor="middle">GPU</text>
-<rect x="340" y="94" width="36" height="24" class="brown" opacity="0.45"/>
-<text x="358" y="111" class="ink" font-size="14" text-anchor="middle">GPU</text>
-<line x1="142" y1="106" x2="246" y2="106" class="line"/>
-<polygon points="250,106 240,101 240,111" class="ink"/>
-<text x="196" y="86" class="ink" font-size="14" text-anchor="middle">KV 传输</text>
-<text x="196" y="124" class="mute" font-size="14" text-anchor="middle">NVLink / IB</text>
-<text x="10" y="146" class="mute" font-size="14" text-anchor="start">传输量 = 每 token KV × prompt 长度</text>
-<text x="10" y="168" class="ink" font-size="14" text-anchor="start">划算：长 prompt + 长输出</text>
-
-
-<text x="10" y="236" class="red" font-size="14" text-anchor="start">普通以太网：传输成新瓶颈</text>
-</svg></div>
-<figcaption><b>两个池，各自最优。</b>prefill 池吃算力、decode 池吃带宽，KV 经 NVLink/IB 从前者传到后者；只有长 prompt、长输出、稳定高负载且互联足够快时，分离才划算。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>P/D 分离的收益从哪来？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">两类负载各自按最优并行与 batch 配置扩容，不再互相拖累；decode 池还可以用更激进的量化和更小的 batch 换低延迟。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么短 prompt 不适合分离？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">prefill 本身只占很小一部分时间，KV 传输的固定开销和额外一跳延迟占比过高，收益抵不过复杂度，小规模集群尤其如此。</p></div></details></li><li><p class="iv-follow-q"><strong>KV 传输怎么和计算重叠？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按层流水：prefill 算完一层就把该层 KV 发给 decode，decode 侧开始接收并准备；整段算完再传会让传输时间完全暴露。</p></div></details></li></ol></section>
 

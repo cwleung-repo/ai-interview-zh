@@ -51,21 +51,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>張量並行切矩陣、走 NVLink，適合節點內；流水線並行切層、跨節點，有氣泡；資料並行複製模型、同步梯度，最外層；序列並行切序列維，配合長上下文；專家並行切 MoE 專家，靠 all-to-all。真實訓練是 TP×PP×DP（×EP）的組合。</p></div></details>
 
 <section class="qviz qviz-probe" data-kind="probe" data-q="t1q6" aria-labelledby="qviz-t1q6">
-<h2 id="qviz-t1q6" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
-</section>
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>四種並行切什麼</h3><p>TP 切每層的矩陣，PP 切層、按階段流水，DP 複製模型、切資料，EP 切 MoE 專家；序列並行（SP）切 LayerNorm/dropout 的序列維啟用，主要省啟用視訊記憶體，長上下文要靠上下文並行（CP）/Ring Attention 切整段序列與注意力。每種並行對應不同的通訊原語，也就對應不同的拓撲約束。</p><h3>通訊量決定拓撲</h3><p>TP 每層要做兩次 all-reduce，通訊量與啟用大小成正比，所以必須留在 NVLink 域內，通常不超過單機 8 卡；PP 只在階段邊界傳啟用，跨節點可接受，代價是氣泡；DP 的梯度 all-reduce 可用 ZeRO 分片降低。通訊量決定了哪種並行能跨機。</p><h3>氣泡怎麼壓</h3><p>PP 的氣泡來自流水填充與排空，微批越多氣泡佔比越小；1F1B 讓前向與反向交錯，interleaved 1F1B 再把每個 rank 的層切成多段，氣泡進一步下降，但通訊次數上升。微批數太少時，PP 的利用率會非常難看，甚至不如單卡。所以 interleaved 是用通訊換氣泡。</p><h3>組合順序與邊界</h3><p>常見做法是節點內 TP、節點間 PP、最外層 DP：先讓單層放得下，再讓層數鋪開，最後用資料並行擴吞吐。長上下文再加序列或上下文並行，MoE 再加專家並行；每加一種並行，都要重新算通訊預算，否則某一段會成為瓶頸。拓撲規劃錯了，加卡也不會變快。</p><h3>失敗模式</h3><p>TP 跨節點走乙太網，all-reduce 直接吃掉大部分時間；PP 微批數太少，氣泡比計算還長；DP 規模超過臨界點後梯度同步時間超過前向；ZeRO-3 與 PP 組合時引數排程與啟用峰值錯配，出現 OOM。並行度不是越大越好，超過臨界點後吞吐會下降。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>TP 通訊量最大，一般 ≤8（單機 NVLink 域）；PP 通訊少但有 bubble，用 interleaved/1F1B 緩解；DP 通訊是梯度 all-reduce，可用 ZeRO/FSDP 分片。</li><li>選擇順序：先讓單層放得下（TP），再讓模型層數鋪開（PP），最後用 DP 擴吞吐。</li><li>序列/上下文並行（SP/CP，含 Ring Attention）在長上下文時把序列切到多卡，避免單卡啟用爆炸。</li><li>EP 用於 MoE，專家放不同卡，需要高速 all-to-all；通訊規劃不好會成為瓶頸。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="TP、PP、DP、EP、SP 的切分與二維裝置網格"><title>二維網格：PP 鋪層，TP 切矩陣</title>
 <text x="8" y="32" class="ink" font-size="16" text-anchor="start" font-weight="700">模型 4 層</text>
 <rect x="10" y="44" width="64" height="18" class="accent" opacity="0.45"/>
@@ -101,7 +88,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <text x="10" y="240" class="ink" font-size="14" text-anchor="start">SP/CP 序列切段 + 長上下文</text>
 </svg></div>
 <figcaption><b>二維網格：PP 鋪層，TP 切矩陣。</b>模型按層切成 PP 兩段，每段內再用 TP 把矩陣切兩半；DP 在網格外複製整組並切資料，EP 把 MoE 專家分卡，SP/CP 切序列維。</figcaption>
-</figure>
+</figure></div>
+<h2 id="qviz-t1q6" class="iv-label">互動演示</h2>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
+</section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>四種並行切什麼</h3><p>TP 切每層的矩陣，PP 切層、按階段流水，DP 複製模型、切資料，EP 切 MoE 專家；序列並行（SP）切 LayerNorm/dropout 的序列維啟用，主要省啟用視訊記憶體，長上下文要靠上下文並行（CP）/Ring Attention 切整段序列與注意力。每種並行對應不同的通訊原語，也就對應不同的拓撲約束。</p><h3>通訊量決定拓撲</h3><p>TP 每層要做兩次 all-reduce，通訊量與啟用大小成正比，所以必須留在 NVLink 域內，通常不超過單機 8 卡；PP 只在階段邊界傳啟用，跨節點可接受，代價是氣泡；DP 的梯度 all-reduce 可用 ZeRO 分片降低。通訊量決定了哪種並行能跨機。</p><h3>氣泡怎麼壓</h3><p>PP 的氣泡來自流水填充與排空，微批越多氣泡佔比越小；1F1B 讓前向與反向交錯，interleaved 1F1B 再把每個 rank 的層切成多段，氣泡進一步下降，但通訊次數上升。微批數太少時，PP 的利用率會非常難看，甚至不如單卡。所以 interleaved 是用通訊換氣泡。</p><h3>組合順序與邊界</h3><p>常見做法是節點內 TP、節點間 PP、最外層 DP：先讓單層放得下，再讓層數鋪開，最後用資料並行擴吞吐。長上下文再加序列或上下文並行，MoE 再加專家並行；每加一種並行，都要重新算通訊預算，否則某一段會成為瓶頸。拓撲規劃錯了，加卡也不會變快。</p><h3>失敗模式</h3><p>TP 跨節點走乙太網，all-reduce 直接吃掉大部分時間；PP 微批數太少，氣泡比計算還長；DP 規模超過臨界點後梯度同步時間超過前向；ZeRO-3 與 PP 組合時引數排程與啟用峰值錯配，出現 OOM。並行度不是越大越好，超過臨界點後吞吐會下降。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>TP 通訊量最大，一般 ≤8（單機 NVLink 域）；PP 通訊少但有 bubble，用 interleaved/1F1B 緩解；DP 通訊是梯度 all-reduce，可用 ZeRO/FSDP 分片。</li><li>選擇順序：先讓單層放得下（TP），再讓模型層數鋪開（PP），最後用 DP 擴吞吐。</li><li>序列/上下文並行（SP/CP，含 Ring Attention）在長上下文時把序列切到多卡，避免單卡啟用爆炸。</li><li>EP 用於 MoE，專家放不同卡，需要高速 all-to-all；通訊規劃不好會成為瓶頸。</li></ul></div></details>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 TP 一般不跨機？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">TP 每層都要 all-reduce，通訊頻繁且量大，只有 NVLink 這種高頻寬低延遲互聯才撐得住；跨機後通訊時間會超過計算時間。</p></div></details></li><li><p class="iv-follow-q"><strong>PP 的氣泡為什麼隨微批增多而變小？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">氣泡來自流水線填充和排空，微批越多，填充排空佔比越小；但微批太多會增加排程開銷和啟用視訊記憶體，需要在兩者之間取平衡，通常按實測掃。</p></div></details></li><li><p class="iv-follow-q"><strong>ZeRO 各階段分什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">階段 1 切最佳化器狀態，階段 2 再切梯度，階段 3 再切引數；切得越深視訊記憶體越省，但只有 ZeRO-3 每次前向要 all-gather 分片引數，ZeRO-1/2 引數仍復制、不產生每層 all-gather。</p></div></details></li></ol></section>
 

@@ -51,12 +51,13 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>多头就是把 d 维切成 H 份，各自做注意力再拼接投影。改成 GQA 只需把 K/V 的投影输出改成 H_kv 份，前向时把 K/V 按组 repeat 到 H 份再算注意力，最后仍然拼回 d 维。</p></div></details>
 
 <section class="qviz" data-kind="attention" data-q="t9q1" aria-labelledby="qviz-t9q1">
+
 <h2 id="qviz-t9q1" class="iv-label">交互演示</h2>
 <p class="qviz-sub">改序列长度、温度和因果掩码，看权重矩阵如何重分配。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（4 节）</summary><div class="iv-answer-body iv-prose"><h3>多头拆维</h3><p>把 d 拆成 H 份 <code>dh = d/H</code>：<code>q.view(B,T,H,dh).transpose(1,2)</code> 得到 <code>[B,H,T,dh]</code>，每个头独立做注意力，再 transpose 回来 <code>reshape(B,T,d)</code> 过输出投影。头之间不共享参数，拆维是为了并行计算与让不同子空间各自关注不同关系。</p><h3>改成 GQA</h3><p>GQA 只改 K/V 的投影：<code>k_proj</code> 输出 <code>H_kv</code> 个头而不是 H 个，前向时把 K/V 沿头维重复 <code>G = H/H_kv</code> 次再与 Q 对齐。Q 仍是 H 个头，所以输出形状不变；<code>repeat_interleave(G, dim=1)</code> 的分组顺序必须与 Q 的头顺序一致，否则每组 Q 看到的 KV 张冠李戴。</p><h3>参数与带宽</h3><p>参数量从 <code>4d²</code>（Q/K/V/O 各 d²）降到约 <code>2d² + 2d·H_kv·dh</code>；KV 缓存从 H 份降到 H_kv 份，decode 每步要读的字节同比减少。decode 是显存带宽瓶颈，所以 GQA 的加速主要来自少读 KV，而不是少算 FLOPs，这也是它比单纯剪枝更受欢迎的原因。</p><h3>实现坑</h3><p>真的 repeat 会复制显存，推理框架常用 stride 视图或 expand，但部分 kernel 要求 contiguous；<code>F.scaled_dot_product_attention</code> 支持 <code>enable_gqa=True</code> 直接传 H_kv 个头。头数不能整除、dh 不是 8 的倍数都会让 kernel 退化甚至报错，选配置时要先看这条。</p></div></details>
@@ -67,12 +68,6 @@ k = k.repeat_interleave(H // Hkv, dim=1)   # GQA
 v = v.repeat_interleave(H // Hkv, dim=1)   # V 也要对齐到 H 个头
 out = attention(q, k, v).transpose(1, 2).reshape(B, T, d)</code></pre></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="MHA 改成 GQA：8 个 Q 头不变，改前每个 Q 头各有一份 K/V；改后 2 个 KV 头，每组 4 个 Q 头共用 1 份"><title>8 个 Q 头共用 2 个 KV 头</title><text x="14" y="24" class="ink" font-size="16" font-weight="700">8 个 Q 头共用 2 个 KV 头</text><text x="14" y="81" class="ink" font-size="14">Q 8 头不变</text><rect x="104" y="60" width="30" height="32" class="box"/><rect x="138" y="60" width="30" height="32" class="box"/><rect x="172" y="60" width="30" height="32" class="box"/><rect x="206" y="60" width="30" height="32" class="box"/><rect x="240" y="60" width="30" height="32" class="box"/><rect x="274" y="60" width="30" height="32" class="box"/><rect x="308" y="60" width="30" height="32" class="box"/><rect x="342" y="60" width="30" height="32" class="box"/><text x="14" y="137" class="mute" font-size="14">改前 K/V ×8</text><rect x="104" y="116" width="30" height="32" class="dash"/><rect x="138" y="116" width="30" height="32" class="dash"/><rect x="172" y="116" width="30" height="32" class="dash"/><rect x="206" y="116" width="30" height="32" class="dash"/><rect x="240" y="116" width="30" height="32" class="dash"/><rect x="274" y="116" width="30" height="32" class="dash"/><rect x="308" y="116" width="30" height="32" class="dash"/><rect x="342" y="116" width="30" height="32" class="dash"/><line x1="240" y1="169.5" x2="372" y2="169.5" class="line"/><rect x="104" y="168" width="132" height="3" class="accent"/><text x="104" y="163" class="ink" font-size="14">4 个 Q → 1 份</text><rect x="104" y="172" width="132" height="32" class="box"/><rect x="240" y="172" width="132" height="32" class="box"/><text x="14" y="193" class="ink" font-size="14">改后 K/V ×2</text></svg></div>
-<figcaption><b>8 个 Q 头共用 2 个 KV 头。</b>MHA → GQA：Q 仍分 8 个头，K/V 只留 2 份，前向时按组复制对齐；K/V 投影与读取各少 4×，解码带宽受限时少读 KV 最值钱。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GQA 和 MQA 的区别？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">MQA 是 GQA 的极端，H_kv=1，所有 Q 头共享一份 KV，缓存最省但质量损失最大；GQA 取中间值，按组共享。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么少读 KV 比少算 FLOPs 重要？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">decode 每步只算一个 token，算力利用率低，瓶颈是读 KV 的显存带宽；少读一半 KV 只减少 KV 那部分带宽；端到端加速取决于 KV 在总读取量里的占比，权重读取仍然固定，算力本来不是瓶颈。</p></div></details></li><li><p class="iv-follow-q"><strong>repeat_interleave 和 repeat 有什么区别？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">repeat 整体复制序列得到 k0,k1,k0,k1；repeat_interleave 按元素重复得到 k0,k0,k1,k1，后者才和 Q 的分组顺序对上。</p></div></details></li></ol></section>
 

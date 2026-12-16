@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>投机解码用一个小 draft 模型先连续猜 k 个 token，再用目标模型一次前向并行验证，按拒绝采样规则接受前缀。它不改变输出分布，因为验证阶段严格按目标模型的概率接受/拒绝；当 draft 命中率低、draft 本身太慢或目标模型已是算力受限（大 batch）时，收益会消失甚至变负。</p></div></details>
 
 <section class="qviz" data-kind="spec" data-q="t1q3" aria-labelledby="qviz-t1q3">
+
 <h2 id="qviz-t1q3" class="iv-label">交互演示</h2>
 <p class="qviz-sub">改接受率与草稿长度，看投机解码加速比。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先猜后验的结构</h3><p>draft 模型自回归地连续猜 k 个 token，目标模型把这 k 个候选连同已有上下文一次性前向，得到每个位置的真实分布。验证是并行的，k 个 token 的成本接近一次普通 decode，所以只要接受率高，就摊薄了多次串行采样的开销。猜得越准，省下的步数越多。</p><h3>为什么不改分布</h3><p>每个候选 token 按 min(1, p_target/p_draft) 的概率被接受；一旦拒绝，就从 max(0, p_target − p_draft) 归一化后的分布重新采样。这样接受的 token 与直接从目标分布采样等价，最终输出的边缘分布严格不变。所以它是加速而不是近似，任何改变接受规则的简化都会破坏这个性质。</p><h3>收益何时消失</h3><p>加速比取决于接受率、每次验证的 token 数和验证本身的开销。大 batch 下 decode 已从带宽受限转为算力受限，投机要额外算 draft 与验证，反而挤占算力；draft 与目标分布差异大、或任务高度不确定时，接受率低，收益也会归零。所以它最适合低并发、对延迟敏感的交互场景。</p><h3>变体与工程形态</h3><p>Medusa 在目标模型上加多个预测头，免去独立 draft 模型；EAGLE 在特征层做 draft，接受率更高；树形验证让一次前向覆盖多条候选路径。共同点是 draft 必须与目标共享 tokenizer，否则 token 边界对不上。共享词表保证 token 边界一致，但 draft 仍需自己的 embedding 与输出头，权重复用是额外设计选择。</p><h3>失败模式</h3><p>draft 与 target 的 tokenizer 或 chat 模板不一致，接受率极低却看不出原因；temperature 大于 0 时验证仍按贪心接受，分布会偏移；只看平均接受率不看长尾，p99 可能因为连续拒绝而变差。上线前要用真实流量分布测接受率，而不是用固定样例。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>正确性来自 speculative sampling：对每个候选 token，以 min(1, p_target/p_draft) 接受，拒绝时从修正分布重采样。</li><li>加速比 ≈ 接受率 × 每次验证的 token 数 / 验证开销；典型 1.5–3 倍。</li><li>不适合：高并发大 batch（decode 已变成算力受限）、draft 与目标分布差异大、任务高度不确定（创意写作）。</li><li>变体：Medusa/EAGLE 用额外头或特征预测，免去独立 draft 模型；与量化、SGLang 的树形验证可叠加。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="投机解码两轨时间线：draft 串行猜 4 个 token，target 一次前向并行验证，接受 3 个、拒绝 1 个后重采样"><title>连猜 4 个，一次验证，省 3 步</title><text class="ink" x="14" y="36" font-size="16" font-weight="700">连猜 4 个，一次验证，省 3 步</text><text class="mute" x="102" y="82" font-size="14" text-anchor="middle">1</text><text class="mute" x="174" y="82" font-size="14" text-anchor="middle">2</text><text class="mute" x="246" y="82" font-size="14" text-anchor="middle">3</text><text class="mute" x="318" y="82" font-size="14" text-anchor="middle">4</text><rect class="box" x="68" y="92" width="69" height="28"/><rect class="box" x="140" y="92" width="69" height="28"/><rect class="box" x="212" y="92" width="69" height="28"/><rect class="box" x="284" y="92" width="69" height="28"/><text class="ink" x="14" y="112" font-size="14">draft</text><line class="line" x1="102" y1="120" x2="102" y2="150"/><line class="line" x1="174" y1="120" x2="174" y2="150"/><line class="line" x1="246" y1="120" x2="246" y2="150"/><rect class="red" x="316" y="120" width="4" height="30"/><g transform="rotate(45 318.5 108)"><rect class="red" x="313.5" y="106" width="10" height="4"/><rect class="red" x="316.5" y="103" width="4" height="10"/></g><rect class="box" x="68" y="150" width="285" height="28"/><text class="ink" x="14" y="170" font-size="14">target</text><text class="ink" x="78" y="170" font-size="14">一次前向验证 4 个</text><text class="ink" x="224" y="170" font-size="14">接受 3 · 拒绝 1</text><rect class="accent" x="68" y="192" width="213" height="3"/><line class="line" x1="68" y1="186" x2="68" y2="194"/><line class="line" x1="281" y1="186" x2="281" y2="194"/><text class="ink" x="174" y="214" font-size="14" text-anchor="middle">省 ≈ 3 步</text><text class="ink" x="318" y="214" font-size="14" text-anchor="middle">重采样 t4′</text></svg></div>
-<figcaption><b>连猜 4 个，一次验证，省 3 步。</b>draft 小模型自回归猜 4 个 token，目标模型一次前向并行验证；按 min(1, p/q) 接受，图中 3 个接受、第 4 个被拒后从修正分布重采样，所以输出分布不变。大 batch 或低接受率下收益会消失。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>投机解码能保证分布不变吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">能，前提是严格按接受概率 min(1,p/q) 并在拒绝时用修正分布重采样；任何简化，比如直接取 draft 的 argmax，都会改变分布。</p></div></details></li><li><p class="iv-follow-q"><strong>大 batch 下投机为什么可能变慢？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">大 batch 时 decode 已接近算力受限，投机额外的前向不再免费，而是直接与正常请求争抢算力，吞吐和延迟都可能变差。</p></div></details></li><li><p class="iv-follow-q"><strong>EAGLE 和 Medusa 的区别？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Medusa 在输出层加预测头，猜的是 token；EAGLE 在特征层预测下一层隐藏状态再解码，信息更丰富、接受率通常更高，但实现更复杂。</p></div></details></li></ol></section>
 

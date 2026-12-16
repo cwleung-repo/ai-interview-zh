@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>當工具多到模型選錯、或 schema 撐爆上下文時就算太多——經驗上單次可見工具超過 20–30 個，選擇準確率明顯下降。設計上要：名字動詞開頭、描述寫清何時用/不用、引數少而扁平、返回結果精簡且結構化、按任務動態裁剪工具集。</p></div></details>
 
 <section class="qviz" data-kind="agent" data-q="t3q4" aria-labelledby="qviz-t3q4">
+
 <h2 id="qviz-t3q4" class="iv-label">互動演示</h2>
 <p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先認症狀</h3><p>工具太多有兩個可觀測症狀：模型選錯工具的比例上升，以及工具 schema 本身佔掉大量上下文。Anthropic 文件的經驗拐點是 30–50 個可見工具，且隨模型與工具相似度變化；二三十不是硬閾值。判斷標準不是數量，而是模型能否穩定區分每個工具的適用場景；兩個工具描述讀起來像同義詞時，問題就已經存在。</p><h3>名字與描述</h3><p>名字用動詞開頭、說明動作物件，比如查訂單、改地址，而不是籠統的訂單服務。描述要寫清何時用、何時不要用，並給一個反例，因為模型最容易犯的錯是把相似工具混用。同一個動作只保留一個入口，別名工具會讓選擇更難，模型分不清該走哪一個。描述過長同樣有害，關鍵約束要放前面，否則模型只記住最後一句。</p><h3>引數要少而扁</h3><p>引數越多、巢狀越深，模型填錯的可能越大；必填項只保留真正必需的，其餘給預設值。取值範圍用列舉和區間約束，不要留自由文字，否則模型會自己發明取值。讓模型在引數裡傳自然語言指令是設計錯誤，那應該拆成獨立工具。一個引數同時承擔兩種含義，呼叫側就無法做精確校驗，出錯時也給不出可操作的提示。</p><h3>返回也要設計</h3><p>返回給模型的內容要精簡、結構化、可繼續推理：只給需要的欄位，長列表分頁，錯誤資訊可操作。把整個 API 響應原樣回傳會擠佔上下文並引入無關噪聲，模型還可能拿錯欄位。欄位名要穩定，改名字等於讓模型重新學一遍，舊提示裡的引用也會全部失效。欄位順序同樣不該承載語義，否則換一版序列化就全錯。</p><h3>規模化靠分層</h3><p>工具多到無法扁平展示時，先讓模型選工具組，再暴露組內工具；或按角色和任務動態裁剪可見集合。另一種思路是讓模型生成程式碼呼叫 SDK，把幾十個介面壓成一個程式設計動作，但需要沙箱與權限約束。分層會多一次選擇，所以組的劃分要跟使用者意圖對齊，而不是跟團隊組織架構對齊，否則模型第一跳就會選錯組。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>一個工具只做一件事；把“查詢+修改”合成一個工具會讓模型誤用。</li><li>描述裡給正例和反例（“僅在使用者要取消訂單時使用，不要用於查詢狀態”）。</li><li>引數用 enum/範圍約束，避免自由文字；必填項越少越好。</li><li>工具多時用分層/檢索：先讓模型選工具組，再暴露組內工具；或按角色配置工具白名單。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="合併的工具只留一個名字，模型無從區分；拆分後一個動作一個工具，desc 寫明不要用於什麼；頂部給出 20–50 個可見工具的經驗區間與 30–50 的文件拐點"><title>一個動作一個工具，邊界寫進 desc</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">一個動作一個工具，邊界寫進 desc</text><text x="16" y="48" class="mute" font-size="14">可見工具 20–50 · 文件拐點 30–50</text><rect x="16" y="58" width="368" height="50" rx="3" class="box"/><text x="26" y="78" class="ink" font-size="14">order(action, id)</text><text x="26" y="100" class="red" font-size="14">desc「訂單相關都接」→ 無從區分是哪個動作</text><rect x="16" y="114" width="368" height="96" rx="3" class="box"/><text x="26" y="140" class="ink" font-size="14">get_order(id)</text><text x="246" y="140" class="accent" font-size="14" font-weight="600">僅查，不用於取消</text><line x1="26" y1="156" x2="374" y2="156" class="dash"/><text x="246" y="182" class="ink" font-size="14">僅取消，不用於查詢</text></svg></div>
-<figcaption><b>一個動作一個工具，邊界寫進 desc。</b>工具太多有兩個症狀：選錯工具的比例上升，schema 本身擠佔上下文。經驗區間是單次可見 20–50 個工具，Anthropic 文件的拐點在 30–50，隨模型與工具相似度變化，沒有公開硬閾值。設計上：一個動作一個工具、名字動詞開頭、引數用 enum 收斂、描述寫清「不要用於」什麼、同義入口只留一個。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>工具描述該寫多長？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">夠區分即可：一句用途、一句何時不用、關鍵引數含義。過長會擠上下文，模型也抓不住重點，把最重要的限制條件寫在前兩句裡，別埋在末尾。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼不該把查詢和修改合到一個工具？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">副作用和權限不同，模型會混淆意圖，審批與審計也無法落到具體動作。拆開才能分級管控：查詢可以放行，修改必須走校驗或人工確認。</p></div></details></li><li><p class="iv-follow-q"><strong>工具很多時怎麼讓模型選對？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先路由到工具組再暴露組內清單，或按任務裁剪可見工具。關鍵是每次只讓它面對能區分的少數選項，而不是把全量清單塞進去，讓它自己排除。</p></div></details></li></ol></section>
 

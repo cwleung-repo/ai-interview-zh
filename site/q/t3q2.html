@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>结构化输出约束的是“模型回复的格式”（JSON Schema），函数调用是模型主动发起的一次带名字和参数的工具请求，由宿主执行并把结果送回。前者是输出格式问题，后者是控制流问题；实现上函数调用常借用结构化输出能力，但语义不同。</p></div></details>
 
 <section class="qviz" data-kind="agent" data-q="t3q2" aria-labelledby="qviz-t3q2">
+
 <h2 id="qviz-t3q2" class="iv-label">交互演示</h2>
 <p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>一个是格式一个是流程</h3><p>结构化输出约束的是模型回复的形状：按给定 schema 产出可解析的字段，不涉及执行任何动作。函数调用是模型主动发起的一次请求，带工具名和参数，由宿主执行再把结果送回，模型据此继续。前者是输出格式问题，后者是控制流问题；实现上常借用同一套约束解码能力，语义却完全不同。</p><h3>结构化怎么保证</h3><p>结构化输出通常靠约束解码实现：按 JSON Schema 或语法规则限制每一步可选的 token，使结果天然合法，不需要事后修补括号。但合法不等于正确，字段可能填了无意义的值，枚举也可能选到业务上不存在的那一档。业务层还要做范围、枚举和交叉字段校验，尤其是数字和日期。</p><h3>调用协议的细节</h3><p>函数调用在消息层面表现为工具调用数组，每项有 id、名字和参数，宿主执行后以工具角色回传并带上同一个 id，模型才能把结果和请求配对。并行调用时这点尤其重要，配错 id 会让模型把 A 的结果当成 B 的，得出完全相反的结论。多轮里旧的调用记录也不能随手删。</p><h3>可靠性差异</h3><p>结构化输出不会产生副作用，失败最多是解析不了或内容空洞，重试一次就好。函数调用可能改变外部状态（写操作尤其），读工具无副作用，所以参数必须在宿主侧做语义与权限校验。模型给的类型对不代表值合理，比如给它一个格式合法但根本不存在的订单号，直接执行就会写脏数据，而且很难追溯是哪一次调用写进去的。</p><h3>怎么选</h3><p>只是要把答案变成可入库的字段，用结构化输出，简单且无需往返。要让模型决定做什么、需要多步或调用外部系统，才用函数调用。很多系统两者都用：先用函数调用取数，再用结构化输出定稿，这样格式稳定性和控制流能力各自发挥，不必二选一，也不必为同一份 schema 维护两套提示词。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>结构化输出：response_format=json_schema，保证可解析，不涉及副作用。</li><li>函数调用：tool_calls 数组 + tool_call_id，宿主执行后以 tool 角色回传，模型继续。</li><li>可靠性：结构化输出可以 grammmar/CFG 约束解码，函数调用还需要校验参数语义（类型对不代表值合理）。</li><li>安全：函数调用必须在宿主侧做权限和白名单校验，不能信模型给的参数。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="结构化输出的语法约束"><title>结构化输出的语法约束</title><text x="20" y="22" class="mute" font-size="16" text-anchor="start" font-weight="700">约束解码：每步只放行语法内 token</text><text x="20" y="44" class="mute" font-size="14" text-anchor="start">JSON Schema · 根对象</text><text x="22" y="108" class="ink" font-size="20" text-anchor="start" font-weight="600">{</text><rect x="44" y="82" width="104" height="40" rx="4" class="box"/><text x="50" y="108" class="ink" font-size="14" text-anchor="start">"id": 整数</text><text x="154" y="108" class="ink" font-size="18" text-anchor="start">,</text><rect x="168" y="82" width="86" height="40" rx="4" class="box"/><text x="175" y="108" class="ink" font-size="14" text-anchor="start">"status":</text><path d="M 254,102 L 262,72 L 268,72" class="line"/><path d="M 254,102 L 262,132 L 268,132" class="line"/><rect x="268" y="56" width="66" height="32" rx="4" class="box"/><text x="301" y="77" class="ink" font-size="14" text-anchor="middle">"open"</text><rect x="268" y="116" width="76" height="32" rx="4" class="box"/><text x="304" y="137" class="ink" font-size="14" text-anchor="middle">"closed"</text><path d="M 334,72 L 350,102" class="line"/><path d="M 344,132 L 350,102" class="line"/><text x="356" y="108" class="ink" font-size="20" text-anchor="start" font-weight="600">}</text><text x="301" y="48" class="mute" font-size="14" text-anchor="middle">枚举可选</text><rect x="20" y="170" width="360" height="34" rx="4" class="dash"/><text x="20" y="226" class="red" font-size="14" text-anchor="start">合法 ≠ 正确：值仍要业务校验</text></svg></div>
-<figcaption><b>结构化输出的语法约束。</b>约束解码只放行语法内的 token；合法形状不等于业务正确。按 JSON Schema 或语法规则限制每一步可选的 token，结果天然可解析，不用事后补括号。函数调用则是另一回事：模型发起一次请求，宿主执行后回传。形状合法不代表值合理，范围、枚举与交叉字段仍要在业务层校验。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>约束解码会降低生成质量吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可能：强制合法 token 会牺牲部分表达，schema 越复杂越明显。必要时先自由生成再抽取结构化字段，或把 schema 拆简，别让格式压过内容。</p></div></details></li><li><p class="iv-follow-q"><strong>不用 tool_calls 协议行不行？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以，用文本 JSON 加解析重试，但很脆弱，缺少调用 id、并行与错误回传。长链路里一旦配错结果，模型会在错误前提上继续推理。</p></div></details></li><li><p class="iv-follow-q"><strong>类型对但值不合理怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">宿主做语义校验：范围、枚举、资源是否存在、调用者是否有权。schema 只保证形状，不保证含义，执行前的业务校验不能省。</p></div></details></li></ol></section>
 

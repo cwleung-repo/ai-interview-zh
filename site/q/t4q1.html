@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>DPO 把 RLHF 的约束最优解解析出来，直接用偏好对做分类损失：增大 chosen 相对参考模型的 log 概率、压低 rejected。它不需要奖励模型和在线采样，训练稳定、成本低，因此在多数场景取代了 PPO。在线 RL 仍更好的情况：需要探索、奖励可验证且稀疏、或要优化多轮/工具使用的轨迹。</p></div></details>
 
 <section class="qviz" data-kind="dpo" data-q="t4q1" aria-labelledby="qviz-t4q1">
+
 <h2 id="qviz-t4q1" class="iv-label">交互演示</h2>
 <p class="qviz-sub">改 β 与偏好 margin，看 DPO loss 与梯度。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>隐含奖励的形式</h3><p>DPO 把带 KL 约束的最优策略解出闭式：最优策略满足 log(π*/π_ref) = (r − β·logZ)/β，即 r = β·log(π*/π_ref) + β·logZ；偏好概率是 σ(β·[chosen 与 rejected 的 log-ratio 之差])，β=1 时才退化成裸 log-ratio。这样就不需要显式 RM，也不需要在线采样，一步监督式分类即可。代价是它只拟合数据里出现过的对比，对策略自己会生成的错误没有任何约束。</p><h3>β 在控制什么</h3><p>β 决定允许策略偏离参考模型多远：β 大，更新保守、接近 SFT；β 小，模型更敢动，但容易拟合偏好对里的噪声与表面风格。β 与学习率、数据量强相关，换基座或换数据量都要重新扫。经验上先固定 β 再扫学习率，比两者一起调更容易看清信号。β 太小时模型甚至会利用偏好对里的长度差异，把「更长」当成「更好」学进去。</p><h3>梯度权重</h3><p>损失对每个样本的梯度带一个 σ(错误 margin) 权重：模型已把 chosen 排对且 margin 很大时权重趋零，难例权重高。这相当于自动聚焦难样本，也意味着标注噪声大时，错标样本会持续拉高权重。所以数据清洗对 DPO 的收益往往大于调 β。反过来，若数据里难例极少，σ 权重会让大部分样本几乎不产生梯度，训练明显变慢。</p><h3>已知失效模式</h3><p>最典型的是 likelihood displacement：chosen 的概率也一起下降，只是比 rejected 降得少，模型并没变强而是整体变钝。缓解是混入 SFT loss、限制 β、过滤低质量对，并监控 chosen 的绝对 logprob。另一个信号是回答长度骤降，通常说明模型在压缩输出以换取 margin。</p><h3>何时还要在线 RL</h3><p>DPO 只用离线数据，学不到策略自己新犯的错；需要探索、奖励可验证、或要优化多轮工具轨迹时，在线采样仍明显更强。常见配方是 SFT → DPO 打行为底子，再在可验证任务上上 GRPO。反过来说，若偏好数据覆盖足够广，DPO 的性价比几乎没有对手。判断依据不是方法新旧，而是奖励能否可靠判定、以及是否需要多轮探索。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>损失：-log σ(β[log π(y_w)/π_ref(y_w) - log π(y_l)/π_ref(y_l)])，β 控制偏离参考的强度。</li><li>DPO 是离线方法：数据分布固定，无法发现策略自己生成的新错误（没有 on-policy 探索）。</li><li>PPO/GRPO 在线采样可以优化“模型自己会犯的错”，在数学、代码等可验证任务上更强。</li><li>实践：SFT → DPO 是性价比最高的对齐配方；要进一步提升推理能力再上 RLVR/GRPO。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="DPO 偏好对的 chosen 与 rejected log 比之差"><title>DPO 的偏好对 margin</title><text x="8" y="22" class="ink" font-weight="700" font-size="16">DPO：一个偏好对的 margin</text><text x="8" y="44" class="mute" font-size="14">同一 prompt 的两个回答</text><line class="line" x1="24" y1="130" x2="376" y2="130"/><path class="dash" d="M200 96 L200 174"/><text x="208" y="162" class="mute" font-size="14">0</text><text x="24" y="152" class="mute" font-size="14">log 比</text><line class="line" x1="290" y1="130" x2="290" y2="106"/><circle class="accent" cx="290" cy="106" r="7"/><text x="290" y="90" class="ink" font-size="14" text-anchor="middle">chosen 更高</text><line class="line" x1="110" y1="130" x2="110" y2="154"/><circle class="brown" cx="110" cy="154" r="7"/><text x="110" y="176" class="ink" font-size="14" text-anchor="middle">rejected 更低</text><text x="200" y="194" class="ink" font-size="14" text-anchor="middle">margin = log 比之差</text><line class="line" x1="110" y1="202" x2="290" y2="202"/><line class="line" x1="110" y1="196" x2="110" y2="208"/><line class="line" x1="290" y1="196" x2="290" y2="208"/><polygon class="accent" points="110,202 116,199 116,205"/><polygon class="accent" points="290,202 284,199 284,205"/></svg></div>
-<figcaption><b>DPO 的偏好对 margin。</b>chosen 与 rejected 各自算 log π/π_ref，差值就是 margin；损失为 −log σ(β·margin)，β 越大越贴近参考，越小越敢偏离。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>DPO 的参考模型必须和 SFT 起点一致吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">应该一致：参考模型就是 SFT 结束时的快照，用它定义「不偏离」的基线。换成别的模型等于把约束中心挪走，β 的含义也随之改变，损失曲线不可比。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 DPO 之后还要再做 SFT？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">DPO 会压低 chosen 的绝对概率，长期训下去输出变短变钝。在 DPO 后补一小段高质量 SFT 或混入 SFT loss，可以恢复流畅度与长度分布。</p></div></details></li><li><p class="iv-follow-q"><strong>KTO、ORPO 这些变体解决什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KTO 只要「好/坏」的单点反馈而非成对比较，适合线上点赞数据；ORPO 把 SFT 与偏好合成一个损失、省掉参考模型，显存开销更低。</p></div></details></li></ol></section>
 

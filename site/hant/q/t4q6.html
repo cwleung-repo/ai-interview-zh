@@ -51,24 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>災難性遺忘是微調把引數推離預訓練分佈，導致通用能力（推理、寫作、其他語言）下降。緩解：小學習率 + 少 epoch、LoRA 等引數高效方法、混入 5–20% 通用資料回放、KL 正則約束偏離、以及按能力分層的評估集。</p></div></details>
 
 <section class="qviz" data-kind="forget" data-q="t4q6" aria-labelledby="qviz-t4q6">
+
 <h2 id="qviz-t4q6" class="iv-label">互動演示</h2>
 <p class="qviz-sub">改微調步數，看舊任務保留率。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>遺忘的機制</h3><p>微調把引數推離預訓練最優點，那些沒在微調資料裡出現的輸入模式，其表示被順帶改寫，表現為通用能力下降。學習率越大、步數越多、資料越單一，漂移越遠；這不是比喻，而是分佈外表示被系統性破壞。小資料上尤其明顯，因為梯度幾乎只由少數樣本決定。表徵漂移可以用微調前後在同一批通用輸入上的輸出差異來度量，而不必看引數範數。</p><h3>資料配比的作用</h3><p>混入通用指令資料，等於在微調分佈裡保留預訓練的回放錨點：常見做法是領域資料為主、通用資料佔一成上下，具體看領域偏離程度。純領域資料訓得越久，格式與語種崩塌越明顯。回放比例過高又會稀釋領域效果，需要用兩組探針同時盯。回放資料最好與領域資料同步打散，而不是訓完再補，否則錨點作用很有限。</p><h3>正則與引數高效</h3><p>對參考模型加 KL 正則能顯式限制偏離，LoRA 的低秩約束則隱式限制可漂移的子空間，兩者都比裸全量微調更抗遺忘。但 LoRA 不是免疫：r 大、步數多時同樣會忘，只是程度輕。真正決定遺忘的是有效學習率與總更新量，而非方法名稱。把學習率壓到明顯低於全量微調的水平，往往比換方法更有效地減少遺忘。</p><h3>評估怎麼做</h3><p>按能力分層建探針：通用問答、長文寫作、多語言、程式碼、數學各留一小批，每次微調前後都跑，且要用生成式任務而不是隻測困惑度，後者對退化不敏感。只看目標任務漲點是最常見的疏漏，上線後才發現模型變笨卻無法歸因。探針集要小而固定，否則每次比較都引入噪聲；每次只改一個變數，才能把退化落到具體原因上。</p><h3>忘了怎麼補</h3><p>已經遺忘可用少量預訓練或通用資料做恢復性微調，或把微調權重與基座做任務算術與融合，找回部分通用能力。恢復性微調只需很少的步數，訓久了又會把領域能力沖掉，要按插值係數搜尋而不是固定比例。根本辦法仍是回到資料配比與訓練預算；若遺忘嚴重到格式崩塌，回滾到上一個 checkpoint 比修復更快。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>最容易被忽略的是評估：只看目標任務漲點，沒測通用能力，上線後才發現變笨。</li><li>資料配比：領域資料 + 通用指令資料混合，比純領域資料更穩。</li><li>LoRA 的低秩約束天然起到正則作用，遺忘通常小於全量微調。</li><li>已經遺忘可以用模型融合（task arithmetic）或回放部分預訓練資料恢復。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
-<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="災難性遺忘：目標任務上升而通用能力隨微調步數下降"><title>災難性遺忘曲線</title><text x="8" y="22" class="ink" font-weight="700" font-size="16">遺忘曲線：任務漲，通用能力掉</text><line class="line" x1="128" y1="42" x2="150" y2="42"/><text x="154" y="46" class="ink" font-size="14">任務能力</text><line class="line" x1="218" y1="42" x2="240" y2="42"/><text x="244" y="46" class="ink" font-size="14">通用能力</text><path class="dash" d="M308 42 L330 42"/><text x="334" y="46" class="mute" font-size="14">緩解後</text><line class="line" x1="44" y1="64" x2="44" y2="208"/><line class="line" x1="44" y1="208" x2="366" y2="208"/><text x="22" y="72" class="mute" font-size="14">高</text><text x="22" y="206" class="mute" font-size="14">低</text><text x="44" y="230" class="mute" font-size="14">微調步數 →</text><path class="line" d="M44 160 C120 145 220 100 360 78"/><path class="line" style="stroke:var(--wrong,#b0344d)" d="M44 100 C120 108 220 140 360 166"/><path class="dash" d="M44 100 C120 104 230 120 360 130"/><circle class="accent" cx="44" cy="160" r="4"/><circle class="brown" cx="44" cy="100" r="4"/><rect class="red" x="300" y="130" width="60" height="36" opacity="0.10"/><line class="line" x1="352" y1="132" x2="352" y2="164" style="stroke:var(--wrong,#b0344d)"/><polygon class="red" points="352,164 349,158 355,158"/><polygon class="red" points="352,132 349,138 355,138"/><text x="330" y="122" class="red" font-size="14" text-anchor="end">遺忘</text></svg></div>
-<figcaption><b>災難性遺忘曲線。</b>微調把引數推離預訓練分佈：目標任務上升，通用能力下降；小學習率、少 epoch、LoRA、5–20% 通用資料回放與 KL 正則都能把曲線壓平。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>LoRA 是不是就不會遺忘？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。低秩約束只減少可漂移的方向，步數多、學習率大、資料單一照樣會忘；只是同等預算下通常比全量微調輕，仍需分層探針驗證。</p></div></details></li><li><p class="iv-follow-q"><strong>混多少通用資料合適？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">沒有固定值，取決於領域偏離程度：領域語料與通用分佈差得越遠，通用資料佔比要越高，常見從一成起調，以通用探針不掉點為約束。</p></div></details></li><li><p class="iv-follow-q"><strong>模型融合真能恢復能力嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在權重空間接近、任務不衝突時有效，任務算術能加回通用能力的方向；但融合會稀釋目標任務收益，需要用驗證集搜尋插值係數，而不是固定比例。</p></div></details></li></ol></section>
 

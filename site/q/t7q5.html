@@ -51,21 +51,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>ASR 除了 WER 还要看：实体/数字/专有名词准确率、标点与分段、时间戳对齐、延迟、以及下游任务成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韵律与情感、说话人相似度、以及流式首包延迟。没有唯一答案时用成对比较 + 人工评分校准自动指标。</p></div></details>
 
 <section class="qviz qviz-probe" data-kind="probe" data-q="t7q5" aria-labelledby="qviz-t7q5">
-<h2 id="qviz-t7q5" class="iv-label">交互演示</h2>
-<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
-</section>
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>WER 不够用</h3><p>WER 会被文本归一化规则操纵：去标点、数字转写、繁简统一都能让数字变好看，报告时必须写清预处理。更重要的是错误分布：实体、数字、专有名词错一个，代价远高于虚词错三个，所以要单独报实体错误率，而不是只给一个总数。同一套系统换个归一化脚本，WER 就能差出好几个点。</p><h3>ASR 还要看什么</h3><p>标点与分段影响可读性与下游理解；时间戳对齐决定字幕与检索能不能用；流式场景要看部分结果的稳定度与延迟，而不只是最终 WER。最实用的是下游任务成功率：转写对了但答错了，对用户来说等于没用。标点与时间戳在字幕、会议记录这类产品里是硬指标，不是锦上添花。</p><h3>TTS 看什么</h3><p>自然度用 MOS 或 CMOS，可懂度用反向 ASR 的 WER，韵律与情感要看是否与语义匹配，说话人相似度用 SECS，流式还要报首包延迟。单一 MOS 高分掩盖不了“念数字时断句奇怪”这类问题，听感好坏往往是多个指标的组合。听测要覆盖数字、专名与长句三类难例。</p><h3>自动指标与人工</h3><p>UTMOS 估计 MOS、SECS 量说话人相似度，两者与人工 MOS 的相关性都有限，适合做筛选，不适合做验收。关键决策要用成对比较加人工评分校准，并固定听测环境与设备；否则换个耳机，结论就会翻转。筛选用自动指标、验收用人工，是性价比最高的组合，反过来做成本会失控。</p><h3>端到端评估</h3><p>最终要评“语音进、语音出”的任务成功率，而不是把分段指标加权平均。典型失败是平均 WER 很好但领域词全错、MOS 很高但打断后接不上。端到端场景要覆盖打断、插话、噪声与弱网，这些只有整条链路一起测才暴露得出来。上线后再把打断率与重试率并入完成率。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>WER 会被正常化规则操纵（去标点、数字转写），报告时要说明预处理。</li><li>领域词表：医疗/法律术语错误代价远高于普通词，要单独统计。</li><li>TTS 自动指标（UTMOS、SECS）与人工 MOS 相关性有限，关键决策要人工。</li><li>端到端：用“语音进、语音出”的任务成功率评估，而不是分段指标。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
 <div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="语音评估三层：ASR 与 TTS 分段指标 → 自动筛选、人工成对验收 → 端到端任务成功率"><title>只看 WER 会漏掉端到端失败</title>
 <text x="14" y="22" class="ink" font-size="16" font-weight="700">只看 WER 会漏掉端到端失败</text>
 <line x1="14" y1="27" x2="386" y2="27" class="dash"/>
@@ -83,7 +70,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <text x="286" y="156" class="mute" font-size="14">任务成功率</text>
 </svg></div>
 <figcaption><b>只看 WER 会漏掉端到端失败。</b>WER 受文本归一化影响，实体、数字与专名的错误要单独报；流式还要看部分结果稳定度与延迟。TTS 看自然度 MOS/CMOS、可懂度（反向 ASR 的 WER）、说话人相似度 SECS 与首包延迟；UTMOS/SECS 只做筛选，验收用人工成对比较，最终以端到端任务成功率定稿。</figcaption>
-</figure>
+</figure></div>
+<h2 id="qviz-t7q5" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
+</section>
+
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>WER 不够用</h3><p>WER 会被文本归一化规则操纵：去标点、数字转写、繁简统一都能让数字变好看，报告时必须写清预处理。更重要的是错误分布：实体、数字、专有名词错一个，代价远高于虚词错三个，所以要单独报实体错误率，而不是只给一个总数。同一套系统换个归一化脚本，WER 就能差出好几个点。</p><h3>ASR 还要看什么</h3><p>标点与分段影响可读性与下游理解；时间戳对齐决定字幕与检索能不能用；流式场景要看部分结果的稳定度与延迟，而不只是最终 WER。最实用的是下游任务成功率：转写对了但答错了，对用户来说等于没用。标点与时间戳在字幕、会议记录这类产品里是硬指标，不是锦上添花。</p><h3>TTS 看什么</h3><p>自然度用 MOS 或 CMOS，可懂度用反向 ASR 的 WER，韵律与情感要看是否与语义匹配，说话人相似度用 SECS，流式还要报首包延迟。单一 MOS 高分掩盖不了“念数字时断句奇怪”这类问题，听感好坏往往是多个指标的组合。听测要覆盖数字、专名与长句三类难例。</p><h3>自动指标与人工</h3><p>UTMOS 估计 MOS、SECS 量说话人相似度，两者与人工 MOS 的相关性都有限，适合做筛选，不适合做验收。关键决策要用成对比较加人工评分校准，并固定听测环境与设备；否则换个耳机，结论就会翻转。筛选用自动指标、验收用人工，是性价比最高的组合，反过来做成本会失控。</p><h3>端到端评估</h3><p>最终要评“语音进、语音出”的任务成功率，而不是把分段指标加权平均。典型失败是平均 WER 很好但领域词全错、MOS 很高但打断后接不上。端到端场景要覆盖打断、插话、噪声与弱网，这些只有整条链路一起测才暴露得出来。上线后再把打断率与重试率并入完成率。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>WER 会被正常化规则操纵（去标点、数字转写），报告时要说明预处理。</li><li>领域词表：医疗/法律术语错误代价远高于普通词，要单独统计。</li><li>TTS 自动指标（UTMOS、SECS）与人工 MOS 相关性有限，关键决策要人工。</li><li>端到端：用“语音进、语音出”的任务成功率评估，而不是分段指标。</li></ul></div></details>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 WER 相同的系统体验可能差很多？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">错误落点不同：错在虚词几乎无感，错在金额、药名、人名就完全不可用；还要看错误是否集中在某类实体或某个口音上，所以报告要按实体类型分开。</p></div></details></li><li><p class="iv-follow-q"><strong>TTS 的 MOS 怎么测才可信？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定设备与环境、足够多的听测者、随机化顺序并报置信区间；跨系统比较用 CMOS 更稳，单系统的绝对 MOS 容易被语境拉高。</p></div></details></li><li><p class="iv-follow-q"><strong>端到端任务成功率怎么设计？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">从真实话术里抽任务，语音输入、语音输出，由人判断是否完成；同时记录轮次、打断次数与耗时，才能区分模型问题与流程问题，并保留原始录音。</p></div></details></li></ol></section>
 

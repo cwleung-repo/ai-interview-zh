@@ -51,48 +51,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>先确认是“真的变慢”还是“测量变了”，再按层排查：流量结构（prompt 变长、并发上升、缓存命中下降）→ 部署配置（batch/ max_num_seqs、chunked prefill、量化开关）→ 基础设施（GPU 降频、邻居干扰、网络、NCCL）→ 上游（网关、重试风暴、tokenizer/模板改动）。</p></div></details>
 
 <section class="qviz" data-kind="serving_latency" data-q="t1q12" aria-labelledby="qviz-t1q12">
+
 <h2 id="qviz-t1q12" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先分清变慢还是测错</h3><p>先确认指标口径有没有变：监控采样、客户端重试、统计范围、SLO 定义。很多性能回归其实是重试放大 QPS 或缓存命中统计口径改了，直接排查引擎会白忙一场。先花十分钟核对口径，往往能省掉一天的 GPU 排查，也能避免把一次统计调整当成事故。口径对齐应该排在所有优化之前。</p><h3>按维度切分</h3><p>把延迟按租户、模型、prompt 长度桶、是否命中缓存、是否流式拆开，通常能立刻看到是某一类请求变慢，而不是全局。全局变慢再看基础设施，局部变慢先查流量结构和模板变更。切分维度要覆盖你怀疑的所有变量，否则会漏掉真正的相关项，切分粒度要到能解释差异为止。</p><h3>分层 trace</h3><p>把一次请求拆成网关排队、调度等待、prefill、decode、流式回传，逐段对比发布前后，能定位到底哪一段变长。常见元凶是新 prompt 模板让前缀缓存全失效，TTFT 整体抬升，但 GPU 指标看起来正常。没有分段 trace，就只能靠猜，而猜错方向会浪费更多时间。</p><h3>二分与重放</h3><p>回滚是最快的二分：回滚后恢复就锁定发布内容，再逐项灰度。固定请求集重放比线上观察更快，能把变量控制住；对比时要保证输入、并发和缓存状态一致，否则结论不可信。灰度时一次只动一个变量，否则恢复也说不清是谁的功劳，灰度就只是换个地方猜；灰度前先写好判定标准。</p><h3>失败模式</h3><p>一上来怀疑 GPU 降频或硬件故障，实际是模板改动；只盯平均延迟错过 p99；回滚没恢复就继续加机器，把根因掩盖成容量问题；以及压测环境和线上差太多，复现不出来。排查记录要写明每步排除了什么，否则换人接手会重走一遍，记录本身就是下次的起点。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>对比发布前后的 p50/p99、TTFT/TPOT、输入输出 token 分布、缓存命中率，先定位是排队、prefill 还是 decode。</li><li>常见元凶：新 prompt 模板让前缀缓存全失效；max_num_seqs 调小；某租户流量暴涨；KV 碎片导致频繁抢占。</li><li>用 trace 把一次请求拆成网关 → 排队 → prefill → decode → 流式回传，逐段对比。</li><li>回滚验证是最快的二分：回滚后 p99 恢复即锁定发布内容，再逐项灰度。</li></ul></div></details>
 </section>
-
-<figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">结论图</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="p99 翻倍诊断树：先分清口径与真实退化；真实退化按租户、长度桶、缓存命中、流式切分、并发排队定位；回滚是根上的二分旁路"><title>p99 翻倍诊断</title>
-<text x="14" y="22" class="ink" font-size="16" font-weight="700">p99 翻倍：先分口径，再分段</text>
-<rect x="136" y="32" width="128" height="28" class="box"/>
-<text x="200" y="51" class="ink" font-size="14" text-anchor="middle">p99 翻倍</text>
-<line x1="200" y1="60" x2="120" y2="88" class="line"/>
-<line x1="200" y1="60" x2="280" y2="88" class="line"/>
-<rect x="62" y="88" width="116" height="28" class="box"/>
-<text x="120" y="107" class="mute" font-size="14" text-anchor="middle">口径变了</text>
-<rect x="222" y="88" width="116" height="28" class="box"/><rect class="accent" x="222" y="88" width="4" height="28"/>
-<text x="280" y="107" class="ink" font-size="14" font-weight="700" text-anchor="middle">真实退化</text>
-<line x1="120" y1="116" x2="120" y2="132" class="line"/>
-<rect x="54" y="132" width="124" height="32" class="dash"/>
-<text x="86" y="154" class="mute" font-size="14" text-anchor="middle">采样范围</text>
-<text x="146" y="154" class="mute" font-size="14" text-anchor="middle">重试放大</text>
-<line x1="280" y1="116" x2="280" y2="132" class="line"/>
-<rect x="218" y="132" width="160" height="62" class="dash"/>
-<text x="228" y="154" class="mute" font-size="14">租户/长度桶</text>
-<text x="318" y="154" class="mute" font-size="14">缓存命中</text>
-<text x="228" y="180" class="mute" font-size="14">流式切分</text>
-<text x="318" y="180" class="mute" font-size="14">并发排队</text>
-<line x1="264" y1="46" x2="292" y2="46" class="dash"/>
-<polygon points="300,46 291,42 291,50" class="ink"/>
-<rect x="300" y="32" width="84" height="28" class="red"/>
-<text x="342" y="51" class="ink" font-size="14" text-anchor="middle">回滚：二分</text>
-</svg></div>
-<figcaption><b>先分口径，再分段定位；回滚做二分旁路。</b>先分清是口径变了还是真实退化；真实退化再按租户、长度桶、缓存命中、流式切分、并发排队定位。回滚做二分旁路，不是流水线第六步。</figcaption>
-</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>新 prompt 模板为什么让 TTFT 变差？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模板改动通常发生在开头，导致前缀缓存整段失效，每次请求都要重新 prefill；GPU 利用率没变，但首字延迟和成本同时上升。</p></div></details></li><li><p class="iv-follow-q"><strong>回滚验证为什么最快？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它把变量一次性收回到已知良好状态，能立刻判断问题是否由本次发布引入；恢复了就锁定范围，不恢复就转向基础设施和流量侧，避免把范围越查越大。</p></div></details></li><li><p class="iv-follow-q"><strong>重放要注意什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">输入、并发、缓存状态和模型版本都要与线上一致，否则复现的是另一套负载；最好按真实长度分布采样，而不是固定几条请求，否则重放结果不可比。</p></div></details></li></ol></section>
 
