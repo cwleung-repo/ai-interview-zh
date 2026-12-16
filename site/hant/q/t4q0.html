@@ -54,10 +54,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <rect x="14" y="140" width="372" height="42" class="box"/><text x="22" y="166" class="ink" font-size="14">PPO</text><text x="90" y="166" class="mute" font-size="14">取樣 → 策略（減 β·KL）</text>
 <line x1="386" y1="82" x2="386" y2="140" class="dash"/>
 <text x="14" y="202" class="ink" font-size="14">常駐模型</text>
-<rect x="96" y="190" width="70" height="14" class="accent"/><text x="96" y="222" class="mute" font-size="14">策略 π</text>
-<rect x="174" y="190" width="70" height="14" class="brown"/><text x="174" y="222" class="mute" font-size="14">參考 π_ref</text>
-<rect x="252" y="190" width="52" height="14" class="accent"/><text x="252" y="222" class="mute" font-size="14">獎勵 r</text>
-<rect x="312" y="190" width="52" height="14" class="brown"/><text x="312" y="222" class="mute" font-size="14">價值 V</text>
+<rect x="88" y="190" width="70" height="14" class="accent"/><text x="123" y="222" class="mute" font-size="14" text-anchor="middle">策略 π</text>
+<rect x="167" y="190" width="70" height="14" class="brown"/><text x="202" y="222" class="mute" font-size="14" text-anchor="middle">參考 π_ref</text>
+<rect x="246" y="190" width="52" height="14" class="accent"/><text x="272" y="222" class="mute" font-size="14" text-anchor="middle">獎勵 r</text>
+<rect x="307" y="190" width="70" height="14" class="brown"/><text x="342" y="222" class="mute" font-size="14" text-anchor="middle">價值 V</text>
 
 </svg></div>
 <figcaption><b>RLHF 的三段流水線。</b>SFT 打底、用偏好比較訓練獎勵模型、再用 PPO 最大化獎勵並減 KL；策略、參考、獎勵、價值四個模型常駐，約是 SFT 的 3–4 倍視訊記憶體。</figcaption>

@@ -47,15 +47,20 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="一次请求的时间线：TTFT 从请求发出到首 token，覆盖 prefill；ITL 是相邻两个 decode token 的间隔"><title>TTFT 在头，ITL 在缝</title>
-<text x="14" y="32" class="ink" font-size="16" text-anchor="start" font-weight="700">一次请求的时间线</text>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="一次请求的时间线：TTFT 从请求发出到首个 token，依次切分为排队、prefill、网络三段；ITL 是相邻两个 decode token 的间隔">
+<title>TTFT 在头，ITL 在缝</title>
+<text x="14" y="32" class="ink" font-size="16" font-weight="700">一次请求的时间线</text>
 <text x="82" y="70" class="ink" font-size="14" text-anchor="middle">TTFT</text>
 <line x1="20" y1="86" x2="144" y2="86" class="line"/>
 <line x1="20" y1="79" x2="20" y2="93" class="line"/>
 <line x1="144" y1="79" x2="144" y2="93" class="line"/>
-<text x="82" y="112" class="ink" font-size="14" text-anchor="middle">prefill</text>
+<text x="38" y="112" class="ink" font-size="14" text-anchor="middle">排队</text>
+<text x="86" y="112" class="ink" font-size="14" text-anchor="middle">prefill</text>
+<text x="130" y="112" class="ink" font-size="14" text-anchor="middle">网络</text>
 <text x="259" y="112" class="ink" font-size="14" text-anchor="middle">decode token ×8</text>
-<rect x="20" y="121" width="124" height="34" class="accent" opacity="0.75"/>
+<rect x="20" y="121" width="36" height="34" class="box"/>
+<rect x="56" y="121" width="60" height="34" class="accent" opacity="0.75"/>
+<rect x="116" y="121" width="28" height="34" class="mute" opacity="0.45"/>
 <rect x="144" y="121" width="20" height="34" class="brown" opacity="0.85"/>
 <rect x="174" y="121" width="20" height="34" class="brown" opacity="0.85"/>
 <rect x="204" y="121" width="20" height="34" class="brown" opacity="0.85"/>
@@ -70,7 +75,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <text x="169" y="187" class="ink" font-size="14" text-anchor="middle">ITL</text>
 <text x="20" y="229" class="mute" font-size="14" text-anchor="start">吞吐 ≈ 并发 ÷ ITL</text>
 </svg></div>
-<figcaption><b>TTFT 在头，ITL 在缝。</b>TTFT 从请求发出算到首 token，覆盖排队与 prefill；ITL 是相邻两个 decode token 的间隔，p99 才反映卡顿，TPOT 可看作它的均值。吞吐（token/s）≈ 并发 ÷ ITL——前两个量时长，吞吐由它们与并发合成。</figcaption>
+<figcaption><b>TTFT 在头，ITL 在缝。</b>TTFT 从请求发出算到首 token，依次含排队、prefill 与网络三段——把排队算进 prefill 会定位错方向；ITL 是相邻两个 decode token 的间隔，p99 才反映卡顿，TPOT 可看作它的均值。吞吐（token/s）≈ 并发 ÷ ITL——前两个量时长，吞吐由它们与并发合成。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

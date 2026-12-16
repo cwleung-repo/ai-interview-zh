@@ -47,17 +47,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="教师的三份材料：软标签直方图、解题过程、答案；黑盒只给后两份，学生抄进笔记本"><title>蒸馏的是三份不同的材料</title>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="教师的三份材料：软标签直方图、解题过程、答案；软标签直连学生，黑盒只放过程与答案两路"><title>蒸馏的是三份不同的材料</title><defs><marker id="t4q11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="ink" d="M0 0L10 5L0 10Z"/></marker></defs>
 <text x="8" y="22" class="ink" font-size="16" font-weight="700">软标签最贵，答案最便宜</text>
-<text x="14" y="48" class="mute" font-size="14">教师</text><text x="250" y="48" class="mute" font-size="14">学生</text>
-<rect x="14" y="56" width="130" height="48" class="box"/><text x="22" y="78" class="mute" font-size="14">软标签</text><rect x="22" y="86" width="30" height="10" class="accent"/><rect x="58" y="86" width="22" height="10" class="accent"/><rect x="86" y="86" width="14" height="10" class="accent"/>
-<rect x="14" y="110" width="130" height="48" class="box"/><text x="22" y="132" class="mute" font-size="14">解题过程</text><line x1="22" y1="144" x2="132" y2="144" class="line"/>
-<rect x="14" y="164" width="130" height="48" class="box"/><text x="22" y="186" class="mute" font-size="14">答案</text><rect x="110" y="178" width="24" height="18" class="dash"/>
-<rect x="250" y="56" width="130" height="156" class="box"/><text x="258" y="78" class="mute" font-size="14">学生笔记</text><line x1="258" y1="96" x2="370" y2="96" class="dash"/><line x1="258" y1="126" x2="370" y2="126" class="dash"/><line x1="258" y1="156" x2="370" y2="156" class="dash"/><line x1="258" y1="186" x2="370" y2="186" class="dash"/>
-<rect x="176" y="66" width="54" height="40" class="brown"/><text x="180" y="90" class="ink" font-size="14">黑盒</text>
-<line x1="144" y1="80" x2="176" y2="80" class="line"/><line x1="144" y1="134" x2="176" y2="134" class="line"/><line x1="230" y1="86" x2="250" y2="86" class="line"/><line x1="230" y1="140" x2="250" y2="140" class="line"/>
-<text x="14" y="238" class="mute" font-size="14">黑盒 API 只剩过程与答案两路</text>
-</svg></div>
+<text x="14" y="48" class="mute" font-size="14">教师</text><text x="250" y="48" class="mute" font-size="14">学生笔记</text>
+<rect x="14" y="56" width="130" height="48" class="box"/><text x="22" y="80" class="mute" font-size="14">软标签</text><rect x="22" y="86" width="30" height="10" class="accent"/><rect x="58" y="86" width="22" height="10" class="accent"/><rect x="86" y="86" width="14" height="10" class="accent"/>
+<rect x="14" y="110" width="130" height="48" class="box"/><text x="22" y="134" class="mute" font-size="14">解题过程</text><line x1="22" y1="144" x2="132" y2="144" class="line"/>
+<rect x="14" y="164" width="130" height="48" class="box"/><text x="22" y="188" class="mute" font-size="14">答案</text><rect x="110" y="178" width="24" height="18" class="dash"/>
+<rect x="250" y="56" width="130" height="156" class="box"/>
+<rect x="258" y="64" width="114" height="32" class="dash"/><rect x="258" y="118" width="114" height="32" class="dash"/><rect x="258" y="172" width="114" height="32" class="dash"/>
+<rect x="166" y="104" width="56" height="112" class="brown"/><text x="194" y="152" font-size="14" text-anchor="middle" fill="#ffffff">黑盒</text><text x="194" y="172" font-size="14" text-anchor="middle" fill="#ffffff">API</text>
+<line x1="144" y1="80" x2="244" y2="80" class="line" marker-end="url(#t4q11a)"/><text x="150" y="72" class="mute" font-size="14">不经黑盒</text>
+<line x1="144" y1="134" x2="162" y2="134" class="line" marker-end="url(#t4q11a)"/><line x1="226" y1="134" x2="246" y2="134" class="line" marker-end="url(#t4q11a)"/>
+<line x1="144" y1="188" x2="162" y2="188" class="line" marker-end="url(#t4q11a)"/><line x1="226" y1="188" x2="246" y2="188" class="line" marker-end="url(#t4q11a)"/>
+<text x="14" y="244" class="mute" font-size="14">黑盒 API 只给过程与答案两路</text></svg></div>
 <figcaption><b>蒸馏的三条通道。</b>logit 蒸馏对齐教师完整分布、信息最多，推理蒸馏学思维链，序列蒸馏只学答案；黑盒 API 只能做后两种，数据覆盖与正确性比数量更重要。</figcaption>
 </figure>
 

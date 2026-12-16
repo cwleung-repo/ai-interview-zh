@@ -47,33 +47,37 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="七根降本杠杆的累计收益剖面：柱长按对数刻度，从共享 1× 基线累计到右端 10× 目标"><title>七根杠杆，叠到 10 倍</title>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="七根降本杠杆的叠加顺序：只标 1×、3–5×、10× 三个有依据的锚点，中间柱长为定性叠加"><title>七根杠杆，叠到 10 倍</title>
 <line x1="128" y1="14" x2="128" y2="240" class="line"/>
 <line x1="282" y1="14" x2="282" y2="240" class="dash"/>
 <line x1="128" y1="240" x2="282" y2="240" class="line"/>
-<rect x="128" y="23" width="42.9" height="14" class="accent" opacity="0.8"/>
-<rect x="128" y="53" width="77.8" height="14" class="accent" opacity="0.8"/>
-<rect x="128" y="83" width="119.8" height="14" class="accent" opacity="0.8"/>
-<rect x="128" y="113" width="128.2" height="14" class="brown" opacity="0.8"/>
-<rect x="128" y="143" width="140.7" height="14" class="brown" opacity="0.8"/>
-<rect x="128" y="173" width="147.7" height="14" class="brown" opacity="0.72"/>
-<rect x="128" y="203" width="154.0" height="14" class="brown" opacity="0.72"/>
+<rect x="201.5" y="14" width="34.2" height="226" class="dash"/>
+<rect x="128" y="23" width="56" height="14" class="accent" opacity="0.8"/>
+<rect x="128" y="53" width="92" height="14" class="accent" opacity="0.8"/>
+<rect x="128" y="83" width="104" height="14" class="brown" opacity="0.8"/>
+<rect x="128" y="113" width="118" height="14" class="brown" opacity="0.8"/>
+<rect x="128" y="143" width="132" height="14" class="brown" opacity="0.72"/>
+<rect x="128" y="173" width="144" height="14" class="brown" opacity="0.72"/>
+<rect x="128" y="203" width="154" height="14" class="brown" opacity="0.72"/>
 <text x="10" y="35" class="ink" font-size="16" text-anchor="start" font-weight="700">1 量化到 FP8</text>
-<text x="392" y="35" class="mute" font-size="14" text-anchor="end">1.9× 权重减半</text>
+<text x="392" y="35" class="mute" font-size="14" text-anchor="end">定性：省带宽</text>
 <text x="10" y="65" class="ink" font-size="14" text-anchor="start">2 连续批+缓存</text>
-<text x="392" y="65" class="mute" font-size="14" text-anchor="end">3.2× 利用率↑</text>
+<text x="392" y="65" class="mute" font-size="14" text-anchor="end">量化+连续批（两招）</text>
 <text x="10" y="95" class="ink" font-size="14" text-anchor="start">3 路由到小模型</text>
-<text x="392" y="95" class="mute" font-size="14" text-anchor="end">6.0× 模型分级</text>
+<text x="392" y="95" class="mute" font-size="14" text-anchor="end">叠加：路由/蒸馏</text>
 <text x="10" y="125" class="ink" font-size="14" text-anchor="start">4 草稿模型投机</text>
-<text x="392" y="125" class="mute" font-size="14" text-anchor="end">6.8× 交互提速</text>
+<text x="392" y="125" class="mute" font-size="14" text-anchor="end">叠加：投机解码</text>
 <text x="10" y="155" class="ink" font-size="14" text-anchor="start">5 压缩输入输出</text>
-<text x="392" y="155" class="mute" font-size="14" text-anchor="end">8.2× 长度缩短</text>
+<text x="392" y="155" class="mute" font-size="14" text-anchor="end">叠加：压缩长度</text>
 <text x="10" y="185" class="ink" font-size="14" text-anchor="start">6 P/D 分离</text>
-<text x="392" y="185" class="mute" font-size="14" text-anchor="end">9.1× 解耦扩容</text>
+<text x="392" y="185" class="mute" font-size="14" text-anchor="end">叠加：P/D 分离</text>
 <text x="10" y="215" class="ink" font-size="14" text-anchor="start">7 更便宜 GPU</text>
-<text x="392" y="215" class="mute" font-size="14" text-anchor="end">10× 单价更低</text>
+<text x="392" y="215" class="mute" font-size="14" text-anchor="end">10× 全部叠加</text>
+<text x="128" y="256" class="mute" font-size="14" text-anchor="middle">1×</text>
+<text x="218" y="256" class="mute" font-size="14" text-anchor="middle">3–5×</text>
+<text x="282" y="256" class="mute" font-size="14" text-anchor="middle">10×</text>
 </svg></div>
-<figcaption><b>七根杠杆，叠到 10 倍。</b>成本 = 输入 token × 单价 + 输出 token × 单价。倍率为典型估算；柱长按对数刻度，从共享的 1× 基线累计到右端 10× 目标——量化与连续批先到 3×，路由与蒸馏推到 6×，后四根补最后一段。10× 靠叠加，不靠单根杠杆。</figcaption>
+<figcaption><b>七根杠杆，叠到 10 倍。</b>成本 = 输入 token × 单价 + 输出 token × 单价。图中只标三个有依据的锚点：1× → 3–5×（量化+连续批处理）→ 10×（再叠加路由/蒸馏等）；其余杠杆只画定性叠加，不标精确倍率。10× 靠叠加，不靠单根杠杆。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

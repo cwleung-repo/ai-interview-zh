@@ -48,11 +48,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="影片 token 隨秒數線性增長；全幀、稀疏取樣與候選片段密集取樣三種預算"><title>影片 token 隨時長增長</title>
-<text x="8" y="22" class="ink" font-size="16" font-weight="700">影片越長，token 不是線性該給</text>
+<text x="8" y="22" class="ink" font-size="16" font-weight="700">幀數線性推高 token，預算不跟著漲</text>
 <line x1="48" y1="52" x2="48" y2="210" class="dash"/><line x1="48" y1="210" x2="372" y2="210" class="dash"/>
 <text x="8" y="132" class="mute" font-size="14" transform="rotate(-90 8 132)">tokens</text>
 <text x="320" y="236" class="mute" font-size="14">時長 →</text>
-<line x1="48" y1="162" x2="372" y2="162" class="dash"/><text x="54" y="156" class="mute" font-size="14">預算 32k</text>
+<line x1="48" y1="162" x2="372" y2="162" class="dash"/><text x="54" y="156" class="mute" font-size="14">上下文預算</text>
 <line x1="48" y1="210" x2="360" y2="76" class="red"/><text x="330" y="70" class="red" font-size="14">全幀</text>
 <line x1="48" y1="210" x2="360" y2="184" class="brown"/><text x="330" y="202" class="brown" font-size="14">稀疏</text>
 <polyline points="48,210 120,192 160,192 200,176 240,176 300,160 360,160" class="accent"/><text x="294" y="148" class="accent" font-size="14">候選密集</text>

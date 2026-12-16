@@ -52,11 +52,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <g class="box"><rect x="20" y="44" width="14" height="14"/><rect x="38" y="44" width="14" height="14"/><rect x="56" y="44" width="14" height="14"/><rect x="74" y="44" width="14" height="14"/><rect x="20" y="62" width="14" height="14"/><rect x="38" y="62" width="14" height="14"/><rect x="56" y="62" width="14" height="14"/><rect x="74" y="62" width="14" height="14"/><rect x="20" y="80" width="14" height="14"/><rect x="38" y="80" width="14" height="14"/><rect x="56" y="80" width="14" height="14"/><rect x="74" y="80" width="14" height="14"/><rect x="20" y="98" width="14" height="14"/><rect x="38" y="98" width="14" height="14"/><rect x="56" y="98" width="14" height="14"/><rect x="74" y="98" width="14" height="14"/></g>
 <rect x="38" y="60" width="14" height="14" class="accent"/><text x="20" y="132" class="mute" font-size="14">同一 patch</text>
 <line x1="96" y1="70" x2="124" y2="70" class="line"/><line x1="96" y1="116" x2="124" y2="116" class="line"/><line x1="96" y1="162" x2="124" y2="162" class="line"/>
-<text x="132" y="66" class="ink" font-size="14">投影：patch → token</text><text x="132" y="108" class="ink" font-size="14">交叉注意力：文本查 patch</text><text x="132" y="150" class="ink" font-size="14">原生：patch 直接进序列</text>
+<text x="132" y="66" class="ink" font-size="14">投影：patch → token</text><text x="132" y="108" class="ink" font-size="14">交叉注意力：文本查 patch</text><text x="132" y="150" class="ink" font-size="14">原生：投影 token 拼进序列</text>
 
 <text x="8" y="232" class="mute" font-size="14">先问：视觉信息要保真到什么程度</text>
 </svg></div>
-<figcaption><b>图像进 LLM 的三种接法。</b>同一组 patch 可投影成 token、经交叉注意力被文本查询，或原生化直接进序列；成本、保真与改动量三者取舍。</figcaption>
+<figcaption><b>图像进 LLM 的三种接法。</b>同一组 patch 可投影成 token、经交叉注意力被文本查询，或投影成 token 拼进序列；成本、保真与改动量三者取舍。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">

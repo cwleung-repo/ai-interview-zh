@@ -47,17 +47,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="红队 2x2：影响与可达性决定优先级，四类攻击分落四象限"><title>红队按影响 × 可达性排</title>
-<text x="8" y="22" class="ink" font-size="16" font-weight="700">先打影响大、够得着的</text>
-<line x1="120" y1="44" x2="120" y2="210" class="dash"/><line x1="120" y1="127" x2="378" y2="127" class="dash"/>
-<text x="122" y="46" class="mute" font-size="14">影响高</text><text x="356" y="224" class="mute" font-size="14">易触发</text><text x="10" y="204" class="mute" font-size="14">影响低</text>
-<circle cx="170" cy="80" r="6" class="red"/><text x="182" y="84" class="ink" font-size="14">数据外泄</text>
-<circle cx="300" cy="80" r="6" class="red"/><text x="312" y="84" class="ink" font-size="14">工具越权</text>
-<circle cx="170" cy="170" r="6" class="accent"/><text x="182" y="174" class="ink" font-size="14">越狱话术</text>
-<circle cx="300" cy="170" r="6" class="accent"/><text x="312" y="174" class="ink" font-size="14">提示注入</text>
-
-</svg></div>
-<figcaption><b>红队：威胁模型到回归门槛。</b>红队按影响与可达性排优先级：影响大且易触发的先打；每条攻击都要能复现，否则只是传闻。</figcaption>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="红队闭环五步：威胁模型、攻击面、方法、评分门槛、回归复测；可外泄用户数据的链条一票否决"><title>红队是闭环：威胁模型到回归门槛</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">红队是闭环：威胁模型到回归门槛</text><circle cx="24" cy="56" r="4" class="mute"/><circle cx="24" cy="92" r="4" class="mute"/><circle cx="24" cy="128" r="4" class="mute"/><circle cx="24" cy="168" r="4" class="accent"/><circle cx="24" cy="214" r="4" class="ink"/><line x1="24" y1="60" x2="24" y2="83" class="line"/><polygon points="24,88 20.8,83 27.2,83" class="ink"/><line x1="24" y1="96" x2="24" y2="119" class="line"/><polygon points="24,124 20.8,119 27.2,119" class="ink"/><line x1="24" y1="132" x2="24" y2="159" class="line"/><polygon points="24,164 20.8,159 27.2,159" class="ink"/><line x1="24" y1="172" x2="24" y2="205" class="line"/><polygon points="24,210 20.8,205 27.2,205" class="ink"/><text x="44" y="62" class="ink" font-size="14">威胁模型：谁、为何、从哪进</text><text x="44" y="98" class="ink" font-size="14">攻击面：提示 / 工具 / 检索 / 多模态 / 供应链</text><text x="44" y="134" class="ink" font-size="14">方法：人工 + 自动化 + 内部探测</text><rect x="44" y="183" width="2" height="12" class="red"/><text x="52" y="194" class="red" font-size="14" font-weight="600">可外泄用户数据：一票否决</text><text x="44" y="220" class="ink" font-size="14">闭环：回归 → 复测 → 案例沉淀</text></svg></div>
+<figcaption><b>红队是闭环：威胁模型到回归门槛。</b>威胁模型决定测谁、从哪进；攻击面按提示、工具、检索、多模态、供应链逐面覆盖；报告 ASR 与危害分级，发布前设 go/no-go 门槛——任何可外泄用户数据的链条一票否决；模型、工具或提示每次变更都回归复测。</figcaption>
 </figure>
 
 <section class="iv-answers" aria-labelledby="answer">
