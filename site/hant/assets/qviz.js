@@ -387,6 +387,7 @@
         row.appendChild(track);
         row.appendChild(E("span", "qviz-lora-val", vals[i].toFixed(1) + "M"));
         wrap.appendChild(row);
+        wrap.appendChild(document.createTextNode("\n"));
       });
       wrap.setAttribute("role", "list");
       stage.innerHTML = ""; stage.appendChild(wrap);
