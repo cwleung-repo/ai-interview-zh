@@ -8,9 +8,9 @@
 <meta name="description" content="什麼是多頭潛在注意力(MLA)？DeepSeek 為什麼要引入它？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是多頭潛在注意力(MLA)？DeepSeek 為什麼要引入它？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是多頭潛在注意力(MLA)？DeepSeek 為什麼要引入它？", "acceptedAnswer": {"@type": "Answer", "text": "MLA 不快取完整 K/V，而是把每個 token 的 K/V 聯合壓縮成一個低秩隱向量（DeepSeek-V2 為 512 維）連同一個小型解耦 RoPE key 一起快取。相對 MHA 把 KV 快取壓掉約 98%，相比 DeepSeek 67B（GQA）少 93.3%，品質反而略好，代價是實現複雜。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t0)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t0)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,10 +50,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>MLA 不快取完整 K/V，而是把每個 token 的 K/V 聯合壓縮成一個低秩隱向量（DeepSeek-V2 為 512 維）連同一個小型解耦 RoPE key 一起快取。相對 MHA 把 KV 快取壓掉約 98%，相比 DeepSeek 67B（GQA）少 93.3%，品質反而略好，代價是實現複雜。</p></div></details>
 
-<section class="qviz" data-kind="kv" data-q="t0q3" aria-labelledby="qviz-t0q3">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t0q3" aria-label="互動演示：什麼是多頭潛在注意力(MLA)?DeepSeek 為什麼要引入它?">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="MLA 結構：h 經 W_dkv 低秩下投影得到 c（512 維）並快取，k_R 從 h 另取 64 維 RoPE key 不經壓縮；解碼時 K 由 W_dk 從 c 解壓、V 由 W_dv 從 c 解壓，W_dk、W_dv 可吸收進 Q/O 投影，不必每步解壓"><title>MLA 的低秩 KV 壓縮</title><defs><marker id="at0q3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="ink" d="M0 0L10 5L0 10Z"/></marker><marker id="bt0q3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="brown" d="M0 0L10 5L0 10Z"/></marker></defs><text x="16" y="20" class="ink" font-size="16" font-weight="700">MLA：先壓成 c，K/V 再從 c 解壓</text><line x1="12" y1="27" x2="388" y2="27" class="dash"/><rect class="box" x="142" y="36" width="116" height="28"/><text class="ink" x="200" y="54" font-size="14" text-anchor="middle">h（每 token）</text><path class="line" d="M200 64 L200 84" marker-end="url(#at0q3)"/><text class="mute" x="206" y="78" font-size="14">W_dkv 下投影</text><rect class="box" x="132" y="88" width="136" height="40"/><rect class="accent" x="132" y="88" width="5" height="40"/><text class="ink" x="144" y="106" font-size="14">c：512 維</text><text class="mute" x="144" y="126" font-size="14">低秩 latent</text><rect class="box" x="284" y="88" width="100" height="40"/><text class="ink" x="292" y="106" font-size="14">k_R：64 維</text><text class="mute" x="292" y="126" font-size="14">RoPE，不壓縮</text><path class="dash" d="M258 50 L335 50 L335 84" marker-end="url(#bt0q3)"/><text class="mute" x="342" y="66" font-size="14">W_kR</text><path class="line" d="M200 128 L200 142"/><path class="line" d="M149 142 L251 142"/><path class="line" d="M149 142 L149 154" marker-end="url(#at0q3)"/><path class="line" d="M251 142 L251 154" marker-end="url(#at0q3)"/><rect class="box" x="104" y="158" width="90" height="40"/><text class="ink" x="114" y="182" font-size="14">K=W_dk·c</text><rect class="box" x="206" y="158" width="90" height="40"/><text class="ink" x="216" y="182" font-size="14">V=W_dv·c</text></svg></div>
+<figcaption><b>MLA 的低秩 KV 壓縮。</b>MLA 不快取完整 K/V：h 先經 W_dkv 低秩下投影成 latent c（DeepSeek-V2 為 512 維），快取 c，再由 c 經 W_dk、W_dv 解壓出各頭的 K、V；另有一支從 h 直接取 64 維解耦 RoPE key，不經壓縮。壓縮是結構性的；推理時把 W_dk、W_dv 吸收進相鄰投影，避免每步解壓。</figcaption>
+</figure></div>
 <h2 id="qviz-t0q3" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改上下文與併發，算 KV 快取吃掉的視訊記憶體。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -101,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>

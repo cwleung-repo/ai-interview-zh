@@ -8,9 +8,9 @@
 <meta name="description" content="解释前缀缓存 / 提示缓存(prompt caching)。何时该用它？什么会使已缓存的前缀失效？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释前缀缓存 / 提示缓存(prompt caching)。何时该用它？什么会使已缓存的前缀失效？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释前缀缓存 / 提示缓存(prompt caching)。何时该用它？什么会使已缓存的前缀失效？", "acceptedAnswer": {"@type": "Answer", "text": "前缀缓存把相同前缀（系统提示、few-shot 示例、长文档）算过的 KV 存下来复用，命中时省掉 prefill，主要降低 TTFT 和 prefill 成本。前缀中任何一个 token 变化、换了模型或适配器、缓存被淘汰，都会让缓存失效。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>前缀缓存把相同前缀（系统提示、few-shot 示例、长文档）算过的 KV 存下来复用，命中时省掉 prefill，主要降低 TTFT 和 prefill 成本。前缀中任何一个 token 变化、换了模型或适配器、缓存被淘汰，都会让缓存失效。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t1q4" aria-labelledby="qviz-t1q4">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t1q4" aria-label="交互演示：解释前缀缓存 / 提示缓存(prompt caching)。何时该用它?什么会使已缓存的前缀失效?">
 <div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="前缀缓存：稳定前缀复用 KV 块，易变后缀重新 prefill"><title>相同前缀复用 KV 块</title>
@@ -142,7 +142,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>

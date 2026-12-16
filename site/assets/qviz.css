@@ -83,3 +83,10 @@
 .qviz-lora-row.is-active .qviz-lora-rank, .qviz-lora-row.is-active .qviz-lora-val { color: var(--lab-brown-1, #8a5a2b); }
 .qviz-lora-row.is-active .qviz-lora-fill { background: var(--lab-brown-1, #8a5a2b); }
 .qviz-lora-val { text-align: right; color: var(--ink-soft); }
+.qviz .qviz-stats > span + span::before { content: "·"; margin: 0 7px; color: var(--ink-mute); }
+.qviz-lora-row.is-active { background: var(--bg-surface); box-shadow: inset 3px 0 0 var(--lab-brown-1, #8a5a2b); }
+.qviz .qviz-controls.qviz-checks { grid-template-columns: 1fr 1fr; }
+@media (max-width: 640px) {
+  .qviz .qviz-stats { gap: 8px 12px; }
+  .qviz .qviz-controls.qviz-checks { grid-template-columns: 1fr 1fr; }
+}

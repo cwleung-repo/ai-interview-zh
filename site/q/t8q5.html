@@ -8,9 +8,9 @@
 <meta name="description" content="设计一个文档智能流水线：输入扫描版 PDF，输出结构化字段，规模 1000 万文档。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个文档智能流水线：输入扫描版 PDF，输出结构化字段，规模 1000 万文档。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个文档智能流水线：输入扫描版 PDF，输出结构化字段，规模 1000 万文档。", "acceptedAnswer": {"@type": "Answer", "text": "流水线：PDF 解析（版面分析 + OCR）→ 区域分类（表/图/正文/印章）→ 字段抽取（结构化 schema + LLM/规则）→ 校验（跨字段一致性、金额合计）→ 人工复核队列 → 落库。10M 规模靠批处理、去重、增量与失败重试。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>流水线：PDF 解析（版面分析 + OCR）→ 区域分类（表/图/正文/印章）→ 字段抽取（结构化 schema + LLM/规则）→ 校验（跨字段一致性、金额合计）→ 人工复核队列 → 落库。10M 规模靠批处理、去重、增量与失败重试。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t8q5" aria-labelledby="qviz-t8q5">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t8q5" aria-label="交互演示：设计一个文档智能流水线:输入扫描版 PDF,输出结构化字段,规模 1000 万文档。">
 <div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="扫描 PDF 装配线：扫描件依次过 OCR、版面分析、字段抽取、校验四站；校验不过的下行人审，人工确认后回流标注，通过的直接落库"><title>不过进人审，通过直接落库</title>
@@ -105,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>

@@ -8,9 +8,9 @@
 <meta name="description" content="解釋 FlashAttention。它並沒有減少 FLOPs，為什麼卻更快？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 FlashAttention。它並沒有減少 FLOPs，為什麼卻更快？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 FlashAttention。它並沒有減少 FLOPs，為什麼卻更快？", "acceptedAnswer": {"@type": "Answer", "text": "FlashAttention 不是近似，而是 IO 感知的精確注意力：把 Q/K/V 分塊塞進 SRAM，線上 softmax 累加，從不把 T×T 的注意力矩陣寫回 HBM。FLOPs 不變，HBM 讀寫大幅減少，所以更快、視訊記憶體降到 O(T)。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>FlashAttention 不是近似，而是 IO 感知的精確注意力：把 Q/K/V 分塊塞進 SRAM，線上 softmax 累加，從不把 T×T 的注意力矩陣寫回 HBM。FLOPs 不變，HBM 讀寫大幅減少，所以更快、視訊記憶體降到 O(T)。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t0q4" aria-labelledby="qviz-t0q4">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t0q4" aria-label="互動演示：解釋 FlashAttention。它並沒有減少 FLOPs,為什麼卻更快?">
 <div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FlashAttention 的 IO 路徑：Q/K/V 分塊從 HBM 裝入 SRAM，在塊內做線上 softmax 累加，T×T 矩陣不寫回 HBM" font-family="Menlo, monospace"><title>FlashAttention 的 IO 路徑</title><defs><marker id="at0q4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="20" font-size="16" font-weight="700">FlashAttention：分塊進 SRAM，不寫回 T×T</text><text class="mute" x="16" y="40" font-size="14">HBM</text><rect class="box" x="16" y="45" width="54" height="150"/><rect class="dash" x="22" y="54" width="42" height="24"/><rect class="dash" x="22" y="89" width="42" height="24"/><rect class="dash" x="22" y="124" width="42" height="24"/><rect class="dash" x="22" y="159" width="42" height="24"/><text class="mute" x="16" y="212" font-size="14">T×T 不落盤</text><text class="mute" x="95" y="40" font-size="14">SRAM</text><rect class="dash" x="95" y="45" width="180" height="150"/><rect class="box" x="105" y="55" width="46" height="26"/><text class="ink" x="128" y="73" font-size="14" text-anchor="middle">Q 塊</text><rect class="box" x="158" y="55" width="46" height="26"/><text class="ink" x="181" y="73" font-size="14" text-anchor="middle">K 塊</text><rect class="box" x="211" y="55" width="46" height="26"/><text class="ink" x="234" y="73" font-size="14" text-anchor="middle">V 塊</text><rect class="box" x="105" y="90" width="150" height="46"/><text class="ink" x="113" y="108" font-size="14">線上 softmax</text><text class="ink" x="113" y="130" font-size="14">m / ℓ / O 累加</text><text class="mute" x="105" y="158" font-size="14">Q/K/V 分塊迭代</text><text class="mute" x="105" y="180" font-size="14">每塊算區域性 softmax</text><line class="line" x1="70" y1="58" x2="95" y2="58" marker-end="url(#at0q4)"/><line class="line" x1="275" y1="100" x2="300" y2="88" marker-end="url(#at0q4)"/><rect class="box" x="300" y="65" width="85" height="45"/><text class="ink" x="342" y="92" font-size="14" text-anchor="middle">O 輸出</text><text class="mute" x="95" y="220" font-size="14">FLOPs 不變，省 HBM 讀寫</text><text class="mute" x="95" y="244" font-size="14">視訊記憶體 O(T²) → O(T)</text></svg></div>
@@ -105,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>

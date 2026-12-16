@@ -702,7 +702,7 @@ def qviz_block(q: Question) -> str:
     if kind == "probe":
         src_html = figure(q).replace('<h2 class="iv-label">结论图</h2>', '', 1)
         src = f'<div class="qfig-source" hidden>{src_html}</div>'
-    return f"""<section class="{cls}" data-kind="{kind}" data-q="{q.id}" aria-labelledby="qviz-{q.id}">
+    return f"""<section class="{cls}" data-kind="{kind}" data-q="{q.id}" aria-label="交互演示：{esc(q.text)}">
 {src}
 <h2 id="qviz-{q.id}" class="iv-label">交互演示</h2>
 <p class="qviz-sub">{esc(sub)}</p>
@@ -714,7 +714,7 @@ def qviz_block(q: Question) -> str:
 
 
 def company_probe(c: dict, root: str = "../") -> str:
-    return f"""<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-{c['id']}" aria-labelledby="qviz-company-{c['id']}">
+    return f"""<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-{c['id']}" aria-label="交互演示：{esc(c['short'])}">
 <h2 id="qviz-company-{c['id']}" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
 <div class="qviz-stage"></div>

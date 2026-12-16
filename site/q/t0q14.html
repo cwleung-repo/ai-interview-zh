@@ -8,9 +8,9 @@
 <meta name="description" content="解释 SwiGLU，以及为什么门控激活在现代 LLM 的 MLP 模块中取代了 ReLU/GELU。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释 SwiGLU，以及为什么门控激活在现代 LLM 的 MLP 模块中取代了 ReLU/GELU。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释 SwiGLU，以及为什么门控激活在现代 LLM 的 MLP 模块中取代了 ReLU/GELU。", "acceptedAnswer": {"@type": "Answer", "text": "SwiGLU 是带门控的前馈层：FFN(x) = (Swish(W₁x) ⊙ W₃x) W₂，一条支路做非线性激活当门，去乘另一条线性支路。相比 ReLU/GELU，同等参数量下困惑度更低，已经成为 LLaMA、PaLM 等模型的标准配置。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>SwiGLU 是带门控的前馈层：FFN(x) = (Swish(W₁x) ⊙ W₃x) W₂，一条支路做非线性激活当门，去乘另一条线性支路。相比 ReLU/GELU，同等参数量下困惑度更低，已经成为 LLaMA、PaLM 等模型的标准配置。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t0q14" aria-labelledby="qviz-t0q14">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t0q14" aria-label="交互演示：解释 SwiGLU,以及为什么门控激活在现代 LLM 的 MLP 模块中取代了 ReLU/GELU。">
 <div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SwiGLU 前馈层：输入 x 分两条支路，W₁ 经 Swish 作为门，与 W₃ 线性支路逐元素相乘，再由 W₂ 降维输出" font-family="Menlo, monospace"><title>SwiGLU 的门控前馈层</title><defs><marker id="at0q14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="16" font-weight="700">SwiGLU：一条支路当门，去乘另一条</text><rect class="box" x="14" y="100" width="70" height="36"/><text class="ink" x="24" y="123" font-size="14">x</text><text class="brown" x="120" y="44" font-size="14">门控支路</text><rect class="box" x="120" y="52" width="105" height="38"/><text class="ink" x="128" y="76" font-size="14">W₁ → Swish</text><path class="line" d="M84 118 L118 72"/><path class="line" d="M84 118 L118 174"/><text class="mute" x="120" y="211" font-size="14">线性支路</text><rect class="box" x="120" y="158" width="105" height="34"/><text class="ink" x="128" y="180" font-size="14">W₃x</text><path class="line" d="M225 71 L251 104"/><path class="line" d="M225 175 L251 132"/><circle class="box" cx="255" cy="118" r="18"/><text class="ink" x="255" y="126" font-size="20" text-anchor="middle">⊙</text><line class="line" x1="273" y1="118" x2="295" y2="118" marker-end="url(#at0q14)"/><rect class="box" x="295" y="98" width="70" height="40"/><text class="ink" x="303" y="123" font-size="14">W₂</text><line class="line" x1="365" y1="118" x2="385" y2="118" marker-end="url(#at0q14)"/></svg></div>
@@ -106,7 +106,7 @@ Swish(z) = z · sigmoid(βz)</code></pre></div></details>
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>

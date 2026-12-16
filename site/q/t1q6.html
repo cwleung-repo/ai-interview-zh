@@ -8,9 +8,9 @@
 <meta name="description" content="比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？", "acceptedAnswer": {"@type": "Answer", "text": "张量并行切矩阵、走 NVLink，适合节点内；流水线并行切层、跨节点，有气泡；数据并行复制模型、同步梯度，最外层；序列并行切序列维，配合长上下文；专家并行切 MoE 专家，靠 all-to-all。真实训练是 TP×PP×DP（×EP）的组合。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>张量并行切矩阵、走 NVLink，适合节点内；流水线并行切层、跨节点，有气泡；数据并行复制模型、同步梯度，最外层；序列并行切序列维，配合长上下文；专家并行切 MoE 专家，靠 all-to-all。真实训练是 TP×PP×DP（×EP）的组合。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t1q6" aria-labelledby="qviz-t1q6">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t1q6" aria-label="交互演示：比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用?">
 <div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="TP、PP、DP、EP、SP 的切分与二维设备网格"><title>二维网格：PP 铺层，TP 切矩阵</title>
@@ -137,7 +137,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>

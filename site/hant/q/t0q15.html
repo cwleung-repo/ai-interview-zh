@@ -8,9 +8,9 @@
 <meta name="description" content="請逐張量地講一遍僅解碼器(decoder-only)Transformer 的一次前向傳播都發生了什麼。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "請逐張量地講一遍僅解碼器(decoder-only)Transformer 的一次前向傳播都發生了什麼。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "請逐張量地講一遍僅解碼器(decoder-only)Transformer 的一次前向傳播都發生了什麼。", "acceptedAnswer": {"@type": "Answer", "text": "token → embedding → 每層（RMSNorm → QKV 投影 → 分頭 + RoPE → 因果注意力 → 輸出投影 → 殘差 → RMSNorm → SwiGLU → 殘差）→ 最終 norm → lm_head → logits → 取樣。要能說清每一步的張量形狀和引數量來源。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>token → embedding → 每層（RMSNorm → QKV 投影 → 分頭 + RoPE → 因果注意力 → 輸出投影 → 殘差 → RMSNorm → SwiGLU → 殘差）→ 最終 norm → lm_head → logits → 取樣。要能說清每一步的張量形狀和引數量來源。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t0q15" aria-labelledby="qviz-t0q15">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t0q15" aria-label="互動演示：請逐張量地講一遍僅解碼器(decoder-only)Transformer 的一次前向傳播都發生了什麼。">
 <div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="decoder-only 前向形狀流水線：token id 到 embedding，進 N 層注意力與 SwiGLU，最後 final norm、lm_head、logits 與取樣" font-family="Menlo, monospace"><title>一次前向的張量形狀</title><defs><marker id="at0q15" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="16" font-weight="700">一次前向：張量形狀怎麼流</text><rect class="box" x="20" y="32" width="98" height="24"/><text class="ink" x="28" y="49" font-size="14">ids [B,T]</text><rect class="box" x="126" y="32" width="124" height="24"/><text class="ink" x="134" y="49" font-size="14">embed [B,T,d]</text><line class="line" x1="118" y1="44" x2="124" y2="44" marker-end="url(#at0q15)"/><line class="line" x1="188" y1="56" x2="188" y2="64" marker-end="url(#at0q15)"/><text class="mute" x="258" y="60" font-size="14">× N 層</text><rect class="box" x="20" y="64" width="230" height="144"/><rect class="box" x="24" y="67" width="222" height="25"/><text class="ink" x="30" y="84" font-size="14">RMSNorm → QKV 投影 + RoPE</text><text class="mute" x="258" y="84" font-size="14">[B,T,H·d_h] ×3</text><rect class="box" x="24" y="96" width="222" height="25"/><text class="ink" x="30" y="113" font-size="14">分頭 + 因果 → W_o</text><text class="mute" x="258" y="113" font-size="14">scores [B,H,T,T]</text><rect class="box" x="24" y="125" width="222" height="25"/><text class="ink" x="30" y="142" font-size="14">殘差 → RMSNorm</text><text class="mute" x="258" y="142" font-size="14">out [B,T,d]</text><rect class="box" x="24" y="154" width="222" height="25"/><text class="ink" x="30" y="171" font-size="14">SwiGLU → W₂</text><text class="mute" x="258" y="171" font-size="14">mlp [B,T,8/3d]</text><rect class="box" x="24" y="183" width="222" height="25"/><text class="ink" x="30" y="200" font-size="14">殘差 → 下一層</text><text class="mute" x="232" y="200" font-size="14">block out [B,T,d]</text><line class="line" x1="188" y1="208" x2="188" y2="214" marker-end="url(#at0q15)"/><rect class="box" x="14" y="214" width="372" height="44"/></svg></div>
@@ -106,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>

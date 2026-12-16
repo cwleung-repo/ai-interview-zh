@@ -8,9 +8,9 @@
 <meta name="description" content="實現 O(1) get/put 的 LRU 快取，然後加上 TTL。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現 O(1) get/put 的 LRU 快取，然後加上 TTL。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現 O(1) get/put 的 LRU 快取，然後加上 TTL。", "acceptedAnswer": {"@type": "Answer", "text": "LRU 用雜湊表 + 雙向連結串列：雜湊表 O(1) 定位節點，連結串列頭是最新、尾是最舊，get/put 都把節點移到頭部，超容量刪尾部。加 TTL 就在節點裡存過期時間，讀取時惰性刪除，並定期清理。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>LRU 用雜湊表 + 雙向連結串列：雜湊表 O(1) 定位節點，連結串列頭是最新、尾是最舊，get/put 都把節點移到頭部，超容量刪尾部。加 TTL 就在節點裡存過期時間，讀取時惰性刪除，並定期清理。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t9q5" aria-labelledby="qviz-t9q5">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t9q5" aria-label="互動演示：實現 O(1) get/put 的 LRU 快取,然後加上 TTL。">
 <div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
 <div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="LRU：雜湊表 key → 節點；雙向連結串列 head 最新、tail 最舊；get/put 移到 head，滿則刪 tail 並刪 dict；TTL 惰性刪 + 清掃；按 key 分片加鎖"><title>雜湊定位 O(1)，滿則刪 tail</title><text x="14" y="24" class="ink" font-size="16" font-weight="700">雜湊定位 O(1)，滿則刪 tail</text><rect x="14" y="50" width="108" height="80" class="box"/><text x="22" y="78" class="ink" font-size="14" font-weight="600">雜湊表</text><text x="22" y="106" class="mute" font-size="14">key → 節點</text><line x1="122" y1="90" x2="140" y2="90" class="dash"/><polygon points="146,90 140,86.7 140,93.3" class="ink"/><text x="146" y="52" class="mute" font-size="14">head 最新</text><text x="336" y="52" class="mute" font-size="14" text-anchor="end">tail 最舊</text><rect x="146" y="62" width="50" height="56" class="box"/><line x1="146" y1="90" x2="196" y2="90" class="dash"/><rect x="216" y="62" width="50" height="56" class="box"/><line x1="216" y1="90" x2="266" y2="90" class="dash"/><rect x="286" y="62" width="50" height="56" class="box"/><line x1="286" y1="90" x2="336" y2="90" class="dash"/><text x="171" y="81" class="mute" font-size="14" text-anchor="middle">val</text><text x="171" y="109" class="mute" font-size="14" text-anchor="middle">ttl</text><line x1="197" y1="80" x2="211" y2="80" class="line"/><polygon points="216,80 211,76.7 211,83.3" class="ink"/><line x1="215" y1="100" x2="201" y2="100" class="line"/><polygon points="196,100 201,96.7 201,103.3" class="ink"/><line x1="267" y1="80" x2="281" y2="80" class="line"/><polygon points="286,80 281,76.7 281,83.3" class="ink"/><line x1="285" y1="100" x2="271" y2="100" class="line"/><polygon points="266,100 271,96.7 271,103.3" class="ink"/><rect x="14" y="148" width="180" height="36" class="box"/><text x="22" y="171" class="ink" font-size="14">get/put → 移到 head</text><rect x="204" y="148" width="180" height="36" class="box"/><text x="212" y="171" class="ink" font-size="14">TTL：惰性刪 + 清掃</text><rect x="14" y="192" width="180" height="36" class="box"/><rect x="14" y="192" width="4" height="36" class="accent"/><text x="22" y="215" class="ink" font-size="14">滿 → 刪 tail + dict</text><rect x="204" y="192" width="180" height="36" class="box"/><text x="212" y="215" class="ink" font-size="14">按 key 分片加鎖</text></svg></div>
@@ -116,7 +116,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>

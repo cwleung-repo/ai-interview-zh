@@ -8,9 +8,9 @@
 <meta name="description" content="解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。", "acceptedAnswer": {"@type": "Answer", "text": "獎勵駭客是策略找到獎勵模型的漏洞、拿到高分卻不符合真實意圖，典型如堆砌關鍵詞、無腦變長、討好式回答、偽造引用。應對：獎勵模型整合與定期重訓、KL 懲罰、長度歸一化、用可驗證獎勵替代主觀獎勵、以及紅隊式對抗評估。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t4)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t4)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,10 +50,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>獎勵駭客是策略找到獎勵模型的漏洞、拿到高分卻不符合真實意圖，典型如堆砌關鍵詞、無腦變長、討好式回答、偽造引用。應對：獎勵模型整合與定期重訓、KL 懲罰、長度歸一化、用可驗證獎勵替代主觀獎勵、以及紅隊式對抗評估。</p></div></details>
 
-<section class="qviz" data-kind="rlhf" data-q="t4q10" aria-labelledby="qviz-t4q10">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t4q10" aria-label="互動演示：解釋 RLHF 中的獎勵駭客(reward hacking),以及各實驗室如何應對。">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
+<div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="獎勵駭客迴圈：代理獎勵上升而人工偏好下降"><title>獎勵駭客的迴圈</title><text x="8" y="22" class="ink" font-weight="700" font-size="16">獎勵駭客：分數與真實偏好分叉</text><path class="line" d="M139.3 67.4 A64 64 0 0 1 188.6 116.7"/><polygon class="accent" points="188.6,116.7 184.5,112.4 190.6,111.2"/><path class="line" d="M188.6 143.3 A64 64 0 0 1 139.3 192.6"/><polygon class="accent" points="139.3,192.6 143.6,188.5 144.8,194.6"/><path class="line" d="M112.7 192.6 A64 64 0 0 1 63.4 143.3"/><polygon class="accent" points="63.4,143.3 67.5,147.6 61.4,148.8"/><path class="line" d="M63.4 116.7 A64 64 0 0 1 112.7 67.4"/><polygon class="accent" points="112.7,67.4 108.4,71.5 107.2,65.4"/><circle class="accent" cx="126" cy="66" r="5"/><circle class="brown" cx="190" cy="130" r="5"/><circle class="red" cx="126" cy="194" r="5"/><circle class="brown" cx="62" cy="130" r="5"/><text x="126" y="44" class="ink" font-size="14" text-anchor="middle">策略 π</text><text x="198" y="134" class="ink" font-size="14">輸出 y</text><text x="126" y="220" class="ink" font-size="14" text-anchor="middle">RM 高分</text><text x="54" y="134" class="ink" font-size="14" text-anchor="end">鑽漏洞</text><text x="126" y="136" class="mute" font-size="14" text-anchor="middle">代理目標</text><line class="line" x1="262" y1="70" x2="262" y2="212"/><line class="line" x1="262" y1="212" x2="394" y2="212"/><text x="266" y="52" class="accent" font-size="14">獎勵 ↑</text><text x="330" y="52" class="red" font-size="14">人工 ↓</text><path class="line" d="M270 194 C305 170 335 120 388 88"/><path class="line" style="stroke:var(--wrong,#b0344d)" d="M270 100 C305 112 345 170 388 192"/><path class="dash" d="M336 72 L336 212"/><text x="340" y="84" class="mute" font-size="14">早停</text><text x="262" y="232" class="mute" font-size="14">步數 →</text></svg></div>
+<figcaption><b>獎勵駭客的迴圈。</b>策略最佳化的是獎勵模型這個代理，獎勵漲而人工勝率掉就是過最佳化；長度膨脹、關鍵詞堆砌、諂媚與偽造引用是常見形態，靠獨立盲評與早停兜底。</figcaption>
+</figure></div>
 <h2 id="qviz-t4q10" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 β 與 KL，看獎勵—KL 目標怎麼取捨。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -101,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>

@@ -8,9 +8,9 @@
 <meta name="description" content="字节对编码(Byte Pair Encoding)是如何工作的？它有哪些失效场景(数字、代码、非拉丁文字)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "字节对编码(Byte Pair Encoding)是如何工作的？它有哪些失效场景(数字、代码、非拉丁文字)？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "字节对编码(Byte Pair Encoding)是如何工作的？它有哪些失效场景(数字、代码、非拉丁文字)？", "acceptedAnswer": {"@type": "Answer", "text": "BPE 从字符（或字节）出发，反复合并语料中最高频的相邻符号对，直到词表达到目标大小；编码时按学到的合并顺序贪心应用。失效点在数字切分不一致、代码缩进与标识符、以及非拉丁文字（每字符消耗多个 token）。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>BPE 从字符（或字节）出发，反复合并语料中最高频的相邻符号对，直到词表达到目标大小；编码时按学到的合并顺序贪心应用。失效点在数字切分不一致、代码缩进与标识符、以及非拉丁文字（每字符消耗多个 token）。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t0q5" aria-labelledby="qviz-t0q5">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t0q5" aria-label="交互演示：字节对编码(Byte Pair Encoding)是如何工作的?它有哪些失效场景(数字、代码、非拉丁文字)?">
 <div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BPE 合并阶梯：字符 l、o、w、e、r 按合并表逐步合成 token，右侧列出合并顺序" font-family="Menlo, monospace"><title>BPE 的合并阶梯</title><defs><marker id="at0q5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="20" font-size="16" font-weight="700">BPE：从字符开始，反复合并相邻对</text><rect class="box" x="30" y="40" width="24" height="26"/><text class="ink" x="42" y="58" font-size="14" text-anchor="middle">l</text><rect class="box" x="58" y="40" width="24" height="26"/><text class="ink" x="70" y="58" font-size="14" text-anchor="middle">o</text><rect class="box" x="86" y="40" width="24" height="26"/><text class="ink" x="98" y="58" font-size="14" text-anchor="middle">w</text><rect class="box" x="114" y="40" width="24" height="26"/><text class="ink" x="126" y="58" font-size="14" text-anchor="middle">e</text><rect class="box" x="142" y="40" width="24" height="26"/><text class="ink" x="154" y="58" font-size="14" text-anchor="middle">r</text><rect class="box" x="30" y="76" width="34" height="26"/><text class="ink" x="47.0" y="94" font-size="14" text-anchor="middle">lo</text><rect class="box" x="68" y="76" width="24" height="26"/><text class="ink" x="80.0" y="94" font-size="14" text-anchor="middle">w</text><rect class="box" x="96" y="76" width="24" height="26"/><text class="ink" x="108.0" y="94" font-size="14" text-anchor="middle">e</text><rect class="box" x="124" y="76" width="24" height="26"/><text class="ink" x="136.0" y="94" font-size="14" text-anchor="middle">r</text><rect class="box" x="30" y="112" width="34" height="26"/><text class="ink" x="47.0" y="130" font-size="14" text-anchor="middle">lo</text><rect class="box" x="68" y="112" width="24" height="26"/><text class="ink" x="80.0" y="130" font-size="14" text-anchor="middle">w</text><rect class="box" x="96" y="112" width="34" height="26"/><text class="ink" x="113.0" y="130" font-size="14" text-anchor="middle">er</text><rect class="box" x="30" y="148" width="44" height="26"/><text class="ink" x="52.0" y="166" font-size="14" text-anchor="middle">low</text><rect class="box" x="78" y="148" width="34" height="26"/><text class="ink" x="95.0" y="166" font-size="14" text-anchor="middle">er</text><rect class="box" x="30" y="184" width="58" height="26"/><text class="ink" x="59" y="202" font-size="14" text-anchor="middle">lower</text><path class="dash" d="M42 66 L42 76" marker-end="url(#at0q5)"/><path class="dash" d="M70 66 L58 76" marker-end="url(#at0q5)"/><path class="dash" d="M108 102 L110 112" marker-end="url(#at0q5)"/><path class="dash" d="M136 102 L120 112" marker-end="url(#at0q5)"/><path class="dash" d="M47 138 L44 148" marker-end="url(#at0q5)"/><path class="dash" d="M80 138 L60 148" marker-end="url(#at0q5)"/><path class="dash" d="M52 174 L46 184" marker-end="url(#at0q5)"/><path class="dash" d="M95 174 L70 184" marker-end="url(#at0q5)"/><text class="mute" x="230" y="42" font-size="14">合并顺序固定</text><rect class="box" x="230" y="52" width="155" height="130"/><text class="ink" x="240" y="74" font-size="14">学到的合并表</text><text class="ink" x="240" y="100" font-size="14">1. l + o → lo</text><text class="ink" x="240" y="124" font-size="14">2. e + r → er</text><text class="ink" x="240" y="148" font-size="14">3. lo + w → low</text><text class="mute" x="10" y="232" font-size="14">训练：反复合并最高频相邻符号对</text><text class="mute" x="10" y="252" font-size="14">数字、代码缩进、中文常被切碎</text></svg></div>
@@ -105,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>

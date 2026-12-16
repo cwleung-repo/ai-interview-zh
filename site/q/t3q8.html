@@ -8,9 +8,9 @@
 <meta name="description" content="什么能让 agent 循环正确终止？如何限制成本和步数？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么能让 agent 循环正确终止？如何限制成本和步数？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么能让 agent 循环正确终止？如何限制成本和步数？", "acceptedAnswer": {"@type": "Answer", "text": "终止条件要显式：任务完成信号（模型输出 final answer）、达到最大步数、预算耗尽、连续无进展、或触发人工升级。成本控制靠步数上限 + token 预算 + 工具调用配额 + 超时，并在每一步检查是否还值得继续。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>终止条件要显式：任务完成信号（模型输出 final answer）、达到最大步数、预算耗尽、连续无进展、或触发人工升级。成本控制靠步数上限 + token 预算 + 工具调用配额 + 超时，并在每一步检查是否还值得继续。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t3q8" aria-labelledby="qviz-t3q8">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t3q8" aria-label="交互演示：什么能让 agent 循环正确终止?如何限制成本和步数?">
 <div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四类预算共用 0 到各自上限的刻度，任一触顶即停并返回部分结果与原因；触顶不等于完成判据"><title>四类预算，触顶即停</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">四类预算，触顶即停</text><text x="232" y="54" class="ink" font-size="14" text-anchor="middle">任一触顶</text><line x1="88" y1="60" x2="88" y2="168" class="line"/><rect x="233" y="60" width="2" height="108" class="accent"/><rect x="88" y="64" width="144" height="16" class="dash"/><rect x="88" y="64" width="79" height="16" class="mute"/><rect x="88" y="92" width="144" height="16" class="dash"/><rect x="88" y="92" width="58" height="16" class="mute"/><rect x="88" y="120" width="144" height="16" class="dash"/><rect x="88" y="120" width="115" height="16" class="mute"/><rect x="88" y="148" width="144" height="16" class="dash"/><rect x="88" y="148" width="144" height="16" class="red"/><text x="80" y="76" class="ink" font-size="14" text-anchor="end">步数</text><text x="80" y="104" class="ink" font-size="14" text-anchor="end">token</text><text x="80" y="132" class="ink" font-size="14" text-anchor="end">单工具</text><text x="80" y="160" class="ink" font-size="14" text-anchor="end">墙钟</text><line x1="235" y1="84" x2="258" y2="84" class="line"/><polygon points="258,84 252,81 252,87" class="ink"/><rect x="264" y="60" width="120" height="48" class="box"/><text x="272" y="88" class="ink" font-size="14">部分结果 + 原因</text><text x="264" y="130" class="ink" font-size="14" font-weight="600">触顶 ≠ 完成判据</text><text x="88" y="182" class="mute" font-size="14" text-anchor="middle">0</text><text x="232" y="182" class="mute" font-size="14" text-anchor="end">各自上限</text></svg></div>
@@ -105,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>

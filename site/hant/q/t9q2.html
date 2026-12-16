@@ -8,9 +8,9 @@
 <meta name="description" content="實現一個 KV 快取和單步解碼。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現一個 KV 快取和單步解碼。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現一個 KV 快取和單步解碼。", "acceptedAnswer": {"@type": "Answer", "text": "KV 快取就是一個按層儲存的 K/V 張量，decode 時把新 token 的 K/V 追加進去，Q 只有當前 token，注意力對全部歷史 K/V 計算。關鍵是位置索引與快取長度要對齊。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>KV 快取就是一個按層儲存的 K/V 張量，decode 時把新 token 的 K/V 追加進去，Q 只有當前 token，注意力對全部歷史 K/V 計算。關鍵是位置索引與快取長度要對齊。</p></div></details>
 
-<section class="qviz" data-kind="kv" data-q="t9q2" aria-labelledby="qviz-t9q2">
+<section class="qviz" data-kind="kv" data-q="t9q2" aria-label="互動演示：實現一個 KV 快取和單步解碼。">
 
 <h2 id="qviz-t9q2" class="iv-label">互動演示</h2>
 <p class="qviz-sub">改上下文與併發，算 KV 快取吃掉的視訊記憶體。</p>
@@ -105,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>

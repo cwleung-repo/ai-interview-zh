@@ -36,10 +36,19 @@
     var title = S("title", {}); title.textContent = label; svg.appendChild(title);
     return svg;
   }
-  function show(svg) { stage.innerHTML = ""; stage.appendChild(svg); }
+  function separateSvg(svg) {
+    var nodes = Array.prototype.slice.call(svg.querySelectorAll("text"));
+    nodes.forEach(function (t) {
+      if (t.nextSibling) t.parentNode.insertBefore(document.createTextNode("\n"), t.nextSibling);
+      else t.parentNode.appendChild(document.createTextNode("\n"));
+    });
+    var title = svg.querySelector("title");
+    if (title && title.nextSibling) title.parentNode.insertBefore(document.createTextNode("\n"), title.nextSibling);
+  }
+  function show(svg) { separateSvg(svg); stage.innerHTML = ""; stage.appendChild(svg); }
   function clearStats() { stats.innerHTML = ""; }
   function addStat(name, value) {
-    if (stats.children.length) stats.appendChild(E("span", "qviz-stat-sep", " · "));
+    if (stats.children.length && stats.lastElementChild) stats.lastElementChild.appendChild(document.createTextNode(" "));
     var d = E("span");
     d.appendChild(E("span", "", name + " "));
     d.appendChild(E("b", "", value));
@@ -48,15 +57,17 @@
   function slider(name, min, max, val, step, fmt) {
     var l = E("label");
     l.appendChild(E("span", "", name));
+    l.appendChild(document.createTextNode(" "));
     var i = E("input"); i.type = "range"; i.min = min; i.max = max; i.step = step || 1; i.value = val;
     var o = E("output", "", fmt(val));
-    l.appendChild(i); l.appendChild(o); ctrls.appendChild(l);
+    o.setAttribute("aria-live", "off");
+    l.appendChild(i); l.appendChild(o); ctrls.appendChild(l); ctrls.appendChild(document.createTextNode(" "));
     return { input: i, out: o, get value() { return parseFloat(i.value); },
       on: function (fn) { i.addEventListener("input", function () { o.textContent = fmt(parseFloat(i.value)); fn(); }); } };
   }
   function check(name, on) {
     var l = E("label"); var i = E("input"); i.type = "checkbox"; i.checked = on;
-    l.appendChild(i); l.appendChild(E("span", "", name)); ctrls.appendChild(l);
+    l.appendChild(i); l.appendChild(E("span", "", name)); ctrls.appendChild(l); ctrls.appendChild(document.createTextNode(" "));
     return { input: i, get value() { return i.checked; },
       on: function (fn) { i.addEventListener("change", fn); } };
   }
@@ -97,8 +108,8 @@
     var svg = svgBox(lab);
     labels.forEach(function (name, i) {
       var y = 10 + i * rowH;
-      svg.appendChild(text(ml, y + 18, name, { "font-size": 12, fill: "var(--ink)" }));
-      svg.appendChild(text(labelW - 8, y + 18, " · ", { "text-anchor": "end", "font-size": 12, fill: "var(--ink-mute)" }));
+      svg.appendChild(text(ml, y + 18, name + " ", { "font-size": 12, fill: "var(--ink)" }));
+
       svg.appendChild(S("rect", { x: labelW, y: y + 5, width: W - labelW - right, height: 22, fill: "var(--bg-surface)", stroke: "var(--rule-soft)" }));
       svg.appendChild(S("rect", { x: labelW, y: y + 5, width: Math.max(2, (W - labelW - right) * vals[i] / max), height: 22,
         fill: (active != null ? (i === active ? "var(--lab-brown-1, #8a5a2b)" : (i % 2 ? "var(--bg-surface)" : "var(--blueprint)")) : (i % 2 ? "var(--lab-brown-1, #8a5a2b)" : "var(--blueprint)")) }));
@@ -121,16 +132,16 @@
       var svg = svgBox("注意力权重热力图，d_k=" + dk);
       var rows = [], logitVars = [];
       for (var i = 0; i < n; i++) {
-        var scores = [], sum = 0, m = 0, m2 = 0;
+        var scores = [], sum = 0, m = 0, m2 = 0, cnt = 0;
         for (var j = 0; j < n; j++) {
           var dot = 0;
           for (var d = 0; d < dk; d++) dot += Math.sin((i + 1) * (d + 1) * 0.11) * Math.cos((j + 1) * (d + 1) * 0.13);
           var s = causal && j > i ? -1e9 : (scaled ? dot / Math.sqrt(dk) : dot);
           scores.push(s);
-          if (s > -1e8) { sum += Math.exp(s); m += s; m2 += s * s; }
+          if (s > -1e8) { sum += Math.exp(s); m += s; m2 += s * s; cnt++; }
         }
         var w = scores.map(function (s) { return s < -1e8 ? 0 : Math.exp(s) / sum; });
-        rows.push(w); logitVars.push(m2 / n - (m / n) * (m / n));
+        rows.push(w); logitVars.push(cnt ? m2 / cnt - (m / cnt) * (m / cnt) : 0);
         w.forEach(function (v, j) {
           svg.appendChild(S("rect", { x: ox + j * cell, y: oy + i * cell, width: cell - 1, height: cell - 1,
             fill: "rgba(53,83,255," + Math.min(0.95, v * 2.2) + ")", stroke: "var(--bg)" }));
@@ -216,7 +227,8 @@
       var cum = 0, keep = {};
       sorted.forEach(function (x, idx) { if (idx < topK && cum < topP) { keep[x.i] = true; cum += x.v; } });
       var labels = probs.map(function (_, i) { return "token " + (i + 1); });
-      barsChart(labels, probs, "温度 " + temp.toFixed(1) + "、top-p " + topP + " 下的采样分布", function (v) { return (v * 100).toFixed(1) + "%"; });
+      var shown = probs.map(function (v, i) { return keep[i] ? v : 0; });
+      barsChart(labels, shown, "温度 " + temp.toFixed(1) + "、top-p " + topP + " 下的采样分布；0 = 被截断", function (v) { return (v * 100).toFixed(1) + "%"; });
       clearStats();
       addStat("保留 token", Object.keys(keep).length + "/" + probs.length);
       addStat("截断质量", (sorted.reduce(function (a, x) { return keep[x.i] ? a + x.v : a; }, 0) * 100).toFixed(1) + "%");
@@ -370,16 +382,17 @@
       var vals = ranks.map(function (x) { return 2 * x * d * L / 1e6; });
       var wrap = E("div", "qviz-lora");
       var head = E("div", "qviz-lora-head");
-      head.appendChild(E("span", "", "秩 · "));
-      head.appendChild(E("span", "", "可训练参数 / 7B · "));
-      head.appendChild(E("span", "", "参数量"));
+      head.appendChild(E("span", "", "秩 "));
+      head.appendChild(E("span", "", "可训练参数（M） "));
+      head.appendChild(E("span", "", "参数量 "));
       wrap.appendChild(head);
+      wrap.appendChild(document.createTextNode("\n"));
       var max = Math.max.apply(null, vals);
       ranks.forEach(function (x, i) {
         var row = E("div", "qviz-lora-row" + (i === ranks.indexOf(rank) ? " is-active" : ""));
         row.setAttribute("role", "listitem");
-        row.setAttribute("aria-label", "r=" + x + " · " + vals[i].toFixed(1) + "M");
-        row.appendChild(E("span", "qviz-lora-rank", "r=" + x + " · "));
+        if (i === ranks.indexOf(rank)) row.setAttribute("aria-current", "true");
+        row.appendChild(E("span", "qviz-lora-rank", "r=" + x + " "));
         var track = E("div", "qviz-lora-track");
         var fill = E("div", "qviz-lora-fill");
         fill.style.width = (vals[i] / max * 100).toFixed(1) + "%";
@@ -390,11 +403,12 @@
         wrap.appendChild(document.createTextNode("\n"));
       });
       wrap.setAttribute("role", "list");
+      wrap.setAttribute("aria-label", "LoRA 秩与可训练参数量");
       stage.innerHTML = ""; stage.appendChild(wrap);
       clearStats();
       addStat("当前", params.toFixed(1) + "M");
       addStat("占 7B", (params / 7000 * 100).toFixed(2) + "%");
-      note.textContent = "每层两个低秩矩阵，参数 2·r·d；这里 d=4096、32 层，未计 bias。";
+      note.textContent = "每个被适配的 d×d 投影有 A/B 两个矩阵，参数 2·r·d；本图按每层一个投影、d=4096、32 层，未计 bias；挂 q、v 则 ×2。";
     }
     draw();
   }
@@ -411,8 +425,9 @@
       var ys = ns.map(function (x) { return 1.96 * Math.sqrt(p * (1 - p) / x) * 100; });
       lineChart(ns, ys, "样本数", "95% CI 半宽（百分点）", near(ns, n), function (v) { return v.toFixed(1); });
       clearStats();
-      addStat("当前", (1.96 * Math.sqrt(p * (1 - p) / n) * 100).toFixed(1) + " pp");
-      addStat("区间", ((p - 1.96 * Math.sqrt(p * (1 - p) / n)) * 100).toFixed(0) + "–" + ((p + 1.96 * Math.sqrt(p * (1 - p) / n)) * 100).toFixed(0) + "%");
+      var half = 1.96 * Math.sqrt(p * (1 - p) / n);
+      addStat("当前", (half * 100).toFixed(1) + " pp");
+      addStat("区间", (Math.max(0, (p - half) * 100)).toFixed(0) + "–" + (Math.min(100, (p + half) * 100)).toFixed(0) + "%");
       note.textContent = "正态近似：1.96·sqrt(p(1-p)/n)。样本少时区间很宽，别拿 20 条样本宣布模型变好。";
     }
     draw();
@@ -544,10 +559,11 @@
     function draw() {
       ctx = s.value;
       var prec = [["FP16", 2], ["BF16", 2], ["FP8", 1], ["INT8", 1], ["INT4", 0.5], ["FP4", 0.5]];
-      var vals = prec.map(function (p) { return (70e9 * p[1] + 2 * 80 * 8 * 128 * p[1] * ctx * 1000 * 8) / 1e9; });
-      barsChart(prec.map(function (p) { return p[0]; }), vals, "70B 权重 + batch8 KV 的显存（GB）", function (v) { return v.toFixed(1) + "G"; });
-      clearStats(); addStat("INT4 权重", (70e9 * 0.5 / 1e9).toFixed(1) + " GB");
-      note.textContent = "只算权重和 KV，不含激活、碎片与框架开销；低精度会牺牲质量。";
+      var kvBytes = 2; // KV 固定 FP16：低精度权重不等于低精度 KV
+      var vals = prec.map(function (p) { return (70e9 * p[1] + 2 * 80 * 8 * 128 * kvBytes * ctx * 1000 * 8) / 1e9; });
+      barsChart(prec.map(function (p) { return p[0]; }), vals, "70B 权重 + batch8 KV（KV 固定 FP16）", function (v) { return v.toFixed(1) + "G"; });
+      clearStats(); addStat("INT4 权重", (70e9 * 0.5 / 1e9).toFixed(1) + " GB"); addStat("KV FP16", (2 * 80 * 8 * 128 * kvBytes * ctx * 1000 * 8 / 1e9).toFixed(1) + " GB");
+      note.textContent = "只算权重和 KV：这里只压权重，KV 保持 FP16；KV 量化要单独评估精度。";
     }
     draw();
   }
@@ -611,16 +627,17 @@
     var params = 7, batch = 4;
     var p = slider("参数 B", 1, 70, 7, 1, function (v) { return v + "B"; });
     var b = slider("batch", 1, 32, 4, 1, function (v) { return v; });
-    p.on(draw); b.on(draw);
+    var fp32 = check("fp32 主权重（+8 B/参数）", host.dataset.q === "t4q8");
+    p.on(draw); b.on(draw); fp32.on(draw);
     function draw() {
       params = p.value; batch = b.value;
-      var full = params * 16 + batch * params * 0.12;
+      var full = params * (fp32.value ? 16 : 8);
       var lora = params * 2 + 0.04 + batch * params * 0.12;
       var qlora = params * 0.5 + 0.04 + batch * params * 0.12;
       var vals = [full, lora, qlora];
       barsChart(["全量", "LoRA", "QLoRA"], vals, "训练显存估算（GB）", function (v) { return v.toFixed(1) + "G"; });
       clearStats(); addStat("全量", full.toFixed(1) + " GB"); addStat("QLoRA", qlora.toFixed(1) + " GB");
-      note.textContent = "全量 16 B/参数（bf16 权重 2 + 梯度 2 + fp32 主权重 8 + 动量 4）；LoRA 仍驻留 bf16 基座 2 B/参数；QLoRA 基座 4-bit 0.5 B/参数；激活按 batch 粗估。";
+      note.textContent = "全量按 " + (fp32.value ? 16 : 8) + " B/参数（" + (fp32.value ? "bf16 权重 + 梯度 + fp32 主权重 8 + 动量 4" : "bf16 权重 + 梯度 + Adam bf16 状态") + "）；LoRA 仍驻留 bf16 基座 2 B/参数；QLoRA 基座 4-bit 0.5 B/参数；激活另估。";
     }
     draw();
   }
@@ -785,12 +802,12 @@
       var frames = 0, partial = 0, maxBuf = 0;
       for (var i = 0; i < payload.length; i += chunk) {
         buffer += Math.min(chunk, payload.length - i);
-        if (payload.slice(i, i + chunk).indexOf("\n\n") >= 0 || (buffer >= 84 && frames === 0)) { frames++; buffer = 0; }
+        if (payload.slice(i, i + chunk).indexOf("\n\n") >= 0) { frames++; buffer = 0; }
         else partial++;
         maxBuf = Math.max(maxBuf, buffer);
       }
       var svg = svgBox("SSE 分块：chunk=" + chunk + " 字节");
-      svg.appendChild(text(20, 30, "payload 84 字节 · 以空行分帧", { "font-size": 12, fill: "var(--ink)" }));
+      svg.appendChild(text(20, 30, "payload " + payload.length + " 字节 · 以空行分帧", { "font-size": 12, fill: "var(--ink)" }));
       var bars = [["完成帧", frames], ["未完成块", partial], ["峰值缓冲", maxBuf]];
       bars.forEach(function (b, i) {
         var y = 70 + i * 55;
@@ -817,9 +834,9 @@
       var ttft = prompt / 10000 * 1000;            // prefill 10k tok/s, illustrative
       var tpot = 140e9 / 3.35e12 * 1000;           // 70B bf16 weights / H100 bandwidth
       var total = ttft + output * tpot;
-      var labels = ["TTFT", "TPOT", "总延迟", "吞吐/s"];
-      var vals = [ttft, tpot, total, batch / (tpot / 1000)];
-      barsChart(labels, vals, "prefill/decode 延迟（ms）与吞吐", function (v) { return v >= 100 ? v.toFixed(0) : v.toFixed(1); });
+      var labels = ["TTFT", "TPOT", "总延迟"];
+      var vals = [ttft, tpot, total];
+      barsChart(labels, vals, "prefill/decode 延迟（ms）", function (v) { return v >= 100 ? v.toFixed(0) : v.toFixed(1); });
       clearStats(); addStat("TTFT", ttft.toFixed(0) + " ms"); addStat("TPOT", tpot.toFixed(1) + " ms"); addStat("总", total.toFixed(0) + " ms");
       note.textContent = "prefill 10k tok/s 为示意；TPOT = 权重字节/带宽（70B bf16 / 3.35TB/s）。实际受 KV 与并行影响。";
     }
@@ -866,10 +883,13 @@
     var src = document.querySelector(".qfig svg");
     if (!src) { note.textContent = "没有可扫描的结论图。"; return; }
     var svg = src.cloneNode(true);
+    separateSvg(svg);
     stage.innerHTML = ""; stage.appendChild(svg);
     svg.setAttribute("role", "img");
     var vb = svg.viewBox.baseVal || { width: 400, height: 260 };
     var texts = Array.prototype.slice.call(svg.querySelectorAll("text"));
+    var capNode = document.querySelector(".qfig figcaption");
+    var capText = capNode ? capNode.textContent.trim() : "";
     var hl = S("rect", { x: 0, y: 0, width: 0, height: 0, fill: "var(--lab-brown-1, #8a5a2b)", opacity: .12, stroke: "var(--lab-brown-1, #8a5a2b)", "stroke-width": 1, "pointer-events": "none" });
     var ln = S("line", { x1: 0, y1: 0, x2: 0, y2: vb.height, stroke: "var(--blueprint)", "stroke-width": 1.5, "stroke-dasharray": "4 4", "pointer-events": "none" });
     svg.appendChild(hl); svg.appendChild(ln);
@@ -882,10 +902,15 @@
       hl.setAttribute("width", b.width + 6); hl.setAttribute("height", b.height + 6);
       ln.setAttribute("x1", b.x - 3); ln.setAttribute("x2", b.x - 3);
       clearStats(); addStat("标签", texts[i].textContent.trim()); addStat("位置", Math.round(b.x) + ", " + Math.round(b.y));
-      var cap = document.querySelector(".qfig figcaption");
-    note.textContent = (cap ? cap.textContent.trim() : "") || "拖动扫描线或点标签；高亮的是结论图里的一个断言，不是新结论。";
+    note.textContent = capText || "拖动扫描线或点标签；高亮的是结论图里的一个断言，不是新结论。";
     }
-    texts.forEach(function (t, i) { t.style.cursor = "pointer"; t.addEventListener("click", function () { select(i); }); });
+    texts.forEach(function (t, i) {
+      t.style.cursor = "pointer"; t.setAttribute("tabindex", "0"); t.setAttribute("role", "button");
+      t.addEventListener("click", function () { select(i); });
+      t.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(i); } });
+    });
+    var sourceBox = document.querySelector(".qfig-source");
+    if (sourceBox) sourceBox.textContent = "";
     s.on(function () { select(s.value); });
     select(0);
   }
@@ -894,6 +919,8 @@
   function probeHtml() {
     var box = document.querySelector(".iv-category .qfig .qfig-stage");
     if (!box) { note.textContent = "没有可扫描的板块图。"; return; }
+    var capNode = document.querySelector(".iv-category .qfig figcaption");
+    var capText = capNode ? capNode.textContent.trim() : "";
     stage.innerHTML = '<div class="qfig qfig-clone"><div class="qfig-stage">' + box.innerHTML + '</div></div>';
     var nodes = Array.prototype.slice.call(stage.querySelectorAll(".dg-node"));
     var s = slider("扫描板块", 0, Math.max(0, nodes.length - 1), 0, 1, function (v) { return (v | 0) + 1; });
@@ -902,11 +929,11 @@
       s.input.value = i; s.out.textContent = String(i + 1);
       nodes.forEach(function (n, j) { n.classList.toggle("is-focus", j === i); });
       clearStats(); addStat("板块", nodes[i] ? nodes[i].textContent.trim() : ""); addStat("位置", (i + 1) + " / " + nodes.length);
-      var cap = document.querySelector(".iv-category .qfig figcaption");
-      note.textContent = (cap ? cap.textContent.trim() : "") || "点板块或拖动扫描，查看它在公司题分布中的位置。";
+      note.textContent = capText || "点板块或拖动扫描，查看它在公司题分布中的位置。";
     }
     nodes.forEach(function (n, i) { n.style.cursor = "pointer"; n.addEventListener("click", function () { select(i); }); });
     s.on(function () { select(s.value); });
+    if (box) box.innerHTML = "";
     select(0);
   }
 
@@ -914,4 +941,5 @@
     agent: agent, grpo: grpo, dpo: dpo, lora: lora, eval: evalq, latency: latency, capacity: capacity,
     guard: guard, lru: lru, rate: rate, complexity: complexity, quant: quant, distill: distill, stream: stream, serving_latency: servingLatency, forward: forward, obs: obs, scaling: scaling, rope: rope, tokenizer: tokenizer, memory: memory, rlhf: rlhf, vision: vision, chunk: chunk, spec: spec, batching: batching, forget: forget, cost: cost, probe: probe, "probe-html": probeHtml };
   (engines[kind] || attention)();
+  if (!ctrls.querySelector('input[type="range"]')) ctrls.classList.add("qviz-checks");
 })();

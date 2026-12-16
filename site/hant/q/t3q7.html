@@ -8,9 +8,9 @@
 <meta name="description" content="agent 如何決定是呼叫工具還是用自己的知識回答？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "agent 如何決定是呼叫工具還是用自己的知識回答？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "agent 如何決定是呼叫工具還是用自己的知識回答？", "acceptedAnswer": {"@type": "Answer", "text": "靠提示與訓練共同決定：系統提示裡寫清“涉及即時/私有/精確資料必須查工具，常識和寫作可直接回答”；工具描述寫清適用條件；再用少量示例和評估集調優。模型本質上是在權衡“引數記憶的置信度”與“呼叫成本”，所以要讓不呼叫的代價可見（例如要求引用）。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>靠提示與訓練共同決定：系統提示裡寫清“涉及即時/私有/精確資料必須查工具，常識和寫作可直接回答”；工具描述寫清適用條件；再用少量示例和評估集調優。模型本質上是在權衡“引數記憶的置信度”與“呼叫成本”，所以要讓不呼叫的代價可見（例如要求引用）。</p></div></details>
 
-<section class="qviz" data-kind="retrieval" data-q="t3q7" aria-labelledby="qviz-t3q7">
+<section class="qviz" data-kind="retrieval" data-q="t3q7" aria-label="互動演示：agent 如何決定是呼叫工具還是用自己的知識回答?">
 
 <h2 id="qviz-t3q7" class="iv-label">互動演示</h2>
 <p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
@@ -101,7 +101,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>

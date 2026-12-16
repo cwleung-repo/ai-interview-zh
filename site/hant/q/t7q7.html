@@ -8,9 +8,9 @@
 <meta name="description" content="解釋流式 TTS 的分塊與抖動緩衝(jitter buffer)大小設定。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qfig.css?v=3fe31c5528">
-<link rel="stylesheet" href="../assets/qviz.css?v=3fe31c5528">
+<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋流式 TTS 的分塊與抖動緩衝(jitter buffer)大小設定。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋流式 TTS 的分塊與抖動緩衝(jitter buffer)大小設定。", "acceptedAnswer": {"@type": "Answer", "text": "流式 TTS 按句或按語義單元切塊合成，塊太小會導致韻律斷裂、塊太大增加首包延遲；抖動緩衝要覆蓋網路抖動與解碼抖動，通常 100–300 ms，可自適應調整。目標是最小化首包延遲的同時不產生斷音。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>流式 TTS 按句或按語義單元切塊合成，塊太小會導致韻律斷裂、塊太大增加首包延遲；抖動緩衝要覆蓋網路抖動與解碼抖動，通常 100–300 ms，可自適應調整。目標是最小化首包延遲的同時不產生斷音。</p></div></details>
 
-<section class="qviz" data-kind="latency" data-q="t7q7" aria-labelledby="qviz-t7q7">
+<section class="qviz" data-kind="latency" data-q="t7q7" aria-label="互動演示：解釋流式 TTS 的分塊與抖動緩衝(jitter buffer)大小設定。">
 
 <h2 id="qviz-t7q7" class="iv-label">互動演示</h2>
 <p class="qviz-sub">改網路、ASR、LLM、TTS，看語音延遲預算。</p>
@@ -100,7 +100,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3fe31c5528" defer></script>
-<script src="../assets/qviz.js?v=3fe31c5528" defer></script>
+<script src="../assets/site.js?v=ed79cf08ef" defer></script>
+<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
 </body>
 </html>
