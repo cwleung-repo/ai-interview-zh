@@ -8,9 +8,9 @@
 <meta name="description" content="agent 如何決定是呼叫工具還是用自己的知識回答？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "agent 如何決定是呼叫工具還是用自己的知識回答？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "agent 如何決定是呼叫工具還是用自己的知識回答？", "acceptedAnswer": {"@type": "Answer", "text": "靠提示與訓練共同決定：系統提示裡寫清“涉及即時/私有/精確資料必須查工具，常識和寫作可直接回答”；工具描述寫清適用條件；再用少量示例和評估集調優。模型本質上是在權衡“引數記憶的置信度”與“呼叫成本”，所以要讓不呼叫的代價可見（例如要求引用）。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>靠提示與訓練共同決定：系統提示裡寫清“涉及即時/私有/精確資料必須查工具，常識和寫作可直接回答”；工具描述寫清適用條件；再用少量示例和評估集調優。模型本質上是在權衡“引數記憶的置信度”與“呼叫成本”，所以要讓不呼叫的代價可見（例如要求引用）。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>看資料的性質</h3><p>判斷依據不是問題難不難，而是答案的性質：時效性資料（價格、庫存、天氣）、私有資料（使用者訂單、內部文件）、精確資料（型號、條款編號）都必須查工具。常識、定義、寫作風格可以直接答。模型真正權衡的是引數記憶的置信度與呼叫成本，所以要讓這個權衡有明確規則，而不是靠它臨場感覺。</p><h3>提示寫成硬規則</h3><p>在系統提示裡列出必須檢索的場景清單，並要求先判斷這題是否需要外部資訊再決定動作，比直接讓它選工具更穩。規則要可執行，比如涉及金額、時間、賬戶狀態一律先查。同時給出反向清單，說明哪些可以直接回答，否則模型會把所有問題都送進檢索，浪費延遲，高頻場景很快就會撞上延遲預算。</p><h3>工具描述要對齊</h3><p>工具描述要寫適用條件和觸發詞，讓模型在語義上能匹配到使用者說法；同義表述要覆蓋，否則使用者換個詞它就想不起來。描述裡也要寫清不適用的情況，避免把閒聊也送進檢索。描述與系統提示的規則衝突時，模型往往聽描述，所以兩邊要一起改，否則規則寫了也等於沒寫。</p><h3>讓不呼叫的代價可見</h3><p>要求答案標註來源是有效手段：沒有來源的答案直接判不合格，模型就會傾向先查。反過來，呼叫成本也要可見，否則它會為一句常識查三次。評估時把過度呼叫和漏呼叫分開統計，兩者的修法完全不同：前者加約束，後者加硬規則與觸發詞，混在一起調會互相抵消，最後誰也說不清哪邊生效。</p><h3>用二分類集調</h3><p>構造一批標註了該調與不該調的問題，覆蓋時效、私有、常識、模糊邊界四類，用它量化過度呼叫率與漏呼叫率。改動提示或工具描述後重跑，看兩類錯誤是否此消彼長。只看總準確率會掩蓋方向性問題，因為兩類錯誤可以互相抵消，看起來沒變其實整體偏了，這也是分桶評估比只看總分更重要的原因。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>強制場景：時間、價格、庫存、使用者資料、內部文件——提示裡列成硬規則。</li><li>提示里加“先判斷是否需要外部資訊”這一步，比直接讓模型選工具更穩。</li><li>工具返回空/失敗時要有降級話術，不能編造。</li><li>評估：構造“該調/不該調”的二分類測試集，量化過度呼叫與漏呼叫。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="查工具還是直接答"><title>查工具還是直接答</title><text x="20" y="24" class="mute" font-size="16" text-anchor="start" font-weight="700">先判答案性質</text><rect x="145" y="16" width="110" height="30" rx="4" class="box"/><text x="200" y="36" class="ink" font-size="15" text-anchor="middle" font-weight="600">使用者問題</text><line x1="200" y1="46" x2="200" y2="60" class="line"/><polygon points="200,60 195.05,51.2 204.95,51.2" class="ink"/><path d="M 200,60 L 282,96 L 200,132 L 118,96 Z" class="box"/><text x="200" y="90" class="ink" font-size="15" text-anchor="middle" font-weight="600">答案需要</text><text x="200" y="110" class="ink" font-size="15" text-anchor="middle" font-weight="600">外部事實?</text><line x1="118" y1="96" x2="88" y2="148" class="line"/><polygon points="88,148 88.1099389397677,137.9039406979989 96.68517624164885,142.85119298754574" class="ink"/><line x1="282" y1="96" x2="312" y2="148" class="line"/><polygon points="312,148 303.31482375835117,142.85119298754574 311.89006106023226,137.9039406979989" class="ink"/><text x="52" y="116" class="accent" font-size="14" text-anchor="start">調工具</text><text x="315" y="120" class="brown" font-size="14" text-anchor="start">直接答</text><rect x="15" y="148" width="153" height="38" rx="4" class="box"/><text x="24" y="172" class="ink" font-size="14" text-anchor="start">時效 · 私有 · 精確</text><rect x="232" y="148" width="153" height="38" rx="4" class="box"/><text x="241" y="172" class="ink" font-size="14" text-anchor="start">常識 · 定義 · 寫作</text><text x="15" y="210" class="mute" font-size="14" text-anchor="start">硬規則 + 觸發詞</text><text x="15" y="232" class="mute" font-size="14" text-anchor="start">答案標註來源</text><text x="295" y="210" class="mute" font-size="14" text-anchor="start">可直答清單</text><text x="280" y="232" class="mute" font-size="14" text-anchor="start">複用已檢索結果</text><text x="15" y="254" class="red" font-size="14" text-anchor="start">漏呼叫 → 加硬規則</text><text x="200" y="254" class="mute" font-size="14" text-anchor="start">過度呼叫 → 加直答清單</text></svg></div>
-<figcaption><b>查工具還是直接答。</b>按時效、私有、精確三分；規則寫死在提示裡，不靠臨場感覺。判據是答案的性質，不是問題難度：價格、庫存、訂單、條款編號必須查；常識與寫作可直接答。硬規則加反向清單，工具描述寫清適用與不適用；評估分開統計過度呼叫與漏呼叫。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="retrieval" data-q="t3q7" aria-labelledby="qviz-t3q7">
 <h2 id="qviz-t3q7" class="iv-label">互動演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>看資料的性質</h3><p>判斷依據不是問題難不難，而是答案的性質：時效性資料（價格、庫存、天氣）、私有資料（使用者訂單、內部文件）、精確資料（型號、條款編號）都必須查工具。常識、定義、寫作風格可以直接答。模型真正權衡的是引數記憶的置信度與呼叫成本，所以要讓這個權衡有明確規則，而不是靠它臨場感覺。</p><h3>提示寫成硬規則</h3><p>在系統提示裡列出必須檢索的場景清單，並要求先判斷這題是否需要外部資訊再決定動作，比直接讓它選工具更穩。規則要可執行，比如涉及金額、時間、賬戶狀態一律先查。同時給出反向清單，說明哪些可以直接回答，否則模型會把所有問題都送進檢索，浪費延遲，高頻場景很快就會撞上延遲預算。</p><h3>工具描述要對齊</h3><p>工具描述要寫適用條件和觸發詞，讓模型在語義上能匹配到使用者說法；同義表述要覆蓋，否則使用者換個詞它就想不起來。描述裡也要寫清不適用的情況，避免把閒聊也送進檢索。描述與系統提示的規則衝突時，模型往往聽描述，所以兩邊要一起改，否則規則寫了也等於沒寫。</p><h3>讓不呼叫的代價可見</h3><p>要求答案標註來源是有效手段：沒有來源的答案直接判不合格，模型就會傾向先查。反過來，呼叫成本也要可見，否則它會為一句常識查三次。評估時把過度呼叫和漏呼叫分開統計，兩者的修法完全不同：前者加約束，後者加硬規則與觸發詞，混在一起調會互相抵消，最後誰也說不清哪邊生效。</p><h3>用二分類集調</h3><p>構造一批標註了該調與不該調的問題，覆蓋時效、私有、常識、模糊邊界四類，用它量化過度呼叫率與漏呼叫率。改動提示或工具描述後重跑，看兩類錯誤是否此消彼長。只看總準確率會掩蓋方向性問題，因為兩類錯誤可以互相抵消，看起來沒變其實整體偏了，這也是分桶評估比只看總分更重要的原因。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>強制場景：時間、價格、庫存、使用者資料、內部文件——提示裡列成硬規則。</li><li>提示里加“先判斷是否需要外部資訊”這一步，比直接讓模型選工具更穩。</li><li>工具返回空/失敗時要有降級話術，不能編造。</li><li>評估：構造“該調/不該調”的二分類測試集，量化過度呼叫與漏呼叫。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="查工具還是直接答"><title>查工具還是直接答</title><text x="20" y="24" class="mute" font-size="16" text-anchor="start" font-weight="700">先判答案性質</text><rect x="145" y="16" width="110" height="30" rx="4" class="box"/><text x="200" y="36" class="ink" font-size="15" text-anchor="middle" font-weight="600">使用者問題</text><line x1="200" y1="46" x2="200" y2="60" class="line"/><polygon points="200,60 195.05,51.2 204.95,51.2" class="ink"/><path d="M 200,60 L 282,96 L 200,132 L 118,96 Z" class="box"/><text x="200" y="90" class="ink" font-size="15" text-anchor="middle" font-weight="600">答案需要</text><text x="200" y="110" class="ink" font-size="15" text-anchor="middle" font-weight="600">外部事實?</text><line x1="118" y1="96" x2="88" y2="148" class="line"/><polygon points="88,148 88.1099389397677,137.9039406979989 96.68517624164885,142.85119298754574" class="ink"/><line x1="282" y1="96" x2="312" y2="148" class="line"/><polygon points="312,148 303.31482375835117,142.85119298754574 311.89006106023226,137.9039406979989" class="ink"/><text x="52" y="116" class="accent" font-size="14" text-anchor="start">調工具</text><text x="315" y="120" class="brown" font-size="14" text-anchor="start">直接答</text><rect x="15" y="148" width="153" height="38" rx="4" class="box"/><text x="24" y="172" class="ink" font-size="14" text-anchor="start">時效 · 私有 · 精確</text><rect x="232" y="148" width="153" height="38" rx="4" class="box"/><text x="241" y="172" class="ink" font-size="14" text-anchor="start">常識 · 定義 · 寫作</text><text x="15" y="210" class="mute" font-size="14" text-anchor="start">硬規則 + 觸發詞</text><text x="15" y="232" class="mute" font-size="14" text-anchor="start">答案標註來源</text><text x="295" y="210" class="mute" font-size="14" text-anchor="start">可直答清單</text><text x="280" y="232" class="mute" font-size="14" text-anchor="start">複用已檢索結果</text><text x="15" y="254" class="red" font-size="14" text-anchor="start">漏呼叫 → 加硬規則</text><text x="200" y="254" class="mute" font-size="14" text-anchor="start">過度呼叫 → 加直答清單</text></svg></div>
+<figcaption><b>查工具還是直接答。</b>按時效、私有、精確三分；規則寫死在提示裡，不靠臨場感覺。判據是答案的性質，不是問題難度：價格、庫存、訂單、條款編號必須查；常識與寫作可直接答。硬規則加反向清單，工具描述寫清適用與不適用；評估分開統計過度呼叫與漏呼叫。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>過度呼叫工具怎麼壓？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">明確可直答的型別、複用已檢索結果、把呼叫成本寫進提示，並在評估集上單獨盯過度呼叫率。只壓總延遲會誤傷必要的檢索，得不償失。</p></div></details></li><li><p class="iv-follow-q"><strong>漏呼叫怎麼修？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">加硬規則與觸發詞、要求引用來源，對時效和私有資料強制先檢索。模糊邊界用 few-shot 固定下來，比反覆改措辭有效，也更可迴歸。</p></div></details></li><li><p class="iv-follow-q"><strong>同一問題有時調有時不調怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">說明判據模糊，模型在邊界上游移。把判據寫成可執行清單，並用一致的示例固定邊界案例，讓同一輸入穩定走同一條路徑，行為才可測。</p></div></details></li></ol></section>
 
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

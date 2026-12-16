@@ -147,3 +147,31 @@
 @media (max-width: 640px) {
   .qfig svg { width: calc(100% + 16px); margin-left: -8px; margin-right: -8px; max-width: none !important; }
 }
+
+/* Compact conclusion poster: the interactive lab is the primary visual. */
+.qfig.qfig-poster {
+  border: 0;
+  border-top: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+  margin: 0 0 26px;
+}
+.qfig.qfig-poster h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  color: var(--ink-mute);
+  text-transform: uppercase;
+}
+.qfig.qfig-poster .qfig-stage { max-width: 369px; margin-inline: auto; }
+.qfig.qfig-poster .qfig-stage > svg { width: 100%; height: auto; }
+.qfig.qfig-poster figcaption {
+  max-width: 420px;
+  margin: 8px auto 0;
+  padding-top: 8px;
+  font-size: .82rem;
+  line-height: 1.55;
+}

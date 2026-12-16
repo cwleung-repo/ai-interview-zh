@@ -8,9 +8,9 @@
 <meta name="description" content="实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。", "acceptedAnswer": {"@type": "Answer", "text": "最小 agent 循环 = 消息历史 + 工具表 + while 循环：调模型 → 若返回 tool_calls 则逐个执行、把结果以 tool 消息追加 → 否则输出最终答案；同时维护步数预算、超时、错误处理与终止条件。"}}]}</script></head>
@@ -49,6 +49,16 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>最小 agent 循环 = 消息历史 + 工具表 + while 循环：调模型 → 若返回 tool_calls 则逐个执行、把结果以 tool 消息追加 → 否则输出最终答案；同时维护步数预算、超时、错误处理与终止条件。</p></div></details>
+
+<section class="qviz" data-kind="agent" data-q="t9q11" aria-labelledby="qviz-t9q11">
+<h2 id="qviz-t9q11" class="iv-label">交互演示</h2>
+<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>循环骨架</h3><p>维护 messages 与工具 schema 列表，循环：调模型，若返回 tool_calls 就逐个执行，把结果作为 tool 消息按 call_id 追加，否则把 content 作为最终答案返回。每轮检查步数预算，超了就返回已获得的部分结果，而不是硬撑到超时。</p><h3>工具分发</h3><p><code>dispatch = {name: fn}</code>，调用前用 JSON Schema 校验参数，调用后用统一结构包装结果，成功数据或错误信息。工具描述要写清输入约束与何时使用，模型选错工具多半是描述含糊而不是能力不足，所以改 prompt 之前先改描述。</p><h3>错误处理</h3><p>把异常转成 observation 交回模型：<code>{&#x27;error&#x27;: &#x27;timeout&#x27;, &#x27;hint&#x27;: ...}</code>，让它换参数或换工具重试，而不是把异常直接抛给用户。但同一工具连续失败两次就该停止重试，转兜底或转人工，否则会在一个坏掉的工具上反复烧预算。</p><h3>终止条件</h3><p>终止有三种：没有 tool_calls、达到 max_steps、检测到重复调用，即相同工具加相同参数出现两次。再加总超时与 token 预算，防止单轮把额度烧光；死循环的典型信号是参数在几个值之间来回跳，用调用签名去重就能抓住。预算与步数分别设限，一个防死循环，一个防单轮超支。</p><h3>安全</h3><p>工具白名单加参数校验是第一道；有副作用的操作，转账、发邮件、删数据，要两阶段确认或人工审批，并用幂等键防重复执行。全程记录每步的模型输入输出与工具结果，否则出错后无法复盘是哪一步跑偏，也没法回放复现。高风险工具默认关闭，按租户显式开启并保留审计记录。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>工具分发表：name → callable + JSON schema 校验 + 异常包装。</li><li>错误要作为 observation 返回给模型，让它自我修正，而不是直接抛给用户。</li><li>终止：无 tool_calls、达到 max_steps、或连续重复相同调用。</li><li>安全：工具白名单、参数校验、副作用操作需审批、全程 trace。</li></ul><pre><code>for step in range(max_steps):
@@ -62,20 +72,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 return fallback(&#x27;step budget exhausted&#x27;)</code></pre></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="最小 agent 循环" preserveAspectRatio="xMidYMid meet"><title>最小 agent 循环</title><text x="16" y="22" font-size="16" class="ink" font-weight="700">消息栈 + 工具分发 + 预算</text><text x="16" y="42" font-size="14" class="mute">messages（只追加）</text><rect x="16" y="48" width="120" height="22" rx="2" class="box"/><text x="22" y="64" font-size="14" class="ink">system</text><rect x="16" y="74" width="120" height="22" rx="2" class="box"/><text x="22" y="90" font-size="14" class="ink">user</text><rect x="16" y="100" width="120" height="22" rx="2" class="box"/><text x="22" y="116" font-size="14" class="ink">assistant · c1</text><rect x="16" y="126" width="120" height="22" rx="2" class="box"/><text x="22" y="142" font-size="14" class="ink">tool · c1</text><rect x="16" y="152" width="120" height="22" rx="2" class="box"/><text x="22" y="168" font-size="14" class="ink">assistant · c2</text><rect x="16" y="178" width="120" height="22" rx="2" class="box"/><text x="22" y="194" font-size="14" class="ink">tool · c2</text><rect x="200" y="32" width="142" height="34" rx="2" class="box"/><text x="206" y="54" font-size="14" class="ink">llm(messages, tools)</text><rect x="310" y="94" width="74" height="48" rx="2" class="box"/><text x="316" y="114" font-size="14" class="ink">dispatch</text><text x="316" y="134" font-size="14" class="mute">args 校验</text><rect x="206" y="172" width="124" height="34" rx="2" class="box"/><text x="212" y="194" font-size="14" class="ink">追加 tool 消息</text><path d="M342,55 Q374,66 352,92" class="line"/><polygon points="350,92 345.7,88.3 350.8,86.4" class="ink"/><path d="M347,142 Q360,164 332,174" class="line"/><polygon points="332,174 331.6,168.3 336.6,170.6" class="ink"/><path d="M206,185 Q176,128 212,68" class="line"/><polygon points="212,68 214.5,73.1 209.0,72.9" class="ink"/><text x="270" y="128" font-size="14" class="mute" text-anchor="middle">while</text><text x="310" y="166" font-size="14" class="mute">异常 → 观测</text><rect x="16" y="214" width="368" height="40" rx="2" class="box"/></svg></div>
 <figcaption><b>最小 agent 循环。</b>messages 只追加：模型返回 tool_calls 就按 name 分发、校验参数、执行，把结果按 call_id 作为 tool 消息写回；异常包装成 observation 让模型自修。终止靠没有 tool_calls、max_steps、重复签名或超时，代码强制截断而不是靠 prompt。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="agent" data-q="t9q11" aria-labelledby="qviz-t9q11">
-<h2 id="qviz-t9q11" class="iv-label">交互演示</h2>
-<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>工具报错应该抛给用户还是回给模型？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先回给模型让它自我修正；只有连续失败或错误不可恢复时才升级给用户，并附上已尝试的动作与错误，而不是把原始堆栈直接丢给用户。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么防止 agent 陷入死循环？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">设 max_steps 与总超时，同时检测重复的工具加参数调用；重复出现就中断，要求换策略或直接走兜底回复，预算耗尽同样中止。</p></div></details></li><li><p class="iv-follow-q"><strong>多工具并行调用要注意什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">只并行无依赖、无副作用的调用；有写操作时串行或加锁，并保证每个 call_id 的结果正确配对回消息。配对错了模型会基于错误结果重试，越试越偏。</p></div></details></li></ol></section>
 
@@ -113,7 +114,7 @@ return fallback(&#x27;step budget exhausted&#x27;)</code></pre></div></details>
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

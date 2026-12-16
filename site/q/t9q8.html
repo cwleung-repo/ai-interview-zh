@@ -8,9 +8,9 @@
 <meta name="description" content="写一个流式 SSE/JSON 解析器，能处理任意分块边界。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "写一个流式 SSE/JSON 解析器，能处理任意分块边界。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "写一个流式 SSE/JSON 解析器，能处理任意分块边界。", "acceptedAnswer": {"@type": "Answer", "text": "SSE 解析要维护一个缓冲区：每次 read 追加到 buffer，按 \\n\\n 切出完整事件，剩下的半截留在 buffer；每行按 `field: value` 解析，data 行拼接后用 \\n 连接，遇到空行派发事件。不要假设一次 read 就是一个事件。"}}]}</script></head>
@@ -49,6 +49,16 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>SSE 解析要维护一个缓冲区：每次 read 追加到 buffer，按 \n\n 切出完整事件，剩下的半截留在 buffer；每行按 <code>field: value</code> 解析，data 行拼接后用 \n 连接，遇到空行派发事件。不要假设一次 read 就是一个事件。</p></div></details>
+
+<section class="qviz" data-kind="stream" data-q="t9q8" aria-labelledby="qviz-t9q8">
+<h2 id="qviz-t9q8" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>协议要点</h3><p>SSE 是纯文本流，事件之间用空行分隔，字段有 <code>data:</code>、<code>event:</code>、<code>id:</code>、<code>retry:</code>，多行 data 用换行拼接，冒号开头的行是注释常用作心跳。HTTP 层可能按任意字节边界切块，所以一次 read 拿到半个事件是常态而不是异常。</p><h3>缓冲与解析</h3><p>维护一个 buf，每次 chunk 追加后循环找 <code>\n\n</code> 切出完整事件，剩下的留在 buf；每行按第一个冒号切成字段名与值，值前面最多剥一个空格，data 行拼接后再 <code>json.loads</code>。只对完整事件解析 JSON，半截字符串必然报错。</p><h3>边界情况</h3><p><code>\r\n</code> 与 <code>\n</code> 混用要先归一再切分；<code>[DONE]</code> 这类哨兵不是 JSON，要单独判断；心跳注释行要忽略，否则会被当成空事件。流结束时最后一段没有空行结尾，按规范可以不派发，但网络正常结束时最好显式收尾，避免丢一条完整消息。单元测试要专门覆盖半包、混用换行与缺失结尾这三类输入。</p><h3>健壮性</h3><p>给 buf 设最大长度，防止服务端一直不发分隔符把内存吃满；网络中断要能区分正常结束与半截断开，后者应当报错而不是当成功。用 <code>httpx</code> 的 <code>aiter_text</code> 或 <code>aiter_lines</code>，不要自己处理 gzip 与 chunked，那是最容易埋 bug 的地方。</p><h3>上层用法</h3><p>解析器只管切事件，重连、超时、取消与错误上报交给上层：断开后按 retry 字段决定间隔，用最后事件 id 续传。把解析、重连、渲染分开，测试才能只针对分块边界写用例，用随机切块长度跑几百次比手写几个字符串更能抓住问题。渲染层按事件类型分发，不要假设流里只有消息，工具与状态事件同样要路由。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>处理 \r\n 与 \n 混用；注释行（以：开头）忽略。</li><li>JSON 跨块时只在完整事件后 json.loads，否则会解析失败。</li><li>要有最大缓冲上限，防止恶意服务端不发分隔符导致内存爆。</li><li>流结束时要 flush 最后一个未以空行结尾的事件（按规范可不派发，但要处理）。</li></ul><pre><code>buf = &#x27;&#x27;
@@ -61,20 +71,11 @@ async for chunk in resp.aiter_text():
         if data and data != &#x27;[DONE]&#x27;: yield json.loads(data)</code></pre></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="半包不出手" preserveAspectRatio="xMidYMid meet"><title>半包不出手</title><text x="16" y="24" font-size="16" class="ink" font-weight="700">chunk 边界 ≠ 事件边界</text><rect x="16" y="40" width="368" height="36" rx="2" class="box"/><rect x="16" y="40" width="92" height="36" rx="2" class="box" fill="none"/><text x="20" y="62" font-size="14" class="ink">data: {"msg</text><text x="20" y="92" font-size="14" class="mute">chunk 1</text><rect x="108" y="40" width="112" height="36" rx="2" class="box" fill="none"/><text x="112" y="62" font-size="14" class="ink">": "Hel</text><text x="112" y="92" font-size="14" class="mute">chunk 2</text><rect x="220" y="40" width="100" height="36" rx="2" class="box" fill="none"/><text x="224" y="62" font-size="14" class="ink">lo"}</text><text x="224" y="92" font-size="14" class="mute">chunk 3</text><rect x="320" y="40" width="64" height="36" rx="2" class="box" fill="none"/><text x="324" y="62" font-size="14" class="ink">\n\n</text><text x="324" y="92" font-size="14" class="mute">chunk 4</text><line x1="108" y1="36" x2="108" y2="98" class="dash"/><line x1="220" y1="36" x2="220" y2="98" class="dash"/><line x1="320" y1="36" x2="320" y2="98" class="dash"/><text x="16" y="112" font-size="14" class="ink">buf：拼接后的连续文本</text><rect x="16" y="116" width="368" height="32" rx="2" class="box"/><text x="24" y="138" font-size="14" class="ink">data: …</text><text x="178" y="138" font-size="14" class="ink">data: …</text><text x="324" y="138" font-size="14" class="ink">data: …</text><rect x="170" y="112" width="2" height="40" rx="0" class="red"/><rect x="316" y="112" width="2" height="40" rx="0" class="red"/><text x="300" y="172" font-size="14" class="mute">半截留 buf</text><rect x="16" y="184" width="120" height="30" rx="2" class="box"/><text x="24" y="204" font-size="14" class="ink">\r\n 先归一</text><rect x="144" y="184" width="124" height="30" rx="2" class="box"/><text x="152" y="204" font-size="14" class="ink">多行 data 拼接</text><rect x="276" y="184" width="108" height="30" rx="2" class="box"/><text x="284" y="204" font-size="14" class="ink">[DONE] 哨兵</text><rect x="16" y="222" width="174" height="30" rx="2" class="box"/><text x="24" y="242" font-size="14" class="ink">: 开头心跳注释</text><rect x="198" y="222" width="186" height="30" rx="2" class="box"/><text x="206" y="242" font-size="14" class="ink">buf 设上限，防撑爆</text></svg></div>
 <figcaption><b>半包不出手。</b>网络按任意字节边界切块，一次 read 可能只有半个事件；先把 chunk 追加进 buf，再按空行 \n\n 切完整事件，data 行拼接后才 json.loads。\r\n 要先归一，[DONE] 单独判断，buf 必须有上限。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="complexity" data-q="t9q8" aria-labelledby="qviz-t9q8">
-<h2 id="qviz-t9q8" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改 n，对比 n log n 与 n² 的操作数。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么不能假设一次 read 就是一个事件？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">TCP 与 gzip 都按字节切，一个事件可能被拆到多个 chunk，几个事件也可能挤在一个 chunk，只有缓冲加分隔符匹配可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>多行 data 怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按规范把多行 data 用换行拼成一个字符串再解析；JSON 被拆成多行时正是靠这条规则重新组装。JSON 跨行时逐行解析一定会失败。</p></div></details></li><li><p class="iv-follow-q"><strong>断线重连怎么不丢消息？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">服务端给每个事件带 id，客户端记住最后收到的 id，重连时用 <code>Last-Event-ID</code> 请求续传，服务端从该 id 之后重放。</p></div></details></li></ol></section>
 
@@ -112,7 +113,7 @@ async for chunk in resp.aiter_text():
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

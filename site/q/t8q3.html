@@ -8,9 +8,9 @@
 <meta name="description" content="为大型商品目录设计语义搜索。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为大型商品目录设计语义搜索。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为大型商品目录设计语义搜索。", "acceptedAnswer": {"@type": "Answer", "text": "商品语义搜索 = 查询理解（品类/属性/意图）+ 多路召回（BM25、向量、类目导航、行为协同）+ 排序（相关性 + 业务目标）+ 多样化。关键是属性结构化与 query-product 对齐，纯向量搜不出“红色 32G 防水”这种组合约束。"}}]}</script></head>
@@ -49,17 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>商品语义搜索 = 查询理解（品类/属性/意图）+ 多路召回（BM25、向量、类目导航、行为协同）+ 排序（相关性 + 业务目标）+ 多样化。关键是属性结构化与 query-product 对齐，纯向量搜不出“红色 32G 防水”这种组合约束。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>查询理解</h3><p>先把 query 拆成硬约束与软意图：品类、品牌、价格区间、容量是可过滤的结构化条件，风格、场景、用途是软偏好。属性要规范化，红色、大红、正红映射到同一色系，32G 与 32GB 等价，否则在向量空间里它们就是三个不同的东西，召回全靠运气。</p><h3>多路召回</h3><p>BM25 负责型号、SKU、专有名词这类精确匹配；向量负责适合送女友的礼物这种语义；类目导航与行为协同（同 query 点击、同店共购）补长尾。多路各取几十条再融合，单靠向量在组合约束上必然翻车，因为嵌入不会把红色、防水、32G 当成三个必须同时满足的条件。</p><h3>排序与业务目标</h3><p>粗排用小模型压到几百条，精排用 cross-encoder 或 GBDT 融合文本相关性、类目匹配、销量、转化率、退货率与毛利。排序不是纯相关性：低退货率和高毛利的商品可以小幅上浮，但必须设上限，否则搜索会慢慢退化成广告位，相关性被业务分吃掉。</p><h3>零结果与鲁棒性</h3><p>零结果走降级链：拼写纠正、同义扩展、放宽价格与属性、退到类目页，并明确告诉用户放宽了什么。硬约束过多是零结果主因，所以查询解析要区分用户说的和系统推断的，推断属性默认只做 boost 不做 filter，宁可选错也不要不给结果。降级顺序按用户可接受度排，先放宽最不重要的属性，再动价格。</p><h3>评估与冷启动</h3><p>离线看 nDCG、recall@k 与零结果率，线上看 CTR、CVR、加购与退货。位置偏差会让点击日志失真，训练排序时用 IPS 或随机曝光做无偏估计；新品没有行为数据，靠内容特征与类目先给保底分，再用探索流量收集反馈。新品要给固定的探索曝光位，否则永远拿不到行为数据，冷启动死循环。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>商品标题/属性/图片分别建索引；属性做规范化（颜色、尺码、容量）。</li><li>查询解析出硬约束（品类、价格区间）做 filter，软意图（风格、场景）走向量。</li><li>排序特征：文本相关性、类目匹配、销量、转化率、退货率、多样性惩罚。</li><li>评估：离线 nDCG/recall，线上 CTR/CVR/零结果率。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="商品语义搜索：查询「红色 32G」先过硬约束 filter，再进四路召回，最后融合排序；纯向量会丢掉组合约束"><title>硬约束先 filter：纯向量会丢组合约束</title>
-<text x="16" y="24" class="ink" font-size="16" font-weight="700">硬约束先 filter：纯向量会丢组合约束</text><rect x="16" y="40" width="112" height="38" class="box"/><text x="24" y="64" class="ink" font-size="14">「红色 32G」</text><line x1="128" y1="59" x2="146" y2="59" class="line"/><polyline points="140.5,62.3 146,59 140.5,55.7" class="line"/><rect x="146" y="40" width="124" height="38" class="box"/><rect x="146" y="40" width="4" height="38" class="accent"/><text x="158" y="64" class="ink" font-size="14" font-weight="700">硬约束 filter</text><path d="M208 78 V92 H40" class="line"/><line x1="40" y1="92" x2="40" y2="178" class="line"/><line x1="40" y1="112" x2="48" y2="112" class="line"/><text x="54" y="117" class="ink" font-size="14">BM25 关键词</text><line x1="142.5" y1="112" x2="264" y2="112" class="line"/><polyline points="258.5,115.3 264,112 258.5,108.7" class="line"/><line x1="40" y1="134" x2="48" y2="134" class="line"/><text x="54" y="139" class="ink" font-size="14">向量语义</text><line x1="118.0" y1="134" x2="264" y2="134" class="line"/><polyline points="258.5,137.3 264,134 258.5,130.7" class="line"/><line x1="40" y1="156" x2="48" y2="156" class="line"/><text x="54" y="161" class="ink" font-size="14">类目导航</text><line x1="118.0" y1="156" x2="264" y2="156" class="line"/><polyline points="258.5,159.3 264,156 258.5,152.7" class="line"/><line x1="40" y1="178" x2="48" y2="178" class="line"/><text x="54" y="183" class="ink" font-size="14">行为协同</text><line x1="118.0" y1="178" x2="264" y2="178" class="line"/><polyline points="258.5,181.3 264,178 258.5,174.7" class="line"/><rect x="264" y="100" width="96" height="92" class="box"/><text x="312" y="150" class="ink" font-size="14" text-anchor="middle">融合排序</text></svg></div>
-<figcaption><b>硬约束先 filter：纯向量会丢组合约束。</b>查询先拆成品类、属性、意图；显式硬约束（品类、价格区间）在召回前先 filter，推断属性只进排序做 boost；四路召回在排序层合并，纯向量会丢掉组合约束。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="retrieval" data-q="t8q3" aria-labelledby="qviz-t8q3">
 <h2 id="qviz-t8q3" class="iv-label">交互演示</h2>
@@ -69,6 +58,18 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
 </section>
+
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>查询理解</h3><p>先把 query 拆成硬约束与软意图：品类、品牌、价格区间、容量是可过滤的结构化条件，风格、场景、用途是软偏好。属性要规范化，红色、大红、正红映射到同一色系，32G 与 32GB 等价，否则在向量空间里它们就是三个不同的东西，召回全靠运气。</p><h3>多路召回</h3><p>BM25 负责型号、SKU、专有名词这类精确匹配；向量负责适合送女友的礼物这种语义；类目导航与行为协同（同 query 点击、同店共购）补长尾。多路各取几十条再融合，单靠向量在组合约束上必然翻车，因为嵌入不会把红色、防水、32G 当成三个必须同时满足的条件。</p><h3>排序与业务目标</h3><p>粗排用小模型压到几百条，精排用 cross-encoder 或 GBDT 融合文本相关性、类目匹配、销量、转化率、退货率与毛利。排序不是纯相关性：低退货率和高毛利的商品可以小幅上浮，但必须设上限，否则搜索会慢慢退化成广告位，相关性被业务分吃掉。</p><h3>零结果与鲁棒性</h3><p>零结果走降级链：拼写纠正、同义扩展、放宽价格与属性、退到类目页，并明确告诉用户放宽了什么。硬约束过多是零结果主因，所以查询解析要区分用户说的和系统推断的，推断属性默认只做 boost 不做 filter，宁可选错也不要不给结果。降级顺序按用户可接受度排，先放宽最不重要的属性，再动价格。</p><h3>评估与冷启动</h3><p>离线看 nDCG、recall@k 与零结果率，线上看 CTR、CVR、加购与退货。位置偏差会让点击日志失真，训练排序时用 IPS 或随机曝光做无偏估计；新品没有行为数据，靠内容特征与类目先给保底分，再用探索流量收集反馈。新品要给固定的探索曝光位，否则永远拿不到行为数据，冷启动死循环。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>商品标题/属性/图片分别建索引；属性做规范化（颜色、尺码、容量）。</li><li>查询解析出硬约束（品类、价格区间）做 filter，软意图（风格、场景）走向量。</li><li>排序特征：文本相关性、类目匹配、销量、转化率、退货率、多样性惩罚。</li><li>评估：离线 nDCG/recall，线上 CTR/CVR/零结果率。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="商品语义搜索：查询「红色 32G」先过硬约束 filter，再进四路召回，最后融合排序；纯向量会丢掉组合约束"><title>硬约束先 filter：纯向量会丢组合约束</title>
+<text x="16" y="24" class="ink" font-size="16" font-weight="700">硬约束先 filter：纯向量会丢组合约束</text><rect x="16" y="40" width="112" height="38" class="box"/><text x="24" y="64" class="ink" font-size="14">「红色 32G」</text><line x1="128" y1="59" x2="146" y2="59" class="line"/><polyline points="140.5,62.3 146,59 140.5,55.7" class="line"/><rect x="146" y="40" width="124" height="38" class="box"/><rect x="146" y="40" width="4" height="38" class="accent"/><text x="158" y="64" class="ink" font-size="14" font-weight="700">硬约束 filter</text><path d="M208 78 V92 H40" class="line"/><line x1="40" y1="92" x2="40" y2="178" class="line"/><line x1="40" y1="112" x2="48" y2="112" class="line"/><text x="54" y="117" class="ink" font-size="14">BM25 关键词</text><line x1="142.5" y1="112" x2="264" y2="112" class="line"/><polyline points="258.5,115.3 264,112 258.5,108.7" class="line"/><line x1="40" y1="134" x2="48" y2="134" class="line"/><text x="54" y="139" class="ink" font-size="14">向量语义</text><line x1="118.0" y1="134" x2="264" y2="134" class="line"/><polyline points="258.5,137.3 264,134 258.5,130.7" class="line"/><line x1="40" y1="156" x2="48" y2="156" class="line"/><text x="54" y="161" class="ink" font-size="14">类目导航</text><line x1="118.0" y1="156" x2="264" y2="156" class="line"/><polyline points="258.5,159.3 264,156 258.5,152.7" class="line"/><line x1="40" y1="178" x2="48" y2="178" class="line"/><text x="54" y="183" class="ink" font-size="14">行为协同</text><line x1="118.0" y1="178" x2="264" y2="178" class="line"/><polyline points="258.5,181.3 264,178 258.5,174.7" class="line"/><rect x="264" y="100" width="96" height="92" class="box"/><text x="312" y="150" class="ink" font-size="14" text-anchor="middle">融合排序</text></svg></div>
+<figcaption><b>硬约束先 filter：纯向量会丢组合约束。</b>查询先拆成品类、属性、意图；显式硬约束（品类、价格区间）在召回前先 filter，推断属性只进排序做 boost；四路召回在排序层合并，纯向量会丢掉组合约束。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么纯向量搜不出红色 32G 防水？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">嵌入把整句压成一个向量，多个属性互相稀释，防水这类次要属性常被品类词主导；组合约束必须拆成可过滤字段交给 filter，召回后再用重排补语义。</p></div></details></li><li><p class="iv-follow-q"><strong>零结果率高怎么排查？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先看查询解析日志，多少硬约束是系统推断出来的；再看索引覆盖率，新品、下架、属性缺失；最后才怀疑召回模型。三个信号要分开看日志，才知道是解析错、索引缺，还是模型弱。</p></div></details></li><li><p class="iv-follow-q"><strong>有点击位置偏差的日志怎么用于训练？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用随机化曝光或在排序特征里显式加位置作为偏差项，再做 IPS 加权；直接拿原始点击训练会不断强化已排在前面的商品。越训越偏，排序会固化，探索流量需要长期保留。</p></div></details></li></ol></section>
 
@@ -106,7 +107,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

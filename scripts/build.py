@@ -697,7 +697,8 @@ def topic_viz(t: dict) -> str:
 def qviz_block(q: Question) -> str:
     kind = viz_kind(q)
     sub = VIZ_SUB.get(kind, "拖动控件，图上的量会重算。")
-    return f"""<section class="qviz" data-kind="{kind}" data-q="{q.id}" aria-labelledby="qviz-{q.id}">
+    cls = "qviz qviz-probe" if kind == "probe" else "qviz"
+    return f"""<section class="{cls}" data-kind="{kind}" data-q="{q.id}" aria-labelledby="qviz-{q.id}">
 <h2 id="qviz-{q.id}" class="iv-label">交互演示</h2>
 <p class="qviz-sub">{esc(sub)}</p>
 <div class="qviz-stage"></div>
@@ -787,7 +788,7 @@ def build_question(q: Question):
 </nav>"""
 
     body = f"""<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:{t['color']}">
+<article class="iv-article iv-question{' has-probe' if viz_kind(q) == 'probe' else ''}" style="--group:{t['color']}">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="{root}index.html">目录</a></li>
@@ -806,14 +807,15 @@ def build_question(q: Question):
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>{short_html}</p></div></details>
+
+{qviz_block(q)}
+
 {full_html}
 <details class="iv-answer"><summary>展开要点清单{ ' + 公式' if k.get('formula') else '' }</summary>
 <div class="iv-answer-body iv-prose"><ul>{points_html}</ul>{formula_html}</div></details>
 </section>
 
 {figure(q)}
-
-{qviz_block(q)}
 
 {follow_html}
 

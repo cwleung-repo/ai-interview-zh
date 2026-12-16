@@ -8,9 +8,9 @@
 <meta name="description" content="如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？", "acceptedAnswer": {"@type": "Answer", "text": "PII 要分三層處理：輸入側檢測與最小化（能不留就不留）、傳輸與儲存加密 + 脫敏（日誌/trace 裡打碼）、訓練資料去標識與訪問控制。合規上還要支援刪除請求與資料保留策略，並對第三方模型呼叫做資料不落地的約定。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>PII 要分三層處理：輸入側檢測與最小化（能不留就不留）、傳輸與儲存加密 + 脫敏（日誌/trace 裡打碼）、訓練資料去標識與訪問控制。合規上還要支援刪除請求與資料保留策略，並對第三方模型呼叫做資料不落地的約定。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>三層處理</h3><p>輸入側最小化：能不收集就不收集，能當場用完就不落盤。傳輸與儲存加密，日誌與 trace 在寫入前脫敏。訓練資料去標識、去重、做授權審查，並在與第三方模型的合同裡明確約定資料不用於訓練、刪除時限與子處理者。最小化是最有效的一層，因為不留資料就沒有洩露面。</p><h3>檢測怎麼做</h3><p>正則與 NER 模型並用：證件號、手機號、銀行卡、地址、醫療資訊靠規則更穩，姓名、機構、關係靠模型。中文場景還要處理地址層級、身份證校驗位與同音簡稱。檢測要偏召回，漏檢的代價遠高於多打一次碼，規則與模型都要用真實誤例定期迴歸，別等上線後才補。</p><h3>日誌是最常見事故源</h3><p>prompt 與 response 全量落盤方便排障，但等於把所有使用者輸入永久留存。脫敏必須在寫入前完成，事後清洗往往已經擴散到備份、下游與第三方。取樣留存加短期保留，比全量長期儲存安全得多。排障需要原文時走臨時授權與審計，而不是預設長期留存。</p><h3>訓練與供應商</h3><p>訓練資料要評估記憶化：用成員推斷與定向抽取測試看模型能否吐出原文。呼叫外部 API 要確認是否用於訓練、資料駐留地區與子處理者清單。這些是合同與架構問題，靠模型卡上的宣告解決不了。供應商側的變更要納入年度複核，子處理者名單常常悄悄變化，合同也要跟著更新。</p><h3>合規與失敗模式</h3><p>刪除請求要能傳播到索引、快取、向量庫與備份，否則“已刪除”只是介面假象。典型失敗是隻在前端打碼而後端存原文，或者把脫敏放在展示層，日誌與 trace 裡仍是明文。刪除要有可驗證的回執：抽查索引、快取與備份各一條記錄，確認真的取不到，而不是隻看工單已關閉。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>檢測：正則 + NER 模型，覆蓋姓名、電話、證件、地址、醫療資訊。</li><li>日誌脫敏要在寫入前做，事後清洗往往已經洩露。</li><li>訓練資料：去重、去標識、版權與授權審查；記憶化風險要用成員推斷測試評估。</li><li>跨境與供應商：確認 API 是否用於訓練、資料駐留地區。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一條刪除請求分發給四個副本：索引、快取、向量三處已刪（虛線留空），備份仍在、請求未到達，標紅叉"><title>刪除要追到 4 個副本</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">刪除要追到 4 個副本</text><rect x="16" y="124" width="84" height="36" rx="3" class="box"/><rect x="16" y="124" width="6" height="36" class="accent"/><text x="58" y="147" class="ink" font-size="14" text-anchor="middle" font-weight="700">刪除請求</text><line x1="100" y1="142" x2="126" y2="142" class="line"/><line x1="126" y1="76" x2="126" y2="208" class="line"/><rect x="150" y="62" width="100" height="28" rx="3" class="dash"/><text x="200" y="81" class="mute" font-size="14" text-anchor="middle">索引</text><line x1="126" y1="76" x2="142" y2="76" class="line"/><polygon points="148,76 142,73 142,79" class="ink"/><rect x="150" y="106" width="100" height="28" rx="3" class="dash"/><text x="200" y="125" class="mute" font-size="14" text-anchor="middle">快取</text><line x1="126" y1="120" x2="142" y2="120" class="line"/><polygon points="148,120 142,117 142,123" class="ink"/><rect x="150" y="150" width="100" height="28" rx="3" class="dash"/><text x="200" y="169" class="mute" font-size="14" text-anchor="middle">向量</text><line x1="126" y1="164" x2="142" y2="164" class="line"/><polygon points="148,164 142,161 142,167" class="ink"/><rect x="150" y="194" width="100" height="28" rx="3" class="box"/><text x="200" y="213" class="ink" font-size="14" text-anchor="middle" font-weight="700">備份</text><line x1="126" y1="208" x2="136" y2="208" class="dash"/><line x1="138" y1="203" x2="148" y2="213" stroke="#b0344d" stroke-width="2"/><line x1="148" y1="203" x2="138" y2="213" stroke="#b0344d" stroke-width="2"/><text x="256" y="213" class="red" font-size="14" font-weight="600">未追到</text></svg></div>
-<figcaption><b>刪除要追到 4 個副本。</b>同一條 PII 在三條路徑上分別處理：會話資料最小化、即用即棄；日誌與 trace 在寫入前脫敏，避免敏感值先落盤；訓練資料先去標識再審查。供應商與外包受同樣約束——脫敏責任不能外包給模型或第三方。刪除請求必須傳播到索引、快取、向量庫與備份，並留下可驗證回執；漏掉任何一個（例如備份），只刪主庫就只是介面假象。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="guard" data-q="t6q6" aria-labelledby="qviz-t6q6">
 <h2 id="qviz-t6q6" class="iv-label">互動演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>三層處理</h3><p>輸入側最小化：能不收集就不收集，能當場用完就不落盤。傳輸與儲存加密，日誌與 trace 在寫入前脫敏。訓練資料去標識、去重、做授權審查，並在與第三方模型的合同裡明確約定資料不用於訓練、刪除時限與子處理者。最小化是最有效的一層，因為不留資料就沒有洩露面。</p><h3>檢測怎麼做</h3><p>正則與 NER 模型並用：證件號、手機號、銀行卡、地址、醫療資訊靠規則更穩，姓名、機構、關係靠模型。中文場景還要處理地址層級、身份證校驗位與同音簡稱。檢測要偏召回，漏檢的代價遠高於多打一次碼，規則與模型都要用真實誤例定期迴歸，別等上線後才補。</p><h3>日誌是最常見事故源</h3><p>prompt 與 response 全量落盤方便排障，但等於把所有使用者輸入永久留存。脫敏必須在寫入前完成，事後清洗往往已經擴散到備份、下游與第三方。取樣留存加短期保留，比全量長期儲存安全得多。排障需要原文時走臨時授權與審計，而不是預設長期留存。</p><h3>訓練與供應商</h3><p>訓練資料要評估記憶化：用成員推斷與定向抽取測試看模型能否吐出原文。呼叫外部 API 要確認是否用於訓練、資料駐留地區與子處理者清單。這些是合同與架構問題，靠模型卡上的宣告解決不了。供應商側的變更要納入年度複核，子處理者名單常常悄悄變化，合同也要跟著更新。</p><h3>合規與失敗模式</h3><p>刪除請求要能傳播到索引、快取、向量庫與備份，否則“已刪除”只是介面假象。典型失敗是隻在前端打碼而後端存原文，或者把脫敏放在展示層，日誌與 trace 裡仍是明文。刪除要有可驗證的回執：抽查索引、快取與備份各一條記錄，確認真的取不到，而不是隻看工單已關閉。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>檢測：正則 + NER 模型，覆蓋姓名、電話、證件、地址、醫療資訊。</li><li>日誌脫敏要在寫入前做，事後清洗往往已經洩露。</li><li>訓練資料：去重、去標識、版權與授權審查；記憶化風險要用成員推斷測試評估。</li><li>跨境與供應商：確認 API 是否用於訓練、資料駐留地區。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一條刪除請求分發給四個副本：索引、快取、向量三處已刪（虛線留空），備份仍在、請求未到達，標紅叉"><title>刪除要追到 4 個副本</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">刪除要追到 4 個副本</text><rect x="16" y="124" width="84" height="36" rx="3" class="box"/><rect x="16" y="124" width="6" height="36" class="accent"/><text x="58" y="147" class="ink" font-size="14" text-anchor="middle" font-weight="700">刪除請求</text><line x1="100" y1="142" x2="126" y2="142" class="line"/><line x1="126" y1="76" x2="126" y2="208" class="line"/><rect x="150" y="62" width="100" height="28" rx="3" class="dash"/><text x="200" y="81" class="mute" font-size="14" text-anchor="middle">索引</text><line x1="126" y1="76" x2="142" y2="76" class="line"/><polygon points="148,76 142,73 142,79" class="ink"/><rect x="150" y="106" width="100" height="28" rx="3" class="dash"/><text x="200" y="125" class="mute" font-size="14" text-anchor="middle">快取</text><line x1="126" y1="120" x2="142" y2="120" class="line"/><polygon points="148,120 142,117 142,123" class="ink"/><rect x="150" y="150" width="100" height="28" rx="3" class="dash"/><text x="200" y="169" class="mute" font-size="14" text-anchor="middle">向量</text><line x1="126" y1="164" x2="142" y2="164" class="line"/><polygon points="148,164 142,161 142,167" class="ink"/><rect x="150" y="194" width="100" height="28" rx="3" class="box"/><text x="200" y="213" class="ink" font-size="14" text-anchor="middle" font-weight="700">備份</text><line x1="126" y1="208" x2="136" y2="208" class="dash"/><line x1="138" y1="203" x2="148" y2="213" stroke="#b0344d" stroke-width="2"/><line x1="148" y1="203" x2="138" y2="213" stroke="#b0344d" stroke-width="2"/><text x="256" y="213" class="red" font-size="14" font-weight="600">未追到</text></svg></div>
+<figcaption><b>刪除要追到 4 個副本。</b>同一條 PII 在三條路徑上分別處理：會話資料最小化、即用即棄；日誌與 trace 在寫入前脫敏，避免敏感值先落盤；訓練資料先去標識再審查。供應商與外包受同樣約束——脫敏責任不能外包給模型或第三方。刪除請求必須傳播到索引、快取、向量庫與備份，並留下可驗證回執；漏掉任何一個（例如備份），只刪主庫就只是介面假象。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>PII 檢測為什麼不能只靠正則？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">正則覆蓋不了姓名、地址、關係與隱含身份，誤報也高；NER 能補語義但會漏格式特殊的資料，兩者疊加再人工抽檢才夠，只靠任一層都會漏。</p></div></details></li><li><p class="iv-follow-q"><strong>模型記住了訓練資料裡的隱私，怎麼發現？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用成員推斷、canary 注入與定向提示抽取，比較模型對特定樣本的複述傾向；發現後從資料側刪源並重訓，而不是隻加輸出過濾。</p></div></details></li><li><p class="iv-follow-q"><strong>跨境資料怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先確認資料駐留與子處理者，能區域化部署就區域化；不能時做傳輸評估、最小化欄位，並在合同裡寫明用途限制與刪除義務，評估報告留檔備查。</p></div></details></li></ol></section>
 
@@ -104,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

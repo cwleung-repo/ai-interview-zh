@@ -8,9 +8,9 @@
 <meta name="description" content="如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？", "acceptedAnswer": {"@type": "Answer", "text": "假設 agent 一定會被注入，重點限制“注入後能做什麼”：工具最小權限、網路出站白名單、把外部內容與指令隔離在不同通道、敏感資料不出沙箱、URL/圖片代理防外帶、以及對傳送類動作強制人工確認與速率限制。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>假設 agent 一定會被注入，重點限制“注入後能做什麼”：工具最小權限、網路出站白名單、把外部內容與指令隔離在不同通道、敏感資料不出沙箱、URL/圖片代理防外帶、以及對傳送類動作強制人工確認與速率限制。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先假設已被注入</h3><p>這類問題的正確姿勢不是“如何讓模型不被騙”，而是“被騙之後最多能造成什麼”。前者是機率問題，後者是權限設計問題，可以驗證、可以審計、也可以在產品裡強制。評審時要能畫出這條鏈：入口、權限、出口；畫不出來，說明權限邊界本來就沒有設計過，只是靠信任在跑。</p><h3>外洩通道清單</h3><p>任何模型能構造字串、外部系統會發起請求的地方都是通道：markdown 圖片 URL、連結預覽、DNS 查詢、工具引數裡的地址、錯誤資訊與日誌，甚至檔名。只檢查最終答案文字基本一定漏，因為外洩常發生在渲染層與工具層。通道清單要按渲染鏈路逐層過。</p><h3>切斷通道</h3><p>圖片與連結走代理並剝離未授權域名，禁止任意 URL 抓取，出站只允許白名單，敏感資料不出沙箱，憑證按任務短期簽發。能讀敏感資料的環境不能有出網能力，這是網路分段問題，靠提示詞說“不要外傳”解決不了。分段之後，即使模型被騙，也沒有可用的出口。</p><h3>動作分級與審批</h3><p>讀類可以自動，寫類要確認，傳送、支付、刪除、授權類動作強制人工或雙人審批並加速度限制。讀寫權限最好拆到不同服務：讀郵件的 agent 不持有發外部請求的能力，需要時由另一個受限服務代為執行。審批要能看到具體引數，而不是只看到一個“傳送”按鈕。</p><h3>審計與失敗模式</h3><p>記錄所有出站請求、工具引數與決策依據，對異常模式告警：首次出現的新域名、短時間內大量外發、引數裡帶長 base64。典型失敗是“答案看起來正常”就認為安全，而資料已經從一張圖片的 URL 悄悄溜走。告警閾值按租戶基線設，避免大租戶常年噪聲、小租戶無人看。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>資料外洩通道：markdown 圖片 URL、連結預覽、DNS 查詢、工具引數、甚至錯誤資訊。</li><li>對策：渲染前過濾外鏈、圖片走代理、禁止任意 URL 抓取、出站只允許白名單域名。</li><li>權限分離：讀郵件的 agent 不能發外部請求；需要時由另一個受限服務執行。</li><li>審計：記錄所有出站請求與工具引數，異常模式告警。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="外洩通道：不可信內容進入 Agent，經圖片 URL、連結預覽、DNS、工具引數、錯誤日誌與檔名六條通道越過出口邊界；能讀敏感資料的環境不給出網"><title>外洩通道與出口收口</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">出口收口：能讀敏感資料的環境不給出網</text><rect x="170" y="36" width="3" height="204" class="accent"/><rect x="16" y="44" width="96" height="40" rx="3" class="box"/><text x="64" y="60" class="ink" font-size="14" text-anchor="middle">不可信內容<tspan x="64" dy="17" class="mute" font-size="12">網頁 / 郵件</tspan></text><path d="M64,84 L64,100" class="line"/><rect x="4" y="100" width="120" height="64" rx="3" class="box"/><text x="64" y="130" class="ink" font-size="15" font-weight="700" text-anchor="middle">Agent<tspan x="64" dy="20" class="mute" font-size="13" font-weight="400">讀 + 工具</tspan></text><rect x="180" y="56" width="100" height="36" rx="3" class="box"/><text x="230.0" y="79.0" class="ink" font-size="14" text-anchor="middle">圖片 URL</text><rect x="300" y="56" width="92" height="36" rx="3" class="box"/><text x="346.0" y="79.0" class="ink" font-size="14" text-anchor="middle">連結預覽</text><rect x="180" y="116" width="100" height="36" rx="3" class="box"/><text x="230.0" y="139.0" class="ink" font-size="14" text-anchor="middle">DNS 查詢</text><rect x="300" y="116" width="92" height="36" rx="3" class="box"/><text x="346.0" y="139.0" class="ink" font-size="14" text-anchor="middle">工具引數</text><rect x="180" y="176" width="100" height="36" rx="3" class="box"/><text x="230.0" y="199.0" class="ink" font-size="14" text-anchor="middle">錯誤日誌</text><rect x="300" y="176" width="92" height="36" rx="3" class="box"/><text x="346.0" y="199.0" class="ink" font-size="14" text-anchor="middle">檔名</text><path d="M124,104 L180,74" class="line"/><polygon points="180,74 175.34074872984786,80.12628579170004 172.3185316897492,74.48481398351583" class="ink"/><path d="M124,134 L180,134" class="line"/><polygon points="180,134 173.0,137.2 173.0,130.8" class="ink"/><path d="M124,160 L180,194" class="line"/><polygon points="180,194 172.35575736387426,193.10247310901718 175.67721742302155,187.63183301159813" class="ink"/><path d="M120,100 L120,46 L290,46 L290,74 L300,74" class="line"/><polygon points="300,74 293.0,77.2 293.0,70.8" class="ink"/><path d="M124,108 L290,108 L290,134 L300,134" class="line"/><polygon points="300,134 293.0,137.2 293.0,130.8" class="ink"/><path d="M64,164 L64,226 L290,226 L290,194 L300,194" class="line"/><polygon points="300,194 293.0,197.2 293.0,190.8" class="ink"/></svg></div>
-<figcaption><b>外洩通道與出口收口。</b>六條通道不是六個並列按鈕，而是三類出口：渲染（圖片 URL、連結預覽）、網路（DNS、工具引數）、日誌（錯誤日誌、檔名）。收口不靠逐個封堵，而靠一條豎邊界：所有出站都要跨過它，且能讀敏感資料的環境不給出網。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="agent" data-q="t6q5" aria-labelledby="qviz-t6q5">
 <h2 id="qviz-t6q5" class="iv-label">互動演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先假設已被注入</h3><p>這類問題的正確姿勢不是“如何讓模型不被騙”，而是“被騙之後最多能造成什麼”。前者是機率問題，後者是權限設計問題，可以驗證、可以審計、也可以在產品裡強制。評審時要能畫出這條鏈：入口、權限、出口；畫不出來，說明權限邊界本來就沒有設計過，只是靠信任在跑。</p><h3>外洩通道清單</h3><p>任何模型能構造字串、外部系統會發起請求的地方都是通道：markdown 圖片 URL、連結預覽、DNS 查詢、工具引數裡的地址、錯誤資訊與日誌，甚至檔名。只檢查最終答案文字基本一定漏，因為外洩常發生在渲染層與工具層。通道清單要按渲染鏈路逐層過。</p><h3>切斷通道</h3><p>圖片與連結走代理並剝離未授權域名，禁止任意 URL 抓取，出站只允許白名單，敏感資料不出沙箱，憑證按任務短期簽發。能讀敏感資料的環境不能有出網能力，這是網路分段問題，靠提示詞說“不要外傳”解決不了。分段之後，即使模型被騙，也沒有可用的出口。</p><h3>動作分級與審批</h3><p>讀類可以自動，寫類要確認，傳送、支付、刪除、授權類動作強制人工或雙人審批並加速度限制。讀寫權限最好拆到不同服務：讀郵件的 agent 不持有發外部請求的能力，需要時由另一個受限服務代為執行。審批要能看到具體引數，而不是只看到一個“傳送”按鈕。</p><h3>審計與失敗模式</h3><p>記錄所有出站請求、工具引數與決策依據，對異常模式告警：首次出現的新域名、短時間內大量外發、引數裡帶長 base64。典型失敗是“答案看起來正常”就認為安全，而資料已經從一張圖片的 URL 悄悄溜走。告警閾值按租戶基線設，避免大租戶常年噪聲、小租戶無人看。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>資料外洩通道：markdown 圖片 URL、連結預覽、DNS 查詢、工具引數、甚至錯誤資訊。</li><li>對策：渲染前過濾外鏈、圖片走代理、禁止任意 URL 抓取、出站只允許白名單域名。</li><li>權限分離：讀郵件的 agent 不能發外部請求；需要時由另一個受限服務執行。</li><li>審計：記錄所有出站請求與工具引數，異常模式告警。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="外洩通道：不可信內容進入 Agent，經圖片 URL、連結預覽、DNS、工具引數、錯誤日誌與檔名六條通道越過出口邊界；能讀敏感資料的環境不給出網"><title>外洩通道與出口收口</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">出口收口：能讀敏感資料的環境不給出網</text><rect x="170" y="36" width="3" height="204" class="accent"/><rect x="16" y="44" width="96" height="40" rx="3" class="box"/><text x="64" y="60" class="ink" font-size="14" text-anchor="middle">不可信內容<tspan x="64" dy="17" class="mute" font-size="12">網頁 / 郵件</tspan></text><path d="M64,84 L64,100" class="line"/><rect x="4" y="100" width="120" height="64" rx="3" class="box"/><text x="64" y="130" class="ink" font-size="15" font-weight="700" text-anchor="middle">Agent<tspan x="64" dy="20" class="mute" font-size="13" font-weight="400">讀 + 工具</tspan></text><rect x="180" y="56" width="100" height="36" rx="3" class="box"/><text x="230.0" y="79.0" class="ink" font-size="14" text-anchor="middle">圖片 URL</text><rect x="300" y="56" width="92" height="36" rx="3" class="box"/><text x="346.0" y="79.0" class="ink" font-size="14" text-anchor="middle">連結預覽</text><rect x="180" y="116" width="100" height="36" rx="3" class="box"/><text x="230.0" y="139.0" class="ink" font-size="14" text-anchor="middle">DNS 查詢</text><rect x="300" y="116" width="92" height="36" rx="3" class="box"/><text x="346.0" y="139.0" class="ink" font-size="14" text-anchor="middle">工具引數</text><rect x="180" y="176" width="100" height="36" rx="3" class="box"/><text x="230.0" y="199.0" class="ink" font-size="14" text-anchor="middle">錯誤日誌</text><rect x="300" y="176" width="92" height="36" rx="3" class="box"/><text x="346.0" y="199.0" class="ink" font-size="14" text-anchor="middle">檔名</text><path d="M124,104 L180,74" class="line"/><polygon points="180,74 175.34074872984786,80.12628579170004 172.3185316897492,74.48481398351583" class="ink"/><path d="M124,134 L180,134" class="line"/><polygon points="180,134 173.0,137.2 173.0,130.8" class="ink"/><path d="M124,160 L180,194" class="line"/><polygon points="180,194 172.35575736387426,193.10247310901718 175.67721742302155,187.63183301159813" class="ink"/><path d="M120,100 L120,46 L290,46 L290,74 L300,74" class="line"/><polygon points="300,74 293.0,77.2 293.0,70.8" class="ink"/><path d="M124,108 L290,108 L290,134 L300,134" class="line"/><polygon points="300,134 293.0,137.2 293.0,130.8" class="ink"/><path d="M64,164 L64,226 L290,226 L290,194 L300,194" class="line"/><polygon points="300,194 293.0,197.2 293.0,190.8" class="ink"/></svg></div>
+<figcaption><b>外洩通道與出口收口。</b>六條通道不是六個並列按鈕，而是三類出口：渲染（圖片 URL、連結預覽）、網路（DNS、工具引數）、日誌（錯誤日誌、檔名）。收口不靠逐個封堵，而靠一條豎邊界：所有出站都要跨過它，且能讀敏感資料的環境不給出網。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 markdown 圖片能成為外洩通道？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">渲染時會自動發起 GET，URL 可攜帶拼接的資料；攻擊者控制域名就能在訪問日誌裡讀到內容，而使用者只看到一張裂圖，不會懷疑。</p></div></details></li><li><p class="iv-follow-q"><strong>出站白名單怎麼維護才不拖垮業務？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按工具而非按 agent 授權，預設拒絕並走申請流程；新增域名設審批與觀察期，定期回收長期未用的條目，避免白名單越滾越大。</p></div></details></li><li><p class="iv-follow-q"><strong>如果必須允許抓取任意網頁，怎麼降風險？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用隔離的抓取服務：無憑證、無內網訪問、只回傳淨化後的文字；圖片走代理且不解析外鏈，抓取失敗要顯式失敗而不是回退直連，並用日誌驗證代理確實在生效。</p></div></details></li></ol></section>
 
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

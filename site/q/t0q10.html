@@ -8,9 +8,9 @@
 <meta name="description" content="解释预训练、监督微调与偏好优化之间的区别。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释预训练、监督微调与偏好优化之间的区别。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释预训练、监督微调与偏好优化之间的区别。", "acceptedAnswer": {"@type": "Answer", "text": "预训练学“下一个 token”的通用语言能力，用海量无标注语料；监督微调（SFT）用人工写的指令-回答对教会模型听指令、按格式回答；偏好优化（RLHF/DPO/GRPO）用成对比较把输出分布往人更喜欢的方向推。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>预训练学“下一个 token”的通用语言能力，用海量无标注语料；监督微调（SFT）用人工写的指令-回答对教会模型听指令、按格式回答；偏好优化（RLHF/DPO/GRPO）用成对比较把输出分布往人更喜欢的方向推。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三个阶段各解决什么</h3><p>预训练在无标注文本上学下一个 token 的分布，得到语言能力和世界知识；SFT 在人工示范上学“怎么回答”，负责格式、语气与任务遵循；偏好优化在成对比较上学“哪种回答更好”，负责有用性和无害性。三者解决的是不同问题，不能互相替代。把三者混为一谈，就会用错数据、也评估错阶段。</p><h3>SFT 的实现细节</h3><p>SFT 的损失通常只算在 assistant 回复的 token 上，user 部分和 padding 要 mask 掉；否则模型会学会复述问题或预测提问。数据上，少量高质量、格式一致的示范往往优于大量噪声样本，多轮数据还要保留完整历史，否则模型学不会上下文跟随。</p><h3>偏好优化家族的分歧</h3><p>PPO 需要一个奖励模型和一个价值模型，在线采样、训练复杂但可控。DPO 把奖励隐式表达进策略，直接用偏好对做分类式损失，工程简单但对数据分布偏移敏感；GRPO 用同一 prompt 的多次采样做组内相对优势，省掉价值模型，适合有可验证奖励的任务。三者的差别不只是工程复杂度，也决定了能不能用上在线反馈。</p><h3>对齐税与奖励黑客</h3><p>偏好优化提升有用性的同时，可能压低多样性、损害知识准确率，这就是对齐税；如果奖励模型本身有偏差，策略会学会迎合而不是正确，即 reward hacking。缓解靠多样化的偏好数据、独立评测集，以及把奖励信号与人工抽检结合。这也是对齐阶段最容易被忽略的隐性成本。</p><h3>失败模式</h3><p>常见错误包括：SFT 对 user token 也算损失，模型开始自问自答。偏好数据标注标准不一致，奖励模型学到的是标注者噪声；只做 SFT 不做偏好优化，模型有能力但不会拒绝；以及用训练集评测，掩盖过拟合。这些问题的共同点是训练指标好看、线上行为不对。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>预训练：目标 p(x_t | x_&lt;t)，学到的是世界知识与语言分布，不理解“什么是有用的回答”。</li><li>SFT：交叉熵在高质量示范上继续训练，负责格式、语气、任务遵循；数据质量远比数量重要。</li><li>偏好优化：在 chosen/rejected 对上优化相对偏好，负责有用性、无害性、风格；这一步最容易引入对齐税。</li><li>顺序不能反：没有预训练知识，SFT 学不会知识；没有 SFT 的格式，偏好优化难以稳定。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三阶段训练层：预训练用无标注文本预测下一 token，SFT 用指令-回答对学格式，偏好优化用成对比较学取舍" font-family="Menlo, monospace"><title>预训练、SFT 与偏好优化</title><defs><marker id="at0q10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="16" font-weight="700">三层训练：数据、目标与产物都不同</text><rect class="box" x="12" y="42" width="376" height="54"/><rect class="accent" x="12" y="42" width="5" height="54"/><text class="ink" x="22" y="64" font-size="14">预训练</text><text class="mute" x="22" y="84" font-size="14">无标注</text><rect class="box" x="86" y="50" width="100" height="36"/><text class="ink" x="136" y="72" font-size="14" text-anchor="middle">海量文本</text><rect class="box" x="196" y="50" width="102" height="36"/><text class="ink" x="247" y="72" font-size="14" text-anchor="middle">下一 token</text><text class="brown" x="308" y="72" font-size="14">语言分布</text><rect class="box" x="12" y="106" width="376" height="54"/><rect class="accent" x="12" y="106" width="5" height="54"/><text class="ink" x="22" y="128" font-size="14">SFT</text><text class="mute" x="22" y="148" font-size="14">人工示范</text><rect class="box" x="86" y="114" width="100" height="36"/><text class="ink" x="136" y="136" font-size="14" text-anchor="middle">指令-回答对</text><rect class="box" x="196" y="114" width="102" height="36"/><text class="ink" x="247" y="136" font-size="14" text-anchor="middle">交叉熵</text><text class="brown" x="308" y="136" font-size="14">格式与遵循</text><rect class="box" x="12" y="170" width="376" height="54"/><rect class="accent" x="12" y="170" width="5" height="54"/><text class="ink" x="22" y="192" font-size="14">偏好</text><text class="mute" x="22" y="212" font-size="14">成对比较</text><rect class="box" x="86" y="178" width="100" height="36"/><text class="ink" x="136" y="200" font-size="14" text-anchor="middle">偏好配对</text><rect class="box" x="196" y="178" width="102" height="36"/><text class="ink" x="247" y="200" font-size="14" text-anchor="middle">DPO / RLHF</text><text class="brown" x="308" y="200" font-size="14">有用与无害</text><line class="line" x1="190" y1="96" x2="190" y2="104" marker-end="url(#at0q10)"/><line class="line" x1="190" y1="160" x2="190" y2="168" marker-end="url(#at0q10)"/></svg></div>
-<figcaption><b>预训练、SFT 与偏好优化。</b>预训练在无标注文本上学 p(x_t | x_&lt;t)，得到语言与世界知识；SFT 用人工示范的指令-回答对学格式与任务遵循；偏好优化（RLHF/DPO/GRPO）在 chosen/rejected 对上把分布推向人更喜欢的方向。顺序不能反。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="rlhf" data-q="t0q10" aria-labelledby="qviz-t0q10">
 <h2 id="qviz-t0q10" class="iv-label">交互演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
 </section>
+
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三个阶段各解决什么</h3><p>预训练在无标注文本上学下一个 token 的分布，得到语言能力和世界知识；SFT 在人工示范上学“怎么回答”，负责格式、语气与任务遵循；偏好优化在成对比较上学“哪种回答更好”，负责有用性和无害性。三者解决的是不同问题，不能互相替代。把三者混为一谈，就会用错数据、也评估错阶段。</p><h3>SFT 的实现细节</h3><p>SFT 的损失通常只算在 assistant 回复的 token 上，user 部分和 padding 要 mask 掉；否则模型会学会复述问题或预测提问。数据上，少量高质量、格式一致的示范往往优于大量噪声样本，多轮数据还要保留完整历史，否则模型学不会上下文跟随。</p><h3>偏好优化家族的分歧</h3><p>PPO 需要一个奖励模型和一个价值模型，在线采样、训练复杂但可控。DPO 把奖励隐式表达进策略，直接用偏好对做分类式损失，工程简单但对数据分布偏移敏感；GRPO 用同一 prompt 的多次采样做组内相对优势，省掉价值模型，适合有可验证奖励的任务。三者的差别不只是工程复杂度，也决定了能不能用上在线反馈。</p><h3>对齐税与奖励黑客</h3><p>偏好优化提升有用性的同时，可能压低多样性、损害知识准确率，这就是对齐税；如果奖励模型本身有偏差，策略会学会迎合而不是正确，即 reward hacking。缓解靠多样化的偏好数据、独立评测集，以及把奖励信号与人工抽检结合。这也是对齐阶段最容易被忽略的隐性成本。</p><h3>失败模式</h3><p>常见错误包括：SFT 对 user token 也算损失，模型开始自问自答。偏好数据标注标准不一致，奖励模型学到的是标注者噪声；只做 SFT 不做偏好优化，模型有能力但不会拒绝；以及用训练集评测，掩盖过拟合。这些问题的共同点是训练指标好看、线上行为不对。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>预训练：目标 p(x_t | x_&lt;t)，学到的是世界知识与语言分布，不理解“什么是有用的回答”。</li><li>SFT：交叉熵在高质量示范上继续训练，负责格式、语气、任务遵循；数据质量远比数量重要。</li><li>偏好优化：在 chosen/rejected 对上优化相对偏好，负责有用性、无害性、风格；这一步最容易引入对齐税。</li><li>顺序不能反：没有预训练知识，SFT 学不会知识；没有 SFT 的格式，偏好优化难以稳定。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三阶段训练层：预训练用无标注文本预测下一 token，SFT 用指令-回答对学格式，偏好优化用成对比较学取舍" font-family="Menlo, monospace"><title>预训练、SFT 与偏好优化</title><defs><marker id="at0q10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="16" font-weight="700">三层训练：数据、目标与产物都不同</text><rect class="box" x="12" y="42" width="376" height="54"/><rect class="accent" x="12" y="42" width="5" height="54"/><text class="ink" x="22" y="64" font-size="14">预训练</text><text class="mute" x="22" y="84" font-size="14">无标注</text><rect class="box" x="86" y="50" width="100" height="36"/><text class="ink" x="136" y="72" font-size="14" text-anchor="middle">海量文本</text><rect class="box" x="196" y="50" width="102" height="36"/><text class="ink" x="247" y="72" font-size="14" text-anchor="middle">下一 token</text><text class="brown" x="308" y="72" font-size="14">语言分布</text><rect class="box" x="12" y="106" width="376" height="54"/><rect class="accent" x="12" y="106" width="5" height="54"/><text class="ink" x="22" y="128" font-size="14">SFT</text><text class="mute" x="22" y="148" font-size="14">人工示范</text><rect class="box" x="86" y="114" width="100" height="36"/><text class="ink" x="136" y="136" font-size="14" text-anchor="middle">指令-回答对</text><rect class="box" x="196" y="114" width="102" height="36"/><text class="ink" x="247" y="136" font-size="14" text-anchor="middle">交叉熵</text><text class="brown" x="308" y="136" font-size="14">格式与遵循</text><rect class="box" x="12" y="170" width="376" height="54"/><rect class="accent" x="12" y="170" width="5" height="54"/><text class="ink" x="22" y="192" font-size="14">偏好</text><text class="mute" x="22" y="212" font-size="14">成对比较</text><rect class="box" x="86" y="178" width="100" height="36"/><text class="ink" x="136" y="200" font-size="14" text-anchor="middle">偏好配对</text><rect class="box" x="196" y="178" width="102" height="36"/><text class="ink" x="247" y="200" font-size="14" text-anchor="middle">DPO / RLHF</text><text class="brown" x="308" y="200" font-size="14">有用与无害</text><line class="line" x1="190" y1="96" x2="190" y2="104" marker-end="url(#at0q10)"/><line class="line" x1="190" y1="160" x2="190" y2="168" marker-end="url(#at0q10)"/></svg></div>
+<figcaption><b>预训练、SFT 与偏好优化。</b>预训练在无标注文本上学 p(x_t | x_&lt;t)，得到语言与世界知识；SFT 用人工示范的指令-回答对学格式与任务遵循；偏好优化（RLHF/DPO/GRPO）在 chosen/rejected 对上把分布推向人更喜欢的方向。顺序不能反。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 SFT 不能教会模型新知识？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">SFT 数据量远小于预训练，交叉熵只让模型在已有表示上调整输出分布；要注入新知识通常需要继续预训练或 RAG，而不是堆指令数据。</p></div></details></li><li><p class="iv-follow-q"><strong>DPO 和 PPO 的核心差别？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">PPO 显式训练奖励模型并在线采样，能探索；DPO 用离线偏好对直接优化策略，省掉奖励模型，但受限于数据覆盖，容易对分布外输入过度自信。</p></div></details></li><li><p class="iv-follow-q"><strong>GRPO 为什么能省掉价值模型？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">同一 prompt 采样多条回答，用组内奖励的均值做基线，相对优势直接由组内比较得到，不需要单独的价值网络估计状态值，显存也省一块。</p></div></details></li></ol></section>
 
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

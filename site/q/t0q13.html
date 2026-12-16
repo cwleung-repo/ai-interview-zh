@@ -8,9 +8,9 @@
 <meta name="description" content="为什么现代 Transformer 把 LayerNorm 放在每个 block 之前？什么是 RMSNorm？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为什么现代 Transformer 把 LayerNorm 放在每个 block 之前？什么是 RMSNorm？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为什么现代 Transformer 把 LayerNorm 放在每个 block 之前？什么是 RMSNorm？", "acceptedAnswer": {"@type": "Answer", "text": "Pre-LN 把归一化放在子层之前，残差路径上是一条干净的恒等通路，梯度可以直达底层，因此训练稳定、对 warmup 不敏感，深层模型才能训得起来。RMSNorm 去掉均值中心化、只除以均方根，少一次减法和求均值，速度更快、效果相当。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t0)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t0)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
@@ -49,26 +49,27 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>Pre-LN 把归一化放在子层之前，残差路径上是一条干净的恒等通路，梯度可以直达底层，因此训练稳定、对 warmup 不敏感，深层模型才能训得起来。RMSNorm 去掉均值中心化、只除以均方根，少一次减法和求均值，速度更快、效果相当。</p></div></details>
+
+<section class="qviz qviz-probe" data-kind="probe" data-q="t0q13" aria-labelledby="qviz-t0q13">
+<h2 id="qviz-t0q13" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>残差通路是主干</h3><p>Pre-LN 把归一化放在子层之前，残差相加的路径上没有归一化，梯度可以从输出一路恒等地回到 embedding，深层网络才训得动。代价是残差流的范数随深度累积增长，所以最后必须有一个 final norm，否则 logits 尺度会随层数漂移。</p><h3>warmup 为何不再必须</h3><p>Post-LN 在每次相加后归一化，初期子层输出方差大，梯度会被放大，必须靠 warmup 慢慢起步；Pre-LN 把子层输出压成增量，梯度范数与深度解耦，可以用更大学习率、更短 warmup。这不是绝对优劣，而是稳定性与表达力的交换，也是深层模型训练配方里 warmup 比例差别很大的原因。</p><h3>RMSNorm 省掉了什么</h3><p>RMSNorm 只除以均方根、不减均值、也不加偏置，少了一次求均值和一次减法，在带宽受限的归一化 kernel 上更快。代价是失去了对整体平移的消除能力，输入的整体偏移会保留下来，所以前置的 bias 或 embedding 缩放要相应调整。</p><h3>深模型为何还要 QK-Norm</h3><p>注意力 logits 的幅度会随训练漂移，过大时 softmax 饱和、注意力熵坍缩，过小时注意力近乎均匀。QK-Norm 在算分数前对 q、k 各自归一化，把 logits 尺度钉住，深模型、低精度训练和 MoE 里常用来换稳定性；它和缩放 √d_k 解决的是同一类问题。</p><h3>失败模式</h3><p>RMSNorm 的 ε 设得太小，fp16 下遇到接近零的输入会除出 inf；Pre-LN 忘了 final norm，logits 量级随深度增长，采样温度实际失效；Post-LN 直接上大学习率不做 warmup，前几百步就发散。这些都是配置级错误，但表现像模型能力问题。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>Post-LN（原版）在残差相加后归一化，深层时梯度容易爆炸，需要精心的 warmup。</li><li>Pre-LN 的代价是表达力略降（有研究用 Post-LN 初始化技巧追回），但工程上稳定优先。</li><li>RMSNorm：y = x / sqrt(mean(x²) + ε) · γ，不减均值、不加偏置；LLaMA 系列默认。</li><li>还有 QK-Norm（对 q、k 单独归一化）用于超深模型或低精度训练的稳定性。</li></ul><pre><code>LayerNorm: (x - μ) / √(σ² + ε) · γ + β
 RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pre-LN 与 Post-LN 残差结构对比：Pre-LN 残差直通、归一化在子层前；Post-LN 归一化在相加后；RMSNorm 只除以均方根" font-family="Menlo, monospace"><title>Pre-LN 与 RMSNorm</title><defs><marker id="at0q13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="16" font-weight="700">Pre-LN vs Post-LN：归一化放在子层哪一侧</text><text class="brown" x="12" y="40" font-size="14">Pre-LN</text><text class="ink" x="18" y="85" font-size="14">x</text><rect class="box" x="65" y="38" width="66" height="22"/><text class="ink" x="98" y="54" font-size="14" text-anchor="middle">RMSNorm</text><rect class="box" x="140" y="38" width="66" height="22"/><text class="ink" x="173" y="54" font-size="14" text-anchor="middle">注意力</text><path class="line" d="M60 80 L60 49 L63 49"/><line class="line" x1="131" y1="49" x2="138" y2="49"/><path class="line" d="M206 49 L250 49 L250 70"/><line class="line" x1="34" y1="80" x2="241" y2="80"/><circle class="box" cx="250" cy="80" r="9"/><text class="ink" x="250" y="85" font-size="14" text-anchor="middle">+</text><line class="line" x1="259" y1="80" x2="386" y2="80" marker-end="url(#at0q13)"/><text class="mute" x="386" y="72" font-size="14" text-anchor="end">→ 下一层</text><text class="mute" x="12" y="122" font-size="14">Post-LN</text><text class="ink" x="18" y="165" font-size="14">x</text><rect class="box" x="65" y="130" width="66" height="22"/><text class="ink" x="98" y="146" font-size="14" text-anchor="middle">注意力</text><path class="line" d="M60 160 L60 141 L63 141"/><line class="line" x1="131" y1="141" x2="138" y2="141"/><path class="line" d="M204 141 L250 141 L250 150"/><line class="line" x1="34" y1="160" x2="241" y2="160"/><circle class="box" cx="250" cy="160" r="9"/><text class="ink" x="250" y="165" font-size="14" text-anchor="middle">+</text><line class="line" x1="259" y1="160" x2="275" y2="160"/><rect class="box" x="275" y="149" width="66" height="22"/><text class="ink" x="308" y="165" font-size="14" text-anchor="middle">RMSNorm</text><line class="line" x1="341" y1="160" x2="386" y2="160" marker-end="url(#at0q13)"/><text class="mute" x="386" y="183" font-size="14" text-anchor="end">输出</text></svg></div>
 <figcaption><b>Pre-LN 与 RMSNorm。</b>Pre-LN 把归一化放在子层输入侧，残差路径是一条干净的恒等通路，梯度能直达底层，训练稳定、对 warmup 不敏感；Post-LN 在残差相加后归一化，深层需要精心的 warmup。RMSNorm 去掉均值中心化，只除以均方根，少一次求均值，LLaMA 默认。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="attention" data-q="t0q13" aria-labelledby="qviz-t0q13">
-<h2 id="qviz-t0q13" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改序列长度、温度和因果掩码，看权重矩阵如何重分配。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>Pre-LN 的表达力损失体现在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">子层输出被归一化成增量，残差流的尺度不受控，深层模型的等效深度利用不如 Post-LN；有研究用更好的初始化和缩放来弥补。</p></div></details></li><li><p class="iv-follow-q"><strong>RMSNorm 不减均值为什么也没问题？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">对 Transformer 的残差流来说，整体平移的信息量很低，减去均值主要影响数值稳定而非表达；去掉后效果相当，速度更快。</p></div></details></li><li><p class="iv-follow-q"><strong>QK-Norm 和 softmax 缩放有什么区别？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">缩放是固定的 1/√d_k，针对维度带来的方差；QK-Norm 是对每个 q、k 向量做可学习归一化，能随训练动态控制 logits 幅度，二者可以叠加。</p></div></details></li></ol></section>
 
@@ -106,7 +107,7 @@ RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

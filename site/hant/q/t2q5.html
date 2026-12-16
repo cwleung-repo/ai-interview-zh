@@ -8,9 +8,9 @@
 <meta name="description" content="Agentic RAG 與標準 RAG 有何不同？什麼時候值得引入這份額外複雜度？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Agentic RAG 與標準 RAG 有何不同？什麼時候值得引入這份額外複雜度？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "Agentic RAG 與標準 RAG 有何不同？什麼時候值得引入這份額外複雜度？", "acceptedAnswer": {"@type": "Answer", "text": "標準 RAG 是“一次檢索 → 一次生成”；Agentic RAG 讓模型自己決定何時檢索、檢索什麼、是否要再查、是否呼叫其他工具，可以多輪迭代。它在多跳問題、需要跨源核對、或問題本身需要澄清時值得引入；代價是延遲、成本和不可控性大幅上升。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>標準 RAG 是“一次檢索 → 一次生成”；Agentic RAG 讓模型自己決定何時檢索、檢索什麼、是否要再查、是否呼叫其他工具，可以多輪迭代。它在多跳問題、需要跨源核對、或問題本身需要澄清時值得引入；代價是延遲、成本和不可控性大幅上升。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>控制權交給模型</h3><p>標準 RAG 的流程是固定的：改寫、檢索一次、生成。Agentic RAG 把檢索變成一個可選動作，由模型判斷是否需要查、查什麼、結果夠不夠、要不要再查或換工具。它本質上是在檢索外面套了一層 plan-act-observe 迴圈，控制流從程式碼轉移到了模型。</p><h3>什麼時候值得</h3><p>值得引入的訊號是問題本身需要多跳：第一跳的答案決定第二跳查什麼，或者需要跨文件、跨系統核對。問題含糊到需要先澄清、答案需要呼叫資料庫或 API 時也一樣。反之，答案在單篇文件裡的 FAQ，加迴圈只會更慢更貴，而且更容易因為多輪改寫把原問題弄丟。</p><h3>成本按輪數乘</h3><p>每一輪都要重新讀入累積的上下文並呼叫一次模型，所以延遲大致是輪數乘以單輪成本，p95 抖動遠大於標準 RAG。成本還隨上下文變長而超線性上升，因為每輪都在重複處理前面的 observation。預算必須按會話設上限，否則一次多跳查詢能把整天的配額吃掉。</p><h3>工程上要有剎車</h3><p>必須顯式定義證據充分性判據、最大輪數、單輪工具配額和降級路徑，否則模型會反覆檢索同一件事。中間結論要寫到外部狀態而不是隻留在上下文裡，否則輪數一多原始目標就被擠出去。子查詢分解也要落成結構化列表，便於核對哪一條還沒答、哪一條已經重複查過，這些欄位本身也是覆盤依據。</p><h3>典型失敗</h3><p>常見的是迴圈檢索：換個措辭查同一個問題，結果一樣卻繼續查，白燒預算。另一種是過早收斂，第一輪拿到邊緣證據就下結論。還有上下文汙染：多輪返回的長文件把關鍵約束淹沒，模型開始基於錯誤摘要推理，越查越偏且越自信。這三種都要靠外部狀態記錄和步數預算兜住，不能指望模型自省。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>典型形態：query 改寫 → 檢索 → 判斷證據是否足夠 → 不足則再檢索/換工具 → 生成並引用。</li><li>適合：研究型問答、合規審查、跨文件對比、需要呼叫資料庫/API 的場景。</li><li>不適合：高頻低延遲的 FAQ、答案在單篇文件裡的簡單查詢——直接 RAG 更便宜更穩。</li><li>工程上要設步數上限、證據充分性判據和降級路徑，否則會陷入無限檢索。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="Agentic RAG 狀態機：plan 計劃 → act 調工具 → observe 觀察 → check 判定；預算夠才執行動作，證據不足且輪數未滿則迴環，證據夠或輪數已滿進入 answer 回答；子問題清單作為外部狀態"><title>Agentic RAG 狀態機：四態閉環 + 剎車</title><text x="8" y="21" class="ink" font-size="16" text-anchor="start" font-weight="600">Agentic RAG 狀態機：四態閉環 + 剎車</text><path d="M116,61 H184" class="line"/><polygon points="184,61 175,57 175,65" class="accent"/><text x="150" y="49" class="mute" font-size="14" text-anchor="middle">預算夠?</text><path d="M238,82 V114" class="line"/><polygon points="238,114 234,105 242,105" class="accent"/><path d="M184,135 H116" class="line"/><polygon points="116,135 125,131 125,139" class="accent"/><path d="M62,114 V82" class="dash"/><polygon points="62,82 58,91 66,91" class="accent"/><text x="76" y="103" class="mute" font-size="14" text-anchor="start">證據不足 ∧ 輪數&lt;max</text><path d="M62,156 V190" class="line"/><polygon points="62,190 58,181 66,181" class="accent"/><text x="76" y="178" class="mute" font-size="14" text-anchor="start">證據夠 ∨ 輪數=max</text><rect x="8" y="40" width="108" height="42" class="box"/><text x="62" y="66" class="ink" font-size="14" text-anchor="middle">plan 計劃</text><rect x="184" y="40" width="108" height="42" class="box"/><text x="238" y="66" class="ink" font-size="14" text-anchor="middle">act 調工具</text><rect x="184" y="114" width="108" height="42" class="box"/><text x="238" y="140" class="ink" font-size="14" text-anchor="middle">observe 觀察</text><rect x="8" y="114" width="108" height="42" class="box"/><text x="62" y="140" class="ink" font-size="14" text-anchor="middle">check 判定</text><rect x="8" y="190" width="108" height="40" class="box"/><rect x="8" y="190" width="4" height="40" class="accent"/><text x="62" y="215" class="ink" font-size="14" text-anchor="middle">answer 回答</text><rect x="304" y="40" width="88" height="68" class="dash"/><text x="348" y="66" class="ink" font-size="14" text-anchor="middle">外部狀態</text><text x="348" y="92" class="mute" font-size="14" text-anchor="middle">子問題清單</text><text x="392" y="246" class="mute" font-size="14" text-anchor="end">成本 ≈ 輪數 × 單輪成本</text></svg></div>
-<figcaption><b>Agentic RAG 狀態機：四態閉環 + 剎車。</b>把檢索流程寫成狀態機：plan 決定下一步動作，act 調工具，observe 收結果，check 判斷證據。check 迴環要求證據不足且輪數未滿；證據夠或輪數到頂就進 answer，寧可降級作答也不無限迴圈。每輪開始時先問預算夠不夠，子問題清單落盤成外部狀態，迴圈才可恢復、可審計。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="retrieval" data-q="t2q5" aria-labelledby="qviz-t2q5">
 <h2 id="qviz-t2q5" class="iv-label">互動演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>控制權交給模型</h3><p>標準 RAG 的流程是固定的：改寫、檢索一次、生成。Agentic RAG 把檢索變成一個可選動作，由模型判斷是否需要查、查什麼、結果夠不夠、要不要再查或換工具。它本質上是在檢索外面套了一層 plan-act-observe 迴圈，控制流從程式碼轉移到了模型。</p><h3>什麼時候值得</h3><p>值得引入的訊號是問題本身需要多跳：第一跳的答案決定第二跳查什麼，或者需要跨文件、跨系統核對。問題含糊到需要先澄清、答案需要呼叫資料庫或 API 時也一樣。反之，答案在單篇文件裡的 FAQ，加迴圈只會更慢更貴，而且更容易因為多輪改寫把原問題弄丟。</p><h3>成本按輪數乘</h3><p>每一輪都要重新讀入累積的上下文並呼叫一次模型，所以延遲大致是輪數乘以單輪成本，p95 抖動遠大於標準 RAG。成本還隨上下文變長而超線性上升，因為每輪都在重複處理前面的 observation。預算必須按會話設上限，否則一次多跳查詢能把整天的配額吃掉。</p><h3>工程上要有剎車</h3><p>必須顯式定義證據充分性判據、最大輪數、單輪工具配額和降級路徑，否則模型會反覆檢索同一件事。中間結論要寫到外部狀態而不是隻留在上下文裡，否則輪數一多原始目標就被擠出去。子查詢分解也要落成結構化列表，便於核對哪一條還沒答、哪一條已經重複查過，這些欄位本身也是覆盤依據。</p><h3>典型失敗</h3><p>常見的是迴圈檢索：換個措辭查同一個問題，結果一樣卻繼續查，白燒預算。另一種是過早收斂，第一輪拿到邊緣證據就下結論。還有上下文汙染：多輪返回的長文件把關鍵約束淹沒，模型開始基於錯誤摘要推理，越查越偏且越自信。這三種都要靠外部狀態記錄和步數預算兜住，不能指望模型自省。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>典型形態：query 改寫 → 檢索 → 判斷證據是否足夠 → 不足則再檢索/換工具 → 生成並引用。</li><li>適合：研究型問答、合規審查、跨文件對比、需要呼叫資料庫/API 的場景。</li><li>不適合：高頻低延遲的 FAQ、答案在單篇文件裡的簡單查詢——直接 RAG 更便宜更穩。</li><li>工程上要設步數上限、證據充分性判據和降級路徑，否則會陷入無限檢索。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="Agentic RAG 狀態機：plan 計劃 → act 調工具 → observe 觀察 → check 判定；預算夠才執行動作，證據不足且輪數未滿則迴環，證據夠或輪數已滿進入 answer 回答；子問題清單作為外部狀態"><title>Agentic RAG 狀態機：四態閉環 + 剎車</title><text x="8" y="21" class="ink" font-size="16" text-anchor="start" font-weight="600">Agentic RAG 狀態機：四態閉環 + 剎車</text><path d="M116,61 H184" class="line"/><polygon points="184,61 175,57 175,65" class="accent"/><text x="150" y="49" class="mute" font-size="14" text-anchor="middle">預算夠?</text><path d="M238,82 V114" class="line"/><polygon points="238,114 234,105 242,105" class="accent"/><path d="M184,135 H116" class="line"/><polygon points="116,135 125,131 125,139" class="accent"/><path d="M62,114 V82" class="dash"/><polygon points="62,82 58,91 66,91" class="accent"/><text x="76" y="103" class="mute" font-size="14" text-anchor="start">證據不足 ∧ 輪數&lt;max</text><path d="M62,156 V190" class="line"/><polygon points="62,190 58,181 66,181" class="accent"/><text x="76" y="178" class="mute" font-size="14" text-anchor="start">證據夠 ∨ 輪數=max</text><rect x="8" y="40" width="108" height="42" class="box"/><text x="62" y="66" class="ink" font-size="14" text-anchor="middle">plan 計劃</text><rect x="184" y="40" width="108" height="42" class="box"/><text x="238" y="66" class="ink" font-size="14" text-anchor="middle">act 調工具</text><rect x="184" y="114" width="108" height="42" class="box"/><text x="238" y="140" class="ink" font-size="14" text-anchor="middle">observe 觀察</text><rect x="8" y="114" width="108" height="42" class="box"/><text x="62" y="140" class="ink" font-size="14" text-anchor="middle">check 判定</text><rect x="8" y="190" width="108" height="40" class="box"/><rect x="8" y="190" width="4" height="40" class="accent"/><text x="62" y="215" class="ink" font-size="14" text-anchor="middle">answer 回答</text><rect x="304" y="40" width="88" height="68" class="dash"/><text x="348" y="66" class="ink" font-size="14" text-anchor="middle">外部狀態</text><text x="348" y="92" class="mute" font-size="14" text-anchor="middle">子問題清單</text><text x="392" y="246" class="mute" font-size="14" text-anchor="end">成本 ≈ 輪數 × 單輪成本</text></svg></div>
+<figcaption><b>Agentic RAG 狀態機：四態閉環 + 剎車。</b>把檢索流程寫成狀態機：plan 決定下一步動作，act 調工具，observe 收結果，check 判斷證據。check 迴環要求證據不足且輪數未滿；證據夠或輪數到頂就進 answer，寧可降級作答也不無限迴圈。每輪開始時先問預算夠不夠，子問題清單落盤成外部狀態，迴圈才可恢復、可審計。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎麼判斷證據已經夠了？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先把問題拆成待答子問題，再逐條對映到檢索片段。有子問題沒有任何片段支援就繼續查，全覆蓋才進入生成，對映表本身也是可檢查的日誌。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼它的延遲抖動特別大？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">輪數不固定，每輪上下文長度也不同。一次多跳查詢可能三輪也可能十輪，p95 由長尾決定，平均延遲幾乎沒有參考價值，容量規劃要按長尾算。</p></div></details></li><li><p class="iv-follow-q"><strong>多跳問題怎麼分解？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先抽實體和關係，拆成有依賴的子查詢；前一跳的答案作為下一跳的檢索條件，而不是一次並行發出去，否則第二跳會缺關鍵約束，查到的都是泛泛資料。</p></div></details></li></ol></section>
 
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

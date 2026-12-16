@@ -8,9 +8,9 @@
 <meta name="description" content="估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。", "acceptedAnswer": {"@type": "Answer", "text": "70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。"}}]}</script></head>
@@ -49,14 +49,24 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。</p></div></details>
+
+<section class="qviz" data-kind="quant" data-q="t1q7" aria-labelledby="qviz-t1q7">
+<h2 id="qviz-t1q7" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改上下文，看不同精度下的权重 + KV 显存。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先算权重再算 KV</h3><p>权重是固定项，按参数量乘 dtype 字节直接得到；KV 是可变项，等于每 token 字节乘并发乘序列长度。规划时先减掉权重和框架开销，剩下的才是 KV 预算，再用它反推能支持的最大上下文与并发组合。先算 KV 再算卡数，顺序反了就会反复返工。</p><h3>并行会改变每一项</h3><p>TP 把权重按矩阵切到各卡，每卡约 1/TP，但 KV 按头切，KV 头数少于 TP 度时只能复制，显存不会按比例下降。embedding 和 lm_head 在词表大时也是大头，tied embedding 能省一份；核算要按卡而不是按模型总量。忽略复制，就会出现“加了卡反而没多装”的怪现象。</p><h3>余量不是可选项</h3><p>CUDA context、NCCL buffer、kernel workspace、分页块的碎片都要占显存，通常按总量留出固定比例；把 gpu_memory_utilization 设到极限，反而会在长请求到来时 OOM。余量的意义是吸收流量方差，不是浪费，留得太紧会把容量问题推迟到最坏时刻爆发。</p><h3>算例往哪个方向走</h3><p>70B bf16 权重约 140 GB，两张 80 GB 卡只剩二十几 GB 给 KV、激活和余量，短上下文单条能跑，32k 一条就要十 GB，并发几乎没有空间。要支持长上下文或并发，就得三到四张卡，或者把 KV 量化、换更小的模型。这张账要在选卡之前算，而不是上线后再补。</p><h3>失败模式</h3><p>只按权重估容量，上线后被长请求打爆；按平均长度而不是 p99 长度规划；加了 TP 却发现 KV 头被复制，显存没降；忘记激活峰值，prefill 一段长 prompt 时瞬间 OOM。这些错误的共同点是用了平均值，而显存约束由最坏情况决定。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>权重：70e9 × 2 B = 140 GB；INT8 减半、INT4 约 35 GB。</li><li>KV：2 × 80 层 × 8 KV 头 × 128 × 2 B = 320 KB/token；32k × 32 并发 ≈ 320 GB——通常先卡在 KV 上；单条 32k 的总显存约 170 GB（权重 140 + KV 10 + 激活/余量 20），已经超过 2×80 GB。</li><li>激活：prefill 时约 batch × seq × hidden × 层数 × 几倍，FlashAttention 后大幅下降。</li><li>框架开销：CUDA context、NCCL buffer、碎片，按 5–10% 预留，否则会出现“算着够却 OOM”。</li></ul><pre><code>总显存 ≈ 权重 + KV×并发 + 激活峰值 + 10% 余量
 140 GB + 10 GB×B + ~20 GB</code></pre></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="70B 模型单条 32k 请求的显存预算与 2 张 80GB 卡上限"><title>170 GB 的单条账，160 GB 的卡</title>
 <text x="10" y="26" class="ink" font-size="16" text-anchor="start" font-weight="700">单条 32k 请求：≈ 170 GB</text>
 <rect x="56" y="58" width="238" height="32" class="accent" opacity="0.5"/>
@@ -79,15 +89,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>170 GB 的单条账，160 GB 的卡。</b>70B bf16 权重 140 GB，32k 上下文每条约 10 GB KV，加激活与框架余量约 20 GB，单条就到 170 GB；两张 80 GB 只够短上下文，长上下文或并发要 3–4 张卡或 KV 量化。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="memory" data-q="t1q7" aria-labelledby="qviz-t1q7">
-<h2 id="qviz-t1q7" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改参数量与 batch，对比全量、LoRA、QLoRA 显存。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 KV 往往比权重先成为瓶颈？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">权重是常数，KV 随并发和长度线性增长；一旦开始接流量，KV 会持续逼近上限，而权重不会变，所以容量规划的实际约束通常是 KV。</p></div></details></li><li><p class="iv-follow-q"><strong>TP=16 时 8 个 KV 头会怎样？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">头数不够分，多出来的卡只能复制同一份 KV，每卡显存不降，相对收益变差；这时要么减 TP，要么换 KV 头更多的模型，这也是很多部署报告里显存对不上的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>余量留多少合适？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按框架和碎片实测，通常留固定比例并压测最坏长度；余量太小会在长请求上 OOM，太大则会浪费本可服务的并发，宁可保守一点。</p></div></details></li></ol></section>
 
@@ -125,7 +126,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

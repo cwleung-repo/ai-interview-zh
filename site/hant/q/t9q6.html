@@ -8,9 +8,9 @@
 <meta name="description" content="實現一個令牌桶限流器，然後讓它分散式化。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現一個令牌桶限流器，然後讓它分散式化。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現一個令牌桶限流器，然後讓它分散式化。", "acceptedAnswer": {"@type": "Answer", "text": "令牌桶：桶容量 C，按速率 r 補充令牌，請求取 1 個令牌，取不到就拒絕或排隊。分散式版把桶狀態放 Redis，用 Lua 指令碼原子地“按時間差補桶 + 扣減”，避免併發競態。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t9)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t9)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -49,6 +49,16 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>令牌桶：桶容量 C，按速率 r 補充令牌，請求取 1 個令牌，取不到就拒絕或排隊。分散式版把桶狀態放 Redis，用 Lua 指令碼原子地“按時間差補桶 + 扣減”，避免併發競態。</p></div></details>
+
+<section class="qviz qviz-probe" data-kind="probe" data-q="t9q6" aria-labelledby="qviz-t9q6">
+<h2 id="qviz-t9q6" class="iv-label">互動演示</h2>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>單機演算法</h3><p>桶容量 C，按速率 r 每秒補令牌，實際按時間差補而不是起定時器；請求取 cost 個令牌，夠就放行，不夠就拒絕或排隊。容量與速率分離，所以允許短時突發，這正是它比固定視窗計數更好的地方，視窗演算法在邊界會放過雙倍流量。補充量按單調時鐘算差值，不受系統時間調整影響。</p><h3>分散式實現</h3><p>把 tokens 與 last_ts 放同一個 Redis hash，用 Lua 指令碼一次完成按 <code>now - last_ts</code> 補桶、取 min(C, tokens)、扣減、寫回。指令碼在 Redis 內單執行緒執行，天然原子，避免讀改寫競態，也避免為了加鎖再多一次往返。</p><h3>時間與失敗</h3><p>時間必須在指令碼里取 <code>redis.call(&#x27;TIME&#x27;)</code>，用客戶端時間會因時鐘漂移多補或少補令牌。key 要設 TTL 防洩漏；Redis 不可用時明確選 fail-open 放行保可用，還是 fail-closed 拒絕保後端，兩種行為不能混著來，否則限流形同隨機。</p><h3>多級與成本</h3><p>三層桶各自獨立：全域性、租戶、單使用者，任一超限即拒絕並返回 <code>Retry-After</code>。對 LLM 來說 cost 應該是 token 數而不是請求數，否則一個超長上下文和一次短問答同等計價，限額形同虛設，成本卻全壓在長請求上。成本權重讓不同介面共用一個桶，卻按實際開銷計費，短請求不會被長請求擠死。</p><h3>其他演算法與坑</h3><p>漏桶把請求排隊勻速流出，平滑但不允許突發；滑動視窗日誌精確但要存每次請求，記憶體隨 QPS 增長。熱點租戶的桶 key 會成為 Redis 單點，可以本地預取一小批令牌減少往返，代價是精度略降、故障時可能多放一點流量。本地預取要設上限，否則 Redis 故障時會成倍放大突發流量。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>允許突發：桶裡有積累的令牌時可以短時超速。</li><li>Redis 實現：key 存 tokens 與 last_ts，Lua 裡計算 elapsed×rate，min(C, tokens+…) 後扣減並設過期。</li><li>多級限流：租戶、使用者、全域性；用不同 key 字首。</li><li>時鐘漂移用 Redis TIME（指令碼內取）而不是客戶端時間；key 設 TTL；失敗時按 fail-open 或 fail-closed 策略決定。</li></ul><pre><code>-- KEYS[1]=bucket, ARGV: rate, cap, cost
@@ -64,20 +74,11 @@ redis.call(&#x27;EXPIRE&#x27;, KEYS[1], 3600)
 return 1</code></pre></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="令牌桶的兩條約束" preserveAspectRatio="xMidYMid meet"><title>令牌桶的兩條約束</title><rect x="92" y="24" width="112" height="22" rx="2" class="box"/><text x="99" y="40" font-size="16" class="ink" font-weight="700">補充 r / 秒</text><line x1="108" y1="50" x2="108" y2="62" class="dash"/><line x1="140" y1="50" x2="140" y2="62" class="dash"/><line x1="172" y1="50" x2="172" y2="62" class="dash"/><path d="M92,64 L92,178 L210,178 L210,64" class="line"/><line x1="88" y1="64" x2="214" y2="64" class="line"/><text x="216" y="72" font-size="14" class="ink">C</text><circle cx="114" cy="86" r="7" class="accent"/><circle cx="138" cy="86" r="7" class="accent"/><circle cx="162" cy="86" r="7" class="accent"/><circle cx="186" cy="86" r="7" class="accent"/><circle cx="114" cy="110" r="7" class="accent"/><circle cx="138" cy="110" r="7" class="accent"/><circle cx="162" cy="110" r="7" class="accent"/><circle cx="186" cy="110" r="7" class="accent"/><circle cx="114" cy="134" r="7" class="accent"/><circle cx="138" cy="134" r="7" class="accent"/><circle cx="162" cy="134" r="7" class="accent"/><circle cx="186" cy="134" r="7" class="accent"/><circle cx="114" cy="158" r="7" class="accent"/><circle cx="138" cy="158" r="7" class="accent"/><circle cx="162" cy="158" r="7" class="accent"/><line x1="20" y1="132" x2="88" y2="132" class="line"/><polygon points="88,132 83.0,134.8 83.0,129.2" class="ink"/><text x="16" y="122" font-size="14" class="ink">請求 cost</text><text x="16" y="214" font-size="14" class="red">不足 → 429 / 排隊</text><line x1="224" y1="180" x2="384" y2="180" class="line"/><line x1="224" y1="58" x2="224" y2="180" class="line"/><text x="228" y="50" font-size="14" class="mute">令牌數</text><line x1="224" y1="72" x2="384" y2="72" class="dash"/><text x="368" y="66" font-size="14" class="mute">C</text><path d="M230,166 L270,120 L270,146 L312,96 L312,122 L350,72 L350,100 L380,84" class="line"/><circle cx="270" cy="120" r="3" class="accent"/><circle cx="312" cy="96" r="3" class="accent"/><circle cx="350" cy="72" r="3" class="accent"/><text x="286" y="151" font-size="14" class="mute">突發</text><text x="240" y="132" font-size="14" class="mute">r</text><text x="336" y="198" font-size="14" class="mute">時間 →</text></svg></div>
 <figcaption><b>令牌桶的兩條約束。</b>桶容量 C 決定一次能放多少突發，補充速率 r 決定長期平均；分散式版把 tokens 與 last_ts 放進一個 Redis hash，在 Lua 內取 TIME() 原子補桶、扣減並設 TTL。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="rate" data-q="t9q6" aria-labelledby="qviz-t9q6">
-<h2 id="qviz-t9q6" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改補充速率與桶容量，看令牌桶的突發。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>令牌桶和漏桶的區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">令牌桶按速率積累令牌、允許突發；漏桶把請求排隊後以固定速率流出，輸出恆定但沒有突發能力。漏桶更適合保護本身扛不住突發流量的下游服務。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 Lua 指令碼能保證原子性？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Redis 執行指令碼時單執行緒且不處理其他命令，指令碼內的讀改寫不會被插入；限流邏輯必須放指令碼里也是這個原因，兩次往返之間本來就會產生競態。</p></div></details></li><li><p class="iv-follow-q"><strong>LLM 場景為什麼按 token 計而不是按請求計？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">單請求成本差異可達幾個數量級，按請求計數會讓長上下文使用者免費佔滿預算；按 token 扣桶才和真實成本對齊，也自然限制了超長上下文請求。</p></div></details></li></ol></section>
 
@@ -114,7 +115,7 @@ return 1</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

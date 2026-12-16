@@ -8,9 +8,9 @@
 <meta name="description" content="什麼能讓 agent 迴圈正確終止？如何限制成本和步數？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼能讓 agent 迴圈正確終止？如何限制成本和步數？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼能讓 agent 迴圈正確終止？如何限制成本和步數？", "acceptedAnswer": {"@type": "Answer", "text": "終止條件要顯式：任務完成訊號（模型輸出 final answer）、達到最大步數、預算耗盡、連續無進展、或觸發人工升級。成本控制靠步數上限 + token 預算 + 工具呼叫配額 + 超時，並在每一步檢查是否還值得繼續。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t3)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t3)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -49,25 +49,26 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>終止條件要顯式：任務完成訊號（模型輸出 final answer）、達到最大步數、預算耗盡、連續無進展、或觸發人工升級。成本控制靠步數上限 + token 預算 + 工具呼叫配額 + 超時，並在每一步檢查是否還值得繼續。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>顯式結束狀態</h3><p>迴圈必須有明確的完成訊號：模型輸出最終答案並宣告任務結束，而不是靠它自然停下來。完成判據要對照子任務清單，未覆蓋就不許結束。沒有顯式 final 狀態時，迴圈容易在繼續檢索與自問自答之間打轉，或停在沒有完整答案的地方；步數/時間上限能停住迴圈，但不能替代 final 狀態與完成判據。日誌裡要能看出是卡住還是還在思考，否則覆盤時只能整段重跑。</p><h3>硬上限</h3><p>步數、token 預算、單工具呼叫配額、牆鍾時間四類上限都要設，任一觸發即終止並返回部分結果。上限要按任務型別分檔，長程任務和問答的合理值差一個量級。觸發時要記錄原因，便於區分是任務太難還是迴圈出了 bug，這兩者的修法完全不同，所以終止日誌要帶分類標籤。</p><h3>無進展檢測</h3><p>比較連續幾步的動作與觀察指紋，重複就停；也可以讓模型自評這一步是否推進了某個子目標。計劃文字反覆改寫但結論不變，同樣是停滯訊號。檢測到停滯時應該換策略或升級人工，而不是繼續加步數，那樣只是把同樣的失敗重複更多次，預算也白白燒掉，卻沒有任何產出。</p><h3>預算按會話算</h3><p>按單次模型呼叫計額會被重試與子呼叫繞過：一次使用者請求可以觸發多輪子呼叫，每輪都合規但總額爆掉。做法是會話級總額加單請求上限，子任務再預留配額。超額時降級到更便宜的模型或直接返回已有結果，而不是硬跑到一半被切斷，留下不可用的中間狀態，使用者看到的是半截任務。</p><h3>提前終止也要防</h3><p>另一類故障是過早收斂：模型沒查完就宣佈完成，或者拿不到資料就編一個答案。這需要完成判據和缺資訊時輸出部分結果加待辦的明確話術。終止原因要分類統計，才能看出是能力問題還是提示問題。否則每次覆盤都只能得出再調調提示，根因永遠定位不到，同類故障會在不同任務上反覆出現。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>沒有顯式 final 狀態的迴圈一定會出現“自問自答到死”。</li><li>無進展檢測：比較連續幾步的 observation 雜湊/計劃文字，重複即停。</li><li>預算按會話分配，而不是按請求——否則重試會繞過上限。</li><li>記錄終止原因，用於分析是模型能力問題還是工具/提示問題。</li></ul></div></details>
-</section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四類預算共用 0 到各自上限的刻度，任一觸頂即停並返回部分結果與原因；觸頂不等於完成判據"><title>四類預算，觸頂即停</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">四類預算，觸頂即停</text><text x="232" y="54" class="ink" font-size="14" text-anchor="middle">任一觸頂</text><line x1="88" y1="60" x2="88" y2="168" class="line"/><rect x="233" y="60" width="2" height="108" class="accent"/><rect x="88" y="64" width="144" height="16" class="dash"/><rect x="88" y="64" width="79" height="16" class="mute"/><rect x="88" y="92" width="144" height="16" class="dash"/><rect x="88" y="92" width="58" height="16" class="mute"/><rect x="88" y="120" width="144" height="16" class="dash"/><rect x="88" y="120" width="115" height="16" class="mute"/><rect x="88" y="148" width="144" height="16" class="dash"/><rect x="88" y="148" width="144" height="16" class="red"/><text x="80" y="76" class="ink" font-size="14" text-anchor="end">步數</text><text x="80" y="104" class="ink" font-size="14" text-anchor="end">token</text><text x="80" y="132" class="ink" font-size="14" text-anchor="end">單工具</text><text x="80" y="160" class="ink" font-size="14" text-anchor="end">牆鍾</text><line x1="235" y1="84" x2="258" y2="84" class="line"/><polygon points="258,84 252,81 252,87" class="ink"/><rect x="264" y="60" width="120" height="48" class="box"/><text x="272" y="88" class="ink" font-size="14">部分結果 + 原因</text><text x="264" y="130" class="ink" font-size="14" font-weight="600">觸頂 ≠ 完成判據</text><text x="88" y="182" class="mute" font-size="14" text-anchor="middle">0</text><text x="232" y="182" class="mute" font-size="14" text-anchor="end">各自上限</text></svg></div>
-<figcaption><b>四類預算，觸頂即停。</b>任一預算觸頂即終止；final 狀態與完成判據單獨存在。步數、token、單工具配額、牆鍾四類上限任一觸發就終止並返回部分結果，且要按任務型別分檔。硬上限能停住迴圈，但不能替代顯式 final 與完成判據；無進展檢測與過早收斂是另一側的兩個故障。</figcaption>
-</figure>
-
-<section class="qviz" data-kind="agent" data-q="t3q8" aria-labelledby="qviz-t3q8">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t3q8" aria-labelledby="qviz-t3q8">
 <h2 id="qviz-t3q8" class="iv-label">互動演示</h2>
-<p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>顯式結束狀態</h3><p>迴圈必須有明確的完成訊號：模型輸出最終答案並宣告任務結束，而不是靠它自然停下來。完成判據要對照子任務清單，未覆蓋就不許結束。沒有顯式 final 狀態時，迴圈容易在繼續檢索與自問自答之間打轉，或停在沒有完整答案的地方；步數/時間上限能停住迴圈，但不能替代 final 狀態與完成判據。日誌裡要能看出是卡住還是還在思考，否則覆盤時只能整段重跑。</p><h3>硬上限</h3><p>步數、token 預算、單工具呼叫配額、牆鍾時間四類上限都要設，任一觸發即終止並返回部分結果。上限要按任務型別分檔，長程任務和問答的合理值差一個量級。觸發時要記錄原因，便於區分是任務太難還是迴圈出了 bug，這兩者的修法完全不同，所以終止日誌要帶分類標籤。</p><h3>無進展檢測</h3><p>比較連續幾步的動作與觀察指紋，重複就停；也可以讓模型自評這一步是否推進了某個子目標。計劃文字反覆改寫但結論不變，同樣是停滯訊號。檢測到停滯時應該換策略或升級人工，而不是繼續加步數，那樣只是把同樣的失敗重複更多次，預算也白白燒掉，卻沒有任何產出。</p><h3>預算按會話算</h3><p>按單次模型呼叫計額會被重試與子呼叫繞過：一次使用者請求可以觸發多輪子呼叫，每輪都合規但總額爆掉。做法是會話級總額加單請求上限，子任務再預留配額。超額時降級到更便宜的模型或直接返回已有結果，而不是硬跑到一半被切斷，留下不可用的中間狀態，使用者看到的是半截任務。</p><h3>提前終止也要防</h3><p>另一類故障是過早收斂：模型沒查完就宣佈完成，或者拿不到資料就編一個答案。這需要完成判據和缺資訊時輸出部分結果加待辦的明確話術。終止原因要分類統計，才能看出是能力問題還是提示問題。否則每次覆盤都只能得出再調調提示，根因永遠定位不到，同類故障會在不同任務上反覆出現。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>沒有顯式 final 狀態的迴圈一定會出現“自問自答到死”。</li><li>無進展檢測：比較連續幾步的 observation 雜湊/計劃文字，重複即停。</li><li>預算按會話分配，而不是按請求——否則重試會繞過上限。</li><li>記錄終止原因，用於分析是模型能力問題還是工具/提示問題。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四類預算共用 0 到各自上限的刻度，任一觸頂即停並返回部分結果與原因；觸頂不等於完成判據"><title>四類預算，觸頂即停</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">四類預算，觸頂即停</text><text x="232" y="54" class="ink" font-size="14" text-anchor="middle">任一觸頂</text><line x1="88" y1="60" x2="88" y2="168" class="line"/><rect x="233" y="60" width="2" height="108" class="accent"/><rect x="88" y="64" width="144" height="16" class="dash"/><rect x="88" y="64" width="79" height="16" class="mute"/><rect x="88" y="92" width="144" height="16" class="dash"/><rect x="88" y="92" width="58" height="16" class="mute"/><rect x="88" y="120" width="144" height="16" class="dash"/><rect x="88" y="120" width="115" height="16" class="mute"/><rect x="88" y="148" width="144" height="16" class="dash"/><rect x="88" y="148" width="144" height="16" class="red"/><text x="80" y="76" class="ink" font-size="14" text-anchor="end">步數</text><text x="80" y="104" class="ink" font-size="14" text-anchor="end">token</text><text x="80" y="132" class="ink" font-size="14" text-anchor="end">單工具</text><text x="80" y="160" class="ink" font-size="14" text-anchor="end">牆鍾</text><line x1="235" y1="84" x2="258" y2="84" class="line"/><polygon points="258,84 252,81 252,87" class="ink"/><rect x="264" y="60" width="120" height="48" class="box"/><text x="272" y="88" class="ink" font-size="14">部分結果 + 原因</text><text x="264" y="130" class="ink" font-size="14" font-weight="600">觸頂 ≠ 完成判據</text><text x="88" y="182" class="mute" font-size="14" text-anchor="middle">0</text><text x="232" y="182" class="mute" font-size="14" text-anchor="end">各自上限</text></svg></div>
+<figcaption><b>四類預算，觸頂即停。</b>任一預算觸頂即終止；final 狀態與完成判據單獨存在。步數、token、單工具配額、牆鍾四類上限任一觸發就終止並返回部分結果，且要按任務型別分檔。硬上限能停住迴圈，但不能替代顯式 final 與完成判據；無進展檢測與過早收斂是另一側的兩個故障。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎麼檢測沒有進展？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">比較連續步驟的動作與觀察指紋，重複即停；也可讓模型逐條宣告這一步推進了哪個子目標，無對應就判停滯，比看文字長度可靠得多。</p></div></details></li><li><p class="iv-follow-q"><strong>預算按請求還是按會話？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會話級才能防重試繞過，單請求上限保證公平。兩者結合，子任務再預留配額，超限時降級或返回部分結果，而不是直接報錯把中間狀態丟掉。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼防提前宣佈完成？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">完成判據對照子任務清單逐條打勾，缺證據時輸出部分結果與待辦，而不是給一個看似完整的答案。這個清單要外部化，不能靠模型自述。</p></div></details></li></ol></section>
 
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

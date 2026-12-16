@@ -8,9 +8,9 @@
 <meta name="description" content="做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为一个 70B 模型每秒能产生多少 token？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为一个 70B 模型每秒能产生多少 token？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为一个 70B 模型每秒能产生多少 token？", "acceptedAnswer": {"@type": "Answer", "text": "batch=1 的 decode 是纯带宽题：每 token 要把 140 GB 权重读一遍，H100 的 3.35 TB/s 理论极限约 24 token/s，实际 15–20 token/s。算力根本不是瓶颈——这也说明为什么量化能近乎线性提速。"}}]}</script></head>
@@ -49,14 +49,24 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>batch=1 的 decode 是纯带宽题：每 token 要把 140 GB 权重读一遍，H100 的 3.35 TB/s 理论极限约 24 token/s，实际 15–20 token/s。算力根本不是瓶颈——这也说明为什么量化能近乎线性提速。</p></div></details>
+
+<section class="qviz" data-kind="roofline" data-q="t1q9" aria-labelledby="qviz-t1q9">
+<h2 id="qviz-t1q9" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改 batch 与上下文，看 token/s 被带宽还是算力卡住。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>带宽除法</h3><p>batch=1 时每生成一个 token 要把全部权重从 HBM 读一遍，bf16 下字节数就是参数量的两倍，所以 tok/s 约等于带宽除以模型字节数。算力在这个场景几乎全程闲置，换更强的算力卡帮助有限。带宽才是这个场景的硬上限，任何算力优化都改不了这条除法。</p><h3>实际为什么打折</h3><p>除了权重，每步还要读 KV 和做 attention，kernel launch 与 GEMV 的低 SM 占用也会拉低效率；实测通常比理论上限低一截。序列越长，KV 读取占比越高，tok/s 越差，这也是长上下文对话变慢的直接原因。优化时要分别测权重读取和 KV 读取的占比。</p><h3>量化为什么近乎线性</h3><p>字节数减半，理论上限就翻倍，因为瓶颈是读而不是算；但反量化本身要花指令，kernel 也可能走非最优路径，实测收益通常小于理论值。INT4 还要看是否支持融合反量化，否则收益会被额外访存吃掉。所以量化选型要看 kernel 实现，而不只看位宽。</p><h3>batch 增大后转向</h3><p>batch 变大，权重读取被摊薄，每步算力需求线性上升，算术强度随之提高，直到越过 roofline 拐点变成算力受限。拐点之后再加 batch，每 token 时间上升，单位时间产出不再增长，只增延迟。找拐点的办法是扫 batch 画吞吐-延迟曲线，而不是拍一个数。</p><h3>失败模式</h3><p>用 batch=1 的 tok/s 推断生产吞吐，往往差一个数量级；把首 token 时间算进 tok/s，数字虚高；忽略 KV 长度，用短上下文的结果代表长上下文；以及没关掉后台任务，GPU 被别的进程占着带宽。这些错误的共同点是拿单点数据外推到整条曲线。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>roofline：bf16 每参数读 2 字节、算 2 FLOP，算术强度 ≈ 1 FLOP/Byte，远低于 H100 拐点 ~295，所以性能 = 带宽 / 字节数。</li><li>加上 KV 读取和 kernel 开销，实测通常再打 20–30% 折扣。</li><li>若权重量化到 INT8，字节减半，理论上限翻倍到 ~48 token/s；INT4 约 ~96 token/s。</li><li>batch 增大后逐渐转为算力受限，roofline 的点会向右移动。</li></ul><pre><code>tokens/s ≈ HBM_BW / model_bytes
 = 3.35e12 / 1.4e11 ≈ 24 tok/s (70B bf16)</code></pre></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="H100 batch=1 的带宽除法与 bf16、INT8、INT4 上限"><title>一次 token 一遍权重</title>
 <text x="10" y="22" class="ink" font-size="16" text-anchor="start" font-weight="700">batch=1：读一遍 140 GB，出一个 token</text>
 <rect x="10" y="34" width="308" height="36" class="box"/>
@@ -77,15 +87,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>一次 token 一遍权重。</b>batch=1 的 decode 是纯带宽题：每 token 要把 140 GB 权重读一遍，3.35 TB/s 理论上限约 24 tok/s；权重量化让字节减半，上限随之翻倍。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="roofline" data-q="t1q9" aria-labelledby="qviz-t1q9">
-<h2 id="qviz-t1q9" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改 batch 与上下文，看 token/s 被带宽还是算力卡住。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>换更贵的算力卡为什么帮助不大？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">batch=1 的 decode 是带宽受限，算力大量闲置；只有带宽同步提升才有用，算力翻倍但带宽不变，tok/s 几乎不变。</p></div></details></li><li><p class="iv-follow-q"><strong>上下文变长为什么 tok/s 下降？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每步除了权重还要读全部历史 KV，序列越长读取量越大；KV 压缩和量化能直接缓解，这也是 GQA 在长上下文下更有价值的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>什么时候 decode 会变成算力受限？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">batch 大到每步的矩阵乘足以填满 SM 时，算术强度越过 roofline 拐点；具体 batch 取决于模型大小、量化和 GPU 的算力带宽比。</p></div></details></li></ol></section>
 
@@ -123,7 +124,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

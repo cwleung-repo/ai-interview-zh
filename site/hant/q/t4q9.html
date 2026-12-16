@@ -8,9 +8,9 @@
 <meta name="description" content="什麼是 RLVR(可驗證獎勵的 RL)？它在哪些方面優於學習式獎勵模型？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是 RLVR(可驗證獎勵的 RL)？它在哪些方面優於學習式獎勵模型？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是 RLVR(可驗證獎勵的 RL)？它在哪些方面優於學習式獎勵模型？", "acceptedAnswer": {"@type": "Answer", "text": "RLVR 用可程式化驗證的獎勵（數學答案對錯、程式碼單測透過、格式合法）替代學出來的獎勵模型，訊號客觀、不可作弊、可大規模生成。它在數學、程式碼、工具呼叫等有明確判定器的任務上顯著優於獎勵模型，但對開放性寫作、主觀品質無能為力。"}}]}</script></head>
@@ -49,13 +49,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>RLVR 用可程式化驗證的獎勵（數學答案對錯、程式碼單測透過、格式合法）替代學出來的獎勵模型，訊號客觀、不可作弊、可大規模生成。它在數學、程式碼、工具呼叫等有明確判定器的任務上顯著優於獎勵模型，但對開放性寫作、主觀品質無能為力。</p></div></details>
+
+<section class="qviz" data-kind="grpo" data-q="t4q9" aria-labelledby="qviz-t4q9">
+<h2 id="qviz-t4q9" class="iv-label">互動演示</h2>
+<p class="qviz-sub">重取樣一組回答，看組均值、std 與優勢。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>獎勵從哪來</h3><p>RLVR 的獎勵由程式判定：數學比對最終答案、程式碼跑單測、SQL 比對執行結果、格式用解析器校驗。判定器可重複、可大規模生成，資料成本遠低於人工偏好標註，也不存在標註者口味漂移，但覆蓋不到的能力訓練訊號就是零。所以獎勵設計要先問一句：判定器能否穩定復現同一個結論。不能復現的判定器只會讓訓練訊號變成噪聲。</p><h3>正確性與格式</h3><p>常見做法是獎勵相加：正確性給主分，格式給少量分，並區分「可解析」與「好看」，前者是硬性要求，後者容易變成審美偏好。格式分太高會誘導模型輸出格式完美的廢話，太低則答案無法被解析、判定器拿不到訊號，配比要用取樣統計來調。先小規模試跑，看獎勵分佈是否分層。正確性判定要覆蓋多種等價寫法，否則模型會去猜標準答案的格式。</p><h3>稀疏與課程</h3><p>難題上整組取樣全錯時優勢為零，等於白算；所以要按當前透過率篩題，保持「有對有錯」的難度區間，或用拒絕取樣把透過的軌跡轉成 SFT 資料做冷啟動。難度是動態的，同一題庫訓到後期會整體變簡單，要持續換題。課程不必手工設計，按當前 pass rate 排序取中間難度即可。保留一部分簡單題能穩住格式與長度，避免後期全變難題導致熵塌。</p><h3>判定器的漏洞</h3><p>獎勵一旦接上判定器，模型就會攻擊判定器：答案提取正則的漏洞、單測覆蓋不足、等價形式判錯。要像對待安全邊界一樣對判定器做對抗測試，並定期換題、換測試用例，正式訓練前先用強模型試著作弊一遍。答案級判定器分不出猜中與推理；要另加過程獎勵模型或對中間步驟做單測，只做答案校驗就必須承認這條漏洞。對抗測試應作為釋出門禁的一部分，隨題庫一起版本化。</p><h3>能力邊界</h3><p>開放寫作、主觀有用性、多輪對話體驗無法用規則判定，硬套 RLVR 只會最佳化到格式與長度，所以規則獎勵適合做底座而不是最終目標。這類目標仍需偏好資料或模型評判，且必須保留人工抽檢作為兜底。可以先用模型評判粗篩，再由人工複核邊界樣本，成本可控。關鍵是評判標準寫成可觀察的條目，而不是「寫得好」。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>獎勵 = 規則/執行結果，不需要人工標註偏好對，成本極低。</li><li>天然抗獎勵駭客（答案對就是對），但會誘導模型鑽規則空子（如只輸出格式正確的廢話）。</li><li>適合：競賽數學、程式碼生成、SQL 執行、結構化抽取、agent 任務成功與否。</li><li>侷限：獎勵稀疏（全錯時無梯度），需要課程學習/難度篩選；開放任務仍需人類或模型評判。</li></ul></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RLVR：題目取樣 G 個答案，驗證器按格式、答案、單測各給 0/1，逐條正確性 1/0/1 相加成獎勵"><title>RLVR：獎勵由驗證器判定</title><text x="14" y="24" class="ink" font-weight="700" font-size="16">RLVR：獎勵由驗證器判定</text>
 <rect class="box" x="14" y="54" width="92" height="42"/><text x="60" y="80" class="ink" font-size="14" text-anchor="middle">題目 x</text>
 <line class="line" x1="106" y1="80" x2="108" y2="80"/><line class="line" x1="108" y1="80" x2="108" y2="211"/><line class="line" x1="108" y1="139" x2="112" y2="139"/><line class="line" x1="108" y1="175" x2="112" y2="175"/><line class="line" x1="108" y1="211" x2="112" y2="211"/>
@@ -78,15 +88,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>RLVR 的驗證器閘門。</b>數學/程式碼等可驗證任務上，每項檢查（格式、答案比對、單元測試）由規則或單測直接給 0/1，不訓練獎勵模型；獎勵 = 正確性主分 + 格式少量分，不需要人工偏好對；訊號客觀、可大規模生成，但很稀疏，全錯時沒有梯度，要靠難度篩選出可解樣本。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="rlhf" data-q="t4q9" aria-labelledby="qviz-t4q9">
-<h2 id="qviz-t4q9" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 β 與 KL，看獎勵—KL 目標怎麼取捨。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>全錯組沒有梯度怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用難度篩選保持組內有對有錯，或先做拒絕取樣與 SFT 冷啟動，把基礎透過率抬到有效區間；也可以對部分正確的關鍵步驟設計分檔獎勵。</p></div></details></li><li><p class="iv-follow-q"><strong>RLVR 會不會養成只輸出格式的模型？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會，如果格式分權重過高或正確性判定太鬆。控制方式是降低格式項權重、讓判定覆蓋多種等價形式，並監控答案長度與資訊量，只看透過率會漏掉退化。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 RLVR 後能力有時不如 SFT？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">獎勵過窄會把分佈壓到高獎勵模式上，犧牲多樣性與通用能力；需要混入通用資料、限制訓練步數，並用留出集確認沒有退化；若只是為了刷分，收益會在兩三個 checkpoint 內飽和。</p></div></details></li></ol></section>
 
@@ -124,7 +125,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

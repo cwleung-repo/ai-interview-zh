@@ -8,9 +8,9 @@
 <meta name="description" content="完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。", "acceptedAnswer": {"@type": "Answer", "text": "RLHF 三步：SFT 打底 → 用人類偏好比較訓練獎勵模型 r(x,y) → 用 PPO 最佳化策略 π，最大化 r 並減去 KL(π‖π_ref) 懲罰；裁剪（clip）與 KL 係數一起控制每步更新幅度。KL 項防止策略為了刷分而輸出退化文字，同時保留預訓練能力。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>RLHF 三步：SFT 打底 → 用人類偏好比較訓練獎勵模型 r(x,y) → 用 PPO 最佳化策略 π，最大化 r 並減去 KL(π‖π_ref) 懲罰；裁剪（clip）與 KL 係數一起控制每步更新幅度。KL 項防止策略為了刷分而輸出退化文字，同時保留預訓練能力。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>三段各自學什麼</h3><p>SFT 把「按指令作答」的格式與基礎能力裝進去，偏好資料只提供同一 prompt 內的排序訊號，PPO 才真正最佳化期望獎勵。三段資料分佈要接近：SFT 全是短答、偏好資料全是長文時，策略先被拉長再被 KL 拽回，獎勵與 KL 會來回震盪。更隱蔽的是 SFT 只覆蓋單輪、偏好資料卻是多輪，PPO 會把多輪的禮貌套話遷移到單輪上。</p><h3>獎勵模型為何失真</h3><p>獎勵模型是在 SFT 策略的分佈上訓練的，PPO 一旦把策略推離該分佈，RM 給出的分數就是外推，策略會去鑽外推區的空子。所以 RM 要隨策略迭代重訓，並用留出 prompt 監控它與人工評分的相關性，而不是隻看訓練 loss。最省的做法是每輪 RL 用新策略取樣一批比較資料，人工只標其中分歧大的部分。</p><h3>四個模型與視訊記憶體</h3><p>視訊記憶體裡同時放策略、參考、獎勵、價值四個模型：參考只做前向，可用低精度甚至放 CPU；價值網路與策略同規模，是最大開銷。常見做法是共享主幹、把 value head 掛在策略上，或用 GRPO 這類無 critic 的方法直接把這份視訊記憶體省掉。代價是參考模型的前向也要算力，長序列時它佔總計算的比例並不低。</p><h3>KL 與裁剪的取捨</h3><p>KL 係數大，策略保守、學得慢但不容易退化；係數小則獎勵佔主導，容易出現囉嗦與堆砌關鍵詞。裁剪限制單步策略比率，防止一次更新把分佈推太遠；訓練中還要看 KL 是否自適到目標值、entropy 是否驟降。二者要一起調：只調 KL 不調裁剪，更新仍可能在單步內過沖。實踐中先固定裁剪範圍，再用 KL 自適應控制偏離；裁剪過窄會讓有效學習率驟降，表現為獎勵長時間不動。</p><h3>上線前看什麼</h3><p>只看 reward 曲線會漏掉真實退化：要同時看留出集的人類偏好勝率、長度分佈、拒答率與通用能力抽測。若獎勵漲而勝率不漲、長度持續膨脹，基本可判定為獎勵駭客，應換更可驗證的獎勵或加長度歸一化。驗收還應包含一組對抗 prompt，專門檢驗模型是否學會討好式作答。同時要留一版舊模型的輸出做盲評對照，避免「都差不多」的錯覺。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單 + 公式</summary>
-<div class="iv-answer-body iv-prose"><ul><li>獎勵模型通常在 SFT 模型上用 pairwise loss：-log σ(r(chosen) - r(rejected))，資料是同一 prompt 的多條排序。</li><li>PPO 目標：E[r(x,y)] - β·KL(π‖π_ref)，還要用 GAE 估優勢、clip 比率限制更新幅度。</li><li>四個模型同時在視訊記憶體裡：策略、參考、獎勵、價值；視訊記憶體約為 SFT 的 3–4 倍，取決於 critic 與獎勵模型的規模。</li><li>失敗模式：獎勵駭客、長度偏置（獎勵模型偏好長答案）、KL 坍塌或發散。</li></ul><pre><code>max_π E_{x~D, y~π(·|x)} [ r(x,y) - β·KL(π(y|x) ‖ π_ref(y|x)) ]</code></pre></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SFT 之後四個模型常駐：策略、參考、價值各佔一份 SFT 大小的視訊記憶體，獎勵模型更小，共用 0 到 1× 的基線，四份合計約 3–4 倍"><title>四個模型常駐 ≈3–4× SFT 視訊記憶體</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">四個模型常駐 ≈3–4× SFT 視訊記憶體</text><text x="14" y="50" class="mute" font-size="14">相對 SFT</text><line x1="88" y1="56" x2="178" y2="56" class="line"/><line x1="88" y1="56" x2="88" y2="176" class="line"/><line x1="178" y1="56" x2="178" y2="62" class="line"/><text x="88" y="50" class="mute" font-size="14" text-anchor="middle">0</text><text x="178" y="50" class="mute" font-size="14" text-anchor="middle">1×</text><rect x="88" y="76" width="90" height="16" class="accent"/><rect x="88" y="104" width="90" height="16" class="mute"/><rect x="88" y="132" width="45" height="16" class="mute"/><rect x="88" y="160" width="90" height="16" class="mute"/><text x="80" y="88" class="ink" font-size="14" text-anchor="end">策略</text><text x="80" y="116" class="ink" font-size="14" text-anchor="end">參考</text><text x="80" y="144" class="ink" font-size="14" text-anchor="end">獎勵</text><text x="80" y="172" class="ink" font-size="14" text-anchor="end">價值</text><path d="M194 76 H190 V176 H194" class="line"/><text x="202" y="132" class="ink" font-size="14" font-weight="600">四份合計 ≈3–4×</text></svg></div>
-<figcaption><b>四個模型常駐 ≈3–4× SFT 視訊記憶體。</b>SFT 打底、用偏好比較訓練獎勵模型、再用 PPO 最大化獎勵並減 KL；策略、參考、獎勵、價值四個模型常駐，約是 SFT 的 3–4 倍視訊記憶體。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="rlhf" data-q="t4q0" aria-labelledby="qviz-t4q0">
 <h2 id="qviz-t4q0" class="iv-label">互動演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>三段各自學什麼</h3><p>SFT 把「按指令作答」的格式與基礎能力裝進去，偏好資料只提供同一 prompt 內的排序訊號，PPO 才真正最佳化期望獎勵。三段資料分佈要接近：SFT 全是短答、偏好資料全是長文時，策略先被拉長再被 KL 拽回，獎勵與 KL 會來回震盪。更隱蔽的是 SFT 只覆蓋單輪、偏好資料卻是多輪，PPO 會把多輪的禮貌套話遷移到單輪上。</p><h3>獎勵模型為何失真</h3><p>獎勵模型是在 SFT 策略的分佈上訓練的，PPO 一旦把策略推離該分佈，RM 給出的分數就是外推，策略會去鑽外推區的空子。所以 RM 要隨策略迭代重訓，並用留出 prompt 監控它與人工評分的相關性，而不是隻看訓練 loss。最省的做法是每輪 RL 用新策略取樣一批比較資料，人工只標其中分歧大的部分。</p><h3>四個模型與視訊記憶體</h3><p>視訊記憶體裡同時放策略、參考、獎勵、價值四個模型：參考只做前向，可用低精度甚至放 CPU；價值網路與策略同規模，是最大開銷。常見做法是共享主幹、把 value head 掛在策略上，或用 GRPO 這類無 critic 的方法直接把這份視訊記憶體省掉。代價是參考模型的前向也要算力，長序列時它佔總計算的比例並不低。</p><h3>KL 與裁剪的取捨</h3><p>KL 係數大，策略保守、學得慢但不容易退化；係數小則獎勵佔主導，容易出現囉嗦與堆砌關鍵詞。裁剪限制單步策略比率，防止一次更新把分佈推太遠；訓練中還要看 KL 是否自適到目標值、entropy 是否驟降。二者要一起調：只調 KL 不調裁剪，更新仍可能在單步內過沖。實踐中先固定裁剪範圍，再用 KL 自適應控制偏離；裁剪過窄會讓有效學習率驟降，表現為獎勵長時間不動。</p><h3>上線前看什麼</h3><p>只看 reward 曲線會漏掉真實退化：要同時看留出集的人類偏好勝率、長度分佈、拒答率與通用能力抽測。若獎勵漲而勝率不漲、長度持續膨脹，基本可判定為獎勵駭客，應換更可驗證的獎勵或加長度歸一化。驗收還應包含一組對抗 prompt，專門檢驗模型是否學會討好式作答。同時要留一版舊模型的輸出做盲評對照，避免「都差不多」的錯覺。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單 + 公式</summary>
+<div class="iv-answer-body iv-prose"><ul><li>獎勵模型通常在 SFT 模型上用 pairwise loss：-log σ(r(chosen) - r(rejected))，資料是同一 prompt 的多條排序。</li><li>PPO 目標：E[r(x,y)] - β·KL(π‖π_ref)，還要用 GAE 估優勢、clip 比率限制更新幅度。</li><li>四個模型同時在視訊記憶體裡：策略、參考、獎勵、價值；視訊記憶體約為 SFT 的 3–4 倍，取決於 critic 與獎勵模型的規模。</li><li>失敗模式：獎勵駭客、長度偏置（獎勵模型偏好長答案）、KL 坍塌或發散。</li></ul><pre><code>max_π E_{x~D, y~π(·|x)} [ r(x,y) - β·KL(π(y|x) ‖ π_ref(y|x)) ]</code></pre></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SFT 之後四個模型常駐：策略、參考、價值各佔一份 SFT 大小的視訊記憶體，獎勵模型更小，共用 0 到 1× 的基線，四份合計約 3–4 倍"><title>四個模型常駐 ≈3–4× SFT 視訊記憶體</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">四個模型常駐 ≈3–4× SFT 視訊記憶體</text><text x="14" y="50" class="mute" font-size="14">相對 SFT</text><line x1="88" y1="56" x2="178" y2="56" class="line"/><line x1="88" y1="56" x2="88" y2="176" class="line"/><line x1="178" y1="56" x2="178" y2="62" class="line"/><text x="88" y="50" class="mute" font-size="14" text-anchor="middle">0</text><text x="178" y="50" class="mute" font-size="14" text-anchor="middle">1×</text><rect x="88" y="76" width="90" height="16" class="accent"/><rect x="88" y="104" width="90" height="16" class="mute"/><rect x="88" y="132" width="45" height="16" class="mute"/><rect x="88" y="160" width="90" height="16" class="mute"/><text x="80" y="88" class="ink" font-size="14" text-anchor="end">策略</text><text x="80" y="116" class="ink" font-size="14" text-anchor="end">參考</text><text x="80" y="144" class="ink" font-size="14" text-anchor="end">獎勵</text><text x="80" y="172" class="ink" font-size="14" text-anchor="end">價值</text><path d="M194 76 H190 V176 H194" class="line"/><text x="202" y="132" class="ink" font-size="14" font-weight="600">四份合計 ≈3–4×</text></svg></div>
+<figcaption><b>四個模型常駐 ≈3–4× SFT 視訊記憶體。</b>SFT 打底、用偏好比較訓練獎勵模型、再用 PPO 最大化獎勵並減 KL；策略、參考、獎勵、價值四個模型常駐，約是 SFT 的 3–4 倍視訊記憶體。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼獎勵模型不能一直用同一個？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">策略在變，RM 看到的輸入分佈也在變，不重訓就會在外推區給出失真分數，策略轉而最佳化這些假高分。做法是定期用新策略的取樣重訓，並保留一批人工評分做校準。</p></div></details></li><li><p class="iv-follow-q"><strong>PPO 裡的參考模型能不能省掉？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以用固定 SFT checkpoint 的 logprob 做 KL 估計來省一個線上模型，但完全去掉 KL 約束後策略很快偏離語言模型分佈、輸出退化，所以至少要保留一個輕量參考。</p></div></details></li><li><p class="iv-follow-q"><strong>KL 已經很小了還要繼續訓嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KL 小但勝率不漲，說明獎勵訊號本身沒有資訊量，繼續訓只會過最佳化。此時應回去檢查偏好資料的覆蓋與標註一致性，而不是繼續調 PPO 超參。</p></div></details></li></ol></section>
 
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

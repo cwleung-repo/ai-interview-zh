@@ -8,9 +8,9 @@
 <meta name="description" content="設計一個程式碼助手：倉庫索引、上下文組裝、編輯應用、評估。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個程式碼助手：倉庫索引、上下文組裝、編輯應用、評估。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個程式碼助手：倉庫索引、上下文組裝、編輯應用、評估。", "acceptedAnswer": {"@type": "Answer", "text": "程式碼助手分四塊：倉庫索引（AST/符號 + 嵌入 + 依賴圖）、上下文組裝（當前檔案 + 相關符號 + 檢索片段 + 編輯歷史）、編輯應用（結構化 diff/patch，校驗語法與測試）、評估（單測透過率 + 人工接受率）。關鍵是“給出可應用的編輯”，而不是隻聊天。"}}]}</script></head>
@@ -49,13 +49,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>程式碼助手分四塊：倉庫索引（AST/符號 + 嵌入 + 依賴圖）、上下文組裝（當前檔案 + 相關符號 + 檢索片段 + 編輯歷史）、編輯應用（結構化 diff/patch，校驗語法與測試）、評估（單測透過率 + 人工接受率）。關鍵是“給出可應用的編輯”，而不是隻聊天。</p></div></details>
+
+<section class="qviz" data-kind="agent" data-q="t8q1" aria-labelledby="qviz-t8q1">
+<h2 id="qviz-t8q1" class="iv-label">互動演示</h2>
+<p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <details class="iv-answer"><summary>展開完整回答（4 節）</summary><div class="iv-answer-body iv-prose"><h3>索引：語法感知切塊</h3><p>用 tree-sitter 按函式、類、方法切塊，保留簽名、docstring 與檔案路徑，而不是按行數硬切；一個塊幾百 token 為宜，太大稀釋嵌入、太小丟上下文。除嵌入外還要建符號表與引用圖：誰定義、誰呼叫、被哪些測試覆蓋，這層結構化資訊在補全時比向量更準。索引按 git commit 增量更新，檔案內容雜湊做快取鍵，刪檔案要同時刪符號。</p><h3>上下文組裝</h3><p>上下文按優先順序拼：游標附近的程式碼、import 圖上的鄰居、當前失敗的測試、最近編輯過的檔案，最後才是語義檢索片段；再用倉庫地圖（簽名壓縮成的樹）給模型一個全域性檢視。總預算按模型視窗分配，超出就按距離游標越遠越先丟，而不是隨機截斷。跨檔案任務裡，被呼叫方的函式體比呼叫點更重要。</p><h3>可應用的編輯</h3><p>讓模型輸出 search/replace 塊或統一 diff，服務端按原文精確匹配定位，不依賴行號，因為行號會隨使用者編輯漂移。落盤前做語法與型別檢查，落盤後在隔離分支跑相關單測，失敗就回滾並把錯誤回灌給模型重試。程式碼助手與聊天機器人的分界線在這裡：交付的是可應用的補丁，不是建議。</p><h3>評估與回饋閉環</h3><p>倉庫級任務（修 bug、加測試）用單測透過率或 pass@1 衡量，互動品質看建議接受率、撤銷率與補全的首字延遲。日誌要能還原三段：給了什麼上下文、模型改了什麼、使用者接受還是撤銷，這三段資料才是後續微調與檢索調參的訓練集。離線基準漲了但接受率不漲，通常說明上下文組裝與真實倉庫分佈不匹配。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>索引：按函式/類切塊，保留簽名與 docstring；用 tree-sitter 做語法感知分塊。</li><li>上下文：優先游標附近與 import 圖上的鄰居，再補語義檢索；控制 token 預算。</li><li>編輯：讓模型輸出統一 diff 或 search/replace 塊，服務端校驗衝突後再落盤。</li><li>評估：倉庫級任務（修 bug、加測試）用單測透過率；互動指標看建議接受率與撤銷率。</li></ul></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="編輯器游標為中心：同檔案、鄰檔案、倉庫三層上下文，修改落在游標處並過測試"><title>游標是上下文的圓心</title>
 <text x="8" y="22" class="ink" font-size="16" font-weight="700">游標取上下文，不取整檔案</text>
 <circle cx="58" cy="116" r="40" class="dash"/><circle cx="58" cy="116" r="28" class="dash"/><circle cx="58" cy="116" r="16" class="box"/>
@@ -69,15 +79,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>程式碼助手的上下文與編輯。</b>以游標為中心按距離取上下文：同檔案、鄰檔案、倉庫三層；修改只落在游標處，並過語法與測試門；整檔案塞入會淹沒游標。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="agent" data-q="t8q1" aria-labelledby="qviz-t8q1">
-<h2 id="qviz-t8q1" class="iv-label">互動演示</h2>
-<p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼按函式切塊而不是按行切？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按行切會把簽名和函式體分到兩個塊，檢索到的片段缺引數與返回型別，模型只能猜；按函式切保證語義單元完整，符號名還能支撐跨檔案跳轉，比向量更可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>編輯應用為什麼不用行號？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模型看到的行號來自它讀到的舊版本，使用者或工具可能已經改過檔案，行號會偏移；用原文 search/replace 精確匹配，匹配不到就拒絕而不是猜。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼防止助手改壞倉庫？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">寫入前過 linter 與型別檢查，寫入後在隔離分支跑相關單測，失敗回滾；遷移、配置、依賴這類高風險改動要求人工確認 diff。</p></div></details></li></ol></section>
 
@@ -115,7 +116,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

@@ -27,22 +27,37 @@ VIZ_SUB = {
     "batching": "改 batch，看吞吐与延迟的折中。",
     "forget": "改微调步数，看旧任务保留率。",
     "cost": "改上下文，比较不同规模模型的相对成本。",
+    "probe": "拖动扫描线，点每个标签看它在结论图里的位置。",
+}
+
+PROBE = {
+    "t0q4", "t0q5", "t0q6", "t0q8", "t0q9", "t0q12", "t0q13", "t0q14", "t0q15",
+    "t1q2", "t1q4", "t1q6", "t1q10", "t1q11",
+    "t3q6", "t3q8",
+    "t4q7", "t4q11",
+    "t5q0", "t5q2", "t5q5",
+    "t6q7", "t6q9",
+    "t7q0", "t7q5", "t7q8",
+    "t8q5", "t8q8",
+    "t9q5", "t9q6", "t9q9",
 }
 
 OVERRIDES = {
     "t0q5": "tokenizer", "t0q6": "rope", "t0q7": "rope", "t0q8": "scaling", "t0q10": "rlhf", "t0q11": "sampling", "t0q15": "forward",
-    "t1q1": "batching", "t1q13": "batching", "t1q3": "spec", "t1q5": "quant", "t1q7": "memory", "t1q8": "serving_latency", "t1q11": "cost", "t1q12": "serving_latency", "t1q14": "serving_latency", "t1q2": "kv",
+    "t1q1": "batching", "t1q13": "serving_latency", "t1q3": "spec", "t1q5": "quant", "t1q7": "quant", "t1q8": "serving_latency", "t1q11": "cost", "t1q12": "serving_latency", "t1q14": "serving_latency", "t1q2": "kv",
     "t2q0": "chunk", "t2q9": "chunk", "t2q7": "retrieval",
-    "t4q0": "rlhf", "t4q2": "grpo", "t4q3": "lora", "t4q4": "memory", "t4q5": "lora", "t4q6": "forget", "t4q7": "cost", "t4q8": "memory", "t4q9": "rlhf", "t4q10": "rlhf", "t4q11": "distill",
+    "t4q0": "rlhf", "t4q2": "grpo", "t4q3": "lora", "t4q4": "memory", "t4q5": "lora", "t4q6": "forget", "t4q7": "cost", "t4q8": "memory", "t4q9": "grpo", "t4q10": "rlhf", "t4q11": "distill",
     "t5q6": "obs", "t6q5": "agent", "t6q7": "attention", "t6q8": "eval", "t6q4": "rlhf",
     "t7q0": "vision", "t7q1": "vision", "t7q9": "retrieval",
     "t8q0": "retrieval", "t8q1": "agent", "t8q2": "agent", "t8q3": "retrieval", "t8q4": "guard", "t8q5": "agent", "t8q6": "retrieval", "t8q7": "latency", "t8q8": "capacity", "t8q9": "capacity",
-    "t9q0": "attention", "t9q1": "attention", "t9q2": "kv", "t9q3": "tokenizer", "t9q4": "sampling", "t9q5": "lru", "t9q6": "rate", "t9q7": "batching", "t9q8": "complexity", "t9q9": "chunk", "t9q10": "retrieval", "t9q11": "agent",
+    "t9q0": "attention", "t9q1": "attention", "t9q2": "kv", "t9q3": "tokenizer", "t9q4": "sampling", "t9q5": "lru", "t9q6": "rate", "t9q7": "batching", "t9q8": "stream", "t9q9": "chunk", "t9q10": "retrieval", "t9q11": "agent",
     "t3q6": "retrieval", "t3q7": "retrieval", "t3q9": "agent", "t3q11": "agent",
 }
 
 
 def viz_kind(q):
+    if q.id in PROBE:
+        return "probe"
     if q.id in OVERRIDES:
         return OVERRIDES[q.id]
     text = q.text.lower()

@@ -8,9 +8,9 @@
 <meta name="description" content="讲讲 LLM 应用的 OWASP Top 10，以及哪些在实践中真的会造成危害。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "讲讲 LLM 应用的 OWASP Top 10，以及哪些在实践中真的会造成危害。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "讲讲 LLM 应用的 OWASP Top 10，以及哪些在实践中真的会造成危害。", "acceptedAnswer": {"@type": "Answer", "text": "OWASP LLM Top 10（2025）大致是：提示注入、敏感信息泄露、供应链、数据与模型投毒、不当输出处理、过度代理权限、系统提示泄露、向量与嵌入弱点、错误信息、无边界资源消耗。实践中最常造成真实危害的是提示注入 + 过度权限、以及输出未净化导致的 XSS/SSRF。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>OWASP LLM Top 10（2025）大致是：提示注入、敏感信息泄露、供应链、数据与模型投毒、不当输出处理、过度代理权限、系统提示泄露、向量与嵌入弱点、错误信息、无边界资源消耗。实践中最常造成真实危害的是提示注入 + 过度权限、以及输出未净化导致的 XSS/SSRF。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先排序再背清单</h3><p>OWASP LLM Top 10 是分类框架，不是检查表。答题时按“影响 × 可能性”排序：提示注入叠加过度代理、输出未净化、供应链、敏感信息泄露通常排在最前，因为它们已经在真实产品里造成过事故。顺序比完整性重要，能把清单讲成优先级，才说明你参加过上线评审。</p><h3>组合风险最致命</h3><p>单条往往可控，组合起来才出事：能读邮件加能发 HTTP 请求等于数据外泄通道；能检索外部网页加能调用写接口等于间接注入落地。评估时要看权限的组合矩阵，而不是逐条打勾。这张矩阵画不出来，通常说明权限边界本来就没有设计过，只是靠流程里的默契在维持。</p><h3>每条配一个可测控制</h3><p>注入对应指令层级与工具白名单；敏感信息泄露对应输入最小化与日志写入前脱敏；供应链对应依赖锁定、SBOM 与模型来源校验；不当输出处理对应按上下文编码与参数化查询；无边界消耗对应 token、步数与并发配额。控制必须能被测试验证，否则只是一段文档。这一条在评审里最容易被追问到具体配置与责任人。</p><h3>常被低估的两项</h3><p>系统提示泄露本身危害有限，但它暴露护栏逻辑与内部工具名，等于给攻击者一张地图，后续攻击可以精准绕开。向量与嵌入弱点包括跨租户检索串数据与嵌入反演，必须在索引层做租户隔离与字段过滤。这两项在检查表里权重低，出事时却最难收场，也最难向业务方解释。</p><h3>答题结构</h3><p>一句威胁模型、三条最高优先级风险、每条的控制与验证方法，最后说残余风险怎么监控。这个结构比把十个英文条目念一遍更能体现判断力，也能自然带出你实际卡过的上线取舍。面试官追问时，你答的是为什么这样排、代价是什么，而不是背下来的英文名词与教科书定义。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>过度代理（excessive agency）常和注入组合：能读邮件 + 能发请求 = 数据外泄。</li><li>不当输出处理：把模型输出直接拼进 SQL/HTML/shell，等于把 LLM 变成注入入口。</li><li>无边界消耗：没有 token/步数上限，被刷或死循环会直接烧钱。</li><li>答题时按“影响 × 可能性”排序，并给出对应控制，而不是背清单。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两条输入汇聚成一条外泄：提示注入（不可信指令）与过度代理（工具权限）同时成立才导致数据外泄"><title>最常见的外泄 = 注入 + 过度代理</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">最常见的外泄 = 注入 + 过度代理</text><rect x="40" y="76" width="128" height="64" rx="3" class="box"/><text x="104" y="101" class="ink" font-size="14" text-anchor="middle" font-weight="600">提示注入</text><text x="104" y="123" class="mute" font-size="14" text-anchor="middle">指令混进数据</text><rect x="232" y="76" width="128" height="64" rx="3" class="box"/><rect x="232" y="76" width="6" height="64" class="accent"/><text x="296" y="101" class="ink" font-size="14" text-anchor="middle" font-weight="700">过度代理</text><text x="296" y="123" class="mute" font-size="14" text-anchor="middle">读邮件 + 发请求</text><line x1="104" y1="140" x2="200" y2="174" class="line"/><line x1="296" y1="140" x2="200" y2="174" class="line"/><line x1="200" y1="174" x2="200" y2="181" class="line"/><polygon points="200,188 196.5,181.5 203.5,181.5" class="ink"/><rect x="120" y="190" width="160" height="32" rx="3" class="box" stroke="#b0344d"/><text x="200" y="211" class="red" font-size="14" text-anchor="middle" font-weight="700">数据外泄</text></svg></div>
-<figcaption><b>最常见的外泄 = 注入 + 过度代理。</b>OWASP LLM Top 10（2025）含提示注入、敏感信息泄露、供应链、数据与模型投毒、不当输出处理、过度代理、系统提示泄露、向量与嵌入弱点、错误信息、无边界资源消耗。实践中最常造成外泄的是组合：注入把不可信指令带进来，过度代理让模型既能读邮件又能发请求，两者同时成立才走通外传路径。输出未净化（直接拼进 SQL/HTML/shell）是另一条危害链，XSS/SSRF 由此而来。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="guard" data-q="t6q1" aria-labelledby="qviz-t6q1">
 <h2 id="qviz-t6q1" class="iv-label">交互演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
 </section>
+
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先排序再背清单</h3><p>OWASP LLM Top 10 是分类框架，不是检查表。答题时按“影响 × 可能性”排序：提示注入叠加过度代理、输出未净化、供应链、敏感信息泄露通常排在最前，因为它们已经在真实产品里造成过事故。顺序比完整性重要，能把清单讲成优先级，才说明你参加过上线评审。</p><h3>组合风险最致命</h3><p>单条往往可控，组合起来才出事：能读邮件加能发 HTTP 请求等于数据外泄通道；能检索外部网页加能调用写接口等于间接注入落地。评估时要看权限的组合矩阵，而不是逐条打勾。这张矩阵画不出来，通常说明权限边界本来就没有设计过，只是靠流程里的默契在维持。</p><h3>每条配一个可测控制</h3><p>注入对应指令层级与工具白名单；敏感信息泄露对应输入最小化与日志写入前脱敏；供应链对应依赖锁定、SBOM 与模型来源校验；不当输出处理对应按上下文编码与参数化查询；无边界消耗对应 token、步数与并发配额。控制必须能被测试验证，否则只是一段文档。这一条在评审里最容易被追问到具体配置与责任人。</p><h3>常被低估的两项</h3><p>系统提示泄露本身危害有限，但它暴露护栏逻辑与内部工具名，等于给攻击者一张地图，后续攻击可以精准绕开。向量与嵌入弱点包括跨租户检索串数据与嵌入反演，必须在索引层做租户隔离与字段过滤。这两项在检查表里权重低，出事时却最难收场，也最难向业务方解释。</p><h3>答题结构</h3><p>一句威胁模型、三条最高优先级风险、每条的控制与验证方法，最后说残余风险怎么监控。这个结构比把十个英文条目念一遍更能体现判断力，也能自然带出你实际卡过的上线取舍。面试官追问时，你答的是为什么这样排、代价是什么，而不是背下来的英文名词与教科书定义。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>过度代理（excessive agency）常和注入组合：能读邮件 + 能发请求 = 数据外泄。</li><li>不当输出处理：把模型输出直接拼进 SQL/HTML/shell，等于把 LLM 变成注入入口。</li><li>无边界消耗：没有 token/步数上限，被刷或死循环会直接烧钱。</li><li>答题时按“影响 × 可能性”排序，并给出对应控制，而不是背清单。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两条输入汇聚成一条外泄：提示注入（不可信指令）与过度代理（工具权限）同时成立才导致数据外泄"><title>最常见的外泄 = 注入 + 过度代理</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">最常见的外泄 = 注入 + 过度代理</text><rect x="40" y="76" width="128" height="64" rx="3" class="box"/><text x="104" y="101" class="ink" font-size="14" text-anchor="middle" font-weight="600">提示注入</text><text x="104" y="123" class="mute" font-size="14" text-anchor="middle">指令混进数据</text><rect x="232" y="76" width="128" height="64" rx="3" class="box"/><rect x="232" y="76" width="6" height="64" class="accent"/><text x="296" y="101" class="ink" font-size="14" text-anchor="middle" font-weight="700">过度代理</text><text x="296" y="123" class="mute" font-size="14" text-anchor="middle">读邮件 + 发请求</text><line x1="104" y1="140" x2="200" y2="174" class="line"/><line x1="296" y1="140" x2="200" y2="174" class="line"/><line x1="200" y1="174" x2="200" y2="181" class="line"/><polygon points="200,188 196.5,181.5 203.5,181.5" class="ink"/><rect x="120" y="190" width="160" height="32" rx="3" class="box" stroke="#b0344d"/><text x="200" y="211" class="red" font-size="14" text-anchor="middle" font-weight="700">数据外泄</text></svg></div>
+<figcaption><b>最常见的外泄 = 注入 + 过度代理。</b>OWASP LLM Top 10（2025）含提示注入、敏感信息泄露、供应链、数据与模型投毒、不当输出处理、过度代理、系统提示泄露、向量与嵌入弱点、错误信息、无边界资源消耗。实践中最常造成外泄的是组合：注入把不可信指令带进来，过度代理让模型既能读邮件又能发请求，两者同时成立才走通外传路径。输出未净化（直接拼进 SQL/HTML/shell）是另一条危害链，XSS/SSRF 由此而来。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么“过度代理”经常排在注入之后？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">注入是入口，过度代理是放大器。没有过宽权限，注入最多骗出一段错文本；有了写接口与出网能力，同样的注入就变成数据外泄或破坏动作，危害等级直接跳一档。</p></div></details></li><li><p class="iv-follow-q"><strong>输出未净化具体会造成什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">把模型输出直接拼进 SQL、HTML、shell 或模板，等于让模型成为注入入口。用户可通过被投毒的检索内容影响输出，进而读写数据库、执行命令或窃取会话。</p></div></details></li><li><p class="iv-follow-q"><strong>如果只能先修一项，你选哪个？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先收紧工具与出站权限，它能一次性切断多条危害链；过滤与分类器可以迭代，权限事故往往不可逆，修复成本也最高，且常牵涉架构改动。</p></div></details></li></ol></section>
 
@@ -104,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

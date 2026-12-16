@@ -8,9 +8,9 @@
 <meta name="description" content="實現 O(1) get/put 的 LRU 快取，然後加上 TTL。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現 O(1) get/put 的 LRU 快取，然後加上 TTL。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現 O(1) get/put 的 LRU 快取，然後加上 TTL。", "acceptedAnswer": {"@type": "Answer", "text": "LRU 用雜湊表 + 雙向連結串列：雜湊表 O(1) 定位節點，連結串列頭是最新、尾是最舊，get/put 都把節點移到頭部，超容量刪尾部。加 TTL 就在節點裡存過期時間，讀取時惰性刪除，並定期清理。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t9)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t9)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -49,6 +49,16 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>LRU 用雜湊表 + 雙向連結串列：雜湊表 O(1) 定位節點，連結串列頭是最新、尾是最舊，get/put 都把節點移到頭部，超容量刪尾部。加 TTL 就在節點裡存過期時間，讀取時惰性刪除，並定期清理。</p></div></details>
+
+<section class="qviz qviz-probe" data-kind="probe" data-q="t9q5" aria-labelledby="qviz-t9q5">
+<h2 id="qviz-t9q5" class="iv-label">互動演示</h2>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>結構</h3><p>雜湊表存 key 到節點指標，雙向連結串列按訪問順序排列：頭是最新、尾是最舊。get 命中就把節點摘下來插到頭部，put 新建或更新後同樣前置，超容量就刪尾節點並同步刪雜湊表項。節點裡存 key，淘汰尾部時才知道該刪雜湊表裡的哪一項；連結串列頭尾放哨兵，插入與刪除都不用判空。</p><h3>O(1) 的理由</h3><p>雜湊表定位 O(1)，連結串列摘除與插入在已拿到節點指標時也是 O(1)，所以 get/put 都是常數時間；前提是節點裡存了前後指標，刪除時兩邊都更新。Python 直接用 <code>OrderedDict</code> 的 <code>move_to_end</code> 與 <code>popitem(last=False)</code> 就能拿到同樣語義。</p><h3>加 TTL</h3><p>節點裡存 <code>expire_at</code>，get 時先比較時間，過期就刪除並返回 miss；這只是惰性刪除，長期不訪問的 key 會一直佔記憶體，所以要加定期抽樣清掃，別做全量掃描。TTL 是多久算過期，LRU 是滿了淘汰誰，兩者獨立，不能互相替代。</p><h3>併發</h3><p>單鎖最簡單，但所有請求序列化；高併發按 key 雜湊分片到多個 LRU，各自加鎖，命中率略降但吞吐線性上升。還要防快取擊穿：同一個 key 失效瞬間大量請求回源，用 single-flight 只放一個請求去載入，其餘等結果。分片數與核數對齊，減少鎖競爭與跨核快取同步開銷。</p><h3>邊界</h3><p><code>cap=0</code> 要直接拒絕寫入；更新已存在的 key 不能改變容量計數；時間用單調時鐘，避免回撥導致某些項永不過期。如果要按位元組而非條數限制記憶體，淘汰時得累計 value 大小，複雜度比純 LRU 高一檔。容量估算要給未清理的過期項留出餘量，否則記憶體峰值會超標。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>Python 可以直接用 OrderedDict + move_to_end，但要自己處理 TTL。</li><li>併發：單鎖最簡單，高併發要分片（按 key hash 到多個 LRU）。</li><li>TTL 過期不等於淘汰：過期項在被訪問或清理執行緒掃到時刪除。</li><li>面試追問：如何做 LRU-K、LFU、或帶權重的淘汰。</li></ul><pre><code>class LRU:
@@ -66,20 +76,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
         if len(self.d) &gt; self.cap: self.d.popitem(last=False)</code></pre></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
 <div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="LRU：雜湊表 key → 節點；雙向連結串列 head 最新、tail 最舊；get/put 移到 head，滿則刪 tail 並刪 dict；TTL 惰性刪 + 清掃；按 key 分片加鎖"><title>雜湊定位 O(1)，滿則刪 tail</title><text x="14" y="24" class="ink" font-size="16" font-weight="700">雜湊定位 O(1)，滿則刪 tail</text><rect x="14" y="50" width="108" height="80" class="box"/><text x="22" y="78" class="ink" font-size="14" font-weight="600">雜湊表</text><text x="22" y="106" class="mute" font-size="14">key → 節點</text><line x1="122" y1="90" x2="140" y2="90" class="dash"/><polygon points="146,90 140,86.7 140,93.3" class="ink"/><text x="146" y="52" class="mute" font-size="14">head 最新</text><text x="336" y="52" class="mute" font-size="14" text-anchor="end">tail 最舊</text><rect x="146" y="62" width="50" height="56" class="box"/><line x1="146" y1="90" x2="196" y2="90" class="dash"/><rect x="216" y="62" width="50" height="56" class="box"/><line x1="216" y1="90" x2="266" y2="90" class="dash"/><rect x="286" y="62" width="50" height="56" class="box"/><line x1="286" y1="90" x2="336" y2="90" class="dash"/><text x="171" y="81" class="mute" font-size="14" text-anchor="middle">val</text><text x="171" y="109" class="mute" font-size="14" text-anchor="middle">ttl</text><line x1="197" y1="80" x2="211" y2="80" class="line"/><polygon points="216,80 211,76.7 211,83.3" class="ink"/><line x1="215" y1="100" x2="201" y2="100" class="line"/><polygon points="196,100 201,96.7 201,103.3" class="ink"/><line x1="267" y1="80" x2="281" y2="80" class="line"/><polygon points="286,80 281,76.7 281,83.3" class="ink"/><line x1="285" y1="100" x2="271" y2="100" class="line"/><polygon points="266,100 271,96.7 271,103.3" class="ink"/><rect x="14" y="148" width="180" height="36" class="box"/><text x="22" y="171" class="ink" font-size="14">get/put → 移到 head</text><rect x="204" y="148" width="180" height="36" class="box"/><text x="212" y="171" class="ink" font-size="14">TTL：惰性刪 + 清掃</text><rect x="14" y="192" width="180" height="36" class="box"/><rect x="14" y="192" width="4" height="36" class="accent"/><text x="22" y="215" class="ink" font-size="14">滿 → 刪 tail + dict</text><rect x="204" y="192" width="180" height="36" class="box"/><text x="212" y="215" class="ink" font-size="14">按 key 分片加鎖</text></svg></div>
 <figcaption><b>雜湊定位 O(1)，滿則刪 tail。</b>雜湊表 O(1) 定位，連結串列頭最新、尾最舊；滿時刪尾節點並同步刪雜湊項。TTL 存在節點裡，讀時惰性刪、定期清掃；按 key 分片加鎖。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="lru" data-q="t9q5" aria-labelledby="qviz-t9q5">
-<h2 id="qviz-t9q5" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改快取容量，看命中率的收益遞減。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不用一個 dict 加時間戳就完事？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">那樣無法在 O(1) 內找到最久未使用的 key，淘汰時得掃描全部條目，get/put 退化成 O(n)。大快取下這等於每次淘汰都做一次全表掃描，完全不可接受。</p></div></details></li><li><p class="iv-follow-q"><strong>TTL 過期和 LRU 淘汰會衝突嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不衝突但互相影響：大量 key 同時過期會讓快取瞬間空掉、回源壓力飆升，通常給 TTL 加隨機抖動把過期打散，避免雪崩式回源。</p></div></details></li><li><p class="iv-follow-q"><strong>分散式快取裡怎麼做 LRU？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">單機 LRU 只管本機記憶體，跨節點一致淘汰代價很高；常見做法是本地 LRU 加一致性雜湊分片，接受少量重複快取，換取可預測的延遲與更簡單的實現。</p></div></details></li></ol></section>
 
@@ -116,7 +117,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

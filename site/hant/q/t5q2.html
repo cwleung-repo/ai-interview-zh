@@ -8,9 +8,9 @@
 <meta name="description" content="在生產 RAG 系統中，如何檢測和度量幻覺？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生產 RAG 系統中，如何檢測和度量幻覺？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生產 RAG 系統中，如何檢測和度量幻覺？", "acceptedAnswer": {"@type": "Answer", "text": "幻覺檢測分三層：檢索層看證據是否存在且被正確引用；生成層用 NLI/LLM 逐句判斷“是否被上下文蘊含”；產品層看使用者回饋與人工抽檢。指標用忠實度（faithfulness）、引用準確率、無支撐主張率，並對高風險領域單獨設閾值。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t5)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t5)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -49,25 +49,26 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>幻覺檢測分三層：檢索層看證據是否存在且被正確引用；生成層用 NLI/LLM 逐句判斷“是否被上下文蘊含”；產品層看使用者回饋與人工抽檢。指標用忠實度（faithfulness）、引用準確率、無支撐主張率，並對高風險領域單獨設閾值。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先分類再檢測</h3><p>要區分三種情況：與給定上下文矛盾、上下文未提及但事實正確、完全編造。第一種是忠實度問題，第二種是覆蓋問題，第三種是事實性問題；混在一起算一個指標，改進方向就會指錯。分錯類代價很高：把覆蓋問題當忠實度修，只會讓模型更愛拒答。報告裡要按這三類分開計數，並給出各自樣本量。</p><h3>claim 級校驗</h3><p>把回答拆成原子 claim，逐條判斷能否被檢索片段蘊含，再回填到引用。句子級判斷太粗，會把一半正確一半錯誤的句子整體放過；claim 級才能定位到具體引用。拆分要保留數字、時間、主體與否定，這四類最容易被判錯。判定器用 NLI 還是 LLM 各有利弊，前者穩定、後者更能處理改寫。</p><h3>指標怎麼定</h3><p>常用忠實度（被支援 claim 佔比）、引用準確率（引用是否真支援該句）、檢索 recall/引用覆蓋率。忠實度與無支撐主張率互補（1−x），不要並列報兩遍；分母要寫清是需證據 claim 還是全部 claim，並分領域設閾值：醫療法律類要求接近全覆蓋，閒聊類可以放寬。只看單一綜合分會掩蓋「引用對但沒用」的情況。閾值應隨風險等級分檔，而不是全站一個數；指標定義要寫進文件，換口徑等於換結論。</p><h3>檢索錯了也會忠實</h3><p>如果檢索本身召回錯誤文件，模型忠實引用也會給出錯誤答案，這是「對錯上下文的忠實」。所以要同時測檢索 recall，不能只用忠實度證明系統可靠。分層報告「有證據可答」與「證據不足」兩類樣本，才看得出是檢索還是生成的問題。兩者混在一起時，忠實度上升可能只是模型學會了少說話。</p><h3>線上與緩解</h3><p>線上用引用點選、使用者糾錯、重複追問做弱訊號聚合，配合抽樣人工複核。緩解靠強制引用、證據不足時拒答、降低溫度、以及提高檢索覆蓋，而不是隻靠 prompt 裡寫「不要編造」。真正有效的是讓模型在沒證據時明確停下，並給出下一步。引用要能點開原文對應段落，否則等於沒有引用。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>先區分“與上下文矛盾”和“上下文沒提但事實正確”，兩者處理方式不同。</li><li>自動指標用 RAGAS 類的 faithfulness/answer relevance，但要抽樣人工校準。</li><li>線上：引用點選率、使用者糾錯、重複追問都是弱訊號，可聚合告警。</li><li>緩解：強制引用、降低溫度、允許“不知道”、檢索不足時拒答。</li></ul></div></details>
-</section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="回答拆成四條原子 claim：兩條有支援、一條與上下文矛盾、一條無證據"><title>claim 級幻覺標註</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">把回答拆成原子 claim</text><text x="20" y="46" font-size="14" class="mute">逐條查證據；句級判斷會放過半對半錯</text><rect x="20" y="60" width="360" height="46" rx="4"  class="box"/><text x="30" y="80" font-size="14" class="ink">退款需 7 個工作日，依據第 3 條；</text><text x="30" y="101" font-size="14" class="ink">海外訂單可退 30 天，見附錄 B。</text><text x="20" y="122" font-size="14" class="mute">拆成原子 claim，逐條判是否被檢索片段蘊含</text><rect x="20" y="128" width="82" height="36" rx="3"  class="box"/><rect x="20" y="128" width="82" height="4" rx="0"  class="accent"/><text x="61.0" y="152" font-size="14" class="ink" text-anchor="middle">退款 7 日</text><rect x="110" y="128" width="78" height="36" rx="3"  class="box"/><rect x="110" y="128" width="78" height="4" rx="0"  class="accent"/><text x="149.0" y="152" font-size="14" class="ink" text-anchor="middle">依據第3條</text><rect x="196" y="128" width="100" height="36" rx="3"  class="box"/><rect x="196" y="128" width="100" height="4" rx="0"  class="red"/><text x="246.0" y="152" font-size="14" class="ink" text-anchor="middle">海外30天</text><rect x="304" y="128" width="76" height="36" rx="3"  class="box"/><rect x="304" y="128" width="76" height="4" rx="0"  class="brown"/><text x="342.0" y="152" font-size="14" class="ink" text-anchor="middle">見附錄B</text><text x="61.0" y="182" font-size="14" class="accent" text-anchor="middle" font-weight="600">支援</text><text x="149.0" y="182" font-size="14" class="accent" text-anchor="middle" font-weight="600">支援</text><text x="246.0" y="182" font-size="14" class="red" text-anchor="middle" font-weight="600">矛盾</text><text x="342.0" y="182" font-size="14" class="brown" text-anchor="middle" font-weight="600">無證據</text><text x="20" y="204" font-size="14" class="mute">引用回填到具體片段；空證據應拒答</text><rect x="20" y="212" width="360" height="30" rx="3"  class="box"/></svg></div>
-<figcaption><b>claim 級幻覺標註。</b>把回答拆成原子 claim，逐條判斷能否被檢索片段蘊含：兩條被支援、一條與上下文矛盾、一條上下文未提及。句級判斷會把半對半錯的句子整體放過；忠實度以需證據 claim 為分母，引用還要回填到具體片段。</figcaption>
-</figure>
-
-<section class="qviz" data-kind="eval" data-q="t5q2" aria-labelledby="qviz-t5q2">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t5q2" aria-labelledby="qviz-t5q2">
 <h2 id="qviz-t5q2" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先分類再檢測</h3><p>要區分三種情況：與給定上下文矛盾、上下文未提及但事實正確、完全編造。第一種是忠實度問題，第二種是覆蓋問題，第三種是事實性問題；混在一起算一個指標，改進方向就會指錯。分錯類代價很高：把覆蓋問題當忠實度修，只會讓模型更愛拒答。報告裡要按這三類分開計數，並給出各自樣本量。</p><h3>claim 級校驗</h3><p>把回答拆成原子 claim，逐條判斷能否被檢索片段蘊含，再回填到引用。句子級判斷太粗，會把一半正確一半錯誤的句子整體放過；claim 級才能定位到具體引用。拆分要保留數字、時間、主體與否定，這四類最容易被判錯。判定器用 NLI 還是 LLM 各有利弊，前者穩定、後者更能處理改寫。</p><h3>指標怎麼定</h3><p>常用忠實度（被支援 claim 佔比）、引用準確率（引用是否真支援該句）、檢索 recall/引用覆蓋率。忠實度與無支撐主張率互補（1−x），不要並列報兩遍；分母要寫清是需證據 claim 還是全部 claim，並分領域設閾值：醫療法律類要求接近全覆蓋，閒聊類可以放寬。只看單一綜合分會掩蓋「引用對但沒用」的情況。閾值應隨風險等級分檔，而不是全站一個數；指標定義要寫進文件，換口徑等於換結論。</p><h3>檢索錯了也會忠實</h3><p>如果檢索本身召回錯誤文件，模型忠實引用也會給出錯誤答案，這是「對錯上下文的忠實」。所以要同時測檢索 recall，不能只用忠實度證明系統可靠。分層報告「有證據可答」與「證據不足」兩類樣本，才看得出是檢索還是生成的問題。兩者混在一起時，忠實度上升可能只是模型學會了少說話。</p><h3>線上與緩解</h3><p>線上用引用點選、使用者糾錯、重複追問做弱訊號聚合，配合抽樣人工複核。緩解靠強制引用、證據不足時拒答、降低溫度、以及提高檢索覆蓋，而不是隻靠 prompt 裡寫「不要編造」。真正有效的是讓模型在沒證據時明確停下，並給出下一步。引用要能點開原文對應段落，否則等於沒有引用。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>先區分“與上下文矛盾”和“上下文沒提但事實正確”，兩者處理方式不同。</li><li>自動指標用 RAGAS 類的 faithfulness/answer relevance，但要抽樣人工校準。</li><li>線上：引用點選率、使用者糾錯、重複追問都是弱訊號，可聚合告警。</li><li>緩解：強制引用、降低溫度、允許“不知道”、檢索不足時拒答。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="回答拆成四條原子 claim：兩條有支援、一條與上下文矛盾、一條無證據"><title>claim 級幻覺標註</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">把回答拆成原子 claim</text><text x="20" y="46" font-size="14" class="mute">逐條查證據；句級判斷會放過半對半錯</text><rect x="20" y="60" width="360" height="46" rx="4"  class="box"/><text x="30" y="80" font-size="14" class="ink">退款需 7 個工作日，依據第 3 條；</text><text x="30" y="101" font-size="14" class="ink">海外訂單可退 30 天，見附錄 B。</text><text x="20" y="122" font-size="14" class="mute">拆成原子 claim，逐條判是否被檢索片段蘊含</text><rect x="20" y="128" width="82" height="36" rx="3"  class="box"/><rect x="20" y="128" width="82" height="4" rx="0"  class="accent"/><text x="61.0" y="152" font-size="14" class="ink" text-anchor="middle">退款 7 日</text><rect x="110" y="128" width="78" height="36" rx="3"  class="box"/><rect x="110" y="128" width="78" height="4" rx="0"  class="accent"/><text x="149.0" y="152" font-size="14" class="ink" text-anchor="middle">依據第3條</text><rect x="196" y="128" width="100" height="36" rx="3"  class="box"/><rect x="196" y="128" width="100" height="4" rx="0"  class="red"/><text x="246.0" y="152" font-size="14" class="ink" text-anchor="middle">海外30天</text><rect x="304" y="128" width="76" height="36" rx="3"  class="box"/><rect x="304" y="128" width="76" height="4" rx="0"  class="brown"/><text x="342.0" y="152" font-size="14" class="ink" text-anchor="middle">見附錄B</text><text x="61.0" y="182" font-size="14" class="accent" text-anchor="middle" font-weight="600">支援</text><text x="149.0" y="182" font-size="14" class="accent" text-anchor="middle" font-weight="600">支援</text><text x="246.0" y="182" font-size="14" class="red" text-anchor="middle" font-weight="600">矛盾</text><text x="342.0" y="182" font-size="14" class="brown" text-anchor="middle" font-weight="600">無證據</text><text x="20" y="204" font-size="14" class="mute">引用回填到具體片段；空證據應拒答</text><rect x="20" y="212" width="360" height="30" rx="3"  class="box"/></svg></div>
+<figcaption><b>claim 級幻覺標註。</b>把回答拆成原子 claim，逐條判斷能否被檢索片段蘊含：兩條被支援、一條與上下文矛盾、一條上下文未提及。句級判斷會把半對半錯的句子整體放過；忠實度以需證據 claim 為分母，引用還要回填到具體片段。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>忠實度高就說明沒有幻覺嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不等於。忠實度只衡量回答是否被給定上下文支援；檢索本身錯、或上下文缺關鍵事即時，回答可以很忠實卻仍然錯誤，要同時看檢索與事實兩層。</p></div></details></li><li><p class="iv-follow-q"><strong>claim 拆分的粒度怎麼定？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按可獨立驗證的最小命題拆，數字、時間、主體、因果各算一條；拆太細會碎片化、判定噪聲大，拆太粗會漏掉句內混編的錯誤。拆完要人工抽檢一遍，確認限定詞沒有被拆掉。</p></div></details></li><li><p class="iv-follow-q"><strong>自動指標能直接當門禁嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">要先用人工標註校準到可接受的一致率再當門禁，並按領域分閾值；否則 NLI 類指標在長句、否定與條件句上誤判，會把門禁變成噪聲源。</p></div></details></li></ol></section>
 
@@ -104,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

@@ -8,9 +8,9 @@
 <meta name="description" content="你的 agent 跑久了之后跑偏了，还很自信地在做错的事。请诊断。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "你的 agent 跑久了之后跑偏了，还很自信地在做错的事。请诊断。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "你的 agent 跑久了之后跑偏了，还很自信地在做错的事。请诊断。", "acceptedAnswer": {"@type": "Answer", "text": "“跑偏还自信”通常是上下文污染 + 目标漂移：早期错误 observation 被当作事实反复引用、记忆写入错误、工具返回被误读、或子目标完成后没有回到主目标。诊断要看 trace：从哪一步开始偏离、当时的 observation 与计划是什么、是否有未验证的假设被固化。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>“跑偏还自信”通常是上下文污染 + 目标漂移：早期错误 observation 被当作事实反复引用、记忆写入错误、工具返回被误读、或子目标完成后没有回到主目标。诊断要看 trace：从哪一步开始偏离、当时的 observation 与计划是什么、是否有未验证的假设被固化。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>漂移怎么发生</h3><p>跑偏通常不是突然的，而是某一步的结论超出了当时证据，之后每轮都把它当前提。常见起点是误读工具返回、把摘要当成原文、或子目标完成后没有回到主目标。模型越自信，往往说明错误前提已经被反复引用固化，而不是它对答案真有把握。这时追问也很难问出问题，因为它已经把错误前提当成了已知事实。</p><h3>从 trace 定位</h3><p>沿 trace 逐步对照计划与观察，找第一步结论强于证据的位置，那之后基本都是连锁错误。看当时的上下文是否被截断、观察是否被误解析、有没有未验证的假设被写进状态。定位到起点再谈修复，否则改提示只是治标，换个任务又会以同样方式跑偏，同一个 bug 会反复出现。</p><h3>在线纠偏</h3><p>每若干步重述一次目标与已完成事项，让模型重新对齐；关键事实要求附来源，没有来源的标为待验证。发现偏离时回滚到最后可信状态重跑，而不是在错误前提上继续修补。必要时中断并升级人工，继续跑只会让错误前提被更多轮引用，修复成本更高，而且错误前提可能已经写进外部状态。</p><h3>架构层预防</h3><p>把目标和已完成清单写到外部状态，每次从那里重读，不依赖上下文记忆；限制单步观察长度并做压缩，压缩时必须保留原始目标。关键决策落盘而不是只存在对话里，这样回滚才有锚点可退。目标是让跑偏可检测、可回退，而不是假设它不会发生，这也是长任务能够收敛的前提。</p><h3>用测试暴露</h3><p>构造长链任务并注入干扰：无关的长文档、偶发失败的工具、前后矛盾的两份资料，看它是否仍收敛到正确结果。回归集要覆盖中途被纠正后能否改回来，这一类最容易退化。只看单轮问答测不出漂移，必须放到多步任务上跑。等线上暴露时，往往已经执行了错误动作，代价远不止延迟。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>常见机制：错误摘要进入长期记忆 → 后续每轮都基于错误前提；或上下文被长工具输出挤占，原始目标被挤出窗口。</li><li>修复：每 N 步重述目标与已完成事项（scratchpad 重写）、对关键事实要求引用来源、错误时回滚到最后可信状态。</li><li>加“自我检查”步骤：让模型列出当前假设与证据，缺证据的假设标为待验证。</li><li>工程：限制单步 observation 长度、定期压缩并保留原始目标、关键决策写外部状态而非依赖上下文。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="跑偏诊断：找第一步"><title>跑偏诊断：找第一步</title><text x="20" y="22" class="mute" font-size="16" text-anchor="start" font-weight="700">沿 trace 逐步对照计划与观察</text><text x="24" y="54" class="ink" font-size="14" text-anchor="start">S1 读订单</text><text x="170" y="54" class="mute" font-size="14" text-anchor="start">证据充分</text><text x="24" y="86" class="ink" font-size="14" text-anchor="start">S2 摘要入库</text><text x="170" y="86" class="mute" font-size="14" text-anchor="start">可信</text><rect x="12" y="100" width="280" height="30" rx="4" class="dash"/><text x="24" y="120" class="red" font-size="14" text-anchor="start">S3 把摘要当原文</text><text x="170" y="120" class="red" font-size="14" text-anchor="start">结论强于证据</text><rect x="12" y="132" width="280" height="30" rx="4" class="dash"/><text x="24" y="152" class="red" font-size="14" text-anchor="start">S4 沿用错误前提</text><text x="170" y="152" class="red" font-size="14" text-anchor="start">未再验证</text><rect x="12" y="164" width="280" height="30" rx="4" class="dash"/><text x="24" y="184" class="red" font-size="14" text-anchor="start">S5 自信执行错动作</text><text x="170" y="184" class="red" font-size="14" text-anchor="start">连锁扩散</text><rect x="306" y="40" width="86" height="42" rx="4" class="box"/><text x="314" y="58" class="ink" font-size="14" text-anchor="start">最后可信</text><text x="314" y="77" class="ink" font-size="14" text-anchor="start" font-weight="600">S2</text><path d="M 292,115 L 330,115 L 330,82" class="line"/><polygon points="330,82 334.95,90.8 325.05,90.8" class="ink"/><text x="338" y="104" class="mute" font-size="14" text-anchor="start">回滚重跑</text><text x="20" y="225" class="mute" font-size="14" text-anchor="start">目标与已完成清单外置，重读对齐</text><text x="20" y="247" class="mute" font-size="14" text-anchor="start">关键事实附来源，无来源标待验证</text></svg></div>
-<figcaption><b>跑偏诊断：找第一步。</b>结论强于证据的那一步，其后都是连锁错误。沿 trace 对照每步计划与观察，找第一步结论超出证据的位置；之后每轮都把它当前前提，越自信说明错误前提越固化。回到最后可信状态重跑，并把目标与已完成清单放到外部状态。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="agent" data-q="t3q11" aria-labelledby="qviz-t3q11">
 <h2 id="qviz-t3q11" class="iv-label">交互演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
 </section>
+
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>漂移怎么发生</h3><p>跑偏通常不是突然的，而是某一步的结论超出了当时证据，之后每轮都把它当前提。常见起点是误读工具返回、把摘要当成原文、或子目标完成后没有回到主目标。模型越自信，往往说明错误前提已经被反复引用固化，而不是它对答案真有把握。这时追问也很难问出问题，因为它已经把错误前提当成了已知事实。</p><h3>从 trace 定位</h3><p>沿 trace 逐步对照计划与观察，找第一步结论强于证据的位置，那之后基本都是连锁错误。看当时的上下文是否被截断、观察是否被误解析、有没有未验证的假设被写进状态。定位到起点再谈修复，否则改提示只是治标，换个任务又会以同样方式跑偏，同一个 bug 会反复出现。</p><h3>在线纠偏</h3><p>每若干步重述一次目标与已完成事项，让模型重新对齐；关键事实要求附来源，没有来源的标为待验证。发现偏离时回滚到最后可信状态重跑，而不是在错误前提上继续修补。必要时中断并升级人工，继续跑只会让错误前提被更多轮引用，修复成本更高，而且错误前提可能已经写进外部状态。</p><h3>架构层预防</h3><p>把目标和已完成清单写到外部状态，每次从那里重读，不依赖上下文记忆；限制单步观察长度并做压缩，压缩时必须保留原始目标。关键决策落盘而不是只存在对话里，这样回滚才有锚点可退。目标是让跑偏可检测、可回退，而不是假设它不会发生，这也是长任务能够收敛的前提。</p><h3>用测试暴露</h3><p>构造长链任务并注入干扰：无关的长文档、偶发失败的工具、前后矛盾的两份资料，看它是否仍收敛到正确结果。回归集要覆盖中途被纠正后能否改回来，这一类最容易退化。只看单轮问答测不出漂移，必须放到多步任务上跑。等线上暴露时，往往已经执行了错误动作，代价远不止延迟。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>常见机制：错误摘要进入长期记忆 → 后续每轮都基于错误前提；或上下文被长工具输出挤占，原始目标被挤出窗口。</li><li>修复：每 N 步重述目标与已完成事项（scratchpad 重写）、对关键事实要求引用来源、错误时回滚到最后可信状态。</li><li>加“自我检查”步骤：让模型列出当前假设与证据，缺证据的假设标为待验证。</li><li>工程：限制单步 observation 长度、定期压缩并保留原始目标、关键决策写外部状态而非依赖上下文。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="跑偏诊断：找第一步"><title>跑偏诊断：找第一步</title><text x="20" y="22" class="mute" font-size="16" text-anchor="start" font-weight="700">沿 trace 逐步对照计划与观察</text><text x="24" y="54" class="ink" font-size="14" text-anchor="start">S1 读订单</text><text x="170" y="54" class="mute" font-size="14" text-anchor="start">证据充分</text><text x="24" y="86" class="ink" font-size="14" text-anchor="start">S2 摘要入库</text><text x="170" y="86" class="mute" font-size="14" text-anchor="start">可信</text><rect x="12" y="100" width="280" height="30" rx="4" class="dash"/><text x="24" y="120" class="red" font-size="14" text-anchor="start">S3 把摘要当原文</text><text x="170" y="120" class="red" font-size="14" text-anchor="start">结论强于证据</text><rect x="12" y="132" width="280" height="30" rx="4" class="dash"/><text x="24" y="152" class="red" font-size="14" text-anchor="start">S4 沿用错误前提</text><text x="170" y="152" class="red" font-size="14" text-anchor="start">未再验证</text><rect x="12" y="164" width="280" height="30" rx="4" class="dash"/><text x="24" y="184" class="red" font-size="14" text-anchor="start">S5 自信执行错动作</text><text x="170" y="184" class="red" font-size="14" text-anchor="start">连锁扩散</text><rect x="306" y="40" width="86" height="42" rx="4" class="box"/><text x="314" y="58" class="ink" font-size="14" text-anchor="start">最后可信</text><text x="314" y="77" class="ink" font-size="14" text-anchor="start" font-weight="600">S2</text><path d="M 292,115 L 330,115 L 330,82" class="line"/><polygon points="330,82 334.95,90.8 325.05,90.8" class="ink"/><text x="338" y="104" class="mute" font-size="14" text-anchor="start">回滚重跑</text><text x="20" y="225" class="mute" font-size="14" text-anchor="start">目标与已完成清单外置，重读对齐</text><text x="20" y="247" class="mute" font-size="14" text-anchor="start">关键事实附来源，无来源标待验证</text></svg></div>
+<figcaption><b>跑偏诊断：找第一步。</b>结论强于证据的那一步，其后都是连锁错误。沿 trace 对照每步计划与观察，找第一步结论超出证据的位置；之后每轮都把它当前前提，越自信说明错误前提越固化。回到最后可信状态重跑，并把目标与已完成清单放到外部状态。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎么找第一步偏离？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">沿 trace 对照每步计划与证据，找结论强于证据的那一步；其后多为连锁错误，修后面没用。回到起点重跑，才知道原计划是否本身就错了。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么要周期性重述目标？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">长上下文里原始指令会被挤出，或被后续摘要改写成另一个版本。周期性重述目标能把注意力拉回主目标，也顺便暴露已完成与未完成之间的差异。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么测长程任务的鲁棒性？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">构造含干扰文档、偶发工具失败、矛盾资料的长链任务，看是否仍收敛，并测被纠正后能否改回。单轮问答测不出这类问题，必须在多步任务上跑。</p></div></details></li></ol></section>
 
@@ -104,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

@@ -8,9 +8,9 @@
 <meta name="description" content="如何在稀疏检索器(BM25)和稠密检索器之间做选择？什么时候两者都需要？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何在稀疏检索器(BM25)和稠密检索器之间做选择？什么时候两者都需要？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何在稀疏检索器(BM25)和稠密检索器之间做选择？什么时候两者都需要？", "acceptedAnswer": {"@type": "Answer", "text": "BM25 擅长精确词、型号、错误码、人名，稠密检索擅长同义改写和自然语言问法。技术文档、代码、客服工单这类“专有名词多 + 问法多样”的语料两者都要，用 hybrid（RRF 或加权融合）再加重排序。"}}]}</script></head>
@@ -49,13 +49,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>BM25 擅长精确词、型号、错误码、人名，稠密检索擅长同义改写和自然语言问法。技术文档、代码、客服工单这类“专有名词多 + 问法多样”的语料两者都要，用 hybrid（RRF 或加权融合）再加重排序。</p></div></details>
+
+<section class="qviz" data-kind="retrieval" data-q="t2q1" aria-labelledby="qviz-t2q1">
+<h2 id="qviz-t2q1" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改 top-k 与混合检索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两路各管一段</h3><p>BM25 按 IDF × tf 饱和项 × 文档长度归一化（k1、b）打分，不是裸词频 × IDF，天然对齐型号、错误码、函数名这类罕见词，只要词面出现就能命中。稠密检索把 query 和文档映射到同一语义空间，能匹配忘了密码与重置凭据这种措辞差异。两者的失败模式几乎互补：稀疏怕改写，稠密怕生僻词。所以技术文档、工单、代码库这类语料通常需要双路召回，再交给重排收敛。</p><h3>RRF 为什么省心</h3><p>RRF 只用名次：每路给候选一个 1/(k+rank) 的分数再相加，不需要把 BM25 分数和余弦相似度归一化到同一尺度。加权分数融合看起来更可控，但权重要在标注集上调，换个领域或换嵌入模型就失效，而且很容易过拟合到几百条样本。候选集小、标注少时，RRF 几乎总是更稳的选择，代价是不能表达某一路更重要。</p><h3>中文分词的坑</h3><p>中文稀疏检索的效果很大程度取决于分词：粒度太粗会把退款申请和退款到账混为一谈，太细又让短语失去意义。常见做法是主索引用词典分词，另建字符级 n-gram 兜底，型号和编号按字符切，避免词典把它们切碎。同义词与别名表也要维护，否则用户的口语说法永远召不回，双路就退化成单路。</p><h3>融合后再重排</h3><p>双路融合输出的是几十到上百个候选，直接送模型会稀释注意力，通常还要过 cross-encoder 重排取前几。融合阶段的目标是别漏，重排阶段的目标是排准，两者职责分开调参才不会互相掩盖问题。若重排后仍然失败，就回头查是哪一路没召回。反过来，只调融合权重而不看重排，常常是在补一个本来不存在的召回问题。</p><h3>评估要分路看</h3><p>只看融合后的总召回，无法判断稀疏侧是否真的有用。按 query 类型分桶统计：型号类、错误码类、自然语言问法各看 recall@k，再对比单路与双路的差值。若某类 query 双路并无提升，就不必为它付双份索引与延迟成本。这种分桶看差值的方法，也能量出融合权重在哪个桶上开始伤害效果。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>纯稠密在罕见词上会失败（模型没见过内部代号）；纯稀疏在“怎么重置密码”和“密码忘了怎么办”之间匹配不上。</li><li>融合：RRF（按名次倒数求和）无需调权重，鲁棒；加权分数融合需要归一化，容易过拟合。</li><li>中文要配好分词（jieba/字符级 BM25），否则稀疏侧退化。</li><li>评估时分开看 recall@k：如果稀疏召回补上了稠密漏掉的 10–20%，就值得双路。</li></ul></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="混合检索：query 分两路各取前 k，BM25 与稠密向量各召回一份名次表，带箭头汇入 RRF 融合；两路都漏的文档在融合入口是空槽，融合补不回召回">
 <title>各补短板，RRF 只重排</title>
 <text x="16" y="22" class="ink" font-size="16" font-weight="700">各补短板，RRF 只重排</text>
@@ -77,15 +87,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>各补短板，RRF 只重排。</b>两路各自前 k 召回后按名次倒数求和融合；RRF 只重排已有候选，两路都漏的文档在融合入口是空槽，补不回召回。词面补语义漂移，语义补同义改写。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="retrieval" data-q="t2q1" aria-labelledby="qviz-t2q1">
-<h2 id="qviz-t2q1" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改 top-k 与混合检索，看 recall@k 的上界。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>RRF 里的 k 起什么作用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它是平滑常数，压低头部名次的相对优势，让多路都排进前列的文档得分更高。取值偏大时融合更平缓，偏小则更看重单路的第一名，常用几十量级。</p></div></details></li><li><p class="iv-follow-q"><strong>只用稠密检索为什么会漏型号？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">内部型号在预训练语料里罕见，会被切成无意义的子词，向量缺乏区分度。稀疏侧靠精确词频反而能直接命中，所以这类 query 不能只靠稠密。</p></div></details></li><li><p class="iv-follow-q"><strong>加权融合什么时候值得用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">有足够标注、两路分数分布稳定、且能定期回归时才值得。否则权重一换领域就偏，RRF 那种零调参的方式在多数团队更省心，也更容易解释。</p></div></details></li></ol></section>
 
@@ -123,7 +124,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

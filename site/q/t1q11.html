@@ -8,9 +8,9 @@
 <meta name="description" content="你如何把 LLM 服务成本降低 10 倍？请列举所有可用的手段并排序。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "你如何把 LLM 服务成本降低 10 倍？请列举所有可用的手段并排序。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "你如何把 LLM 服务成本降低 10 倍？请列举所有可用的手段并排序。", "acceptedAnswer": {"@type": "Answer", "text": "按收益/成本排序：1) 量化（FP8/INT4，近乎线性省显存带宽）；2) 提高 GPU 利用率（连续批处理、前缀缓存）；3) 路由到小模型/蒸馏；4) 投机解码；5) 压缩 prompt 与输出长度；6) P/D 分离与自动扩缩容；7) 更便宜的硬件/spot。多数系统是几项叠加才到 10 倍。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t1)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t1)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
@@ -49,13 +49,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>按收益/成本排序：1) 量化（FP8/INT4，近乎线性省显存带宽）；2) 提高 GPU 利用率（连续批处理、前缀缓存）；3) 路由到小模型/蒸馏；4) 投机解码；5) 压缩 prompt 与输出长度；6) P/D 分离与自动扩缩容；7) 更便宜的硬件/spot。多数系统是几项叠加才到 10 倍。</p></div></details>
+
+<section class="qviz qviz-probe" data-kind="probe" data-q="t1q11" aria-labelledby="qviz-t1q11">
+<h2 id="qviz-t1q11" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先建成本模型</h3><p>成本大致等于输入 token 数与输出 token 数分别乘以单价，再按请求数累加；缓存命中相当于把输入单价打折。没有这个模型，优化就只能凭感觉，容易在占比很小的项上花大力气。先把账单拆到每类请求，再决定动哪里，否则省下来的钱可能来自最不重要的那一项。</p><h3>按投入产出排杠杆</h3><p>最先做的通常是减少 token：压缩 prompt、限制输出长度、提高缓存命中，成本几乎线性下降且不改模型。其次是量化和提高 GPU 利用率，两者叠加常见数倍收益；路由到小模型和投机解码再往后，因为会引入质量与复杂度风险。顺序反了，就会先做最难、收益最小的事。</p><h3>利用率是最便宜的杠杆</h3><p>GPU 利用率从三成提到七成，等于同样的钱多出一倍多产能，通常比换硬件或改模型更快见效。做法是连续批处理、前缀缓存、合理的 max_num_seqs 和混部；但要留 headroom，否则 p99 会先崩。利用率提升有上限，超过拐点后延迟成本增长得比省钱快。</p><h3>隐性成本在尾部</h3><p>失败重试、超时重发、agent 的无效循环、超长上下文，这些在平均值里看不出来，却可能是账单的大头。给每个请求打上 token 与重试计数，按租户和场景拆开看，才能定位真正的成本来源。只看 GPU 小时数，会漏掉这些成倍放大的部分，而它们才是账单里增长最快的项。</p><h3>失败模式</h3><p>只压 GPU 单价不看 token 量，结果 prompt 变长、总成本反升；为了省钱降精度导致质量回归，重试和人工兜底更贵；只优化峰值吞吐而忽略 goodput，账单降了但 SLO 破了。降本的目标是单位有效产出的成本，而不是某一张卡的小时价。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单</summary>
 <div class="iv-answer-body iv-prose"><ul><li>先测量：把成本拆成 prefill token、decode token、缓存命中率、GPU 空闲率，否则优化会打空。</li><li>最快见效的往往是“少发 token”：提示压缩、缓存、结构化输出限制长度，成本直接按 token 线性下降。</li><li>量化 + 连续批处理通常就能拿到 3–5 倍；再叠加路由与蒸馏才能到 10 倍。</li><li>不要忽略尾部和重试：失败重试、超长上下文、无效 agent 循环是隐性成本大头。</li></ul></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="七根降本杠杆按对数刻度叠加：只标 1×、3–5×、10× 三个有依据的锚点，第二根柱落在 3–5× 区间，其余柱为定性叠加"><title>七根杠杆，叠到 10 倍</title>
 <text x="14" y="20" class="ink" font-size="16" font-weight="700">七根杠杆，叠到 10 倍</text>
 <line x1="128" y1="36" x2="128" y2="192" class="line"/>
@@ -82,15 +92,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>七根杠杆，叠到 10 倍。</b>成本 = 输入 token × 单价 + 输出 token × 单价。图中只标三个有依据的锚点：1× → 3–5×（量化+连续批处理）→ 10×（再叠加路由/蒸馏等）；其余杠杆只画定性叠加，不标精确倍率。10× 靠叠加，不靠单根杠杆。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="cost" data-q="t1q11" aria-labelledby="qviz-t1q11">
-<h2 id="qviz-t1q11" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改上下文，比较不同规模模型的相对成本。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么减少 token 通常比换硬件有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">成本对 token 数近似线性，压掉三成输入就直接省三成；换硬件受限于利用率和带宽，且要迁移与验证，投入产出往往更差，而且不需要改模型。</p></div></details></li><li><p class="iv-follow-q"><strong>缓存命中如何折算成钱？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">命中部分省掉 prefill 的算力与时间，相当于这部分输入 token 按更低单价计费；命中率越高，同样的 GPU 能服务的请求越多。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 goodput 更适合做成本指标？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">峰值吞吐可以在牺牲延迟的前提下刷出来，实际能交付的请求更少；按满足 SLO 的请求折算单位成本，才反映真实的经济性与服务能力。</p></div></details></li></ol></section>
 
@@ -128,7 +129,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

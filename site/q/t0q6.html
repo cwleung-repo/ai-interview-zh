@@ -8,9 +8,9 @@
 <meta name="description" content="Transformer 中的位置编码是什么？它是如何演进的(正弦式 → 可学习 → RoPE → ALiBi)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Transformer 中的位置编码是什么？它是如何演进的(正弦式 → 可学习 → RoPE → ALiBi)？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "Transformer 中的位置编码是什么？它是如何演进的(正弦式 → 可学习 → RoPE → ALiBi)？", "acceptedAnswer": {"@type": "Answer", "text": "位置编码给无序的自注意力注入顺序信息，演进路线是：正弦式固定编码 → 可学习绝对编码 → RoPE 旋转相对编码 → ALiBi 线性偏置。今天主流是 RoPE，因为它是相对的、可外推、实现便宜。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t0)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t0)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
@@ -49,25 +49,26 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>位置编码给无序的自注意力注入顺序信息，演进路线是：正弦式固定编码 → 可学习绝对编码 → RoPE 旋转相对编码 → ALiBi 线性偏置。今天主流是 RoPE，因为它是相对的、可外推、实现便宜。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>没有位置就无序</h3><p>自注意力对输入是置换等变的：把 token 顺序打乱，只要同时打乱 key 和 value，输出只发生同样的置换，模型无法区分顺序。位置编码就是把顺序信息注入 q、k 或分数里，让模型能区分“A 在 B 之前”和“B 在 A 之前”，这也是它必须与注意力结构配套设计的原因。</p><h3>绝对编码与相对编码</h3><p>绝对编码把位置当成额外特征加到输入上，模型学到的是“第几个位置”的表示；相对编码直接把距离写进注意力分数，天然更适合长度外推。RoPE 用旋转实现相对性，ALiBi 用线性惩罚实现，前者不增加参数、实现便宜，与 KV cache 兼容，但不兼容线性注意力的核分解，因此成为主流。</p><h3>RoPE 的频率分工</h3><p>RoPE 把每个 head 的维度成对分组，每对是一个不同频率的旋转：低频维度转得慢、负责长距离，高频维度转得快、负责局部顺序。base（θ）决定最低频的周期，调大 base 等于把低频拉长，是长上下文外推最常用的旋钮；YaRN 进一步按频段插值并加温度补偿。频率怎么分配，决定了模型能分辨多远的位置，也决定了外推时哪些维度先崩。</p><h3>外推为什么会崩</h3><p>训练长度之外的旋转角度是模型从未见过的，注意力分数分布随之漂移，模型分不清远处 token 的相对距离，表现为复读、跑题或忽略指令。位置插值把新长度压回训练区间，代价是高频率被压缩、局部顺序分辨率下降；训练时就见长文本是最可靠但也最贵的解法。</p><h3>失败模式</h3><p>工程上最容易犯的是只改 max_position_embeddings 而不配 rope_scaling，配置能加载，但超过训练长度就崩；其次是训练与推理的 base 或 scaling 不一致，位置整体错位。前缀缓存也要注意位置对齐，缓存块必须对应相同的位置偏移，否则复用的 KV 带的是错的位置。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>正弦式（原版 Transformer）：不同频率的 sin/cos，无需训练，但外推差、表达固定。</li><li>可学习绝对编码（BERT/GPT-2）：简单，但超过最大长度就没有对应向量。</li><li>RoPE（LLaMA、Qwen、多数开源模型）：把位置写成旋转矩阵作用在 q、k 上，点积只依赖相对距离。</li><li>ALiBi（BLOOM 等）：直接给注意力分数加 -m·|i-j| 的线性惩罚，零参数、外推好，但被 RoPE + 插值方案后来居上。</li></ul></div></details>
-</section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="位置编码四代时间线：正弦式、可学习、RoPE、ALiBi 四代依次出现，只有 RoPE 继续走向插值/YaRN"><title>四代位置编码，只有 RoPE 能插值扩长</title><defs><marker id="t0q6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="ink" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="14" y="34" font-size="16" font-weight="700">四代位置编码，只有 RoPE 能插值扩长</text><line class="line" x1="58" y1="116" x2="376" y2="116"/><line class="line" x1="95" y1="106" x2="95" y2="126"/><line class="line" x1="180" y1="106" x2="180" y2="126"/><circle class="accent" cx="264" cy="116" r="5"/><line class="line" x1="349" y1="106" x2="349" y2="126"/><text class="ink" x="95" y="90" font-size="14" text-anchor="middle">绝·正弦式</text><text class="ink" x="180" y="90" font-size="14" text-anchor="middle">绝·可学习</text><text class="ink" x="264" y="90" font-size="14" text-anchor="middle">相·RoPE</text><text class="ink" x="349" y="90" font-size="14" text-anchor="middle">相·ALiBi</text><text class="mute" x="14" y="166" font-size="14">外推</text><text class="ink" x="95" y="166" font-size="14" text-anchor="middle">差</text><text class="ink" x="180" y="166" font-size="14" text-anchor="middle">无向量</text><text class="ink" x="264" y="166" font-size="14" text-anchor="middle">可插值</text><text class="ink" x="349" y="166" font-size="14" text-anchor="middle">天然</text><path class="line" d="M264 176 L264 212 L352 212" marker-end="url(#t0q6a)"/><text class="ink" x="311" y="200" font-size="14" text-anchor="middle">插值/YaRN</text></svg></div>
-<figcaption><b>四代位置编码，只有 RoPE 能插值扩长。</b>正弦式与可学习查表都是绝对编码（图上简写为「绝」）：正弦无参数但外推差，查表在超过最大长度后就没有向量。RoPE 与 ALiBi 是相对编码（「相」）：RoPE 把位置写成旋转，点积只依赖相对距离，可以插值／YaRN 扩长；ALiBi 给注意力加 −m|i−j| 的线性惩罚，免插值但表达固定。今天主流是 RoPE 加插值／YaRN。</figcaption>
-</figure>
-
-<section class="qviz" data-kind="rope" data-q="t0q6" aria-labelledby="qviz-t0q6">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t0q6" aria-labelledby="qviz-t0q6">
 <h2 id="qviz-t0q6" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改维度与 θ，看 RoPE 频率的衰减。</p>
+<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
 </section>
+
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>没有位置就无序</h3><p>自注意力对输入是置换等变的：把 token 顺序打乱，只要同时打乱 key 和 value，输出只发生同样的置换，模型无法区分顺序。位置编码就是把顺序信息注入 q、k 或分数里，让模型能区分“A 在 B 之前”和“B 在 A 之前”，这也是它必须与注意力结构配套设计的原因。</p><h3>绝对编码与相对编码</h3><p>绝对编码把位置当成额外特征加到输入上，模型学到的是“第几个位置”的表示；相对编码直接把距离写进注意力分数，天然更适合长度外推。RoPE 用旋转实现相对性，ALiBi 用线性惩罚实现，前者不增加参数、实现便宜，与 KV cache 兼容，但不兼容线性注意力的核分解，因此成为主流。</p><h3>RoPE 的频率分工</h3><p>RoPE 把每个 head 的维度成对分组，每对是一个不同频率的旋转：低频维度转得慢、负责长距离，高频维度转得快、负责局部顺序。base（θ）决定最低频的周期，调大 base 等于把低频拉长，是长上下文外推最常用的旋钮；YaRN 进一步按频段插值并加温度补偿。频率怎么分配，决定了模型能分辨多远的位置，也决定了外推时哪些维度先崩。</p><h3>外推为什么会崩</h3><p>训练长度之外的旋转角度是模型从未见过的，注意力分数分布随之漂移，模型分不清远处 token 的相对距离，表现为复读、跑题或忽略指令。位置插值把新长度压回训练区间，代价是高频率被压缩、局部顺序分辨率下降；训练时就见长文本是最可靠但也最贵的解法。</p><h3>失败模式</h3><p>工程上最容易犯的是只改 max_position_embeddings 而不配 rope_scaling，配置能加载，但超过训练长度就崩；其次是训练与推理的 base 或 scaling 不一致，位置整体错位。前缀缓存也要注意位置对齐，缓存块必须对应相同的位置偏移，否则复用的 KV 带的是错的位置。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>正弦式（原版 Transformer）：不同频率的 sin/cos，无需训练，但外推差、表达固定。</li><li>可学习绝对编码（BERT/GPT-2）：简单，但超过最大长度就没有对应向量。</li><li>RoPE（LLaMA、Qwen、多数开源模型）：把位置写成旋转矩阵作用在 q、k 上，点积只依赖相对距离。</li><li>ALiBi（BLOOM 等）：直接给注意力分数加 -m·|i-j| 的线性惩罚，零参数、外推好，但被 RoPE + 插值方案后来居上。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="位置编码四代时间线：正弦式、可学习、RoPE、ALiBi 四代依次出现，只有 RoPE 继续走向插值/YaRN"><title>四代位置编码，只有 RoPE 能插值扩长</title><defs><marker id="t0q6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="ink" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="14" y="34" font-size="16" font-weight="700">四代位置编码，只有 RoPE 能插值扩长</text><line class="line" x1="58" y1="116" x2="376" y2="116"/><line class="line" x1="95" y1="106" x2="95" y2="126"/><line class="line" x1="180" y1="106" x2="180" y2="126"/><circle class="accent" cx="264" cy="116" r="5"/><line class="line" x1="349" y1="106" x2="349" y2="126"/><text class="ink" x="95" y="90" font-size="14" text-anchor="middle">绝·正弦式</text><text class="ink" x="180" y="90" font-size="14" text-anchor="middle">绝·可学习</text><text class="ink" x="264" y="90" font-size="14" text-anchor="middle">相·RoPE</text><text class="ink" x="349" y="90" font-size="14" text-anchor="middle">相·ALiBi</text><text class="mute" x="14" y="166" font-size="14">外推</text><text class="ink" x="95" y="166" font-size="14" text-anchor="middle">差</text><text class="ink" x="180" y="166" font-size="14" text-anchor="middle">无向量</text><text class="ink" x="264" y="166" font-size="14" text-anchor="middle">可插值</text><text class="ink" x="349" y="166" font-size="14" text-anchor="middle">天然</text><path class="line" d="M264 176 L264 212 L352 212" marker-end="url(#t0q6a)"/><text class="ink" x="311" y="200" font-size="14" text-anchor="middle">插值/YaRN</text></svg></div>
+<figcaption><b>四代位置编码，只有 RoPE 能插值扩长。</b>正弦式与可学习查表都是绝对编码（图上简写为「绝」）：正弦无参数但外推差，查表在超过最大长度后就没有向量。RoPE 与 ALiBi 是相对编码（「相」）：RoPE 把位置写成旋转，点积只依赖相对距离，可以插值／YaRN 扩长；ALiBi 给注意力加 −m|i−j| 的线性惩罚，免插值但表达固定。今天主流是 RoPE 加插值／YaRN。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>RoPE 的点积为什么只依赖相对位置？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">旋转矩阵满足 R(m)ᵀR(n)=R(n−m)，q、k 各转自己的位置后，内积里只剩位置差，绝对位置被消掉，这正是它能替代绝对编码的关键。</p></div></details></li><li><p class="iv-follow-q"><strong>ALiBi 为什么外推好？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它给分数加的是与距离成正比的线性惩罚，不依赖具体的最大长度，超出训练长度时惩罚仍然单调；代价是表达固定，长距离信息被强行压制。</p></div></details></li><li><p class="iv-follow-q"><strong>RoPE 的高频和低频各负责什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">高频维度转得快，对相邻位置敏感，负责局部顺序；低频维度转得慢，负责长距离。外推出问题往往是高频维度先进入未见角度，表现为局部顺序先乱。</p></div></details></li></ol></section>
 
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

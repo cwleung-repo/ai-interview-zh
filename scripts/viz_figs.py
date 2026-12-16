@@ -132,8 +132,8 @@ def _custom_figure(qid: str):
     data = _custom(qid)
     if not data:
         return ""
-    return f"""<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
+    return f"""<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
 <div class="qfig-stage">{_tidy_svg(data.get("svg", ""))}</div>
 <figcaption><b>{esc(data.get("title", "机制图示"))}。</b>{esc(data.get("caption", ""))}</figcaption>
 </figure>"""

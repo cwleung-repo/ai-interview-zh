@@ -8,9 +8,9 @@
 <meta name="description" content="在生產中如何管理 prompt 版本和回滾？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生產中如何管理 prompt 版本和回滾？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生產中如何管理 prompt 版本和回滾？", "acceptedAnswer": {"@type": "Answer", "text": "Prompt 要像程式碼一樣管理：存在版本庫、有 diff、有評審、有語義化版本號；執行時按 experiment/租戶固定版本；回滾是一鍵切回上一版本並清理快取。配套要有 prompt 登錄檔、模板變數校驗和 A/B 分流。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>Prompt 要像程式碼一樣管理：存在版本庫、有 diff、有評審、有語義化版本號；執行時按 experiment/租戶固定版本；回滾是一鍵切回上一版本並清理快取。配套要有 prompt 登錄檔、模板變數校驗和 A/B 分流。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>當作程式碼管理</h3><p>prompt 存版本庫、走 diff 與評審、打語義化版本號，執行時按實驗或租戶固定版本。線上直接改字串，等於讓一次品質變化無法歸因、無法回滾。版本號要出現在 trace 裡，否則事後只能猜是哪次改動。緊急修復也要走同一條流程，只是可以縮短評審；版本號與實驗編號要能互相索引。</p><h3>登錄檔與變數</h3><p>登錄檔負責版本、後設資料與灰度比例，模板裡的變數必須按 schema 校驗：欄位缺失就報錯失敗，而不是渲染出一堆 undefined。變數注入同樣屬於攻擊面，外部文字要隔離、轉義後再拼進模板。登錄檔還要按環境隔離，別讓測試 prompt 混進生產。變數長度也要設上限，否則長輸入會把指令段擠掉。</p><h3>釋出與快取</h3><p>prompt 開頭（system/template）變更會讓字首快取從改動點起失效，釋出時 TTFT 會短時上升，要提前擴容或分批放量；只改尾部時可保留字首快取。回滾要一鍵切回上一版本並同步清理快取，否則新舊混用。分批放量時按使用者雜湊固定版本，避免同一會話抖動。釋出視窗要避開流量高峰，否則延遲告警會淹沒真實問題。</p><h3>歸因與評估</h3><p>把 prompt_version 寫進每條 trace，評估報告按版本出 diff；這樣品質下滑能直接落到具體版本與具體改動。沒有這個欄位，A/B 結果也無法解釋。評估集與版本要一起歸檔，換版本後舊結論不能直接複用。同一版本在不同模型上結果也不同，兩個維度都要記。</p><h3>治理邊界</h3><p>要區分誰能改 prompt：產品改措辭、工程改結構、安全改拒答策略，各自評審。缺少邊界時，prompt 會變成第二套無人維護的業務邏輯。更糟的是安全相關措辭被產品順手改掉，防護直接失效。邊界要用程式碼所有權強制，而不是靠約定；同時把評審記錄掛到版本上，誰批准了這次措辭改動要能查到。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>禁止線上直接改字串：必須走釋出流程，否則無法復現。</li><li>prompt 變更要讓字首快取失效，釋出時要預期 TTFT 短時上升。</li><li>模板變數做 schema 校驗，缺欄位直接失敗而不是渲染出 undefined。</li><li>記錄 prompt_version 到 trace，才能把品質變化歸因到具體版本。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="prompt 版本時間線：v1 基線、v2 上線、v3 異常後回滾到 v2、v4 候選"><title>prompt 版本時間線與回滾</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">prompt 版本與回滾</text><text x="20" y="46" font-size="14" class="mute">釋出走流程；回滾一鍵切回</text><line x1="40" y1="118" x2="368" y2="118"  class="line"/><rect x="65" y="111" width="14" height="14" rx="1"  class="accent"/><text x="72" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v1</text><text x="72" y="142" font-size="14" class="mute" text-anchor="middle">基線</text><rect x="147" y="111" width="14" height="14" rx="1"  class="accent"/><text x="154" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v2</text><text x="154" y="142" font-size="14" class="mute" text-anchor="middle">上線</text><rect x="243" y="111" width="14" height="14" rx="1"  class="red"/><text x="250" y="100" font-size="14" class="red" text-anchor="middle" font-weight="700">v3</text><text x="250" y="142" font-size="14" class="red" text-anchor="middle">異常</text><rect x="325" y="111" width="14" height="14" rx="1"  class="accent"/><text x="332" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v4</text><text x="332" y="142" font-size="14" class="mute" text-anchor="middle">候選</text><path d="M244 111 C222 74 184 74 160 109" fill="none" stroke="#b0344d" stroke-width="1.5"/><polygon points="160,109 170,104 165,118"  class="red"/><text x="204" y="68" font-size="14" class="red" text-anchor="middle" font-weight="700">一鍵回滾</text><rect x="20" y="174" width="110" height="40" rx="4"  class="box"/><text x="75.0" y="199.0" font-size="14" class="ink" text-anchor="middle">版本庫 + diff</text><rect x="142" y="174" width="132" height="40" rx="4"  class="box"/><text x="208.0" y="199.0" font-size="14" class="ink" text-anchor="middle">變數 schema 校驗</text><rect x="286" y="174" width="94" height="40" rx="4"  class="box"/><text x="333.0" y="199.0" font-size="14" class="ink" text-anchor="middle">trace 記版本</text><text x="20" y="230" font-size="14" class="ink">禁止線上直接改字串</text><text x="190" y="230" font-size="14" class="mute">快取失效 → TTFT 短時上升</text></svg></div>
-<figcaption><b>prompt 版本時間線與回滾。</b>prompt 像程式碼一樣進版本庫，有 diff、評審和語義化版本；執行時按 experiment 或租戶固定版本，異常時一鍵切回上一版並清理字首快取。模板變數做 schema 校驗，trace 記錄 prompt_version 才能歸因。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="eval" data-q="t5q7" aria-labelledby="qviz-t5q7">
 <h2 id="qviz-t5q7" class="iv-label">互動演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>當作程式碼管理</h3><p>prompt 存版本庫、走 diff 與評審、打語義化版本號，執行時按實驗或租戶固定版本。線上直接改字串，等於讓一次品質變化無法歸因、無法回滾。版本號要出現在 trace 裡，否則事後只能猜是哪次改動。緊急修復也要走同一條流程，只是可以縮短評審；版本號與實驗編號要能互相索引。</p><h3>登錄檔與變數</h3><p>登錄檔負責版本、後設資料與灰度比例，模板裡的變數必須按 schema 校驗：欄位缺失就報錯失敗，而不是渲染出一堆 undefined。變數注入同樣屬於攻擊面，外部文字要隔離、轉義後再拼進模板。登錄檔還要按環境隔離，別讓測試 prompt 混進生產。變數長度也要設上限，否則長輸入會把指令段擠掉。</p><h3>釋出與快取</h3><p>prompt 開頭（system/template）變更會讓字首快取從改動點起失效，釋出時 TTFT 會短時上升，要提前擴容或分批放量；只改尾部時可保留字首快取。回滾要一鍵切回上一版本並同步清理快取，否則新舊混用。分批放量時按使用者雜湊固定版本，避免同一會話抖動。釋出視窗要避開流量高峰，否則延遲告警會淹沒真實問題。</p><h3>歸因與評估</h3><p>把 prompt_version 寫進每條 trace，評估報告按版本出 diff；這樣品質下滑能直接落到具體版本與具體改動。沒有這個欄位，A/B 結果也無法解釋。評估集與版本要一起歸檔，換版本後舊結論不能直接複用。同一版本在不同模型上結果也不同，兩個維度都要記。</p><h3>治理邊界</h3><p>要區分誰能改 prompt：產品改措辭、工程改結構、安全改拒答策略，各自評審。缺少邊界時，prompt 會變成第二套無人維護的業務邏輯。更糟的是安全相關措辭被產品順手改掉，防護直接失效。邊界要用程式碼所有權強制，而不是靠約定；同時把評審記錄掛到版本上，誰批准了這次措辭改動要能查到。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>禁止線上直接改字串：必須走釋出流程，否則無法復現。</li><li>prompt 變更要讓字首快取失效，釋出時要預期 TTFT 短時上升。</li><li>模板變數做 schema 校驗，缺欄位直接失敗而不是渲染出 undefined。</li><li>記錄 prompt_version 到 trace，才能把品質變化歸因到具體版本。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="prompt 版本時間線：v1 基線、v2 上線、v3 異常後回滾到 v2、v4 候選"><title>prompt 版本時間線與回滾</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">prompt 版本與回滾</text><text x="20" y="46" font-size="14" class="mute">釋出走流程；回滾一鍵切回</text><line x1="40" y1="118" x2="368" y2="118"  class="line"/><rect x="65" y="111" width="14" height="14" rx="1"  class="accent"/><text x="72" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v1</text><text x="72" y="142" font-size="14" class="mute" text-anchor="middle">基線</text><rect x="147" y="111" width="14" height="14" rx="1"  class="accent"/><text x="154" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v2</text><text x="154" y="142" font-size="14" class="mute" text-anchor="middle">上線</text><rect x="243" y="111" width="14" height="14" rx="1"  class="red"/><text x="250" y="100" font-size="14" class="red" text-anchor="middle" font-weight="700">v3</text><text x="250" y="142" font-size="14" class="red" text-anchor="middle">異常</text><rect x="325" y="111" width="14" height="14" rx="1"  class="accent"/><text x="332" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v4</text><text x="332" y="142" font-size="14" class="mute" text-anchor="middle">候選</text><path d="M244 111 C222 74 184 74 160 109" fill="none" stroke="#b0344d" stroke-width="1.5"/><polygon points="160,109 170,104 165,118"  class="red"/><text x="204" y="68" font-size="14" class="red" text-anchor="middle" font-weight="700">一鍵回滾</text><rect x="20" y="174" width="110" height="40" rx="4"  class="box"/><text x="75.0" y="199.0" font-size="14" class="ink" text-anchor="middle">版本庫 + diff</text><rect x="142" y="174" width="132" height="40" rx="4"  class="box"/><text x="208.0" y="199.0" font-size="14" class="ink" text-anchor="middle">變數 schema 校驗</text><rect x="286" y="174" width="94" height="40" rx="4"  class="box"/><text x="333.0" y="199.0" font-size="14" class="ink" text-anchor="middle">trace 記版本</text><text x="20" y="230" font-size="14" class="ink">禁止線上直接改字串</text><text x="190" y="230" font-size="14" class="mute">快取失效 → TTFT 短時上升</text></svg></div>
+<figcaption><b>prompt 版本時間線與回滾。</b>prompt 像程式碼一樣進版本庫，有 diff、評審和語義化版本；執行時按 experiment 或租戶固定版本，異常時一鍵切回上一版並清理字首快取。模板變數做 schema 校驗，trace 記錄 prompt_version 才能歸因。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>prompt 改動為什麼要清快取？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">字首快取按 token 序列命中，prompt 變了字首就不同，舊條目既浪費又可能被錯誤複用；釋出時應按版本隔離快取鍵並淘汰舊條目。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼做 prompt 的灰度？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按使用者或會話雜湊分流到不同版本，觀察任務成功率與延遲後再擴量；同一會話內保持版本穩定，避免體驗跳變把指標攪亂。擴量前先確認快取已按版本隔離。</p></div></details></li><li><p class="iv-follow-q"><strong>模板變數校驗能防什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">防缺欄位、型別錯誤與超長注入導致的渲染失敗或提示洩露；還能在釋出前攔住「把使用者輸入直接拼進指令區」這類寫法。校驗失敗要報錯，而不是靜默替換。</p></div></details></li></ol></section>
 
@@ -104,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

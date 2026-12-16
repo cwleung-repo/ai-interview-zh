@@ -8,9 +8,9 @@
 <meta name="description" content="什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？", "acceptedAnswer": {"@type": "Answer", "text": "連續批處理在每一步 decode 時重新組批：誰生成完就立刻退出、新請求立刻補位，而不是等整批結束。它取代靜態批處理，因為靜態批要等最長序列、還要為 padding 浪費算力，GPU 利用率低、尾延遲差。"}}]}</script></head>
@@ -49,13 +49,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>連續批處理在每一步 decode 時重新組批：誰生成完就立刻退出、新請求立刻補位，而不是等整批結束。它取代靜態批處理，因為靜態批要等最長序列、還要為 padding 浪費算力，GPU 利用率低、尾延遲差。</p></div></details>
+
+<section class="qviz" data-kind="batching" data-q="t1q1" aria-labelledby="qviz-t1q1">
+<h2 id="qviz-t1q1" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 batch，看吞吐與延遲的折中。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>靜態批的浪費</h3><p>靜態批把一組請求湊齊後一起跑到底，必須等到最長的那條生成完才能回收整批；短請求結束後槽位空轉，padding 還在佔算力。批內長度方差越大，浪費越明顯，這也是尾延遲差的根源。平均利用率看起來還行，p99 已經很難看，因為最慢的那條決定了整批的完成時間。</p><h3>迭代級排程</h3><p>連續批處理在每一個 decode step 前重新組批：已經生成 EOS 的請求立刻退出，新到達的請求立刻補位，排程器按 token 預算而不是請求數決定這一批放多少。這樣 GPU 在整段時間裡都保持接近滿載，短請求也不用陪跑。它最佳化的是併發利用率，而不是單條請求的絕對速度。</p><h3>為什麼要分頁 KV</h3><p>每次重新組批都會改變請求在批內的位置，如果 KV 必須連續存放，組批就得搬資料；PagedAttention 用塊表做非連續對映，請求進出批只是改指標。這也是連續批處理在工程上真正落地的前提，兩者是配套而非獨立最佳化。沒有分頁 KV 的連續批處理，通常只能在小規模上跑。</p><h3>視訊記憶體不足怎麼辦</h3><p>排程器發現 KV 預算不足時，要麼搶佔並換出到 CPU 記憶體，代價是 PCIe 往返；要麼直接丟棄 KV 重新計算，代價是算力。前者適合字首長、重算貴的請求，後者適合短字首；策略選錯會表現為延遲尖刺或吞吐驟降，而且從指標上看像是硬體抖動。這是 PagedAttention 之外的另一層排程決策。</p><h3>失敗模式</h3><p>只開連續批處理而不開 chunked prefill，長 prompt 仍會佔滿 GPU，其它請求的 ITL 照樣尖刺；排程器只按請求數限流而不按 token 預算，長短混雜時容易 OOM；優先順序設定不當，長請求還會被持續餓死。這些都不是引擎 bug，而是排程引數與負載不匹配。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>迭代級排程：每個 decode step 前，排程器按 token 預算選擇 running + waiting 請求組成新 batch。</li><li>靜態批的浪費：一個 8k 請求和一個 100 token 請求同批，短請求結束後槽位空轉。</li><li>配套機制：chunked prefill（把長 prompt 切塊混入 decode 批）、優先順序/公平排程、搶佔與重算。</li><li>效果：同等 GPU 下吞吐常見 2–10 倍提升，且 p99 更平穩。</li></ul></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="靜態批與連續批的時間線對比"><title>靜態批等最慢，連續批補空位</title>
 <text x="10" y="24" class="ink" font-size="16" text-anchor="start" font-weight="700">靜態批：槽位等最長</text>
 <text x="10" y="49" class="mute" font-size="14" text-anchor="start">A</text>
@@ -129,15 +139,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>靜態批等最慢，連續批補空位。</b>靜態批要等最長請求結束才回收整批，短請求結束後槽位空轉；連續批在每個 decode step 前重新組批，生成 EOS 的請求立刻退出、新請求在同一個 step 補位。</figcaption>
 </figure>
 
-<section class="qviz" data-kind="batching" data-q="t1q1" aria-labelledby="qviz-t1q1">
-<h2 id="qviz-t1q1" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 batch，看吞吐與延遲的折中。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
-</section>
-
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>連續批處理為什麼能提升吞吐？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它消除了等待最長序列的空轉和 padding 浪費，讓每個 decode step 都裝滿有效 token，同一張卡單位時間產出更多。</p></div></details></li><li><p class="iv-follow-q"><strong>搶佔時選換出還是重算？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">看字首長度和重算成本：長字首重算代價高，換出更划算；短字首直接丟棄重算更快，還能省下 PCIe 頻寬。選錯會讓搶佔變成主要開銷。</p></div></details></li><li><p class="iv-follow-q"><strong>請求數限流和 token 預算限流區別在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">請求數不反映實際負載，一個 32k prompt 抵幾十個短請求；token 預算直接約束每步的計算與視訊記憶體，才能避免長短混雜下的 OOM 和尖刺。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -174,7 +175,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

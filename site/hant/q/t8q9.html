@@ -8,9 +8,9 @@
 <meta name="description" content="為面向數億使用者的消費級聊天助手設計服務棧。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為面向數億使用者的消費級聊天助手設計服務棧。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為面向數億使用者的消費級聊天助手設計服務棧。", "acceptedAnswer": {"@type": "Answer", "text": "消費級聊天棧分五層：接入（CDN/閘道器/WebSocket- SSE）→ 會話與鑑權 → 編排（路由、記憶、安全、工具）→ 推理（多模型池、連續批處理、KV/字首快取、P/D 分離）→ 資料（會話儲存、向量記憶、分析）。目標是 p99 首 token 與穩定流式。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>消費級聊天棧分五層：接入（CDN/閘道器/WebSocket- SSE）→ 會話與鑑權 → 編排（路由、記憶、安全、工具）→ 推理（多模型池、連續批處理、KV/字首快取、P/D 分離）→ 資料（會話儲存、向量記憶、分析）。目標是 p99 首 token 與穩定流式。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>接入與流式</h3><p>入口是 CDN 加無狀態閘道器，流式用 SSE 走單向文字，需要上行、打斷或語音時再換 WebSocket。首 token 延遲是體驗的核心指標，閘道器不能等整段生成完再轉發，必須邊收邊推並處理背壓，否則使用者看到的是轉圈而不是逐字出現。流式還要處理客戶端斷開後的取消，否則推理還在跑，成本照燒。</p><h3>會話與狀態</h3><p>會話是有狀態資料，放按 user_id 分片的儲存，KV 加文件庫，閘道器本身無狀態以便水平擴充套件和故障遷移。要保證讀己之寫：剛發的訊息立刻能在歷史裡看到，多副本用主從或單寫多讀；訊息表按會話分割槽，長曆史分頁載入而不是整段拉回。訊息體單獨存來支援引用與編輯，不要只存拼好的 prompt 快照。</p><h3>編排層</h3><p>編排負責模型路由、記憶檢索、安全過濾、工具呼叫與配額，是唯一知道這個使用者能做什麼的地方。它不該承擔推理，也不該成為唯一狀態源，否則擴容、灰度與故障遷移都會卡在這一層，改一個安全規則要發一次全量版本。編排層的提示詞與工具配置要能按使用者分桶釋出，出問題單獨回滾。</p><h3>推理池</h3><p>推理按模型分池獨立擴縮容：連續批處理提高吞吐，字首快取複用系統提示，P/D 分離讓長 prompt 的 prefill 不阻塞 decode。熱門模型預熱常駐，冷門模型按需拉起並留冷啟動排隊預算，否則一次模型切換會讓長尾請求集體超時。冷啟動排隊要能降級到備用模型，別讓使用者等一個正在載入的池。</p><h3>容量與降級</h3><p>按區域部署，佇列長度與排隊時間對使用者可見，顯示位置或預估等待。容量估算先給假設：1 億 DAU、人均 10 次/天，平均 QPS ≈ 1e8×10/86400 ≈ 1.16 萬，峰值按 4× ≈ 4.6 萬；每會話 1 MB 歷史、10 副本 ≈ 10 TB；按每卡 1000 token/s、峰值 5 萬 token/s 估約 50 卡，再留 2× 冗餘。超出容量時降級為小模型、縮短上下文或限制併發，而不是直接報錯。成本按會話與功能拆分，配合濫用檢測，多賬號與指令碼化請求是單位經濟被打穿的主要原因。降級要有開關和指標驅動，不能靠值班的人臨場判斷該切哪個模型。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>無狀態閘道器 + 有狀態會話儲存，便於水平擴充套件與故障遷移。</li><li>推理池按模型分叢集，獨立擴縮容；熱門模型做字首快取與預熱。</li><li>降級：模型過載時切小模型/排隊/限制長度，而不是直接 500。</li><li>成本：按會話與功能拆分，設定每使用者配額與濫用檢測。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="首 token 六跳 p99 預算：邊緣 CDN 20ms、閘道器 10、會話 15、檢索 40、推理 300、流式 10，合計 395ms；推理佔 76%"><title>首 token 的 76% 花在推理</title><text x="14" y="24" class="ink" font-size="16" font-weight="700">首 token 的 76% 花在推理</text><text x="14" y="48" class="mute" font-size="14">六跳 p99 預算 / ms（示意）· 合計 395</text><line x1="56" y1="62" x2="56" y2="228" class="line"/><rect x="56" y="62" width="16.8" height="16" class="mute"/><text x="78.8" y="74" class="ink" font-size="14">CDN 20</text><rect x="56" y="92" width="8.4" height="16" class="mute"/><text x="70.4" y="104" class="ink" font-size="14">閘道器 10</text><rect x="56" y="122" width="12.6" height="16" class="mute"/><text x="74.6" y="134" class="ink" font-size="14">會話 15</text><rect x="56" y="152" width="33.6" height="16" class="mute"/><text x="95.6" y="164" class="ink" font-size="14">檢索 40</text><rect x="56" y="182" width="252.0" height="16" class="accent"/><text x="314.0" y="194" class="ink" font-size="14">推理 300</text><rect x="56" y="212" width="8.4" height="16" class="mute"/><text x="70.4" y="224" class="ink" font-size="14">流式 10</text></svg></div>
-<figcaption><b>首 token 的 76% 花在推理。</b>首 token 的 p99 預算拆成六跳：邊緣/CDN 20ms、閘道器 10、會話 15、檢索 40、推理 300、流式 10，合計約 395ms，推理佔 76%。過載時先排隊/限流，再降級小模型或縮短上下文；字首、KV、回答三級快取作為旁路，分別複用系統提示、對話字首與整段回答。數值為示意預算，需按實測校準。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="capacity" data-q="t8q9" aria-labelledby="qviz-t8q9">
 <h2 id="qviz-t8q9" class="iv-label">互動演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>接入與流式</h3><p>入口是 CDN 加無狀態閘道器，流式用 SSE 走單向文字，需要上行、打斷或語音時再換 WebSocket。首 token 延遲是體驗的核心指標，閘道器不能等整段生成完再轉發，必須邊收邊推並處理背壓，否則使用者看到的是轉圈而不是逐字出現。流式還要處理客戶端斷開後的取消，否則推理還在跑，成本照燒。</p><h3>會話與狀態</h3><p>會話是有狀態資料，放按 user_id 分片的儲存，KV 加文件庫，閘道器本身無狀態以便水平擴充套件和故障遷移。要保證讀己之寫：剛發的訊息立刻能在歷史裡看到，多副本用主從或單寫多讀；訊息表按會話分割槽，長曆史分頁載入而不是整段拉回。訊息體單獨存來支援引用與編輯，不要只存拼好的 prompt 快照。</p><h3>編排層</h3><p>編排負責模型路由、記憶檢索、安全過濾、工具呼叫與配額，是唯一知道這個使用者能做什麼的地方。它不該承擔推理，也不該成為唯一狀態源，否則擴容、灰度與故障遷移都會卡在這一層，改一個安全規則要發一次全量版本。編排層的提示詞與工具配置要能按使用者分桶釋出，出問題單獨回滾。</p><h3>推理池</h3><p>推理按模型分池獨立擴縮容：連續批處理提高吞吐，字首快取複用系統提示，P/D 分離讓長 prompt 的 prefill 不阻塞 decode。熱門模型預熱常駐，冷門模型按需拉起並留冷啟動排隊預算，否則一次模型切換會讓長尾請求集體超時。冷啟動排隊要能降級到備用模型，別讓使用者等一個正在載入的池。</p><h3>容量與降級</h3><p>按區域部署，佇列長度與排隊時間對使用者可見，顯示位置或預估等待。容量估算先給假設：1 億 DAU、人均 10 次/天，平均 QPS ≈ 1e8×10/86400 ≈ 1.16 萬，峰值按 4× ≈ 4.6 萬；每會話 1 MB 歷史、10 副本 ≈ 10 TB；按每卡 1000 token/s、峰值 5 萬 token/s 估約 50 卡，再留 2× 冗餘。超出容量時降級為小模型、縮短上下文或限制併發，而不是直接報錯。成本按會話與功能拆分，配合濫用檢測，多賬號與指令碼化請求是單位經濟被打穿的主要原因。降級要有開關和指標驅動，不能靠值班的人臨場判斷該切哪個模型。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>無狀態閘道器 + 有狀態會話儲存，便於水平擴充套件與故障遷移。</li><li>推理池按模型分叢集，獨立擴縮容；熱門模型做字首快取與預熱。</li><li>降級：模型過載時切小模型/排隊/限制長度，而不是直接 500。</li><li>成本：按會話與功能拆分，設定每使用者配額與濫用檢測。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="首 token 六跳 p99 預算：邊緣 CDN 20ms、閘道器 10、會話 15、檢索 40、推理 300、流式 10，合計 395ms；推理佔 76%"><title>首 token 的 76% 花在推理</title><text x="14" y="24" class="ink" font-size="16" font-weight="700">首 token 的 76% 花在推理</text><text x="14" y="48" class="mute" font-size="14">六跳 p99 預算 / ms（示意）· 合計 395</text><line x1="56" y1="62" x2="56" y2="228" class="line"/><rect x="56" y="62" width="16.8" height="16" class="mute"/><text x="78.8" y="74" class="ink" font-size="14">CDN 20</text><rect x="56" y="92" width="8.4" height="16" class="mute"/><text x="70.4" y="104" class="ink" font-size="14">閘道器 10</text><rect x="56" y="122" width="12.6" height="16" class="mute"/><text x="74.6" y="134" class="ink" font-size="14">會話 15</text><rect x="56" y="152" width="33.6" height="16" class="mute"/><text x="95.6" y="164" class="ink" font-size="14">檢索 40</text><rect x="56" y="182" width="252.0" height="16" class="accent"/><text x="314.0" y="194" class="ink" font-size="14">推理 300</text><rect x="56" y="212" width="8.4" height="16" class="mute"/><text x="70.4" y="224" class="ink" font-size="14">流式 10</text></svg></div>
+<figcaption><b>首 token 的 76% 花在推理。</b>首 token 的 p99 預算拆成六跳：邊緣/CDN 20ms、閘道器 10、會話 15、檢索 40、推理 300、流式 10，合計約 395ms，推理佔 76%。過載時先排隊/限流，再降級小模型或縮短上下文；字首、KV、回答三級快取作為旁路，分別複用系統提示、對話字首與整段回答。數值為示意預算，需按實測校準。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼用 SSE 而不是 WebSocket？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">文字流是單向的，SSE 走普通 HTTP 更容易過代理與 CDN，也好做限流與快取；需要上行、打斷或語音時才值得上 WebSocket。</p></div></details></li><li><p class="iv-follow-q"><strong>會話狀態放閘道器記憶體有什麼問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">實例一被回收或有狀態就無法水平擴充套件，故障時會話直接丟失；外接到按 user_id 分片的儲存，閘道器才能無狀態滾動升級與多副本分攤。</p></div></details></li><li><p class="iv-follow-q"><strong>數億使用者下怎麼控推理成本？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">分層：免費使用者走小模型與更短上下文，付費使用者走大模型；快取高頻問答，並按功能拆預算，盯住單會話成本的長尾而不是均值，均值會掩蓋極端使用者。</p></div></details></li></ol></section>
 
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

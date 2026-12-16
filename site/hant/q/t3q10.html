@@ -8,9 +8,9 @@
 <meta name="description" content="為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)審批。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)審批。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)審批。", "acceptedAnswer": {"@type": "Answer", "text": "人工審批要設計成“有足夠上下文的一次決策”：展示待執行動作、影響範圍、依據與風險，給出批准/拒絕/修改三個選項，超時預設拒絕；審批結果回寫為結構化事件，agent 繼續或終止。高風險動作強制審批，低風險可抽樣審批。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>人工審批要設計成“有足夠上下文的一次決策”：展示待執行動作、影響範圍、依據與風險，給出批准/拒絕/修改三個選項，超時預設拒絕；審批結果回寫為結構化事件，agent 繼續或終止。高風險動作強制審批，低風險可抽樣審批。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>審批是一次決策</h3><p>審批介面要給足做決定的資訊：要執行什麼動作、影響哪些物件、依據是什麼、最壞後果是什麼，最好直接展示 diff。讓審批人讀一屏 JSON 等於逼他蓋章，出了事也無法說他知情。上下文缺失是審批失效的主要原因，比審批人能力不足更常見，卻很少被當成流程問題來修。</p><h3>三個選項</h3><p>批准、拒絕、修改三選一，而不是隻有透過和否決；修改路徑能讓審批人改引數後重跑，避免整輪重來。超時必須預設拒絕，因為預設透過會把沒人看變成授權。審批結果要以結構化事件回寫，明確 agent 是繼續、重試還是終止，不能讓它自己猜，猜錯的代價是一次靜默失敗。</p><h3>分級與抽樣</h3><p>按風險分級：不可逆、對外可見、涉及金額的動作強制審批；低風險動作事後審計加抽樣複核。全量彈窗會迅速導致疲勞，審批人開始無腦點透過，反而比不審批更危險，因為流程看起來有控制點。閾值要隨事故覆盤調整，而不是一次設完就永久不動，風險分佈本來就會隨業務變化。</p><h3>批次操作</h3><p>批次動作可以按批次審批，但每批要有明確上限和聚合後的影響面，並允許部分批准。逐條展開的 diff 要能隨時檢視，否則批次的全部透過會掩蓋個別高風險條目。批次之間要能暫停，一旦前一批出了異常，後面的批次不該繼續自動推進，否則一次異常會擴散成一批。</p><h3>合規與覆盤</h3><p>記錄審批人、時間、理由和看到的上下文版本，支援事後追責與審計。定期統計透過率、平均決策時長和修改率：透過率接近全通說明審批形同虛設，修改率高說明 agent 的計劃品質有問題。這兩類指標比單次事故更能反映流程健康度，也比重讀一遍日誌快得多。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>審批介面要能一鍵看到 diff 和受影響物件，不能讓審批人讀一屏 JSON。</li><li>批次操作要按批次審批，但每批要有明確上限。</li><li>審批人疲勞是最大風險：閾值分級 + 抽樣 + 事後審計，而不是所有動作都彈窗。</li><li>合規：記錄審批人、時間、理由，支援事後追責。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="人在環路審批門"><text x="8" y="22" class="ink" font-size="16" font-weight="700">人在環路審批門</text><title>人在環路審批門</title><rect x="12" y="68" width="116" height="72" rx="4" class="box"/><text x="22" y="90" class="ink" font-size="15" text-anchor="start" font-weight="600">prepare</text><text x="22" y="110" class="mute" font-size="14" text-anchor="start">計劃 · diff</text><text x="22" y="128" class="mute" font-size="14" text-anchor="start">影響面 · 依據</text><line x1="128" y1="104" x2="152" y2="104" class="line"/><polygon points="152,104 143.2,108.95 143.2,99.05" class="ink"/><rect x="152" y="35" width="140" height="140" rx="4" class="box"/><text x="164" y="55" class="ink" font-size="15" text-anchor="start" font-weight="600">審批卡</text><text x="164" y="80" class="ink" font-size="14" text-anchor="start">動作 + 物件</text><text x="164" y="102" class="mute" font-size="14" text-anchor="start">diff / 最壞後果</text><text x="164" y="124" class="mute" font-size="14" text-anchor="start">依據 + 上下文</text><text x="164" y="146" class="mute" font-size="14" text-anchor="start">批准人 · 時間</text><rect x="300" y="32" width="92" height="34" rx="4" class="box"/><text x="307" y="54" class="accent" font-size="14" text-anchor="start">批准 → 執行</text><rect x="300" y="100" width="92" height="34" rx="4" class="box"/><text x="307" y="122" class="ink" font-size="14" text-anchor="start">修改 → 重跑</text><rect x="300" y="168" width="92" height="34" rx="4" class="dash"/><text x="307" y="190" class="red" font-size="14" text-anchor="start">拒絕 → 終止</text><line x1="292" y1="50" x2="300" y2="50" class="line"/><polygon points="300,50 292.8,53.95 292.8,46.05" class="ink"/><line x1="292" y1="117" x2="300" y2="117" class="line"/><polygon points="300,117 292.8,120.95 292.8,113.05" class="ink"/><line x1="292" y1="185" x2="300" y2="185" class="line"/><polygon points="300,185 292.8,188.95 292.8,181.05" class="ink"/><path d="M 222,175 L 222,212" class="dash"/><polygon points="222,212 217.5,204.0 226.5,204.0" class="red"/><text x="232" y="228" class="red" font-size="14" text-anchor="start">超時 = 拒絕</text><text x="20" y="248" class="mute" font-size="14" text-anchor="start">prepare 必須真預演</text><text x="392" y="250" class="mute" font-size="14" text-anchor="end">三選一，不是二選一</text></svg></div>
-<figcaption><b>人在環路審批門。</b>prepare 出計劃與 diff，批准後才 commit；超時按拒絕處理。不可逆動作走 prepare 與 commit 兩段，prepare 要真的預演並給出影響面與 diff。批准、拒絕、修改三選一，修改可改引數重跑；超時必須預設拒絕，結果以結構化事件回寫，agent 不用猜。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="agent" data-q="t3q10" aria-labelledby="qviz-t3q10">
 <h2 id="qviz-t3q10" class="iv-label">互動演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>審批是一次決策</h3><p>審批介面要給足做決定的資訊：要執行什麼動作、影響哪些物件、依據是什麼、最壞後果是什麼，最好直接展示 diff。讓審批人讀一屏 JSON 等於逼他蓋章，出了事也無法說他知情。上下文缺失是審批失效的主要原因，比審批人能力不足更常見，卻很少被當成流程問題來修。</p><h3>三個選項</h3><p>批准、拒絕、修改三選一，而不是隻有透過和否決；修改路徑能讓審批人改引數後重跑，避免整輪重來。超時必須預設拒絕，因為預設透過會把沒人看變成授權。審批結果要以結構化事件回寫，明確 agent 是繼續、重試還是終止，不能讓它自己猜，猜錯的代價是一次靜默失敗。</p><h3>分級與抽樣</h3><p>按風險分級：不可逆、對外可見、涉及金額的動作強制審批；低風險動作事後審計加抽樣複核。全量彈窗會迅速導致疲勞，審批人開始無腦點透過，反而比不審批更危險，因為流程看起來有控制點。閾值要隨事故覆盤調整，而不是一次設完就永久不動，風險分佈本來就會隨業務變化。</p><h3>批次操作</h3><p>批次動作可以按批次審批，但每批要有明確上限和聚合後的影響面，並允許部分批准。逐條展開的 diff 要能隨時檢視，否則批次的全部透過會掩蓋個別高風險條目。批次之間要能暫停，一旦前一批出了異常，後面的批次不該繼續自動推進，否則一次異常會擴散成一批。</p><h3>合規與覆盤</h3><p>記錄審批人、時間、理由和看到的上下文版本，支援事後追責與審計。定期統計透過率、平均決策時長和修改率：透過率接近全通說明審批形同虛設，修改率高說明 agent 的計劃品質有問題。這兩類指標比單次事故更能反映流程健康度，也比重讀一遍日誌快得多。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>審批介面要能一鍵看到 diff 和受影響物件，不能讓審批人讀一屏 JSON。</li><li>批次操作要按批次審批，但每批要有明確上限。</li><li>審批人疲勞是最大風險：閾值分級 + 抽樣 + 事後審計，而不是所有動作都彈窗。</li><li>合規：記錄審批人、時間、理由，支援事後追責。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="人在環路審批門"><text x="8" y="22" class="ink" font-size="16" font-weight="700">人在環路審批門</text><title>人在環路審批門</title><rect x="12" y="68" width="116" height="72" rx="4" class="box"/><text x="22" y="90" class="ink" font-size="15" text-anchor="start" font-weight="600">prepare</text><text x="22" y="110" class="mute" font-size="14" text-anchor="start">計劃 · diff</text><text x="22" y="128" class="mute" font-size="14" text-anchor="start">影響面 · 依據</text><line x1="128" y1="104" x2="152" y2="104" class="line"/><polygon points="152,104 143.2,108.95 143.2,99.05" class="ink"/><rect x="152" y="35" width="140" height="140" rx="4" class="box"/><text x="164" y="55" class="ink" font-size="15" text-anchor="start" font-weight="600">審批卡</text><text x="164" y="80" class="ink" font-size="14" text-anchor="start">動作 + 物件</text><text x="164" y="102" class="mute" font-size="14" text-anchor="start">diff / 最壞後果</text><text x="164" y="124" class="mute" font-size="14" text-anchor="start">依據 + 上下文</text><text x="164" y="146" class="mute" font-size="14" text-anchor="start">批准人 · 時間</text><rect x="300" y="32" width="92" height="34" rx="4" class="box"/><text x="307" y="54" class="accent" font-size="14" text-anchor="start">批准 → 執行</text><rect x="300" y="100" width="92" height="34" rx="4" class="box"/><text x="307" y="122" class="ink" font-size="14" text-anchor="start">修改 → 重跑</text><rect x="300" y="168" width="92" height="34" rx="4" class="dash"/><text x="307" y="190" class="red" font-size="14" text-anchor="start">拒絕 → 終止</text><line x1="292" y1="50" x2="300" y2="50" class="line"/><polygon points="300,50 292.8,53.95 292.8,46.05" class="ink"/><line x1="292" y1="117" x2="300" y2="117" class="line"/><polygon points="300,117 292.8,120.95 292.8,113.05" class="ink"/><line x1="292" y1="185" x2="300" y2="185" class="line"/><polygon points="300,185 292.8,188.95 292.8,181.05" class="ink"/><path d="M 222,175 L 222,212" class="dash"/><polygon points="222,212 217.5,204.0 226.5,204.0" class="red"/><text x="232" y="228" class="red" font-size="14" text-anchor="start">超時 = 拒絕</text><text x="20" y="248" class="mute" font-size="14" text-anchor="start">prepare 必須真預演</text><text x="392" y="250" class="mute" font-size="14" text-anchor="end">三選一，不是二選一</text></svg></div>
+<figcaption><b>人在環路審批門。</b>prepare 出計劃與 diff，批准後才 commit；超時按拒絕處理。不可逆動作走 prepare 與 commit 兩段，prepare 要真的預演並給出影響面與 diff。批准、拒絕、修改三選一，修改可改引數重跑；超時必須預設拒絕，結果以結構化事件回寫，agent 不用猜。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼超時要預設拒絕？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">預設透過會把無人處理變成授權，風險直接落地。拒絕是安全側，代價只是重跑一次，而誤放行的代價可能是不可逆的外部影響，事後無法撤回。</p></div></details></li><li><p class="iv-follow-q"><strong>審批人疲勞怎麼緩解？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按風險分級、低風險改事後抽樣審計、批次聚合展示。全量彈窗必然導致無腦透過，那等於把審批變成了延遲，而不是真正的控制點，流程也就形同虛設。</p></div></details></li><li><p class="iv-follow-q"><strong>批次動作怎麼審批？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按批次展示聚合影響與上限，支援部分批准與展開逐條 diff，批次間可暫停。避免整批蓋章，也避免把一個高風險條目埋在幾十條裡。</p></div></details></li></ol></section>
 
@@ -104,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

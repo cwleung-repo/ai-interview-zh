@@ -8,9 +8,9 @@
 <meta name="description" content="設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1000 萬文件。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1000 萬文件。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1000 萬文件。", "acceptedAnswer": {"@type": "Answer", "text": "流水線：PDF 解析（版面分析 + OCR）→ 區域分類（表/圖/正文/印章）→ 欄位抽取（結構化 schema + LLM/規則）→ 校驗（跨欄位一致性、金額合計）→ 人工複核佇列 → 落庫。10M 規模靠批處理、去重、增量與失敗重試。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t8)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t8)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -49,26 +49,27 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>流水線：PDF 解析（版面分析 + OCR）→ 區域分類（表/圖/正文/印章）→ 欄位抽取（結構化 schema + LLM/規則）→ 校驗（跨欄位一致性、金額合計）→ 人工複核佇列 → 落庫。10M 規模靠批處理、去重、增量與失敗重試。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>解析與版面</h3><p>掃描件先做影像增強，去噪、糾偏、去陰影，再做版面分析：分出正文、表格、圖、印章、頁首頁尾，按區域型別分別處理。OCR 只跑需要文字的區域，表格單獨走結構還原，行列線檢測加合併單元格，別指望 OCR 直接吐出可用的表格。解析失敗的頁要留原圖與區域座標，方便人工比對而不是重跑整批。</p><h3>欄位抽取</h3><p>為每類文件定義 schema：欄位名、型別、是否必填、取值範圍；抽取時把 schema 與版面文字一起給模型，輸出帶原文位置的 JSON。不同模板走不同抽取器，先用文件分類路由再決定 prompt 與規則，一個 prompt 打天下會在版式變化時整批失效。</p><h3>校驗</h3><p>機器校驗比模型自信更可靠：金額合計等於明細之和、日期先後合理、稅號校驗位、跨頁欄位一致。校驗不過的欄位降置信度進人審，而不是直接丟棄；置信度要按欄位校準，模型自報的機率通常偏樂觀，拿它當閾值會漏掉大量錯值。閾值按欄位分別定，金額與日期的寬容度本來就不一樣。</p><h3>人審閉環</h3><p>複核介面把原圖區域高亮，稽核員只確認有爭議的欄位，一次點選完成；複核結果迴流成標註，用於微調抽取器與校準閾值。人審吞吐是瓶頸，所以哪些欄位值得人看也要做成模型決策，否則所有低置信欄位都湧進佇列，等於沒篩。佇列要能看到每類欄位的積壓量與平均處理時長，才知道瓶頸在哪。</p><h3>規模與運維</h3><p>千萬級文件按檔案雜湊去重，任務佇列分片、冪等、斷點續跑；按頁計成本與限流，單頁重試三次後進死信佇列，不阻塞整批。增量按源系統變更拉取，全量重建要能灰度切換，避免一次性重跑打爆配額與下游庫。重跑前先在小樣本上 dry run，確認下游 schema 相容再放開。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>先做文件分類與路由，不同模板走不同抽取器，別用一個 prompt 打天下。</li><li>表格用專用模型/庫抽取，保留單元格座標；掃描件品質差時先做影像增強。</li><li>置信度低的欄位進入人工複核，複核結果迴流做訓練資料。</li><li>吞吐：按頁計費與限流，任務佇列 + 冪等 + 斷點續跑。</li></ul></div></details>
-</section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="掃描 PDF 裝配線：掃描件依次過 OCR、版面分析、欄位抽取、校驗四站；校驗不過的下行人審，人工確認後迴流標註，透過的直接落庫"><title>不過進人審，透過直接落庫</title>
-<text x="16" y="24" class="ink" font-size="16" font-weight="700">不過進人審，透過直接落庫</text><rect x="16" y="56" width="28" height="40" class="box"/><line x1="20" y1="64" x2="40" y2="64" class="line"/><line x1="20" y1="72" x2="40" y2="72" class="line"/><line x1="20" y1="80" x2="34" y2="80" class="line"/><line x1="20" y1="88" x2="38" y2="88" class="line"/><rect x="52" y="52" width="68" height="48" class="box"/><text x="86.0" y="80" class="ink" font-size="14" text-anchor="middle">OCR</text><rect x="130" y="52" width="76" height="48" class="box"/><text x="168.0" y="80" class="ink" font-size="14" text-anchor="middle">版面分析</text><rect x="216" y="52" width="76" height="48" class="box"/><text x="254.0" y="80" class="ink" font-size="14" text-anchor="middle">欄位抽取</text><rect x="302" y="52" width="62" height="48" class="box"/><text x="333.0" y="80" class="ink" font-size="14" text-anchor="middle">校驗</text><line x1="44" y1="76" x2="52" y2="76" class="line"/><polyline points="46.5,79.3 52,76 46.5,72.7" class="line"/><line x1="120" y1="76" x2="130" y2="76" class="line"/><polyline points="124.5,79.3 130,76 124.5,72.7" class="line"/><line x1="206" y1="76" x2="216" y2="76" class="line"/><polyline points="210.5,79.3 216,76 210.5,72.7" class="line"/><line x1="292" y1="76" x2="302" y2="76" class="line"/><polyline points="296.5,79.3 302,76 296.5,72.7" class="line"/><rect x="298" y="142" width="70" height="40" class="box"/><text x="333" y="167" class="ink" font-size="14" text-anchor="middle">落庫</text><line x1="333" y1="100" x2="333" y2="142" class="line"/><polyline points="329.7,136.5 333,142 336.3,136.5" class="line"/><text x="341" y="124" class="ink" font-size="14">透過</text><rect x="216" y="142" width="76" height="40" class="box"/><text x="254" y="167" class="ink" font-size="14" text-anchor="middle">人審</text><polygon points="307,100 313,100 313,126 256,126 256,137 262,137 254,142 246,137 250,137 250,120 307,120" class="accent"/><text x="303" y="114" class="ink" font-size="14" font-weight="700" text-anchor="end">不過</text><path d="M216 160 H204 V106 H236" class="dash"/><polygon points="236,106 244,106 240,100" class="ink"/></svg></div>
-<figcaption><b>不過進人審，透過直接落庫。</b>掃描件上線，依次過 OCR、版面、抽取、校驗四站；跨欄位與金額合計校驗不過的下行人審，人工確認後迴流成標註，透過的直接落庫。</figcaption>
-</figure>
-
-<section class="qviz" data-kind="agent" data-q="t8q5" aria-labelledby="qviz-t8q5">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t8q5" aria-labelledby="qviz-t8q5">
 <h2 id="qviz-t8q5" class="iv-label">互動演示</h2>
-<p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>解析與版面</h3><p>掃描件先做影像增強，去噪、糾偏、去陰影，再做版面分析：分出正文、表格、圖、印章、頁首頁尾，按區域型別分別處理。OCR 只跑需要文字的區域，表格單獨走結構還原，行列線檢測加合併單元格，別指望 OCR 直接吐出可用的表格。解析失敗的頁要留原圖與區域座標，方便人工比對而不是重跑整批。</p><h3>欄位抽取</h3><p>為每類文件定義 schema：欄位名、型別、是否必填、取值範圍；抽取時把 schema 與版面文字一起給模型，輸出帶原文位置的 JSON。不同模板走不同抽取器，先用文件分類路由再決定 prompt 與規則，一個 prompt 打天下會在版式變化時整批失效。</p><h3>校驗</h3><p>機器校驗比模型自信更可靠：金額合計等於明細之和、日期先後合理、稅號校驗位、跨頁欄位一致。校驗不過的欄位降置信度進人審，而不是直接丟棄；置信度要按欄位校準，模型自報的機率通常偏樂觀，拿它當閾值會漏掉大量錯值。閾值按欄位分別定，金額與日期的寬容度本來就不一樣。</p><h3>人審閉環</h3><p>複核介面把原圖區域高亮，稽核員只確認有爭議的欄位，一次點選完成；複核結果迴流成標註，用於微調抽取器與校準閾值。人審吞吐是瓶頸，所以哪些欄位值得人看也要做成模型決策，否則所有低置信欄位都湧進佇列，等於沒篩。佇列要能看到每類欄位的積壓量與平均處理時長，才知道瓶頸在哪。</p><h3>規模與運維</h3><p>千萬級文件按檔案雜湊去重，任務佇列分片、冪等、斷點續跑；按頁計成本與限流，單頁重試三次後進死信佇列，不阻塞整批。增量按源系統變更拉取，全量重建要能灰度切換，避免一次性重跑打爆配額與下游庫。重跑前先在小樣本上 dry run，確認下游 schema 相容再放開。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>先做文件分類與路由，不同模板走不同抽取器，別用一個 prompt 打天下。</li><li>表格用專用模型/庫抽取，保留單元格座標；掃描件品質差時先做影像增強。</li><li>置信度低的欄位進入人工複核，複核結果迴流做訓練資料。</li><li>吞吐：按頁計費與限流，任務佇列 + 冪等 + 斷點續跑。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="掃描 PDF 裝配線：掃描件依次過 OCR、版面分析、欄位抽取、校驗四站；校驗不過的下行人審，人工確認後迴流標註，透過的直接落庫"><title>不過進人審，透過直接落庫</title>
+<text x="16" y="24" class="ink" font-size="16" font-weight="700">不過進人審，透過直接落庫</text><rect x="16" y="56" width="28" height="40" class="box"/><line x1="20" y1="64" x2="40" y2="64" class="line"/><line x1="20" y1="72" x2="40" y2="72" class="line"/><line x1="20" y1="80" x2="34" y2="80" class="line"/><line x1="20" y1="88" x2="38" y2="88" class="line"/><rect x="52" y="52" width="68" height="48" class="box"/><text x="86.0" y="80" class="ink" font-size="14" text-anchor="middle">OCR</text><rect x="130" y="52" width="76" height="48" class="box"/><text x="168.0" y="80" class="ink" font-size="14" text-anchor="middle">版面分析</text><rect x="216" y="52" width="76" height="48" class="box"/><text x="254.0" y="80" class="ink" font-size="14" text-anchor="middle">欄位抽取</text><rect x="302" y="52" width="62" height="48" class="box"/><text x="333.0" y="80" class="ink" font-size="14" text-anchor="middle">校驗</text><line x1="44" y1="76" x2="52" y2="76" class="line"/><polyline points="46.5,79.3 52,76 46.5,72.7" class="line"/><line x1="120" y1="76" x2="130" y2="76" class="line"/><polyline points="124.5,79.3 130,76 124.5,72.7" class="line"/><line x1="206" y1="76" x2="216" y2="76" class="line"/><polyline points="210.5,79.3 216,76 210.5,72.7" class="line"/><line x1="292" y1="76" x2="302" y2="76" class="line"/><polyline points="296.5,79.3 302,76 296.5,72.7" class="line"/><rect x="298" y="142" width="70" height="40" class="box"/><text x="333" y="167" class="ink" font-size="14" text-anchor="middle">落庫</text><line x1="333" y1="100" x2="333" y2="142" class="line"/><polyline points="329.7,136.5 333,142 336.3,136.5" class="line"/><text x="341" y="124" class="ink" font-size="14">透過</text><rect x="216" y="142" width="76" height="40" class="box"/><text x="254" y="167" class="ink" font-size="14" text-anchor="middle">人審</text><polygon points="307,100 313,100 313,126 256,126 256,137 262,137 254,142 246,137 250,137 250,120 307,120" class="accent"/><text x="303" y="114" class="ink" font-size="14" font-weight="700" text-anchor="end">不過</text><path d="M216 160 H204 V106 H236" class="dash"/><polygon points="236,106 244,106 240,100" class="ink"/></svg></div>
+<figcaption><b>不過進人審，透過直接落庫。</b>掃描件上線，依次過 OCR、版面、抽取、校驗四站；跨欄位與金額合計校驗不過的下行人審，人工確認後迴流成標註，透過的直接落庫。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>表格為什麼不能直接用 OCR 文字？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">OCR 只給字元與座標，丟失行列關係與合併單元格；財務與合同欄位常跨格，必須先還原表格結構，再按單元格取值並做合計校驗。</p></div></details></li><li><p class="iv-follow-q"><strong>模型自報的置信度能直接當閾值嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">通常偏樂觀且未校準，要在驗證集上做溫度縮放或分桶校準；再用跨欄位校驗結果做第二訊號，兩者都低才進人審，別隻看模型自報的數。</p></div></details></li><li><p class="iv-follow-q"><strong>人審積壓怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按金額、截止日期、客戶等級排優先順序，低風險欄位用規則自動透過；同時把高頻錯誤型別迴流，從源頭減少進入人審的比例。長期看要把高頻錯誤直接固化成規則或模板，而不是一直靠人。</p></div></details></li></ol></section>
 
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

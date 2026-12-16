@@ -8,9 +8,9 @@
 <meta name="description" content="在生产中如何管理 prompt 版本和回滚？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生产中如何管理 prompt 版本和回滚？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "评估与可观测性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生产中如何管理 prompt 版本和回滚？", "acceptedAnswer": {"@type": "Answer", "text": "Prompt 要像代码一样管理：存在版本库、有 diff、有评审、有语义化版本号；运行时按 experiment/租户固定版本；回滚是一键切回上一版本并清理缓存。配套要有 prompt 注册表、模板变量校验和 A/B 分流。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>Prompt 要像代码一样管理：存在版本库、有 diff、有评审、有语义化版本号；运行时按 experiment/租户固定版本；回滚是一键切回上一版本并清理缓存。配套要有 prompt 注册表、模板变量校验和 A/B 分流。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>当作代码管理</h3><p>prompt 存版本库、走 diff 与评审、打语义化版本号，运行时按实验或租户固定版本。线上直接改字符串，等于让一次质量变化无法归因、无法回滚。版本号要出现在 trace 里，否则事后只能猜是哪次改动。紧急修复也要走同一条流程，只是可以缩短评审；版本号与实验编号要能互相索引。</p><h3>注册表与变量</h3><p>注册表负责版本、元数据与灰度比例，模板里的变量必须按 schema 校验：字段缺失就报错失败，而不是渲染出一堆 undefined。变量注入同样属于攻击面，外部文本要隔离、转义后再拼进模板。注册表还要按环境隔离，别让测试 prompt 混进生产。变量长度也要设上限，否则长输入会把指令段挤掉。</p><h3>发布与缓存</h3><p>prompt 开头（system/template）变更会让前缀缓存从改动点起失效，发布时 TTFT 会短时上升，要提前扩容或分批放量；只改尾部时可保留前缀缓存。回滚要一键切回上一版本并同步清理缓存，否则新旧混用。分批放量时按用户哈希固定版本，避免同一会话抖动。发布窗口要避开流量高峰，否则延迟告警会淹没真实问题。</p><h3>归因与评估</h3><p>把 prompt_version 写进每条 trace，评估报告按版本出 diff；这样质量下滑能直接落到具体版本与具体改动。没有这个字段，A/B 结果也无法解释。评估集与版本要一起归档，换版本后旧结论不能直接复用。同一版本在不同模型上结果也不同，两个维度都要记。</p><h3>治理边界</h3><p>要区分谁能改 prompt：产品改措辞、工程改结构、安全改拒答策略，各自评审。缺少边界时，prompt 会变成第二套无人维护的业务逻辑。更糟的是安全相关措辞被产品顺手改掉，防护直接失效。边界要用代码所有权强制，而不是靠约定；同时把评审记录挂到版本上，谁批准了这次措辞改动要能查到。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>禁止线上直接改字符串：必须走发布流程，否则无法复现。</li><li>prompt 变更要让前缀缓存失效，发布时要预期 TTFT 短时上升。</li><li>模板变量做 schema 校验，缺字段直接失败而不是渲染出 undefined。</li><li>记录 prompt_version 到 trace，才能把质量变化归因到具体版本。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="prompt 版本时间线：v1 基线、v2 上线、v3 异常后回滚到 v2、v4 候选"><title>prompt 版本时间线与回滚</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">prompt 版本与回滚</text><text x="20" y="46" font-size="14" class="mute">发布走流程；回滚一键切回</text><line x1="40" y1="118" x2="368" y2="118"  class="line"/><rect x="65" y="111" width="14" height="14" rx="1"  class="accent"/><text x="72" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v1</text><text x="72" y="142" font-size="14" class="mute" text-anchor="middle">基线</text><rect x="147" y="111" width="14" height="14" rx="1"  class="accent"/><text x="154" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v2</text><text x="154" y="142" font-size="14" class="mute" text-anchor="middle">上线</text><rect x="243" y="111" width="14" height="14" rx="1"  class="red"/><text x="250" y="100" font-size="14" class="red" text-anchor="middle" font-weight="700">v3</text><text x="250" y="142" font-size="14" class="red" text-anchor="middle">异常</text><rect x="325" y="111" width="14" height="14" rx="1"  class="accent"/><text x="332" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v4</text><text x="332" y="142" font-size="14" class="mute" text-anchor="middle">候选</text><path d="M244 111 C222 74 184 74 160 109" fill="none" stroke="#b0344d" stroke-width="1.5"/><polygon points="160,109 170,104 165,118"  class="red"/><text x="204" y="68" font-size="14" class="red" text-anchor="middle" font-weight="700">一键回滚</text><rect x="20" y="174" width="110" height="40" rx="4"  class="box"/><text x="75.0" y="199.0" font-size="14" class="ink" text-anchor="middle">版本库 + diff</text><rect x="142" y="174" width="132" height="40" rx="4"  class="box"/><text x="208.0" y="199.0" font-size="14" class="ink" text-anchor="middle">变量 schema 校验</text><rect x="286" y="174" width="94" height="40" rx="4"  class="box"/><text x="333.0" y="199.0" font-size="14" class="ink" text-anchor="middle">trace 记版本</text><text x="20" y="230" font-size="14" class="ink">禁止线上直接改字符串</text><text x="190" y="230" font-size="14" class="mute">缓存失效 → TTFT 短时上升</text></svg></div>
-<figcaption><b>prompt 版本时间线与回滚。</b>prompt 像代码一样进版本库，有 diff、评审和语义化版本；运行时按 experiment 或租户固定版本，异常时一键切回上一版并清理前缀缓存。模板变量做 schema 校验，trace 记录 prompt_version 才能归因。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="eval" data-q="t5q7" aria-labelledby="qviz-t5q7">
 <h2 id="qviz-t5q7" class="iv-label">交互演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
 </section>
+
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>当作代码管理</h3><p>prompt 存版本库、走 diff 与评审、打语义化版本号，运行时按实验或租户固定版本。线上直接改字符串，等于让一次质量变化无法归因、无法回滚。版本号要出现在 trace 里，否则事后只能猜是哪次改动。紧急修复也要走同一条流程，只是可以缩短评审；版本号与实验编号要能互相索引。</p><h3>注册表与变量</h3><p>注册表负责版本、元数据与灰度比例，模板里的变量必须按 schema 校验：字段缺失就报错失败，而不是渲染出一堆 undefined。变量注入同样属于攻击面，外部文本要隔离、转义后再拼进模板。注册表还要按环境隔离，别让测试 prompt 混进生产。变量长度也要设上限，否则长输入会把指令段挤掉。</p><h3>发布与缓存</h3><p>prompt 开头（system/template）变更会让前缀缓存从改动点起失效，发布时 TTFT 会短时上升，要提前扩容或分批放量；只改尾部时可保留前缀缓存。回滚要一键切回上一版本并同步清理缓存，否则新旧混用。分批放量时按用户哈希固定版本，避免同一会话抖动。发布窗口要避开流量高峰，否则延迟告警会淹没真实问题。</p><h3>归因与评估</h3><p>把 prompt_version 写进每条 trace，评估报告按版本出 diff；这样质量下滑能直接落到具体版本与具体改动。没有这个字段，A/B 结果也无法解释。评估集与版本要一起归档，换版本后旧结论不能直接复用。同一版本在不同模型上结果也不同，两个维度都要记。</p><h3>治理边界</h3><p>要区分谁能改 prompt：产品改措辞、工程改结构、安全改拒答策略，各自评审。缺少边界时，prompt 会变成第二套无人维护的业务逻辑。更糟的是安全相关措辞被产品顺手改掉，防护直接失效。边界要用代码所有权强制，而不是靠约定；同时把评审记录挂到版本上，谁批准了这次措辞改动要能查到。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>禁止线上直接改字符串：必须走发布流程，否则无法复现。</li><li>prompt 变更要让前缀缓存失效，发布时要预期 TTFT 短时上升。</li><li>模板变量做 schema 校验，缺字段直接失败而不是渲染出 undefined。</li><li>记录 prompt_version 到 trace，才能把质量变化归因到具体版本。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="prompt 版本时间线：v1 基线、v2 上线、v3 异常后回滚到 v2、v4 候选"><title>prompt 版本时间线与回滚</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">prompt 版本与回滚</text><text x="20" y="46" font-size="14" class="mute">发布走流程；回滚一键切回</text><line x1="40" y1="118" x2="368" y2="118"  class="line"/><rect x="65" y="111" width="14" height="14" rx="1"  class="accent"/><text x="72" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v1</text><text x="72" y="142" font-size="14" class="mute" text-anchor="middle">基线</text><rect x="147" y="111" width="14" height="14" rx="1"  class="accent"/><text x="154" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v2</text><text x="154" y="142" font-size="14" class="mute" text-anchor="middle">上线</text><rect x="243" y="111" width="14" height="14" rx="1"  class="red"/><text x="250" y="100" font-size="14" class="red" text-anchor="middle" font-weight="700">v3</text><text x="250" y="142" font-size="14" class="red" text-anchor="middle">异常</text><rect x="325" y="111" width="14" height="14" rx="1"  class="accent"/><text x="332" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v4</text><text x="332" y="142" font-size="14" class="mute" text-anchor="middle">候选</text><path d="M244 111 C222 74 184 74 160 109" fill="none" stroke="#b0344d" stroke-width="1.5"/><polygon points="160,109 170,104 165,118"  class="red"/><text x="204" y="68" font-size="14" class="red" text-anchor="middle" font-weight="700">一键回滚</text><rect x="20" y="174" width="110" height="40" rx="4"  class="box"/><text x="75.0" y="199.0" font-size="14" class="ink" text-anchor="middle">版本库 + diff</text><rect x="142" y="174" width="132" height="40" rx="4"  class="box"/><text x="208.0" y="199.0" font-size="14" class="ink" text-anchor="middle">变量 schema 校验</text><rect x="286" y="174" width="94" height="40" rx="4"  class="box"/><text x="333.0" y="199.0" font-size="14" class="ink" text-anchor="middle">trace 记版本</text><text x="20" y="230" font-size="14" class="ink">禁止线上直接改字符串</text><text x="190" y="230" font-size="14" class="mute">缓存失效 → TTFT 短时上升</text></svg></div>
+<figcaption><b>prompt 版本时间线与回滚。</b>prompt 像代码一样进版本库，有 diff、评审和语义化版本；运行时按 experiment 或租户固定版本，异常时一键切回上一版并清理前缀缓存。模板变量做 schema 校验，trace 记录 prompt_version 才能归因。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>prompt 改动为什么要清缓存？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">前缀缓存按 token 序列命中，prompt 变了前缀就不同，旧条目既浪费又可能被错误复用；发布时应按版本隔离缓存键并淘汰旧条目。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么做 prompt 的灰度？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按用户或会话哈希分流到不同版本，观察任务成功率与延迟后再扩量；同一会话内保持版本稳定，避免体验跳变把指标搅乱。扩量前先确认缓存已按版本隔离。</p></div></details></li><li><p class="iv-follow-q"><strong>模板变量校验能防什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">防缺字段、类型错误与超长注入导致的渲染失败或提示泄露；还能在发布前拦住「把用户输入直接拼进指令区」这类写法。校验失败要报错，而不是静默替换。</p></div></details></li></ol></section>
 
@@ -104,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

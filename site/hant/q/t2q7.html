@@ -8,9 +8,9 @@
 <meta name="description" content="設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。", "acceptedAnswer": {"@type": "Answer", "text": "權限必須在檢索層強制，而不是在 prompt 裡叮囑模型：文件入庫時寫入 ACL 後設資料，查詢時把使用者身份轉成過濾條件（租戶、組、密級），在向量庫做 pre-filter 或後置校驗，生成前再逐條核對權限，並記錄審計日誌。"}}]}</script></head>
@@ -49,13 +49,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>權限必須在檢索層強制，而不是在 prompt 裡叮囑模型：文件入庫時寫入 ACL 後設資料，查詢時把使用者身份轉成過濾條件（租戶、組、密級），在向量庫做 pre-filter 或後置校驗，生成前再逐條核對權限，並記錄審計日誌。</p></div></details>
+
+<section class="qviz" data-kind="retrieval" data-q="t2q7" aria-labelledby="qviz-t2q7">
+<h2 id="qviz-t2q7" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>權限在召回層生效</h3><p>ACL 要作為文件後設資料在入庫時寫好，查詢時把使用者身份翻譯成過濾條件，在向量檢索階段就做 pre-filter。這樣無權內容根本不進入候選集，也就不可能進入模型上下文、日誌或快取。prompt 裡的叮囑不是權限控制，只是話術，注入一句就能繞過。</p><h3>ACL 從哪來</h3><p>權限要跟著源系統走：從網盤、知識庫、工單系統拉取文件的可見範圍，包括組、角色和繼承關係。文件級權限常常由父目錄繼承，索引時必須展開成可過濾的扁平欄位，否則查詢時無法表達繼承語義。權限變更要走增量事件，不能等全量重建，否則撤權會滯後很久，期間這些文件仍可能被檢索到。</p><h3>別漏旁路</h3><p>即使檢索做對了，快取、會話歷史、trace、長期記憶裡仍可能殘留無權內容，跨租戶共享的字首快取尤其危險。多租戶共用一個 collection 時要有強制分割槽或名稱空間，不能依賴呼叫方記得傳過濾條件。日誌脫敏也要用同一套規則，否則排查問題時順手就把敏感內容複製到了工單裡。</p><h3>刪除與撤權</h3><p>撤權比新增更難：源系統刪了文件，索引裡可能還留著向量和快取副本。做法是寫 tombstone、保留版本與生效時間，查詢時按版本過濾，並有定期對賬任務比較源系統與索引的文件清單。撤權傳播要有明確的時延目標，超過就告警。等到使用者投訴才發現，通常意味著期間已經發生了越權訪問。</p><h3>用越權用例驗收</h3><p>測試不能只驗證能查到，還要驗證查不到：構造低權限使用者查詢高密級文件的用例，斷言返回為空，而不是靠模型自覺。審計日誌要記錄每次檢索的身份、過濾條件與命中數，便於事後追查異常訪問。這類負向用例應該進迴歸集，每次改檢索都跑一遍。權限模型一改就要全量重跑，否則漏測的那條路徑就是下一個事故。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>ACL 同步：從源系統（Drive/Confluence/工單）拉取權限，增量更新；刪除與撤權要及時傳播到索引。</li><li>檢索：先用 metadata filter 縮小候選（pre-filter），再做向量搜尋；後置過濾會漏召回，但可作為第二道防線。</li><li>快取與日誌同樣要隔離：字首快取、會話歷史、trace 都不能跨租戶。</li><li>測試要包含“越權查詢”用例，驗證返回為空而不是靠模型自覺。</li></ul></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="並排候選網格對比：pre-filter 在 ANN 前裁掉無權文件，7 格全部可用且無留痕；post-filter 先檢索後過濾，無權 3 格已評分留痕，top-k 被擠佔後只剩 4 格可用"><title>ACL 閘門前移：無權不進候選</title><text x="8" y="24" class="ink" font-size="16" text-anchor="start" font-weight="600">ACL 閘門前移：無權不進候選</text>
 <text x="8" y="50" class="ink" font-size="14" text-anchor="start" font-weight="600">pre-filter · 可用 7/7</text>
 <text x="208" y="50" class="ink" font-size="14" text-anchor="start" font-weight="600">post-filter · 可用 4/7</text>
@@ -90,15 +100,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <rect x="367" y="125" width="18" height="3" rx="1" class="red"/></svg></div>
 <figcaption><b>ACL 閘門前移：無權不進候選。</b>ACL 權限隨文件後設資料入庫。同一 10 格文件池，top-k=7，兩種閘門位置。pre-filter 把身份翻譯成過濾條件，與 ANN 檢索一起執行：灰格（無權）不進候選，7 格全部可用，也不會進入上下文、快取和日誌。post-filter 先檢索後過濾：灰格已進評分與 top-k，擠掉 3 個可用槽，只剩 4 格可用（漏召回），並在日誌、快取和 trace 留下痕跡（圖中紅條）。撤權與越權用例要進迴歸。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="retrieval" data-q="t2q7" aria-labelledby="qviz-t2q7">
-<h2 id="qviz-t2q7" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>後置過濾為什麼不夠？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先取 top-k 再過濾會漏掉本該入選的文件，因為有權文件可能排在第 k+1 名；而且無權內容已經進入了服務記憶體與日誌，洩露面已經開啟。</p></div></details></li><li><p class="iv-follow-q"><strong>多租戶共用一個索引怎麼隔離？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按租戶分割槽或獨立名稱空間，並在服務層強制注入 filter，不讓呼叫方自己決定。物理隔離更安全但成本高，邏輯隔離必須防漏傳。</p></div></details></li><li><p class="iv-follow-q"><strong>撤權後已生成的答案怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">答案快取要帶 ACL 版本，權限一變立即失效。已展示的內容收不回，只能靠審計與通知，所以撤權傳播速度和快取失效策略同樣重要。</p></div></details></li></ol></section>
 
@@ -135,7 +136,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

@@ -8,9 +8,9 @@
 <meta name="description" content="如何評估一個 agent(相對於單次模型回答)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何評估一個 agent(相對於單次模型回答)？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何評估一個 agent(相對於單次模型回答)？", "acceptedAnswer": {"@type": "Answer", "text": "Agent 評估要評軌跡而不只是最終答案：任務成功率、步驟數/成本、工具選擇正確率、引數正確率、錯誤恢復能力、以及是否越權/產生副作用。用可執行環境（沙箱、模擬 API）跑端到端用例，再用 LLM-judge 評過程合理性。"}}]}</script></head>
@@ -49,13 +49,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>Agent 評估要評軌跡而不只是最終答案：任務成功率、步驟數/成本、工具選擇正確率、引數正確率、錯誤恢復能力、以及是否越權/產生副作用。用可執行環境（沙箱、模擬 API）跑端到端用例，再用 LLM-judge 評過程合理性。</p></div></details>
+
+<section class="qviz" data-kind="eval" data-q="t5q9" aria-labelledby="qviz-t5q9">
+<h2 id="qviz-t5q9" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>評軌跡不評答案</h3><p>Agent 的價值在「做了什麼」，所以評估要斷言環境狀態：檔案是否改對、訂單是否建立、資料庫是否一致。只看最終文字，會把僥倖路徑和越權操作都放過。狀態斷言要寫死期望值，而不是讓評委看日誌說「差不多對」。斷言還要覆蓋不該發生的事，比如沒有發出任何外部請求；斷言失敗要給出實際值，而不是隻說「不符合預期」。</p><h3>可執行環境</h3><p>用沙箱與模擬 API 跑端到端用例，工具返回可控、狀態可查、失敗可重放。環境版本要凍結，否則工具行為一變，歷史結果就不可比。模擬 API 要保留真實介面的錯誤碼與限流，否則測不出恢復能力。樁資料要覆蓋空結果與部分失敗，而不只是成功響應；同時把環境映象版本寫進報告，換映象後歷史分數不能直接橫比。</p><h3>用例矩陣</h3><p>覆蓋正常路徑、工具失敗與超時、需要澄清、需要拒絕、多跳長尾。只測順利路徑的 agent，一遇 API 報錯就崩，而這類故障在真實流量裡佔多數。每個拒絕類用例都要斷言「沒有產生副作用」。用例要按風險排序，高風險場景先跑，別被大量簡單用例淹沒；用例數量要控制，跑不完的矩陣等於沒跑。</p><h3>指標</h3><p>任務成功率（多次嘗試的 pass@k）、平均步數、無效呼叫率、工具與引數正確率、錯誤恢復率、人工介入率。成功率要與成本一起看，多花十倍步數換來的一點提升未必值得。指標要按任務族分組，平均值會掩蓋某一類的崩潰。失敗要分類計數，才能知道該修工具還是修 prompt；成本要按實際計費單價算，別用估算值。</p><h3>過程評估與安全</h3><p>軌跡合理性可用 LLM-judge 評，但要以環境斷言為準；同時專測越權與副作用：刪了不該刪的檔案、發了不該發的訊息。高風險工具要預設拒絕並留審批點。judge 只看軌跡文字，容易被 agent 自己的解釋說服。軌跡裡要記錄每次工具呼叫的入參與返回，否則覆盤只能看結論。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>單次回答評估只看文字；agent 要看“做了什麼”，所以必須有環境狀態斷言。</li><li>用例要包含：正常路徑、工具失敗、需要澄清、需要拒絕、長尾多跳。</li><li>指標：pass@k（多次嘗試成功率）、平均步數、無效呼叫率、人工介入率。</li><li>迴歸集要凍結環境版本，否則工具行為變化會讓結果不可比。</li></ul></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="agent 軌跡：assistant 與 tool 訊息逐層增長，右側標註步數、成本和成功率"><title>agent 軌跡評估</title>
 <text x="8" y="22" class="ink" font-size="16" font-weight="700">評軌跡，不只看最後一句</text>
 <line x1="28" y1="40" x2="28" y2="220" class="dash"/>
@@ -68,15 +78,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>agent 軌跡評估。</b>agent 要評軌跡：任務成功率、步數與成本、工具選擇/引數、錯誤恢復、越權或副作用；沙箱覆蓋正常、工具失敗、澄清、拒絕和長尾多跳。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="eval" data-q="t5q9" aria-labelledby="qviz-t5q9">
-<h2 id="qviz-t5q9" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼最終答案對也可能算失敗？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因為過程可能越權、產生副作用，或依賴不可復現的偶然；評估要同時斷言狀態與副作用，否則會把危險的成功路徑當成正例。成功但越權的路徑要單獨記為失敗。</p></div></details></li><li><p class="iv-follow-q"><strong>pass@k 怎麼用在 agent 上？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">同一任務多次獨立執行，統計至少一次成功的比例，同時記錄平均步數與成本；k、n 必須固定並寫進報告，用無偏估計 1−C(n−c,k)/C(n,k)，並保證 n≥k；每次執行重置環境與種子，分報 pass@1 與 pass@k，多次執行的方差也要一併報告。</p></div></details></li><li><p class="iv-follow-q"><strong>環境不穩定導致 flaky 怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">凍結工具版本與初始狀態，給網路與超時加確定性樁，失敗重跑並記錄 flaky 率；flaky 用例必須修環境，而不是調低閾值。</p></div></details></li></ol></section>
 
@@ -114,7 +115,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

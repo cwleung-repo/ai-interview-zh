@@ -8,9 +8,9 @@
 <meta name="description" content="在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)和 TTS 品質？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)和 TTS 品質？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)和 TTS 品質？", "acceptedAnswer": {"@type": "Answer", "text": "ASR 除了 WER 還要看：實體/數字/專有名詞準確率、標點與分段、時間戳對齊、延遲、以及下游任務成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韻律與情感、說話人相似度、以及流式首包延遲。沒有唯一答案時用成對比較 + 人工評分校準自動指標。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t7)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t7)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -49,13 +49,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>ASR 除了 WER 還要看：實體/數字/專有名詞準確率、標點與分段、時間戳對齊、延遲、以及下游任務成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韻律與情感、說話人相似度、以及流式首包延遲。沒有唯一答案時用成對比較 + 人工評分校準自動指標。</p></div></details>
+
+<section class="qviz qviz-probe" data-kind="probe" data-q="t7q5" aria-labelledby="qviz-t7q5">
+<h2 id="qviz-t7q5" class="iv-label">互動演示</h2>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>WER 不夠用</h3><p>WER 會被文字歸一化規則操縱：去標點、數字轉寫、繁簡統一都能讓數字變好看，報告時必須寫清預處理。更重要的是錯誤分佈：實體、數字、專有名詞錯一個，代價遠高於虛詞錯三個，所以要單獨報實體錯誤率，而不是隻給一個總數。同一套系統換個歸一化指令碼，WER 就能差出好幾個點。</p><h3>ASR 還要看什麼</h3><p>標點與分段影響可讀性與下游理解；時間戳對齊決定字幕與檢索能不能用；流式場景要看部分結果的穩定度與延遲，而不只是最終 WER。最實用的是下游任務成功率：轉寫對了但答錯了，對使用者來說等於沒用。標點與時間戳在字幕、會議記錄這類產品裡是硬指標，不是錦上添花。</p><h3>TTS 看什麼</h3><p>自然度用 MOS 或 CMOS，可懂度用反向 ASR 的 WER，韻律與情感要看是否與語義匹配，說話人相似度用 SECS，流式還要報首包延遲。單一 MOS 高分掩蓋不了“念數字時斷句奇怪”這類問題，聽感好壞往往是多個指標的組合。聽測要覆蓋數字、專名與長句三類難例。</p><h3>自動指標與人工</h3><p>UTMOS 估計 MOS、SECS 量說話人相似度，兩者與人工 MOS 的相關性都有限，適合做篩選，不適合做驗收。關鍵決策要用成對比較加人工評分校準，並固定聽測環境與裝置；否則換個耳機，結論就會翻轉。篩選用自動指標、驗收用人工，是價效比最高的組合，反過來做成本會失控。</p><h3>端到端評估</h3><p>最終要評“語音進、語音出”的任務成功率，而不是把分段指標加權平均。典型失敗是平均 WER 很好但領域詞全錯、MOS 很高但打斷後接不上。端到端場景要覆蓋打斷、插話、噪聲與弱網，這些只有整條鏈路一起測才暴露得出來。上線後再把打斷率與重試率併入完成率。</p></div></details>
 <details class="iv-answer"><summary>展開要點清單</summary>
 <div class="iv-answer-body iv-prose"><ul><li>WER 會被正常化規則操縱（去標點、數字轉寫），報告時要說明預處理。</li><li>領域詞表：醫療/法律術語錯誤代價遠高於普通詞，要單獨統計。</li><li>TTS 自動指標（UTMOS、SECS）與人工 MOS 相關性有限，關鍵決策要人工。</li><li>端到端：用“語音進、語音出”的任務成功率評估，而不是分段指標。</li></ul></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
 <div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="語音評估三層：ASR 與 TTS 分段指標 → 自動篩選、人工成對驗收 → 端到端任務成功率"><title>只看 WER 會漏掉端到端失敗</title>
 <text x="14" y="22" class="ink" font-size="16" font-weight="700">只看 WER 會漏掉端到端失敗</text>
 <line x1="14" y1="27" x2="386" y2="27" class="dash"/>
@@ -74,15 +84,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>只看 WER 會漏掉端到端失敗。</b>WER 受文字歸一化影響，實體、數字與專名的錯誤要單獨報；流式還要看部分結果穩定度與延遲。TTS 看自然度 MOS/CMOS、可懂度（反向 ASR 的 WER）、說話人相似度 SECS 與首包延遲；UTMOS/SECS 只做篩選，驗收用人工成對比較，最終以端到端任務成功率定稿。</figcaption>
 </figure>
-
-<section class="qviz" data-kind="latency" data-q="t7q5" aria-labelledby="qviz-t7q5">
-<h2 id="qviz-t7q5" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改網路、ASR、LLM、TTS，看語音延遲預算。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
-</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 WER 相同的系統體驗可能差很多？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">錯誤落點不同：錯在虛詞幾乎無感，錯在金額、藥名、人名就完全不可用；還要看錯誤是否集中在某類實體或某個口音上，所以報告要按實體型別分開。</p></div></details></li><li><p class="iv-follow-q"><strong>TTS 的 MOS 怎麼測才可信？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定裝置與環境、足夠多的聽測者、隨機化順序並報置信區間；跨系統比較用 CMOS 更穩，單系統的絕對 MOS 容易被語境拉高。</p></div></details></li><li><p class="iv-follow-q"><strong>端到端任務成功率怎麼設計？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">從真實話術裡抽任務，語音輸入、語音輸出，由人判斷是否完成；同時記錄輪次、打斷次數與耗時，才能區分模型問題與流程問題，並保留原始錄音。</p></div></details></li></ol></section>
 
@@ -119,7 +120,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

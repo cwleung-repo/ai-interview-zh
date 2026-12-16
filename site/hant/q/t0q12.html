@@ -8,9 +8,9 @@
 <meta name="description" content="長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)問題是什麼？如何緩解？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "長上下文中的\"中間遺忘\"(lost-in-the-middle)問題是什麼？如何緩解？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "長上下文中的\"中間遺忘\"(lost-in-the-middle)問題是什麼？如何緩解？", "acceptedAnswer": {"@type": "Answer", "text": "長上下文模型對開頭和結尾的資訊召回好，對中間段落明顯變差，呈 U 形曲線，這就是 lost-in-the-middle。緩解靠把關鍵資訊放在首尾、先檢索重排再截斷、以及針對長上下文做訓練和位置魯棒性評估。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t0)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t0)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -49,25 +49,26 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>長上下文模型對開頭和結尾的資訊召回好，對中間段落明顯變差，呈 U 形曲線，這就是 lost-in-the-middle。緩解靠把關鍵資訊放在首尾、先檢索重排再截斷、以及針對長上下文做訓練和位置魯棒性評估。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>現象怎麼測出來</h3><p>把同一份關鍵文件放在長上下文的不同相對位置，測模型能否召回，得到的曲線是兩頭高、中間低的 U 形。單針檢索會高估能力，因為它只要求找到一句話；多文件問答、多跳和帶干擾項的設定下，中間位置的資訊損失更明顯。想讓曲線可信，必須固定干擾項數量和位置分佈。</p><h3>為什麼會發生</h3><p>訓練資料裡關鍵資訊常出現在開頭（標題、摘要）或結尾（問題、結論），中間多是背景敘述，模型學到的是位置先驗而不是均勻利用。更主要的是訓練分佈裡的位置先驗：模型在首尾位置見過更多關鍵資訊；softmax 歸一化本身只是把權重分給所有 token，不是 U 形曲線的主因。位置編碼在長距離上的解析度下降會進一步放大這個問題。</p><h3>工程上的緩解</h3><p>最有效的是減少無關上下文：先檢索重排，只放最相關的幾篇，再截斷到預算內；把問題和指令放在最後，利用近因效應；給片段編號並要求引用，強迫模型逐段使用。分段摘要適合超長文件，但會丟失跨段細節，需要再用原始片段核對關鍵結論，否則摘要會退化成另一層資訊丟失。</p><h3>評估要按位置分桶</h3><p>報告平均分沒有意義，要按文件位置、上下文長度、干擾項數量分桶畫曲線；同時測“應當拒答”的負樣本，避免模型在資訊缺失時編造。只測 128k 的 needle 透過率，不能說明模型在真實長文任務上的可用性。評估集要覆蓋不同長度，否則一條曲線會被單點拉平。</p><h3>失敗模式</h3><p>產品側最常見的錯誤是把檢索到的十幾篇文件按時間順序堆進 prompt，最相關的那篇恰好在中間；另一個是把系統指令放在最前面，長對話後被徹底稀釋。長上下文模型宣稱支援的長度和穩定可用的長度往往不是一回事，容量規劃要按後者算。上線後按實際上下文長度做 SLO，比按標稱視窗做更安全。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>成因與訓練資料的位置分佈、注意力衰減、以及位置編碼在長距離上的解析度下降都有關。</li><li>產品側最有效：把問題與關鍵文件放在 prompt 末尾，檢索結果按相關性排序而不是按時間堆疊。</li><li>評估要用“大海撈針”之外的多人稱、多跳任務，單針檢索會高估長上下文能力。</li><li>結構化提示（先給提綱再給細節）、顯式引用編號，也能顯著降低中間資訊丟失。</li></ul></div></details>
-</section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="長上下文位置與召回曲線：開頭和結尾的文件召回高，中段塌陷成 U 形，關鍵資訊放首尾可緩解" font-family="Menlo, monospace"><title>Lost in the middle</title><defs><marker id="at0q12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="16" font-weight="700">Lost in the middle：首尾召回高，中段塌陷</text><text class="mute" x="70" y="50" font-size="14" text-anchor="middle">開頭</text><text class="mute" x="206" y="50" font-size="14" text-anchor="middle">中段</text><text class="mute" x="342" y="50" font-size="14" text-anchor="middle">結尾</text><rect class="box" x="30" y="58" width="340" height="38"/><rect class="box" x="42" y="64" width="56" height="30"/><text class="brown" x="70" y="84" font-size="14" text-anchor="middle">關鍵</text><rect class="box" x="110" y="64" width="56" height="30"/><text class="red" x="138" y="84" font-size="14" text-anchor="middle">易丟</text><rect class="box" x="178" y="64" width="56" height="30"/><text class="red" x="206" y="84" font-size="14" text-anchor="middle">易丟</text><rect class="box" x="246" y="64" width="56" height="30"/><text class="red" x="274" y="84" font-size="14" text-anchor="middle">易丟</text><rect class="box" x="314" y="64" width="56" height="30"/><text class="brown" x="342" y="84" font-size="14" text-anchor="middle">關鍵</text><text class="mute" x="8" y="113" font-size="14">召回率</text><line class="line" x1="30" y1="205" x2="30" y2="120" marker-end="url(#at0q12)"/><line class="line" x1="30" y1="205" x2="372" y2="205" marker-end="url(#at0q12)"/><text class="mute" x="24" y="135" font-size="14" text-anchor="end">高</text><text class="mute" x="24" y="196" font-size="14" text-anchor="end">低</text><path class="line" d="M40 135 C115 185 165 197 200 197 C235 197 285 185 360 135"/><line class="dash" x1="70" y1="94" x2="70" y2="141"/><line class="dash" x1="206" y1="94" x2="206" y2="160"/><line class="dash" x1="342" y1="94" x2="342" y2="141"/><text class="red" x="200" y="182" font-size="14" text-anchor="middle">中段明顯變差</text><text class="mute" x="10" y="230" font-size="14">緩解：關鍵資訊放首尾 + 檢索重排</text><text class="mute" x="10" y="250" font-size="14">評估按位置分桶，別隻做單針檢索</text></svg></div>
-<figcaption><b>Lost in the middle。</b>同一段長上下文裡，開頭和結尾的資訊召回好、中間段落明顯變差，呈 U 形；成因與訓練資料的位置分佈、注意力衰減和長距離位置解析度下降有關。緩解靠關鍵資訊放首尾、檢索重排後截斷，並按位置分桶評估。</figcaption>
-</figure>
-
-<section class="qviz" data-kind="attention" data-q="t0q12" aria-labelledby="qviz-t0q12">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t0q12" aria-labelledby="qviz-t0q12">
 <h2 id="qviz-t0q12" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改序列長度、溫度和因果掩碼，看權重矩陣如何重分配。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>現象怎麼測出來</h3><p>把同一份關鍵文件放在長上下文的不同相對位置，測模型能否召回，得到的曲線是兩頭高、中間低的 U 形。單針檢索會高估能力，因為它只要求找到一句話；多文件問答、多跳和帶干擾項的設定下，中間位置的資訊損失更明顯。想讓曲線可信，必須固定干擾項數量和位置分佈。</p><h3>為什麼會發生</h3><p>訓練資料裡關鍵資訊常出現在開頭（標題、摘要）或結尾（問題、結論），中間多是背景敘述，模型學到的是位置先驗而不是均勻利用。更主要的是訓練分佈裡的位置先驗：模型在首尾位置見過更多關鍵資訊；softmax 歸一化本身只是把權重分給所有 token，不是 U 形曲線的主因。位置編碼在長距離上的解析度下降會進一步放大這個問題。</p><h3>工程上的緩解</h3><p>最有效的是減少無關上下文：先檢索重排，只放最相關的幾篇，再截斷到預算內；把問題和指令放在最後，利用近因效應；給片段編號並要求引用，強迫模型逐段使用。分段摘要適合超長文件，但會丟失跨段細節，需要再用原始片段核對關鍵結論，否則摘要會退化成另一層資訊丟失。</p><h3>評估要按位置分桶</h3><p>報告平均分沒有意義，要按文件位置、上下文長度、干擾項數量分桶畫曲線；同時測“應當拒答”的負樣本，避免模型在資訊缺失時編造。只測 128k 的 needle 透過率，不能說明模型在真實長文任務上的可用性。評估集要覆蓋不同長度，否則一條曲線會被單點拉平。</p><h3>失敗模式</h3><p>產品側最常見的錯誤是把檢索到的十幾篇文件按時間順序堆進 prompt，最相關的那篇恰好在中間；另一個是把系統指令放在最前面，長對話後被徹底稀釋。長上下文模型宣稱支援的長度和穩定可用的長度往往不是一回事，容量規劃要按後者算。上線後按實際上下文長度做 SLO，比按標稱視窗做更安全。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>成因與訓練資料的位置分佈、注意力衰減、以及位置編碼在長距離上的解析度下降都有關。</li><li>產品側最有效：把問題與關鍵文件放在 prompt 末尾，檢索結果按相關性排序而不是按時間堆疊。</li><li>評估要用“大海撈針”之外的多人稱、多跳任務，單針檢索會高估長上下文能力。</li><li>結構化提示（先給提綱再給細節）、顯式引用編號，也能顯著降低中間資訊丟失。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="長上下文位置與召回曲線：開頭和結尾的文件召回高，中段塌陷成 U 形，關鍵資訊放首尾可緩解" font-family="Menlo, monospace"><title>Lost in the middle</title><defs><marker id="at0q12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="16" font-weight="700">Lost in the middle：首尾召回高，中段塌陷</text><text class="mute" x="70" y="50" font-size="14" text-anchor="middle">開頭</text><text class="mute" x="206" y="50" font-size="14" text-anchor="middle">中段</text><text class="mute" x="342" y="50" font-size="14" text-anchor="middle">結尾</text><rect class="box" x="30" y="58" width="340" height="38"/><rect class="box" x="42" y="64" width="56" height="30"/><text class="brown" x="70" y="84" font-size="14" text-anchor="middle">關鍵</text><rect class="box" x="110" y="64" width="56" height="30"/><text class="red" x="138" y="84" font-size="14" text-anchor="middle">易丟</text><rect class="box" x="178" y="64" width="56" height="30"/><text class="red" x="206" y="84" font-size="14" text-anchor="middle">易丟</text><rect class="box" x="246" y="64" width="56" height="30"/><text class="red" x="274" y="84" font-size="14" text-anchor="middle">易丟</text><rect class="box" x="314" y="64" width="56" height="30"/><text class="brown" x="342" y="84" font-size="14" text-anchor="middle">關鍵</text><text class="mute" x="8" y="113" font-size="14">召回率</text><line class="line" x1="30" y1="205" x2="30" y2="120" marker-end="url(#at0q12)"/><line class="line" x1="30" y1="205" x2="372" y2="205" marker-end="url(#at0q12)"/><text class="mute" x="24" y="135" font-size="14" text-anchor="end">高</text><text class="mute" x="24" y="196" font-size="14" text-anchor="end">低</text><path class="line" d="M40 135 C115 185 165 197 200 197 C235 197 285 185 360 135"/><line class="dash" x1="70" y1="94" x2="70" y2="141"/><line class="dash" x1="206" y1="94" x2="206" y2="160"/><line class="dash" x1="342" y1="94" x2="342" y2="141"/><text class="red" x="200" y="182" font-size="14" text-anchor="middle">中段明顯變差</text><text class="mute" x="10" y="230" font-size="14">緩解：關鍵資訊放首尾 + 檢索重排</text><text class="mute" x="10" y="250" font-size="14">評估按位置分桶，別隻做單針檢索</text></svg></div>
+<figcaption><b>Lost in the middle。</b>同一段長上下文裡，開頭和結尾的資訊召回好、中間段落明顯變差，呈 U 形；成因與訓練資料的位置分佈、注意力衰減和長距離位置解析度下降有關。緩解靠關鍵資訊放首尾、檢索重排後截斷，並按位置分桶評估。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>把關鍵文件放最後為什麼有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模型對末尾內容有近因偏好，且末尾離生成位置最近，注意力與位置編碼的路程都最短；但指令也容易被最後的長文件淹沒，需要分段或重複指令。</p></div></details></li><li><p class="iv-follow-q"><strong>RAG 裡怎麼避免中間丟失？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先重排再截斷，只保留 top 幾篇；按相關性而非時間排序；給每段編號並要求引用；必要時分段摘要再彙總，而不是把全部原文塞進去。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 needle 測試不足以說明長上下文能力？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它只要求定位一句顯式事實，不涉及多文件整合、指代消解和干擾項排除；模型可以靠區域性匹配透過，卻在需要跨段推理時失敗，真實任務恰恰需要後者。</p></div></details></li></ol></section>
 
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

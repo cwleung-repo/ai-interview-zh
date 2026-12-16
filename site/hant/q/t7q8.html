@@ -8,9 +8,9 @@
 <meta name="description" content="設計一個說話人分離(diarisation)系統，並解釋如何歸屬角色，而不只是聚類。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個說話人分離(diarisation)系統，並解釋如何歸屬角色，而不只是聚類。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個說話人分離(diarisation)系統，並解釋如何歸屬角色，而不只是聚類。", "acceptedAnswer": {"@type": "Answer", "text": "說話人分離是“誰在什麼時候說話”：先做 VAD 分段，再提取說話人嵌入聚類，得到 diarization 結果；角色歸屬則要把聚類 id 對映到具體角色（醫生/患者），靠自我介紹、聲紋庫、對話結構（誰提問）和業務後設資料，而不是隻靠聚類。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t7)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t7)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -49,25 +49,26 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>說話人分離是“誰在什麼時候說話”：先做 VAD 分段，再提取說話人嵌入聚類，得到 diarization 結果；角色歸屬則要把聚類 id 對映到具體角色（醫生/患者），靠自我介紹、聲紋庫、對話結構（誰提問）和業務後設資料，而不是隻靠聚類。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>兩件不同的事</h3><p>說話人分離回答“誰在什麼時候說話”，輸出的是說話人編號與時間段；角色歸屬回答“這個編號對應誰”，比如醫生與患者。前者是聚類問題，後者是對映問題，把兩者混為一談是這類系統最常見的設計錯誤。有的團隊把 DER 降下來就宣佈角色識別成功，其實完全沒做對映。</p><h3>流水線</h3><p>經典流程是 VAD 分段、提取說話人嵌入（ECAPA 或 x-vector）、聚類（AHC 層次聚類或 VB-HMM 重分段）、再重分段修正邊界。端到端模型（pyannote、EEND）在重疊語音與短回合上表現更好，但更依賴標註資料，部署成本也更高。選端到端還是流水線，取決於重疊語音的比例。</p><h3>角色怎麼定</h3><p>聚類編號本身沒有語義，要靠自我介紹、聲紋庫、對話結構（誰提問、誰下指令）以及業務後設資料（會議名單、工單角色）去對映。可以用規則加 LLM 推斷，但要有置信度與人工糾正入口，否則一次錯對映會汙染整段記錄。角色對映錯了，後面所有結構化輸出都會跟著錯。</p><h3>評估</h3><p>分離用 DER，它包含漏檢、誤檢與說話人混淆三部分；角色歸屬必須單獨算準確率，因為對映錯了並不影響 DER。重疊語音與極短回合是主要誤差源，評估集要專門覆蓋這兩類，否則分數會虛高。分桶報告要寫清重疊比例與回合長度分佈，否則跨系統不可比，這也是很多論文數字對不上的原因。</p><h3>失敗模式</h3><p>把 diarization 結果直接當角色、兩人音色相近導致編號互換、短句無法聚類被歸到別人名下。生產環境還要處理麥克風遠近與背景音樂，實驗室指標好看不代表能用；上線前要用真實錄音重測。真實錄音裡的遠場與混響是實驗室最難復現的部分，只能靠現場錄。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>經典流水線：VAD → 分段 → 嵌入（ECAPA/x-vector）→ 聚類（譜聚類/AGR）→ 重分段。</li><li>端到端模型（pyannote、EEND）在重疊語音上更好。</li><li>角色歸屬可用規則 + LLM：誰先說、誰提問、稱呼、以及會議參與者列表。</li><li>評估用 DER（diarization error rate），角色歸屬要單獨算準確率。</li></ul></div></details>
-</section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="說話人分離與角色歸屬：左為聲紋嵌入空間的三簇，右為 S1 S2 S3 的分離時間線與聚類到角色的對映，底部為 DER 的漏檢誤檢混淆三部分"><title>分離是聚類，角色是對映</title><text x="16" y="24" class="ink" font-size="16" text-anchor="start" font-weight="600">聚類 ≠ 角色對映</text><text x="206" y="36" class="mute" font-size="14" text-anchor="start">誰在何時說</text><rect x="16" y="40" width="150" height="128" rx="3" class="box"/><circle cx="36" cy="68" r="4" class="ink"/><circle cx="46" cy="62" r="4" class="ink"/><circle cx="40" cy="82" r="4" class="ink"/><circle cx="54" cy="76" r="4" class="ink"/><circle cx="50" cy="88" r="4" class="ink"/><text x="26" y="55" class="ink" font-size="14" text-anchor="start" font-weight="600">S1</text><circle cx="104" cy="60" r="4" class="accent"/><circle cx="118" cy="66" r="4" class="accent"/><circle cx="108" cy="80" r="4" class="accent"/><circle cx="124" cy="74" r="4" class="accent"/><circle cx="114" cy="54" r="4" class="accent"/><text x="132" y="60" class="ink" font-size="14" text-anchor="start" font-weight="600">S2</text><circle cx="68" cy="122" r="4" class="brown"/><circle cx="84" cy="128" r="4" class="brown"/><circle cx="72" cy="142" r="4" class="brown"/><circle cx="90" cy="136" r="4" class="brown"/><circle cx="78" cy="114" r="4" class="brown"/><text x="106" y="158" class="ink" font-size="14" text-anchor="start" font-weight="600">S3</text><rect x="206" y="42" width="42" height="40" rx="3" class="box"/><text x="227.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S1</text><rect x="248" y="42" width="44" height="40" rx="0" class="accent" opacity="0.25"/><text x="270.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S2</text><rect x="292" y="42" width="34" height="40" rx="3" class="box"/><text x="309.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S1</text><rect x="326" y="42" width="28" height="40" rx="0" class="brown" opacity="0.25"/><text x="340.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S3</text><rect x="354" y="42" width="30" height="40" rx="0" class="accent" opacity="0.25"/><text x="369.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S2</text><rect x="206" y="104" width="178" height="70" rx="3" class="box"/><text x="218" y="124" class="ink" font-size="14" text-anchor="start" font-weight="600">聚類 id → 角色</text><text x="218" y="142" class="mute" font-size="14" text-anchor="start">證據：名單、聲紋</text><text x="218" y="162" class="mute" font-size="14" text-anchor="start">對話結構 + 人工糾正</text><text x="16" y="190" class="ink" font-size="14" text-anchor="start" font-weight="600">DER 三部分</text><rect x="16" y="196" width="90" height="20" rx="3" class="box"/><text x="61.0" y="211" class="ink" font-size="14" text-anchor="middle">漏檢</text><rect x="106" y="196" width="60" height="20" rx="3" class="box"/><text x="136.0" y="211" class="ink" font-size="14" text-anchor="middle">誤檢</text><rect x="166" y="196" width="70" height="20" rx="3" class="box"/><text x="201.0" y="211" class="ink" font-size="14" text-anchor="middle">混淆</text><text x="250" y="208" class="ink" font-size="14" text-anchor="start">角色準確率單獨算</text><text x="250" y="228" class="red" font-size="14" text-anchor="start">編號 ≠ 角色</text></svg></div>
-<figcaption><b>分離是聚類，角色是對映。</b>VAD、說話人嵌入、聚類與重分段解決“誰在何時說”；角色還要用自我介紹、聲紋庫、對話結構與業務後設資料對映。DER 不含角色錯誤，角色準確率必須單獨評估。</figcaption>
-</figure>
-
-<section class="qviz" data-kind="latency" data-q="t7q8" aria-labelledby="qviz-t7q8">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t7q8" aria-labelledby="qviz-t7q8">
 <h2 id="qviz-t7q8" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改網路、ASR、LLM、TTS，看語音延遲預算。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>兩件不同的事</h3><p>說話人分離回答“誰在什麼時候說話”，輸出的是說話人編號與時間段；角色歸屬回答“這個編號對應誰”，比如醫生與患者。前者是聚類問題，後者是對映問題，把兩者混為一談是這類系統最常見的設計錯誤。有的團隊把 DER 降下來就宣佈角色識別成功，其實完全沒做對映。</p><h3>流水線</h3><p>經典流程是 VAD 分段、提取說話人嵌入（ECAPA 或 x-vector）、聚類（AHC 層次聚類或 VB-HMM 重分段）、再重分段修正邊界。端到端模型（pyannote、EEND）在重疊語音與短回合上表現更好，但更依賴標註資料，部署成本也更高。選端到端還是流水線，取決於重疊語音的比例。</p><h3>角色怎麼定</h3><p>聚類編號本身沒有語義，要靠自我介紹、聲紋庫、對話結構（誰提問、誰下指令）以及業務後設資料（會議名單、工單角色）去對映。可以用規則加 LLM 推斷，但要有置信度與人工糾正入口，否則一次錯對映會汙染整段記錄。角色對映錯了，後面所有結構化輸出都會跟著錯。</p><h3>評估</h3><p>分離用 DER，它包含漏檢、誤檢與說話人混淆三部分；角色歸屬必須單獨算準確率，因為對映錯了並不影響 DER。重疊語音與極短回合是主要誤差源，評估集要專門覆蓋這兩類，否則分數會虛高。分桶報告要寫清重疊比例與回合長度分佈，否則跨系統不可比，這也是很多論文數字對不上的原因。</p><h3>失敗模式</h3><p>把 diarization 結果直接當角色、兩人音色相近導致編號互換、短句無法聚類被歸到別人名下。生產環境還要處理麥克風遠近與背景音樂，實驗室指標好看不代表能用；上線前要用真實錄音重測。真實錄音裡的遠場與混響是實驗室最難復現的部分，只能靠現場錄。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>經典流水線：VAD → 分段 → 嵌入（ECAPA/x-vector）→ 聚類（譜聚類/AGR）→ 重分段。</li><li>端到端模型（pyannote、EEND）在重疊語音上更好。</li><li>角色歸屬可用規則 + LLM：誰先說、誰提問、稱呼、以及會議參與者列表。</li><li>評估用 DER（diarization error rate），角色歸屬要單獨算準確率。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="說話人分離與角色歸屬：左為聲紋嵌入空間的三簇，右為 S1 S2 S3 的分離時間線與聚類到角色的對映，底部為 DER 的漏檢誤檢混淆三部分"><title>分離是聚類，角色是對映</title><text x="16" y="24" class="ink" font-size="16" text-anchor="start" font-weight="600">聚類 ≠ 角色對映</text><text x="206" y="36" class="mute" font-size="14" text-anchor="start">誰在何時說</text><rect x="16" y="40" width="150" height="128" rx="3" class="box"/><circle cx="36" cy="68" r="4" class="ink"/><circle cx="46" cy="62" r="4" class="ink"/><circle cx="40" cy="82" r="4" class="ink"/><circle cx="54" cy="76" r="4" class="ink"/><circle cx="50" cy="88" r="4" class="ink"/><text x="26" y="55" class="ink" font-size="14" text-anchor="start" font-weight="600">S1</text><circle cx="104" cy="60" r="4" class="accent"/><circle cx="118" cy="66" r="4" class="accent"/><circle cx="108" cy="80" r="4" class="accent"/><circle cx="124" cy="74" r="4" class="accent"/><circle cx="114" cy="54" r="4" class="accent"/><text x="132" y="60" class="ink" font-size="14" text-anchor="start" font-weight="600">S2</text><circle cx="68" cy="122" r="4" class="brown"/><circle cx="84" cy="128" r="4" class="brown"/><circle cx="72" cy="142" r="4" class="brown"/><circle cx="90" cy="136" r="4" class="brown"/><circle cx="78" cy="114" r="4" class="brown"/><text x="106" y="158" class="ink" font-size="14" text-anchor="start" font-weight="600">S3</text><rect x="206" y="42" width="42" height="40" rx="3" class="box"/><text x="227.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S1</text><rect x="248" y="42" width="44" height="40" rx="0" class="accent" opacity="0.25"/><text x="270.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S2</text><rect x="292" y="42" width="34" height="40" rx="3" class="box"/><text x="309.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S1</text><rect x="326" y="42" width="28" height="40" rx="0" class="brown" opacity="0.25"/><text x="340.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S3</text><rect x="354" y="42" width="30" height="40" rx="0" class="accent" opacity="0.25"/><text x="369.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S2</text><rect x="206" y="104" width="178" height="70" rx="3" class="box"/><text x="218" y="124" class="ink" font-size="14" text-anchor="start" font-weight="600">聚類 id → 角色</text><text x="218" y="142" class="mute" font-size="14" text-anchor="start">證據：名單、聲紋</text><text x="218" y="162" class="mute" font-size="14" text-anchor="start">對話結構 + 人工糾正</text><text x="16" y="190" class="ink" font-size="14" text-anchor="start" font-weight="600">DER 三部分</text><rect x="16" y="196" width="90" height="20" rx="3" class="box"/><text x="61.0" y="211" class="ink" font-size="14" text-anchor="middle">漏檢</text><rect x="106" y="196" width="60" height="20" rx="3" class="box"/><text x="136.0" y="211" class="ink" font-size="14" text-anchor="middle">誤檢</text><rect x="166" y="196" width="70" height="20" rx="3" class="box"/><text x="201.0" y="211" class="ink" font-size="14" text-anchor="middle">混淆</text><text x="250" y="208" class="ink" font-size="14" text-anchor="start">角色準確率單獨算</text><text x="250" y="228" class="red" font-size="14" text-anchor="start">編號 ≠ 角色</text></svg></div>
+<figcaption><b>分離是聚類，角色是對映。</b>VAD、說話人嵌入、聚類與重分段解決“誰在何時說”；角色還要用自我介紹、聲紋庫、對話結構與業務後設資料對映。DER 不含角色錯誤，角色準確率必須單獨評估。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>DER 裡最常出錯的是哪一項？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">通常是說話人混淆與漏檢：短回合和重疊語音容易被併入相鄰說話人；誤檢則多來自背景人聲與非語音噪聲，重疊部分則常常整體丟失。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼聚類編號不能直接當角色？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">編號只是演算法內部的簇標籤，順序隨機且每次執行可能不同；角色需要外部證據，必須顯式對映並保留人工糾正機制，所以必須有獨立的對映層。</p></div></details></li><li><p class="iv-follow-q"><strong>兩人音色相近怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">加入對話結構先驗（誰在提問、誰在回答）與時間連續性約束，必要時用參與者名單做約束聚類，而不是隻靠聲紋，並允許人工改判，成本很低。</p></div></details></li></ol></section>
 
@@ -104,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

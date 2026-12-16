@@ -67,7 +67,7 @@
   }
 
   function lineChart(xs, ys, xlab, ylab, current, fmtY) {
-    var ml = 52, mr = 16, mt = 22, mb = 36;
+    var ml = 76, mr = 16, mt = 30, mb = 36;
     var maxY = Math.max.apply(null, ys.concat([1])) * 1.08;
     if (/概率|recall|准确率|拦截|%/.test(ylab) && maxY > 1) maxY = 1.0;
     var minY = 0;
@@ -86,7 +86,7 @@
     }
     svg.appendChild(S("line", { x1: ml, y1: H - mb, x2: W - mr, y2: H - mb, stroke: "var(--ink)" }));
     svg.appendChild(text(ml, H - 12, xlab));
-    svg.appendChild(text(ml, 14, ylab));
+    svg.appendChild(text(ml, 22, ylab));
     show(svg);
   }
 
@@ -134,8 +134,7 @@
             fill: "rgba(53,83,255," + Math.min(0.95, v * 2.2) + ")", stroke: "var(--bg)" }));
         });
       }
-      svg.appendChild(text(ox, oy - 8, "key →", { "font-size": 10 }));
-      svg.appendChild(text(ox - 30, oy + 10, "query", { "font-size": 10 }));
+      svg.appendChild(text(ox, oy - 14, "key →", { "font-size": 10 }));
       show(svg);
       clearStats();
       var ent = rows.map(function (w) { return -w.reduce(function (a, p) { return p > 0 ? a + p * Math.log(p) : a; }, 0); });
@@ -281,6 +280,10 @@
       svg.appendChild(S("rect", { x: 20, y: 190, width: Math.min(400, latency / 4), height: 20, fill: "var(--lab-brown-1, #8a5a2b)" }));
       var cap = !useRetrieval ? "关掉检索：成功率降到 " + (success * 100).toFixed(0) + "%" : (!useVerify ? "关掉校验：错误直接出门" : "六阶段全开；关掉一层看它保护了什么。");
       svg.appendChild(text(20, 230, cap, { "font-size": 11 }));
+      for (var bi = 0; bi < 10; bi++) {
+        svg.appendChild(S("rect", { x: 20 + bi * 20, y: 244, width: 10, height: 7, fill: bi < budget ? "var(--blueprint)" : "var(--bg-surface)", stroke: "var(--ink)" }));
+      }
+      svg.appendChild(text(20, 270, "预算 " + budget + "/10", { "font-size": 12 }));
       show(svg);
       clearStats();
       addStat("成功率", (success * 100).toFixed(0) + "%");
@@ -307,7 +310,7 @@
       var mean = rewards.reduce(function (a, b) { return a + b; }, 0) / G;
       var sd = Math.sqrt(rewards.reduce(function (a, x) { return a + (x - mean) * (x - mean); }, 0) / G);
       var adv = rewards.map(function (x) { return useStd ? (sd ? (x - mean) / sd : 0) : x - mean; });
-      var W2 = 600, pad = 42, bw = Math.min(34, (W2 - 2 * pad) / G - 5), gap = ((W2 - 2 * pad) - bw * G) / Math.max(1, G - 1);
+      var W2 = W, pad = 42, bw = Math.min(34, (W2 - 2 * pad) / G - 5), gap = ((W2 - 2 * pad) - bw * G) / Math.max(1, G - 1);
       var svg = svgBox("GRPO 组内奖励与优势，G=" + G);
       rewards.forEach(function (v, i) {
         var x = pad + i * (bw + gap);
@@ -405,7 +408,7 @@
       var total = net * 2 + vad + asr + llm + tts;
       var parts = [["网络", net * 2], ["VAD", vad], ["ASR", asr], ["LLM", llm], ["TTS", tts]];
       var svg = svgBox("实时语音端到端延迟预算");
-      var x = 30, y = 40, w = 520;
+      var x = 30, y = 40, w = W - 60;
       parts.forEach(function (p, i) {
         var sw = w * p[1] / total;
         svg.appendChild(S("rect", { x: x, y: y, width: sw, height: 36, fill: i % 2 ? "var(--lab-brown-1, #8a5a2b)" : "var(--blueprint)" }));
@@ -695,7 +698,7 @@
       var xs = [0, 500, 1000, 2000, 3000, 5000];
       var full = xs.map(function (x) { return Math.exp(-x / 2500) * 100; });
       var lora = xs.map(function (x) { return Math.exp(-x / 6000) * 100; });
-      var W2 = 600, H2 = 300, ml = 50, mr = 16, mt = 24, mb = 36;
+      var W2 = W, H2 = 300, ml = 76, mr = 16, mt = 30, mb = 36;
       var svg = svgBox("灾难性遗忘：旧任务保留率随步数变化");
       var x = function (i) { return ml + i / (xs.length - 1) * (W2 - ml - mr); };
       var y = function (v) { return H2 - mb - v / 100 * (H2 - mt - mb); };
@@ -723,7 +726,7 @@
       var models = [["7B", 0.15], ["70B", 1.2], ["405B", 4.5]];
       var vals = models.map(function (m) { return m[1] * ctx / 8; });
       barsChart(models.map(function (m) { return m[0]; }), vals, "每百万 token 的相对成本（示意）", function (v) { return "$" + v.toFixed(2); });
-      clearStats(); addStat("7B/8k", "$0.15"); addStat("70B/8k", "$1.20");
+      clearStats(); addStat("7B/" + ctx + "k", "$" + (0.15 * ctx / 8).toFixed(2)); addStat("70B/" + ctx + "k", "$" + (1.20 * ctx / 8).toFixed(2));
       note.textContent = "按公开 API 量级的示意价；自建还要算 GPU 利用率与闲置。";
     }
     draw();
@@ -768,8 +771,8 @@
       bars.forEach(function (b, i) {
         var y = 70 + i * 55;
         svg.appendChild(text(20, y + 18, b[0], { "font-size": 12 }));
-        svg.appendChild(S("rect", { x: 150, y: y, width: Math.min(400, b[1] * 3), height: 24, fill: i % 2 ? "var(--lab-brown-1, #8a5a2b)" : "var(--blueprint)" }));
-        svg.appendChild(text(560, y + 18, String(b[1]), { "text-anchor": "end", "font-size": 12 }));
+        svg.appendChild(S("rect", { x: 150, y: y, width: Math.min(W - 170, b[1] * 3), height: 24, fill: i % 2 ? "var(--lab-brown-1, #8a5a2b)" : "var(--blueprint)" }));
+        svg.appendChild(text(W - 20, y + 18, String(b[1]), { "text-anchor": "end", "font-size": 12 }));
       });
       show(svg); clearStats(); addStat("完成帧", frames); addStat("峰值缓冲", maxBuf + " B");
       note.textContent = "按字节切块、遇空行分帧；chunk 小于一帧时缓冲必须跨块保留，否则会在 JSON 字符串中间截断。";
@@ -834,8 +837,37 @@
     draw();
   }
 
+  /* ------------------------------------------------------------------ probe */
+  function probe() {
+    var src = document.querySelector(".qfig svg");
+    if (!src) { note.textContent = "没有可扫描的结论图。"; return; }
+    var svg = src.cloneNode(true);
+    stage.innerHTML = ""; stage.appendChild(svg);
+    svg.setAttribute("role", "img");
+    var vb = svg.viewBox.baseVal || { width: 400, height: 260 };
+    var texts = Array.prototype.slice.call(svg.querySelectorAll("text"));
+    var hl = S("rect", { x: 0, y: 0, width: 0, height: 0, fill: "var(--lab-brown-1, #8a5a2b)", opacity: .12, stroke: "var(--lab-brown-1, #8a5a2b)", "stroke-width": 1, "pointer-events": "none" });
+    var ln = S("line", { x1: 0, y1: 0, x2: 0, y2: vb.height, stroke: "var(--blueprint)", "stroke-width": 1.5, "stroke-dasharray": "4 4", "pointer-events": "none" });
+    svg.appendChild(hl); svg.appendChild(ln);
+    var s = slider("扫描标签", 0, Math.max(0, texts.length - 1), 0, 1, function (v) { return (v | 0) + 1; });
+    function select(i) {
+      i = Math.max(0, Math.min(texts.length - 1, i | 0));
+      s.input.value = i; s.out.textContent = String(i + 1);
+      var b = texts[i].getBBox();
+      hl.setAttribute("x", b.x - 3); hl.setAttribute("y", b.y - 3);
+      hl.setAttribute("width", b.width + 6); hl.setAttribute("height", b.height + 6);
+      ln.setAttribute("x1", b.x - 3); ln.setAttribute("x2", b.x - 3);
+      clearStats(); addStat("标签", texts[i].textContent.trim()); addStat("位置", Math.round(b.x) + ", " + Math.round(b.y));
+      var cap = document.querySelector(".qfig figcaption");
+    note.textContent = (cap ? cap.textContent.trim() : "") || "拖动扫描线或点标签；高亮的是结论图里的一个断言，不是新结论。";
+    }
+    texts.forEach(function (t, i) { t.style.cursor = "pointer"; t.addEventListener("click", function () { select(i); }); });
+    s.on(function () { select(s.value); });
+    select(0);
+  }
+
   var engines = { attention: attention, kv: kv, roofline: roofline, sampling: sampling, retrieval: retrieval,
     agent: agent, grpo: grpo, dpo: dpo, lora: lora, eval: evalq, latency: latency, capacity: capacity,
-    guard: guard, lru: lru, rate: rate, complexity: complexity, quant: quant, distill: distill, stream: stream, serving_latency: servingLatency, forward: forward, obs: obs, scaling: scaling, rope: rope, tokenizer: tokenizer, memory: memory, rlhf: rlhf, vision: vision, chunk: chunk, spec: spec, batching: batching, forget: forget, cost: cost };
+    guard: guard, lru: lru, rate: rate, complexity: complexity, quant: quant, distill: distill, stream: stream, serving_latency: servingLatency, forward: forward, obs: obs, scaling: scaling, rope: rope, tokenizer: tokenizer, memory: memory, rlhf: rlhf, vision: vision, chunk: chunk, spec: spec, batching: batching, forget: forget, cost: cost, probe: probe };
   (engines[kind] || attention)();
 })();

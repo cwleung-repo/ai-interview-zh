@@ -8,9 +8,9 @@
 <meta name="description" content="解释 prefill 和 decode 两个阶段。为什么 prefill 受算力限制，而 decode 受显存带宽限制？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释 prefill 和 decode 两个阶段。为什么 prefill 受算力限制，而 decode 受显存带宽限制？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释 prefill 和 decode 两个阶段。为什么 prefill 受算力限制，而 decode 受显存带宽限制？", "acceptedAnswer": {"@type": "Answer", "text": "prefill 一次并行处理整段 prompt，矩阵乘规模大、算术强度高，是算力受限；decode 每步只处理一个新 token，却要把全部权重和 KV 缓存从显存读一遍，算术强度极低，是显存带宽受限。"}}]}</script></head>
@@ -49,14 +49,24 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>prefill 一次并行处理整段 prompt，矩阵乘规模大、算术强度高，是算力受限；decode 每步只处理一个新 token，却要把全部权重和 KV 缓存从显存读一遍，算术强度极低，是显存带宽受限。</p></div></details>
+
+<section class="qviz" data-kind="roofline" data-q="t1q0" aria-labelledby="qviz-t1q0">
+<h2 id="qviz-t1q0" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改 batch 与上下文，看 token/s 被带宽还是算力卡住。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>两个阶段两张图</h3><p>prefill 把整段 prompt 当成一次大矩阵乘，T 越大越能填满 GPU；decode 每步只处理一个新 token，是 GEMV，算力大量闲置。所以同一张卡跑 prefill 时接近算力上限，跑 decode 时只用到算力的一小部分，带宽接近饱和。这也是为什么同一个模型、同一张卡，两个阶段的性能数字完全不能互相推断。</p><h3>roofline 决定方向</h3><p>算术强度是 FLOPs 与字节数之比：prefill 随 T 增长，落在算力受限区；decode 每步都要读一遍权重，算术强度约等于 batch，落在带宽受限区。前者该用更大的 tile、FP8 和 FlashAttention，后者该用 GQA、KV 量化、更大 batch 和投机解码。手段用反了，投入越多效果越差。</p><h3>指标怎样对应</h3><p>TTFT 近似等于排队时间加 prefill 时间，prompt 越长、队列越深，首字越慢；TPOT 由每步的权重读取和 KV 读取决定，序列越长越慢。混合流量下，一个长 prefill 会插进 decode 的节奏，造成其它请求的 ITL 尖刺。这正是 chunked prefill 与 P/D 分离要解决的问题。</p><h3>batch 红利</h3><p>decode 每步的算力需求随 batch 线性增长，而权重读取量几乎不变，所以加 batch 相当于把同一份权重摊给更多请求，单位 token 成本下降。直到算术强度越过拐点、变成算力受限，继续加 batch 就只增延迟不增吞吐。拐点的位置取决于模型大小、量化精度和 GPU 的算力带宽比。</p><h3>失败模式</h3><p>拿离线吞吐 benchmark 来评估交互式产品，结论会完全错：离线是大 batch 长输出，线上是短请求高并发。另一个常见错误是只看 TTFT 不看 ITL，首字很快但吐字卡顿，体验同样不合格。小 batch 下还要算上 kernel launch 开销，否则实测会明显低于带宽上限。</p></div></details>
 <details class="iv-answer"><summary>展开要点清单 + 公式</summary>
 <div class="iv-answer-body iv-prose"><ul><li>算术强度（FLOPs / Byte）决定落在 roofline 的哪一段：prefill 约为 O(T)，decode 约为 O(batch)。</li><li>decode 每生成一个 token 都要读一遍权重，所以 batch=1 时 GPU 算力利用率通常只有个位数百分比。</li><li>这解释了两条优化主线：prefill 用 FlashAttention、更大 tile、FP8；decode 用 GQA/MLA、量化、连续批处理、投机解码。</li><li>服务指标上：prefill 决定 TTFT，decode 决定 TPOT/ITL。</li></ul><pre><code>decode 算术强度 ≈ 2·B·N_params / (2·N_params + KV_bytes)
 B=1 时 ≈ 1 FLOP/Byte，远低于 H100 的 ~295 FLOP/Byte 拐点</code></pre></div></details>
 </section>
 
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="prefill 与 decode 两张阶段图和 roofline 分区"><title>prefill 一排，decode 一串</title>
 <line x1="198" y1="14" x2="198" y2="246" class="dash"/>
 <text x="10" y="24" class="ink" font-size="16" text-anchor="start" font-weight="700">prefill：一次算整段</text>
@@ -100,15 +110,6 @@ B=1 时 ≈ 1 FLOP/Byte，远低于 H100 的 ~295 FLOP/Byte 拐点</code></pre><
 <figcaption><b>prefill 一排，decode 一串。</b>prefill 把整段 prompt 当成一次大矩阵乘，落在 roofline 的算力平台；decode 每步只出一个 token、却要读一遍全部权重和 KV，算术强度约等于 1，卡在带宽斜线上。</figcaption>
 </figure>
 
-<section class="qviz" data-kind="roofline" data-q="t1q0" aria-labelledby="qviz-t1q0">
-<h2 id="qviz-t1q0" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改 batch 与上下文，看 token/s 被带宽还是算力卡住。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
-</section>
-
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 decode 是带宽受限？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每生成一个 token 要把全部权重读一遍，浮点运算只有每个参数两次，算术强度接近 1，远低于 GPU 的算力与带宽比，所以瓶颈在 HBM。</p></div></details></li><li><p class="iv-follow-q"><strong>prefill 为什么适合 FP8？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">prefill 是算力受限的大矩阵乘，FP8 在支持的硬件上算力翻倍，且大矩阵对量化误差不更敏感；decode 的收益则主要来自读取字节数减少。</p></div></details></li><li><p class="iv-follow-q"><strong>混合流量为什么造成 ITL 尖刺？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">长 prefill 会独占 GPU 若干毫秒，正在 decode 的请求被迫等待，相邻 token 间隔被拉长；按 token 预算切块并把 decode 优先，才能把尖刺摊平。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -145,7 +146,7 @@ B=1 时 ≈ 1 FLOP/Byte，远低于 H100 的 ~295 FLOP/Byte 拐点</code></pre><
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

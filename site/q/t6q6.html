@@ -8,9 +8,9 @@
 <meta name="description" content="如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？", "acceptedAnswer": {"@type": "Answer", "text": "PII 要分三层处理：输入侧检测与最小化（能不留就不留）、传输与存储加密 + 脱敏（日志/trace 里打码）、训练数据去标识与访问控制。合规上还要支持删除请求与数据保留策略，并对第三方模型调用做数据不落地的约定。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>PII 要分三层处理：输入侧检测与最小化（能不留就不留）、传输与存储加密 + 脱敏（日志/trace 里打码）、训练数据去标识与访问控制。合规上还要支持删除请求与数据保留策略，并对第三方模型调用做数据不落地的约定。</p></div></details>
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三层处理</h3><p>输入侧最小化：能不收集就不收集，能当场用完就不落盘。传输与存储加密，日志与 trace 在写入前脱敏。训练数据去标识、去重、做授权审查，并在与第三方模型的合同里明确约定数据不用于训练、删除时限与子处理者。最小化是最有效的一层，因为不留数据就没有泄露面。</p><h3>检测怎么做</h3><p>正则与 NER 模型并用：证件号、手机号、银行卡、地址、医疗信息靠规则更稳，姓名、机构、关系靠模型。中文场景还要处理地址层级、身份证校验位与同音简称。检测要偏召回，漏检的代价远高于多打一次码，规则与模型都要用真实误例定期回归，别等上线后才补。</p><h3>日志是最常见事故源</h3><p>prompt 与 response 全量落盘方便排障，但等于把所有用户输入永久留存。脱敏必须在写入前完成，事后清洗往往已经扩散到备份、下游与第三方。采样留存加短期保留，比全量长期保存安全得多。排障需要原文时走临时授权与审计，而不是默认长期留存。</p><h3>训练与供应商</h3><p>训练数据要评估记忆化：用成员推断与定向抽取测试看模型能否吐出原文。调用外部 API 要确认是否用于训练、数据驻留地区与子处理者清单。这些是合同与架构问题，靠模型卡上的声明解决不了。供应商侧的变更要纳入年度复核，子处理者名单常常悄悄变化，合同也要跟着更新。</p><h3>合规与失败模式</h3><p>删除请求要能传播到索引、缓存、向量库与备份，否则“已删除”只是界面假象。典型失败是只在前端打码而后端存原文，或者把脱敏放在展示层，日志与 trace 里仍是明文。删除要有可验证的回执：抽查索引、缓存与备份各一条记录，确认真的取不到，而不是只看工单已关闭。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
-<div class="iv-answer-body iv-prose"><ul><li>检测：正则 + NER 模型，覆盖姓名、电话、证件、地址、医疗信息。</li><li>日志脱敏要在写入前做，事后清洗往往已经泄露。</li><li>训练数据：去重、去标识、版权与授权审查；记忆化风险要用成员推断测试评估。</li><li>跨境与供应商：确认 API 是否用于训练、数据驻留地区。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一条删除请求分发给四个副本：索引、缓存、向量三处已删（虚线留空），备份仍在、请求未到达，标红叉"><title>删除要追到 4 个副本</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">删除要追到 4 个副本</text><rect x="16" y="124" width="84" height="36" rx="3" class="box"/><rect x="16" y="124" width="6" height="36" class="accent"/><text x="58" y="147" class="ink" font-size="14" text-anchor="middle" font-weight="700">删除请求</text><line x1="100" y1="142" x2="126" y2="142" class="line"/><line x1="126" y1="76" x2="126" y2="208" class="line"/><rect x="150" y="62" width="100" height="28" rx="3" class="dash"/><text x="200" y="81" class="mute" font-size="14" text-anchor="middle">索引</text><line x1="126" y1="76" x2="142" y2="76" class="line"/><polygon points="148,76 142,73 142,79" class="ink"/><rect x="150" y="106" width="100" height="28" rx="3" class="dash"/><text x="200" y="125" class="mute" font-size="14" text-anchor="middle">缓存</text><line x1="126" y1="120" x2="142" y2="120" class="line"/><polygon points="148,120 142,117 142,123" class="ink"/><rect x="150" y="150" width="100" height="28" rx="3" class="dash"/><text x="200" y="169" class="mute" font-size="14" text-anchor="middle">向量</text><line x1="126" y1="164" x2="142" y2="164" class="line"/><polygon points="148,164 142,161 142,167" class="ink"/><rect x="150" y="194" width="100" height="28" rx="3" class="box"/><text x="200" y="213" class="ink" font-size="14" text-anchor="middle" font-weight="700">备份</text><line x1="126" y1="208" x2="136" y2="208" class="dash"/><line x1="138" y1="203" x2="148" y2="213" stroke="#b0344d" stroke-width="2"/><line x1="148" y1="203" x2="138" y2="213" stroke="#b0344d" stroke-width="2"/><text x="256" y="213" class="red" font-size="14" font-weight="600">未追到</text></svg></div>
-<figcaption><b>删除要追到 4 个副本。</b>同一条 PII 在三条路径上分别处理：会话数据最小化、即用即弃；日志与 trace 在写入前脱敏，避免敏感值先落盘；训练数据先去标识再审查。供应商与外包受同样约束——脱敏责任不能外包给模型或第三方。删除请求必须传播到索引、缓存、向量库与备份，并留下可验证回执；漏掉任何一个（例如备份），只删主库就只是界面假象。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="guard" data-q="t6q6" aria-labelledby="qviz-t6q6">
 <h2 id="qviz-t6q6" class="iv-label">交互演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
 </section>
+
+<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>三层处理</h3><p>输入侧最小化：能不收集就不收集，能当场用完就不落盘。传输与存储加密，日志与 trace 在写入前脱敏。训练数据去标识、去重、做授权审查，并在与第三方模型的合同里明确约定数据不用于训练、删除时限与子处理者。最小化是最有效的一层，因为不留数据就没有泄露面。</p><h3>检测怎么做</h3><p>正则与 NER 模型并用：证件号、手机号、银行卡、地址、医疗信息靠规则更稳，姓名、机构、关系靠模型。中文场景还要处理地址层级、身份证校验位与同音简称。检测要偏召回，漏检的代价远高于多打一次码，规则与模型都要用真实误例定期回归，别等上线后才补。</p><h3>日志是最常见事故源</h3><p>prompt 与 response 全量落盘方便排障，但等于把所有用户输入永久留存。脱敏必须在写入前完成，事后清洗往往已经扩散到备份、下游与第三方。采样留存加短期保留，比全量长期保存安全得多。排障需要原文时走临时授权与审计，而不是默认长期留存。</p><h3>训练与供应商</h3><p>训练数据要评估记忆化：用成员推断与定向抽取测试看模型能否吐出原文。调用外部 API 要确认是否用于训练、数据驻留地区与子处理者清单。这些是合同与架构问题，靠模型卡上的声明解决不了。供应商侧的变更要纳入年度复核，子处理者名单常常悄悄变化，合同也要跟着更新。</p><h3>合规与失败模式</h3><p>删除请求要能传播到索引、缓存、向量库与备份，否则“已删除”只是界面假象。典型失败是只在前端打码而后端存原文，或者把脱敏放在展示层，日志与 trace 里仍是明文。删除要有可验证的回执：抽查索引、缓存与备份各一条记录，确认真的取不到，而不是只看工单已关闭。</p></div></details>
+<details class="iv-answer"><summary>展开要点清单</summary>
+<div class="iv-answer-body iv-prose"><ul><li>检测：正则 + NER 模型，覆盖姓名、电话、证件、地址、医疗信息。</li><li>日志脱敏要在写入前做，事后清洗往往已经泄露。</li><li>训练数据：去重、去标识、版权与授权审查；记忆化风险要用成员推断测试评估。</li><li>跨境与供应商：确认 API 是否用于训练、数据驻留地区。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一条删除请求分发给四个副本：索引、缓存、向量三处已删（虚线留空），备份仍在、请求未到达，标红叉"><title>删除要追到 4 个副本</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">删除要追到 4 个副本</text><rect x="16" y="124" width="84" height="36" rx="3" class="box"/><rect x="16" y="124" width="6" height="36" class="accent"/><text x="58" y="147" class="ink" font-size="14" text-anchor="middle" font-weight="700">删除请求</text><line x1="100" y1="142" x2="126" y2="142" class="line"/><line x1="126" y1="76" x2="126" y2="208" class="line"/><rect x="150" y="62" width="100" height="28" rx="3" class="dash"/><text x="200" y="81" class="mute" font-size="14" text-anchor="middle">索引</text><line x1="126" y1="76" x2="142" y2="76" class="line"/><polygon points="148,76 142,73 142,79" class="ink"/><rect x="150" y="106" width="100" height="28" rx="3" class="dash"/><text x="200" y="125" class="mute" font-size="14" text-anchor="middle">缓存</text><line x1="126" y1="120" x2="142" y2="120" class="line"/><polygon points="148,120 142,117 142,123" class="ink"/><rect x="150" y="150" width="100" height="28" rx="3" class="dash"/><text x="200" y="169" class="mute" font-size="14" text-anchor="middle">向量</text><line x1="126" y1="164" x2="142" y2="164" class="line"/><polygon points="148,164 142,161 142,167" class="ink"/><rect x="150" y="194" width="100" height="28" rx="3" class="box"/><text x="200" y="213" class="ink" font-size="14" text-anchor="middle" font-weight="700">备份</text><line x1="126" y1="208" x2="136" y2="208" class="dash"/><line x1="138" y1="203" x2="148" y2="213" stroke="#b0344d" stroke-width="2"/><line x1="148" y1="203" x2="138" y2="213" stroke="#b0344d" stroke-width="2"/><text x="256" y="213" class="red" font-size="14" font-weight="600">未追到</text></svg></div>
+<figcaption><b>删除要追到 4 个副本。</b>同一条 PII 在三条路径上分别处理：会话数据最小化、即用即弃；日志与 trace 在写入前脱敏，避免敏感值先落盘；训练数据先去标识再审查。供应商与外包受同样约束——脱敏责任不能外包给模型或第三方。删除请求必须传播到索引、缓存、向量库与备份，并留下可验证回执；漏掉任何一个（例如备份），只删主库就只是界面假象。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>PII 检测为什么不能只靠正则？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">正则覆盖不了姓名、地址、关系与隐含身份，误报也高；NER 能补语义但会漏格式特殊的数据，两者叠加再人工抽检才够，只靠任一层都会漏。</p></div></details></li><li><p class="iv-follow-q"><strong>模型记住了训练数据里的隐私，怎么发现？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用成员推断、canary 注入与定向提示抽取，比较模型对特定样本的复述倾向；发现后从数据侧删源并重训，而不是只加输出过滤。</p></div></details></li><li><p class="iv-follow-q"><strong>跨境数据怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先确认数据驻留与子处理者，能区域化部署就区域化；不能时做传输评估、最小化字段，并在合同里写明用途限制与删除义务，评估报告留档备查。</p></div></details></li></ol></section>
 
@@ -104,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

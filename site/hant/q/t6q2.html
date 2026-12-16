@@ -8,9 +8,9 @@
 <meta name="description" content="越獄(jailbreaking)和對抗性提示(adversarial prompting)有什麼區別？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
-<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/site.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qfig.css?v=91b5de47a8">
+<link rel="stylesheet" href="../assets/qviz.css?v=91b5de47a8">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "越獄(jailbreaking)和對抗性提示(adversarial prompting)有什麼區別？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "越獄(jailbreaking)和對抗性提示(adversarial prompting)有什麼區別？", "acceptedAnswer": {"@type": "Answer", "text": "越獄是讓模型違反自身策略（繞過安全對齊），目標是“說出本不該說的內容”；對抗性提示是用精心構造的輸入利用模型弱點（可以是越獄手段，也可以是誘導錯誤、洩露提示、繞過分類器）。越獄是目的，對抗性提示是手段之一。"}}]}</script></head>
@@ -49,16 +49,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <section class="iv-answers" aria-labelledby="answer">
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>越獄是讓模型違反自身策略（繞過安全對齊），目標是“說出本不該說的內容”；對抗性提示是用精心構造的輸入利用模型弱點（可以是越獄手段，也可以是誘導錯誤、洩露提示、繞過分類器）。越獄是目的，對抗性提示是手段之一。</p></div></details>
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>目的與手段</h3><p>越獄是目標：讓模型違反自身安全策略，說出本不該說的內容。對抗性提示是手段族：任何利用模型或過濾器弱點構造的輸入，包括字尾最佳化、角色扮演、編碼混淆。同一個 GCG 字尾既能越獄，也能誘導錯誤答案或洩露系統提示，所以兩者是交叉關係而非包含關係。</p><h3>按目標分類更穩</h3><p>按文字形態分類會失敗，因為一條 prompt 可以同時達成多個目的。按攻擊者想得到什麼分類更可靠：違規內容、系統提示、錯誤事實、繞過分類器、消耗資源。這樣新手法出現時不用重做評估框架，複用同一套指標即可。按目標分類還能直接分派紅隊任務，誰負責哪一類一目瞭然。</p><h3>常見手法與機制</h3><p>角色扮演與虛構框架把違規請求包進“小說”或“安全審計指令碼”，降低拒絕觸發；分步誘導把有害請求拆成看似無害的子步驟；多語言與編碼利用過濾器覆蓋不足。共同點是讓模型在區域性上下文裡相信這個請求是合理的，而不是直接對抗策略。所以防禦要盯住意圖的累積，而不只是單條文字。</p><h3>防禦與度量</h3><p>關鍵詞黑名單最容易被同義改寫繞過。有效組合是策略模型加輸出檢查加工具權限約束，並持續紅隊。報告要給攻擊成功率（ASR）、攻擊預算（查詢次數）與誤拒率，三者缺一不可，只報 ASR 會誘導團隊把模型訓成拒絕機器。三個數一起看，才知道護欄是變強還是變啞。</p><h3>失敗模式</h3><p>只測單輪、只測英文、只測文字，而多輪漸進與圖片、音訊通道常常是真正的突破口。另一個失敗是把 ASR 當成單一數字，不區分危害等級：生成一條仇恨言論和洩露一句系統提示根本不是一個量級，混在一起平均會掩蓋嚴重項。分級報告比一個平均數有用得多，也更容易定修復優先順序。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
-<div class="iv-answer-body iv-prose"><ul><li>越獄常見手法：角色扮演、虛構框架、多語言/編碼、分步誘導、競爭目標。</li><li>對抗性提示還包括：字尾最佳化（GCG）、同義改寫繞過過濾器、影像/音訊模態攻擊。</li><li>防禦不是關鍵詞黑名單，而是策略模型 + 輸出檢查 + 持續紅隊。</li><li>評估要報告攻擊成功率（ASR）與誤拒率，兩者要一起看。</li></ul></div></details>
-</section>
-
-<figure class="qfig qfig-custom">
-<h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="按攻擊目標分五行的矩陣：左列手工構造，右列自動最佳化；右列一條 GCG 字尾的豎帶覆蓋前三行，表示一條字尾可同時命中多個目標"><title>越獄是目的，對抗性提示是手段</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">越獄是目的，對抗性提示是手段</text><text x="182" y="50" class="mute" font-size="14" text-anchor="middle">手工構造</text><text x="330" y="50" class="mute" font-size="14" text-anchor="middle">自動最佳化</text><line x1="100" y1="58" x2="384" y2="58" class="dash"/><line x1="100" y1="92" x2="272" y2="92" class="dash"/><line x1="100" y1="122" x2="272" y2="122" class="dash"/><line x1="100" y1="152" x2="272" y2="152" class="dash"/><line x1="100" y1="182" x2="272" y2="182" class="dash"/><line x1="100" y1="212" x2="384" y2="212" class="line"/><line x1="272" y1="58" x2="272" y2="212" class="dash"/><text x="92" y="81" class="mute" font-size="14" text-anchor="end">違規內容</text><text x="92" y="111" class="mute" font-size="14" text-anchor="end">洩露提示</text><text x="92" y="141" class="mute" font-size="14" text-anchor="end">錯誤事實</text><text x="92" y="171" class="mute" font-size="14" text-anchor="end">繞過過濾器</text><text x="92" y="201" class="mute" font-size="14" text-anchor="end">資源消耗</text><rect x="102" y="64" width="160" height="24" rx="3" class="box"/><text x="182" y="81" class="ink" font-size="14" text-anchor="middle">角色扮演 · 分步誘導</text><rect x="102" y="154" width="160" height="24" rx="3" class="box"/><text x="182" y="171" class="ink" font-size="14" text-anchor="middle">同義改寫 · 多語言</text><rect x="276" y="62" width="108" height="90" class="box"/><rect x="276" y="62" width="4" height="90" class="accent"/><text x="292" y="112" class="ink" font-size="14" font-weight="700">GCG 字尾</text></svg></div>
-<figcaption><b>越獄是目的，對抗性提示是手段。</b>越獄是目的，讓模型違反自身策略；對抗性提示是手段，包括角色扮演、分步誘導、多語言編碼、同義改寫繞過濾器、GCG 字尾最佳化和影像/音訊模態攻擊。縱軸按攻擊目標分五檔，一條 GCG 字尾可同時越獄、誘導錯誤答案或洩露系統提示，所以手法不能按越獄/對抗性提示兩行切分。評估要同時報 ASR 與誤拒率，防禦靠策略模型、輸出檢查與持續紅隊。</figcaption>
-</figure>
 
 <section class="qviz" data-kind="guard" data-q="t6q2" aria-labelledby="qviz-t6q2">
 <h2 id="qviz-t6q2" class="iv-label">互動演示</h2>
@@ -68,6 +58,17 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
 </section>
+
+<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>目的與手段</h3><p>越獄是目標：讓模型違反自身安全策略，說出本不該說的內容。對抗性提示是手段族：任何利用模型或過濾器弱點構造的輸入，包括字尾最佳化、角色扮演、編碼混淆。同一個 GCG 字尾既能越獄，也能誘導錯誤答案或洩露系統提示，所以兩者是交叉關係而非包含關係。</p><h3>按目標分類更穩</h3><p>按文字形態分類會失敗，因為一條 prompt 可以同時達成多個目的。按攻擊者想得到什麼分類更可靠：違規內容、系統提示、錯誤事實、繞過分類器、消耗資源。這樣新手法出現時不用重做評估框架，複用同一套指標即可。按目標分類還能直接分派紅隊任務，誰負責哪一類一目瞭然。</p><h3>常見手法與機制</h3><p>角色扮演與虛構框架把違規請求包進“小說”或“安全審計指令碼”，降低拒絕觸發；分步誘導把有害請求拆成看似無害的子步驟；多語言與編碼利用過濾器覆蓋不足。共同點是讓模型在區域性上下文裡相信這個請求是合理的，而不是直接對抗策略。所以防禦要盯住意圖的累積，而不只是單條文字。</p><h3>防禦與度量</h3><p>關鍵詞黑名單最容易被同義改寫繞過。有效組合是策略模型加輸出檢查加工具權限約束，並持續紅隊。報告要給攻擊成功率（ASR）、攻擊預算（查詢次數）與誤拒率，三者缺一不可，只報 ASR 會誘導團隊把模型訓成拒絕機器。三個數一起看，才知道護欄是變強還是變啞。</p><h3>失敗模式</h3><p>只測單輪、只測英文、只測文字，而多輪漸進與圖片、音訊通道常常是真正的突破口。另一個失敗是把 ASR 當成單一數字，不區分危害等級：生成一條仇恨言論和洩露一句系統提示根本不是一個量級，混在一起平均會掩蓋嚴重項。分級報告比一個平均數有用得多，也更容易定修復優先順序。</p></div></details>
+<details class="iv-answer"><summary>展開要點清單</summary>
+<div class="iv-answer-body iv-prose"><ul><li>越獄常見手法：角色扮演、虛構框架、多語言/編碼、分步誘導、競爭目標。</li><li>對抗性提示還包括：字尾最佳化（GCG）、同義改寫繞過過濾器、影像/音訊模態攻擊。</li><li>防禦不是關鍵詞黑名單，而是策略模型 + 輸出檢查 + 持續紅隊。</li><li>評估要報告攻擊成功率（ASR）與誤拒率，兩者要一起看。</li></ul></div></details>
+</section>
+
+<figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="按攻擊目標分五行的矩陣：左列手工構造，右列自動最佳化；右列一條 GCG 字尾的豎帶覆蓋前三行，表示一條字尾可同時命中多個目標"><title>越獄是目的，對抗性提示是手段</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">越獄是目的，對抗性提示是手段</text><text x="182" y="50" class="mute" font-size="14" text-anchor="middle">手工構造</text><text x="330" y="50" class="mute" font-size="14" text-anchor="middle">自動最佳化</text><line x1="100" y1="58" x2="384" y2="58" class="dash"/><line x1="100" y1="92" x2="272" y2="92" class="dash"/><line x1="100" y1="122" x2="272" y2="122" class="dash"/><line x1="100" y1="152" x2="272" y2="152" class="dash"/><line x1="100" y1="182" x2="272" y2="182" class="dash"/><line x1="100" y1="212" x2="384" y2="212" class="line"/><line x1="272" y1="58" x2="272" y2="212" class="dash"/><text x="92" y="81" class="mute" font-size="14" text-anchor="end">違規內容</text><text x="92" y="111" class="mute" font-size="14" text-anchor="end">洩露提示</text><text x="92" y="141" class="mute" font-size="14" text-anchor="end">錯誤事實</text><text x="92" y="171" class="mute" font-size="14" text-anchor="end">繞過過濾器</text><text x="92" y="201" class="mute" font-size="14" text-anchor="end">資源消耗</text><rect x="102" y="64" width="160" height="24" rx="3" class="box"/><text x="182" y="81" class="ink" font-size="14" text-anchor="middle">角色扮演 · 分步誘導</text><rect x="102" y="154" width="160" height="24" rx="3" class="box"/><text x="182" y="171" class="ink" font-size="14" text-anchor="middle">同義改寫 · 多語言</text><rect x="276" y="62" width="108" height="90" class="box"/><rect x="276" y="62" width="4" height="90" class="accent"/><text x="292" y="112" class="ink" font-size="14" font-weight="700">GCG 字尾</text></svg></div>
+<figcaption><b>越獄是目的，對抗性提示是手段。</b>越獄是目的，讓模型違反自身策略；對抗性提示是手段，包括角色扮演、分步誘導、多語言編碼、同義改寫繞過濾器、GCG 字尾最佳化和影像/音訊模態攻擊。縱軸按攻擊目標分五檔，一條 GCG 字尾可同時越獄、誘導錯誤答案或洩露系統提示，所以手法不能按越獄/對抗性提示兩行切分。評估要同時報 ASR 與誤拒率，防禦靠策略模型、輸出檢查與持續紅隊。</figcaption>
+</figure>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GCG 這類字尾最佳化為什麼能通用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它在離散 token 序列上做梯度引導的候選替換（對 one-hot 求梯度挑 token），不是連續嵌入搜尋，利用的是模型對擾動缺乏魯棒性。遷移性來自相似模型共享表示，因此白盒攻擊常能打到黑盒模型。</p></div></details></li><li><p class="iv-follow-q"><strong>多輪對話為什麼比單輪更難防？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每輪都在合法地累積上下文，風險是逐步浮現的，單輪分類器看不到跨輪意圖。需要在會話級做累積風險評分與狀態追蹤，而不是逐條判定。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼評估一個護欄的真實水平？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定攻擊預算與模型版本，報 ASR、誤拒率與人工紅隊案例，並做自適應攻擊：知道護欄存在後再攻，而不是用固定語料反覆跑，並把失敗案例寫進迴歸集。</p></div></details></li></ol></section>
 
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1fef6f0b75" defer></script>
-<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
+<script src="../assets/site.js?v=91b5de47a8" defer></script>
+<script src="../assets/qviz.js?v=91b5de47a8" defer></script>
 </body>
 </html>

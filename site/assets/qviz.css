@@ -11,27 +11,30 @@
 .qviz .qviz-sub {
   margin: 0 0 12px;
   font-family: var(--font-mono);
-  font-size: .76rem;
-  line-height: 1.5;
+  font-size: .82rem;
+  line-height: 1.55;
   color: var(--ink-mute);
 }
 .qviz .qviz-stage { max-width: 640px; margin: 0 auto; }
 .qviz svg { display: block; width: 100%; height: auto; font-family: var(--font-mono); }
 .qviz .qviz-controls {
-  display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; align-items: center;
   margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--rule-soft);
   font-family: var(--font-mono); font-size: .78rem; color: var(--ink-soft);
 }
-.qviz .qviz-controls label { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; }
-.qviz input[type="range"] { width: 118px; accent-color: var(--blueprint); }
+.qviz .qviz-controls label { display: flex; justify-content: space-between; gap: 10px; min-height: 38px; min-width: 0; }
+.qviz .qviz-controls label > span { flex: 1 1 auto; min-width: 0; }
+.qviz .qviz-controls output { flex: 0 0 auto; }
+.qviz input[type="range"] { flex: 1 1 auto; width: auto; min-width: 0; accent-color: var(--blueprint); }
 .qviz output { color: var(--blueprint); font-weight: 700; }
 .qviz .qviz-stats {
-  display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 0 0;
+  display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 0 0; min-width: 0;
   font-family: var(--font-mono); font-size: .78rem;
 }
+.qviz .qviz-stats span { min-width: 0; overflow-wrap: anywhere; }
 .qviz .qviz-stats b { color: var(--blueprint); }
 .qviz .qviz-note {
-  margin: 10px 0 0; font-family: var(--font-mono); font-size: .74rem;
+  margin: 10px 0 0; font-family: var(--font-mono); font-size: .80rem;
   line-height: 1.55; color: var(--ink-mute);
 }
 .qviz .qviz-stage svg text { font-family: var(--font-mono); }
@@ -48,4 +51,19 @@
 @media (max-width: 640px) {
   .qviz .qviz-controls label { min-height: 44px; }
   .qviz .qviz-controls input[type="range"] { height: 44px; }
+}
+
+@media (max-width: 640px) {
+  .qviz .qviz-controls { grid-template-columns: 1fr; gap: 4px 12px; }
+  .qviz .qviz-controls label { min-height: 40px; }
+}
+
+@media (min-width: 641px) {
+  .qviz .qviz-stage svg text { font-size: 14px; }
+}
+.iv-question.has-probe .qfig.qfig-poster { display: none; }
+.qviz.qviz-probe .qviz-stage svg text { font-size: 14.7px !important; }
+.qviz.qviz-probe .qviz-stage { max-width: 420px; }
+@media (min-width: 641px) {
+  .qviz.qviz-probe .qviz-stage svg text { font-size: 14px !important; }
 }
