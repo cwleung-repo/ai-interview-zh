@@ -8,9 +8,9 @@
 <meta name="description" content="用 NumPy 或 PyTorch 从零实现带因果掩码的缩放点积注意力。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
-<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
-<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/site.css?v=394b8eaade">
+<link rel="stylesheet" href="../assets/qfig.css?v=394b8eaade">
+<link rel="stylesheet" href="../assets/qviz.css?v=394b8eaade">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "用 NumPy 或 PyTorch 从零实现带因果掩码的缩放点积注意力。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "用 NumPy 或 PyTorch 从零实现带因果掩码的缩放点积注意力。", "acceptedAnswer": {"@type": "Answer", "text": "核心是四步：QKᵀ / √d → 加因果 mask（上三角 -inf）→ 按最后一维 softmax → 乘 V。用 PyTorch 的 masked_fill + softmax 即可，注意 dtype 与 mask 的广播形状。"}}]}</script></head>
@@ -109,7 +109,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ed79cf08ef" defer></script>
-<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
+<script src="../assets/site.js?v=394b8eaade" defer></script>
+<script src="../assets/qviz.js?v=394b8eaade" defer></script>
 </body>
 </html>

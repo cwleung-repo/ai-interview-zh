@@ -90,3 +90,8 @@
   .qviz .qviz-stats { gap: 8px 12px; }
   .qviz .qviz-controls.qviz-checks { grid-template-columns: 1fr 1fr; }
 }
+@media (max-width: 640px) {
+  .qviz .qviz-controls { grid-template-columns: 1fr 1fr; }
+  .qviz .qviz-controls label:has(input[type="range"]) { grid-column: 1 / -1; }
+  .qviz .qviz-controls label:has(input[type="checkbox"]) { min-width: 0; }
+}

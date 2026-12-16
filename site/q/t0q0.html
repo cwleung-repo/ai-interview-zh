@@ -8,9 +8,9 @@
 <meta name="description" content="解释缩放点积注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 缩放因子的作用。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ed79cf08ef">
-<link rel="stylesheet" href="../assets/qfig.css?v=ed79cf08ef">
-<link rel="stylesheet" href="../assets/qviz.css?v=ed79cf08ef">
+<link rel="stylesheet" href="../assets/site.css?v=394b8eaade">
+<link rel="stylesheet" href="../assets/qfig.css?v=394b8eaade">
+<link rel="stylesheet" href="../assets/qviz.css?v=394b8eaade">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释缩放点积注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 缩放因子的作用。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释缩放点积注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 缩放因子的作用。", "acceptedAnswer": {"@type": "Answer", "text": "注意力就是 softmax(QKᵀ/√d_k)·V：先算每个 query 与所有 key 的相似度，归一化成权重，再对 value 加权求和。除以 √d_k 是把点积的方差拉回 1，防止 softmax 进入饱和区、梯度消失。"}}]}</script></head>
@@ -103,7 +103,7 @@ d_k=128 时未缩放 logits 标准差 ≈ 11.3</code></pre></div></details>
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ed79cf08ef" defer></script>
-<script src="../assets/qviz.js?v=ed79cf08ef" defer></script>
+<script src="../assets/site.js?v=394b8eaade" defer></script>
+<script src="../assets/qviz.js?v=394b8eaade" defer></script>
 </body>
 </html>
