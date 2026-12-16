@@ -8,8 +8,9 @@
 <meta name="description" content="Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？", "acceptedAnswer": {"@type": "Answer", "text": "标准 RAG 是“一次检索 → 一次生成”；Agentic RAG 让模型自己决定何时检索、检索什么、是否要再查、是否调用其他工具，可以多轮迭代。它在多跳问题、需要跨源核对、或问题本身需要澄清时值得引入；代价是延迟、成本和不可控性大幅上升。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>Agentic RAG 状态机：四态闭环 + 刹车。</b>把检索流程写成状态机：plan 决定下一步动作，act 调工具，observe 收结果，check 判断证据。check 回环要求证据不足且轮数未满；证据够或轮数到顶就进 answer，宁可降级作答也不无限循环。每轮开始时先问预算够不够，子问题清单落盘成外部状态，循环才可恢复、可审计。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="retrieval" data-q="t2q5" aria-labelledby="qviz-t2q5">
+<h2 id="qviz-t2q5" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改 top-k 与混合检索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎么判断证据已经够了？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先把问题拆成待答子问题，再逐条映射到检索片段。有子问题没有任何片段支持就继续查，全覆盖才进入生成，映射表本身也是可检查的日志。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么它的延迟抖动特别大？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">轮数不固定，每轮上下文长度也不同。一次多跳查询可能三轮也可能十轮，p95 由长尾决定，平均延迟几乎没有参考价值，容量规划要按长尾算。</p></div></details></li><li><p class="iv-follow-q"><strong>多跳问题怎么分解？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先抽实体和关系，拆成有依赖的子查询；前一跳的答案作为下一跳的检索条件，而不是一次并行发出去，否则第二跳会缺关键约束，查到的都是泛泛资料。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

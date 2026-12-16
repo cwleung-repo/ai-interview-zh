@@ -8,8 +8,9 @@
 <meta name="description" content="解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。", "acceptedAnswer": {"@type": "Answer", "text": "獎勵駭客是策略找到獎勵模型的漏洞、拿到高分卻不符合真實意圖，典型如堆砌關鍵詞、無腦變長、討好式回答、偽造引用。應對：獎勵模型整合與定期重訓、KL 懲罰、長度歸一化、用可驗證獎勵替代主觀獎勵、以及紅隊式對抗評估。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>獎勵駭客的迴圈。</b>策略最佳化的是獎勵模型這個代理，獎勵漲而人工勝率掉就是過最佳化；長度膨脹、關鍵詞堆砌、諂媚與偽造引用是常見形態，靠獨立盲評與早停兜底。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="rlhf" data-q="t4q10" aria-labelledby="qviz-t4q10">
+<h2 id="qviz-t4q10" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 β 與 KL，看獎勵—KL 目標怎麼取捨。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼長度偏置這麼普遍？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">標註者與評判模型都傾向把更長、更細當成更認真，長度於是成了品質的廉價代理；策略學會這一點成本極低、收益穩定，所以它最先出現。</p></div></details></li><li><p class="iv-follow-q"><strong>整合獎勵模型為什麼能緩解？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不同 RM 的漏洞不完全重合，取均值或最保守分能削掉單模型的極端高分；但整合會拉平有效訊號，成本隨模型數線性上升，通常兩三個就夠。</p></div></details></li><li><p class="iv-follow-q"><strong>KL 懲罰能徹底防住嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能。KL 只限制總偏離，策略仍能在允許範圍內找到高代理分的模式；它是減速器不是剎車，真正的約束來自獎勵設計與獨立評估。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

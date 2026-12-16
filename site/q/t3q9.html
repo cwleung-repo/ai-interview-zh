@@ -8,8 +8,9 @@
 <meta name="description" content="在生产系统中，如何让 agent 的动作可逆，或至少可审计？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生产系统中，如何让 agent 的动作可逆，或至少可审计？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生产系统中，如何让 agent 的动作可逆，或至少可审计？", "acceptedAnswer": {"@type": "Answer", "text": "把动作分成可逆与不可逆：查询、草稿、预演可自由执行；写入、支付、删除必须先落“意图记录”（谁、要做什么、参数、依据），执行后写“结果记录”，并支持撤销（软删、补偿事务、版本回滚）。审计日志要不可篡改、可追溯到具体模型版本与提示。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>可逆与不可逆动作的时间线。</b>动作先按可逆性分轨：读、草稿、预演这类可逆动作免审批，从 prepare 直接跳到 commit；写入、支付、删除、对外发送属于不可逆，必须走 prepare（计划、影响面、真预演 diff）→ 人工批准 → commit（幂等键落库）→ 撤销/补偿（软删、版本回滚、补偿事务、删除留宽限期）。每个阶段都落审计记录，挂在同一条 trace 上：发起人、模型与提示版本、工具、参数、影响对象、diff、批准人、最终结果；日志防篡改、按时间可检索，并与业务系统对账。缺了模型与提示版本，出事无法复现是哪一版行为；补偿本身也会失败，要有状态机和人工兜底。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="agent" data-q="t3q9" aria-labelledby="qviz-t3q9">
+<h2 id="qviz-t3q9" class="iv-label">交互演示</h2>
+<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>补偿事务为什么比回滚难？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">外部系统没有统一事务边界，只能发反向操作，而反向操作本身也可能失败。需要状态机、重试和人工兜底，并提前定义哪些动作根本无法补偿。</p></div></details></li><li><p class="iv-follow-q"><strong>审计日志最少记哪些字段？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">发起人、模型与提示版本、工具与参数、影响对象与 diff、批准记录、执行结果和时间。缺一项都难以复现，尤其是模型版本与提示版本，它们直接决定了行为差异。</p></div></details></li><li><p class="iv-follow-q"><strong>dry-run 怎么做才有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">调用真实的校验或预演接口、或在影子环境执行，输出结构化 diff。让模型口头描述影响面等于没有验证，它只会复述计划里的假设。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

@@ -8,8 +8,9 @@
 <meta name="description" content="什麼情況下你會選擇 vLLM、SGLang、TensorRT-LLM 還是自研棧？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼情況下你會選擇 vLLM、SGLang、TensorRT-LLM 還是自研棧？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼情況下你會選擇 vLLM、SGLang、TensorRT-LLM 還是自研棧？", "acceptedAnswer": {"@type": "Answer", "text": "vLLM 是通用預設選項（PagedAttention、生態最廣）；SGLang 在字首複用、結構化輸出和高併發 agent 負載上更強；TensorRT-LLM 在固定模型、固定 GPU 上效能最好但要編譯、靈活性差；自研只在極端規模或有特殊 kernel 需求時考慮。"}}]}</script></head>
@@ -69,6 +70,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>四種引擎，四類負載。</b>選擇是二維的：負載形態（通用併發 vs 多輪/專用 agent）與運維約束（通用生態 vs 特殊 kernel/極端規模）；硬門檻是模型支援與精度先跑通。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="roofline" data-q="t1q10" aria-labelledby="qviz-t1q10">
+<h2 id="qviz-t1q10" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 batch 與上下文，看 token/s 被頻寬還是算力卡住。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>什麼負載適合 SGLang？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">多輪對話、agent、結構化輸出這類字首重複高、需要約束解碼的負載；它的字首樹複用和壓縮狀態機能明顯降低重複 prefill。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼編譯型引擎靈活性差？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它在編譯期就把層融合、切分和精度固定下來，模型結構或並行配置一變就要重新編譯，無法像執行時引擎那樣動態適配新模型和硬體。</p></div></details></li><li><p class="iv-follow-q"><strong>閘道器路由多引擎有什麼代價？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">要統一 tokenizer、計費口徑和監控指標，還要維護多套部署與版本；好處是按負載選最優引擎，壞處是運維複雜度和一致性風險上升。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -105,6 +115,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

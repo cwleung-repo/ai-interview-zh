@@ -8,8 +8,9 @@
 <meta name="description" content="什么是重排序器(reranker)？何时该用它？交叉编码器(cross-encoder)的代价是什么？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是重排序器(reranker)？何时该用它？交叉编码器(cross-encoder)的代价是什么？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是重排序器(reranker)？何时该用它？交叉编码器(cross-encoder)的代价是什么？", "acceptedAnswer": {"@type": "Answer", "text": "重排序器对“query + 候选文档”做交叉编码，直接输出相关性分数，比双塔的点积更准；代价是每个候选都要过一次模型，延迟随候选数线性增长，所以只对 top 50–100 做。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>重排只对候选集做交叉编码。</b>双塔可离线预算文档向量，cross-encoder 要把 query 与候选拼在一起逐条前向，所以只重排召回后的几十到上百条，取前 5–10 条。召回里没有的文档，重排永远排不上。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="retrieval" data-q="t2q2" aria-labelledby="qviz-t2q2">
+<h2 id="qviz-t2q2" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改 top-k 与混合检索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>候选数取多少合适？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">看延迟预算与召回曲线的拐点，通常几十到一两百。候选翻倍时召回增益递减，而重排延迟线性上升，所以不必盲目加大，先在评估集上找到拐点。</p></div></details></li><li><p class="iv-follow-q"><strong>ColBERT 和交叉编码怎么选？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">ColBERT 预计算文档 token 向量、查询时做 MaxSim，延迟低但存储大；交叉编码更准也更贵，适合小候选集和低 QPS 场景。</p></div></details></li><li><p class="iv-follow-q"><strong>重排模型跨领域会怎样？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">排序会失真：它按训练分布判断相关性，领域术语和写法一变就可能把正确文档压低。需要领域数据微调，或至少用标注集校准阈值和排序位置。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

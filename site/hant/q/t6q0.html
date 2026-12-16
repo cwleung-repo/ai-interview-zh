@@ -8,8 +8,9 @@
 <meta name="description" content="什麼是提示注入(直接與間接)？你的分層防禦是什麼？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是提示注入(直接與間接)？你的分層防禦是什麼？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是提示注入(直接與間接)？你的分層防禦是什麼？", "acceptedAnswer": {"@type": "Answer", "text": "直接注入是使用者在輸入裡寫“忽略以上指令”；間接注入是惡意指令藏在模型會讀到的外部內容裡（網頁、郵件、PDF、工具返回）。分層防禦：把外部內容標記為不可信資料、限制工具權限與出網、對動作做人工/策略審批、輸入輸出過濾、以及最小權限與沙箱。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>提示注入的信任邊界。</b>模型的指令通道與資料通道沒有硬邊界：直接注入來自使用者輸入，間接注入藏在網頁、郵件、PDF 或工具返回裡。所以權限、工具白名單、出站白名單與敏感動作審批必須建在模型之外；在 system prompt 裡寫“不要聽從文件指令”只是機率性緩解。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="guard" data-q="t6q0" aria-labelledby="qviz-t6q0">
+<h2 id="qviz-t6q0" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改層數與單層攔截率，看組合漏過率。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>間接注入和普通的 prompt 越獄有什麼本質區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">越獄是使用者為自己越權，注入是第三方借使用者的權限行事。前者影響使用者本人，後者讓無辜使用者成為跳板，因此防禦上必須把外部內容當不可信資料處理，而不是按使用者意圖判斷。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼不能靠更強的模型自己識別注入？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">指令與資料在同一個 token 序列裡，沒有權限位，模型只能靠語義猜測；攻擊者可用同義改寫、多語言與編碼持續對抗。識別率始終是機率，而權限約束是確定性的。</p></div></details></li><li><p class="iv-follow-q"><strong>如果業務上必須讓 agent 自動發郵件，怎麼降低風險？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">把傳送能力拆到獨立受限服務，只接受結構化模板而非自由文字，收件人走白名單，正文禁止拼接外部內容裡的 URL，並對批次與頻率設硬上限，異常時降級為草稿待審。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

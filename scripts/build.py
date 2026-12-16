@@ -15,6 +15,7 @@ import re
 from datetime import date
 from pathlib import Path
 from viz_figs import figure, company_figure
+from qviz_map import viz_kind, VIZ_SUB
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "site"
@@ -44,7 +45,7 @@ UPSTREAM = "https://github.com/pallavi-shekhar/ai-engineering-interview-question
 SCHOOL = "https://outcomeschool.com/program/ai-and-machine-learning"
 BUILD_DATE = date.today().isoformat()
 ASSET_V = hashlib.sha1(
-    b"".join((ROOT / "assets" / n).read_bytes() for n in ("site.css", "site.js", "qfig.css"))
+    b"".join((ROOT / "assets" / n).read_bytes() for n in ("site.css", "site.js", "qfig.css", "qviz.css", "qviz.js"))
 ).hexdigest()[:10]
 
 # --------------------------------------------------------------------------- meta
@@ -262,6 +263,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="stylesheet" href="{root}assets/fonts/fonts.css">
 <link rel="stylesheet" href="{root}assets/site.css?v={ASSET_V}">
 <link rel="stylesheet" href="{root}assets/qfig.css?v={ASSET_V}">
+<link rel="stylesheet" href="{root}assets/qviz.css?v={ASSET_V}">
 <script>(function(){{var r=document.documentElement,s='';try{{s=localStorage.getItem('theme')||'';}}catch(_){{}}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));}})();</script>
 </head>
@@ -297,6 +299,7 @@ FOOTER = """<footer class="iv-site-foot">
 </footer>
 {viz}
 <script src="{root}assets/site.js?v={ASSET_V}" defer></script>
+<script src="{root}assets/qviz.js?v={ASSET_V}" defer></script>
 </body>
 </html>
 """
@@ -676,120 +679,6 @@ def build_topic(t: dict):
         page(f"{t['name']} · 面试题 · {SITE_NAME}", f"{t['name']}：{t['desc']}", root, body), encoding="utf-8")
 
 
-def viz_kind(q: Question) -> str:
-    text = q.text.lower()
-    overrides = {
-        "t0q5": "tokenizer", "t0q6": "rope", "t0q7": "rope", "t0q8": "scaling", "t0q10": "rlhf", "t0q11": "sampling", "t0q15": "forward",
-        "t1q1": "batching", "t1q13": "batching", "t1q3": "spec", "t1q5": "quant", "t1q7": "memory",
-        "t1q7": "quant", "t1q8": "serving_latency", "t1q11": "cost", "t1q12": "serving_latency", "t1q14": "serving_latency", "t1q2": "kv",
-        "t2q0": "chunk", "t2q8": "ann", "t2q9": "chunk", "t2q7": "retrieval",
-        "t4q0": "rlhf", "t4q2": "grpo", "t4q3": "lora", "t4q4": "memory", "t4q5": "lora",
-        "t4q6": "forget", "t4q7": "cost", "t4q8": "memory", "t4q9": "rlhf", "t4q10": "rlhf", "t4q11": "distill",
-        "t5q0": "judge", "t5q3": "eval", "t5q6": "obs", "t6q5": "agent", "t6q7": "attention", "t6q8": "eval", "t6q4": "cai",
-        "t7q0": "vision", "t7q1": "vision", "t7q3": "barge", "t7q4": "barge", "t7q9": "retrieval",
-        "t8q0": "retrieval", "t8q1": "agent", "t8q2": "agent", "t8q3": "retrieval", "t8q4": "guard",
-        "t8q5": "agent", "t8q6": "schema", "t8q7": "latency", "t8q8": "capacity", "t8q9": "capacity",
-        "t9q0": "attention", "t9q1": "attention", "t9q2": "kv", "t9q3": "tokenizer", "t9q4": "sampling",
-        "t9q5": "lru", "t9q6": "rate", "t9q7": "batching", "t9q8": "complexity", "t9q9": "chunk",
-        "t9q10": "ann", "t9q11": "agent", "t9q8": "stream",
-        "t0q9": "forward",
-        "t0q13": "forward",
-        "t0q14": "forward",
-        "t1q4": "serving_latency",
-        "t1q6": "capacity",
-        "t1q10": "serving_latency",
-        "t2q5": "agent",
-        "t2q6": "obs",
-        "t2q10": "obs",
-        "t3q6": "retrieval",
-        "t3q9": "obs",
-        "t3q11": "obs",
-        "t5q7": "obs",
-        "t6q5": "guard",
-        "t7q5": "eval",
-        "t7q6": "eval",
-        "t7q7": "stream",
-        "t7q8": "retrieval",
-        "t8q5": "vision",
-        "t8q0": "ragacl",
-
-    }
-    if q.id in overrides:
-        return overrides[q.id]
-    if q.topic_id == "t0":
-        if "kv" in text or "mqa" in text or "gqa" in text or "mla" in text:
-            return "kv"
-        if "采样" in text or "解码" in text:
-            return "sampling"
-        return "attention"
-    if q.topic_id == "t1":
-        return "latency" if ("t tft" in text or "延迟" in text or "成本" in text) else "roofline"
-    if q.topic_id == "t2":
-        return "retrieval"
-    if q.topic_id == "t3":
-        return "agent"
-    if q.topic_id == "t4":
-        return "dpo"
-    if q.topic_id == "t5":
-        return "eval"
-    if q.topic_id == "t6":
-        return "guard"
-    if q.topic_id == "t7":
-        return "latency"
-    if q.topic_id == "t8":
-        return "capacity"
-    if q.topic_id == "t9":
-        return "complexity"
-    return "attention"
-
-
-VIZ_SUB = {
-    "attention": "滚动序列长度、温度和因果掩码，看注意力权重矩阵怎么变。",
-    "kv": "改上下文和并发，算 KV 缓存吃掉的显存。",
-    "roofline": "改 batch 和上下文，看 token/s 被带宽还是算力卡住。",
-    "sampling": "改温度和 top-p，看概率质量怎样被截断。",
-    "retrieval": "改 top-k 和混合检索，看 recall@k 的上界。",
-    "agent": "关掉检索、工具或校验，看成功率和延迟怎么塌。",
-    "grpo": "每次重采样一组回答，看组均值、std 和优势。",
-    "dpo": "改 β 和偏好 margin，看 DPO loss 与梯度。",
-    "lora": "改秩 r，看可训练参数与 7B 的比例。",
-    "eval": "改样本数和准确率，看 95% 置信区间有多宽。",
-    "latency": "改网络、ASR、LLM、TTS，看语音延迟预算。",
-    "capacity": "改副本数和单请求延迟，看理论 QPS。",
-    "guard": "改层数和单层拦截率，看组合漏过率。",
-    "lru": "改缓存容量，看命中率的收益递减。",
-    "rate": "改补充速率和桶容量，看 token bucket 的突发。",
-    "complexity": "改 n，对比 n log n 与 n² 的操作数。",
-    "quant": "改上下文，看不同精度下的权重 + KV 显存。",
-    "scaling": "改参数量，看 scaling law 的示意 loss。",
-    "rope": "改维度与 θ，看 RoPE 频率的衰减。",
-    "tokenizer": "改 merge 次数，看词表大小与压缩率。",
-    "memory": "改参数量与 batch，对比全量、LoRA、QLoRA 显存。",
-    "rlhf": "改 β 与 KL，看奖励—KL 目标怎么取舍。",
-    "vision": "改图像边长，看视觉 token 怎么涨。",
-    "chunk": "改块大小与重叠，看边界切断风险。",
-    "spec": "改接受率与草稿长度，看投机解码加速比。",
-    "batching": "改 batch，看吞吐与延迟的折中。",
-    "forget": "改微调步数，看旧任务保留率。",
-    "cost": "改上下文，比较不同规模模型的相对成本。",
-    "distill": "改学生规模与温度，看软标签蒸馏的示意效果。",
-    "stream": "改 chunk 大小，看 SSE 分帧的缓冲与截断。",
-    "serving_latency": "改 prompt/output/batch，拆 TTFT、TPOT 与吞吐。",
-    "forward": "改序列与 batch，看 hidden、FFN、logits 张量。",
-    "obs": "改 trace 采样，看覆盖、存储与反馈闭环。",
-    "schema": "改表数与 shortlist，看 schema linking 召回与 prompt 预算。",
-    "ann": "改索引与 ef/probes，看 recall@k 与 p99 延迟。",
-    "barge": "改 VAD/ASR/TTS 停播，看打断是否抢在用户之前。",
-    "judge": "改样本与偏差校正，看 judge 分数与人工分的偏差。",
-    "cai": "改 critique 轮数与 AI 反馈权重，看对齐与人工依赖。",
-    "ragacl": "改文档量、ACL 选择性与前置过滤，看越权与 p99。",
-}
-
-
-TOPIC_VIZ = {"t0": "attention", "t1": "roofline", "t2": "retrieval", "t3": "agent", "t4": "rlhf",
-            "t5": "eval", "t6": "guard", "t7": "latency", "t8": "capacity", "t9": "complexity"}
-
-
 def topic_viz(t: dict) -> str:
     kind = TOPIC_VIZ.get(t["id"], "attention")
     return f"""<section class="qviz" data-kind="{kind}" data-q="topic-{t['id']}">
@@ -803,6 +692,19 @@ def topic_viz(t: dict) -> str:
 
 
 """
+
+
+def qviz_block(q: Question) -> str:
+    kind = viz_kind(q)
+    sub = VIZ_SUB.get(kind, "拖动控件，图上的量会重算。")
+    return f"""<section class="qviz" data-kind="{kind}" data-q="{q.id}" aria-labelledby="qviz-{q.id}">
+<h2 id="qviz-{q.id}" class="iv-label">交互演示</h2>
+<p class="qviz-sub">{esc(sub)}</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>"""
 
 
 def build_question(q: Question):
@@ -910,6 +812,8 @@ def build_question(q: Question):
 </section>
 
 {figure(q)}
+
+{qviz_block(q)}
 
 {follow_html}
 
@@ -1169,7 +1073,7 @@ def build_assets():
     import shutil
     (OUT / "assets").mkdir(parents=True, exist_ok=True)
     (OUT / "assets" / "fonts").mkdir(parents=True, exist_ok=True)
-    for name in ("site.css", "qfig.css", "site.js", "search.js", "lab-kv.js", "lab-finetune.js", "lab-sampling.js", "lab-roofline.js", "lab-attention.js"):
+    for name in ("site.css", "qfig.css", "qviz.css", "qviz.js", "site.js", "search.js", "lab-kv.js", "lab-finetune.js", "lab-sampling.js", "lab-roofline.js", "lab-attention.js"):
         shutil.copyfile(ROOT / "assets" / name, OUT / "assets" / name)
     shutil.copyfile(ROOT / "assets" / "fonts" / "fonts.css", OUT / "assets" / "fonts" / "fonts.css")
     for f in (ROOT / "assets" / "fonts").glob("*.woff2"):

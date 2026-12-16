@@ -8,8 +8,9 @@
 <meta name="description" content="为什么基准分数提升了，用户却说系统变差了？请列举原因。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为什么基准分数提升了，用户却说系统变差了？请列举原因。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "评估与可观测性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为什么基准分数提升了，用户却说系统变差了？请列举原因。", "acceptedAnswer": {"@type": "Answer", "text": "基准涨而用户说变差，常见原因：基准不代表性（污染/过易/分布偏移）、优化了错误目标（长度、格式分）、真实流量里的长尾/多语言退化、延迟或成本上升、以及交互层改动（引用消失、语气变化）。基准测的是能力，用户感受的是任务完成率与体验。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>基准与用户感知的剪刀差。</b>基准测能力，用户感受的是任务完成率与体验。常见原因：基准污染或过易、真实流量分布偏移、分群退化被平均掩盖、延迟或格式变化、以及风格变化；补救是把线上失败样本回流进评估集。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="eval" data-q="t5q4" aria-labelledby="qviz-t5q4">
+<h2 id="qviz-t5q4" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改样本数与准确率，看 95% 置信区间有多宽。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎么判断是风格变化还是能力下降？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">做 A/B 盲评并控制长度与格式，让评估者只判断内容正确性；若盲评无差异而用户仍不满，多半是语气、长度或交互层的问题。再让用户看两版并说出具体不满，比推断可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>基准污染会导致这种落差吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会。训练数据里混进基准题或近似改写，分数虚高但真实分布没提升，上线自然对不上；需要做重叠检测并用私有 holdout 复核。</p></div></details></li><li><p class="iv-follow-q"><strong>分群退化怎么定位到具体原因？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按意图与语言切片跑评估，再对退化切片做人工抽检与检索命中率分析；区分是召回变差、prompt 变更还是模型本身，逐个回滚验证。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

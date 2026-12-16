@@ -8,8 +8,9 @@
 <meta name="description" content="請逐張量地講一遍僅解碼器(decoder-only)Transformer 的一次前向傳播都發生了什麼。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "請逐張量地講一遍僅解碼器(decoder-only)Transformer 的一次前向傳播都發生了什麼。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "請逐張量地講一遍僅解碼器(decoder-only)Transformer 的一次前向傳播都發生了什麼。", "acceptedAnswer": {"@type": "Answer", "text": "token → embedding → 每層（RMSNorm → QKV 投影 → 分頭 + RoPE → 因果注意力 → 輸出投影 → 殘差 → RMSNorm → SwiGLU → 殘差）→ 最終 norm → lm_head → logits → 取樣。要能說清每一步的張量形狀和引數量來源。"}}]}</script></head>
@@ -60,6 +61,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>一次前向的張量形狀。</b>輸入 [B,T] token id 查表得 [B,T,d]；每層 QKV 投影產生 Q/K/V 三份 [B,T,H·d_head]（GQA 時 K/V 頭數更少），注意力 scores 為 [B,H,T,T]，拼回 [B,T,d] 過 W_o 與殘差；SwiGLU 升到 8/3·d 再降回；最後 final norm、lm_head 得 [B,T,V] logits，取樣最後一個位置。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="forward" data-q="t0q15" aria-labelledby="qviz-t0q15">
+<h2 id="qviz-t0q15" class="iv-label">互動演示</h2>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 embedding 查表不算矩陣乘？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每個 token id 只取一行，是記憶體 gather，沒有乘加；這也是大詞表下 embedding 引數大、卻不拖慢前向的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>GQA 下 Q、K、V 的形狀分別是什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Q 是 [B,T,H,d_head]，K、V 是 [B,T,H_kv,d_head]；算分數前把 K、V 在頭維複製到 H 份，或用 kernel 內廣播，避免實際複製。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 softmax 要留在 fp32？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">exp 和求和在小數值上對精度敏感，bf16 只有 8 位尾數，長序列累加會明顯偏差；fp32 累加再寫回 bf16，是精度與速度的折中。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -96,6 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

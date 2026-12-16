@@ -8,8 +8,9 @@
 <meta name="description" content="什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？", "acceptedAnswer": {"@type": "Answer", "text": "TTFT 是首 token 延遲（排隊 + prefill），TPOT 是每輸出 token 的平均時間，ITL 是相鄰 token 間隔（使用者感知的“流暢度”），吞吐是單位時間服務的 token 數。核心權衡：batch 越大吞吐越高但 TPOT/ITL 越差；chunked prefill 用 TTFT 換 ITL 平穩。"}}]}</script></head>
@@ -86,6 +87,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>TTFT 在頭，ITL 在縫。</b>TTFT 從請求發出算到首 token，依次含排隊、prefill 與網路三段——把排隊算進 prefill 會定位錯方向；ITL 是相鄰兩個 decode token 的間隔，p99 才反映卡頓，TPOT 可看作它的均值。吞吐（token/s）≈ 併發 ÷ ITL——前兩個量時長，吞吐由它們與併發合成。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="serving_latency" data-q="t1q8" aria-labelledby="qviz-t1q8">
+<h2 id="qviz-t1q8" class="iv-label">互動演示</h2>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>TPOT 和 ITL 有什麼區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">TPOT 是整段輸出的平均每 token 時間，ITL 是相鄰兩個 token 的間隔；前者適合報總量，後者才能捕捉卡頓和尖刺。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 p99 比平均值重要？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">使用者體驗由最慢的那部分請求決定，平均值好看但 1% 的請求等十秒，投訴照樣集中；SLO 通常就寫 p95 或 p99，這也是容量規劃要留 headroom 的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>goodput 怎麼算？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在給定 SLO 下，單位時間內滿足延遲約束的請求數或 token 數；它把吞吐和延遲合成一個數，比單獨報 QPS 更難被糊弄。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -122,6 +132,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

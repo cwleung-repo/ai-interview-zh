@@ -8,8 +8,9 @@
 <meta name="description" content="什么能让 agent 循环正确终止？如何限制成本和步数？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么能让 agent 循环正确终止？如何限制成本和步数？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么能让 agent 循环正确终止？如何限制成本和步数？", "acceptedAnswer": {"@type": "Answer", "text": "终止条件要显式：任务完成信号（模型输出 final answer）、达到最大步数、预算耗尽、连续无进展、或触发人工升级。成本控制靠步数上限 + token 预算 + 工具调用配额 + 超时，并在每一步检查是否还值得继续。"}}]}</script></head>
@@ -55,9 +56,18 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="四类预算触顶即停：任一预算到顶就终止，正常结束与部分结果分列"><title>四类预算，触顶即停</title><text x="8" y="26" class="ink" font-size="16" font-weight="700">四类预算，触顶即停</text><rect x="8" y="60" width="160" height="18" class="box"/><rect x="8" y="96" width="160" height="18" class="box"/><rect x="8" y="132" width="160" height="18" class="box"/><rect x="8" y="168" width="160" height="18" class="box"/><rect x="9" y="61" width="79" height="16" style="fill:var(--ink-mute)" opacity=".20"/><rect x="9" y="97" width="59" height="16" style="fill:var(--ink-mute)" opacity=".20"/><rect x="9" y="133" width="95" height="16" style="fill:var(--ink-mute)" opacity=".20"/><rect x="9" y="169" width="158" height="16" class="red" opacity=".22"/><text x="16" y="74" class="ink" font-size="14">步数</text><text x="16" y="110" class="ink" font-size="14">token</text><text x="16" y="146" class="ink" font-size="14">单工具</text><text x="16" y="182" class="ink" font-size="14">墙钟</text><text x="194" y="56" class="mute" font-size="14" text-anchor="end">任一触顶</text><path d="M172 60 H178 Q184 60 184 68 V115 Q184 123 196 123 Q184 131 184 139 V178 Q184 186 178 186 H172" fill="none" stroke="var(--blueprint)" stroke-width="1.5"/><path class="line" d="M202 52 V220 M194 220 H208"/><line x1="202" y1="123" x2="212" y2="123" class="line"/><rect x="212" y="60" width="180" height="63" class="box"/><rect x="212" y="123" width="180" height="63" class="box"/><text x="222" y="96" class="ink" font-size="14">正常结束 · final+判据</text><text x="222" y="160" class="ink" font-size="14">部分结果·原因</text><text x="190" y="224" class="mute" font-size="14" text-anchor="end">无进展指纹</text></svg></div>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四类预算共用 0 到各自上限的刻度，任一触顶即停并返回部分结果与原因；触顶不等于完成判据"><title>四类预算，触顶即停</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">四类预算，触顶即停</text><text x="232" y="54" class="ink" font-size="14" text-anchor="middle">任一触顶</text><line x1="88" y1="60" x2="88" y2="168" class="line"/><rect x="233" y="60" width="2" height="108" class="accent"/><rect x="88" y="64" width="144" height="16" class="dash"/><rect x="88" y="64" width="79" height="16" class="mute"/><rect x="88" y="92" width="144" height="16" class="dash"/><rect x="88" y="92" width="58" height="16" class="mute"/><rect x="88" y="120" width="144" height="16" class="dash"/><rect x="88" y="120" width="115" height="16" class="mute"/><rect x="88" y="148" width="144" height="16" class="dash"/><rect x="88" y="148" width="144" height="16" class="red"/><text x="80" y="76" class="ink" font-size="14" text-anchor="end">步数</text><text x="80" y="104" class="ink" font-size="14" text-anchor="end">token</text><text x="80" y="132" class="ink" font-size="14" text-anchor="end">单工具</text><text x="80" y="160" class="ink" font-size="14" text-anchor="end">墙钟</text><line x1="235" y1="84" x2="258" y2="84" class="line"/><polygon points="258,84 252,81 252,87" class="ink"/><rect x="264" y="60" width="120" height="48" class="box"/><text x="272" y="88" class="ink" font-size="14">部分结果 + 原因</text><text x="264" y="130" class="ink" font-size="14" font-weight="600">触顶 ≠ 完成判据</text><text x="88" y="182" class="mute" font-size="14" text-anchor="middle">0</text><text x="232" y="182" class="mute" font-size="14" text-anchor="end">各自上限</text></svg></div>
 <figcaption><b>四类预算，触顶即停。</b>任一预算触顶即终止；final 状态与完成判据单独存在。步数、token、单工具配额、墙钟四类上限任一触发就终止并返回部分结果，且要按任务类型分档。硬上限能停住循环，但不能替代显式 final 与完成判据；无进展检测与过早收敛是另一侧的两个故障。</figcaption>
 </figure>
+
+<section class="qviz" data-kind="agent" data-q="t3q8" aria-labelledby="qviz-t3q8">
+<h2 id="qviz-t3q8" class="iv-label">交互演示</h2>
+<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎么检测没有进展？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">比较连续步骤的动作与观察指纹，重复即停；也可让模型逐条声明这一步推进了哪个子目标，无对应就判停滞，比看文本长度可靠得多。</p></div></details></li><li><p class="iv-follow-q"><strong>预算按请求还是按会话？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会话级才能防重试绕过，单请求上限保证公平。两者结合，子任务再预留配额，超限时降级或返回部分结果，而不是直接报错把中间状态丢掉。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么防提前宣布完成？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">完成判据对照子任务清单逐条打勾，缺证据时输出部分结果与待办，而不是给一个看似完整的答案。这个清单要外部化，不能靠模型自述。</p></div></details></li></ol></section>
 
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

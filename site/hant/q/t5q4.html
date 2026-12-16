@@ -8,8 +8,9 @@
 <meta name="description" content="為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。", "acceptedAnswer": {"@type": "Answer", "text": "基準漲而使用者說變差，常見原因：基準不代表性（汙染/過易/分佈偏移）、最佳化了錯誤目標（長度、格式分）、真實流量裡的長尾/多語言退化、延遲或成本上升、以及互動層改動（引用消失、語氣變化）。基準測的是能力，使用者感受的是任務完成率與體驗。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>基準與使用者感知的剪刀差。</b>基準測能力，使用者感受的是任務完成率與體驗。常見原因：基準汙染或過易、真實流量分佈偏移、分群退化被平均掩蓋、延遲或格式變化、以及風格變化；補救是把線上失敗樣本回流進評估集。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="eval" data-q="t5q4" aria-labelledby="qviz-t5q4">
+<h2 id="qviz-t5q4" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎麼判斷是風格變化還是能力下降？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">做 A/B 盲評並控制長度與格式，讓評估者只判斷內容正確性；若盲評無差異而使用者仍不滿，多半是語氣、長度或互動層的問題。再讓使用者看兩版並說出具體不滿，比推斷可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>基準汙染會導致這種落差嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會。訓練資料裡混進基準題或近似改寫，分數虛高但真實分佈沒提升，上線自然對不上；需要做重疊檢測並用私有 holdout 複核。</p></div></details></li><li><p class="iv-follow-q"><strong>分群退化怎麼定位到具體原因？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按意圖與語言切片跑評估，再對退化切片做人工抽檢與檢索命中率分析；區分是召回變差、prompt 變更還是模型本身，逐個回滾驗證。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

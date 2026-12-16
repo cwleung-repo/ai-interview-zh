@@ -8,8 +8,9 @@
 <meta name="description" content="如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？", "acceptedAnswer": {"@type": "Answer", "text": "假設 agent 一定會被注入，重點限制“注入後能做什麼”：工具最小權限、網路出站白名單、把外部內容與指令隔離在不同通道、敏感資料不出沙箱、URL/圖片代理防外帶、以及對傳送類動作強制人工確認與速率限制。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>外洩通道與出口收口。</b>六條通道不是六個並列按鈕，而是三類出口：渲染（圖片 URL、連結預覽）、網路（DNS、工具引數）、日誌（錯誤日誌、檔名）。收口不靠逐個封堵，而靠一條豎邊界：所有出站都要跨過它，且能讀敏感資料的環境不給出網。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="agent" data-q="t6q5" aria-labelledby="qviz-t6q5">
+<h2 id="qviz-t6q5" class="iv-label">互動演示</h2>
+<p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 markdown 圖片能成為外洩通道？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">渲染時會自動發起 GET，URL 可攜帶拼接的資料；攻擊者控制域名就能在訪問日誌裡讀到內容，而使用者只看到一張裂圖，不會懷疑。</p></div></details></li><li><p class="iv-follow-q"><strong>出站白名單怎麼維護才不拖垮業務？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按工具而非按 agent 授權，預設拒絕並走申請流程；新增域名設審批與觀察期，定期回收長期未用的條目，避免白名單越滾越大。</p></div></details></li><li><p class="iv-follow-q"><strong>如果必須允許抓取任意網頁，怎麼降風險？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用隔離的抓取服務：無憑證、無內網訪問、只回傳淨化後的文字；圖片走代理且不解析外鏈，抓取失敗要顯式失敗而不是回退直連，並用日誌驗證代理確實在生效。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

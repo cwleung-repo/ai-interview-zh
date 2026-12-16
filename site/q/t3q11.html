@@ -8,8 +8,9 @@
 <meta name="description" content="你的 agent 跑久了之后跑偏了，还很自信地在做错的事。请诊断。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "你的 agent 跑久了之后跑偏了，还很自信地在做错的事。请诊断。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "你的 agent 跑久了之后跑偏了，还很自信地在做错的事。请诊断。", "acceptedAnswer": {"@type": "Answer", "text": "“跑偏还自信”通常是上下文污染 + 目标漂移：早期错误 observation 被当作事实反复引用、记忆写入错误、工具返回被误读、或子目标完成后没有回到主目标。诊断要看 trace：从哪一步开始偏离、当时的 observation 与计划是什么、是否有未验证的假设被固化。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>跑偏诊断：找第一步。</b>结论强于证据的那一步，其后都是连锁错误。沿 trace 对照每步计划与观察，找第一步结论超出证据的位置；之后每轮都把它当前前提，越自信说明错误前提越固化。回到最后可信状态重跑，并把目标与已完成清单放到外部状态。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="agent" data-q="t3q11" aria-labelledby="qviz-t3q11">
+<h2 id="qviz-t3q11" class="iv-label">交互演示</h2>
+<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎么找第一步偏离？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">沿 trace 对照每步计划与证据，找结论强于证据的那一步；其后多为连锁错误，修后面没用。回到起点重跑，才知道原计划是否本身就错了。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么要周期性重述目标？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">长上下文里原始指令会被挤出，或被后续摘要改写成另一个版本。周期性重述目标能把注意力拉回主目标，也顺便暴露已完成与未完成之间的差异。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么测长程任务的鲁棒性？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">构造含干扰文档、偶发工具失败、矛盾资料的长链任务，看是否仍收敛，并测被纠正后能否改回。单轮问答测不出这类问题，必须在多步任务上跑。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

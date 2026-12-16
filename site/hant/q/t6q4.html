@@ -8,8 +8,9 @@
 <meta name="description" content="什麼是 Constitutional AI？它與 RLHF 有何不同？什麼是 RLAIF？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是 Constitutional AI？它與 RLHF 有何不同？什麼是 RLAIF？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是 Constitutional AI？它與 RLHF 有何不同？什麼是 RLAIF？", "acceptedAnswer": {"@type": "Answer", "text": "Constitutional AI 讓模型按一組書面原則自我批評與修訂，再用 AI 回饋（RLAIF）替代部分人類偏好標註。與 RLHF 的差別在回饋來源：RLHF 用人排序，CAI 用模型按憲法評判；它更可擴充套件、更透明，但原則的覆蓋與衝突處理仍是難點。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>CAI 的批評—修訂迴路。</b>Constitutional AI 兩階段：SFT 階段模型按書面原則自我批評並修訂（SL-CAI），RL 階段用 AI 偏好模型做 RLAIF。與 RLHF 的差別在回饋來源：人排序還是模型按憲法評判；原則覆蓋與衝突處理仍是難點。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="rlhf" data-q="t6q4" aria-labelledby="qviz-t6q4">
+<h2 id="qviz-t6q4" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 β 與 KL，看獎勵—KL 目標怎麼取捨。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>CAI 會不會讓模型過度拒答？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會，如果無害原則壓過有用性原則且缺少校準。緩解是給原則設優先順序、保留有用性樣本，並把拒答率作為獨立指標監控，而不是隻看有害率。</p></div></details></li><li><p class="iv-follow-q"><strong>RLAIF 和 CAI 是什麼關係？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">RLAIF 泛指用 AI 回饋替代人類回饋，CAI 是它的代表實現：用一組書面原則驅動 AI 評判。兩者不是同義詞，CAI 更具體，也包含 SL 與 RL 兩個階段。</p></div></details></li><li><p class="iv-follow-q"><strong>原則衝突時應該怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在原則裡寫明優先順序與例外，例如生命安全高於隱私、隱私高於有用性；衝突案例單獨建評估集，觀察模型的實際取捨在不同版本間是否穩定。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

@@ -8,8 +8,9 @@
 <meta name="description" content="估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。", "acceptedAnswer": {"@type": "Answer", "text": "70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。"}}]}</script></head>
@@ -79,6 +80,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>170 GB 的单条账，160 GB 的卡。</b>70B bf16 权重 140 GB，32k 上下文每条约 10 GB KV，加激活与框架余量约 20 GB，单条就到 170 GB；两张 80 GB 只够短上下文，长上下文或并发要 3–4 张卡或 KV 量化。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="memory" data-q="t1q7" aria-labelledby="qviz-t1q7">
+<h2 id="qviz-t1q7" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改参数量与 batch，对比全量、LoRA、QLoRA 显存。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 KV 往往比权重先成为瓶颈？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">权重是常数，KV 随并发和长度线性增长；一旦开始接流量，KV 会持续逼近上限，而权重不会变，所以容量规划的实际约束通常是 KV。</p></div></details></li><li><p class="iv-follow-q"><strong>TP=16 时 8 个 KV 头会怎样？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">头数不够分，多出来的卡只能复制同一份 KV，每卡显存不降，相对收益变差；这时要么减 TP，要么换 KV 头更多的模型，这也是很多部署报告里显存对不上的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>余量留多少合适？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按框架和碎片实测，通常留固定比例并压测最坏长度；余量太小会在长请求上 OOM，太大则会浪费本可服务的并发，宁可保守一点。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -115,6 +125,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

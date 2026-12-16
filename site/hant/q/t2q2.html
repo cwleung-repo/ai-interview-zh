@@ -8,8 +8,9 @@
 <meta name="description" content="什麼是重排序器(reranker)？何時該用它？交叉編碼器(cross-encoder)的代價是什麼？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是重排序器(reranker)？何時該用它？交叉編碼器(cross-encoder)的代價是什麼？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是重排序器(reranker)？何時該用它？交叉編碼器(cross-encoder)的代價是什麼？", "acceptedAnswer": {"@type": "Answer", "text": "重排序器對“query + 候選文件”做交叉編碼，直接輸出相關性分數，比雙塔的點積更準；代價是每個候選都要過一次模型，延遲隨候選數線性增長，所以只對 top 50–100 做。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>重排只對候選集做交叉編碼。</b>雙塔可離線預算文件向量，cross-encoder 要把 query 與候選拼在一起逐條前向，所以只重排召回後的幾十到上百條，取前 5–10 條。召回裡沒有的文件，重排永遠排不上。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="retrieval" data-q="t2q2" aria-labelledby="qviz-t2q2">
+<h2 id="qviz-t2q2" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>候選數取多少合適？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">看延遲預算與召回曲線的拐點，通常幾十到一兩百。候選翻倍時召回增益遞減，而重排延遲線性上升，所以不必盲目加大，先在評估集上找到拐點。</p></div></details></li><li><p class="iv-follow-q"><strong>ColBERT 和交叉編碼怎麼選？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">ColBERT 預計算文件 token 向量、查詢時做 MaxSim，延遲低但儲存大；交叉編碼更準也更貴，適合小候選集和低 QPS 場景。</p></div></details></li><li><p class="iv-follow-q"><strong>重排模型跨領域會怎樣？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">排序會失真：它按訓練分佈判斷相關性，領域術語和寫法一變就可能把正確文件壓低。需要領域資料微調，或至少用標註集校準閾值和排序位置。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

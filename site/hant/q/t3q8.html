@@ -8,8 +8,9 @@
 <meta name="description" content="什麼能讓 agent 迴圈正確終止？如何限制成本和步數？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼能讓 agent 迴圈正確終止？如何限制成本和步數？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼能讓 agent 迴圈正確終止？如何限制成本和步數？", "acceptedAnswer": {"@type": "Answer", "text": "終止條件要顯式：任務完成訊號（模型輸出 final answer）、達到最大步數、預算耗盡、連續無進展、或觸發人工升級。成本控制靠步數上限 + token 預算 + 工具呼叫配額 + 超時，並在每一步檢查是否還值得繼續。"}}]}</script></head>
@@ -55,9 +56,18 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="四類預算觸頂即停：任一預算到頂就終止，正常結束與部分結果分列"><title>四類預算，觸頂即停</title><text x="8" y="26" class="ink" font-size="16" font-weight="700">四類預算，觸頂即停</text><rect x="8" y="60" width="160" height="18" class="box"/><rect x="8" y="96" width="160" height="18" class="box"/><rect x="8" y="132" width="160" height="18" class="box"/><rect x="8" y="168" width="160" height="18" class="box"/><rect x="9" y="61" width="79" height="16" style="fill:var(--ink-mute)" opacity=".20"/><rect x="9" y="97" width="59" height="16" style="fill:var(--ink-mute)" opacity=".20"/><rect x="9" y="133" width="95" height="16" style="fill:var(--ink-mute)" opacity=".20"/><rect x="9" y="169" width="158" height="16" class="red" opacity=".22"/><text x="16" y="74" class="ink" font-size="14">步數</text><text x="16" y="110" class="ink" font-size="14">token</text><text x="16" y="146" class="ink" font-size="14">單工具</text><text x="16" y="182" class="ink" font-size="14">牆鍾</text><text x="194" y="56" class="mute" font-size="14" text-anchor="end">任一觸頂</text><path d="M172 60 H178 Q184 60 184 68 V115 Q184 123 196 123 Q184 131 184 139 V178 Q184 186 178 186 H172" fill="none" stroke="var(--blueprint)" stroke-width="1.5"/><path class="line" d="M202 52 V220 M194 220 H208"/><line x1="202" y1="123" x2="212" y2="123" class="line"/><rect x="212" y="60" width="180" height="63" class="box"/><rect x="212" y="123" width="180" height="63" class="box"/><text x="222" y="96" class="ink" font-size="14">正常結束 · final+判據</text><text x="222" y="160" class="ink" font-size="14">部分結果·原因</text><text x="190" y="224" class="mute" font-size="14" text-anchor="end">無進展指紋</text></svg></div>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四類預算共用 0 到各自上限的刻度，任一觸頂即停並返回部分結果與原因；觸頂不等於完成判據"><title>四類預算，觸頂即停</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">四類預算，觸頂即停</text><text x="232" y="54" class="ink" font-size="14" text-anchor="middle">任一觸頂</text><line x1="88" y1="60" x2="88" y2="168" class="line"/><rect x="233" y="60" width="2" height="108" class="accent"/><rect x="88" y="64" width="144" height="16" class="dash"/><rect x="88" y="64" width="79" height="16" class="mute"/><rect x="88" y="92" width="144" height="16" class="dash"/><rect x="88" y="92" width="58" height="16" class="mute"/><rect x="88" y="120" width="144" height="16" class="dash"/><rect x="88" y="120" width="115" height="16" class="mute"/><rect x="88" y="148" width="144" height="16" class="dash"/><rect x="88" y="148" width="144" height="16" class="red"/><text x="80" y="76" class="ink" font-size="14" text-anchor="end">步數</text><text x="80" y="104" class="ink" font-size="14" text-anchor="end">token</text><text x="80" y="132" class="ink" font-size="14" text-anchor="end">單工具</text><text x="80" y="160" class="ink" font-size="14" text-anchor="end">牆鍾</text><line x1="235" y1="84" x2="258" y2="84" class="line"/><polygon points="258,84 252,81 252,87" class="ink"/><rect x="264" y="60" width="120" height="48" class="box"/><text x="272" y="88" class="ink" font-size="14">部分結果 + 原因</text><text x="264" y="130" class="ink" font-size="14" font-weight="600">觸頂 ≠ 完成判據</text><text x="88" y="182" class="mute" font-size="14" text-anchor="middle">0</text><text x="232" y="182" class="mute" font-size="14" text-anchor="end">各自上限</text></svg></div>
 <figcaption><b>四類預算，觸頂即停。</b>任一預算觸頂即終止；final 狀態與完成判據單獨存在。步數、token、單工具配額、牆鍾四類上限任一觸發就終止並返回部分結果，且要按任務型別分檔。硬上限能停住迴圈，但不能替代顯式 final 與完成判據；無進展檢測與過早收斂是另一側的兩個故障。</figcaption>
 </figure>
+
+<section class="qviz" data-kind="agent" data-q="t3q8" aria-labelledby="qviz-t3q8">
+<h2 id="qviz-t3q8" class="iv-label">互動演示</h2>
+<p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎麼檢測沒有進展？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">比較連續步驟的動作與觀察指紋，重複即停；也可讓模型逐條宣告這一步推進了哪個子目標，無對應就判停滯，比看文字長度可靠得多。</p></div></details></li><li><p class="iv-follow-q"><strong>預算按請求還是按會話？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會話級才能防重試繞過，單請求上限保證公平。兩者結合，子任務再預留配額，超限時降級或返回部分結果，而不是直接報錯把中間狀態丟掉。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼防提前宣佈完成？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">完成判據對照子任務清單逐條打勾，缺證據時輸出部分結果與待辦，而不是給一個看似完整的答案。這個清單要外部化，不能靠模型自述。</p></div></details></li></ol></section>
 
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

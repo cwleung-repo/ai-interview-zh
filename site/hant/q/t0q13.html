@@ -8,8 +8,9 @@
 <meta name="description" content="為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？", "acceptedAnswer": {"@type": "Answer", "text": "Pre-LN 把歸一化放在子層之前，殘差路徑上是一條幹淨的恆等通路，梯度可以直達底層，因此訓練穩定、對 warmup 不敏感，深層模型才能訓得起來。RMSNorm 去掉均值中心化、只除以均方根，少一次減法和求均值，速度更快、效果相當。"}}]}</script></head>
@@ -60,6 +61,15 @@ RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
 <figcaption><b>Pre-LN 與 RMSNorm。</b>Pre-LN 把歸一化放在子層輸入側，殘差路徑是一條幹淨的恆等通路，梯度能直達底層，訓練穩定、對 warmup 不敏感；Post-LN 在殘差相加後歸一化，深層需要精心的 warmup。RMSNorm 去掉均值中心化，只除以均方根，少一次求均值，LLaMA 預設。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="attention" data-q="t0q13" aria-labelledby="qviz-t0q13">
+<h2 id="qviz-t0q13" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改序列長度、溫度和因果掩碼，看權重矩陣如何重分配。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>Pre-LN 的表達力損失體現在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">子層輸出被歸一化成增量，殘差流的尺度不受控，深層模型的等效深度利用不如 Post-LN；有研究用更好的初始化和縮放來彌補。</p></div></details></li><li><p class="iv-follow-q"><strong>RMSNorm 不減均值為什麼也沒問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">對 Transformer 的殘差流來說，整體平移的資訊量很低，減去均值主要影響數值穩定而非表達；去掉後效果相當，速度更快。</p></div></details></li><li><p class="iv-follow-q"><strong>QK-Norm 和 softmax 縮放有什麼區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">縮放是固定的 1/√d_k，針對維度帶來的方差；QK-Norm 是對每個 q、k 向量做可學習歸一化，能隨訓練動態控制 logits 幅度，二者可以疊加。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -96,6 +106,7 @@ RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

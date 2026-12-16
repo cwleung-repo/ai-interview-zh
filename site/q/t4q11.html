@@ -8,8 +8,9 @@
 <meta name="description" content="什么是蒸馏？如何用大模型构建一个强的小模型？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是蒸馏？如何用大模型构建一个强的小模型？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是蒸馏？如何用大模型构建一个强的小模型？", "acceptedAnswer": {"@type": "Answer", "text": "蒸馏是让小模型（学生）模仿大模型（教师）的输出分布或推理轨迹：logit 蒸馏用 KL 对齐软标签，序列蒸馏用教师生成的答案做 SFT，推理蒸馏用教师的思维链。关键在数据质量与覆盖，而不是单纯堆量。"}}]}</script></head>
@@ -55,21 +56,30 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="教师的三份材料：软标签直方图、解题过程、答案；软标签直连学生，黑盒只放过程与答案两路"><title>蒸馏的是三份不同的材料</title><defs><marker id="t4q11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="ink" d="M0 0L10 5L0 10Z"/></marker></defs>
-<text x="8" y="22" class="ink" font-size="16" font-weight="700">软标签最贵，答案最便宜</text>
-<text x="14" y="48" class="mute" font-size="14">教师</text><text x="250" y="48" class="mute" font-size="14">学生笔记</text>
-<rect x="14" y="56" width="130" height="48" class="box"/><text x="22" y="80" class="mute" font-size="14">软标签</text><rect x="22" y="86" width="30" height="10" class="accent"/><rect x="58" y="86" width="22" height="10" class="accent"/><rect x="86" y="86" width="14" height="10" class="accent"/>
-<rect x="14" y="110" width="130" height="48" class="box"/><text x="22" y="134" class="mute" font-size="14">解题过程</text><line x1="22" y1="144" x2="132" y2="144" class="line"/>
-<rect x="14" y="164" width="130" height="48" class="box"/><text x="22" y="188" class="mute" font-size="14">答案</text><rect x="110" y="178" width="24" height="18" class="dash"/>
-<rect x="250" y="56" width="130" height="156" class="box"/>
-<rect x="258" y="64" width="114" height="32" class="dash"/><rect x="258" y="118" width="114" height="32" class="dash"/><rect x="258" y="172" width="114" height="32" class="dash"/>
-<rect x="166" y="104" width="56" height="112" class="brown"/><text x="194" y="152" font-size="14" text-anchor="middle" fill="#ffffff">黑盒</text><text x="194" y="172" font-size="14" text-anchor="middle" fill="#ffffff">API</text>
-<line x1="144" y1="80" x2="244" y2="80" class="line" marker-end="url(#t4q11a)"/><text x="150" y="72" class="mute" font-size="14">不经黑盒</text>
-<line x1="144" y1="134" x2="162" y2="134" class="line" marker-end="url(#t4q11a)"/><line x1="226" y1="134" x2="246" y2="134" class="line" marker-end="url(#t4q11a)"/>
-<line x1="144" y1="188" x2="162" y2="188" class="line" marker-end="url(#t4q11a)"/><line x1="226" y1="188" x2="246" y2="188" class="line" marker-end="url(#t4q11a)"/>
-<text x="14" y="244" class="mute" font-size="14">黑盒 API 只给过程与答案两路</text></svg></div>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="教师的三份材料：软标签直方图、解题过程、答案；软标签直连学生，黑盒只放过程与答案两路"><title>软标签最贵，答案最便宜</title><defs><marker id="t4q11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="ink" d="M0 0L10 5L0 10Z"/></marker></defs>
+<text x="14" y="24" class="ink" font-size="16" font-weight="700">软标签最贵，答案最便宜</text>
+<text x="14" y="56" class="mute" font-size="14">教师</text><text x="250" y="56" class="mute" font-size="14">学生笔记</text>
+<rect x="14" y="64" width="130" height="48" class="box"/><text x="22" y="88" class="mute" font-size="14">软标签</text><rect x="22" y="94" width="30" height="10" class="accent"/><rect x="58" y="94" width="22" height="10" class="ink"/><rect x="86" y="94" width="14" height="10" class="ink"/>
+<rect x="14" y="118" width="130" height="48" class="box"/><text x="22" y="142" class="mute" font-size="14">解题过程</text><line x1="22" y1="152" x2="132" y2="152" class="line"/>
+<rect x="14" y="172" width="130" height="48" class="box"/><text x="22" y="196" class="mute" font-size="14">答案</text><rect x="110" y="186" width="24" height="18" class="dash"/>
+<rect x="250" y="64" width="130" height="156" class="box"/>
+<rect x="258" y="72" width="114" height="32" class="dash"/><rect x="258" y="126" width="114" height="32" class="dash"/><rect x="258" y="180" width="114" height="32" class="dash"/>
+<rect x="166" y="112" width="56" height="112" class="brown"/><text x="194" y="106" class="mute" font-size="14" text-anchor="middle">黑盒 API</text>
+<line x1="144" y1="88" x2="244" y2="88" class="line" marker-end="url(#t4q11a)"/><text x="150" y="80" class="mute" font-size="14">不经黑盒</text>
+<line x1="144" y1="142" x2="162" y2="142" class="line" marker-end="url(#t4q11a)"/><line x1="226" y1="142" x2="246" y2="142" class="line" marker-end="url(#t4q11a)"/>
+<line x1="144" y1="196" x2="162" y2="196" class="line" marker-end="url(#t4q11a)"/><line x1="226" y1="196" x2="246" y2="196" class="line" marker-end="url(#t4q11a)"/>
+</svg></div>
 <figcaption><b>蒸馏的三条通道。</b>logit 蒸馏对齐教师完整分布、信息最多，推理蒸馏学思维链，序列蒸馏只学答案；黑盒 API 只能做后两种，数据覆盖与正确性比数量更重要。</figcaption>
 </figure>
+
+<section class="qviz" data-kind="distill" data-q="t4q11" aria-labelledby="qviz-t4q11">
+<h2 id="qviz-t4q11" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>没有教师 logits 怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">只能做序列蒸馏：用教师生成的答案与推理链做 SFT。信息量少一截，但可用更多样的采样、更严的数据筛选与更长的高质量轨迹来弥补。</p></div></details></li><li><p class="iv-follow-q"><strong>蒸馏会让学生学到教师的坏习惯吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">会，包括啰嗦、过度 hedging、错误的自信表达。要过滤低质量轨迹、约束长度与风格，并人工抽检确认学生不是照搬句式。</p></div></details></li><li><p class="iv-follow-q"><strong>蒸馏和继续预训练怎么选？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">蒸馏适合把已有能力搬到更小的模型，成本低、目标明确；继续预训练适合注入新领域语料。两者可叠加，但继续预训练后仍需重新对齐或蒸馏。</p></div></details></li></ol></section>
 
@@ -107,6 +117,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

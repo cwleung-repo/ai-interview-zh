@@ -8,8 +8,9 @@
 <meta name="description" content="完整讲一遍 RLHF：奖励模型、策略优化、KL 惩罚。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "完整讲一遍 RLHF：奖励模型、策略优化、KL 惩罚。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "完整讲一遍 RLHF：奖励模型、策略优化、KL 惩罚。", "acceptedAnswer": {"@type": "Answer", "text": "RLHF 三步：SFT 打底 → 用人类偏好比较训练奖励模型 r(x,y) → 用 PPO 优化策略 π，最大化 r 并减去 KL(π‖π_ref) 惩罚；裁剪（clip）与 KL 系数一起控制每步更新幅度。KL 项防止策略为了刷分而输出退化文本，同时保留预训练能力。"}}]}</script></head>
@@ -55,21 +56,18 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RLHF 三层：SFT、奖励模型、PPO，以及四个常驻模型的显存账"><title>RLHF 的三段流水线</title>
-<text x="8" y="22" class="ink" font-size="16" font-weight="700">RLHF：三层训练，四份显存</text>
-<rect x="14" y="40" width="372" height="42" class="box"/><text x="22" y="66" class="ink" font-size="14">SFT</text><text x="90" y="66" class="mute" font-size="14">指令对 → 格式</text>
-<rect x="14" y="90" width="372" height="42" class="box"/><text x="22" y="116" class="ink" font-size="14">RM</text><text x="90" y="116" class="mute" font-size="14">偏好对 → 标量奖励</text>
-<rect x="14" y="140" width="372" height="42" class="box"/><text x="22" y="166" class="ink" font-size="14">PPO</text><text x="90" y="166" class="mute" font-size="14">采样 → 策略（减 β·KL）</text>
-<line x1="386" y1="82" x2="386" y2="140" class="dash"/>
-<text x="14" y="202" class="ink" font-size="14">常驻模型</text>
-<rect x="88" y="190" width="70" height="14" class="accent"/><text x="123" y="222" class="mute" font-size="14" text-anchor="middle">策略 π</text>
-<rect x="167" y="190" width="70" height="14" class="brown"/><text x="202" y="222" class="mute" font-size="14" text-anchor="middle">参考 π_ref</text>
-<rect x="246" y="190" width="52" height="14" class="accent"/><text x="272" y="222" class="mute" font-size="14" text-anchor="middle">奖励 r</text>
-<rect x="307" y="190" width="70" height="14" class="brown"/><text x="342" y="222" class="mute" font-size="14" text-anchor="middle">价值 V</text>
-
-</svg></div>
-<figcaption><b>RLHF 的三段流水线。</b>SFT 打底、用偏好比较训练奖励模型、再用 PPO 最大化奖励并减 KL；策略、参考、奖励、价值四个模型常驻，约是 SFT 的 3–4 倍显存。</figcaption>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SFT 之后四个模型常驻：策略、参考、价值各占一份 SFT 大小的显存，奖励模型更小，共用 0 到 1× 的基线，四份合计约 3–4 倍"><title>四个模型常驻 ≈3–4× SFT 显存</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">四个模型常驻 ≈3–4× SFT 显存</text><text x="14" y="50" class="mute" font-size="14">相对 SFT</text><line x1="88" y1="56" x2="178" y2="56" class="line"/><line x1="88" y1="56" x2="88" y2="176" class="line"/><line x1="178" y1="56" x2="178" y2="62" class="line"/><text x="88" y="50" class="mute" font-size="14" text-anchor="middle">0</text><text x="178" y="50" class="mute" font-size="14" text-anchor="middle">1×</text><rect x="88" y="76" width="90" height="16" class="accent"/><rect x="88" y="104" width="90" height="16" class="mute"/><rect x="88" y="132" width="45" height="16" class="mute"/><rect x="88" y="160" width="90" height="16" class="mute"/><text x="80" y="88" class="ink" font-size="14" text-anchor="end">策略</text><text x="80" y="116" class="ink" font-size="14" text-anchor="end">参考</text><text x="80" y="144" class="ink" font-size="14" text-anchor="end">奖励</text><text x="80" y="172" class="ink" font-size="14" text-anchor="end">价值</text><path d="M194 76 H190 V176 H194" class="line"/><text x="202" y="132" class="ink" font-size="14" font-weight="600">四份合计 ≈3–4×</text></svg></div>
+<figcaption><b>四个模型常驻 ≈3–4× SFT 显存。</b>SFT 打底、用偏好比较训练奖励模型、再用 PPO 最大化奖励并减 KL；策略、参考、奖励、价值四个模型常驻，约是 SFT 的 3–4 倍显存。</figcaption>
 </figure>
+
+<section class="qviz" data-kind="rlhf" data-q="t4q0" aria-labelledby="qviz-t4q0">
+<h2 id="qviz-t4q0" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改 β 与 KL，看奖励—KL 目标怎么取舍。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么奖励模型不能一直用同一个？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">策略在变，RM 看到的输入分布也在变，不重训就会在外推区给出失真分数，策略转而优化这些假高分。做法是定期用新策略的采样重训，并保留一批人工评分做校准。</p></div></details></li><li><p class="iv-follow-q"><strong>PPO 里的参考模型能不能省掉？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以用固定 SFT checkpoint 的 logprob 做 KL 估计来省一个在线模型，但完全去掉 KL 约束后策略很快偏离语言模型分布、输出退化，所以至少要保留一个轻量参考。</p></div></details></li><li><p class="iv-follow-q"><strong>KL 已经很小了还要继续训吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">KL 小但胜率不涨，说明奖励信号本身没有信息量，继续训只会过优化。此时应回去检查偏好数据的覆盖与标注一致性，而不是继续调 PPO 超参。</p></div></details></li></ol></section>
 
@@ -107,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

@@ -8,8 +8,9 @@
 <meta name="description" content="如何在檢索流水線中處理表格、圖和多欄 PDF？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何在檢索流水線中處理表格、圖和多欄 PDF？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何在檢索流水線中處理表格、圖和多欄 PDF？", "acceptedAnswer": {"@type": "Answer", "text": "表格、圖和多欄 PDF 不能當純文字切：先做版面分析（檢測欄、表、圖、標題），按閱讀順序重排；表格轉成 Markdown/HTML 並保留表頭，圖用多模態模型生成描述或直接走視覺檢索；多欄要按欄切分再拼接，避免左右欄序列。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>版面邊界就是分塊邊界。</b>多欄 PDF 先檢測欄、表、圖、標題的包圍框，按閱讀順序串接；表格保留表頭並整塊入庫，跨頁續頁重複表頭；圖表描述要和圖注、正文一起索引。求和、排名這類聚合問題應走 Text-to-SQL，而不是在片段上心算。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="chunk" data-q="t2q9" aria-labelledby="qviz-t2q9">
+<h2 id="qviz-t2q9" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改塊大小與重疊，看邊界切斷風險。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>跨頁表格怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按表頭加續頁標記合併成一張邏輯表，保留頁碼錨點。無法合併時每段都重複表頭，避免第二段失去列語義，檢索到的片段才可能被正確解讀。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼聚合問題不該走 RAG？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">檢索只返回區域性片段，求和與比較需要全表掃描和計算。應交給 SQL 或程式碼執行，而不是讓模型在片段上心算，那樣數字幾乎必錯。</p></div></details></li><li><p class="iv-follow-q"><strong>圖表裡的數字怎麼保證可靠？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">優先取底層資料表或結構化匯出。只能讀圖時要求模型輸出數值並標註不確定，再用規則或人工核對，不要直接把視覺讀數寫進最終答案。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

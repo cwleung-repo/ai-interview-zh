@@ -8,8 +8,9 @@
 <meta name="description" content="位元組對編碼(Byte Pair Encoding)是如何工作的？它有哪些失效場景(數字、程式碼、非拉丁文字)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "位元組對編碼(Byte Pair Encoding)是如何工作的？它有哪些失效場景(數字、程式碼、非拉丁文字)？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "位元組對編碼(Byte Pair Encoding)是如何工作的？它有哪些失效場景(數字、程式碼、非拉丁文字)？", "acceptedAnswer": {"@type": "Answer", "text": "BPE 從字元（或位元組）出發，反覆合併語料中最高頻的相鄰符號對，直到詞表達到目標大小；編碼時按學到的合併順序貪心應用。失效點在數字切分不一致、程式碼縮排與識別符號、以及非拉丁文字（每字元消耗多個 token）。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>BPE 的合併階梯。</b>BPE 從字元出發，反覆把語料中最高頻的相鄰符號對合併成一個新 token，合併順序本身就是詞表；編碼時按同樣的順序貪心應用。數字切分、程式碼縮排/識別符號和非拉丁文字是常見失效點。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="tokenizer" data-q="t0q5" aria-labelledby="qviz-t0q5">
+<h2 id="qviz-t0q5" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 merge 次數，看詞表大小與壓縮率。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>BPE 和 WordPiece 的區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">BPE 按頻次合併任意相鄰 pair；WordPiece 按似然增益挑選合併，更偏向能提升語言模型機率的組合。兩者編碼時都按學到的順序貪心合併。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼中文每字常佔多個 token？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">訓練語料以英文為主時，中文字元在位元組層面出現頻次低，學不到整字合併；擴詞表或補中文語料能緩解，但詞表變大會抬高 embedding 引數。</p></div></details></li><li><p class="iv-follow-q"><strong>換 tokenizer 為什麼必須重訓？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">詞表 id 與權重裡的 embedding 行一一對應，換分詞器等於換了座標系；不重訓的話舊向量對不上新 token，效果會斷崖式下降。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

@@ -8,8 +8,9 @@
 <meta name="description" content="實現一個令牌桶限流器，然後讓它分散式化。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現一個令牌桶限流器，然後讓它分散式化。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現一個令牌桶限流器，然後讓它分散式化。", "acceptedAnswer": {"@type": "Answer", "text": "令牌桶：桶容量 C，按速率 r 補充令牌，請求取 1 個令牌，取不到就拒絕或排隊。分散式版把桶狀態放 Redis，用 Lua 指令碼原子地“按時間差補桶 + 扣減”，避免併發競態。"}}]}</script></head>
@@ -69,6 +70,15 @@ return 1</code></pre></div></details>
 <figcaption><b>令牌桶的兩條約束。</b>桶容量 C 決定一次能放多少突發，補充速率 r 決定長期平均；分散式版把 tokens 與 last_ts 放進一個 Redis hash，在 Lua 內取 TIME() 原子補桶、扣減並設 TTL。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="rate" data-q="t9q6" aria-labelledby="qviz-t9q6">
+<h2 id="qviz-t9q6" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改補充速率與桶容量，看令牌桶的突發。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>令牌桶和漏桶的區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">令牌桶按速率積累令牌、允許突發；漏桶把請求排隊後以固定速率流出，輸出恆定但沒有突發能力。漏桶更適合保護本身扛不住突發流量的下游服務。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 Lua 指令碼能保證原子性？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Redis 執行指令碼時單執行緒且不處理其他命令，指令碼內的讀改寫不會被插入；限流邏輯必須放指令碼里也是這個原因，兩次往返之間本來就會產生競態。</p></div></details></li><li><p class="iv-follow-q"><strong>LLM 場景為什麼按 token 計而不是按請求計？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">單請求成本差異可達幾個數量級，按請求計數會讓長上下文使用者免費佔滿預算；按 token 扣桶才和真實成本對齊，也自然限制了超長上下文請求。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -104,6 +114,7 @@ return 1</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

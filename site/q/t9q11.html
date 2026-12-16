@@ -8,8 +8,9 @@
 <meta name="description" content="实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。", "acceptedAnswer": {"@type": "Answer", "text": "最小 agent 循环 = 消息历史 + 工具表 + while 循环：调模型 → 若返回 tool_calls 则逐个执行、把结果以 tool 消息追加 → 否则输出最终答案；同时维护步数预算、超时、错误处理与终止条件。"}}]}</script></head>
@@ -67,6 +68,15 @@ return fallback(&#x27;step budget exhausted&#x27;)</code></pre></div></details>
 <figcaption><b>最小 agent 循环。</b>messages 只追加：模型返回 tool_calls 就按 name 分发、校验参数、执行，把结果按 call_id 作为 tool 消息写回；异常包装成 observation 让模型自修。终止靠没有 tool_calls、max_steps、重复签名或超时，代码强制截断而不是靠 prompt。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="agent" data-q="t9q11" aria-labelledby="qviz-t9q11">
+<h2 id="qviz-t9q11" class="iv-label">交互演示</h2>
+<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>工具报错应该抛给用户还是回给模型？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先回给模型让它自我修正；只有连续失败或错误不可恢复时才升级给用户，并附上已尝试的动作与错误，而不是把原始堆栈直接丢给用户。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么防止 agent 陷入死循环？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">设 max_steps 与总超时，同时检测重复的工具加参数调用；重复出现就中断，要求换策略或直接走兜底回复，预算耗尽同样中止。</p></div></details></li><li><p class="iv-follow-q"><strong>多工具并行调用要注意什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">只并行无依赖、无副作用的调用；有写操作时串行或加锁，并保证每个 call_id 的结果正确配对回消息。配对错了模型会基于错误结果重试，越试越偏。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -103,6 +113,7 @@ return fallback(&#x27;step budget exhausted&#x27;)</code></pre></div></details>
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

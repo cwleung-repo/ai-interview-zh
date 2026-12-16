@@ -8,8 +8,9 @@
 <meta name="description" content="在生产中如何管理 prompt 版本和回滚？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生产中如何管理 prompt 版本和回滚？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "评估与可观测性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生产中如何管理 prompt 版本和回滚？", "acceptedAnswer": {"@type": "Answer", "text": "Prompt 要像代码一样管理：存在版本库、有 diff、有评审、有语义化版本号；运行时按 experiment/租户固定版本；回滚是一键切回上一版本并清理缓存。配套要有 prompt 注册表、模板变量校验和 A/B 分流。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>prompt 版本时间线与回滚。</b>prompt 像代码一样进版本库，有 diff、评审和语义化版本；运行时按 experiment 或租户固定版本，异常时一键切回上一版并清理前缀缓存。模板变量做 schema 校验，trace 记录 prompt_version 才能归因。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="eval" data-q="t5q7" aria-labelledby="qviz-t5q7">
+<h2 id="qviz-t5q7" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改样本数与准确率，看 95% 置信区间有多宽。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>prompt 改动为什么要清缓存？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">前缀缓存按 token 序列命中，prompt 变了前缀就不同，旧条目既浪费又可能被错误复用；发布时应按版本隔离缓存键并淘汰旧条目。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么做 prompt 的灰度？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按用户或会话哈希分流到不同版本，观察任务成功率与延迟后再扩量；同一会话内保持版本稳定，避免体验跳变把指标搅乱。扩量前先确认缓存已按版本隔离。</p></div></details></li><li><p class="iv-follow-q"><strong>模板变量校验能防什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">防缺字段、类型错误与超长注入导致的渲染失败或提示泄露；还能在发布前拦住「把用户输入直接拼进指令区」这类写法。校验失败要报错，而不是静默替换。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

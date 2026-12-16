@@ -8,8 +8,9 @@
 <meta name="description" content="解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 prefill 和 decode 兩個階段。為什麼 prefill 受算力限制，而 decode 受視訊記憶體頻寬限制？", "acceptedAnswer": {"@type": "Answer", "text": "prefill 一次並行處理整段 prompt，矩陣乘規模大、算術強度高，是算力受限；decode 每步只處理一個新 token，卻要把全部權重和 KV 快取從視訊記憶體讀一遍，算術強度極低，是視訊記憶體頻寬受限。"}}]}</script></head>
@@ -99,6 +100,15 @@ B=1 時 ≈ 1 FLOP/Byte，遠低於 H100 的 ~295 FLOP/Byte 拐點</code></pre><
 <figcaption><b>prefill 一排，decode 一串。</b>prefill 把整段 prompt 當成一次大矩陣乘，落在 roofline 的算力平臺；decode 每步只出一個 token、卻要讀一遍全部權重和 KV，算術強度約等於 1，卡在頻寬斜線上。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="roofline" data-q="t1q0" aria-labelledby="qviz-t1q0">
+<h2 id="qviz-t1q0" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 batch 與上下文，看 token/s 被頻寬還是算力卡住。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 decode 是頻寬受限？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每生成一個 token 要把全部權重讀一遍，浮點運算只有每個引數兩次，算術強度接近 1，遠低於 GPU 的算力與頻寬比，所以瓶頸在 HBM。</p></div></details></li><li><p class="iv-follow-q"><strong>prefill 為什麼適合 FP8？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">prefill 是算力受限的大矩陣乘，FP8 在支援的硬體上算力翻倍，且大矩陣對量化誤差不更敏感；decode 的收益則主要來自讀取位元組數減少。</p></div></details></li><li><p class="iv-follow-q"><strong>混合流量為什麼造成 ITL 尖刺？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">長 prefill 會獨佔 GPU 若干毫秒，正在 decode 的請求被迫等待，相鄰 token 間隔被拉長；按 token 預算切塊並把 decode 優先，才能把尖刺攤平。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -135,6 +145,7 @@ B=1 時 ≈ 1 FLOP/Byte，遠低於 H100 的 ~295 FLOP/Byte 拐點</code></pre><
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

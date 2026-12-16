@@ -8,8 +8,9 @@
 <meta name="description" content="解释前缀缓存 / 提示缓存(prompt caching)。何时该用它？什么会使已缓存的前缀失效？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释前缀缓存 / 提示缓存(prompt caching)。何时该用它？什么会使已缓存的前缀失效？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释前缀缓存 / 提示缓存(prompt caching)。何时该用它？什么会使已缓存的前缀失效？", "acceptedAnswer": {"@type": "Answer", "text": "前缀缓存把相同前缀（系统提示、few-shot 示例、长文档）算过的 KV 存下来复用，命中时省掉 prefill，主要降低 TTFT 和 prefill 成本。前缀中任何一个 token 变化、换了模型或适配器、缓存被淘汰，都会让缓存失效。"}}]}</script></head>
@@ -96,6 +97,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>相同前缀复用 KV 块。</b>前缀按 token 逐位匹配，命中直接复用已算好的 KV 块，省掉 prefill、TTFT 下降；开头插入时间戳、换模型或适配器、缓存被淘汰都会让命中归零。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="roofline" data-q="t1q4" aria-labelledby="qviz-t1q4">
+<h2 id="qviz-t1q4" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改 batch 与上下文，看 token/s 被带宽还是算力卡住。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>前缀缓存和 PagedAttention 什么关系？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">前缀缓存复用已算的 KV 块，PagedAttention 提供按块存储和共享的机制；没有块级管理，前缀缓存就只能按整段复制，收益和灵活性都差很多。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么动态内容要放最后？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">前缀匹配从第一个 token 开始，任何前置变化都会让后面全部失效；把易变内容后置，能让长段稳定前缀继续命中，代价是模型看到的信息顺序变了。</p></div></details></li><li><p class="iv-follow-q"><strong>缓存淘汰用什么策略？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">常用 LRU 或 LFU，按块计分；还要考虑块大小与未来命中概率，单纯 LRU 在长短混合流量下容易淘汰掉高价值的长前缀。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -132,6 +142,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

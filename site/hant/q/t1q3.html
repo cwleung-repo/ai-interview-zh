@@ -8,8 +8,9 @@
 <meta name="description" content="什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？", "acceptedAnswer": {"@type": "Answer", "text": "投機解碼用一個小 draft 模型先連續猜 k 個 token，再用目標模型一次前向並行驗證，按拒絕取樣規則接受字首。它不改變輸出分佈，因為驗證階段嚴格按目標模型的機率接受/拒絕；當 draft 命中率低、draft 本身太慢或目標模型已是算力受限（大 batch）時，收益會消失甚至變負。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>連猜 4 個，一次驗證，省 3 步。</b>draft 小模型自迴歸猜 4 個 token，目標模型一次前向並行驗證；按 min(1, p/q) 接受，圖中 3 個接受、第 4 個被拒後從修正分佈重取樣，所以輸出分佈不變。大 batch 或低接受率下收益會消失。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="spec" data-q="t1q3" aria-labelledby="qviz-t1q3">
+<h2 id="qviz-t1q3" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改接受率與草稿長度，看投機解碼加速比。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>投機解碼能保證分佈不變嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">能，前提是嚴格按接受機率 min(1,p/q) 並在拒絕時用修正分佈重取樣；任何簡化，比如直接取 draft 的 argmax，都會改變分佈。</p></div></details></li><li><p class="iv-follow-q"><strong>大 batch 下投機為什麼可能變慢？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">大 batch 時 decode 已接近算力受限，投機額外的前向不再免費，而是直接與正常請求爭搶算力，吞吐和延遲都可能變差。</p></div></details></li><li><p class="iv-follow-q"><strong>EAGLE 和 Medusa 的區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Medusa 在輸出層加預測頭，猜的是 token；EAGLE 在特徵層預測下一層隱藏狀態再解碼，資訊更豐富、接受率通常更高，但實現更復雜。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

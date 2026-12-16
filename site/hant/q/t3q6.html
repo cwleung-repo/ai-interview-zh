@@ -8,8 +8,9 @@
 <meta name="description" content="為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？", "acceptedAnswer": {"@type": "Answer", "text": "記憶分三層：工作記憶（當前上下文視窗）、情節記憶（歷史會話摘要與事件）、語義記憶（抽取的事實/偏好，存向量庫或 KV）。存“對未來決策有用且穩定”的內容，寫入時去重與置信度打分，檢索時按相關性 + 時間衰減召回，並允許使用者檢視/刪除。"}}]}</script></head>
@@ -70,6 +71,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>三層記憶：範圍越大，檢索越慢。</b>工作記憶是當前上下文視窗；情節記憶是歷史會話摘要與事件；語義記憶是事實/偏好，存向量庫或 KV。覆蓋範圍越大，檢索成本越高；先近後遠，命中即停。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="retrieval" data-q="t3q6" aria-labelledby="qviz-t3q6">
+<h2 id="qviz-t3q6" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>記憶和 RAG 有什麼不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">RAG 讀外部語料，是隻讀的知識源；記憶讀系統自己積累的使用者與任務狀態，有寫入路徑、衝突合併和刪除問題，治理成本比 RAG 高得多。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼不要每輪都寫記憶？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">噪聲和重複太多，成本高，錯誤也會被固化。按事件和顯著性觸發寫入，品質比數量重要，少而準的記憶才敢注入，否則模型會被自己的舊筆記帶偏。</p></div></details></li><li><p class="iv-follow-q"><strong>記憶衝突怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">新事實帶時間與來源覆蓋舊值並保留版本；無法判斷時降權而不是刪除，避免誤刪正確資訊，也讓衝突可回溯，不會悄悄丟掉使用者早期提過的約束。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -106,6 +116,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

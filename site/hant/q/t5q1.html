@@ -8,8 +8,9 @@
 <meta name="description" content="當沒有標註真值、專家又很貴時，如何構建評估集？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "當沒有標註真值、專家又很貴時，如何構建評估集？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "當沒有標註真值、專家又很貴時，如何構建評估集？", "acceptedAnswer": {"@type": "Answer", "text": "沒有真值時，用“專家產出 + 眾包 + 模型輔助”組合：先讓領域專家寫 50–200 條高品質種子，再用強模型基於文件生成候選並由專家稽核；對主觀題用多人評分取一致性；同時保留一組“無法回答”的負樣本。關鍵是覆蓋真實流量分佈，而不是隨機抽樣。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>評估集覆蓋真實流量。</b>先用專家種子打底，再按意圖、語言、長度、租戶從線上日誌分層抽樣；稀有高風險類別過取樣並單獨報指標，同時保留拒答負樣本、凍結版本，並與訓練資料做重疊檢測。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="eval" data-q="t5q1" aria-labelledby="qviz-t5q1">
+<h2 id="qviz-t5q1" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>模型生成的標註能直接用嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能直接用。要先定義指南、讓模型按指南產出，再由專家抽檢與仲裁；同時記錄模型版本，否則標準會隨模型換代悄悄漂移。標註者只看指南、不看模型身份，能減少先驗偏見。</p></div></details></li><li><p class="iv-follow-q"><strong>評估集多大才夠？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">取決於要檢測的最小差異：要分辨幾個點的提升，每個子類都需要足夠樣本並先算功效；分層後每層至少幾十條，總體常從數百條起步再按方差擴。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼防止評估集被教會？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">評估集不進訓練、不公開細節、定期換新題並保留私有 holdout；反覆按同一評估集調 prompt 會把評估集變成訓練集，需要另留一份盲測。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

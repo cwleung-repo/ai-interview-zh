@@ -8,8 +8,9 @@
 <meta name="description" content="什么是连续批处理(在途批处理)？它为什么取代了静态批处理？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是连续批处理(在途批处理)？它为什么取代了静态批处理？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是连续批处理(在途批处理)？它为什么取代了静态批处理？", "acceptedAnswer": {"@type": "Answer", "text": "连续批处理在每一步 decode 时重新组批：谁生成完就立刻退出、新请求立刻补位，而不是等整批结束。它取代静态批处理，因为静态批要等最长序列、还要为 padding 浪费算力，GPU 利用率低、尾延迟差。"}}]}</script></head>
@@ -128,6 +129,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>静态批等最慢，连续批补空位。</b>静态批要等最长请求结束才回收整批，短请求结束后槽位空转；连续批在每个 decode step 前重新组批，生成 EOS 的请求立刻退出、新请求在同一个 step 补位。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="batching" data-q="t1q1" aria-labelledby="qviz-t1q1">
+<h2 id="qviz-t1q1" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改 batch，看吞吐与延迟的折中。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>连续批处理为什么能提升吞吐？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它消除了等待最长序列的空转和 padding 浪费，让每个 decode step 都装满有效 token，同一张卡单位时间产出更多。</p></div></details></li><li><p class="iv-follow-q"><strong>抢占时选换出还是重算？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">看前缀长度和重算成本：长前缀重算代价高，换出更划算；短前缀直接丢弃重算更快，还能省下 PCIe 带宽。选错会让抢占变成主要开销。</p></div></details></li><li><p class="iv-follow-q"><strong>请求数限流和 token 预算限流区别在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">请求数不反映实际负载，一个 32k prompt 抵几十个短请求；token 预算直接约束每步的计算与显存，才能避免长短混杂下的 OOM 和尖刺。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -164,6 +174,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

@@ -8,8 +8,9 @@
 <meta name="description" content="什么是 MCP(Model Context Protocol)？它与传统函数调用有何不同？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是 MCP(Model Context Protocol)？它与传统函数调用有何不同？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是 MCP(Model Context Protocol)？它与传统函数调用有何不同？", "acceptedAnswer": {"@type": "Answer", "text": "MCP 是一个标准化的客户端-服务器协议：把工具、资源、提示以统一 schema 暴露给任意支持 MCP 的宿主，解决“每个模型/框架各写一套工具适配”的碎片化。传统函数调用是模型与宿主之间的调用约定，MCP 是宿主与外部能力之间的接口层，两者互补。"}}]}</script></head>
@@ -70,6 +71,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>MCP 的宿主 / 客户端 / 服务器。</b>能力自描述，宿主统一持有权限、审计与限流。MCP 用统一 schema 暴露工具、资源与提示，解决 N 个宿主对 M 个工具的适配爆炸。模型与宿主之间仍是函数调用；宿主内的 client 连到 server，能力清单可版本化。第三方 server 也扩大了信任边界。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="agent" data-q="t3q3" aria-labelledby="qviz-t3q3">
+<h2 id="qviz-t3q3" class="iv-label">交互演示</h2>
+<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>MCP 和普通 REST API 差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">REST 是给人和代码用的接口；MCP 多了能力自描述、发现与生命周期，让模型无需预置适配即可调用，也让宿主能统一管控权限。</p></div></details></li><li><p class="iv-follow-q"><strong>宿主怎么防恶意 server？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">白名单加来源审核、最小权限凭据、沙箱与出网限制，高风险动作强制人工确认，并记录全部调用。不要因为它是内部 server 就免除审核。</p></div></details></li><li><p class="iv-follow-q"><strong>resources 和 tools 有什么不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">resources 是只读上下文，读它不改变任何状态；tools 是动作，可能产生副作用，需要权限、超时与审计。把只读数据做成工具是常见的设计错误。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -106,6 +116,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

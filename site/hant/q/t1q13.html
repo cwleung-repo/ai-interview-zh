@@ -8,8 +8,9 @@
 <meta name="description" content="什麼是分塊預填充(chunked prefill)？為什麼它能改善混合流量下的尾延遲？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是分塊預填充(chunked prefill)？為什麼它能改善混合流量下的尾延遲？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是分塊預填充(chunked prefill)？為什麼它能改善混合流量下的尾延遲？", "acceptedAnswer": {"@type": "Answer", "text": "分塊預填充把長 prompt 切成固定 token 預算的塊，和 decode 請求混在同一批裡跑，避免一個 32k prompt 獨佔 GPU 造成其他請求的 ITL 尖刺。它把長 prefill 的延遲攤平，主要改善混合流量下的尾延遲。"}}]}</script></head>
@@ -90,6 +91,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>長 prefill 切片，decode 不再等。</b>分塊預填充給每一步設 token 預算，先滿足所有 decode，再用剩餘預算推進長 prompt 的一塊；長 prefill 不再獨佔 GPU，p99 ITL 變穩，代價是長請求 TTFT 略升。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="batching" data-q="t1q13" aria-labelledby="qviz-t1q13">
+<h2 id="qviz-t1q13" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 batch，看吞吐與延遲的折中。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>分塊預填充改善哪個指標？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">主要是 p99 ITL：長 prefill 不再獨佔 GPU，decode 請求的相鄰 token 間隔更平穩；代價是長請求的 TTFT 略有上升。</p></div></details></li><li><p class="iv-follow-q"><strong>預算設太小會怎樣？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">prefill 被切得太碎，長請求要很多步才能算完，TTFT 明顯變差，排程開銷和 kernel 啟動次數也上升，極端情況下長請求會一直排不上。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼它不能替代 P/D 分離？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它只是讓兩類負載共享同一張卡時更平滑，資源仍然互相擠佔；P/D 分離讓兩類負載各自按最優配置獨立擴容，是結構性的解法，代價是複雜度。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -125,6 +135,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

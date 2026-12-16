@@ -8,8 +8,9 @@
 <meta name="description" content="什麼是機制可解釋性(mechanistic interpretability)？實驗室為什麼投入它？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是機制可解釋性(mechanistic interpretability)？實驗室為什麼投入它？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是機制可解釋性(mechanistic interpretability)？實驗室為什麼投入它？", "acceptedAnswer": {"@type": "Answer", "text": "機制可解釋性試圖把模型拆成可理解的電路：神經元、注意力頭、特徵方向、以及它們組成的演算法。實驗室投入它，是因為它是少數能在部署前給出內部證據的路徑之一：檢測欺騙、找出危險能力、在模型輸出之前發現異常，而不是靠事後抽樣。"}}]}</script></head>
@@ -77,6 +78,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>從啟用到特徵，再到因果。</b>SAE 把高維啟用拆成稀疏特徵，啟用修補與消融用來驗證因果；特徵標籤自洽不算證據，覆蓋率也未知。它是與分類器、紅隊互補的內部訊號，不是安全認證。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="attention" data-q="t6q7" aria-labelledby="qviz-t6q7">
+<h2 id="qviz-t6q7" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改序列長度、溫度和因果掩碼，看權重矩陣如何重分配。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>SAE 特徵為什麼要求稀疏？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">稀疏迫使每個特徵只在一小類輸入上啟用，從而接近單義；否則一個神經元會疊加多種含義，無法用人類概念命名，也無法做干預，這也是它比原始神經元更可用的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼驗證一個解釋不是編出來的？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">做因果乾預：放大或抑制該特徵，看輸出是否按預期變化；再換資料集、換種子與提示覆現，只在標籤上自洽不算證據，並報告干預前後的差異幅度。</p></div></details></li><li><p class="iv-follow-q"><strong>可解釋效能替代紅隊嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能。它覆蓋不了部署後的輸入分佈與工具組合，也依賴解釋者的假設；它的價值是提供內部訊號，與行為測試互補而非替代，給出的是一類訊號而不是判決。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -112,6 +122,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

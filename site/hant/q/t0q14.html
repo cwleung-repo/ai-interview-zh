@@ -8,8 +8,9 @@
 <meta name="description" content="解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。", "acceptedAnswer": {"@type": "Answer", "text": "SwiGLU 是帶門控的前饋層：FFN(x) = (Swish(W₁x) ⊙ W₃x) W₂，一條支路做非線性啟用當門，去乘另一條線性支路。相比 ReLU/GELU，同等引數量下困惑度更低，已經成為 LLaMA、PaLM 等模型的標準配置。"}}]}</script></head>
@@ -60,6 +61,15 @@ Swish(z) = z · sigmoid(βz)</code></pre></div></details>
 <figcaption><b>SwiGLU 的門控前饋層。</b>SwiGLU(x) = (Swish(W₁x) ⊙ W₃x) W₂：一條支路做非線性啟用當門，去乘另一條線性支路。門控讓網路按輸入內容開關通道，同等引數預算下困惑度更低；代價是多一個投影矩陣，通常把 d_ff 降到 8/3·d。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="attention" data-q="t0q14" aria-labelledby="qviz-t0q14">
+<h2 id="qviz-t0q14" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改序列長度、溫度和因果掩碼，看權重矩陣如何重分配。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼要用 Swish 而不是 Sigmoid 當門？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Sigmoid 在負半軸飽和、梯度接近 0，深層容易堵；Swish 負半軸仍有梯度且更平滑，實踐中收斂更好，代價是多一次乘法。</p></div></details></li><li><p class="iv-follow-q"><strong>8/3d 是怎麼來的？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">為了讓兩個升維矩陣加一個降維矩陣的總引數與原來 4d 的兩層 MLP 相當：3 × d × d_ff ≈ 2 × d × 4d，解得 d_ff ≈ 8/3d。</p></div></details></li><li><p class="iv-follow-q"><strong>SwiGLU 對推理速度有什麼影響？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">FLOPs 與同引數量的 GELU MLP 接近，但多一個矩陣乘和逐元素乘，融合不好就多訪存；decode 頻寬受限時權重位元組數才是主因，差別不大。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -96,6 +106,7 @@ Swish(z) = z · sigmoid(βz)</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

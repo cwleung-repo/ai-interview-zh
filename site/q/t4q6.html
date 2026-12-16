@@ -8,8 +8,9 @@
 <meta name="description" content="什么是灾难性遗忘？微调时如何缓解？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是灾难性遗忘？微调时如何缓解？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是灾难性遗忘？微调时如何缓解？", "acceptedAnswer": {"@type": "Answer", "text": "灾难性遗忘是微调把参数推离预训练分布，导致通用能力（推理、写作、其他语言）下降。缓解：小学习率 + 少 epoch、LoRA 等参数高效方法、混入 5–20% 通用数据回放、KL 正则约束偏离、以及按能力分层的评估集。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>灾难性遗忘曲线。</b>微调把参数推离预训练分布：目标任务上升，通用能力下降；小学习率、少 epoch、LoRA、5–20% 通用数据回放与 KL 正则都能把曲线压平。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="forget" data-q="t4q6" aria-labelledby="qviz-t4q6">
+<h2 id="qviz-t4q6" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改微调步数，看旧任务保留率。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>LoRA 是不是就不会遗忘？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。低秩约束只减少可漂移的方向，步数多、学习率大、数据单一照样会忘；只是同等预算下通常比全量微调轻，仍需分层探针验证。</p></div></details></li><li><p class="iv-follow-q"><strong>混多少通用数据合适？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">没有固定值，取决于领域偏离程度：领域语料与通用分布差得越远，通用数据占比要越高，常见从一成起调，以通用探针不掉点为约束。</p></div></details></li><li><p class="iv-follow-q"><strong>模型融合真能恢复能力吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在权重空间接近、任务不冲突时有效，任务算术能加回通用能力的方向；但融合会稀释目标任务收益，需要用验证集搜索插值系数，而不是固定比例。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

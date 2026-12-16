@@ -8,8 +8,9 @@
 <meta name="description" content="设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。", "acceptedAnswer": {"@type": "Answer", "text": "代码助手分四块：仓库索引（AST/符号 + 嵌入 + 依赖图）、上下文组装（当前文件 + 相关符号 + 检索片段 + 编辑历史）、编辑应用（结构化 diff/patch，校验语法与测试）、评估（单测通过率 + 人工接受率）。关键是“给出可应用的编辑”，而不是只聊天。"}}]}</script></head>
@@ -69,6 +70,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>代码助手的上下文与编辑。</b>以光标为中心按距离取上下文：同文件、邻文件、仓库三层；修改只落在光标处，并过语法与测试门；整文件塞入会淹没光标。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="agent" data-q="t8q1" aria-labelledby="qviz-t8q1">
+<h2 id="qviz-t8q1" class="iv-label">交互演示</h2>
+<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么按函数切块而不是按行切？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按行切会把签名和函数体分到两个块，检索到的片段缺参数与返回类型，模型只能猜；按函数切保证语义单元完整，符号名还能支撑跨文件跳转，比向量更可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>编辑应用为什么不用行号？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模型看到的行号来自它读到的旧版本，用户或工具可能已经改过文件，行号会偏移；用原文 search/replace 精确匹配，匹配不到就拒绝而不是猜。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么防止助手改坏仓库？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">写入前过 linter 与类型检查，写入后在隔离分支跑相关单测，失败回滚；迁移、配置、依赖这类高风险改动要求人工确认 diff。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -105,6 +115,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

@@ -8,8 +8,9 @@
 <meta name="description" content="當底層語料持續變化時，如何保持索引新鮮？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "當底層語料持續變化時，如何保持索引新鮮？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "當底層語料持續變化時，如何保持索引新鮮？", "acceptedAnswer": {"@type": "Answer", "text": "索引新鮮度靠變更資料捕獲 + 增量索引：源系統 webhook/CDC 觸發文件級 upsert，刪除要軟刪並定期壓實；對無事件的源做定期全量 diff；嵌入按內容雜湊去重，只重算變化的塊。再加版本號與時間戳，讓檢索能按新鮮度加權。"}}]}</script></head>
@@ -55,55 +56,44 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="索引新鮮度時間線：文件變更→CDC 事件→新版本可查，兩端缺口只是單條變更的滯後；下方滯後分佈標出示意 p50 與 p95；最下層是刪除 tombstone 泳道">
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="索引新鮮度按滯後分佈衡量：橫軸是滯後、豎條是事件條數（示意），p50 與 p95 標在分佈上；單條變更只是一個樣本，讀不出 p95">
 <title>新鮮度看 p95，不看單條缺口</title>
-<text x="10" y="20" class="ink" font-size="16" font-weight="700">新鮮度看 p95，不看單條缺口</text>
-<text x="76" y="44" class="ink" font-size="14" text-anchor="middle">文件變更</text>
-<text x="200" y="44" class="ink" font-size="14" text-anchor="middle">CDC 事件</text>
-<text x="324" y="44" class="ink" font-size="14" text-anchor="middle">新版本可查</text>
-<circle cx="76" cy="54" r="4" class="brown"/>
-<circle cx="200" cy="54" r="4" class="box"/>
-<circle cx="324" cy="54" r="4" class="box"/>
-<line x1="76" y1="58" x2="76" y2="70" class="dash"/>
-<line x1="200" y1="58" x2="200" y2="70" class="dash"/>
-<line x1="324" y1="58" x2="324" y2="70" class="dash"/>
-<line x1="24" y1="70" x2="376" y2="70" class="line"/>
-<polygon points="388,70 377,65 377,75" class="mute"/>
-<line x1="76" y1="70" x2="76" y2="82" class="dash"/>
-<line x1="200" y1="70" x2="200" y2="82" class="dash"/>
-<line x1="324" y1="70" x2="324" y2="82" class="dash"/>
-<rect x="76" y="82" width="248" height="30" rx="3" class="box"/>
-<text x="200" y="102" class="ink" font-size="14" text-anchor="middle">按塊雜湊 · 只重嵌變塊 · 插新版刪舊</text>
-<line x1="76" y1="114" x2="76" y2="126" class="line"/>
-<line x1="324" y1="114" x2="324" y2="126" class="line"/>
-<line x1="76" y1="120" x2="324" y2="120" class="line"/>
-<text x="200" y="143" class="ink" font-size="14" text-anchor="middle">單條變更的滯後（一個樣本）</text>
-<text x="10" y="166" class="ink" font-size="14" text-anchor="start">滯後分佈</text>
-<line x1="40" y1="192" x2="360" y2="192" class="line"/>
-<line x1="56" y1="186" x2="56" y2="192" class="line"/>
-<line x1="70" y1="186" x2="70" y2="192" class="line"/>
-<line x1="84" y1="186" x2="84" y2="192" class="line"/>
-<line x1="98" y1="186" x2="98" y2="192" class="line"/>
-<line x1="112" y1="186" x2="112" y2="192" class="line"/>
-<line x1="126" y1="186" x2="126" y2="192" class="line"/>
-<line x1="142" y1="186" x2="142" y2="192" class="line"/>
-<line x1="160" y1="186" x2="160" y2="192" class="line"/>
-<line x1="184" y1="186" x2="184" y2="192" class="line"/>
-<line x1="214" y1="186" x2="214" y2="192" class="line"/>
-<line x1="252" y1="186" x2="252" y2="192" class="line"/>
-<line x1="126" y1="178" x2="126" y2="198" class="dash"/>
-<rect x="296" y="170" width="4" height="28" class="accent"/>
-<text x="126" y="214" class="mute" font-size="14" text-anchor="middle">p50</text>
-<text x="298" y="214" class="accent" font-size="14" text-anchor="middle">p95</text>
-<text x="10" y="239" class="ink" font-size="14" text-anchor="start">刪除/撤權</text>
-<line x1="74" y1="234" x2="152" y2="234" class="dash"/>
-<circle cx="96" cy="234" r="4" class="mute"/>
-<rect x="152" y="222" width="96" height="28" rx="3" class="dash"/>
-<text x="200" y="239" class="ink" font-size="14" text-anchor="middle">tombstone</text>
-<text x="252" y="239" class="ink" font-size="14" text-anchor="start">定期對賬</text>
+<text x="16" y="22" class="ink" font-size="16" font-weight="700">新鮮度看 p95，不看單條缺口</text>
+
+<rect x="64" y="174" width="18" height="26" class="mute"/>
+<rect x="88" y="152" width="18" height="48" class="mute"/>
+<rect x="112" y="124" width="18" height="76" class="mute"/>
+<rect x="136" y="102" width="18" height="98" class="mute"/>
+<rect x="160" y="116" width="18" height="84" class="mute"/>
+<rect x="184" y="136" width="18" height="64" class="mute"/>
+<rect x="208" y="154" width="18" height="46" class="mute"/>
+<rect x="232" y="170" width="18" height="30" class="mute"/>
+<rect x="256" y="182" width="18" height="18" class="mute"/>
+<line x1="56" y1="200" x2="56" y2="100" class="line"/>
+<polygon points="56,92 52,101 60,101" class="ink"/>
+<text x="64" y="88" class="mute" font-size="14">事件數</text>
+<line x1="40" y1="200" x2="360" y2="200" class="line"/>
+<polygon points="364,200 354,196 354,204" class="ink"/>
+<text x="364" y="220" class="mute" font-size="14" text-anchor="end">滯後（示意）</text>
+<line x1="153" y1="100" x2="153" y2="212" class="dash"/>
+<text x="153" y="92" class="mute" font-size="14" text-anchor="middle">p50</text>
+<rect x="246" y="100" width="3" height="112" class="accent"/>
+<text x="247" y="92" class="accent" font-size="14" text-anchor="middle">p95</text>
+<circle cx="320" cy="198" r="4" class="brown"/>
+<line x1="320" y1="191" x2="320" y2="185" class="dash"/>
+<text x="320" y="178" class="mute" font-size="14" text-anchor="middle">一條</text>
 </svg></div>
-<figcaption><b>新鮮度看 p95，不看單條缺口。</b>橫軸按時間排：上排是變更事件（文件變更→CDC 事件→新版本可查），中間是索引動作（按塊雜湊、只重嵌變塊、插新版刪舊）。兩端缺口只是這一條變更的滯後，不等於 p95：p95 要按多條事件的滯後分佈統計（下排為示意分位線），均值會掩蓋長尾。最下層是刪除泳道：無事件的刪除寫 tombstone，查詢按狀態過濾，定期對賬清孤兒塊。</figcaption>
+<figcaption><b>新鮮度看 p95，不看單條缺口。</b>每條變更各有各的滯後；單條只是一個樣本，p95 要按多條事件的滯後分佈統計（豎條為示意條數），均值會掩蓋長尾。刪除與撤權另算：寫 tombstone、查詢按狀態過濾、定期對賬清孤兒塊。</figcaption>
 </figure>
+
+<section class="qviz" data-kind="retrieval" data-q="t2q10" aria-labelledby="qviz-t2q10">
+<h2 id="qviz-t2q10" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼刪除比新增難做好？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">新增有事件可依，刪除常常沒事件，且軟刪不物理移除、快取與摘要裡還留著副本。只能靠 tombstone 加定期對賬，沒有別的銀彈。</p></div></details></li><li><p class="iv-follow-q"><strong>塊級雜湊怎麼算才有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">對規範化後的塊文字連同麵包屑一起雜湊。父文件變了但塊文字沒變就不用重嵌，能省掉大部分計算，也避免無意義地重新整理版本號觸發快取失效。</p></div></details></li><li><p class="iv-follow-q"><strong>近即時的視窗期怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">寫入帶版本號與生效時間，查詢按版本過濾；或用雙索引切換，新索引追平後再切流量。這樣能避免新舊混讀，也便於回滾到上一個可用版本。</p></div></details></li></ol></section>
 
@@ -140,6 +130,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

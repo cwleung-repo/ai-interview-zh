@@ -8,8 +8,9 @@
 <meta name="description" content="为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS、网络。时间花在哪里？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS、网络。时间花在哪里？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模态语音与音频 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS、网络。时间花在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "实时语音的延迟预算通常按端到端 800 ms–1.2 s 设计：VAD 100–200 ms、ASR 150–300 ms（流式部分结果）、LLM 首 token 200–400 ms、TTS 首包 100–200 ms、网络往返 50–150 ms。时间主要花在 LLM 首 token 和 TTS 首包上，所以要做流式与预合成。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>800 ms 的语音延迟预算。</b>按 endpointing 200、上行 50、ASR 100、LLM 首 token 300、TTS 首包 100、下行 50 拆解；体感由首 token 与首包决定，p95 与弱网要另算，不能拿均值当 SLA。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="latency" data-q="t7q2" aria-labelledby="qviz-t7q2">
+<h2 id="qviz-t7q2" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改网络、ASR、LLM、TTS，看语音延迟预算。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 TTS 首包比总时长更重要？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用户判断有没有回应只看第一声；首包慢会被感知为系统没反应，而总时长偏长只是语速问题，体感差异小得多，所以首包延迟要单独做 SLA。</p></div></details></li><li><p class="iv-follow-q"><strong>流式 ASR 提前触发 LLM 有什么风险？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">部分结果可能被后续修正，导致答错或重复；要用稳定度阈值与可回滚的生成策略，并在最终转写到达后做校正，阈值设低会频繁误触发，设高又失去提前量。</p></div></details></li><li><p class="iv-follow-q"><strong>p95 超标但平均值达标，怎么排查？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按段打点找长尾：VAD 误判、ASR 重试、LLM 排队与 TTS 合成排队都可能是尖刺来源；再看 GC 与网络抖动，别只盯模型推理；按租户分桶还能发现个别租户的长尾问题。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

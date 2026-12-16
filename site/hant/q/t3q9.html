@@ -8,8 +8,9 @@
 <meta name="description" content="在生產系統中，如何讓 agent 的動作可逆，或至少可審計？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生產系統中，如何讓 agent 的動作可逆，或至少可審計？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生產系統中，如何讓 agent 的動作可逆，或至少可審計？", "acceptedAnswer": {"@type": "Answer", "text": "把動作分成可逆與不可逆：查詢、草稿、預演可自由執行；寫入、支付、刪除必須先落“意圖記錄”（誰、要做什麼、引數、依據），執行後寫“結果記錄”，並支援撤銷（軟刪、補償事務、版本回滾）。審計日誌要不可篡改、可追溯到具體模型版本與提示。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>可逆與不可逆動作的時間線。</b>動作先按可逆性分軌：讀、草稿、預演這類可逆動作免審批，從 prepare 直接跳到 commit；寫入、支付、刪除、對外傳送屬於不可逆，必須走 prepare（計劃、影響面、真預演 diff）→ 人工批准 → commit（冪等鍵落庫）→ 撤銷/補償（軟刪、版本回滾、補償事務、刪除留寬限期）。每個階段都落審計記錄，掛在同一條 trace 上：發起人、模型與提示版本、工具、引數、影響物件、diff、批准人、最終結果；日誌防篡改、按時間可檢索，並與業務系統對賬。缺了模型與提示版本，出事無法復現是哪一版行為；補償本身也會失敗，要有狀態機和人工兜底。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="agent" data-q="t3q9" aria-labelledby="qviz-t3q9">
+<h2 id="qviz-t3q9" class="iv-label">互動演示</h2>
+<p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>補償事務為什麼比回滾難？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">外部系統沒有統一事務邊界，只能發反向操作，而反向操作本身也可能失敗。需要狀態機、重試和人工兜底，並提前定義哪些動作根本無法補償。</p></div></details></li><li><p class="iv-follow-q"><strong>審計日誌最少記哪些欄位？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">發起人、模型與提示版本、工具與引數、影響物件與 diff、批准記錄、執行結果和時間。缺一項都難以復現，尤其是模型版本與提示版本，它們直接決定了行為差異。</p></div></details></li><li><p class="iv-follow-q"><strong>dry-run 怎麼做才有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">呼叫真實的校驗或預演介面、或在影子環境執行，輸出結構化 diff。讓模型口頭描述影響面等於沒有驗證，它只會複述計劃裡的假設。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

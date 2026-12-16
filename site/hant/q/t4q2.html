@@ -8,8 +8,9 @@
 <meta name="description" content="解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。", "acceptedAnswer": {"@type": "Answer", "text": "GRPO 對同一個 prompt 取樣一組（G 個）回答，用組內獎勵的均值/標準差做歸一化得到優勢，從而去掉價值網路。省掉一個與策略同規模的模型，視訊記憶體和訓練穩定性都大幅改善，適合可驗證獎勵（對錯、透過率）的大規模 RL。"}}]}</script></head>
@@ -60,6 +61,15 @@ L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre></div></details>
 <figcaption><b>GRPO 的組內歸一化。</b>同一題取樣 G 個答案，用 Â_i=(r_i−mean)/std 做組內歸一化；去掉 critic 就少一個與策略同規模的價值網路，代價是 rollout 更貴。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="grpo" data-q="t4q2" aria-labelledby="qviz-t4q2">
+<h2 id="qviz-t4q2" class="iv-label">互動演示</h2>
+<p class="qviz-sub">重取樣一組回答，看組均值、std 與優勢。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GRPO 為什麼可以不要 critic？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">同一 prompt 的多條取樣天然構成一組；組均值是期望回報的蒙特卡洛估計，作為只依賴當前 prompt 的 baseline，組內標準差另行估計方差尺度，比學一個價值函式更省也更穩。</p></div></details></li><li><p class="iv-follow-q"><strong>一組全答對時怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">標準差為零時優勢全為零，這條樣本對梯度沒有貢獻，等於白採。做法是提高題目難度、按透過率篩題，或改成動態取樣直到組內出現分化。</p></div></details></li><li><p class="iv-follow-q"><strong>GRPO 和 PPO 的裁剪有什麼不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">目標形式相同，都是比率裁剪；差別在優勢來源與尺度。GRPO 的優勢是組內相對、量級更小更穩，PPO 的優勢來自 critic 與 GAE，尺度隨價值估計漂移。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -96,6 +106,7 @@ L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

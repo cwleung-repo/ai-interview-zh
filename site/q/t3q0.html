@@ -8,8 +8,9 @@
 <meta name="description" content="解释 ReAct 模式，以及相比单纯的思维链(chain-of-thought)它解决了什么。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释 ReAct 模式，以及相比单纯的思维链(chain-of-thought)它解决了什么。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释 ReAct 模式，以及相比单纯的思维链(chain-of-thought)它解决了什么。", "acceptedAnswer": {"@type": "Answer", "text": "ReAct 把“思考”和“行动”交替起来：模型输出 Thought → Action（调工具）→ Observation，再继续推理。相比纯 CoT，它能获取外部事实、校验中间结果，把只靠参数记忆的推理变成有证据的推理。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>ReAct 的三拍循环。</b>思考 → 行动 → 观察，观察回填后改写下一步推理。循环的每一拍都改变下一步：模型写计划与假设，选工具给参数，宿主执行后把结果作为观察回填。与一次性写完整段长思考再回答的 CoT 不同，中间结论可被外部数据推翻，也因此每一步可审计；代价是延迟、失败面与观察累积。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="agent" data-q="t3q0" aria-labelledby="qviz-t3q0">
+<h2 id="qviz-t3q0" class="iv-label">交互演示</h2>
+<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>ReAct 一定比 CoT 好吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">需要外部事实或计算时更好，因为中间结论可被数据推翻。纯推理题上工具无用，反而增加延迟和出错面，直接回答或 CoT 更合适。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么观察要裁剪？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">长返回挤占窗口、稀释指令，噪声还会被当成证据。只回传关键字段加摘要，原始内容留指针按需回读，既省上下文又不丢可追溯性，模型也更容易抓住重点。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么防止不收敛？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">设步数上限、检测重复的工具加参数组合、要求每步声明推进了哪个子目标，并定义显式的结束动作。停滞时换策略或升级人工，而不是继续加轮数。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

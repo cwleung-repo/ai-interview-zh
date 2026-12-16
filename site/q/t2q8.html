@@ -8,8 +8,9 @@
 <meta name="description" content="比较 HNSW、IVF-PQ 与扁平(flat)索引。如何选择？recall@k 会带来多少延迟代价？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比较 HNSW、IVF-PQ 与扁平(flat)索引。如何选择？recall@k 会带来多少延迟代价？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比较 HNSW、IVF-PQ 与扁平(flat)索引。如何选择？recall@k 会带来多少延迟代价？", "acceptedAnswer": {"@type": "Answer", "text": "Flat 是精确暴力检索，recall 最高、延迟随 N 线性；HNSW 是图索引，高 recall、低延迟、内存占用大；IVF-PQ 先聚类再量化，内存最省、适合十亿级，但 recall 最低、需要调 nprobe。选型看数据规模、内存预算和 recall 要求。"}}]}</script></head>
@@ -60,6 +61,15 @@ IVF-PQ: nlist 个簇，查 nprobe 个簇</code></pre></div></details>
 <figcaption><b>三种索引的几何与代价。</b>Flat 全量算距离，精确但延迟随 N 线性；HNSW 用多层图换速度，M、efConstruction、efSearch 控制召回；IVF-PQ 用聚类和量化省内存，nprobe 调小就掉召回。先建 Flat 基线，再按 recall@k 目标选近似索引。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="retrieval" data-q="t2q8" aria-labelledby="qviz-t2q8">
+<h2 id="qviz-t2q8" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改 top-k 与混合检索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>HNSW 删除向量会怎样？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">多数实现只做标记删除，图结构不回退。长期删除会让内存和召回一起退化，因为遍历时会经过大量已删节点，需要定期重建或压实才能恢复。</p></div></details></li><li><p class="iv-follow-q"><strong>带过滤的查询为什么变慢？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">过滤后候选稀疏，图遍历要更多跳才凑够 efSearch。常见做法是分区索引，或先过滤再做小规模暴力检索，别在图上硬碰，那样延迟会失控。</p></div></details></li><li><p class="iv-follow-q"><strong>recall 要推到多高？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">取决于下游：有重排可以放宽，直接拿去生成要更高。用端到端评估定，而不是只看索引指标，因为重排能补回一部分召回损失，而错答补不回来。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -96,6 +106,7 @@ IVF-PQ: nlist 个簇，查 nprobe 个簇</code></pre></div></details>
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

@@ -8,8 +8,9 @@
 <meta name="description" content="agent 如何決定是呼叫工具還是用自己的知識回答？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "agent 如何決定是呼叫工具還是用自己的知識回答？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "agent 如何決定是呼叫工具還是用自己的知識回答？", "acceptedAnswer": {"@type": "Answer", "text": "靠提示與訓練共同決定：系統提示裡寫清“涉及即時/私有/精確資料必須查工具，常識和寫作可直接回答”；工具描述寫清適用條件；再用少量示例和評估集調優。模型本質上是在權衡“引數記憶的置信度”與“呼叫成本”，所以要讓不呼叫的代價可見（例如要求引用）。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>查工具還是直接答。</b>按時效、私有、精確三分；規則寫死在提示裡，不靠臨場感覺。判據是答案的性質，不是問題難度：價格、庫存、訂單、條款編號必須查；常識與寫作可直接答。硬規則加反向清單，工具描述寫清適用與不適用；評估分開統計過度呼叫與漏呼叫。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="retrieval" data-q="t3q7" aria-labelledby="qviz-t3q7">
+<h2 id="qviz-t3q7" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>過度呼叫工具怎麼壓？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">明確可直答的型別、複用已檢索結果、把呼叫成本寫進提示，並在評估集上單獨盯過度呼叫率。只壓總延遲會誤傷必要的檢索，得不償失。</p></div></details></li><li><p class="iv-follow-q"><strong>漏呼叫怎麼修？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">加硬規則與觸發詞、要求引用來源，對時效和私有資料強制先檢索。模糊邊界用 few-shot 固定下來，比反覆改措辭有效，也更可迴歸。</p></div></details></li><li><p class="iv-follow-q"><strong>同一問題有時調有時不調怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">說明判據模糊，模型在邊界上游移。把判據寫成可執行清單，並用一致的示例固定邊界案例，讓同一輸入穩定走同一條路徑，行為才可測。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

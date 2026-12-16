@@ -8,8 +8,9 @@
 <meta name="description" content="為面向消費者的助手設計護欄。輸入過濾、輸出過濾，還是兩者都用？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為面向消費者的助手設計護欄。輸入過濾、輸出過濾，還是兩者都用？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為面向消費者的助手設計護欄。輸入過濾、輸出過濾，還是兩者都用？", "acceptedAnswer": {"@type": "Answer", "text": "兩者都要，但職責不同：輸入過濾攔已知攻擊與高風險意圖（成本低、可攔截明顯越權），輸出過濾攔實際生成的違規內容與洩露（最後一道閘）。再疊加策略模型、工具權限控制與人工升級，才是完整護欄。"}}]}</script></head>
@@ -68,6 +69,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>護欄的兩側閘門。</b>輸入過濾攔已知攻擊與高風險意圖，輸出過濾攔實際生成的違規內容和洩露；再疊加策略模型、工具權限和人工升級，閾值同時看誤拒率與漏放率。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="guard" data-q="t6q3" aria-labelledby="qviz-t6q3">
+<h2 id="qviz-t6q3" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改層數與單層攔截率，看組合漏過率。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>流式輸出怎麼做輸出過濾？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按句或固定視窗增量判定，命中即截斷並替換為安全話術，同時清空已傳送緩衝；不能等全文，否則使用者已經看到違規字首，撤回也來不及。</p></div></details></li><li><p class="iv-follow-q"><strong>誤拒率和漏放率怎麼權衡？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先按危害定漏放的硬上限，再在滿足上限的閾值區間裡選誤拒最低的點；高風險場景可加人工複核，把誤拒成本轉移到流程而不是模型。</p></div></details></li><li><p class="iv-follow-q"><strong>護欄會不會讓模型變得沒用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會，如果只在輸入側加硬規則。做法是把策略放在輸出側與工具權限上，讓正常請求儘量走通，邊界案例走升級流程而不是硬拒，否則使用者會用腳投票。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -104,6 +114,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

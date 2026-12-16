@@ -8,8 +8,9 @@
 <meta name="description" content="多 agent 編排是如何工作的？它在什麼時候會崩潰？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "多 agent 編排是如何工作的？它在什麼時候會崩潰？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "多 agent 編排是如何工作的？它在什麼時候會崩潰？", "acceptedAnswer": {"@type": "Answer", "text": "多 agent 通常是一個 orchestrator 拆任務、若干 worker 並行/序列執行、再彙總。它在任務可清晰分解、子任務相互獨立、且單 agent 上下文裝不下時有效；在需要緊密共享狀態、強一致性、或子任務高度耦合時會崩——通訊開銷和錯誤傳播會吃掉收益。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>多 agent 的任務樹。</b>契約清晰的子任務才值得拆；彙總要按契約校驗。多 agent 成立的前提是子任務有明確的輸入輸出契約、彼此不依賴隱式狀態。orchestrator 拆分、分派、彙總，控制清晰但它是單點；通訊與重複讀上下文推高成本，早期錯誤會被下游當事實放大。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="agent" data-q="t3q5" aria-labelledby="qviz-t3q5">
+<h2 id="qviz-t3q5" class="iv-label">互動演示</h2>
+<p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>supervisor 和 handoff 差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">supervisor 保留中心控制並負責彙總，鏈路可觀測；handoff 把控制權整體移交，原 agent 退出，出錯後很難回溯是誰做的決定。</p></div></details></li><li><p class="iv-follow-q"><strong>多 agent 的成本怎麼估？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">近似 agent 數乘單 agent 輪數乘上下文長度，彙總輪還要重讀全部結果。上下文重複是最主要的浪費，也是延遲的主要來源。</p></div></details></li><li><p class="iv-follow-q"><strong>什麼時候單 agent 更合適？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">任務耦合、需要共享隱式狀態、或延遲敏感時。拆分只會增加上下文搬運和同步成本，收益卻要等子任務真正獨立之後才出現，先跑單 agent 基線再判斷。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

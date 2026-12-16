@@ -8,8 +8,9 @@
 <meta name="description" content="長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)問題是什麼？如何緩解？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "長上下文中的\"中間遺忘\"(lost-in-the-middle)問題是什麼？如何緩解？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "長上下文中的\"中間遺忘\"(lost-in-the-middle)問題是什麼？如何緩解？", "acceptedAnswer": {"@type": "Answer", "text": "長上下文模型對開頭和結尾的資訊召回好，對中間段落明顯變差，呈 U 形曲線，這就是 lost-in-the-middle。緩解靠把關鍵資訊放在首尾、先檢索重排再截斷、以及針對長上下文做訓練和位置魯棒性評估。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>Lost in the middle。</b>同一段長上下文裡，開頭和結尾的資訊召回好、中間段落明顯變差，呈 U 形；成因與訓練資料的位置分佈、注意力衰減和長距離位置解析度下降有關。緩解靠關鍵資訊放首尾、檢索重排後截斷，並按位置分桶評估。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="attention" data-q="t0q12" aria-labelledby="qviz-t0q12">
+<h2 id="qviz-t0q12" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改序列長度、溫度和因果掩碼，看權重矩陣如何重分配。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>把關鍵文件放最後為什麼有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模型對末尾內容有近因偏好，且末尾離生成位置最近，注意力與位置編碼的路程都最短；但指令也容易被最後的長文件淹沒，需要分段或重複指令。</p></div></details></li><li><p class="iv-follow-q"><strong>RAG 裡怎麼避免中間丟失？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先重排再截斷，只保留 top 幾篇；按相關性而非時間排序；給每段編號並要求引用；必要時分段摘要再彙總，而不是把全部原文塞進去。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 needle 測試不足以說明長上下文能力？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它只要求定位一句顯式事實，不涉及多文件整合、指代消解和干擾項排除；模型可以靠區域性匹配透過，卻在需要跨段推理時失敗，真實任務恰恰需要後者。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

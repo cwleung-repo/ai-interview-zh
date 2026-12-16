@@ -8,8 +8,9 @@
 <meta name="description" content="設計一個 LLM-as-judge 評估。它有哪些已知偏差？如何校正？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個 LLM-as-judge 評估。它有哪些已知偏差？如何校正？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個 LLM-as-judge 評估。它有哪些已知偏差？如何校正？", "acceptedAnswer": {"@type": "Answer", "text": "LLM-as-judge 是用強模型按評分標準給輸出打分或做 pairwise 比較。已知偏差：位置偏置、長度偏置、自我偏好（偏好同族模型）、格式/諂媚偏置、以及標準模糊導致的方差。校正靠交換位置、長度歸一、多評委整合、給出細粒度 rubric 與參考答案、並用人工標註校準。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>judge 偏差與校正對照。</b>judge 分數不是真值。位置偏置用交換 A/B 取均值校正，長度偏置用長度分層比較，自我偏好用跨家族評委整合；上線前用人工標註算一致率或 Cohen's kappa，空答案、截斷和被評文字里的指令都要單獨測。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="eval" data-q="t5q0" aria-labelledby="qviz-t5q0">
+<h2 id="qviz-t5q0" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼評委會有自我偏好？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">評委在預訓練與對齊中見到的同族輸出更多，措辭與結構更「順眼」，於是把熟悉度誤當成品質。用不同家族的評委整合，或在 rubric 裡明確風格中性，能削掉一部分。</p></div></details></li><li><p class="iv-follow-q"><strong>pairwise 的結果怎麼彙總？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用 Bradley-Terry 或 Elo 把兩兩勝負擬合成全域性排名，並給出置信區間；樣本少時排名不穩，需要保證每條對比被多次、換位地評。</p></div></details></li><li><p class="iv-follow-q"><strong>評委能不能替代人工評估？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能作為唯一依據。它能做高通量篩選與迴歸告警，但標準模糊、主觀維度以及對抗性輸出上仍需人工抽檢與仲裁，那正是評委最不可靠的地方。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

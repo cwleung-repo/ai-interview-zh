@@ -8,8 +8,9 @@
 <meta name="description" content="為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)審批。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)審批。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)審批。", "acceptedAnswer": {"@type": "Answer", "text": "人工審批要設計成“有足夠上下文的一次決策”：展示待執行動作、影響範圍、依據與風險，給出批准/拒絕/修改三個選項，超時預設拒絕；審批結果回寫為結構化事件，agent 繼續或終止。高風險動作強制審批，低風險可抽樣審批。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>人在環路審批門。</b>prepare 出計劃與 diff，批准後才 commit；超時按拒絕處理。不可逆動作走 prepare 與 commit 兩段，prepare 要真的預演並給出影響面與 diff。批准、拒絕、修改三選一，修改可改引數重跑；超時必須預設拒絕，結果以結構化事件回寫，agent 不用猜。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="agent" data-q="t3q10" aria-labelledby="qviz-t3q10">
+<h2 id="qviz-t3q10" class="iv-label">互動演示</h2>
+<p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼超時要預設拒絕？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">預設透過會把無人處理變成授權，風險直接落地。拒絕是安全側，代價只是重跑一次，而誤放行的代價可能是不可逆的外部影響，事後無法撤回。</p></div></details></li><li><p class="iv-follow-q"><strong>審批人疲勞怎麼緩解？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按風險分級、低風險改事後抽樣審計、批次聚合展示。全量彈窗必然導致無腦透過，那等於把審批變成了延遲，而不是真正的控制點，流程也就形同虛設。</p></div></details></li><li><p class="iv-follow-q"><strong>批次動作怎麼審批？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按批次展示聚合影響與上限，支援部分批准與展開逐條 diff，批次間可暫停。避免整批蓋章，也避免把一個高風險條目埋在幾十條裡。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

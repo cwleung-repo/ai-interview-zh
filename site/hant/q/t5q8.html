@@ -8,8 +8,9 @@
 <meta name="description" content="設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？", "acceptedAnswer": {"@type": "Answer", "text": "線上評估記錄：每次請求的輸入、檢索結果、輸出、引用、延遲、token 成本、使用者回饋（點贊/點踩/改寫/追問）；按流量分層取樣做人工或 LLM 評審；A/B 以會話為單位分流，主指標是任務成功率，護欄指標是延遲、成本、安全違規率。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>線上 A/B 分流。</b>同一會話的請求按雜湊固定落到 A 或 B，使用者不會在兩版之間跳變。每次請求記錄輸入、檢索結果、輸出、引用、延遲、token 成本與使用者回饋；主指標是任務成功率（兩根長度表的差），延遲、成本與安全違規率只作護欄——護欄夾住上限，觸頂就叫停。開跑前按 σ²/δ² 先算每組樣本量（n≈16σ²/δ²），再按周內波動留餘量。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="eval" data-q="t5q8" aria-labelledby="qviz-t5q8">
+<h2 id="qviz-t5q8" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不能按請求隨機分流？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">同一使用者會在兩版間反覆橫跳，體驗不一致，會話上下文也被截斷；這時指標反映的是混合體驗，無法歸因到某一版。分流日誌要能驗證各組比例與使用者數是否接近。</p></div></details></li><li><p class="iv-follow-q"><strong>中途看到顯著能停嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能隨意停。反覆 peek 會大幅提高假陽性率；要麼預先固定樣本量，要麼用序貫檢驗方法並提前宣告停止規則。樣本量不夠時，顯著性只是噪聲的形狀。</p></div></details></li><li><p class="iv-follow-q"><strong>隱式訊號怎麼用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">改寫、追問、複製、放棄等行為是弱訊號，需要按會話聚合、與基線對比並做因果校正；單獨使用容易把「問題難」誤判成「回答差」。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

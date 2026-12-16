@@ -8,8 +8,9 @@
 <meta name="description" content="如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇？什麼時候兩者都需要？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇？什麼時候兩者都需要？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇？什麼時候兩者都需要？", "acceptedAnswer": {"@type": "Answer", "text": "BM25 擅長精確詞、型號、錯誤碼、人名，稠密檢索擅長同義改寫和自然語言問法。技術文件、程式碼、客服工單這類“專有名詞多 + 問法多樣”的語料兩者都要，用 hybrid（RRF 或加權融合）再加重排序。"}}]}</script></head>
@@ -55,19 +56,36 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">圖示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="混合檢索：稀疏 BM25 與稠密向量兩路召回，在融合層合併"><title>兩路召回，一路融合</title>
-<text x="8" y="22" class="ink" font-size="16" font-weight="700">稀疏與稠密，各補各的短板</text>
-<rect x="14" y="52" width="76" height="28" class="box"/><text x="22" y="71" class="ink" font-size="14">query</text>
-<line x1="90" y1="66" x2="128" y2="58" class="line"/><line x1="90" y1="66" x2="128" y2="150" class="line"/>
-<rect x="128" y="40" width="120" height="36" class="box"/><text x="136" y="63" class="ink" font-size="14">BM25 精確詞</text>
-<rect x="128" y="132" width="120" height="36" class="box"/><text x="136" y="155" class="ink" font-size="14">向量 語義近</text>
-<line x1="248" y1="58" x2="290" y2="100" class="line"/><line x1="248" y1="150" x2="290" y2="108" class="line"/>
-<rect x="290" y="84" width="94" height="46" class="accent"/><text x="298" y="104" class="ink" font-size="14">RRF 融合</text><text x="298" y="122" class="mute" font-size="14">各取前 k</text>
-<text x="8" y="210" class="mute" font-size="14">詞面命中補語義漂移，語義補同義改寫</text>
-<text x="8" y="234" class="red" font-size="14">兩路都錯時，融合救不了</text>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="混合檢索：query 分兩路各取前 k，BM25 與稠密向量各召回一份名次表，帶箭頭匯入 RRF 融合；兩路都漏的文件在融合入口是空槽，融合補不回召回">
+<title>各補短板，RRF 只重排</title>
+<text x="16" y="22" class="ink" font-size="16" font-weight="700">各補短板，RRF 只重排</text>
+<rect x="16" y="104" width="64" height="28" class="box"/>
+<text x="24" y="123" class="ink" font-size="14">query</text>
+<line x1="80" y1="114" x2="99.7" y2="82.8" class="line"/><polygon points="104.0,76.0 102.4,84.5 97.0,81.1" class="ink"/><line x1="80" y1="122" x2="99.7" y2="153.2" class="line"/><polygon points="104.0,160.0 97.0,154.9 102.4,151.5" class="ink"/>
+<rect x="108" y="44" width="124" height="44" class="box"/>
+<text x="116" y="63" class="ink" font-size="14">BM25 精確詞</text>
+<text x="116" y="80" class="mute" font-size="14">各取前 k</text>
+<rect x="108" y="144" width="124" height="44" class="box"/>
+<text x="116" y="163" class="ink" font-size="14">向量 語義近</text>
+<text x="116" y="180" class="mute" font-size="14">各取前 k</text>
+<line x1="232" y1="72" x2="281.5" y2="107.4" class="line"/><polygon points="288.0,112.0 279.6,110.0 283.4,104.7" class="ink"/><line x1="232" y1="160" x2="280.5" y2="142.7" class="line"/><polygon points="288.0,140.0 281.5,145.7 279.4,139.7" class="ink"/>
+<rect x="292" y="92" width="92" height="76" class="accent"/>
+<text x="300" y="133" class="ink" font-size="14">RRF 融合</text>
+<rect x="300" y="36" width="56" height="28" class="dash"/>
+<text x="328" y="55" class="red" font-size="14" text-anchor="middle">漏召回</text>
+<line x1="328" y1="64" x2="328.0" y2="80.0" class="dash"/><polygon points="328.0,88.0 324.8,80.0 331.2,80.0" class="ink"/>
 </svg></div>
-<figcaption><b>BM25 與稠密雙路，RRF 融合。</b>稀疏 BM25 與稠密向量各自前 k 召回，再用 RRF 融合；詞面補語義漂移，語義補同義改寫，兩路都錯時融合救不了。</figcaption>
+<figcaption><b>各補短板，RRF 只重排。</b>兩路各自前 k 召回後按名次倒數求和融合；RRF 只重排已有候選，兩路都漏的文件在融合入口是空槽，補不回召回。詞面補語義漂移，語義補同義改寫。</figcaption>
 </figure>
+
+<section class="qviz" data-kind="retrieval" data-q="t2q1" aria-labelledby="qviz-t2q1">
+<h2 id="qviz-t2q1" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>RRF 裡的 k 起什麼作用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它是平滑常數，壓低頭部名次的相對優勢，讓多路都排進前列的文件得分更高。取值偏大時融合更平緩，偏小則更看重單路的第一名，常用幾十量級。</p></div></details></li><li><p class="iv-follow-q"><strong>只用稠密檢索為什麼會漏型號？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">內部型號在預訓練語料裡罕見，會被切成無意義的子詞，向量缺乏區分度。稀疏側靠精確詞頻反而能直接命中，所以這類 query 不能只靠稠密。</p></div></details></li><li><p class="iv-follow-q"><strong>加權融合什麼時候值得用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">有足夠標註、兩路分數分佈穩定、且能定期迴歸時才值得。否則權重一換領域就偏，RRF 那種零調參的方式在多數團隊更省心，也更容易解釋。</p></div></details></li></ol></section>
 
@@ -105,6 +123,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

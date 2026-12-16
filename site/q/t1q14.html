@@ -8,8 +8,9 @@
 <meta name="description" content="解释预填充/解码分离(prefill/decode disaggregation)式服务，以及它何时才划算。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释预填充/解码分离(prefill/decode disaggregation)式服务，以及它何时才划算。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释预填充/解码分离(prefill/decode disaggregation)式服务，以及它何时才划算。", "acceptedAnswer": {"@type": "Answer", "text": "P/D 分离把 prefill 和 decode 放到不同 GPU 池：prefill 池吃算力、decode 池吃带宽，KV 通过 NVLink/IB 传输。它在两类阶段资源需求差异大、且流量规模足够大时才划算；短 prompt 或小集群下，传输开销会吃掉收益。"}}]}</script></head>
@@ -90,6 +91,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>两个池，各自最优。</b>prefill 池吃算力、decode 池吃带宽，KV 经 NVLink/IB 从前者传到后者；只有长 prompt、长输出、稳定高负载且互联足够快时，分离才划算。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="serving_latency" data-q="t1q14" aria-labelledby="qviz-t1q14">
+<h2 id="qviz-t1q14" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>P/D 分离的收益从哪来？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">两类负载各自按最优并行与 batch 配置扩容，不再互相拖累；decode 池还可以用更激进的量化和更小的 batch 换低延迟。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么短 prompt 不适合分离？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">prefill 本身只占很小一部分时间，KV 传输的固定开销和额外一跳延迟占比过高，收益抵不过复杂度，小规模集群尤其如此。</p></div></details></li><li><p class="iv-follow-q"><strong>KV 传输怎么和计算重叠？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按层流水：prefill 算完一层就把该层 KV 发给 decode，decode 侧开始接收并准备；整段算完再传会让传输时间完全暴露。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -126,6 +136,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

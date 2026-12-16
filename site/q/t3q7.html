@@ -8,8 +8,9 @@
 <meta name="description" content="agent 如何决定是调用工具还是用自己的知识回答？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "agent 如何决定是调用工具还是用自己的知识回答？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "agent 如何决定是调用工具还是用自己的知识回答？", "acceptedAnswer": {"@type": "Answer", "text": "靠提示与训练共同决定：系统提示里写清“涉及实时/私有/精确数据必须查工具，常识和写作可直接回答”；工具描述写清适用条件；再用少量示例和评估集调优。模型本质上是在权衡“参数记忆的置信度”与“调用成本”，所以要让不调用的代价可见（例如要求引用）。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>查工具还是直接答。</b>按时效、私有、精确三分；规则写死在提示里，不靠临场感觉。判据是答案的性质，不是问题难度：价格、库存、订单、条款编号必须查；常识与写作可直接答。硬规则加反向清单，工具描述写清适用与不适用；评估分开统计过度调用与漏调用。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="retrieval" data-q="t3q7" aria-labelledby="qviz-t3q7">
+<h2 id="qviz-t3q7" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改 top-k 与混合检索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>过度调用工具怎么压？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">明确可直答的类型、复用已检索结果、把调用成本写进提示，并在评估集上单独盯过度调用率。只压总延迟会误伤必要的检索，得不偿失。</p></div></details></li><li><p class="iv-follow-q"><strong>漏调用怎么修？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">加硬规则与触发词、要求引用来源，对时效和私有数据强制先检索。模糊边界用 few-shot 固定下来，比反复改措辞有效，也更可回归。</p></div></details></li><li><p class="iv-follow-q"><strong>同一问题有时调有时不调怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">说明判据模糊，模型在边界上游移。把判据写成可执行清单，并用一致的示例固定边界案例，让同一输入稳定走同一条路径，行为才可测。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

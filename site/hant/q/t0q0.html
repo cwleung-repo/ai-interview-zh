@@ -8,8 +8,9 @@
 <meta name="description" content="解釋縮放點積注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 縮放因子的作用。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋縮放點積注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 縮放因子的作用。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋縮放點積注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 縮放因子的作用。", "acceptedAnswer": {"@type": "Answer", "text": "注意力就是 softmax(QKᵀ/√d_k)·V：先算每個 query 與所有 key 的相似度，歸一化成權重，再對 value 加權求和。除以 √d_k 是把點積的方差拉回 1，防止 softmax 進入飽和區、梯度消失。"}}]}</script></head>
@@ -61,6 +62,15 @@ d_k=128 時未縮放 logits 標準差 ≈ 11.3</code></pre></div></details>
 <figcaption><b>縮放點積注意力。</b>每個 query 行和所有 key 列做點積得到打分矩陣，除以 √d_k 把點積方差拉回 1；softmax 後每行變成一組權重，對 V 加權求和。上三角是未來 token，由因果 mask 壓掉。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="attention" data-q="t0q0" aria-labelledby="qviz-t0q0">
+<h2 id="qviz-t0q0" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改序列長度、溫度和因果掩碼，看權重矩陣如何重分配。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 softmax 前要先減行最大值？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">exp 在正數區間增長極快，logits 稍大就會溢位成 inf；減去行最大值後最大指數為 0，權重不變但數值穩定，這就是 log-sum-exp 技巧。</p></div></details></li><li><p class="iv-follow-q"><strong>注意力權重可以為負嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不能。softmax 輸出非負且和為 1，注意力是凸組合；要抑制某處資訊時，模型只能把權重壓到接近 0，而不能取負值去相減。</p></div></details></li><li><p class="iv-follow-q"><strong>head_dim 加倍、頭數減半，表達能力會變嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">總維度不變時，頭數減少讓並行視角變少但每個頭覆蓋更寬的子空間；同時 logits 方差隨 head_dim 增大，縮放必須同步調整，否則 softmax 更早飽和。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -97,6 +107,7 @@ d_k=128 時未縮放 logits 標準差 ≈ 11.3</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

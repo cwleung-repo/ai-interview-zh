@@ -8,8 +8,9 @@
 <meta name="description" content="在嵌入上實現餘弦相似度檢索，然後解釋為什麼你最終不會直接上線它。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在嵌入上實現餘弦相似度檢索，然後解釋為什麼你最終不會直接上線它。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在嵌入上實現餘弦相似度檢索，然後解釋為什麼你最終不會直接上線它。", "acceptedAnswer": {"@type": "Answer", "text": "餘弦相似度就是歸一化點積，排序取 top-k。但它不該直接上線，因為：O(N·d) 暴力掃描撐不住規模、未歸一化/維度不同會失真、以及語義相似不等於任務相關（需要 rerank 與業務過濾）。所以生產用 ANN 索引 + hybrid + rerank。"}}]}</script></head>
@@ -60,6 +61,15 @@ topk = sims.topk(k, dim=-1).indices</code></pre></div></details>
 <figcaption><b>餘弦只是召回的一路。</b>餘弦相似度只看夾角不看長度：q 和 d 先歸一化，cosθ 就退化成點積 q·d，對全庫算完分數再取 top-k，就是向量召回。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="retrieval" data-q="t9q10" aria-labelledby="qviz-t9q10">
+<h2 id="qviz-t9q10" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>歸一化之後為什麼可以直接用點積？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">cosine 的定義就是點積除以兩個模長，先歸一化把模長變成 1，點積就等於餘弦值，也省掉每對的除法與開方，批次時可直接矩陣乘。</p></div></details></li><li><p class="iv-follow-q"><strong>HNSW 的召回率為什麼不是 100%？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它是圖上的貪心搜尋，ef 引數控制候選集大小；ef 小則快但可能錯過真近鄰，屬於用召回換延遲。召回率和延遲要一起實測，引數不能憑經驗拍。</p></div></details></li><li><p class="iv-follow-q"><strong>精確詞檢索為什麼不能只靠向量？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">型號、錯誤碼、合同編號在嵌入空間裡幾乎無法區分，且訓練資料裡罕見；關鍵詞倒排對這些 token 才是精確匹配，向量只能當補充。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -96,6 +106,7 @@ topk = sims.topk(k, dim=-1).indices</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

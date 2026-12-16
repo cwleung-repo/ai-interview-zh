@@ -8,8 +8,9 @@
 <meta name="description" content="比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？", "acceptedAnswer": {"@type": "Answer", "text": "Flat 是精確暴力檢索，recall 最高、延遲隨 N 線性；HNSW 是圖索引，高 recall、低延遲、記憶體佔用大；IVF-PQ 先聚類再量化，記憶體最省、適合十億級，但 recall 最低、需要調 nprobe。選型看資料規模、記憶體預算和 recall 要求。"}}]}</script></head>
@@ -60,6 +61,15 @@ IVF-PQ: nlist 個簇，查 nprobe 個簇</code></pre></div></details>
 <figcaption><b>三種索引的幾何與代價。</b>Flat 全量算距離，精確但延遲隨 N 線性；HNSW 用多層圖換速度，M、efConstruction、efSearch 控制召回；IVF-PQ 用聚類和量化省記憶體，nprobe 調小就掉召回。先建 Flat 基線，再按 recall@k 目標選近似索引。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="retrieval" data-q="t2q8" aria-labelledby="qviz-t2q8">
+<h2 id="qviz-t2q8" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>HNSW 刪除向量會怎樣？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">多數實現只做標記刪除，圖結構不回退。長期刪除會讓記憶體和召回一起退化，因為遍歷時會經過大量已刪節點，需要定期重建或壓實才能恢復。</p></div></details></li><li><p class="iv-follow-q"><strong>帶過濾的查詢為什麼變慢？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">過濾後候選稀疏，圖遍歷要更多跳才湊夠 efSearch。常見做法是分割槽索引，或先過濾再做小規模暴力檢索，別在圖上硬碰，那樣延遲會失控。</p></div></details></li><li><p class="iv-follow-q"><strong>recall 要推到多高？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">取決於下游：有重排可以放寬，直接拿去生成要更高。用端到端評估定，而不是隻看索引指標，因為重排能補回一部分召回損失，而錯答補不回來。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -96,6 +106,7 @@ IVF-PQ: nlist 個簇，查 nprobe 個簇</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

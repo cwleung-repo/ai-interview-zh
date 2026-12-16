@@ -8,8 +8,9 @@
 <meta name="description" content="寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。", "acceptedAnswer": {"@type": "Answer", "text": "SSE 解析要維護一個緩衝區：每次 read 追加到 buffer，按 \\n\\n 切出完整事件，剩下的半截留在 buffer；每行按 `field: value` 解析，data 行拼接後用 \\n 連線，遇到空行派發事件。不要假設一次 read 就是一個事件。"}}]}</script></head>
@@ -66,6 +67,15 @@ async for chunk in resp.aiter_text():
 <figcaption><b>半包不出手。</b>網路按任意位元組邊界切塊，一次 read 可能只有半個事件；先把 chunk 追加進 buf，再按空行 \n\n 切完整事件，data 行拼接後才 json.loads。\r\n 要先歸一，[DONE] 單獨判斷，buf 必須有上限。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="complexity" data-q="t9q8" aria-labelledby="qviz-t9q8">
+<h2 id="qviz-t9q8" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 n，對比 n log n 與 n² 的運算元。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不能假設一次 read 就是一個事件？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">TCP 與 gzip 都按位元組切，一個事件可能被拆到多個 chunk，幾個事件也可能擠在一個 chunk，只有緩衝加分隔符匹配可靠。</p></div></details></li><li><p class="iv-follow-q"><strong>多行 data 怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按規範把多行 data 用換行拼成一個字串再解析；JSON 被拆成多行時正是靠這條規則重新組裝。JSON 跨行時逐行解析一定會失敗。</p></div></details></li><li><p class="iv-follow-q"><strong>斷線重連怎麼不丟訊息？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">服務端給每個事件帶 id，客戶端記住最後收到的 id，重連時用 <code>Last-Event-ID</code> 請求續傳，服務端從該 id 之後重放。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -102,6 +112,7 @@ async for chunk in resp.aiter_text():
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

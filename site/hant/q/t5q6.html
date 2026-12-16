@@ -8,8 +8,9 @@
 <meta name="description" content="生產級 LLM 系統需要哪些可觀測性：traces、spans、成本、回饋？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "生產級 LLM 系統需要哪些可觀測性：traces、spans、成本、回饋？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "生產級 LLM 系統需要哪些可觀測性：traces、spans、成本、回饋？", "acceptedAnswer": {"@type": "Answer", "text": "生產可觀測性要覆蓋：請求級 trace（每一步的 prompt、檢索片段、工具呼叫、token 數、耗時、成本）、會話級上下文、品質訊號（使用者回饋、引用點選、重試）、以及系統指標（QPS、錯誤率、GPU 利用率、快取命中）。核心是能把“一次壞回答”完整回放。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>請求級 trace 瀑布。</b>按閘道器、檢索、重排、LLM、後處理分段獨立計時與計費；每段留存 prompt、檢索片段、工具呼叫、token 數、耗時和成本。全量存後設資料，正文按比例取樣並脫敏，才能把一次壞回答完整回放。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="obs" data-q="t5q6" aria-labelledby="qviz-t5q6">
+<h2 id="qviz-t5q6" class="iv-label">互動演示</h2>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼必須記錄檢索結果？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因為多數錯誤回答源於召回缺失或召回了錯誤文件；只存 prompt 與輸出無法區分是模型幻覺還是證據不足，也無法復現同一上下文。</p></div></details></li><li><p class="iv-follow-q"><strong>全量存正文有什麼問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">儲存成本隨流量線性增長，正文還含 PII 與商業機密，合規風險高；通常做法是後設資料全量、正文採樣加密儲存、按保留期自動清理。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼看一條回答是貴還是便宜？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按 span 累加 token 與單價，拆出檢索、重排、生成、評委各自佔比；再按租戶與功能聚合，才能定位是長上下文還是重試導致的成本。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

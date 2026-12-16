@@ -8,8 +8,9 @@
 <meta name="description" content="解释 FlashAttention。它并没有减少 FLOPs，为什么却更快？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释 FlashAttention。它并没有减少 FLOPs，为什么却更快？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释 FlashAttention。它并没有减少 FLOPs，为什么却更快？", "acceptedAnswer": {"@type": "Answer", "text": "FlashAttention 不是近似，而是 IO 感知的精确注意力：把 Q/K/V 分块塞进 SRAM，在线 softmax 累加，从不把 T×T 的注意力矩阵写回 HBM。FLOPs 不变，HBM 读写大幅减少，所以更快、显存降到 O(T)。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>FlashAttention 的 IO 路径。</b>标准注意力把 T×T 的打分矩阵写回 HBM 再读出来，瓶颈是 IO；FlashAttention 把 Q/K/V 分块放进 SRAM，用 running max/sum 做在线 softmax，结果精确等价，FLOPs 不变，显存从 O(T²) 降到 O(T)。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="attention" data-q="t0q4" aria-labelledby="qviz-t0q4">
+<h2 id="qviz-t0q4" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改序列长度、温度和因果掩码，看权重矩阵如何重分配。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>FlashAttention 会改变模型输出吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不改变数学结果，只改变浮点运算顺序，差异在误差范围内；如果观察到明显不同，通常是 mask 或缩放写错了，而不是 kernel 精度差。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么它能把显存降到 O(T)？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因为不再物化 T×T 的分数矩阵，只保留每行的最大值与求和，以及输出本身；中间块算完就丢，显存随序列线性增长，这正是长上下文训练能落地的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>decode 阶段怎么用类似思路？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">decode 只有一行 query，序列维的 tile 失效，要把 KV 切成多段并行计算再归约；这类实现常叫 FlashDecoding，用更多并行把 GPU 填满。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

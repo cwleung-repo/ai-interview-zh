@@ -8,8 +8,9 @@
 <meta name="description" content="從零實現 BPE 的訓練與編碼。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "從零實現 BPE 的訓練與編碼。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "從零實現 BPE 的訓練與編碼。", "acceptedAnswer": {"@type": "Answer", "text": "訓練：統計相鄰符號對頻次，重複合併最高頻對並記錄 merge 規則，直到詞表達標。編碼：把文字拆成初始符號，按 merge 的先後順序反覆應用（用 rank 表貪心合併相鄰對）。"}}]}</script></head>
@@ -68,6 +69,15 @@ for _ in range(vocab_size - 256):
 <figcaption><b>BPE 的訓練與編碼。</b>訓練反覆合併最高頻相鄰對並記下 rank；編碼按 rank 升序合併，順序錯了切分就變。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="tokenizer" data-q="t9q3" aria-labelledby="qviz-t9q3">
+<h2 id="qviz-t9q3" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 merge 次數，看詞表大小與壓縮率。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼用位元組而不是字元做初始詞表？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">位元組只有 256 個，任何 Unicode 文字都能表示，永遠不會出現 UNK；代價是中文等字元要多佔幾個 token。</p></div></details></li><li><p class="iv-follow-q"><strong>編碼時為什麼不能按任意順序合併？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">merge 順序定義了詞表裡每個 token 的存在條件，先做訓練時後合併的對，就會拼出詞表裡沒有的符號。詞表外的 token 解碼時也還原不了原文，只能看到亂碼。</p></div></details></li><li><p class="iv-follow-q"><strong>詞表越大越好嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">詞表大，序列短、推理便宜，但嵌入矩陣與 softmax 變大，稀有 token 訓練不足；要在壓縮率與引數量之間取平衡。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -104,6 +114,7 @@ for _ in range(vocab_size - 256):
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

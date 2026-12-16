@@ -8,8 +8,9 @@
 <meta name="description" content="估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。", "acceptedAnswer": {"@type": "Answer", "text": "70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。"}}]}</script></head>
@@ -79,6 +80,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>170 GB 的單條賬，160 GB 的卡。</b>70B bf16 權重 140 GB，32k 上下文每條約 10 GB KV，加啟用與框架餘量約 20 GB，單條就到 170 GB；兩張 80 GB 只夠短上下文，長上下文或併發要 3–4 張卡或 KV 量化。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="memory" data-q="t1q7" aria-labelledby="qviz-t1q7">
+<h2 id="qviz-t1q7" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改引數量與 batch，對比全量、LoRA、QLoRA 視訊記憶體。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 KV 往往比權重先成為瓶頸？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">權重是常數，KV 隨併發和長度線性增長；一旦開始接流量，KV 會持續逼近上限，而權重不會變，所以容量規劃的實際約束通常是 KV。</p></div></details></li><li><p class="iv-follow-q"><strong>TP=16 時 8 個 KV 頭會怎樣？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">頭數不夠分，多出來的卡只能複製同一份 KV，每卡視訊記憶體不降，相對收益變差；這時要麼減 TP，要麼換 KV 頭更多的模型，這也是很多部署報告裡視訊記憶體對不上的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>餘量留多少合適？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按框架和碎片實測，通常留固定比例並壓測最壞長度；餘量太小會在長請求上 OOM，太大則會浪費本可服務的併發，寧可保守一點。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -115,6 +125,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

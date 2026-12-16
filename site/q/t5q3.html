@@ -8,8 +8,9 @@
 <meta name="description" content="设计一个回归门禁，用来决定 prompt 或模型改动能否上线。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个回归门禁，用来决定 prompt 或模型改动能否上线。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "评估与可观测性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个回归门禁，用来决定 prompt 或模型改动能否上线。", "acceptedAnswer": {"@type": "Answer", "text": "回归门禁 = 固定评估集 + 明确阈值 + 自动跑批 + 人工复核。每次 prompt/模型/检索改动跑同一套离线评估（任务准确率、忠实度、安全、延迟、成本），任何一项跌破阈值就阻断；再做小流量灰度，对比在线指标后才全量。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>回归门禁检查。</b>同一评估集跑批，按指标配对比较并看置信区间；任务准确率、忠实度、安全、p95 延迟、成本任一跌破业务阈值就阻断，全过才进小流量灰度。CI 输出逐条 diff 报告，而不是一个总分。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="eval" data-q="t5q3" aria-labelledby="qviz-t5q3">
+<h2 id="qviz-t5q3" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改样本数与准确率，看 95% 置信区间有多宽。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>阈值该定多严？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按业务容忍度与指标方差定：先测同一版本多次运行的波动，阈值至少大于这个噪声，再在其上留出回归余量；太紧会导致无法发布，太松则漏掉真实退化。</p></div></details></li><li><p class="iv-follow-q"><strong>评估跑得太慢怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">分层抽样：核心集每次都跑，长尾与对抗集按发布节奏跑；评委结果按样本哈希缓存，只重跑受改动影响的子集，并把调用并行化。缓存要按模型版本失效，否则换模型后会拿到旧分。</p></div></details></li><li><p class="iv-follow-q"><strong>离线指标和在线指标打架听谁的？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">以在线为准，但要先确认分流正确、样本足够；若在线无差异而离线大跌，多半是评估集不代表真实流量，应回流线上样本修评估集。两边都错时，先修评估集再谈模型。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

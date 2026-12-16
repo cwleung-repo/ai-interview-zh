@@ -8,8 +8,9 @@
 <meta name="description" content="嵌入检索中的语义漂移(semantic drift)由什么引起？如何检测？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "嵌入检索中的语义漂移(semantic drift)由什么引起？如何检测？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "嵌入检索中的语义漂移(semantic drift)由什么引起？如何检测？", "acceptedAnswer": {"@type": "Answer", "text": "语义漂移指嵌入空间里“看起来近但语义无关”的匹配，常见成因是领域语料与嵌入模型训练分布不匹配、长文档被截断、多语言混用、以及模型版本升级。检测靠人工标注的困难负样本、分桶召回率监控和嵌入分布漂移指标。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>语义漂移与版本切换。</b>向量近不等于对当前问题有用；领域分布错配、长文档池化、多语言混用都会造成漂移。用困难负样本和分桶召回监控发现它，短期靠混合检索与重排纠偏，换嵌入模型则必须全量重嵌、影子对比后再切流。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="retrieval" data-q="t2q6" aria-labelledby="qviz-t2q6">
+<h2 id="qviz-t2q6" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改 top-k 与混合检索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>升级嵌入模型为什么必须全量重嵌？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不同模型的向量空间不可比较，混用会让近邻关系完全错乱。旧向量留在库里就是一批随机噪声，查询再准也召不回正确文档，只能全量重建。</p></div></details></li><li><p class="iv-follow-q"><strong>线上怎么尽早发现漂移？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">监控召回分数分布与零结果率的分桶变化，结合追问率和差评聚类。只看总均值会被热门 query 掩盖，长尾坏了也看不出来，分桶才看得出是哪类问题退化。</p></div></details></li><li><p class="iv-follow-q"><strong>微调嵌入模型有什么风险？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">小数据集容易过拟合到评估集，通用语义能力退化。要留通用测试集和困难负样本，并监控跨领域召回是否下降，否则会换来领域内涨分、整体变差。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

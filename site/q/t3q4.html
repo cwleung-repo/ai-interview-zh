@@ -8,8 +8,9 @@
 <meta name="description" content="工具多到什么程度算太多？如何设计 LLM 真的能正确使用的工具 schema？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "工具多到什么程度算太多？如何设计 LLM 真的能正确使用的工具 schema？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "工具多到什么程度算太多？如何设计 LLM 真的能正确使用的工具 schema？", "acceptedAnswer": {"@type": "Answer", "text": "当工具多到模型选错、或 schema 撑爆上下文时就算太多——经验上单次可见工具超过 20–30 个，选择准确率明显下降。设计上要：名字动词开头、描述写清何时用/不用、参数少而扁平、返回结果精简且结构化、按任务动态裁剪工具集。"}}]}</script></head>
@@ -55,9 +56,18 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="工具 schema 前后对比：合并的万能 order 工具与拆开的 get_order / cancel_order；顶部标出 20–50 个可见工具的经验区间，Anthropic 文档拐点 30–50，随模型与相似度变化、无公开硬阈值" font-family="Menlo, monospace"><title>工具太多与 schema 拆分</title><text x="10" y="17" font-size="16" class="ink" font-weight="600">工具 schema：合并 vs 拆分</text><rect x="10" y="26" width="150" height="24" rx="3" class="box"/><text x="85" y="43" font-size="14" class="accent" text-anchor="middle" font-weight="600">20–50 可见工具</text><text x="170" y="36" font-size="14" class="mute">Anthropic 拐点 30–50</text><text x="170" y="53" font-size="14" class="mute">模型/相似度相关，无硬阈值</text><rect x="10" y="58" width="380" height="74" rx="3" class="dash"/><text x="20" y="78" font-size="14" class="red" font-weight="600">✗ 合并：一个万能工具</text><text x="20" y="100" font-size="14" class="ink">order(action: str, id)</text><text x="20" y="122" font-size="14" class="red">desc「订单相关都接」→ 5 个动作共用，只能猜</text><polygon class="accent" points="200,144 196,135 204,135"/><rect x="10" y="146" width="380" height="100" rx="3" class="box"/><text x="20" y="164" font-size="14" class="accent" font-weight="600">✓ 拆分：两个动词工具</text><text x="212" y="185" font-size="14" class="mute">仅查；不要用于取消</text><line x1="20" y1="195" x2="380" y2="195" class="dash"/><text x="212" y="211" font-size="14" class="mute">仅取消；不要用于查询</text></svg></div>
-<figcaption><b>工具太多与 schema 拆分。</b>工具太多有两个症状：选错工具的比例上升，schema 本身挤占上下文。经验区间是单次可见 20–50 个工具，Anthropic 文档的拐点在 30–50，随模型与工具相似度变化，没有公开硬阈值。设计上：一个动作一个工具、名字动词开头、参数用 enum 收敛、描述写清「不要用于」什么、同义入口只留一个。</figcaption>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="合并的工具只留一个名字，模型无从区分；拆分后一个动作一个工具，desc 写明不要用于什么；顶部给出 20–50 个可见工具的经验区间与 30–50 的文档拐点"><title>一个动作一个工具，边界写进 desc</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">一个动作一个工具，边界写进 desc</text><text x="16" y="48" class="mute" font-size="14">可见工具 20–50 · 文档拐点 30–50</text><rect x="16" y="58" width="368" height="50" rx="3" class="box"/><text x="26" y="78" class="ink" font-size="14">order(action, id)</text><text x="26" y="100" class="red" font-size="14">desc「订单相关都接」→ 无从区分是哪个动作</text><rect x="16" y="114" width="368" height="96" rx="3" class="box"/><text x="26" y="140" class="ink" font-size="14">get_order(id)</text><text x="246" y="140" class="accent" font-size="14" font-weight="600">仅查，不用于取消</text><line x1="26" y1="156" x2="374" y2="156" class="dash"/><text x="246" y="182" class="ink" font-size="14">仅取消，不用于查询</text></svg></div>
+<figcaption><b>一个动作一个工具，边界写进 desc。</b>工具太多有两个症状：选错工具的比例上升，schema 本身挤占上下文。经验区间是单次可见 20–50 个工具，Anthropic 文档的拐点在 30–50，随模型与工具相似度变化，没有公开硬阈值。设计上：一个动作一个工具、名字动词开头、参数用 enum 收敛、描述写清「不要用于」什么、同义入口只留一个。</figcaption>
 </figure>
+
+<section class="qviz" data-kind="agent" data-q="t3q4" aria-labelledby="qviz-t3q4">
+<h2 id="qviz-t3q4" class="iv-label">交互演示</h2>
+<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>工具描述该写多长？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">够区分即可：一句用途、一句何时不用、关键参数含义。过长会挤上下文，模型也抓不住重点，把最重要的限制条件写在前两句里，别埋在末尾。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么不该把查询和修改合到一个工具？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">副作用和权限不同，模型会混淆意图，审批与审计也无法落到具体动作。拆开才能分级管控：查询可以放行，修改必须走校验或人工确认。</p></div></details></li><li><p class="iv-follow-q"><strong>工具很多时怎么让模型选对？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先路由到工具组再暴露组内清单，或按任务裁剪可见工具。关键是每次只让它面对能区分的少数选项，而不是把全量清单塞进去，让它自己排除。</p></div></details></li></ol></section>
 
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

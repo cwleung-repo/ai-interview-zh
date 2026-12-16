@@ -8,8 +8,9 @@
 <meta name="description" content="在生产 ASR 系统中如何处理语码转换(code-switching)和口音？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生产 ASR 系统中如何处理语码转换(code-switching)和口音？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模态语音与音频 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生产 ASR 系统中如何处理语码转换(code-switching)和口音？", "acceptedAnswer": {"@type": "Answer", "text": "语码转换和口音的主要问题是训练数据覆盖不足与发音词典缺失。做法：混合语言语料 + 语言边界标注、用多语言模型共享子词、为口音做数据增强与微调、在解码时允许双语词表，并针对口音做分层评估而不是只看平均 WER。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>语码转换与口音：覆盖决定上限。</b>混合语料、语言边界标注与双语词表让切换点不被硬读；口音要靠真实数据微调或轻量适配器，并按口音与语言对分桶看最差桶。合成扰动替代不了真实口音。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="latency" data-q="t7q6" aria-labelledby="qviz-t7q6">
+<h2 id="qviz-t7q6" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改网络、ASR、LLM、TTS，看语音延迟预算。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>语码转换为什么常在实体词上出错？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">混合语言的切换点往往落在专名与数字上，语言模型在这里没有足够的双语上下文，容易按单语发音或单语词表去猜，所以语言边界标注很有用。</p></div></details></li><li><p class="iv-follow-q"><strong>合成口音数据为什么不够？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">合成只能复制已知的扰动类型，真实口音有系统性替换与韵律差异；用合成数据训练常常在真实口音上泛化失败，这也是口音适配更依赖真实数据的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么判断是数据问题还是模型问题？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">看同一口音在增大该组训练数据后是否改善；若不改善，多半是发音词典或解码约束的问题，而不是数据量不够，再看解码日志里的候选。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

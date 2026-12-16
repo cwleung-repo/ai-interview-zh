@@ -8,8 +8,9 @@
 <meta name="description" content="如何評估一個 agent(相對於單次模型回答)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何評估一個 agent(相對於單次模型回答)？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何評估一個 agent(相對於單次模型回答)？", "acceptedAnswer": {"@type": "Answer", "text": "Agent 評估要評軌跡而不只是最終答案：任務成功率、步驟數/成本、工具選擇正確率、引數正確率、錯誤恢復能力、以及是否越權/產生副作用。用可執行環境（沙箱、模擬 API）跑端到端用例，再用 LLM-judge 評過程合理性。"}}]}</script></head>
@@ -68,6 +69,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>agent 軌跡評估。</b>agent 要評軌跡：任務成功率、步數與成本、工具選擇/引數、錯誤恢復、越權或副作用；沙箱覆蓋正常、工具失敗、澄清、拒絕和長尾多跳。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="eval" data-q="t5q9" aria-labelledby="qviz-t5q9">
+<h2 id="qviz-t5q9" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼最終答案對也可能算失敗？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因為過程可能越權、產生副作用，或依賴不可復現的偶然；評估要同時斷言狀態與副作用，否則會把危險的成功路徑當成正例。成功但越權的路徑要單獨記為失敗。</p></div></details></li><li><p class="iv-follow-q"><strong>pass@k 怎麼用在 agent 上？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">同一任務多次獨立執行，統計至少一次成功的比例，同時記錄平均步數與成本；k、n 必須固定並寫進報告，用無偏估計 1−C(n−c,k)/C(n,k)，並保證 n≥k；每次執行重置環境與種子，分報 pass@1 與 pass@k，多次執行的方差也要一併報告。</p></div></details></li><li><p class="iv-follow-q"><strong>環境不穩定導致 flaky 怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">凍結工具版本與初始狀態，給網路與超時加確定性樁，失敗重跑並記錄 flaky 率；flaky 用例必須修環境，而不是調低閾值。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -104,6 +114,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

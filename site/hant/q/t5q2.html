@@ -8,8 +8,9 @@
 <meta name="description" content="在生產 RAG 系統中，如何檢測和度量幻覺？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生產 RAG 系統中，如何檢測和度量幻覺？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生產 RAG 系統中，如何檢測和度量幻覺？", "acceptedAnswer": {"@type": "Answer", "text": "幻覺檢測分三層：檢索層看證據是否存在且被正確引用；生成層用 NLI/LLM 逐句判斷“是否被上下文蘊含”；產品層看使用者回饋與人工抽檢。指標用忠實度（faithfulness）、引用準確率、無支撐主張率，並對高風險領域單獨設閾值。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>claim 級幻覺標註。</b>把回答拆成原子 claim，逐條判斷能否被檢索片段蘊含：兩條被支援、一條與上下文矛盾、一條上下文未提及。句級判斷會把半對半錯的句子整體放過；忠實度以需證據 claim 為分母，引用還要回填到具體片段。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="eval" data-q="t5q2" aria-labelledby="qviz-t5q2">
+<h2 id="qviz-t5q2" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>忠實度高就說明沒有幻覺嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不等於。忠實度只衡量回答是否被給定上下文支援；檢索本身錯、或上下文缺關鍵事即時，回答可以很忠實卻仍然錯誤，要同時看檢索與事實兩層。</p></div></details></li><li><p class="iv-follow-q"><strong>claim 拆分的粒度怎麼定？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按可獨立驗證的最小命題拆，數字、時間、主體、因果各算一條；拆太細會碎片化、判定噪聲大，拆太粗會漏掉句內混編的錯誤。拆完要人工抽檢一遍，確認限定詞沒有被拆掉。</p></div></details></li><li><p class="iv-follow-q"><strong>自動指標能直接當門禁嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">要先用人工標註校準到可接受的一致率再當門禁，並按領域分閾值；否則 NLI 類指標在長句、否定與條件句上誤判，會把門禁變成噪聲源。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

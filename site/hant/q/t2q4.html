@@ -8,8 +8,9 @@
 <meta name="description" content="什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？", "acceptedAnswer": {"@type": "Answer", "text": "HyDE 讓 LLM 先根據問題“編”一個假想答案，再用這個答案的嵌入去檢索。它把短問題對映到文件式的語義空間，在問題很短、術語不匹配、或跨語言檢索時優於直接查問題；但會引入幻覺，領域偏移時反而變差。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>HyDE：先編假想文件，再按形狀檢索。</b>短 query 資訊量低，先讓模型編一份文件式假想答案；虛構文字不進答案，只用它的向量形狀去匹配真實片段，形狀最接近的頁面被取回。它補術語與書面措辭，但每次多一次生成，編錯會把檢索穩定帶偏，型號類精確查詢通常負收益。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="retrieval" data-q="t2q4" aria-labelledby="qviz-t2q4">
+<h2 id="qviz-t2q4" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>HyDE 和 query 改寫區別在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">改寫保持疑問形態，只換措辭和實體；HyDE 生成的是文件式內容，改變的是檢索目標的形態。後者作用更強，也更容易把檢索帶偏。</p></div></details></li><li><p class="iv-follow-q"><strong>什麼時候不該用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">型號、錯誤碼、訂單號這類精確匹配，以及強時效查詢都不適合。假想內容會沖淡字面訊號，不如直接查原詞或走關鍵詞檢索，再交給重排。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼壓住它的幻覺？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">多份假想文件取平均、限定在領域內生成、與原 query 融合檢索，並只在召回明顯不足時啟用。不要預設全量開啟，否則等於給每次查詢加一次幻覺風險。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

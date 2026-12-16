@@ -8,8 +8,9 @@
 <meta name="description" content="在 agent 循环中，你如何处理工具调用错误、超时和重试？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在 agent 循环中，你如何处理工具调用错误、超时和重试？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在 agent 循环中，你如何处理工具调用错误、超时和重试？", "acceptedAnswer": {"@type": "Answer", "text": "把工具调用当成不可靠的远程依赖：每个工具定义超时、重试（指数退避 + 抖动）、幂等键；错误分类处理——可重试（429/5xx/超时）、不可重试（400/参数错）、需要人工（权限/业务拒绝）；把结构化错误返回给模型，让它决定改写参数还是换工具，并设总步数与预算上限。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>重试与退避时间线。</b>可重试错误按指数退避加抖动重发；预算或不可重试错误立即止步。超时、限流、5xx 可重试；参数错、权限不足、业务拒绝不该重试。每次重发要有幂等键，退避带抖动，预算按工具与会话分设；连续失败则熔断，让模型换路径而不是继续拖垮整轮。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="agent" data-q="t3q1" aria-labelledby="qviz-t3q1">
+<h2 id="qviz-t3q1" class="iv-label">交互演示</h2>
+<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么重试必须配幂等键？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">超时可能意味着服务端已经成功，只是响应没回来。没有幂等键的重试会重复产生副作用，比如重复扣款或重复发货，比直接失败更难收拾。</p></div></details></li><li><p class="iv-follow-q"><strong>模型收到错误后该怎么用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">让它区分改参数、换工具、放弃并说明三类路径。错误文本要写清字段名与约束，否则它只会原样重试，把一次错误变成一串错误，还多烧一轮预算。</p></div></details></li><li><p class="iv-follow-q"><strong>哪些错误不该重试？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">参数校验失败、权限不足、业务规则拒绝都不该重试。重试只会放大延迟，还可能触发下游风控，让本来可以恢复的错误变成封禁或重复扣款。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

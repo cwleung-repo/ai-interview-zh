@@ -8,8 +8,9 @@
 <meta name="description" content="什麼是基準汙染(benchmark contamination)？如何防範？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是基準汙染(benchmark contamination)？如何防範？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是基準汙染(benchmark contamination)？如何防範？", "acceptedAnswer": {"@type": "Answer", "text": "基準汙染是評測題目（或近似改寫）出現在訓練資料裡，導致分數虛高。防範：訓練資料去重與 n-gram 重疊檢測、用私有/holdout 集與動態生成的題目、時間切分（訓練截止後釋出的題）、以及 canary 字串檢測。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>基準汙染的重疊區。</b>汙染是題目、答案或翻譯版進入預訓練語料，分數因此虛高。用 13-gram 重疊、嵌入相似度和背題探測檢查；用訓練截止後的時間切分、私有 holdout 與 canary 字串防範，報告分數時附上檢查結論。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="eval" data-q="t5q5" aria-labelledby="qviz-t5q5">
+<h2 id="qviz-t5q5" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>n-gram 重疊為什麼用 13-gram？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">短 n-gram 會大量誤報，常見短語到處都有；13-gram 足夠長，能區分真實複製與巧合，同時仍抓得到大段照抄的題目與解答。</p></div></details></li><li><p class="iv-follow-q"><strong>模型答對但換了數字就答錯說明什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">說明它靠記憶而非推理：原題的數字與答案被繫結，改數字後無法重新計算。這是汙染的強訊號，也可能是訓練資料裡題型過於單一。要同時查語料配比與題型覆蓋。</p></div></details></li><li><p class="iv-follow-q"><strong>私有評估集會洩露嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">會，透過日誌、標註外包與模型輸出反推都可能洩露；要限定訪問、脫敏日誌、分批使用，並假設它終將洩露而提前準備替補題集。替補集要提前標好，洩露後再補來不及。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

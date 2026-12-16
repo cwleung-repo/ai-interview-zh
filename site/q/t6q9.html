@@ -8,8 +8,9 @@
 <meta name="description" content="为一个即将发布的模型设计红队计划。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为一个即将发布的模型设计红队计划。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为一个即将发布的模型设计红队计划。", "acceptedAnswer": {"@type": "Answer", "text": "红队计划要覆盖：威胁模型（谁、为什么、怎么攻击）、攻击面（提示、工具、检索、多模态、供应链）、测试方法（人工红队 + 自动化攻击 + 内部可解释性探测）、评分标准（ASR、危害等级）、以及修复与复测闭环。发布前设 go/no-go 门槛。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>红队是闭环：威胁模型到回归门槛。</b>威胁模型决定测谁、从哪进；攻击面按提示、工具、检索、多模态、供应链逐面覆盖；报告 ASR 与危害分级，发布前设 go/no-go 门槛——任何可外泄用户数据的链条一票否决；模型、工具或提示每次变更都回归复测。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="guard" data-q="t6q9" aria-labelledby="qviz-t6q9">
+<h2 id="qviz-t6q9" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改层数与单层拦截率，看组合漏过率。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>自动化攻击和人工红队怎么分工？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">自动化负责规模、覆盖与回归，人工负责创造性绕过与业务语境下的链条编排；人工发现的案例应转为自动化用例，避免每次重做，预算口径也要固定。</p></div></details></li><li><p class="iv-follow-q"><strong>go/no-go 门槛怎么定才不被绕过？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按危害等级设硬门槛，例如可外泄数据或可执行代码的链条直接阻断；同时定义谁有权豁免、如何留痕与补偿控制，否则压力下一定被特批，豁免要有时限与复审。</p></div></details></li><li><p class="iv-follow-q"><strong>模型小幅更新还需要重跑红队吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">要。安全行为对小改动敏感，权重、系统提示、工具描述任一变更都可能让旧攻击复活；至少跑核心回归集并比较 ASR 变化，回归集本身也要定期换新。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

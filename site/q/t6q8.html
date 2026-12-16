@@ -8,8 +8,9 @@
 <meta name="description" content="你会如何审计一个已部署模型在不同用户群体上的差异化表现？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "你会如何审计一个已部署模型在不同用户群体上的差异化表现？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "你会如何审计一个已部署模型在不同用户群体上的差异化表现？", "acceptedAnswer": {"@type": "Answer", "text": "审计差异化表现要按群体切片评估：先定义受保护群体与切片维度，构造代表性评估集（含交叉切片），比较任务成功率、拒答率、有害输出率与校准误差，做统计显著性检验，再追溯到数据与提示环节。没有切片数据就先补数据，而不是先调模型。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>按切片评估，而不是只看均值。</b>切片要在评估前定好，并覆盖交叉组合；每片报绝对差、相对差与置信区间，多切片比较多重比较校正。tokenizer 对非拉丁文字的低效会直接放大某组的成本与截断率。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="eval" data-q="t6q8" aria-labelledby="qviz-t6q8">
+<h2 id="qviz-t6q8" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改样本数与准确率，看 95% 置信区间有多宽。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>某个切片样本只有几十条，怎么下结论？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">报置信区间并标注不可用于发布决策；先做定性错误分析，再补采样。用几十条算出的百分点差异当结论，是审计里最常见的伪精确。这是最基本的诚实。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 tokenizer 会造成群体差异？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">非拉丁文字常被切成更多 token，同样内容成本更高、更早触发长度上限，长文档任务因此系统性退化，表现为该语言成功率偏低。</p></div></details></li><li><p class="iv-follow-q"><strong>发现差异后先改模型还是先补数据？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先看评估集是否覆盖不足；覆盖不足就补数据与难例，覆盖足够才动模型，否则调完也无法验证是否改善，还会污染对比基线，否则只是白调一轮。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

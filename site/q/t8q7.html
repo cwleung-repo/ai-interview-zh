@@ -8,8 +8,9 @@
 <meta name="description" content="设计一个会议助手：录音、说话人分离、摘要、待办事项、集成。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个会议助手：录音、说话人分离、摘要、待办事项、集成。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个会议助手：录音、说话人分离、摘要、待办事项、集成。", "acceptedAnswer": {"@type": "Answer", "text": "会议助手 = 采集（多轨音频）→ ASR + 说话人分离 → 对齐与角色归属 → 分段摘要 + 待办抽取 → 与日历/文档/IM 集成。核心挑战是长音频、重叠说话、专有名词，以及“谁承诺了什么”的归属准确性。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>会议助手：多轨到待办。</b>多轨分别 ASR，按轨做说话人分离并对齐角色，然后分段摘要、抽待办；owner 归属靠对齐，不靠摘要猜。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="latency" data-q="t8q7" aria-labelledby="qviz-t8q7">
+<h2 id="qviz-t8q7" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改网络、ASR、LLM、TTS，看语音延迟预算。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>单轨混音为什么难做说话人分离？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">重叠说话时两个声源的频谱混在一起，聚类边界会模糊；多轨每人一路从物理上避开这个问题，代价是采集设备、带宽与客户端配合。采集端还要能分辨每路音轨的来源。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么保证待办 owner 不搞错？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">结合声纹、谁被点名、谁在后续对话里认领三个信号投票；低置信度条目不自动建单，先让用户确认再写入任务系统，宁可漏派也不乱派。</p></div></details></li><li><p class="iv-follow-q"><strong>两小时的会议怎么避免摘要丢细节？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">分段摘要加滚动合并，每段保留时间戳与原话引用；全局纪要只做归纳，细节靠引用回跳核对，一份摘要装不下两小时的全部信息，分段结果才是细节的载体。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

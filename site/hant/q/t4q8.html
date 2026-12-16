@@ -8,8 +8,9 @@
 <meta name="description" content="做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU 視訊記憶體計算。再算用 LoRA 的情況。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU 視訊記憶體計算。再算用 LoRA 的情況。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU 視訊記憶體計算。再算用 LoRA 的情況。", "acceptedAnswer": {"@type": "Answer", "text": "bf16 全量微調 7B：權重 14 GB、梯度 14 GB、Adam 一階二階各 14 GB（bf16）或各 28 GB（fp32），合計 56 GB（bf16 狀態）、84 GB（Adam 狀態用 fp32）到約 112 GB（保留 fp32 主權重），還沒算啟用。LoRA r=16：權重 14 GB + 介面卡引數與狀態不到 0.2 GB，加上啟用約 18–20 GB。"}}]}</script></head>
@@ -61,6 +62,15 @@ LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
 <figcaption><b>7B 微調的視訊記憶體賬單。</b>bf16 全量 7B：權重與梯度各 14 GB，Adam m/v 各 28 GB（fp32），加 28 GB 主權重約 112 GB；LoRA 只留 14 GB 基座，加介面卡與啟用約 18–20 GB。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="memory" data-q="t4q8" aria-labelledby="qviz-t4q8">
+<h2 id="qviz-t4q8" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改引數量與 batch，對比全量、LoRA、QLoRA 視訊記憶體。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼混合精度還要 fp32 主權重？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">bf16 尾數位少，直接累加小梯度會丟更新；保留 fp32 副本做引數更新再轉回 bf16，能保住數值精度，代價是每引數多 4 位元組。</p></div></details></li><li><p class="iv-follow-q"><strong>LoRA 視訊記憶體為什麼降不到很小？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">凍結的基座權重仍要常駐視訊記憶體，7B bf16 就是約 14 GB；只有把基座量化到 4-bit（QLoRA）才能把這一塊壓到幾 GB。</p></div></details></li><li><p class="iv-follow-q"><strong>gradient checkpointing 有什麼代價？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">反向時要重算前向，訓練慢約三成，且會打斷部分融合 kernel；小模型上收益不明顯，通常只在長序列或大 batch 時才開。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -96,6 +106,7 @@ LoRA: 14 GB + 介面卡(&lt;0.2 GB) + 啟用</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

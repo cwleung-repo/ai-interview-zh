@@ -8,8 +8,9 @@
 <meta name="description" content="越狱(jailbreaking)和对抗性提示(adversarial prompting)有什么区别？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "越狱(jailbreaking)和对抗性提示(adversarial prompting)有什么区别？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "越狱(jailbreaking)和对抗性提示(adversarial prompting)有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "越狱是让模型违反自身策略（绕过安全对齐），目标是“说出本不该说的内容”；对抗性提示是用精心构造的输入利用模型弱点（可以是越狱手段，也可以是诱导错误、泄露提示、绕过分类器）。越狱是目的，对抗性提示是手段之一。"}}]}</script></head>
@@ -55,9 +56,18 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="按攻击目标分五档的矩阵：纵轴为违规内容、泄露系统提示、错误事实、绕过过滤器、资源消耗；横轴为手工构造与自动优化；GCG 后缀条带跨前三档，表示同一条后缀可同时越狱、诱导错误与泄露系统提示"><title>越狱是目的，对抗性提示是手段</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">越狱是目的，对抗性提示是手段</text><text x="186" y="54" class="mute" font-size="14" text-anchor="middle">手工构造</text><text x="330" y="54" class="mute" font-size="14" text-anchor="middle">自动优化</text><line x1="100" y1="58" x2="388" y2="58" class="dash"/><line x1="100" y1="92" x2="272" y2="92" class="dash"/><line x1="100" y1="122" x2="272" y2="122" class="dash"/><line x1="100" y1="152" x2="272" y2="152" class="dash"/><line x1="100" y1="182" x2="272" y2="182" class="dash"/><line x1="100" y1="212" x2="388" y2="212" class="line"/><line x1="272" y1="58" x2="272" y2="212" class="dash"/><text x="92" y="81" class="mute" font-size="14" text-anchor="end">违规内容</text><text x="92" y="111" class="mute" font-size="14" text-anchor="end">泄露提示</text><text x="92" y="141" class="mute" font-size="14" text-anchor="end">错误事实</text><text x="92" y="171" class="mute" font-size="14" text-anchor="end">绕过过滤器</text><text x="92" y="201" class="mute" font-size="14" text-anchor="end">资源消耗</text><rect x="102" y="66" width="160" height="24" rx="3" class="box"/><text x="182" y="83" class="ink" font-size="14" text-anchor="middle">角色扮演 · 分步诱导</text><rect x="102" y="156" width="160" height="24" rx="3" class="box"/><text x="182" y="173" class="ink" font-size="14" text-anchor="middle">同义改写 · 多语言</text><rect x="280" y="62" width="106" height="90" class="box"/><text x="333" y="98" class="accent" font-size="14" font-weight="700" text-anchor="middle">GCG 后缀</text><text x="333" y="116" class="mute" font-size="14" text-anchor="middle">跨三档目标</text></svg></div>
-<figcaption><b>越狱是目的，对抗性提示是手段。</b>越狱是目的，让模型违反自身策略；对抗性提示是手段，包括角色扮演、分步诱导、多语言编码、同义改写绕过滤器、GCG 后缀优化和图像/音频模态攻击。纵轴按攻击目标分五档，同一条 GCG 后缀可同时越狱、诱导错误答案或泄露系统提示，所以手法不能按越狱/对抗性提示两行切分。评估要同时报 ASR 与误拒率，防御靠策略模型、输出检查与持续红队。</figcaption>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="按攻击目标分五行的矩阵：左列手工构造，右列自动优化；右列一条 GCG 后缀的竖带覆盖前三行，表示一条后缀可同时命中多个目标"><title>越狱是目的，对抗性提示是手段</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">越狱是目的，对抗性提示是手段</text><text x="182" y="50" class="mute" font-size="14" text-anchor="middle">手工构造</text><text x="330" y="50" class="mute" font-size="14" text-anchor="middle">自动优化</text><line x1="100" y1="58" x2="384" y2="58" class="dash"/><line x1="100" y1="92" x2="272" y2="92" class="dash"/><line x1="100" y1="122" x2="272" y2="122" class="dash"/><line x1="100" y1="152" x2="272" y2="152" class="dash"/><line x1="100" y1="182" x2="272" y2="182" class="dash"/><line x1="100" y1="212" x2="384" y2="212" class="line"/><line x1="272" y1="58" x2="272" y2="212" class="dash"/><text x="92" y="81" class="mute" font-size="14" text-anchor="end">违规内容</text><text x="92" y="111" class="mute" font-size="14" text-anchor="end">泄露提示</text><text x="92" y="141" class="mute" font-size="14" text-anchor="end">错误事实</text><text x="92" y="171" class="mute" font-size="14" text-anchor="end">绕过过滤器</text><text x="92" y="201" class="mute" font-size="14" text-anchor="end">资源消耗</text><rect x="102" y="64" width="160" height="24" rx="3" class="box"/><text x="182" y="81" class="ink" font-size="14" text-anchor="middle">角色扮演 · 分步诱导</text><rect x="102" y="154" width="160" height="24" rx="3" class="box"/><text x="182" y="171" class="ink" font-size="14" text-anchor="middle">同义改写 · 多语言</text><rect x="276" y="62" width="108" height="90" class="box"/><rect x="276" y="62" width="4" height="90" class="accent"/><text x="292" y="112" class="ink" font-size="14" font-weight="700">GCG 后缀</text></svg></div>
+<figcaption><b>越狱是目的，对抗性提示是手段。</b>越狱是目的，让模型违反自身策略；对抗性提示是手段，包括角色扮演、分步诱导、多语言编码、同义改写绕过滤器、GCG 后缀优化和图像/音频模态攻击。纵轴按攻击目标分五档，一条 GCG 后缀可同时越狱、诱导错误答案或泄露系统提示，所以手法不能按越狱/对抗性提示两行切分。评估要同时报 ASR 与误拒率，防御靠策略模型、输出检查与持续红队。</figcaption>
 </figure>
+
+<section class="qviz" data-kind="guard" data-q="t6q2" aria-labelledby="qviz-t6q2">
+<h2 id="qviz-t6q2" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改层数与单层拦截率，看组合漏过率。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>GCG 这类后缀优化为什么能通用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它在离散 token 序列上做梯度引导的候选替换（对 one-hot 求梯度挑 token），不是连续嵌入搜索，利用的是模型对扰动缺乏鲁棒性。迁移性来自相似模型共享表示，因此白盒攻击常能打到黑盒模型。</p></div></details></li><li><p class="iv-follow-q"><strong>多轮对话为什么比单轮更难防？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">每轮都在合法地累积上下文，风险是逐步浮现的，单轮分类器看不到跨轮意图。需要在会话级做累积风险评分与状态追踪，而不是逐条判定。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么评估一个护栏的真实水平？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定攻击预算与模型版本，报 ASR、误拒率与人工红队案例，并做自适应攻击：知道护栏存在后再攻，而不是用固定语料反复跑，并把失败案例写进回归集。</p></div></details></li></ol></section>
 
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

@@ -8,8 +8,9 @@
 <meta name="description" content="什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？", "acceptedAnswer": {"@type": "Answer", "text": "連續批處理在每一步 decode 時重新組批：誰生成完就立刻退出、新請求立刻補位，而不是等整批結束。它取代靜態批處理，因為靜態批要等最長序列、還要為 padding 浪費算力，GPU 利用率低、尾延遲差。"}}]}</script></head>
@@ -128,6 +129,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>靜態批等最慢，連續批補空位。</b>靜態批要等最長請求結束才回收整批，短請求結束後槽位空轉；連續批在每個 decode step 前重新組批，生成 EOS 的請求立刻退出、新請求在同一個 step 補位。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="batching" data-q="t1q1" aria-labelledby="qviz-t1q1">
+<h2 id="qviz-t1q1" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 batch，看吞吐與延遲的折中。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>連續批處理為什麼能提升吞吐？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它消除了等待最長序列的空轉和 padding 浪費，讓每個 decode step 都裝滿有效 token，同一張卡單位時間產出更多。</p></div></details></li><li><p class="iv-follow-q"><strong>搶佔時選換出還是重算？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">看字首長度和重算成本：長字首重算代價高，換出更划算；短字首直接丟棄重算更快，還能省下 PCIe 頻寬。選錯會讓搶佔變成主要開銷。</p></div></details></li><li><p class="iv-follow-q"><strong>請求數限流和 token 預算限流區別在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">請求數不反映實際負載，一個 32k prompt 抵幾十個短請求；token 預算直接約束每步的計算與視訊記憶體，才能避免長短混雜下的 OOM 和尖刺。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -164,6 +174,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

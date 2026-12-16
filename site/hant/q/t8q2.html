@@ -8,8 +8,9 @@
 <meta name="description" content="設計一個能執行真實動作、並可升級到人工的客服 agent。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個能執行真實動作、並可升級到人工的客服 agent。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個能執行真實動作、並可升級到人工的客服 agent。", "acceptedAnswer": {"@type": "Answer", "text": "客服 agent = 意圖識別 + 知識檢索 + 工具呼叫（查單/退款/改地址）+ 策略引擎（能不能做、要不要審批）+ 人工升級。所有寫操作冪等並可撤銷，高風險動作強制人工確認，失敗時帶著完整上下文轉人工，而不是讓使用者重述。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>客服 agent 的執行與升級。</b>只讀工具直接走，寫入要冪等、可撤銷，高風險先進人工確認；失敗時把對話和已執行動作一起轉人工。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="agent" data-q="t8q2" aria-labelledby="qviz-t8q2">
+<h2 id="qviz-t8q2" class="iv-label">互動演示</h2>
+<p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼寫入操作要兩階段提交？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">對話裡使用者隨時可能改主意，直接提交無法撤銷；兩階段把打算做什麼顯式化，確認後才落庫，配合冪等鍵還能安全重試。兩階段還能在提交失敗後補償回滾，不留半截狀態。</p></div></details></li><li><p class="iv-follow-q"><strong>使用者要求退款但不符合政策，怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">說明規則與依據，給替代方案如換貨、補償券，必要時轉人工；不要用模糊話術拖住使用者，也不要讓模型自行破例。破例一次就會被使用者當成可以複製的先例，後面全是工單。</p></div></details></li><li><p class="iv-follow-q"><strong>錯誤動作率怎麼衡量？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">對每個寫操作記錄預期動作與實際動作，抽樣人工核對；把不可逆動作、金額錯誤、物件錯誤分開統計，它們對業務的傷害不同。分母要用總寫操作次數，而不是總會話數，否則口徑對不上。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

@@ -8,8 +8,9 @@
 <meta name="description" content="設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。", "acceptedAnswer": {"@type": "Answer", "text": "迴歸門禁 = 固定評估集 + 明確閾值 + 自動跑批 + 人工複核。每次 prompt/模型/檢索改動跑同一套離線評估（任務準確率、忠實度、安全、延遲、成本），任何一項跌破閾值就阻斷；再做小流量灰度，對比線上指標後才全量。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>迴歸門禁檢查。</b>同一評估集跑批，按指標配對比較並看置信區間；任務準確率、忠實度、安全、p95 延遲、成本任一跌破業務閾值就阻斷，全過才進小流量灰度。CI 輸出逐條 diff 報告，而不是一個總分。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="eval" data-q="t5q3" aria-labelledby="qviz-t5q3">
+<h2 id="qviz-t5q3" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>閾值該定多嚴？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按業務容忍度與指標方差定：先測同一版本多次執行的波動，閾值至少大於這個噪聲，再在其上留出迴歸餘量；太緊會導致無法釋出，太鬆則漏掉真實退化。</p></div></details></li><li><p class="iv-follow-q"><strong>評估跑得太慢怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">分層抽樣：核心集每次都跑，長尾與對抗集按釋出節奏跑；評委結果按樣本雜湊快取，只重跑受改動影響的子集，並把呼叫並行化。快取要按模型版本失效，否則換模型後會拿到舊分。</p></div></details></li><li><p class="iv-follow-q"><strong>離線指標和線上指標打架聽誰的？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">以線上為準，但要先確認分流正確、樣本足夠；若線上無差異而離線大跌，多半是評估集不代表真實流量，應迴流線上樣本修評估集。兩邊都錯時，先修評估集再談模型。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

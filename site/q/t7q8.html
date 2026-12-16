@@ -8,8 +8,9 @@
 <meta name="description" content="设计一个说话人分离(diarisation)系统，并解释如何归属角色，而不只是聚类。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个说话人分离(diarisation)系统，并解释如何归属角色，而不只是聚类。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模态语音与音频 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个说话人分离(diarisation)系统，并解释如何归属角色，而不只是聚类。", "acceptedAnswer": {"@type": "Answer", "text": "说话人分离是“谁在什么时候说话”：先做 VAD 分段，再提取说话人嵌入聚类，得到 diarization 结果；角色归属则要把聚类 id 映射到具体角色（医生/患者），靠自我介绍、声纹库、对话结构（谁提问）和业务元数据，而不是只靠聚类。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>分离是聚类，角色是映射。</b>VAD、说话人嵌入、聚类与重分段解决“谁在何时说”；角色还要用自我介绍、声纹库、对话结构与业务元数据映射。DER 不含角色错误，角色准确率必须单独评估。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="latency" data-q="t7q8" aria-labelledby="qviz-t7q8">
+<h2 id="qviz-t7q8" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改网络、ASR、LLM、TTS，看语音延迟预算。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>DER 里最常出错的是哪一项？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">通常是说话人混淆与漏检：短回合和重叠语音容易被并入相邻说话人；误检则多来自背景人声与非语音噪声，重叠部分则常常整体丢失。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么聚类编号不能直接当角色？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">编号只是算法内部的簇标签，顺序随机且每次运行可能不同；角色需要外部证据，必须显式映射并保留人工纠正机制，所以必须有独立的映射层。</p></div></details></li><li><p class="iv-follow-q"><strong>两人音色相近怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">加入对话结构先验（谁在提问、谁在回答）与时间连续性约束，必要时用参与者名单做约束聚类，而不是只靠声纹，并允许人工改判，成本很低。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

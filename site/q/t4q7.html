@@ -8,8 +8,9 @@
 <meta name="description" content="提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。", "acceptedAnswer": {"@type": "Answer", "text": "决策顺序：先用提示 + few-shot（小时级、零训练）；不够就上 RAG（知识频繁变、需要引用）；如果问题是“行为/格式/风格/领域语汇”而非“缺知识”，或者 RAG 的延迟/成本不可接受，才微调；最后才考虑继续预训练。成本上提示 \u003c RAG \u003c LoRA \u003c 全量，延迟上微调最低（可合并）、RAG 中等、长提示最高。"}}]}</script></head>
@@ -55,9 +56,36 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <figure class="qfig qfig-custom">
 <h2 class="iv-label">图示</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="决策树：提示够用就走提示+few-shot；要外部知识走 RAG；知识缺口与行为缺口都有时，RAG 与 LoRA 两条虚线汇入 RAG+LoRA 叠加；行为或格式问题、或 RAG 延迟与成本不可接受时走微调 LoRA；都不满足才继续预训练"><title>按缺口分流：RAG 补知识，LoRA 补行为</title><text x="8" y="22" class="ink" font-size="16" font-weight="700">按缺口分流：RAG 补知识，LoRA 补行为</text><rect x="8" y="42" width="140" height="34" class="box"/><text x="78" y="64" class="ink" font-size="14" text-anchor="middle">提示够用？</text><rect x="8" y="100" width="140" height="34" class="box"/><text x="78" y="122" class="ink" font-size="14" text-anchor="middle">要外部知识？</text><rect x="8" y="158" width="140" height="34" class="box"/><text x="78" y="180" class="ink" font-size="14" text-anchor="middle">改行为 / 格式？</text><rect x="8" y="216" width="140" height="26" class="box"/><text x="78" y="234" class="ink" font-size="14" text-anchor="middle">继续预训练</text><line x1="78" y1="76" x2="78" y2="94" class="dash"/><polygon points="78,98 74.4,89.4 81.6,89.4" class="mute"/><line x1="78" y1="134" x2="78" y2="152" class="dash"/><polygon points="78,156 74.4,147.4 81.6,147.4" class="mute"/><line x1="78" y1="192" x2="78" y2="210" class="dash"/><polygon points="78,214 74.4,205.4 81.6,205.4" class="mute"/><line x1="148" y1="59" x2="152" y2="59" class="line"/><polygon points="158,59 149.4,55.4 149.4,62.6" class="accent"/><line x1="148" y1="117" x2="152" y2="117" class="line"/><polygon points="158,117 149.4,113.4 149.4,120.6" class="accent"/><line x1="148" y1="175" x2="152" y2="175" class="line"/><polygon points="158,175 149.4,171.4 149.4,178.6" class="accent"/><rect x="160" y="42" width="130" height="34" class="box"/><text x="225" y="64" class="ink" font-size="14" font-weight="700" text-anchor="middle">提示 + few-shot</text><rect x="160" y="100" width="130" height="34" class="box"/><text x="225" y="122" class="ink" font-size="14" font-weight="700" text-anchor="middle">RAG</text><rect x="160" y="158" width="130" height="34" class="box"/><text x="225" y="180" class="ink" font-size="14" font-weight="700" text-anchor="middle">微调 LoRA</text><rect x="296" y="116" width="96" height="52" class="box"/><text x="344" y="138" class="ink" font-size="14" font-weight="700" text-anchor="middle">RAG + LoRA</text><text x="344" y="156" class="mute" font-size="14" text-anchor="middle">知识+行为</text><line x1="290" y1="117" x2="296" y2="134" class="dash"/><line x1="290" y1="175" x2="296" y2="150" class="dash"/><line x1="224" y1="134" x2="224" y2="150" class="dash"/><polygon points="224,156 220.4,147.4 227.6,147.4" class="mute"/><text x="230" y="148" class="mute" font-size="14">延迟/成本</text></svg></div>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="决策阶梯：提示够用就走提示+few-shot；要外部知识走 RAG；知识缺口与行为缺口都有时两路并成 RAG+LoRA；要改行为或格式，或 RAG 延迟/成本不可接受，走微调 LoRA；都不满足才继续预训练"><title>按缺口分流：RAG 补知识，LoRA 补行为</title><text x="14" y="24" class="ink" font-size="16" font-weight="700">按缺口分流：RAG 补知识，LoRA 补行为</text>
+<rect x="14" y="44" width="130" height="34" class="box"/><text x="79" y="66" class="ink" font-size="14" text-anchor="middle">提示够用？</text>
+<rect x="14" y="100" width="130" height="34" class="box"/><text x="79" y="122" class="ink" font-size="14" text-anchor="middle">要外部知识？</text>
+<rect x="14" y="156" width="130" height="34" class="box"/><text x="79" y="178" class="ink" font-size="14" text-anchor="middle">改行为 / 格式？</text>
+<rect x="14" y="212" width="130" height="28" class="box"/><text x="79" y="231" class="ink" font-size="14" text-anchor="middle">继续预训练</text>
+<line x1="79" y1="78" x2="79" y2="94" class="dash"/><polygon points="79,98 75.4,89.4 82.6,89.4" class="mute"/>
+<line x1="79" y1="134" x2="79" y2="152" class="dash"/><polygon points="79,156 75.4,147.4 82.6,147.4" class="mute"/>
+<line x1="79" y1="190" x2="79" y2="207" class="dash"/><polygon points="79,212 75.4,203.4 82.6,203.4" class="mute"/>
+<line x1="144" y1="61" x2="148" y2="61" class="line"/><polygon points="154,61 145.4,57.4 145.4,64.6" class="ink"/>
+<line x1="144" y1="117" x2="148" y2="117" class="line"/><polygon points="154,117 145.4,113.4 145.4,120.6" class="ink"/>
+<line x1="144" y1="173" x2="148" y2="173" class="line"/><polygon points="154,173 145.4,169.4 145.4,176.6" class="ink"/>
+<rect x="154" y="44" width="122" height="34" class="box"/><text x="215" y="66" class="ink" font-size="14" font-weight="700" text-anchor="middle">提示+few-shot</text>
+<rect x="154" y="100" width="122" height="34" class="box"/><text x="215" y="122" class="ink" font-size="14" font-weight="700" text-anchor="middle">RAG</text>
+<rect x="154" y="156" width="122" height="34" class="box"/><text x="215" y="178" class="ink" font-size="14" font-weight="700" text-anchor="middle">微调 LoRA</text>
+<line x1="215" y1="134" x2="215" y2="149" class="dash"/><polygon points="215,156 211.9,148.6 218.1,148.6" class="mute"/>
+<line x1="280" y1="117" x2="280" y2="173" class="line"/>
+<line x1="280" y1="145" x2="282" y2="145" class="line"/><polygon points="288,145 280,141.4 280,148.6" class="ink"/>
+<rect x="288" y="128" width="90" height="34" class="box"/><text x="333" y="150" class="accent" font-size="14" font-weight="700" text-anchor="middle">RAG+LoRA</text>
+</svg></div>
 <figcaption><b>按缺口分流：RAG 补知识，LoRA 补行为。</b>实线＝是，虚线＝继续判断或条件旁路。提示 + few-shot 零训练、小时级，但长提示延迟最高；知识会变、要引用才走 RAG，延迟中等；行为、格式或风格问题，或 RAG 的延迟/成本不可接受，才上 LoRA，可合并、延迟低；知识缺口与行为缺口都有时，先 RAG 保证事实再叠加 LoRA 调行为，两边可独立迭代；继续预训练要注入领域语料，最后才考虑。成本 提示&lt;RAG&lt;LoRA&lt;全量，延迟 微调&lt;RAG&lt;长提示。</figcaption>
 </figure>
+
+<section class="qviz" data-kind="cost" data-q="t4q7" aria-labelledby="qviz-t4q7">
+<h2 id="qviz-t4q7" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改上下文，比较不同规模模型的相对成本。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
 
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么微调不适合灌知识？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">微调能把片段记进参数，但更新不可靠、无法溯源、换问法易失败、会与旧知识冲突；知识更新要重训，模型也给不出处，问法一变就答错，还会把邻近知识混成幻觉。</p></div></details></li><li><p class="iv-follow-q"><strong>RAG 延迟太高，能用微调替代吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">如果问题真是缺知识，微调替代不了，只能优化检索链路：缓存、并行、减少重排。微调能替代的是行为部分，比如让模型更会用短上下文。</p></div></details></li><li><p class="iv-follow-q"><strong>什么时候值得做继续预训练？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">当领域语料规模足够大、术语与语法差异明显、且有算力重做对齐时。否则 LoRA 加领域指令数据就够，继续预训练容易冲掉原有能力且成本高。</p></div></details></li></ol></section>
 
@@ -95,6 +123,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

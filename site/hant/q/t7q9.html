@@ -8,8 +8,9 @@
 <meta name="description" content="如何在一個索引中對影像、影片和文字構建多模態檢索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何在一個索引中對影像、影片和文字構建多模態檢索？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何在一個索引中對影像、影片和文字構建多模態檢索？", "acceptedAnswer": {"@type": "Answer", "text": "多模態檢索有兩種路線：共享嵌入空間（CLIP 類）把圖/影片幀/文字對映到同一向量空間，支援跨模態查詢；或者為每種模態建獨立索引 + 統一的結果融合層。影片要抽幀/切片並保留時間戳，檢索結果回到具體片段。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>多模態索引：共享空間與分層定位。</b>CLIP 類共享嵌入方便文字查圖，分模態索引在模態內更準但要分數校準；影片先片段索引再幀級定位。型號、錯誤碼要靠 OCR + BM25，結果必須能回到時間碼或 bbox。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="retrieval" data-q="t7q9" aria-labelledby="qviz-t7q9">
+<h2 id="qviz-t7q9" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>CLIP 類模型為什麼查不了具體型號？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它學的是整體語義對齊，對細小文字與數字不敏感；型號、錯誤碼這類查詢要靠 OCR 文字索引與 BM25 兜住，而不是調 CLIP。</p></div></details></li><li><p class="iv-follow-q"><strong>影片片段級索引怎麼切？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按場景變化或固定時長切片，每片取代表幀加字幕文字共同嵌入；切片太長會稀釋語義，太短又會丟上下文，通常按內容節奏調，切片長度本身就是超參。</p></div></details></li><li><p class="iv-follow-q"><strong>跨模態檢索怎麼評估才算完整？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">除 recall@k 還要看定位準確率（時間碼或 bbox 是否對）、權限違規率與罕見實體子集；只報平均 recall 會掩蓋定位失敗。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -95,6 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

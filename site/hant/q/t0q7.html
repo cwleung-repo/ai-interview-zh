@@ -8,8 +8,9 @@
 <meta name="description" content="解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。", "acceptedAnswer": {"@type": "Answer", "text": "RoPE 把 q、k 按位置旋轉一個角度，使內積只與相對位置有關。要超出訓練長度，位置插值把位置索引按 1/s 壓縮排訓練區間；YaRN 進一步做 NTK-aware 的基頻調整、分段縮放和注意力溫度修正，少量微調即可擴到 32k–128k。"}}]}</script></head>
@@ -60,6 +61,15 @@ q&#x27;ᵀk&#x27; = qᵀ R(θ, n-m) k   → 只依賴相對位置 n-m</code></pr
 <figcaption><b>RoPE 旋轉與位置插值。</b>RoPE 把每對維度當複數乘以單位複數，模長不變、相位差對應相對距離 n−m。位置插值把所有位置索引按 1/s 壓回訓練區間，高頻解析度下降；YaRN 再改 base、分段插值並做溫度修正。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="rope" data-q="t0q7" aria-labelledby="qviz-t0q7">
+<h2 id="qviz-t0q7" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改維度與 θ，看 RoPE 頻率的衰減。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>位置插值和直接外推的差別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">直接外推讓模型見到訓練時從未出現的角度，分佈漂移；插值把新位置壓回訓練區間，代價是高頻解析度下降，需要少量微調恢復，只做外推不微調通常不夠。</p></div></details></li><li><p class="iv-follow-q"><strong>YaRN 為什麼要調注意力溫度？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">頻率改變後 q、k 的內積分佈隨之變化，softmax 的陡峭程度也變了；按長度補一個溫度係數，能讓注意力熵回到訓練時的範圍。</p></div></details></li><li><p class="iv-follow-q"><strong>動態 NTK 是什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按當前實際序列長度即時調 base：短請求保持原始頻率，長請求自動拉伸；好處是不用為每個長度準備一套權重，代價是實現和快取策略更復雜。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -96,6 +106,7 @@ q&#x27;ᵀk&#x27; = qᵀ R(θ, n-m) k   → 只依賴相對位置 n-m</code></pr
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

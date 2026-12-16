@@ -8,8 +8,9 @@
 <meta name="description" content="从数学上解释 LoRA 的分解。它为什么有效？如何选择秩 r？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "从数学上解释 LoRA 的分解。它为什么有效？如何选择秩 r？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "从数学上解释 LoRA 的分解。它为什么有效？如何选择秩 r？", "acceptedAnswer": {"@type": "Answer", "text": "LoRA 把权重更新约束成低秩分解 ΔW = BA，B∈R^{d×r}、A∈R^{r×k}，只训练 A、B，冻结 W。它的依据是微调的权重更新具有低内在秩；r 通常 8–64，任务越复杂、数据越多，r 越大，但超过某个点收益递减。"}}]}</script></head>
@@ -79,6 +80,15 @@ params = r·(d+k)  vs  全量 d·k</code></pre></div></details>
 <figcaption><b>LoRA 的低秩分解。</b>ΔW=BA：B 是 d×r、A 是 r×k，参数量从 d·k 降到 r·(d+k)；A 高斯、B 零初始化保证初始 ΔW=0，推理可合并回 W。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="lora" data-q="t4q3" aria-labelledby="qviz-t4q3">
+<h2 id="qviz-t4q3" class="iv-label">交互演示</h2>
+<p class="qviz-sub">改秩 r，看可训练参数与 7B 的比例。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动滑块，图上的量会重算；静态图示保留结论，交互演示让你自己验证。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>r 是不是越大越好？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。r 增大提升容量也提升过拟合风险与显存；多数指令微调在 r=8–32 就饱和，继续加大只增参数不涨点，要用验证集确认拐点。</p></div></details></li><li><p class="iv-follow-q"><strong>LoRA 能不能合并后继续训？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以，但合并后梯度会写回整个权重，等于放弃参数高效；要继续训应保留未合并的基座与适配器，合并只用于导出推理权重，并在合并后重跑评估。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 LoRA 的学习率通常更高？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可训练参数少、每步只更新低秩方向，梯度尺度更小，用全量微调的学习率会学得太慢。常见做法是取全量的 5–10 倍，并配 warmup 与余弦衰减。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
@@ -115,6 +125,7 @@ params = r·(d+k)  vs  全量 d·k</code></pre></div></details>
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>

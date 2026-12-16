@@ -8,8 +8,9 @@
 <meta name="description" content="設計一個結合分類器與 LLM 的內容稽核系統。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=591c8795dd">
-<link rel="stylesheet" href="../assets/qfig.css?v=591c8795dd">
+<link rel="stylesheet" href="../assets/site.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qfig.css?v=1fef6f0b75">
+<link rel="stylesheet" href="../assets/qviz.css?v=1fef6f0b75">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個結合分類器與 LLM 的內容稽核系統。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個結合分類器與 LLM 的內容稽核系統。", "acceptedAnswer": {"@type": "Answer", "text": "兩級：便宜的分類器/規則處理高流量與明確違規（色情、暴力、垃圾廣告），LLM 處理語義複雜、需要解釋的案例（仇恨、隱晦誘導、上下文相關）；LLM 輸出結構化判定 + 理由 + 置信度，低置信度轉人工，並保留申訴通道。"}}]}</script></head>
@@ -59,6 +60,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <figcaption><b>分類器 + LLM 的稽核漏斗。</b>高流量先過規則與分類器，灰區才交給 LLM 出標籤、理由和置信度；低置信轉人審，並保留申訴通道。</figcaption>
 </figure>
 
+<section class="qviz" data-kind="guard" data-q="t8q4" aria-labelledby="qviz-t8q4">
+<h2 id="qviz-t8q4" class="iv-label">互動演示</h2>
+<p class="qviz-sub">改層數與單層攔截率，看組合漏過率。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動滑塊，圖上的量會重算；靜態圖示保留結論，互動演示讓你自己驗證。</p>
+</section>
+
 <section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不讓 LLM 直接審所有內容？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">成本和延遲都撐不住，且大模型對模板化違規並不比小分類器準；分層讓 LLM 只處理灰區與難例，難例準確率與整體成本都更好。</p></div></details></li><li><p class="iv-follow-q"><strong>稽核系統的一致性怎麼衡量？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">固定一批人工標註樣本，定期跑模型算與人的一致率和分檔混淆矩陣；分歧集中在哪一檔，就補那一檔的 rubric 與樣本。一致率低於人工之間的一致率，說明 rubric 本身有歧義。</p></div></details></li><li><p class="iv-follow-q"><strong>使用者用同音字和拆字規避怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">送入模型前做歸一化，諧音對映、拆字還原、圖片 OCR，並把新變體持續加入訓練集；只靠規則列表永遠追不上，樣本回流才是主線。</p></div></details></li></ol></section>
 
 <section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
@@ -94,6 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=591c8795dd" defer></script>
+<script src="../assets/site.js?v=1fef6f0b75" defer></script>
+<script src="../assets/qviz.js?v=1fef6f0b75" defer></script>
 </body>
 </html>
