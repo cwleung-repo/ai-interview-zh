@@ -71,3 +71,15 @@
 .qviz-probe-html .qviz-stage { max-width: 640px; }
 .qviz .qfig-clone { border: 0; box-shadow: none; background: transparent; padding: 0; margin: 0; }
 .qviz .qfig-clone .dg-node.is-focus { outline: 2px solid var(--lab-brown-1, #8a5a2b); outline-offset: 2px; }
+.qviz-stat-sep { color: var(--ink-mute); margin: 0 2px; }
+.qviz-lora { display: grid; gap: 6px; padding: 4px 0 2px; font-family: var(--font-mono); }
+.qviz-lora-head { display: grid; grid-template-columns: 62px minmax(0, 1fr) 62px; gap: 10px; font-size: .78rem; color: var(--ink-mute); border-bottom: 1px dashed var(--rule-soft); padding-bottom: 4px; }
+.qviz-lora-head span:nth-child(2) { text-align: left; }
+.qviz-lora-head span:nth-child(3) { text-align: right; }
+.qviz-lora-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) 62px; gap: 10px; align-items: center; min-height: 34px; }
+.qviz-lora-rank { color: var(--ink); font-weight: 700; }
+.qviz-lora-track { height: 18px; background: var(--bg-surface); border: 1px solid var(--rule-soft); overflow: hidden; }
+.qviz-lora-fill { height: 100%; background: var(--blueprint); }
+.qviz-lora-row.is-active .qviz-lora-rank, .qviz-lora-row.is-active .qviz-lora-val { color: var(--lab-brown-1, #8a5a2b); }
+.qviz-lora-row.is-active .qviz-lora-fill { background: var(--lab-brown-1, #8a5a2b); }
+.qviz-lora-val { text-align: right; color: var(--ink-soft); }

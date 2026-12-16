@@ -8,9 +8,9 @@
 <meta name="description" content="比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=fac13e34cc">
-<link rel="stylesheet" href="../assets/qfig.css?v=fac13e34cc">
-<link rel="stylesheet" href="../assets/qviz.css?v=fac13e34cc">
+<link rel="stylesheet" href="../assets/site.css?v=2907222b88">
+<link rel="stylesheet" href="../assets/qfig.css?v=2907222b88">
+<link rel="stylesheet" href="../assets/qviz.css?v=2907222b88">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？", "acceptedAnswer": {"@type": "Answer", "text": "Flat 是精確暴力檢索，recall 最高、延遲隨 N 線性；HNSW 是圖索引，高 recall、低延遲、記憶體佔用大；IVF-PQ 先聚類再量化，記憶體最省、適合十億級，但 recall 最低、需要調 nprobe。選型看資料規模、記憶體預算和 recall 要求。"}}]}</script></head>
@@ -102,7 +102,7 @@ IVF-PQ: nlist 個簇，查 nprobe 個簇</code></pre></div></details>
 <p>構建於 2026-12-16 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=fac13e34cc" defer></script>
-<script src="../assets/qviz.js?v=fac13e34cc" defer></script>
+<script src="../assets/site.js?v=2907222b88" defer></script>
+<script src="../assets/qviz.js?v=2907222b88" defer></script>
 </body>
 </html>

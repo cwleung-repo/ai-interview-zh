@@ -39,6 +39,7 @@
   function show(svg) { stage.innerHTML = ""; stage.appendChild(svg); }
   function clearStats() { stats.innerHTML = ""; }
   function addStat(name, value) {
+    if (stats.children.length) stats.appendChild(E("span", "qviz-stat-sep", "·"));
     var d = E("span");
     d.appendChild(E("span", "", name + " "));
     d.appendChild(E("b", "", value));
@@ -97,6 +98,7 @@
     labels.forEach(function (name, i) {
       var y = 10 + i * rowH;
       svg.appendChild(text(ml, y + 18, name, { "font-size": 12, fill: "var(--ink)" }));
+      svg.appendChild(text(labelW - 8, y + 18, "·", { "text-anchor": "end", "font-size": 12, fill: "var(--ink-mute)" }));
       svg.appendChild(S("rect", { x: labelW, y: y + 5, width: W - labelW - right, height: 22, fill: "var(--bg-surface)", stroke: "var(--rule-soft)" }));
       svg.appendChild(S("rect", { x: labelW, y: y + 5, width: Math.max(2, (W - labelW - right) * vals[i] / max), height: 22,
         fill: (active != null ? (i === active ? "var(--lab-brown-1, #8a5a2b)" : (i % 2 ? "var(--bg-surface)" : "var(--blueprint)")) : (i % 2 ? "var(--lab-brown-1, #8a5a2b)" : "var(--blueprint)")) }));
@@ -366,7 +368,28 @@
       ranks.sort(function (a, b) { return a - b; });
       var labels = ranks.map(function (x) { return "r=" + x; });
       var vals = ranks.map(function (x) { return 2 * x * d * L / 1e6; });
-      barsChart(labels, vals, "LoRA 可訓練引數量（M）", function (v) { return v.toFixed(1) + "M"; }, ranks.indexOf(rank));
+      var wrap = E("div", "qviz-lora");
+      var head = E("div", "qviz-lora-head");
+      head.appendChild(E("span", "", "秩 ·"));
+      head.appendChild(E("span", "", "可訓練引數 / 7B ·"));
+      head.appendChild(E("span", "", "引數量"));
+      wrap.appendChild(head);
+      var max = Math.max.apply(null, vals);
+      ranks.forEach(function (x, i) {
+        var row = E("div", "qviz-lora-row" + (i === ranks.indexOf(rank) ? " is-active" : ""));
+        row.setAttribute("role", "listitem");
+        row.setAttribute("aria-label", "r=" + x + " · " + vals[i].toFixed(1) + "M");
+        row.appendChild(E("span", "qviz-lora-rank", "r=" + x + " · "));
+        var track = E("div", "qviz-lora-track");
+        var fill = E("div", "qviz-lora-fill");
+        fill.style.width = (vals[i] / max * 100).toFixed(1) + "%";
+        track.appendChild(fill);
+        row.appendChild(track);
+        row.appendChild(E("span", "qviz-lora-val", vals[i].toFixed(1) + "M"));
+        wrap.appendChild(row);
+      });
+      wrap.setAttribute("role", "list");
+      stage.innerHTML = ""; stage.appendChild(wrap);
       clearStats();
       addStat("當前", params.toFixed(1) + "M");
       addStat("佔 7B", (params / 7000 * 100).toFixed(2) + "%");
