@@ -8,9 +8,9 @@
 <meta name="description" content="请逐张量地讲一遍仅解码器(decoder-only)Transformer 的一次前向传播都发生了什么。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=2907222b88">
-<link rel="stylesheet" href="../assets/qfig.css?v=2907222b88">
-<link rel="stylesheet" href="../assets/qviz.css?v=2907222b88">
+<link rel="stylesheet" href="../assets/site.css?v=5a682074ba">
+<link rel="stylesheet" href="../assets/qfig.css?v=5a682074ba">
+<link rel="stylesheet" href="../assets/qviz.css?v=5a682074ba">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "请逐张量地讲一遍仅解码器(decoder-only)Transformer 的一次前向传播都发生了什么。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "请逐张量地讲一遍仅解码器(decoder-only)Transformer 的一次前向传播都发生了什么。", "acceptedAnswer": {"@type": "Answer", "text": "token → embedding → 每层（RMSNorm → QKV 投影 → 分头 + RoPE → 因果注意力 → 输出投影 → 残差 → RMSNorm → SwiGLU → 残差）→ 最终 norm → lm_head → logits → 采样。要能说清每一步的张量形状和参数量来源。"}}]}</script></head>
@@ -106,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=2907222b88" defer></script>
-<script src="../assets/qviz.js?v=2907222b88" defer></script>
+<script src="../assets/site.js?v=5a682074ba" defer></script>
+<script src="../assets/qviz.js?v=5a682074ba" defer></script>
 </body>
 </html>

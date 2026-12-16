@@ -8,9 +8,9 @@
 <meta name="description" content="解释 GRPO，以及为什么在大规模下去掉价值网络很重要。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=2907222b88">
-<link rel="stylesheet" href="../assets/qfig.css?v=2907222b88">
-<link rel="stylesheet" href="../assets/qviz.css?v=2907222b88">
+<link rel="stylesheet" href="../assets/site.css?v=5a682074ba">
+<link rel="stylesheet" href="../assets/qfig.css?v=5a682074ba">
+<link rel="stylesheet" href="../assets/qviz.css?v=5a682074ba">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释 GRPO，以及为什么在大规模下去掉价值网络很重要。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释 GRPO，以及为什么在大规模下去掉价值网络很重要。", "acceptedAnswer": {"@type": "Answer", "text": "GRPO 对同一个 prompt 采样一组（G 个）回答，用组内奖励的均值/标准差做归一化得到优势，从而去掉价值网络。省掉一个与策略同规模的模型，显存和训练稳定性都大幅改善，适合可验证奖励（对错、通过率）的大规模 RL。"}}]}</script></head>
@@ -102,7 +102,7 @@ L = -E[min(ρÂ, clip(ρ,1-ε,1+ε)Â)]</code></pre></div></details>
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=2907222b88" defer></script>
-<script src="../assets/qviz.js?v=2907222b88" defer></script>
+<script src="../assets/site.js?v=5a682074ba" defer></script>
+<script src="../assets/qviz.js?v=5a682074ba" defer></script>
 </body>
 </html>

@@ -8,9 +8,9 @@
 <meta name="description" content="写一个流式 SSE/JSON 解析器，能处理任意分块边界。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=2907222b88">
-<link rel="stylesheet" href="../assets/qfig.css?v=2907222b88">
-<link rel="stylesheet" href="../assets/qviz.css?v=2907222b88">
+<link rel="stylesheet" href="../assets/site.css?v=5a682074ba">
+<link rel="stylesheet" href="../assets/qfig.css?v=5a682074ba">
+<link rel="stylesheet" href="../assets/qviz.css?v=5a682074ba">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "写一个流式 SSE/JSON 解析器，能处理任意分块边界。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "写一个流式 SSE/JSON 解析器，能处理任意分块边界。", "acceptedAnswer": {"@type": "Answer", "text": "SSE 解析要维护一个缓冲区：每次 read 追加到 buffer，按 \\n\\n 切出完整事件，剩下的半截留在 buffer；每行按 `field: value` 解析，data 行拼接后用 \\n 连接，遇到空行派发事件。不要假设一次 read 就是一个事件。"}}]}</script></head>
@@ -108,7 +108,7 @@ async for chunk in resp.aiter_text():
 <p>构建于 2026-12-16 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=2907222b88" defer></script>
-<script src="../assets/qviz.js?v=2907222b88" defer></script>
+<script src="../assets/site.js?v=5a682074ba" defer></script>
+<script src="../assets/qviz.js?v=5a682074ba" defer></script>
 </body>
 </html>
