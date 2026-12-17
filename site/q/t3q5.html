@@ -8,9 +8,9 @@
 <meta name="description" content="多 agent 编排是如何工作的？它在什么时候会崩溃？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=0d58139cde">
-<link rel="stylesheet" href="../assets/qfig.css?v=0d58139cde">
-<link rel="stylesheet" href="../assets/qviz.css?v=0d58139cde">
+<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "多 agent 编排是如何工作的？它在什么时候会崩溃？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "多 agent 编排是如何工作的？它在什么时候会崩溃？", "acceptedAnswer": {"@type": "Answer", "text": "多 agent 通常是一个 orchestrator 拆任务、若干 worker 并行/串行执行、再汇总。它在任务可清晰分解、子任务相互独立、且单 agent 上下文装不下时有效；在需要紧密共享状态、强一致性、或子任务高度耦合时会崩——通信开销和错误传播会吃掉收益。"}}]}</script></head>
@@ -105,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=0d58139cde" defer></script>
-<script src="../assets/qviz.js?v=0d58139cde" defer></script>
+<script src="../assets/site.js?v=3af6c5ad94" defer></script>
+<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
 </body>
 </html>

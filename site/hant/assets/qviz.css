@@ -108,3 +108,7 @@
 @media (max-width: 640px) { .qviz-lora-matrix { --qviz-cell: 9px; gap: 7px; } .qviz-mx-meta { font-size: .68rem; } }
 .qviz-lora-note { margin-top: 4px; font-family: var(--font-mono); font-size: .74rem; color: var(--ink-mute); }
 @media (min-width: 641px) { .qviz-lora-matrix { --qviz-cell: 15px; } }
+.qviz .qviz-controls select { font: inherit; max-width: 92px; padding: 2px 4px; background: var(--bg); color: var(--ink); border: 1px solid var(--rule-strong); }
+.qviz .qviz-att { min-width: 0; }
+.qviz .qviz-att .att-grid { max-width: 520px; }
+.qviz .qviz-att .att-bars { max-width: 520px; }

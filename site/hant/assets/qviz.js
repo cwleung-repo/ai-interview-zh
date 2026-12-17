@@ -120,44 +120,109 @@
 
   /* ------------------------------------------------------------- attention */
   function attention() {
-    var seq = 12, dk = 64, scaled = true, causal = true;
-    var s1 = slider("序列長度", 4, 24, 12, 1, function (v) { return v; });
-    var d1 = slider("d_k", 16, 256, 64, 16, function (v) { return v; });
-    var c1 = check("除以 √d_k", true);
-    var c2 = check("因果掩碼", true);
-    s1.on(draw); d1.on(draw); c1.on(draw); c2.on(draw);
-    function draw() {
-      seq = s1.value; dk = d1.value; scaled = c1.value; causal = c2.value;
-      var n = Math.round(seq), oy = 30, cell = Math.min(280 / n, (H - oy - 24) / n), ox = 40;
-      var svg = svgBox("注意力權重熱力圖，d_k=" + dk);
-      var rows = [], logitVars = [];
-      for (var i = 0; i < n; i++) {
-        var scores = [], sum = 0, m = 0, m2 = 0, cnt = 0;
-        for (var j = 0; j < n; j++) {
-          var dot = 0;
-          for (var d = 0; d < dk; d++) dot += Math.sin((i + 1) * (d + 1) * 0.11) * Math.cos((j + 1) * (d + 1) * 0.13);
-          var s = causal && j > i ? -1e9 : (scaled ? dot / Math.sqrt(dk) : dot);
-          scores.push(s);
-          if (s > -1e8) { sum += Math.exp(s); m += s; m2 += s * s; cnt++; }
+    var TOK = ["貓", "坐", "在", "墊子", "上", "因為", "它", "很", "累"];
+    var DMAX = 128, selected = 4;
+    var d = 64, temp = 1, scaled = true, causal = true;
+    var ds = slider("d_k", 8, 128, 64, 8, function (v) { return v; });
+    var ts = slider("溫度 T", 0.1, 2, 1, 0.05, function (v) { return v.toFixed(2); });
+    var sc = check("縮放 1/√d_k", true);
+    var ca = check("因果掩碼", true);
+    var sel = E("select");
+    sel.setAttribute("aria-label", "選中行");
+    TOK.forEach(function (tok, i) {
+      var o = E("option", "", (i + 1) + " · " + tok); o.value = i;
+      if (i === selected) o.selected = true;
+      sel.appendChild(o);
+    });
+    var selLabel = E("label");
+    selLabel.appendChild(E("span", "", "選中行"));
+    selLabel.appendChild(document.createTextNode(" "));
+    selLabel.appendChild(sel);
+    ctrls.appendChild(selLabel); ctrls.appendChild(document.createTextNode(" "));
+    ds.on(draw); ts.on(draw); sc.on(draw); ca.on(draw);
+    sel.addEventListener("change", function () { selected = +sel.value; draw(); });
+
+    function rng(seed) {
+      var s = seed >>> 0;
+      return function () {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return (s / 4294967296) * 2 - 1;
+      };
+    }
+    var Q = TOK.map(function (_, i) { var r = rng(i * 131 + 7); return Array.from({ length: DMAX }, r); });
+    var K = TOK.map(function (_, j) { var r = rng(j * 197 + 11); return Array.from({ length: DMAX }, r); });
+
+    function compute() {
+      var f = scaled ? Math.sqrt(d) : 1;
+      return TOK.map(function (_, i) {
+        var logits = [], masked = [];
+        for (var j = 0; j < TOK.length; j++) {
+          if (causal && j > i) { logits.push(null); masked.push(true); continue; }
+          var s = 0;
+          for (var k = 0; k < d; k++) s += Q[i][k] * K[j][k];
+          logits.push(s / f / temp); masked.push(false);
         }
-        var w = scores.map(function (s) { return s < -1e8 ? 0 : Math.exp(s) / sum; });
-        rows.push(w); logitVars.push(cnt ? m2 / cnt - (m / cnt) * (m / cnt) : 0);
-        w.forEach(function (v, j) {
-          svg.appendChild(S("rect", { x: ox + j * cell, y: oy + i * cell, width: cell - 1, height: cell - 1,
-            fill: "rgba(53,83,255," + Math.min(0.95, v * 2.2) + ")", stroke: "var(--bg)" }));
+        var max = -Infinity;
+        logits.forEach(function (v) { if (v !== null && v > max) max = v; });
+        var sum = 0, ex = [];
+        logits.forEach(function (v) { if (v === null) { ex.push(0); return; } var e = Math.exp(v - max); ex.push(e); sum += e; });
+        return { p: ex.map(function (e) { return sum ? e / sum : 0; }), masked: masked, logits: logits };
+      });
+    }
+
+    function draw() {
+      d = ds.value; temp = ts.value; scaled = sc.value; causal = ca.value;
+      var rows = compute();
+      var html = '<div class="att-row"><div class="att-rowlabel" style="visibility:hidden">·</div>';
+      TOK.forEach(function (t) { html += '<div class="att-head">' + t + '</div>'; });
+      html += '</div>';
+      rows.forEach(function (row, i) {
+        html += '<div class="att-row' + (i === selected ? ' sel-row' : '') + '"><div class="att-rowlabel">' + TOK[i] + '</div>';
+        row.p.forEach(function (p, j) {
+          if (row.masked[j]) {
+            html += '<div class="att-cell masked" data-row="' + i + '" title="被掩碼"></div>';
+          } else {
+            html += '<div class="att-cell on" data-row="' + i + '" style="background:rgba(53,83,255,' + (0.08 + p * 0.92).toFixed(3) + ')" title="' + TOK[i] + ' → ' + TOK[j] + ': ' + (p * 100).toFixed(1) + '%"></div>';
+          }
         });
-      }
-      svg.appendChild(text(ox, oy - 14, "key →", { "font-size": 10 }));
-      show(svg);
+        html += '</div>';
+      });
+      var grid = E("div", "att-grid"); grid.innerHTML = html;
+      grid.setAttribute("role", "img");
+      grid.setAttribute("aria-label", "9×9 注意力權重矩陣，選中行 " + TOK[selected]);
+      var bars = E("div", "att-bars");
+      var row = rows[selected];
+      var visible = row.p.filter(function (p, j) { return !row.masked[j]; });
+      var maxP = Math.max.apply(null, visible);
+      bars.innerHTML = TOK.map(function (name, j) {
+        var p = row.p[j], isMask = row.masked[j];
+        var w = isMask ? 0 : (p / maxP) * 100;
+        return '<div class="lab-bar-row"><span>' + name + '</span><div class="lab-bar thin"><i class="' + (isMask ? 'seg-c' : 'seg-a') + '" style="width:' + w + '%;' + (isMask ? 'opacity:.18;' : '') + '"></i></div><span>' + (isMask ? '掩碼' : (p * 100).toFixed(1) + '%') + '</span></div>';
+      }).join("");
+      stage.innerHTML = "";
+      var wrap = E("div", "qviz-att");
+      wrap.appendChild(grid); wrap.appendChild(bars); stage.appendChild(wrap);
+      grid.addEventListener("click", function (e) {
+        var cell = e.target.closest ? e.target.closest(".att-cell") : null;
+        if (!cell) return;
+        var r = +cell.getAttribute("data-row");
+        if (!isNaN(r)) { selected = r; sel.value = String(r); draw(); }
+      });
+      var ent = -visible.reduce(function (a, p) { return a + (p > 0 ? p * Math.log(p) : 0); }, 0);
+      var mean = 0, m2 = 0, cnt = 0;
+      row.logits.forEach(function (v) { if (v !== null) { mean += v; m2 += v * v; cnt++; } });
+      mean /= cnt; var sigma = Math.sqrt(m2 / cnt - mean * mean);
       clearStats();
-      var ent = rows.map(function (w) { return -w.reduce(function (a, p) { return p > 0 ? a + p * Math.log(p) : a; }, 0); });
-      addStat("平均熵", fmt(ent.reduce(function (a, b) { return a + b; }, 0) / ent.length, 2));
-      addStat("logit 方差", fmt(logitVars.reduce(function (a, b) { return a + b; }, 0) / logitVars.length, 1));
-      addStat("縮放", scaled ? "1/√" + dk + " = " + (1 / Math.sqrt(dk)).toFixed(3) : "關閉");
-      note.textContent = "q·k 未縮放時方差隨 d_k 增長；除以 √d_k 後方差約 1，softmax 不會過早飽和。";
+      addStat("選中行", TOK[selected]);
+      addStat("最大權重", (maxP * 100).toFixed(1) + "%");
+      addStat("行熵", ent.toFixed(2) + " nats");
+      addStat("有效鍵", Math.exp(ent).toFixed(1));
+      addStat("logit σ", (isFinite(sigma) ? sigma : 0).toFixed(2));
+      note.textContent = "Q/K 是固定種子的合成向量，只呈現分佈形狀；1/√d_k 讓 logit 方差與 d 解耦，溫度控制尖銳度。";
     }
     draw();
   }
+
 
   /* -------------------------------------------------------------------- KV */
   function kv() {
