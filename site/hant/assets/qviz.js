@@ -81,7 +81,7 @@
   function lineChart(xs, ys, xlab, ylab, current, fmtY) {
     var ml = 76, mr = 16, mt = 30, mb = 36;
     var maxY = Math.max.apply(null, ys.concat([1])) * 1.08;
-    if (/機率|recall|準確率|攔截|%/.test(ylab) && maxY > 1) maxY = 1.0;
+    if (/機率|recall|準確率|攔截|%/.test(ylab) && maxY > 1 && maxY <= 1.2) maxY = 1.0;
     var minY = 0;
     var x = function (i) { return ml + (i / Math.max(1, xs.length - 1)) * (W - ml - mr); };
     var y = function (v) { return H - mb - ((v - minY) / (maxY - minY)) * (H - mt - mb); };
@@ -128,7 +128,7 @@
     s1.on(draw); d1.on(draw); c1.on(draw); c2.on(draw);
     function draw() {
       seq = s1.value; dk = d1.value; scaled = c1.value; causal = c2.value;
-      var n = Math.round(seq), cell = 280 / n, ox = 40, oy = 30;
+      var n = Math.round(seq), oy = 30, cell = Math.min(280 / n, (H - oy - 24) / n), ox = 40;
       var svg = svgBox("注意力權重熱力圖，d_k=" + dk);
       var rows = [], logitVars = [];
       for (var i = 0; i < n; i++) {
@@ -749,6 +749,10 @@
       });
       svg.appendChild(S("polyline", { points: full.map(function (v, i) { return x(i) + "," + y(v); }).join(" "), fill: "none", stroke: "var(--wrong, #b0344d)", "stroke-width": 2 }));
       svg.appendChild(S("polyline", { points: lora.map(function (v, i) { return x(i) + "," + y(v); }).join(" "), fill: "none", stroke: "var(--blueprint)", "stroke-width": 2 }));
+      var px = ml + Math.min(steps, 5000) / 5000 * (W2 - ml - mr);
+      svg.appendChild(S("line", { x1: px, y1: mt, x2: px, y2: H2 - mb, stroke: "var(--ink-mute)", "stroke-dasharray": "3 3" }));
+      svg.appendChild(S("circle", { cx: px, cy: y(Math.exp(-steps / 2500) * 100), r: 4, fill: "var(--wrong, #b0344d)" }));
+      svg.appendChild(S("circle", { cx: px, cy: y(Math.exp(-steps / 6000) * 100), r: 4, fill: "var(--blueprint)" }));
       svg.appendChild(text(ml, H2 - 12, "全量微調（紅） vs LoRA（藍）"));
       show(svg);
       clearStats(); addStat("全量保留", (Math.exp(-steps / 2500) * 100).toFixed(0) + "%"); addStat("LoRA 保留", (Math.exp(-steps / 6000) * 100).toFixed(0) + "%");

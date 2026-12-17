@@ -8,9 +8,9 @@
 <meta name="description" content="寫一個針對 API 的非同步批處理器，支援併發限制、帶抖動的重試和錯誤隔離。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3bf4920fe5">
-<link rel="stylesheet" href="../assets/qfig.css?v=3bf4920fe5">
-<link rel="stylesheet" href="../assets/qviz.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/site.css?v=a712d18a7e">
+<link rel="stylesheet" href="../assets/qfig.css?v=a712d18a7e">
+<link rel="stylesheet" href="../assets/qviz.css?v=a712d18a7e">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "寫一個針對 API 的非同步批處理器，支援併發限制、帶抖動的重試和錯誤隔離。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "寫一個針對 API 的非同步批處理器，支援併發限制、帶抖動的重試和錯誤隔離。", "acceptedAnswer": {"@type": "Answer", "text": "用 asyncio.Semaphore 限制併發，worker 池消費佇列；每個任務包一層重試（指數退避 + 抖動，只重試可重試錯誤），用 gather(return_exceptions=True) 做錯誤隔離，最後彙總成功/失敗並保證不丟任務。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t9)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t9)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,10 +50,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>用 asyncio.Semaphore 限制併發，worker 池消費佇列；每個任務包一層重試（指數退避 + 抖動，只重試可重試錯誤），用 gather(return_exceptions=True) 做錯誤隔離，最後彙總成功/失敗並保證不丟任務。</p></div></details>
 
-<section class="qviz" data-kind="batching" data-q="t9q7" aria-label="互動演示：寫一個針對 API 的非同步批處理器,支援併發限制、帶抖動的重試和錯誤隔離。">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t9q7" aria-label="互動演示：寫一個針對 API 的非同步批處理器,支援併發限制、帶抖動的重試和錯誤隔離。">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="有界佇列經 Semaphore 門控進入上游 API：成功落盤，429/5xx 按 Retry-After 退回佇列重試，非 429 的 4xx" preserveAspectRatio="xMidYMid meet"><title>併發、背壓與退避</title><text x="16" y="26" font-size="16" font-weight="700" class="ink">併發、背壓與退避</text><text x="72" y="52" font-size="14" class="mute" text-anchor="middle">有界佇列</text><text x="180" y="52" font-size="14" class="mute" text-anchor="middle">Semaphore N</text><text x="280" y="52" font-size="14" class="mute" text-anchor="middle">上游 API</text><rect x="16" y="60" width="112" height="56" rx="2" class="box"/><rect x="152" y="60" width="56" height="56" rx="2" class="box"/><rect x="232" y="60" width="96" height="56" rx="2" class="box"/><text x="28" y="90" font-size="14" class="mute">在途≤N</text><rect x="26" y="96" width="92" height="14" class="box"/><rect x="28" y="98" width="54" height="10" class="accent"/><circle cx="168" cy="76" r="5" class="accent"/><circle cx="192" cy="76" r="5" class="accent"/><circle cx="168" cy="100" r="5" class="accent"/><circle cx="192" cy="100" r="5" class="box"/><line x1="128" y1="88" x2="152" y2="88" class="line"/><polygon points="152,88 147,90.8 147,85.2" class="ink"/><line x1="208" y1="88" x2="232" y2="88" class="line"/><polygon points="232,88 227,90.8 227,85.2" class="ink"/><line x1="312" y1="116" x2="312" y2="136" class="line"/><line x1="312" y1="136" x2="72" y2="136" class="line"/><line x1="72" y1="136" x2="72" y2="116" class="line"/><polygon points="72,116 74.8,121 69.2,121" class="ink"/><text x="304" y="132" font-size="14" class="mute" text-anchor="end">429·5xx</text><text x="192" y="132" font-size="14" class="mute" text-anchor="middle">Retry-After</text><line x1="280" y1="116" x2="280" y2="180" class="line"/><polygon points="280,180 282.8,175 277.2,175" class="ink"/><line x1="280" y1="156" x2="172" y2="156" class="dash"/><line x1="172" y1="156" x2="172" y2="180" class="dash"/><rect x="232" y="180" width="96" height="36" rx="2" class="box"/><text x="280" y="203" font-size="14" class="ink" text-anchor="middle">成功·落盤</text><rect x="128" y="180" width="88" height="36" rx="2" class="dash"/><text x="172" y="202" font-size="14" class="red" text-anchor="middle">非 429 的 4xx</text></svg></div>
+<figcaption><b>併發、背壓與退避。</b>Semaphore 限制在途請求數，有界佇列阻止生產快於消費時堆記憶體；只對 429/5xx/超時重試，退避取 min(cap, base·2^n) 再乘 0.5–1.5 抖動，並用 return_exceptions=True 把失敗隔離開。</figcaption>
+</figure></div>
 <h2 id="qviz-t9q7" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 batch，看吞吐與延遲的折中。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -108,7 +112,7 @@ res = await asyncio.gather(*(call(i) for i in items), return_exceptions=True)</c
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3bf4920fe5" defer></script>
-<script src="../assets/qviz.js?v=3bf4920fe5" defer></script>
+<script src="../assets/site.js?v=a712d18a7e" defer></script>
+<script src="../assets/qviz.js?v=a712d18a7e" defer></script>
 </body>
 </html>
