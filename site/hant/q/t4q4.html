@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>QLoRA 把凍結的基座量化到 4-bit NF4，只訓練半精度的 LoRA 介面卡，再用雙重量化和分頁最佳化器壓掉額外開銷，於是 7B 微調從 ~56 GB 降到 ~6 GB。權衡是反量化帶來的額外計算（約慢 20–40%）、4-bit 的精度損失，以及實現/核心依賴。</p></div></details>
 
-<section class="qviz" data-kind="memory" data-q="t4q4" aria-label="互動演示：QLoRA 是如何實現視訊記憶體降低的?它的量化權衡是什麼?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t4q4" aria-label="互動演示：QLoRA 是如何實現視訊記憶體降低的?它的量化權衡是什麼?">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t4q4" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改引數量與 batch，對比全量、LoRA、QLoRA 視訊記憶體。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

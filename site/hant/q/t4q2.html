@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>GRPO 對同一個 prompt 取樣一組（G 個）回答，用組內獎勵的均值/標準差做歸一化得到優勢，從而去掉價值網路。省掉一個與策略同規模的模型，視訊記憶體和訓練穩定性都大幅改善，適合可驗證獎勵（對錯、透過率）的大規模 RL。</p></div></details>
 
-<section class="qviz" data-kind="grpo" data-q="t4q2" aria-label="互動演示：解釋 GRPO,以及為什麼在大規模下去掉價值網路很重要。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t4q2" aria-label="互動演示：解釋 GRPO,以及為什麼在大規模下去掉價值網路很重要。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t4q2" class="iv-label">互動演示</h2>
-<p class="qviz-sub">重取樣一組回答，看組均值、std 與優勢。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

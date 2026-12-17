@@ -65,5 +65,11 @@ This file is the taste. If a proposed visual breaks one line here, it is not rea
 |---|---|---|
 | t0q0 | 6×6 因果矩陣 + Q/K/V 點積 → softmax → 加權 V | 6×6, larger cells; awaiting owner approval |
 | t0q1 | 每層 × 每 token 的 K/V 快取網格 | draft; 390px clean |
-
 | t2q0 | 版面區塊 + 文件樹，葉子切塊 | draft; 390px clean |
+| t4q0 | 預訓練 / SFT / 偏好優化：三段資料與目標 | draft; 390px clean |
+| t4q1 | DPO 偏好對的 log-ratio 平面與 margin | draft; 390px clean |
+| t4q2 | GRPO 同組回答的優勢：分數 − 組均值 | draft; 390px clean |
+| t4q4 | NF4 16 個常態分位電平 + 凍結基座 / LoRA 旁路 | draft; 390px clean |
+| t4q5 | 全量 / LoRA / Prefix / Prompt 在層內的位置 | draft; 390px clean |
+| t8q0 | 企業 RAG：索引與查詢，ACL 在檢索前 | draft; 390px clean |
+| t8q9 | CDN → 閘道 → 推理 → SSE/WS 的請求與串流 | draft; 390px clean |

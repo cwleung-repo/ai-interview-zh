@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>RLHF 三步：SFT 打底 → 用人類偏好比較訓練獎勵模型 r(x,y) → 用 PPO 最佳化策略 π，最大化 r 並減去 KL(π‖π_ref) 懲罰；裁剪（clip）與 KL 係數一起控制每步更新幅度。KL 項防止策略為了刷分而輸出退化文字，同時保留預訓練能力。</p></div></details>
 
-<section class="qviz" data-kind="rlhf" data-q="t4q0" aria-label="互動演示：完整講一遍 RLHF:獎勵模型、策略最佳化、KL 懲罰。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t4q0" aria-label="互動演示：完整講一遍 RLHF:獎勵模型、策略最佳化、KL 懲罰。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t4q0" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 β 與 KL，看獎勵—KL 目標怎麼取捨。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

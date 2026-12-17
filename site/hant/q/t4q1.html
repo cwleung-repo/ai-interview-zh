@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>DPO 把 RLHF 的約束最優解解析出來，直接用偏好對做分類損失：增大 chosen 相對參考模型的 log 機率、壓低 rejected。它不需要獎勵模型和線上取樣，訓練穩定、成本低，因此在多數場景取代了 PPO。線上 RL 仍更好的情況：需要探索、獎勵可驗證且稀疏、或要最佳化多輪/工具使用的軌跡。</p></div></details>
 
-<section class="qviz" data-kind="dpo" data-q="t4q1" aria-label="互動演示：什麼是 DPO?為什麼它在許多實驗室取代了基於 PPO 的 RLHF?什麼時候線上 RL 仍然更好?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t4q1" aria-label="互動演示：什麼是 DPO?為什麼它在許多實驗室取代了基於 PPO 的 RLHF?什麼時候線上 RL 仍然更好?">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t4q1" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 β 與偏好 margin，看 DPO loss 與梯度。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
