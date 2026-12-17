@@ -11,6 +11,8 @@ window.QCUSTOM["t3q8"] = function (k) {
   var sStuck = k.slider("卡在第幾步", 2, 8, 4, 1, function (v) { return "第 " + v + " 步起"; });
   var sRet = k.slider("會話內重試次數", 0, 3, 1, 1, function (v) { return v + " 次"; });
   [sCap, sTok, sStall, sNeed, sStuck, sRet].forEach(function (c) { c.on(draw); });
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "把步數上限拉到 12，看終止點是否仍由停滯視窗決定；再調 token 預算，看哪條邊界先觸發。";
 
   function draw() {
     var cap = sCap.value, budget = sTok.value * 1000, kwin = sStall.value, retries = sRet.value;
@@ -30,26 +32,46 @@ window.QCUSTOM["t3q8"] = function (k) {
     var sessPct = sessTotal / sessBudget;
     var maxTok = Math.max.apply(null, TOK);
 
-    var cols = "";
-    for (var j = 0; j < TOK.length; j++) {
-      var ran = j < end, isEnd = j === end - 1;
-      var col = !ran ? "var(--bg-surface)" : (isEnd ? (ok ? "var(--lab-ok)" : "var(--wrong)") : "var(--blueprint)");
-      cols += '<div style="flex:1 1 0;min-width:0">' +
-        '<div style="height:78px;display:flex;align-items:flex-end;border-bottom:1px solid var(--rule);background:var(--bg-surface)">' +
-        '<div style="width:100%;height:' + (TOK[j] / maxTok * 100).toFixed(0) + '%;background:' + col + ';' + (isEnd ? "outline:2px solid " + (ok ? "var(--lab-ok)" : "var(--wrong)") + ";outline-offset:1px" : "") + '"></div></div>' +
-        '<div style="font:9px/1.7 var(--font-mono);text-align:center;color:' + (isEnd ? "var(--ink)" : "var(--ink-mute)") + '">' + (j + 1) + '</div></div>';
-    }
-    var stops = '<div style="display:flex;justify-content:space-between;font:10px/1.4 var(--font-mono);color:var(--ink-mute);margin-top:2px">' +
-      '<span>步耗：950→2380 tok 的固定序列</span><span>第 ' + end + ' 步停</span></div>';
-    var bar = '<div style="margin-top:10px;font:10px/1.5 var(--font-mono);color:var(--ink-mute)">會話總額（含 ' + retries + ' 次重試）</div>' +
-      '<div style="position:relative;height:20px;border:1px solid var(--rule);background:var(--bg-surface);margin-top:3px">' +
-      '<div style="position:absolute;left:0;top:0;bottom:0;width:' + Math.min(100, sessPct * 100).toFixed(1) + '%;background:' + (sessPct > 1 ? "var(--wrong)" : "var(--lab-brown-1)") + '"></div></div>';
-    k.stage.innerHTML =
-      '<div style="font:11px/1.5 var(--font-mono);margin-bottom:8px">終止：<b style="color:' + (ok ? "var(--lab-ok)" : "var(--wrong)") + '">' + reason + '</b></div>' +
-      '<div style="display:flex;gap:3px;align-items:flex-end">' + cols + '</div>' + stops + bar +
-      '<div style="font:11px/1.5 var(--font-mono);color:' + (sessPct > 1 ? "var(--wrong)" : "var(--ink-soft)") + ';margin-top:8px">' +
-      (sessPct > 1 ? "重試把會話總額推過 3×單請求預算：應拒絕重試或降級，而不是硬跑。" :
-        (ok ? "四個上限都沒觸發，且完成判據 " + need + "/" + need + "。" : "上限按步/token/會話分開設；任一觸頂即停並返回部分結果。")) + '</div>';
+    var W = 600, H = 300, x0 = 62, x1 = 560, y0 = 68, y1 = 214, maxV = 2500;
+    var n = TOK.length, bw = (x1 - x0) / n;
+    var sy = function (v) { return y1 - v / maxV * (y1 - y0); };
+    var title = reason === "任務完成（final 狀態）" ? "第 " + end + " 步完成：預算與停滯視窗都沒先觸發"
+      : "第 " + end + " 步停： " + reason;
+    var svg = k.svgBox(title);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.appendChild(k.text(8, 24, title, { "font-size": 14, "font-weight": 700, fill: "var(--ink)" }));
+    svg.appendChild(k.text(8, 42, "每步 token 消耗（固定序列）；虛線 = 終止邊界", { "font-size": 11, fill: "var(--ink-mute)" }));
+
+    [0, 1000, 2000, 2500].forEach(function (t) {
+      var y = sy(t);
+      svg.appendChild(k.S("line", { x1: x0, y1: y, x2: x1, y2: y, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+      svg.appendChild(k.text(x0 - 8, y + 4, String(t), { "text-anchor": "end", "font-size": 10, fill: "var(--ink-mute)" }));
+    });
+    svg.appendChild(k.S("line", { x1: x0, y1: y1, x2: x1, y2: y1, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.S("line", { x1: x0, y1: y0, x2: x0, y2: y1, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.text(8, y0 - 10, "tokens / 步", { "font-size": 10, fill: "var(--ink-mute)" }));
+    [1, 6, 12].forEach(function (r) {
+      var x = x0 + (r - 0.5) * bw;
+      svg.appendChild(k.text(x, y1 + 18, "第 " + r + " 步", { "text-anchor": "middle", "font-size": 10, fill: "var(--ink-mute)" }));
+    });
+
+    TOK.forEach(function (v, i) {
+      var ran = i < end, isEnd = i === end - 1;
+      var fill = !ran ? "var(--bg-surface)" : isEnd ? (ok ? "var(--lab-ok)" : "var(--wrong,#b0344d)") : "var(--blueprint)";
+      svg.appendChild(k.S("rect", { x: x0 + i * bw + 2, y: sy(v), width: Math.max(2, bw - 4), height: Math.max(2, y1 - sy(v)), fill: fill, opacity: ran ? 0.92 : 0.5 }));
+    });
+
+    var ex = x0 + end * bw;
+    svg.appendChild(k.S("line", { x1: ex, y1: y0 - 6, x2: ex, y2: y1 + 4, stroke: "var(--lab-brown-1)", "stroke-width": 1.5, "stroke-dasharray": "4 3" }));
+    svg.appendChild(k.text(ex - 4, y0 - 12, "停", { "text-anchor": "end", "font-size": 11, "font-weight": 700, fill: "var(--lab-brown-1)" }));
+
+    var sbY = 252, sbH = 14, sbW = x1 - x0;
+    svg.appendChild(k.text(8, sbY + 10, "會話佔用", { "font-size": 10, fill: "var(--ink-mute)" }));
+    svg.appendChild(k.S("rect", { x: x0, y: sbY, width: sbW, height: sbH, fill: "var(--bg-surface)", stroke: "var(--rule-soft)", "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: x0, y: sbY, width: Math.max(2, Math.min(1.3, sessPct) * sbW), height: sbH, fill: sessPct > 1 ? "var(--wrong,#b0344d)" : "var(--lab-brown-1)" }));
+    svg.appendChild(k.text(x1, sbY + 28, (sessPct * 100).toFixed(0) + "% of 3× 預算", { "text-anchor": "end", "font-size": 10, fill: sessPct > 1 ? "var(--wrong,#b0344d)" : "var(--ink-soft)" }));
+
+    k.show(svg);
 
     k.clearStats();
     k.addStat("終止原因", reason);
