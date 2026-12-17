@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>樣例 · 互動與否</title>
+<style>
+:root{--paper:#fdfcf9;--ink:#1a1a1a;--mute:#6b6b69;--rule:#e2ded6;--accent:#3553ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.7 "Source Serif 4","Songti SC",Georgia,serif}
+main{max-width:780px;margin:0 auto;padding:52px 24px 90px}
+h1{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:32px;line-height:1.2;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 34px}
+h2{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:21px;margin:2.6rem 0 .5rem}
+figure{margin:0 0 34px}
+svg{display:block;width:100%;height:auto;font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif}
+figcaption{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:14px;line-height:1.6;color:var(--mute);margin-top:10px}
+figcaption b{color:var(--ink)}
+.hint{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:12px;color:var(--mute);margin:0 0 9px}
+.readout{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:14px;color:#333;min-height:22px;margin-top:6px}
+.readout b{color:var(--accent)}
+button{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:13px;padding:7px 11px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+@media(max-width:640px){main{padding:34px 16px 60px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<main>
+<h1>同一張圖，三種互動</h1>
+<p class="sub">先讀靜圖；只有點選/分步能真正減少理解成本時才加，否則不加。</p>
+
+<h2>1 · 靜態：注意力矩陣</h2>
+<figure>
+<svg viewBox="0 0 640 360" role="img" aria-label="靜態因果注意力矩陣">
+<title>因果注意力：每個 query 只能看前文</title>
+</svg>
+<figcaption><b>靜態。</b>行 query、列 key；不用點選也能讀出因果下三角。適合一眼看形狀。</figcaption>
+</figure>
+
+<h2>2 · 點選：選一行看它看誰</h2>
+<figure>
+<p class="hint">點任意一行；只高亮一行並更新一句話，不加控制元件。</p>
+<svg id="f2" viewBox="0 0 640 360" role="img" aria-label="可點選的因果注意力矩陣">
+<title>點選一行，看這個 query 能看到哪些 key</title>
+</svg>
+<div class="readout" id="f2out">點一行：例如“上”只能看前四個位置。</div>
+<figcaption><b>點選。</b>互動只做一個動作：選擇 query。不會因為多出滑塊/面板把圖擠窄。</figcaption>
+</figure>
+
+<h2>3 · 分步：卷積與池化</h2>
+<figure>
+<p class="hint">按“下一步”走三步：卷積視窗 → 2×2 特徵圖 → 2×2 最大池化。</p>
+<svg id="f3" viewBox="0 0 640 360" role="img" aria-label="卷積與池化的分步示意圖">
+<title>3×3 卷積後接 2×2 最大池化</title>
+</svg>
+<div class="readout" id="f3out">輸入 4×4；3×3 卷積 → 2×2 特徵圖 → 2×2 池化 → 1 個數。</div>
+<div style="margin-top:8px"><button id="step" type="button">下一步</button></div>
+<figcaption><b>分步。</b>順序本身就是機制；一次只畫當前一步，不把三層塞進一個靜態圖。</figcaption>
+</figure>
+</main>
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg";
+  function E(t,a){var e=document.createElementNS(NS,t);Object.keys(a||{}).forEach(function(k){e.setAttribute(k,a[k]);});return e;}
+  function T(x,y,s,o){var t=E("text",Object.assign({x:x,y:y,"font-size":13,fill:"#1a1a1a"},o||{}));t.textContent=s;return t;}
+  var TOK=["貓","坐","墊子","上"];
+  function matrix(svg, click){
+    svg.innerHTML="";
+    var x0=104,y0=58,c=54,n=4;
+    svg.appendChild(T(8,24,"因果注意力：上只能看前文",{"font-size":14,"font-weight":700}));
+    svg.appendChild(T(8,42,"行 = query；列 = key；灰 = 被掩碼的未來位置",{"font-size":10,fill:"#6b6b69"}));
+    TOK.forEach(function(t,i){
+      svg.appendChild(T(x0+i*c+c/2,y0-10,t,{"text-anchor":"middle","font-size":12}));
+      svg.appendChild(T(x0-10,y0+i*c+c/2+4,t,{"text-anchor":"end","font-size":12}));
+    });
+    for(var r=0;r<n;r++)for(var q=0;q<n;q++){
+      var mask=q>r, op=mask?0:0.12+0.25*(q+1)/n;
+      var rect=E("rect",{x:x0+q*c,y:y0+r*c,width:c-3,height:c-3,fill:mask?"#ece9e1":"#3553ff",opacity:mask?1:op,stroke:"#e2ded6","stroke-width":1,"data-r":r,"data-k":q,cursor:click?"pointer":"default"});
+      svg.appendChild(rect);
+    }
+    var cx=x0+c*n+8, cy=y0+3*c+c/2;
+    svg.appendChild(E("line",{x1:cx-2,y1:cy,x2:cx+28,y2:cy,stroke:"#3553ff","stroke-width":1.2}));
+    svg.appendChild(T(cx+32,cy+4,"只能看前文",{"font-size":11,"font-weight":700,fill:"#3553ff"}));
+    if(click){
+      svg.addEventListener("click",function(e){
+        var t=e.target;
+        if(!t.getAttribute||t.getAttribute("data-r")==null)return;
+        var r=Number(t.getAttribute("data-r"));
+        svg.querySelectorAll("rect[data-r]").forEach(function(rect){rect.setAttribute("opacity",rect.getAttribute("data-r")===String(r)?"1":"0.25");});
+        var out=document.getElementById("f2out");
+        out.innerHTML="<b>"+TOK[r]+"</b> 能看 "+(r+1)+" 個位置："+TOK.slice(0,r+1).join(" / ")+"。";
+      });
+    }
+  }
+  matrix(document.querySelector("svg[aria-label='靜態因果注意力矩陣']"),false);
+  matrix(document.getElementById("f2"),true);
+
+  function cnn(step){
+    var svg=document.getElementById("f3");svg.innerHTML="";
+    svg.appendChild(T(8,24,"3×3 卷積 → 2×2 最大池化",{"font-size":14,"font-weight":700}));
+    svg.appendChild(T(8,42,"輸入 4×4；顏色深淺是示意啟用值，不是訓練結果",{"font-size":10,fill:"#6b6b69"}));
+    var x0=70,y0=64,cell=34;
+    for(var r=0;r<4;r++)for(var c=0;c<4;c++){
+      var a=0.12+0.12*((r+c)%4);
+      svg.appendChild(E("rect",{x:x0+c*cell,y:y0+r*cell,width:cell-2,height:cell-2,fill:"#3553ff",opacity:a,stroke:"#e2ded6"}));
+    }
+    svg.appendChild(T(x0,y0+4*cell+20,"輸入 4×4",{"font-size":11,fill:"#6b6b69"}));
+    if(step>=1){
+      svg.appendChild(E("rect",{x:x0+cell,y:y0+cell,width:3*cell-2,height:3*cell-2,fill:"none",stroke:"#3553ff","stroke-width":2}));
+      svg.appendChild(T(x0+cell+3*cell+12,y0+cell+2*cell,"3×3 視窗",{"font-size":11,"font-weight":700,fill:"#3553ff"}));
+    }
+    if(step>=2){
+      var ox=x0+4*cell+84, oy=y0+18;
+      for(var i=0;i<2;i++)for(var j=0;j<2;j++){
+        svg.appendChild(E("rect",{x:ox+j*36,y:oy+i*36,width:34,height:34,fill:"#3553ff",opacity:0.3+0.15*(i+j),stroke:"#e2ded6"}));
+      }
+      svg.appendChild(T(ox,oy+2*36+12,"特徵圖 2×2",{"font-size":11,fill:"#6b6b69"}));
+      svg.appendChild(E("line",{x1:x0+4*cell+8,y1:y0+2*cell,x2:ox-8,y2:oy+36,stroke:"#6b6b69","stroke-width":1,"stroke-dasharray":"3 3"}));
+    }
+    if(step>=3){
+      var px=ox+90, py=oy+36;
+      svg.appendChild(E("rect",{x:px,y:py,width:34,height:34,fill:"#3553ff",opacity:.7,stroke:"#e2ded6"}));
+      svg.appendChild(T(px+17,py+21,"max",{"text-anchor":"middle","font-size":10,"fill":"#fff"}));
+      svg.appendChild(T(px,py+52,"1 個數",{"font-size":11,fill:"#6b6b69"}));
+    }
+    var msg=["輸入 4×4；3×3 卷積 → 2×2 特徵圖 → 2×2 池化 → 1 個數。","卷積視窗在輸入上滑動，每個位置得到一個 feature。","2×2 特徵圖是 3×3 卷積在 4×4 輸入上的有效輸出。","2×2 最大池化取四個值裡最大的一個，空間解析度降到 1。"][step];
+    document.getElementById("f3out").innerHTML="<b>第 "+step+" 步：</b> "+msg;
+  }
+  var step=0;document.getElementById("step").addEventListener("click",function(){step=(step+1)%4;cnn(step);});
+  cnn(0);
+})();
+</script>
+</body>
+</html>
