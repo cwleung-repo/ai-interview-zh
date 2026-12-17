@@ -64,4 +64,6 @@ This file is the taste. If a proposed visual breaks one line here, it is not rea
 | qid | bespoke figure | status |
 |---|---|---|
 | t0q0 | 6×6 因果矩陣 + Q/K/V 點積 → softmax → 加權 V | 6×6, larger cells; awaiting owner approval |
-| t0q1 | 每層 × 每 token 的 K/V 快取網格 | draft |
+| t0q1 | 每層 × 每 token 的 K/V 快取網格 | draft; 390px clean |
+
+| t2q0 | 版面區塊 + 文件樹，葉子切塊 | draft; 390px clean |
