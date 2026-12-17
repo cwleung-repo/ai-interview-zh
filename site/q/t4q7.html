@@ -8,9 +8,9 @@
 <meta name="description" content="提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1a231e84e0">
-<link rel="stylesheet" href="../assets/qfig.css?v=1a231e84e0">
-<link rel="stylesheet" href="../assets/qviz.css?v=1a231e84e0">
+<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。", "acceptedAnswer": {"@type": "Answer", "text": "决策顺序：先用提示 + few-shot（小时级、零训练）；不够就上 RAG（知识频繁变、需要引用）；如果问题是“行为/格式/风格/领域语汇”而非“缺知识”，或者 RAG 的延迟/成本不可接受，才微调；最后才考虑继续预训练。成本上提示 \u003c RAG \u003c LoRA \u003c 全量，延迟上微调最低（可合并）、RAG 中等、长提示最高。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>决策顺序：先用提示 + few-shot（小时级、零训练）；不够就上 RAG（知识频繁变、需要引用）；如果问题是“行为/格式/风格/领域语汇”而非“缺知识”，或者 RAG 的延迟/成本不可接受，才微调；最后才考虑继续预训练。成本上提示 &lt; RAG &lt; LoRA &lt; 全量，延迟上微调最低（可合并）、RAG 中等、长提示最高。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="custom" data-q="t4q7" aria-label="交互演示：提示、RAG 还是微调:请给出你的决策框架,并附上成本与延迟。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t4q7" aria-label="交互演示：提示、RAG 还是微调:请给出你的决策框架,并附上成本与延迟。">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t4q7" class="iv-label">交互演示</h2>
@@ -102,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1a231e84e0" defer></script>
-<script src="../assets/qviz.js?v=1a231e84e0" defer></script>
+<script src="../assets/site.js?v=71aeba89e4" defer></script>
+<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
 </body>
 </html>

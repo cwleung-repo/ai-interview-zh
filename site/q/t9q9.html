@@ -8,9 +8,9 @@
 <meta name="description" content="实现一个带重叠、且绝不切断语义单元的文本分块器。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1a231e84e0">
-<link rel="stylesheet" href="../assets/qfig.css?v=1a231e84e0">
-<link rel="stylesheet" href="../assets/qviz.css?v=1a231e84e0">
+<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "实现一个带重叠、且绝不切断语义单元的文本分块器。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "实现一个带重叠、且绝不切断语义单元的文本分块器。", "acceptedAnswer": {"@type": "Answer", "text": "先按结构边界（标题、段落、列表、代码块）切，再对超长段落按句子切，最后在块之间加重叠。关键是“边界优先级”：语义单元 > 句子 > 字符，绝不从句子/代码块中间切断。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>先按结构边界（标题、段落、列表、代码块）切，再对超长段落按句子切，最后在块之间加重叠。关键是“边界优先级”：语义单元 &gt; 句子 &gt; 字符，绝不从句子/代码块中间切断。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="custom" data-q="t9q9" aria-label="交互演示：实现一个带重叠、且绝不切断语义单元的文本分块器。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t9q9" aria-label="交互演示：实现一个带重叠、且绝不切断语义单元的文本分块器。">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t9q9" class="iv-label">交互演示</h2>
@@ -115,7 +115,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1a231e84e0" defer></script>
-<script src="../assets/qviz.js?v=1a231e84e0" defer></script>
+<script src="../assets/site.js?v=71aeba89e4" defer></script>
+<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
 </body>
 </html>

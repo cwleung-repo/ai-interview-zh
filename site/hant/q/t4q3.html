@@ -8,9 +8,9 @@
 <meta name="description" content="從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1a231e84e0">
-<link rel="stylesheet" href="../assets/qfig.css?v=1a231e84e0">
-<link rel="stylesheet" href="../assets/qviz.css?v=1a231e84e0">
+<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？", "acceptedAnswer": {"@type": "Answer", "text": "LoRA 把權重更新約束成低秩分解 ΔW = BA，B∈R^{d×r}、A∈R^{r×k}，只訓練 A、B，凍結 W。它的依據是微調的權重更新具有低內在秩；r 通常 8–64，任務越複雜、資料越多，r 越大，但超過某個點收益遞減。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>LoRA 把權重更新約束成低秩分解 ΔW = BA，B∈R^{d×r}、A∈R^{r×k}，只訓練 A、B，凍結 W。它的依據是微調的權重更新具有低內在秩；r 通常 8–64，任務越複雜、資料越多，r 越大，但超過某個點收益遞減。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="custom" data-q="t4q3" aria-label="互動演示：從數學上解釋 LoRA 的分解。它為什麼有效?如何選擇秩 r?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t4q3" aria-label="互動演示：從數學上解釋 LoRA 的分解。它為什麼有效?如何選擇秩 r?">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t4q3" class="iv-label">互動演示</h2>
@@ -103,7 +103,7 @@ params = r·(d+k)  vs  全量 d·k</code></pre></div></details>
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=1a231e84e0" defer></script>
-<script src="../assets/qviz.js?v=1a231e84e0" defer></script>
+<script src="../assets/site.js?v=71aeba89e4" defer></script>
+<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
 </body>
 </html>

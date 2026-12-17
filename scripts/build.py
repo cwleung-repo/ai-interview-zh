@@ -696,7 +696,7 @@ def topic_viz(t: dict) -> str:
 def qviz_block(q: Question) -> str:
     kind = viz_kind(q)
     sub = VIZ_SUB.get(kind, "拖动控件，图上的量会重算。")
-    cls = "qviz qviz-probe" if kind in ("probe", "custom") else "qviz"
+    cls = "qviz qviz-custom" if kind == "custom" else "qviz qviz-probe" if kind == "probe" else "qviz"
     src = ""
     if kind == "probe":
         src_html = figure(q).replace('<h2 class="iv-label">结论图</h2>', '', 1)

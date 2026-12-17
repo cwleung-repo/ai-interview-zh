@@ -8,9 +8,9 @@
 <meta name="description" content="PagedAttention 是如何工作的？它解决了 KV 缓存的什么碎片化问题？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=1a231e84e0">
-<link rel="stylesheet" href="../assets/qfig.css?v=1a231e84e0">
-<link rel="stylesheet" href="../assets/qviz.css?v=1a231e84e0">
+<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "PagedAttention 是如何工作的？它解决了 KV 缓存的什么碎片化问题？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "PagedAttention 是如何工作的？它解决了 KV 缓存的什么碎片化问题？", "acceptedAnswer": {"@type": "Answer", "text": "PagedAttention 把 KV 缓存切成固定大小的块（如 16 个 token），用块表把逻辑位置映射到物理块，像操作系统的虚拟内存。它消除了预留最大长度造成的内部碎片和变长分配造成的外部碎片，显存浪费从 60–80% 降到 4% 以下。"}}]}</script></head>
@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>PagedAttention 把 KV 缓存切成固定大小的块（如 16 个 token），用块表把逻辑位置映射到物理块，像操作系统的虚拟内存。它消除了预留最大长度造成的内部碎片和变长分配造成的外部碎片，显存浪费从 60–80% 降到 4% 以下。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="custom" data-q="t1q2" aria-label="交互演示：PagedAttention 是如何工作的?它解决了 KV 缓存的什么碎片化问题?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t1q2" aria-label="交互演示：PagedAttention 是如何工作的?它解决了 KV 缓存的什么碎片化问题?">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t1q2" class="iv-label">交互演示</h2>
@@ -102,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=1a231e84e0" defer></script>
-<script src="../assets/qviz.js?v=1a231e84e0" defer></script>
+<script src="../assets/site.js?v=71aeba89e4" defer></script>
+<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
 </body>
 </html>

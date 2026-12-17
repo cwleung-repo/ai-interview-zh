@@ -212,3 +212,4 @@
 .qviz .qviz-seg { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
 .qviz .qviz-seg button { font: 600 .78rem/1 var(--font-mono); padding: 6px 9px; border: 1px solid var(--rule-soft); background: var(--bg); color: var(--ink); cursor: pointer; }
 .qviz .qviz-seg button[aria-pressed="true"] { border-color: var(--blueprint); color: var(--blueprint); background: rgba(53,83,255,.06); }
+.qviz.qviz-custom .qviz-stage { max-width: 760px; }
