@@ -918,14 +918,16 @@
     p.on(draw); o.on(draw); b.on(draw);
     function draw() {
       prompt = p.value; output = o.value; batch = b.value;
-      var ttft = prompt / 10000 * 1000;            // prefill 10k tok/s, illustrative
-      var tpot = 140e9 / 3.35e12 * 1000;           // 70B bf16 weights / H100 bandwidth
+      var waves = Math.ceil(batch / 8);             // 8 個 decode 槽
+      var queue = (waves - 1) * 50;                 // 排隊波次的示意等待
+      var ttft = prompt / 10000 * 1000 + queue;     // prefill 10k tok/s + queue
+      var tpot = 140e9 / 3.35e12 * 1000 * (1 + Math.max(0, batch - 8) / 16 * .5);
       var total = ttft + output * tpot;
       var labels = ["TTFT", "TPOT", "總延遲"];
       var vals = [ttft, tpot, total];
       barsChart(labels, vals, "prefill/decode 延遲（ms）", function (v) { return v >= 100 ? v.toFixed(0) : v.toFixed(1); });
-      clearStats(); addStat("TTFT", ttft.toFixed(0) + " ms"); addStat("TPOT", tpot.toFixed(1) + " ms"); addStat("總", total.toFixed(0) + " ms");
-      note.textContent = "prefill 10k tok/s 為示意；TPOT = 權重位元組/頻寬（70B bf16 / 3.35TB/s）。實際受 KV 與並行影響。";
+      clearStats(); addStat("TTFT", ttft.toFixed(0) + " ms"); addStat("TPOT", tpot.toFixed(1) + " ms"); addStat("總", total.toFixed(0) + " ms"); addStat("batch", batch + " / " + waves + " 波");
+      note.textContent = "prefill 10k tok/s、TPOT = 權重位元組/頻寬（70B bf16 / 3.35TB/s）為示意；batch>8 時按 8 個 decode 槽加排隊等待，故延遲隨併發上升。";
     }
     draw();
   }

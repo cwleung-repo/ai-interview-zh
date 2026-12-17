@@ -8,9 +8,9 @@
 <meta name="description" content="实现一个令牌桶限流器，然后让它分布式化。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=bcc0c99213">
-<link rel="stylesheet" href="../assets/qfig.css?v=bcc0c99213">
-<link rel="stylesheet" href="../assets/qviz.css?v=bcc0c99213">
+<link rel="stylesheet" href="../assets/site.css?v=c5a31b7718">
+<link rel="stylesheet" href="../assets/qfig.css?v=c5a31b7718">
+<link rel="stylesheet" href="../assets/qviz.css?v=c5a31b7718">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "实现一个令牌桶限流器，然后让它分布式化。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "实现一个令牌桶限流器，然后让它分布式化。", "acceptedAnswer": {"@type": "Answer", "text": "令牌桶：桶容量 C，按速率 r 补充令牌，请求取 1 个令牌，取不到就拒绝或排队。分布式版把桶状态放 Redis，用 Lua 脚本原子地“按时间差补桶 + 扣减”，避免并发竞态。"}}]}</script></head>
@@ -111,7 +111,7 @@ return 1</code></pre></div></details>
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=bcc0c99213" defer></script>
-<script src="../assets/qviz.js?v=bcc0c99213" defer></script>
+<script src="../assets/site.js?v=c5a31b7718" defer></script>
+<script src="../assets/qviz.js?v=c5a31b7718" defer></script>
 </body>
 </html>

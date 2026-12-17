@@ -8,9 +8,9 @@
 <meta name="description" content="做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为一个 70B 模型每秒能产生多少 token？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=bcc0c99213">
-<link rel="stylesheet" href="../assets/qfig.css?v=bcc0c99213">
-<link rel="stylesheet" href="../assets/qviz.css?v=bcc0c99213">
+<link rel="stylesheet" href="../assets/site.css?v=c5a31b7718">
+<link rel="stylesheet" href="../assets/qfig.css?v=c5a31b7718">
+<link rel="stylesheet" href="../assets/qviz.css?v=c5a31b7718">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为一个 70B 模型每秒能产生多少 token？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为一个 70B 模型每秒能产生多少 token？", "acceptedAnswer": {"@type": "Answer", "text": "batch=1 的 decode 是纯带宽题：每 token 要把 140 GB 权重读一遍，H100 的 3.35 TB/s 理论极限约 24 token/s，实际 15–20 token/s。算力根本不是瓶颈——这也说明为什么量化能近乎线性提速。"}}]}</script></head>
@@ -103,7 +103,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=bcc0c99213" defer></script>
-<script src="../assets/qviz.js?v=bcc0c99213" defer></script>
+<script src="../assets/site.js?v=c5a31b7718" defer></script>
+<script src="../assets/qviz.js?v=c5a31b7718" defer></script>
 </body>
 </html>

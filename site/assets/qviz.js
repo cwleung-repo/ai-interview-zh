@@ -918,14 +918,16 @@
     p.on(draw); o.on(draw); b.on(draw);
     function draw() {
       prompt = p.value; output = o.value; batch = b.value;
-      var ttft = prompt / 10000 * 1000;            // prefill 10k tok/s, illustrative
-      var tpot = 140e9 / 3.35e12 * 1000;           // 70B bf16 weights / H100 bandwidth
+      var waves = Math.ceil(batch / 8);             // 8 个 decode 槽
+      var queue = (waves - 1) * 50;                 // 排队波次的示意等待
+      var ttft = prompt / 10000 * 1000 + queue;     // prefill 10k tok/s + queue
+      var tpot = 140e9 / 3.35e12 * 1000 * (1 + Math.max(0, batch - 8) / 16 * .5);
       var total = ttft + output * tpot;
       var labels = ["TTFT", "TPOT", "总延迟"];
       var vals = [ttft, tpot, total];
       barsChart(labels, vals, "prefill/decode 延迟（ms）", function (v) { return v >= 100 ? v.toFixed(0) : v.toFixed(1); });
-      clearStats(); addStat("TTFT", ttft.toFixed(0) + " ms"); addStat("TPOT", tpot.toFixed(1) + " ms"); addStat("总", total.toFixed(0) + " ms");
-      note.textContent = "prefill 10k tok/s 为示意；TPOT = 权重字节/带宽（70B bf16 / 3.35TB/s）。实际受 KV 与并行影响。";
+      clearStats(); addStat("TTFT", ttft.toFixed(0) + " ms"); addStat("TPOT", tpot.toFixed(1) + " ms"); addStat("总", total.toFixed(0) + " ms"); addStat("batch", batch + " / " + waves + " 波");
+      note.textContent = "prefill 10k tok/s、TPOT = 权重字节/带宽（70B bf16 / 3.35TB/s）为示意；batch>8 时按 8 个 decode 槽加排队等待，故延迟随并发上升。";
     }
     draw();
   }
