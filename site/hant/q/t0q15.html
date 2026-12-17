@@ -8,9 +8,9 @@
 <meta name="description" content="請逐張量地講一遍僅解碼器(decoder-only)Transformer 的一次前向傳播都發生了什麼。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=c5a31b7718">
-<link rel="stylesheet" href="../assets/qfig.css?v=c5a31b7718">
-<link rel="stylesheet" href="../assets/qviz.css?v=c5a31b7718">
+<link rel="stylesheet" href="../assets/site.css?v=1a231e84e0">
+<link rel="stylesheet" href="../assets/qfig.css?v=1a231e84e0">
+<link rel="stylesheet" href="../assets/qviz.css?v=1a231e84e0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "請逐張量地講一遍僅解碼器(decoder-only)Transformer 的一次前向傳播都發生了什麼。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "請逐張量地講一遍僅解碼器(decoder-only)Transformer 的一次前向傳播都發生了什麼。", "acceptedAnswer": {"@type": "Answer", "text": "token → embedding → 每層（RMSNorm → QKV 投影 → 分頭 + RoPE → 因果注意力 → 輸出投影 → 殘差 → RMSNorm → SwiGLU → 殘差）→ 最終 norm → lm_head → logits → 取樣。要能說清每一步的張量形狀和引數量來源。"}}]}</script></head>
@@ -103,7 +103,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=c5a31b7718" defer></script>
-<script src="../assets/qviz.js?v=c5a31b7718" defer></script>
+<script src="../assets/site.js?v=1a231e84e0" defer></script>
+<script src="../assets/qviz.js?v=1a231e84e0" defer></script>
 </body>
 </html>

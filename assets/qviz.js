@@ -358,39 +358,58 @@
         { n: "校验", ms: useVerify ? 60 : 0, ok: useVerify },
         { n: "输出", ms: 10, ok: true }
       ];
-      var svg = svgBox("Agent 链路，关闭一个阶段后的延迟与成功率");
-      var n = stages.length, cell = (W - 50) / n;
-      stages.forEach(function (st, i) {
-        var x = 20 + i * cell;
-        svg.appendChild(S("rect", { x: x, y: 40, width: cell - 8, height: 54, fill: st.ok ? "var(--bg-surface)" : "rgba(176,52,77,.12)", stroke: st.ok ? "var(--blueprint)" : "var(--wrong, #b0344d)" }));
-        svg.appendChild(text(x + 6, 62, st.n, { "font-size": 12, fill: "var(--ink)" }));
-        svg.appendChild(text(x + 6, 82, st.ok ? st.ms + "ms" : "关", { "font-size": 10 }));
-        if (i < n - 1) svg.appendChild(S("line", { x1: x + cell - 8, y1: 67, x2: x + cell, y2: 67, stroke: "var(--ink)" }));
-      });
       var success = 0.95 * (useRetrieval ? 0.9 : 0.55) * (useTool ? 0.95 : 1) * (useVerify ? 0.98 : 1);
       if (budget < stages.length) success = 0;
-      var latency = stages.reduce(function (a, s) { return a + s.ms; }, 0);
-      var bars = [success * 100, latency / 10];
-      svg.appendChild(text(20, 140, "成功率 " + (success * 100).toFixed(0) + "% · 延迟 " + latency + " ms", { "font-size": 13, fill: "var(--ink)" }));
-      svg.appendChild(S("rect", { x: 20, y: 155, width: success * 400, height: 20, fill: "var(--blueprint)" }));
-      svg.appendChild(S("rect", { x: 20, y: 190, width: Math.min(400, latency / 4), height: 20, fill: "var(--lab-brown-1, #8a5a2b)" }));
-      var cap = !useRetrieval ? "关掉检索：成功率降到 " + (success * 100).toFixed(0) + "%" : (!useVerify ? "关掉校验：错误直接出门" : "六阶段全开；关掉一层看它保护了什么。");
-      svg.appendChild(text(20, 230, cap, { "font-size": 11 }));
-      for (var bi = 0; bi < 10; bi++) {
-        svg.appendChild(S("rect", { x: 20 + bi * 20, y: 244, width: 10, height: 7, fill: bi < budget ? "var(--blueprint)" : "var(--bg-surface)", stroke: "var(--ink)" }));
-      }
-      svg.appendChild(text(20, 270, "预算 " + budget + "/10", { "font-size": 12 }));
+      var latency = stages.reduce(function (a, s2) { return a + s2.ms; }, 0);
+      var W = 600, H = 300, x0 = 62, x1 = 540, yBar = 74, axMax = Math.max(1000, Math.ceil(latency / 100) * 100);
+      var sx = function (v) { return x0 + Math.min(v, axMax) / axMax * (x1 - x0); };
+      var title = "六阶段 " + latency + " ms · 成功率 " + (success * 100).toFixed(0) + "%" + (budget < stages.length ? " · 预算不足，直接失败" : "");
+      var svg = svgBox(title);
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.appendChild(text(8, 24, title, { "font-size": 14, "font-weight": 700, fill: "var(--ink)" }));
+      svg.appendChild(text(8, 42, "阶段延迟堆叠（ms）；关掉的阶段留空，不是 0ms 的幻觉", { "font-size": 11, fill: "var(--ink-mute)" }));
+      [0, 500, 1000].forEach(function (t) {
+        var x = sx(t);
+        svg.appendChild(S("line", { x1: x, y1: yBar - 8, x2: x, y2: yBar + 34, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+        svg.appendChild(S("line", { x1: x, y1: yBar + 34, x2: x, y2: yBar + 39, stroke: "var(--ink)", "stroke-width": 1 }));
+        svg.appendChild(text(x, yBar + 53, t + " ms", { "text-anchor": "middle", "font-size": 10, fill: "var(--ink-mute)" }));
+      });
+      var acc = x0;
+      stages.forEach(function (st) {
+        var w = Math.max(0, sx(acc + st.ms) - sx(acc));
+        if (st.ms > 0) {
+          svg.appendChild(S("rect", { x: sx(acc), y: yBar, width: Math.max(1, w), height: 22, fill: st.ok ? "var(--blueprint)" : "var(--wrong,#b0344d)", opacity: st.ok ? .9 : .35 }));
+          if (w > 26) svg.appendChild(text(sx(acc) + w / 2, yBar + 15, st.n, { "text-anchor": "middle", "font-size": 9, "fill": "#fff" }));
+        } else if (!st.ok) {
+          svg.appendChild(text(sx(acc) + 4, yBar - 4, st.n + " 关", { "font-size": 9, fill: "var(--wrong,#b0344d)" }));
+        }
+        acc += st.ms;
+      });
+      svg.appendChild(S("line", { x1: x0, y1: yBar + 34, x2: x1, y2: yBar + 34, stroke: "var(--ink)", "stroke-width": 1.2 }));
+      svg.appendChild(text(8, yBar + 72, "阶段", { "font-size": 10, fill: "var(--ink-mute)" }));
+
+      var successY = 190;
+      [0, 50, 100].forEach(function (t) {
+        var x = sx(t * axMax / 100);
+        svg.appendChild(S("line", { x1: x, y1: successY - 8, x2: x, y2: successY + 24, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+        svg.appendChild(text(x, successY + 38, t + "%", { "text-anchor": "middle", "font-size": 9, fill: "var(--ink-mute)" }));
+      });
+      svg.appendChild(S("rect", { x: x0, y: successY, width: Math.max(2, success * (x1 - x0)), height: 18, fill: success < .6 ? "var(--wrong,#b0344d)" : "var(--blueprint)" }));
+      svg.appendChild(text(8, successY + 14, "成功率", { "font-size": 10, fill: "var(--ink)" }));
+      var bad = !useRetrieval ? "检索" : (!useVerify ? "校验" : (!useTool ? "工具" : ""));
+      if (bad) svg.appendChild(text(x1 - 4, successY - 10, bad + " 关：成功率 " + (success * 100).toFixed(0) + "%", { "text-anchor": "end", "font-size": 10, "font-weight": 700, fill: "var(--wrong,#b0344d)" }));
+      svg.appendChild(text(8, 280, "六阶段串联：延迟相加，成功率相乘；关掉一层看它保护了什么。", { "font-size": 10, fill: "var(--ink-mute)" }));
       show(svg);
       clearStats();
+      addStat("总延迟", latency + " ms");
       addStat("成功率", (success * 100).toFixed(0) + "%");
-      addStat("端到端", latency + " ms");
-      addStat("预算", budget + " 步" + (budget < stages.length ? "（不够，失败）" : "（够走完）"));
-      note.textContent = "开关直接改变链路结果；预算小于 6 个阶段时直接失败。假设基础成功率 95%，检索贡献 90%，校验拦截 2%。";
+      addStat("阶段", (stages.filter(function (s2) { return s2.ok; }).length) + " / 6");
+      addStat("预算", budget + " 步");
+      note.textContent = "阶段延迟按示意值堆叠；关掉检索/校验/工具会改变成功率，预算小于阶段数时直接失败。";
     }
     draw();
   }
 
-  /* ------------------------------------------------------------------- GRPO */
   function grpo() {
     var G = 8, pass = 0.5, useStd = true, seed = 20261215;
     var g = slider("组大小 G", 2, 16, 8, 1, function (v) { return v; });
