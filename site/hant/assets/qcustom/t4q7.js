@@ -22,6 +22,8 @@ window.QCUSTOM["t4q7"] = function (k) {
   var cCite = k.check("需要引用與權限", true);
   [sFreq, sBud, sFew, sRag, cCite].forEach(function (c) { c.on(draw); });
   sel.addEventListener("change", draw);
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "拖動 few-shot 長度或檢索延遲，看四根條相對 800ms 預算線的位置；知識型超預算時先最佳化檢索，不是換微調。";
 
   function draw() {
     var type = sel.value, budget = sBud.value, few = sFew.value, rag = sRag.value;
@@ -41,29 +43,38 @@ window.QCUSTOM["t4q7"] = function (k) {
     if (type !== "beh" && cCite.value) why += "；引用與 ACL 只能在檢索層做";
     if (recLat > budget) why = rec === "RAG" ? "超預算：最佳化檢索鏈（快取、並行、減重排）；微調替代不了知識" : "超預算：先減 few-shot 再談方案";
 
-    var cols = opts.map(function (o) {
-      var h = Math.min(100, o.lat / MAX * 100), total = Math.max(o.lat, 1);
-      var isRec = o.n === rec || (rec === "RAG + LoRA" && o.n === "RAG");
-      return '<div style="flex:1 1 0;min-width:0;text-align:center">' +
-        '<div style="height:18px;font:10px/1.3 var(--font-mono);color:var(--ink-mute)">' + (isRec ? "★" : "①②③④"[o.t - 1]) + '</div>' +
-        '<div style="height:132px;display:flex;align-items:flex-end;border:1px solid var(--rule-soft);background:var(--bg-surface)">' +
-        '<div style="width:100%;height:' + h.toFixed(1) + '%;display:flex;flex-direction:column;justify-content:flex-end">' +
-        '<div style="height:' + (o.extra / total * 100).toFixed(1) + '%;background:' + (isRec ? "var(--blueprint)" : "var(--rule-strong)") + '"></div>' +
-        '<div style="height:' + (BASE / total * 100).toFixed(1) + '%;background:var(--lab-brown-1)"></div>' +
-        '</div></div>' +
-        '<div style="font:11px/1.6 var(--font-mono);color:' + (isRec ? "var(--blueprint)" : "var(--ink-soft)") + ';font-weight:' + (isRec ? 700 : 400) + '">' + o.n + '</div>' +
-        '<div style="font:10px/1.3 var(--font-mono);color:var(--ink-mute)">' + Math.round(o.lat) + 'ms</div></div>';
-    }).join("");
+    var W = 600, H = 300, x0 = 70, x1 = 550, y0 = 70, y1 = 210, mx = MAX;
+    var sy = function (v) { return y1 - Math.min(v, mx) / mx * (y1 - y0); };
+    var title = "提示 " + Math.round(promptLat) + "ms / RAG " + Math.round(ragLat) + "ms / 合併 " + Math.round(lowLat) + "ms · 預算 " + budget + "ms";
+    var svg = k.svgBox(title);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.appendChild(k.text(8, 24, title, { "font-size": 14, "font-weight": 700, fill: "var(--ink)" }));
+    svg.appendChild(k.text(8, 42, "四方案延遲（base 250ms + prefill/檢索）；虛線 = 預算", { "font-size": 11, fill: "var(--ink-mute)" }));
 
-    k.stage.innerHTML =
-      '<div style="position:relative">' +
-      '<div style="position:absolute;left:0;right:0;top:' + (18 + (1 - budget / MAX) * 132).toFixed(1) + 'px;border-top:2px dashed var(--ink);pointer-events:none"></div>' +
-      '<div style="display:flex;gap:8px">' + cols + '</div></div>' +
-      '<div style="display:flex;justify-content:space-between;font:9px/1.4 var(--font-mono);color:var(--ink-mute);margin-top:4px"><span>0</span><span>延遲 ' + MAX + ' ms · 預算線 ' + budget + ' ms</span></div>' +
-      '<div style="margin-top:8px;padding:6px 8px;border-left:3px solid var(--lab-blue);background:var(--bg-surface);font:11px/1.5 var(--font-mono)">' +
-      '<b>第一步：提示 + few-shot 基線</b><br><span style="color:var(--ink-mute)">' + Math.round(promptLat) + 'ms · 成本 ① · 不改模型，一週內看瓶頸</span><br>' +
-      '<b>基線不夠 → ' + rec + '</b><br><span style="color:var(--ink-mute)">' + Math.round(recLat) + 'ms · 成本 ' + "①②③④"[opts.filter(function (o) { return o.n === rec.split(" ")[0]; })[0].t - 1] + ' · ' + why + '</span></div>';
+    [0, 500, 1000, 1500].forEach(function (t) {
+      var y = sy(t);
+      svg.appendChild(k.S("line", { x1: x0, y1: y, x2: x1, y2: y, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+      svg.appendChild(k.text(x0 - 8, y + 4, String(t), { "text-anchor": "end", "font-size": 10, fill: "var(--ink-mute)" }));
+    });
+    svg.appendChild(k.S("line", { x1: x0, y1: y1, x2: x1, y2: y1, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.S("line", { x1: x0, y1: y0, x2: x0, y2: y1, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.text(8, y0 - 10, "延遲 ms", { "font-size": 10, fill: "var(--ink-mute)" }));
 
+    var bw = (x1 - x0) / 4, by = sy(budget);
+    svg.appendChild(k.S("line", { x1: x0, y1: by, x2: x1, y2: by, stroke: "var(--lab-brown-1)", "stroke-width": 1.5, "stroke-dasharray": "4 3" }));
+    svg.appendChild(k.text(x1 - 4, by - 8, "預算 " + budget + "ms", { "text-anchor": "end", "font-size": 10, fill: "var(--lab-brown-1)" }));
+
+    opts.forEach(function (o, i) {
+      var x = x0 + i * bw + 12, w = bw - 24, isRec = o.n === rec || (rec === "RAG + LoRA" && o.n === "RAG");
+      var extraH = Math.max(0, sy(BASE) - sy(o.lat));
+      svg.appendChild(k.S("rect", { x: x, y: sy(BASE), width: w, height: y1 - sy(BASE), fill: "var(--lab-brown-1)", opacity: 0.8 }));
+      if (extraH > 0) svg.appendChild(k.S("rect", { x: x, y: sy(o.lat), width: w, height: extraH, fill: isRec ? "var(--blueprint)" : "var(--rule-strong)" }));
+      svg.appendChild(k.text(x + w / 2, y1 + 17, o.n, { "text-anchor": "middle", "font-size": 11, "font-weight": isRec ? 700 : 400, fill: isRec ? "var(--blueprint)" : "var(--ink)" }));
+      svg.appendChild(k.text(x + w / 2, sy(o.lat) - 6, Math.round(o.lat) + "ms", { "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: o.lat > budget ? "var(--wrong,#b0344d)" : "var(--ink)" }));
+    });
+    svg.appendChild(k.text(8, 286, why, { "font-size": 10, fill: recLat > budget ? "var(--wrong,#b0344d)" : "var(--ink-mute)" }));
+
+    k.show(svg);
     k.clearStats();
     k.addStat("基線", "提示 " + Math.round(promptLat) + "ms");
     k.addStat("目標", rec + " " + Math.round(recLat) + "ms");
