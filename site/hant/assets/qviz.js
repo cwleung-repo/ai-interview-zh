@@ -369,12 +369,13 @@
 
   /* ------------------------------------------------------------------- LoRA */
   function lora() {
-    var rank = 16;
+    var rank = 16, projections = 2;
     var r = slider("秩 r", 2, 64, 16, 2, function (v) { return v; });
-    r.on(draw);
+    var pj = check("適配 q、v（×2）", true);
+    r.on(draw); pj.on(draw);
     function draw() {
-      rank = r.value;
-      var d = 4096, L = 32, params = 2 * rank * d * L / 1e6;
+      rank = r.value; projections = pj.value ? 2 : 1;
+      var d = 4096, L = 32, params = 2 * rank * d * L * projections / 1e6;
       var visualRank = Math.max(1, Math.min(6, Math.round(Math.log(rank) / Math.log(2))));
       function cells(rows, cols, cls) {
         var g = E("div", "qviz-mx-grid");
@@ -401,14 +402,14 @@
       mx.appendChild(E("span", "qviz-mx-op", "="));
       mx.appendChild(block("W′", "d×d", 6, 6, "merged"));
       wrap.appendChild(mx);
-      wrap.appendChild(E("div", "qviz-lora-formula", "W′ = W + B·A；r=" + rank + "，引數 " + params.toFixed(1) + "M"));
+      wrap.appendChild(E("div", "qviz-lora-formula", "ΔW = B·A；W′ = W + ΔW；r=" + rank + "，引數 " + params.toFixed(1) + "M（" + projections + " 個投影/層）"));
       wrap.appendChild(E("div", "qviz-lora-note", "矩陣按 6×6 示意；實際 d=4096，B/A 只佔 r 列/行。"));
       wrap.appendChild(document.createTextNode("\n"));
       stage.innerHTML = ""; stage.appendChild(wrap);
       clearStats();
       addStat("當前", params.toFixed(1) + "M");
       addStat("佔 7B", (params / 7000 * 100).toFixed(2) + "%");
-      note.textContent = "每個被適配的 d×d 投影有 A/B 兩個矩陣，引數 2·r·d；本圖按每層一個投影、d=4096、32 層，未計 bias；掛 q、v 則 ×2。";
+      note.textContent = "每個被適配的 d×d 投影有 A/B 兩個矩陣，引數 2·r·d；本圖按 d=4096、32 層、每層 " + projections + " 個投影（" + (projections === 2 ? "q、v" : "單投影") + "），未計 bias。";
     }
     draw();
   }
