@@ -29,6 +29,8 @@ window.QCUSTOM["t1q11"] = function (k) {
   [sIn, sOut, sHit, sUtil].forEach(function (c) { c.on(draw); });
   sel.addEventListener("change", draw);
   cRoute.on(draw); cSpec.on(draw);
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "把前缀缓存命中率从 30% 拉到 0，看最大的一根条缩短；再勾选路由 40%，看合计 ×N 能否逼近 ×10。";
 
   function cost(o) {
     var qf = 1 - (1 - QREL[o.prec]) * BW;
@@ -37,6 +39,17 @@ window.QCUSTOM["t1q11"] = function (k) {
     var outC = o.outTok / 1e6 * OUT_RATIO * qf / sf;
     var routeF = o.route ? (0.4 * 0.25 + 0.6) : 1;
     return (inC + outC) * routeF * (0.3 / o.util);
+  }
+
+  function arrow(svg, x1, y1, x2, y2, color) {
+    var a = Math.atan2(y2 - y1, x2 - x1), L = 7, W = 3.2;
+    svg.appendChild(k.S("path", { d: "M" + x1 + " " + y1 + " L" + (x2 - 4 * Math.cos(a)) + " " + (y2 - 4 * Math.sin(a)), stroke: color, "stroke-width": 1.2, fill: "none" }));
+    svg.appendChild(k.S("polygon", {
+      points: x2 + "," + y2 + " " +
+        (x2 - L * Math.cos(a) + W * Math.sin(a)) + "," + (y2 - L * Math.sin(a) - W * Math.cos(a)) + " " +
+        (x2 - L * Math.cos(a) - W * Math.sin(a)) + "," + (y2 - L * Math.sin(a) + W * Math.cos(a)),
+      fill: color
+    }));
   }
 
   function draw() {
@@ -50,26 +63,62 @@ window.QCUSTOM["t1q11"] = function (k) {
       ["量化 " + prec.toUpperCase(), cost({ inTok: inTok, outTok: outTok, hit: hit, util: util, prec: "bf16", route: route, spec: spec }), prec !== "bf16"],
       ["前缀缓存", cost({ inTok: inTok, outTok: outTok, hit: 0, util: util, prec: prec, route: route, spec: spec }), hit > 0],
       ["利用率", cost({ inTok: inTok, outTok: outTok, hit: hit, util: 0.3, prec: prec, route: route, spec: spec }), util > 0.3],
-      ["路由/蒸馏", cost({ inTok: inTok, outTok: outTok, hit: hit, util: util, prec: prec, route: false, spec: spec }), route],
+      ["路由 40%", cost({ inTok: inTok, outTok: outTok, hit: hit, util: util, prec: prec, route: false, spec: spec }), route],
       ["投机解码", cost({ inTok: inTok, outTok: outTok, hit: hit, util: util, prec: prec, route: route, spec: false }), spec]
     ];
-    var rows = levers.map(function (l) {
-      var save = l[2] ? Math.max(0, 1 - now / l[1]) : 0;
-      return '<div style="display:grid;grid-template-columns:84px minmax(0,1fr) 52px;gap:8px;align-items:center;margin:5px 0">' +
-        '<span style="font:11px/1.3 var(--font-mono);color:var(--ink-soft);overflow-wrap:anywhere">' + l[0] + '</span>' +
-        '<div style="height:12px;background:var(--bg-surface);border:1px solid var(--rule-soft)">' +
-        '<div style="height:100%;width:' + (save * 100).toFixed(1) + '%;background:' + (l[2] ? 'var(--blueprint)' : 'var(--rule-soft)') + '"></div></div>' +
-        '<span style="font:11px/1.3 var(--font-mono);text-align:right;color:var(--blueprint)">' + (l[2] ? "省 " + (save * 100).toFixed(0) + "%" : "未启用") + '</span></div>';
-    }).join("");
-    var pct = Math.min(100, speed / 12 * 100);
-    k.stage.innerHTML =
-      '<div style="font:11px/1.4 var(--font-mono);color:var(--ink-mute);display:flex;justify-content:space-between"><span>基准成本 1.00</span><span>目标 10×</span></div>' +
-      '<div style="position:relative;height:26px;border:1px solid var(--rule);background:var(--bg-surface);margin:4px 0 2px">' +
-      '<div style="position:absolute;left:0;top:0;bottom:0;width:' + pct.toFixed(1) + '%;background:var(--blueprint)"></div>' +
-      '<div style="position:absolute;left:83.3%;top:-5px;bottom:-5px;border-left:2px dashed var(--lab-brown-1)"></div></div>' +
-      '<div style="font:12px/1.5 var(--font-mono);margin:8px 0 4px"><b style="color:var(--blueprint)">合计 ×' + speed.toFixed(1) + '</b>' +
-      '<span style="color:var(--ink-mute)">　成本降到基准的 ' + (100 / speed).toFixed(0) + '%</span></div>' +
-      '<div style="font:10px/1.4 var(--font-mono);color:var(--ink-mute);margin-bottom:4px">每根条：单独关掉该杠杆时能省的成本份额</div>' + rows;
+    var saves = levers.map(function (l) {
+      return l[2] ? Math.max(0, 1 - now / l[1]) : 0;
+    });
+    var maxSave = 0, big = -1;
+    saves.forEach(function (s, i) { if (levers[i][2] && s > maxSave) { maxSave = s; big = i; } });
+    var axisMax = Math.max(40, Math.ceil(maxSave * 100 / 20) * 20);
+    var x0 = 100, x1 = 330, baseY = 212, top = 60, rowH = 28, bh = 16;
+    var bx = function (pct) { return x0 + pct / axisMax * (x1 - x0); };
+    var svg = k.svgBox("成本杠杆：单项省幅与合计 ×" + speed.toFixed(1));
+    svg.setAttribute("viewBox", "0 0 420 300");
+
+    var ttl = speed >= 10 ? "叠乘合计 ×" + speed.toFixed(1) + "：已跨过 10× 目标"
+      : "叠乘合计 ×" + speed.toFixed(1) + "：离 10× 还差 ×" + (10 / speed).toFixed(1);
+    svg.appendChild(k.text(8, 22, ttl, { "font-size": 12, "font-weight": 700, fill: "var(--ink)" }));
+    svg.appendChild(k.text(8, 40, "每根条：关掉该杠杆能省下的成本份额（%）", { "font-size": 10, fill: "var(--ink-mute)" }));
+
+    for (var g = 0; g <= 4; g++) {
+      var pct = axisMax * g / 4;
+      var gx = bx(pct);
+      svg.appendChild(k.S("line", { x1: gx, y1: top - 4, x2: gx, y2: baseY, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+      svg.appendChild(k.S("line", { x1: gx, y1: baseY, x2: gx, y2: baseY + 5, stroke: "var(--ink)", "stroke-width": 1 }));
+      svg.appendChild(k.text(gx, baseY + 20, pct + "%", { "text-anchor": "middle", "font-size": 10 }));
+    }
+    svg.appendChild(k.S("line", { x1: x0, y1: top - 4, x2: x0, y2: baseY, stroke: "var(--ink)", "stroke-width": 1.5 }));
+    svg.appendChild(k.S("line", { x1: x0, y1: baseY, x2: x1, y2: baseY, stroke: "var(--ink)", "stroke-width": 1.5 }));
+    svg.appendChild(k.text(x0, baseY + 38, "成本降幅（%，相对该杠杆关闭时）", { "font-size": 10, fill: "var(--ink-mute)" }));
+
+    levers.forEach(function (l, i) {
+      var y = top + i * rowH, cy = y + bh / 2;
+      var on = l[2], s = saves[i];
+      svg.appendChild(k.text(8, cy + 5, l[0], { "font-size": 10, fill: on ? "var(--ink)" : "var(--ink-mute)" }));
+      if (on) {
+        svg.appendChild(k.S("rect", { x: x0, y: y, width: Math.max(2, bx(s * 100) - x0), height: bh, fill: i === big ? "var(--blueprint)" : "var(--lab-brown-1, #8a5a2b)" }));
+        svg.appendChild(k.text(bx(s * 100) + 6, cy + 5, "省 " + (s * 100).toFixed(0) + "%", { "font-size": 10, fill: "var(--ink)" }));
+      } else {
+        svg.appendChild(k.S("line", { x1: x0, y1: cy, x2: x0 + 14, y2: cy, stroke: "var(--rule)", "stroke-width": 1 }));
+        svg.appendChild(k.text(x0 + 18, cy + 5, "未启用", { "font-size": 10, fill: "var(--ink-mute)" }));
+      }
+    });
+
+    var acol = "var(--blueprint)";
+    if (big >= 0) {
+      var acx = bx(saves[big] * 100), acy = top + big * rowH + bh / 2;
+      arrow(svg, 276, 50, acx - 2, acy - 6, acol);
+      svg.appendChild(k.text(300, 44, "最大单项 省 " + (maxSave * 100).toFixed(0) + "%", { "font-size": 11, "font-weight": 700, fill: acol }));
+    } else {
+      svg.appendChild(k.text(300, 44, "先勾选一个杠杆", { "font-size": 11, fill: "var(--ink-mute)" }));
+    }
+
+    svg.appendChild(k.text(8, 270, "基准 = bf16 · 命中 0 · 利用率 30 · 无路由/投机。", { "font-size": 10, fill: "var(--ink)" }));
+    svg.appendChild(k.text(8, 288, "单项省幅是边际值；合计按成本叠乘，不等于各项相加。", { "font-size": 10, fill: "var(--ink-mute)" }));
+
+    k.show(svg);
     k.clearStats();
     k.addStat("基准", "$" + (base * 1000).toFixed(2) + "/千请求");
     k.addStat("优化后", "$" + (now * 1000).toFixed(2) + "/千请求");

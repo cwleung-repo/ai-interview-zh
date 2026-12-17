@@ -29,8 +29,10 @@ window.QCUSTOM["t9q9"] = function (k) {
     var chunks = [], cur = null, curLen = 0, cuts = 0;
     function flush() { if (cur) { chunks.push(cur); cur = null; curLen = 0; } }
     function start(from) {
-      cur = { start: from, len: 0, items: [] };
-      curLen = 0;
+      var prev = chunks[chunks.length - 1];
+      var carry = (prev && ov > 0 && from > 0) ? Math.min(ov, prev.len) : 0;
+      cur = { start: Math.max(0, from - carry), len: carry, items: [] };
+      curLen = carry;
     }
 
     var pos = 0;
@@ -102,7 +104,8 @@ window.QCUSTOM["t9q9"] = function (k) {
     k.clearStats();
     k.addStat("块数", chunks.length);
     k.addStat("平均块", avg.toFixed(0) + " tok");
-    k.addStat("重叠 token 占比", (chunks.length > 1 ? (ov / Math.max(1, avg) * 100).toFixed(1) : "0") + "%");
+    var overlapTotal = chunks.reduce(function (a, c, i) { return a + (i ? Math.min(ov, c.len) : 0); }, 0);
+    k.addStat("重叠 token 占比", (overlapTotal / Math.max(1, TOTAL) * 100).toFixed(1) + "%");
     k.addStat("切断语义单元", cuts + " 处");
     k.addStat("超限块", chunks.filter(function (c) { return c.len > limit * 1.02; }).length);
     k.note.textContent = "按 token 计块大小，边界优先级：结构单元 > 句子 > 字符；代码块与表格不切开。" +
