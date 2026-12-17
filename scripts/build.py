@@ -554,8 +554,6 @@ def build_index():
 {stats_box()}
 </section>
 
-{page_probe(index_figure(), "题库地图", "点主题节点或拖动扫描，看 10 个主题在题库地图里的位置。")}
-
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">搜索公司 / 岗位 / 主题</label><input id="filterInput" type="search" placeholder="输入关键词（按 / 聚焦）" aria-label="搜索公司、岗位或主题"></div>
 <div class="iv-search-row">
@@ -664,7 +662,6 @@ def build_topic(t: dict):
 <p class="iv-meta"><span class="iv-kind">{len(t['questions'])} 道题</span><span class="iv-min">{sum(1 for q in t['questions'] if q.answers)} 道附原文答案</span><span class="iv-min">{sum(1 for q in t['questions'] if q.know)} 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">{esc(t['desc'])}</p>
-{topic_probe(t)}
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">

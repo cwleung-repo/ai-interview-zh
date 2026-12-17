@@ -38,19 +38,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">12 道題</span><span class="iv-min">9 道附原文答案</span><span class="iv-min">12 道有本站要點</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">ReAct、工具設計、MCP、記憶、終止條件與人在環路。</p>
-<section class="qviz qviz-probe" data-kind="probe" aria-label="互動演示：Agent 與工具呼叫">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="想、做、看，然後停" preserveAspectRatio="xMidYMid meet"><title>想、做、看，然後停</title><text x="16" y="24" font-size="16" class="ink" font-weight="700">ReAct：想 → 做 → 看</text><rect x="96" y="42" width="144" height="34" rx="2" class="box"/><text x="104" y="64" font-size="14" class="ink">思考：下一步</text><rect x="280" y="102" width="104" height="34" rx="2" class="box"/><text x="288" y="124" font-size="14" class="ink">呼叫工具</text><rect x="96" y="170" width="144" height="34" rx="2" class="box"/><text x="104" y="192" font-size="14" class="ink">觀察結果</text><path d="M240,60 Q284,62 318,100" class="line"/><polygon points="318,100 312.3,100.2 314.8,95.3" class="ink"/><path d="M280,120 Q250,152 240,174" class="line"/><polygon points="240,174 240.8,168.3 245.2,171.6" class="ink"/><path d="M96,186 Q48,132 150,78" class="line"/><polygon points="150,78 150.2,83.7 145.3,81.2" class="ink"/><rect x="270" y="150" width="114" height="80" rx="2" class="box"/><text x="242" y="168" font-size="14" class="ink">工具表 + schema</text><text x="278" y="190" font-size="14" class="ink">name → fn</text><text x="278" y="212" font-size="14" class="red">副作用 · 審批</text><line x1="327" y1="150" x2="327" y2="138" class="dash"/><polygon points="327,138 329.2,142.0 324.8,142.0" class="ink"/><text x="16" y="230" font-size="14" class="mute">終止</text><rect x="16" y="234" width="118" height="24" rx="2" class="box"/><text x="24" y="252" font-size="14" class="ink">無 tool_calls</text><rect x="142" y="234" width="118" height="24" rx="2" class="box"/><text x="150" y="252" font-size="14" class="ink">max_steps</text><rect x="268" y="234" width="116" height="24" rx="2" class="box"/><text x="276" y="252" font-size="14" class="ink">重複相同呼叫</text></svg></div>
-<figcaption><b>想、做、看，然後停。</b>ReAct 把推理和動作交替：模型先想下一步，再調工具，把觀察寫回上下文；工具靠 name 分發並做 schema 校驗。迴圈必須由程式碼設終止：沒有 tool_calls、max_steps 用盡、或相同工具加相同引數重複出現，有副作用的動作還要審批。</figcaption>
-</figure></div>
-<h2 class="iv-label">互動演示</h2>
-<p class="qviz-sub">ReAct、工具設計、MCP、記憶、終止條件與人在環路。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">掃描的是這個主題的結論圖，不是新結論。</p>
-</section>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
 <div class="iv-toolbar">

@@ -38,19 +38,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">12 道題</span><span class="iv-min">9 道附原文答案</span><span class="iv-min">12 道有本站要點</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">手寫注意力、KV 快取、取樣、LRU、限流器、SSE 解析。</p>
-<section class="qviz qviz-probe" data-kind="probe" aria-label="互動演示：編碼與資料結構">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="先畫狀態，再寫程式碼" preserveAspectRatio="xMidYMid meet"><title>先畫狀態，再寫程式碼</title><text x="16" y="24" font-size="16" class="ink" font-weight="700">實現題的四層答案</text><rect x="16" y="38" width="368" height="44" rx="2" class="box"/><rect x="16" y="38" width="4" height="44" rx="0" class="accent"/><text x="28" y="64" font-size="15" class="ink">形狀</text><text x="102" y="60" font-size="14" class="ink">[B,H,T,d] · KV · buf</text><text x="102" y="80" font-size="14" class="mute">不要把 shape 當長度</text><rect x="16" y="92" width="368" height="44" rx="2" class="box"/><rect x="16" y="92" width="4" height="44" rx="0" class="brown"/><text x="28" y="118" font-size="15" class="ink">狀態</text><text x="102" y="114" font-size="14" class="ink">length · 頭尾哨兵 · tokens/last_ts</text><text x="102" y="134" font-size="14" class="mute">不靠張量形狀推位置</text><rect x="16" y="146" width="368" height="44" rx="2" class="box"/><rect x="16" y="146" width="4" height="44" rx="0" class="accent"/><text x="28" y="172" font-size="15" class="ink">複雜度</text><text x="102" y="188" font-size="14" class="mute">先畫狀態再寫碼</text><rect x="16" y="200" width="368" height="44" rx="2" class="box"/><rect x="16" y="200" width="4" height="44" rx="0" class="brown"/><text x="28" y="226" font-size="15" class="ink">邊界</text><text x="102" y="242" font-size="14" class="mute">單元測試打半包與混用換行</text></svg></div>
-<figcaption><b>先畫狀態，再寫程式碼。</b>實現題的回答分四層：先對齊輸入輸出的形狀，再定狀態與不變數（length 指標、哨兵、tokens/last_ts），然後才是操作與複雜度（O(1) get/put、O(T²d) 注意力、O(Nd) 暴力掃描），最後逐條過邊界（全 mask 行、半包、cap=0、超長句）。</figcaption>
-</figure></div>
-<h2 class="iv-label">互動演示</h2>
-<p class="qviz-sub">手寫注意力、KV 快取、取樣、LRU、限流器、SSE 解析。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">掃描的是這個主題的結論圖，不是新結論。</p>
-</section>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
 <div class="iv-toolbar">

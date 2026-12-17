@@ -38,19 +38,6 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">15 道題</span><span class="iv-min">12 道附原文答案</span><span class="iv-min">15 道有本站要點</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">prefill/decode、連續批處理、PagedAttention、量化與並行策略。</p>
-<section class="qviz qviz-probe" data-kind="probe" aria-label="互動演示：推理服務與 GPU 效能">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
-<h2 class="iv-label">結論圖</h2>
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="先看卡在斜線還是平臺" preserveAspectRatio="xMidYMid meet"><title>先看卡在斜線還是平臺</title><text x="16" y="24" font-size="16" class="ink" font-weight="700">roofline 與兩個階段</text><line x1="40" y1="186" x2="244" y2="186" class="line"/><line x1="40" y1="56" x2="40" y2="186" class="line"/><text x="16" y="44" font-size="14" class="mute">token/s</text><text x="116" y="204" font-size="14" class="mute">算術強度 →</text><path d="M44,182 L150,92 L242,92" class="line"/><line x1="150" y1="92" x2="150" y2="186" class="dash"/><circle cx="72" cy="158" r="4" class="accent"/><text x="78" y="172" font-size="14" class="ink">decode · b=1</text><circle cx="196" cy="92" r="4" class="brown"/><text x="150" y="82" font-size="14" class="ink">prefill batch</text><text x="44" y="102" font-size="14" class="mute">頻寬斜線</text><text x="174" y="112" font-size="14" class="mute">算力平臺</text><text x="264" y="50" font-size="14" class="ink">prefill</text><rect x="264" y="56" width="120" height="16" rx="1" class="accent"/><text x="264" y="88" font-size="14" class="mute">T 個 token 並行</text><text x="242" y="174" font-size="14" class="mute">prefill 決定 TTFT</text><text x="264" y="112" font-size="14" class="ink">decode</text><rect x="264" y="118" width="16" height="16" rx="1" class="accent"/><rect x="288" y="118" width="16" height="16" rx="1" class="accent"/><rect x="312" y="118" width="16" height="16" rx="1" class="accent"/><rect x="336" y="118" width="16" height="16" rx="1" class="accent"/><rect x="360" y="118" width="16" height="16" rx="1" class="accent"/><text x="264" y="152" font-size="14" class="mute">每步 1 token</text><text x="264" y="194" font-size="14" class="mute">decode 決定 TPOT</text><text x="16" y="226" font-size="14" class="ink">KV 快取隨上下文線性增長</text></svg></div>
-<figcaption><b>先看卡在斜線還是平臺。</b>roofline 把推理分成頻寬受限和算力受限兩段：decode 每步只出一個 token、算術強度低，卡在頻寬斜線；prefill 一次並行處理整段 prompt，能爬到算力平臺。連續批處理、PagedAttention 與量化都是在挪這條線。</figcaption>
-</figure></div>
-<h2 class="iv-label">互動演示</h2>
-<p class="qviz-sub">prefill/decode、連續批處理、PagedAttention、量化與並行策略。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">掃描的是這個主題的結論圖，不是新結論。</p>
-</section>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
 <div class="iv-toolbar">

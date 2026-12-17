@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t4)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t4)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,10 +50,33 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>LoRA 把權重更新約束成低秩分解 ΔW = BA，B∈R^{d×r}、A∈R^{r×k}，只訓練 A、B，凍結 W。它的依據是微調的權重更新具有低內在秩；r 通常 8–64，任務越複雜、資料越多，r 越大，但超過某個點收益遞減。</p></div></details>
 
-<section class="qviz" data-kind="lora" data-q="t4q3" aria-label="互動演示：從數學上解釋 LoRA 的分解。它為什麼有效?如何選擇秩 r?">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t4q3" aria-label="互動演示：從數學上解釋 LoRA 的分解。它為什麼有效?如何選擇秩 r?">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LoRA 把權重更新分解為窄矩陣 B 和 A，凍結原權重 W">
+<title>LoRA 的低秩分解</title>
+<text x="8" y="22" class="ink" font-size="16" font-weight="700">LoRA：ΔW = BA，只訓旁路</text>
+<text x="8" y="42" class="mute" font-size="14">凍結 W，只學兩個窄矩陣；r 遠小於 d、k</text>
+<rect x="16" y="60" width="104" height="80" class="box"/>
+<line x1="22" y1="72" x2="114" y2="72" class="dash"/><line x1="22" y1="86" x2="114" y2="86" class="dash"/><line x1="22" y1="100" x2="114" y2="100" class="dash"/><line x1="22" y1="114" x2="114" y2="114" class="dash"/><line x1="22" y1="128" x2="114" y2="128" class="dash"/>
+<text x="16" y="156" class="ink" font-size="14">W · d×k · 凍結</text>
+<rect x="152" y="60" width="28" height="80" class="accent"/>
+<text x="152" y="156" class="ink" font-size="14">B · d×r</text>
+<rect x="188" y="100" width="70" height="20" class="brown"/>
+<text x="188" y="136" class="ink" font-size="14">A · r×k</text>
+<text x="220" y="158" class="ink" font-size="14">ΔW = BA</text>
+<line x1="124" y1="100" x2="148" y2="100" class="line"/><polygon points="148,100 143,103 143,97" class="accent"/>
+<rect x="300" y="60" width="84" height="80" class="box"/>
+<line x1="308" y1="72" x2="376" y2="72" class="dash"/><line x1="308" y1="86" x2="376" y2="86" class="dash"/><line x1="308" y1="100" x2="376" y2="100" class="dash"/><line x1="308" y1="114" x2="376" y2="114" class="dash"/><line x1="308" y1="128" x2="376" y2="128" class="dash"/>
+<text x="300" y="156" class="ink" font-size="14">W′ = W + BA</text>
+<line x1="262" y1="100" x2="296" y2="100" class="line"/><polygon points="296,100 291,103 291,97" class="accent"/>
+
+
+</svg></div>
+<figcaption><b>LoRA 的低秩分解。</b>ΔW=BA：B 是 d×r、A 是 r×k，引數量從 d·k 降到 r·(d+k)；A 高斯、B 零初始化保證初始 ΔW=0，推理可合併回 W。</figcaption>
+</figure></div>
 <h2 id="qviz-t4q3" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改秩 r 與適配投影，看可訓練引數與 7B 的比例。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
