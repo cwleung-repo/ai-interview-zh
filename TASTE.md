@@ -63,5 +63,5 @@ This file is the taste. If a proposed visual breaks one line here, it is not rea
 
 | qid | bespoke figure | status |
 |---|---|---|
-| t0q0 | Q/K/V 點積 → softmax → 加權 V，含因果遮罩 | revised detailed sample; awaiting owner approval |
+| t0q0 | 左：4×4 因果矩陣；右：Q/K/V 點積 → softmax → 加權 V | revised with matrix + full computation; awaiting owner approval |
 | t0q1 | 每層 × 每 token 的 K/V 快取網格 | draft |
