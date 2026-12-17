@@ -8,16 +8,8 @@ window.QCUSTOM["t6q1"] = function (k) {
   var enc = k.check("輸出按上下文編碼", false);
   var limit = k.check("token/步數上限", false);
   read.on(draw); egress.on(draw); write.on(draw); ext.on(draw); enc.on(draw); limit.on(draw);
-
-  function row(on, name, detail) {
-    return '<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;margin-top:4px;' +
-      'border:1px solid ' + (on ? "var(--wrong, #b0344d)" : "var(--rule-soft)") + ';background:' +
-      (on ? "rgba(176,52,77,.08)" : "var(--bg-surface)") + '">' +
-      '<b style="flex:0 0 92px;font:11px var(--font-mono);color:' + (on ? "var(--wrong, #b0344d)" : "var(--ink-mute)") + '">' +
-      (on ? "危害鏈活躍" : "已切斷") + '</b>' +
-      '<span style="flex:1 1 auto;min-width:0;font:11px var(--font-mono);color:var(--ink)">' + name + '</span>' +
-      '<span style="flex:0 0 auto;font:11px var(--font-mono);color:var(--ink-mute)">' + detail + '</span></div>';
-  }
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "關掉讀權限、出網或寫介面，看四條危害鏈有幾條仍活躍；再開啟輸出編碼與步數上限，看最後兩條能否被切斷。";
 
   function draw() {
     var perms = (read.value ? 1 : 0) + (egress.value ? 1 : 0) + (write.value ? 1 : 0) + (ext.value ? 1 : 0);
@@ -26,19 +18,49 @@ window.QCUSTOM["t6q1"] = function (k) {
     var chainC = !enc.value;
     var chainD = !limit.value;
     var chains = (chainA ? 1 : 0) + (chainB ? 1 : 0) + (chainC ? 1 : 0) + (chainD ? 1 : 0);
-    var outCh = enc.value ? 0 : 3;
-    var html = '<div style="padding:4px 0">' +
-      '<div style="font:11px var(--font-mono);color:var(--ink-mute);margin-bottom:2px">OWASP 組合風險：單條可控，組合才出事</div>' +
-      row(chainA, "提示注入 → 讀私有 → 出網/寫介面", "資料外洩") +
-      row(chainB, "間接注入（外部網頁）→ 寫介面", "破壞動作") +
-      row(chainC, "模型輸出直接拼進 SQL/HTML/shell", "3 條通道") +
-      row(chainD, "無 token/步數上限", "賬單失控") +
-      '</div>';
-    k.stage.innerHTML = html;
+    var rows = [
+      [chainA, "讀私有 + 出網/寫", "資料外洩"],
+      [chainB, "外部網頁 + 寫介面", "破壞動作"],
+      [chainC, "輸出未淨化", "SQL/HTML/shell"],
+      [chainD, "無步數/token 上限", "賬單失控"]
+    ];
+    var W = 600, H = 300, x0 = 170, x1 = 540, y0 = 64;
+    var title = "4 條危害鏈中 " + chains + " 條仍活躍";
+    var svg = k.svgBox(title);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.appendChild(k.text(8, 24, title, { "font-size": 14, "font-weight": 700, fill: "var(--ink)" }));
+    svg.appendChild(k.text(8, 42, "組合風險：單條權限可控，鏈條同時滿足才出事", { "font-size": 11, fill: "var(--ink-mute)" }));
+
+    [0, 1, 2, 3, 4].forEach(function (t) {
+      var x = x0 + t / 4 * (x1 - x0);
+      svg.appendChild(k.S("line", { x1: x, y1: y0 - 6, x2: x, y2: y0 + 30, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+      svg.appendChild(k.S("line", { x1: x, y1: y0 + 30, x2: x, y2: y0 + 35, stroke: "var(--ink)", "stroke-width": 1 }));
+      svg.appendChild(k.text(x, y0 + 49, t + " 條", { "text-anchor": "middle", "font-size": 10, fill: "var(--ink-mute)" }));
+    });
+    svg.appendChild(k.S("rect", { x: x0, y: y0, width: Math.max(2, chains / 4 * (x1 - x0)), height: 26, fill: chains >= 3 ? "var(--wrong,#b0344d)" : chains >= 2 ? "var(--lab-brown-1)" : "var(--blueprint)" }));
+    svg.appendChild(k.text(x0 + 8, y0 + 17, chains + " / 4 活躍", { "font-size": 11, "font-weight": 700, fill: "#fff" }));
+    svg.appendChild(k.S("line", { x1: x0, y1: y0 + 30, x2: x1, y2: y0 + 30, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.text(8, y0 + 76, "活躍危害鏈", { "font-size": 10, fill: "var(--ink-mute)" }));
+
+    y0 = 118;
+    rows.forEach(function (r, i) {
+      var y = y0 + i * 36, on = r[0];
+      svg.appendChild(k.text(8, y + 16, r[1], { "font-size": 11, fill: "var(--ink)" }));
+      svg.appendChild(k.S("circle", { cx: 154, cy: y + 11, r: 5, fill: on ? "var(--wrong,#b0344d)" : "var(--ink-mute)", opacity: on ? 1 : 0.4 }));
+      svg.appendChild(k.text(166, y + 16, on ? "活躍 · " + r[2] : "已切斷", { "font-size": 10, "font-weight": on ? 700 : 400, fill: on ? "var(--wrong,#b0344d)" : "var(--ink-mute)" }));
+    });
+
+    if (chainA) {
+      svg.appendChild(k.text(8, 292, "最直接外洩：能讀私有內容 + 能發 HTTP 或寫介面", { "font-size": 10, fill: "var(--wrong,#b0344d)" }));
+    } else {
+      svg.appendChild(k.text(8, 292, "讀與出站/寫未同時具備，資料外洩鏈已斷。", { "font-size": 10, fill: "var(--ink-mute)" }));
+    }
+
+    k.show(svg);
+
     k.clearStats();
     k.addStat("活躍權限", perms + " / 4");
     k.addStat("活躍危害鏈", chains + " / 4");
-    k.addStat("輸出注入通道", outCh + " 條");
     k.addStat("風險等級", chains <= 1 ? "低" : chains <= 2 ? "中" : "高");
     k.note.textContent = "過度代理常和注入組合：能讀郵件 + 能發請求 = 資料外洩；輸出不淨化等於把模型變成注入入口。先收緊工具與出站權限，過濾可以迭代，權限事故不可逆。";
   }
