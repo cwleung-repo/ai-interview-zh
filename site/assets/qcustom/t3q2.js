@@ -5,20 +5,52 @@ window.QCUSTOM["t3q2"] = function (k) {
   var fc = k.check("函数调用 tool_calls", true);
   var n = k.slider("并行工具调用", 1, 4, 2, 1, function (v) { return v + " 个"; });
   var val = k.check("宿主做参数语义校验", true);
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "切换结构化输出或函数调用，看时间线上多出哪些消息与 tool_call_id 配对；打开语义校验，看宿主多出的检查节点。";
   function draw() {
     var S = st.value, F = fc.value, N = n.value, V = val.value;
     var msgs = S && F ? 3 + N : F ? 2 + N : S ? 1 : 0;
     var checks = F && V ? 3 * N : 0;
-    var html = '<div style="font:12px var(--font-mono);color:var(--ink-mute);margin-bottom:8px">控制流：模型 → 宿主 → 工具 → 回传 → 模型继续</div>';
-    if (S) html += '<div style="border:1px solid var(--rule);background:rgba(53,83,255,.06);padding:6px 10px;margin:4px 0"><b>结构化输出</b> · 约束解码按 schema 产出字段，无副作用</div>';
+    var seq = [];
+    if (S) seq.push({ lane: 0, label: "json_schema", kind: "schema" });
     if (F) {
-      html += '<div style="border:1px solid var(--rule);background:rgba(53,83,255,.06);padding:6px 10px;margin:4px 0"><b>函数调用</b> · assistant 发 tool_calls 数组（' + N + ' 项，每项带 id/name/args）</div>';
-      for (var i = 1; i <= N; i++) html += '<div style="padding:3px 0 3px 14px;font:12px var(--font-mono);color:var(--ink-soft)">↳ 宿主执行工具 ' + i + ' → tool 消息带同一 id 回传</div>';
-      html += '<div style="padding:3px 0 3px 14px;font:12px var(--font-mono);color:' + (V ? "var(--lab-ok)" : "var(--wrong)") + '">' + (V ? "宿主校验：范围 / 枚举 / 权限（3×" + N + " 项）" : "未做语义校验：类型对 ≠ 值合理，可能写脏数据") + '</div>';
+      seq.push({ lane: 0, label: "tool_calls ×" + N, kind: "call" });
+      seq.push({ lane: 1, label: "执行 ×" + N, kind: "host" });
+      seq.push({ lane: 2, label: "tool ×" + N, kind: "tool" });
+      seq.push({ lane: 0, label: "继续 + 定稿", kind: "final" });
     }
-    if (!S && !F) html += '<div style="font:12px var(--font-mono);color:var(--wrong)">至少选择一种模式</div>';
-    if (S && F) html += '<div style="font:12px var(--font-mono);color:var(--ink-mute);margin-top:4px">常见组合：先函数调用取数，再用结构化输出定稿</div>';
-    k.stage.innerHTML = html;
+    if (!S && !F) seq.push({ lane: 0, label: "无输出模式", kind: "none" });
+    var W = 600, H = 300, x0 = 72, x1 = 540, yL = [88, 146, 204], bw = Math.min(92, (x1 - x0) / Math.max(1, seq.length) - 10);
+    var title = (S ? "结构化输出" : "") + (S && F ? " + " : "") + (F ? "函数调用" : "") + "：" + seq.length + " 条消息" + (F ? "，tool_call_id ×" + N : "");
+    var svg = k.svgBox(title);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.appendChild(k.text(8, 24, title, { "font-size": 14, "font-weight": 700, fill: "var(--ink)" }));
+    svg.appendChild(k.text(8, 42, "消息时间线：模型 → 宿主 → 工具 → 回传；每格是一条消息", { "font-size": 11, fill: "var(--ink-mute)" }));
+
+    ["模型", "宿主", "工具"].forEach(function (lab, i) {
+      svg.appendChild(k.text(8, yL[i] + 16, lab, { "font-size": 11, fill: "var(--ink)" }));
+      svg.appendChild(k.S("line", { x1: x0, y1: yL[i] + 20, x2: x1, y2: yL[i] + 20, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+    });
+    var step = (x1 - x0 - bw) / Math.max(1, seq.length - 1);
+    seq.forEach(function (m, i) {
+      var x = x0 + i * step;
+      var y = yL[m.lane];
+      var fill = m.kind === "call" ? "var(--blueprint)" : m.kind === "tool" ? "var(--lab-brown-1)" : "var(--ink)";
+      var box = k.S("rect", { x: x, y: y, width: bw, height: 32, fill: fill, opacity: 0.88 });
+      svg.appendChild(box);
+      svg.appendChild(k.text(x + bw / 2, y + 20, m.label, { "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#fff" }));
+      if (i) {
+        var px = x0 + (i - 1) * step + bw, py = yL[seq[i - 1].lane] + 16;
+        svg.appendChild(k.S("line", { x1: px, y1: py, x2: x, y2: y + 16, stroke: "var(--ink-mute)", "stroke-width": 1, "marker-end": "url(#arrow)" }));
+      }
+      svg.appendChild(k.text(x + bw / 2, 270, String(i + 1), { "text-anchor": "middle", "font-size": 9, fill: "var(--ink-mute)" }));
+    });
+    svg.appendChild(k.S("line", { x1: x0, y1: 280, x2: x1, y2: 280, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.text(x1, 292, "消息序号", { "text-anchor": "end", "font-size": 9, fill: "var(--ink-mute)" }));
+    if (F && V) svg.appendChild(k.text(8, 292, "宿主校验：范围 / 枚举 / 权限（×3N）", { "font-size": 10, fill: "var(--lab-brown-1)" }));
+
+    k.show(svg);
+
     k.clearStats();
     k.addStat("消息往返", msgs + " 条");
     k.addStat("tool_call_id 配对", F ? N + " 组" : "0 组");
