@@ -8,9 +8,9 @@
 <meta name="description" content="设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。", "acceptedAnswer": {"@type": "Answer", "text": "分层：文档接入（解析/分块/ACL 同步）→ 索引（向量 + 关键词 + 元数据）→ 检索（pre-filter + hybrid + rerank）→ 生成（引用 + 拒答）→ 服务（缓存、限流、trace）。每用户权限在检索前用 metadata filter 强制，10M 文档按租户/密级分片，索引增量更新。"}}]}</script></head>
@@ -72,6 +72,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>10M 文档 + 每用户 ACL 的 RAG。</b>离线摄取写入 ACL 字段并建索引；在线查询在检索前按同一权限过滤，不能只在 prompt 里筛；漏权是事故。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t8q0" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
 <div class="qviz-stage"></div>
@@ -119,7 +120,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

@@ -8,9 +8,9 @@
 <meta name="description" content="什么是基准污染(benchmark contamination)？如何防范？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是基准污染(benchmark contamination)？如何防范？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "评估与可观测性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是基准污染(benchmark contamination)？如何防范？", "acceptedAnswer": {"@type": "Answer", "text": "基准污染是评测题目（或近似改写）出现在训练数据里，导致分数虚高。防范：训练数据去重与 n-gram 重叠检测、用私有/holdout 集与动态生成的题目、时间切分（训练截止后发布的题）、以及 canary 字符串检测。"}}]}</script></head>
@@ -56,6 +56,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="预训练语料与基准题目重叠：题目、答案与翻译版进入训练集"><title>基准污染的重叠区</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">污染：基准题漏进了训练集</text><text x="20" y="46" font-size="14" class="mute">分数虚高，不等于能力提升</text><rect x="24" y="72" width="212" height="96" rx="8"  class="box"/><rect x="168" y="88" width="208" height="84" rx="8"  class="box"/><rect x="168" y="88" width="68" height="80" rx="0"  class="red" style="stroke:#b0344d;stroke-dasharray:4 3;stroke-width:1" opacity="0.16"/><text x="34" y="92" font-size="14" class="ink" font-weight="700">预训练语料</text><text x="366" y="106" font-size="14" class="ink" text-anchor="end" font-weight="700">基准题目</text><text x="202" y="106" font-size="14" class="red" text-anchor="middle" font-weight="600">题目</text><text x="202" y="124" font-size="14" class="red" text-anchor="middle" font-weight="600">答案</text><text x="202" y="142" font-size="14" class="red" text-anchor="middle" font-weight="600">翻译</text><text x="202" y="162" font-size="14" class="red" text-anchor="middle">重叠</text><rect x="20" y="184" width="120" height="28" rx="4"  class="box"/><text x="80.0" y="203.0" font-size="14" class="ink" text-anchor="middle">13-gram 重叠</text><rect x="148" y="184" width="96" height="28" rx="4"  class="box"/><text x="196.0" y="203.0" font-size="14" class="ink" text-anchor="middle">嵌入相似</text><rect x="252" y="184" width="112" height="28" rx="4"  class="box"/><text x="308.0" y="203.0" font-size="14" class="ink" text-anchor="middle">背题探测</text><rect x="20" y="220" width="96" height="28" rx="4"  class="box"/><text x="68.0" y="239.0" font-size="14" class="ink" text-anchor="middle">时间切分</text><rect x="124" y="220" width="128" height="28" rx="4"  class="box"/><text x="188.0" y="239.0" font-size="14" class="ink" text-anchor="middle">私有 holdout</text><rect x="260" y="220" width="108" height="28" rx="4"  class="box"/><text x="314.0" y="239.0" font-size="14" class="ink" text-anchor="middle">canary 检测</text></svg></div>
 <figcaption><b>基准污染的重叠区。</b>污染是题目、答案或翻译版进入预训练语料，分数因此虚高。用 13-gram 重叠、嵌入相似度和背题探测检查；用训练截止后的时间切分、私有 holdout 与 canary 字符串防范，报告分数时附上检查结论。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t5q5" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
 <div class="qviz-stage"></div>
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

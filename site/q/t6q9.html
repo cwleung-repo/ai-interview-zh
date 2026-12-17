@@ -8,9 +8,9 @@
 <meta name="description" content="为一个即将发布的模型设计红队计划。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为一个即将发布的模型设计红队计划。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为一个即将发布的模型设计红队计划。", "acceptedAnswer": {"@type": "Answer", "text": "红队计划要覆盖：威胁模型（谁、为什么、怎么攻击）、攻击面（提示、工具、检索、多模态、供应链）、测试方法（人工红队 + 自动化攻击 + 内部可解释性探测）、评分标准（ASR、危害等级）、以及修复与复测闭环。发布前设 go/no-go 门槛。"}}]}</script></head>
@@ -56,6 +56,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="红队闭环五步：威胁模型、攻击面、方法、评分门槛、回归复测；可外泄用户数据的链条一票否决"><title>红队是闭环：威胁模型到回归门槛</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">红队是闭环：威胁模型到回归门槛</text><circle cx="24" cy="56" r="4" class="mute"/><circle cx="24" cy="92" r="4" class="mute"/><circle cx="24" cy="128" r="4" class="mute"/><circle cx="24" cy="168" r="4" class="accent"/><circle cx="24" cy="214" r="4" class="ink"/><line x1="24" y1="60" x2="24" y2="83" class="line"/><polygon points="24,88 20.8,83 27.2,83" class="ink"/><line x1="24" y1="96" x2="24" y2="119" class="line"/><polygon points="24,124 20.8,119 27.2,119" class="ink"/><line x1="24" y1="132" x2="24" y2="159" class="line"/><polygon points="24,164 20.8,159 27.2,159" class="ink"/><line x1="24" y1="172" x2="24" y2="205" class="line"/><polygon points="24,210 20.8,205 27.2,205" class="ink"/><text x="44" y="62" class="ink" font-size="14">威胁模型：谁、为何、从哪进</text><text x="44" y="98" class="ink" font-size="14">攻击面：提示 / 工具 / 检索 / 多模态 / 供应链</text><text x="44" y="134" class="ink" font-size="14">方法：人工 + 自动化 + 内部探测</text><rect x="44" y="183" width="2" height="12" class="red"/><text x="52" y="194" class="red" font-size="14" font-weight="600">可外泄用户数据：一票否决</text><text x="44" y="220" class="ink" font-size="14">闭环：回归 → 复测 → 案例沉淀</text></svg></div>
 <figcaption><b>红队是闭环：威胁模型到回归门槛。</b>威胁模型决定测谁、从哪进；攻击面按提示、工具、检索、多模态、供应链逐面覆盖；报告 ASR 与危害分级，发布前设 go/no-go 门槛——任何可外泄用户数据的链条一票否决；模型、工具或提示每次变更都回归复测。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t6q9" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
 <div class="qviz-stage"></div>
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

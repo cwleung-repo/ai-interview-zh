@@ -112,3 +112,4 @@
 .qviz .qviz-att { min-width: 0; }
 .qviz .qviz-att .att-grid { max-width: 520px; }
 .qviz .qviz-att .att-bars { max-width: 520px; }
+.qviz-kicker { margin: 0 0 .35rem; font: 600 .7rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }

@@ -8,9 +8,9 @@
 <meta name="description" content="实现一个带重叠、且绝不切断语义单元的文本分块器。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "实现一个带重叠、且绝不切断语义单元的文本分块器。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "实现一个带重叠、且绝不切断语义单元的文本分块器。", "acceptedAnswer": {"@type": "Answer", "text": "先按结构边界（标题、段落、列表、代码块）切，再对超长段落按句子切，最后在块之间加重叠。关键是“边界优先级”：语义单元 > 句子 > 字符，绝不从句子/代码块中间切断。"}}]}</script></head>
@@ -56,6 +56,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="只在结构边界下刀" preserveAspectRatio="xMidYMid meet"><title>只在结构边界下刀</title><text x="16" y="24" font-size="16" class="ink" font-weight="700">结构边界优先，块按 token 计</text><rect x="16" y="38" width="368" height="70" rx="2" class="box"/><text x="24" y="54" font-size="14" class="ink">标题</text><text x="82" y="54" font-size="14" class="ink">段落</text><text x="198" y="54" font-size="14" class="ink">列表</text><text x="260" y="54" font-size="14" class="ink">代码块</text><text x="342" y="54" font-size="14" class="ink">表格</text><line x1="82" y1="62" x2="182" y2="62" class="dash"/><line x1="82" y1="76" x2="182" y2="76" class="dash"/><line x1="82" y1="90" x2="182" y2="90" class="dash"/><rect x="82" y="58" width="100" height="4" rx="1" class="accent"/><circle cx="200" cy="68" r="3" class="accent"/><circle cx="200" cy="82" r="3" class="accent"/><circle cx="200" cy="96" r="3" class="accent"/><rect x="190" y="38" width="1" height="70" rx="0" class="line"/><line x1="258" y1="68" x2="328" y2="68" class="dash"/><line x1="258" y1="84" x2="328" y2="84" class="dash"/><line x1="258" y1="100" x2="328" y2="100" class="dash"/><rect x="252" y="38" width="1" height="70" rx="0" class="line"/><rect x="350" y="38" width="1" height="70" rx="0" class="line"/><rect x="366" y="38" width="1" height="70" rx="0" class="line"/><line x1="334" y1="60" x2="384" y2="60" class="dash"/><line x1="334" y1="80" x2="384" y2="80" class="dash"/><line x1="334" y1="98" x2="384" y2="98" class="dash"/><path d="M16,124 L16,174 L132,174 L132,124" class="line"/><text x="74" y="154" font-size="14" class="ink" text-anchor="middle">块 1</text><path d="M116,124 L116,174 L206,174 L206,124" class="line"/><text x="161" y="154" font-size="14" class="ink" text-anchor="middle">块 2</text><path d="M206,124 L206,174 L334,174 L334,124" class="line"/><text x="270" y="154" font-size="14" class="ink" text-anchor="middle">块 3</text><path d="M316,124 L316,174 L384,174 L384,124" class="line"/><text x="350" y="154" font-size="14" class="ink" text-anchor="middle">块 4</text><rect x="116" y="126" width="16" height="46" rx="0" class="brown" opacity="0.35"/><rect x="316" y="126" width="18" height="46" rx="0" class="brown" opacity="0.35"/><text x="16" y="190" font-size="14" class="mute">重叠只取上一块尾部，且不跨结构边界</text><rect x="16" y="202" width="368" height="36" rx="2" class="box"/><rect x="90" y="206" width="2" height="28" rx="0" class="red"/><rect x="160" y="206" width="2" height="28" rx="0" class="red"/><rect x="230" y="206" width="2" height="28" rx="0" class="red"/></svg></div>
 <figcaption><b>只在结构边界下刀。</b>切分优先级是结构单元 &gt; 句子 &gt; 字符：标题、段落、列表、代码块、表格先保完整，超长段落再按句切，最后才硬切。块大小按 token 计，重叠只取上一块尾部且不跨结构边界，每块都带标题路径等元数据。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t9q9" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
 <div class="qviz-stage"></div>
@@ -118,7 +119,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

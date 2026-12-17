@@ -8,9 +8,9 @@
 <meta name="description" content="解释 RLHF 中的奖励黑客(reward hacking)，以及各实验室如何应对。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释 RLHF 中的奖励黑客(reward hacking)，以及各实验室如何应对。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释 RLHF 中的奖励黑客(reward hacking)，以及各实验室如何应对。", "acceptedAnswer": {"@type": "Answer", "text": "奖励黑客是策略找到奖励模型的漏洞、拿到高分却不符合真实意图，典型如堆砌关键词、无脑变长、讨好式回答、伪造引用。应对：奖励模型集成与定期重训、KL 惩罚、长度归一化、用可验证奖励替代主观奖励、以及红队式对抗评估。"}}]}</script></head>
@@ -56,6 +56,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qfig-stage"><svg width="400" height="260" viewBox="0 0 400 260" style="max-width:100%;height:auto" font-size="14" role="img" aria-label="奖励黑客循环：代理奖励上升而人工偏好下降"><title>奖励黑客的循环</title><text x="8" y="22" class="ink" font-weight="700" font-size="16">奖励黑客：分数与真实偏好分叉</text><path class="line" d="M139.3 67.4 A64 64 0 0 1 188.6 116.7"/><polygon class="accent" points="188.6,116.7 184.5,112.4 190.6,111.2"/><path class="line" d="M188.6 143.3 A64 64 0 0 1 139.3 192.6"/><polygon class="accent" points="139.3,192.6 143.6,188.5 144.8,194.6"/><path class="line" d="M112.7 192.6 A64 64 0 0 1 63.4 143.3"/><polygon class="accent" points="63.4,143.3 67.5,147.6 61.4,148.8"/><path class="line" d="M63.4 116.7 A64 64 0 0 1 112.7 67.4"/><polygon class="accent" points="112.7,67.4 108.4,71.5 107.2,65.4"/><circle class="accent" cx="126" cy="66" r="5"/><circle class="brown" cx="190" cy="130" r="5"/><circle class="red" cx="126" cy="194" r="5"/><circle class="brown" cx="62" cy="130" r="5"/><text x="126" y="44" class="ink" font-size="14" text-anchor="middle">策略 π</text><text x="198" y="134" class="ink" font-size="14">输出 y</text><text x="126" y="220" class="ink" font-size="14" text-anchor="middle">RM 高分</text><text x="54" y="134" class="ink" font-size="14" text-anchor="end">钻漏洞</text><text x="126" y="136" class="mute" font-size="14" text-anchor="middle">代理目标</text><line class="line" x1="262" y1="70" x2="262" y2="212"/><line class="line" x1="262" y1="212" x2="394" y2="212"/><text x="266" y="52" class="accent" font-size="14">奖励 ↑</text><text x="330" y="52" class="red" font-size="14">人工 ↓</text><path class="line" d="M270 194 C305 170 335 120 388 88"/><path class="line" style="stroke:var(--wrong,#b0344d)" d="M270 100 C305 112 345 170 388 192"/><path class="dash" d="M336 72 L336 212"/><text x="340" y="84" class="mute" font-size="14">早停</text><text x="262" y="232" class="mute" font-size="14">步数 →</text></svg></div>
 <figcaption><b>奖励黑客的循环。</b>策略优化的是奖励模型这个代理，奖励涨而人工胜率掉就是过优化；长度膨胀、关键词堆砌、谄媚与伪造引用是常见形态，靠独立盲评与早停兜底。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t4q10" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
 <div class="qviz-stage"></div>
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

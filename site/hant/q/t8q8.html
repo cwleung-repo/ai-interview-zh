@@ -8,9 +8,9 @@
 <meta name="description" content="設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。", "acceptedAnswer": {"@type": "Answer", "text": "LLM 閘道器負責：統一 API、鑑權與配額、路由（按成本/能力/延遲）、故障轉移與重試、語義快取、限流、成本核算、以及可觀測。它是控制面，不承擔推理；關鍵設計是“降級鏈”和“預算硬上限”。"}}]}</script></head>
@@ -57,6 +57,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <text x="16" y="24" class="ink" font-size="16" font-weight="700">LLM 閘道器：路由選起點，降級鏈兜失敗</text><rect x="16" y="64" width="168" height="30" class="box"/><text x="24" y="83" class="ink" font-size="14">入口 · 快取 · 預算</text><line x1="184" y1="79" x2="212" y2="79" class="line"/><polyline points="206.5,82.3 212,79 206.5,75.7" class="line"/><polygon points="212,79 232,58 252,79 232,100" class="accent"/><text x="232" y="50" class="ink" font-size="14" text-anchor="middle">路由：難度·租戶·成本</text><line x1="232" y1="100" x2="232" y2="108" class="line"/><line x1="92" y1="108" x2="320" y2="108" class="line"/><line x1="92" y1="108" x2="92" y2="124" class="line"/><polyline points="88.7,118.5 92,124 95.3,118.5" class="line"/><line x1="320" y1="108" x2="320" y2="124" class="line"/><polyline points="316.7,118.5 320,124 323.3,118.5" class="line"/><rect x="32" y="124" width="120" height="30" class="box"/><text x="92" y="144" class="ink" font-size="14" text-anchor="middle">簡單 → 小模型</text><rect x="256" y="124" width="128" height="30" class="box"/><text x="320" y="144" class="ink" font-size="14" text-anchor="middle">複雜 → 大模型</text><line x1="152" y1="139" x2="250" y2="139" class="dash"/><polyline points="250.5,135.7 256,139 250.5,142.3" class="line"/><text x="16" y="194" class="ink" font-size="14">降級鏈：主模型失敗才走</text><rect x="16" y="204" width="120" height="32" class="box"/><text x="76" y="226" class="ink" font-size="14" text-anchor="middle">同檔備用</text><rect x="156" y="204" width="96" height="32" class="box"/><text x="204" y="226" class="ink" font-size="14" text-anchor="middle">小模型</text><rect x="272" y="204" width="104" height="32" class="box"/><text x="324" y="226" class="ink" font-size="14" text-anchor="middle">排隊等待</text><line x1="136" y1="220" x2="150" y2="220" class="line"/><polyline points="150.5,216.7 156,220 150.5,223.3" class="line"/><line x1="252" y1="220" x2="266" y2="220" class="line"/><polyline points="266.5,216.7 272,220 266.5,223.3" class="line"/></svg></div>
 <figcaption><b>LLM 閘道器：路由選起點，降級鏈兜失敗。</b>請求從單入口進來，先過快取旁路與預算硬上限；路由閘門按難度、租戶與成本選起點——簡單分類走小模型，複雜推理走大模型，小模型失敗再升級。失敗才進入獨立的降級鏈：同檔備用 → 小模型 → 排隊，而不是直接 500；預算超限即熔斷拒絕。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t8q8" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
@@ -106,7 +107,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

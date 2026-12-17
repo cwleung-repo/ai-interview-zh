@@ -8,9 +8,9 @@
 <meta name="description" content="讲讲 LLM 应用的 OWASP Top 10，以及哪些在实践中真的会造成危害。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "讲讲 LLM 应用的 OWASP Top 10，以及哪些在实践中真的会造成危害。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "讲讲 LLM 应用的 OWASP Top 10，以及哪些在实践中真的会造成危害。", "acceptedAnswer": {"@type": "Answer", "text": "OWASP LLM Top 10（2025）大致是：提示注入、敏感信息泄露、供应链、数据与模型投毒、不当输出处理、过度代理权限、系统提示泄露、向量与嵌入弱点、错误信息、无边界资源消耗。实践中最常造成真实危害的是提示注入 + 过度权限、以及输出未净化导致的 XSS/SSRF。"}}]}</script></head>
@@ -56,6 +56,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两条输入汇聚成一条外泄：提示注入（不可信指令）与过度代理（工具权限）同时成立才导致数据外泄"><title>最常见的外泄 = 注入 + 过度代理</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">最常见的外泄 = 注入 + 过度代理</text><rect x="40" y="76" width="128" height="64" rx="3" class="box"/><text x="104" y="101" class="ink" font-size="14" text-anchor="middle" font-weight="600">提示注入</text><text x="104" y="123" class="mute" font-size="14" text-anchor="middle">指令混进数据</text><rect x="232" y="76" width="128" height="64" rx="3" class="box"/><rect x="232" y="76" width="6" height="64" class="accent"/><text x="296" y="101" class="ink" font-size="14" text-anchor="middle" font-weight="700">过度代理</text><text x="296" y="123" class="mute" font-size="14" text-anchor="middle">读邮件 + 发请求</text><line x1="104" y1="140" x2="200" y2="174" class="line"/><line x1="296" y1="140" x2="200" y2="174" class="line"/><line x1="200" y1="174" x2="200" y2="181" class="line"/><polygon points="200,188 196.5,181.5 203.5,181.5" class="ink"/><rect x="120" y="190" width="160" height="32" rx="3" class="box" stroke="#b0344d"/><text x="200" y="211" class="red" font-size="14" text-anchor="middle" font-weight="700">数据外泄</text></svg></div>
 <figcaption><b>最常见的外泄 = 注入 + 过度代理。</b>OWASP LLM Top 10（2025）含提示注入、敏感信息泄露、供应链、数据与模型投毒、不当输出处理、过度代理、系统提示泄露、向量与嵌入弱点、错误信息、无边界资源消耗。实践中最常造成外泄的是组合：注入把不可信指令带进来，过度代理让模型既能读邮件又能发请求，两者同时成立才走通外传路径。输出未净化（直接拼进 SQL/HTML/shell）是另一条危害链，XSS/SSRF 由此而来。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t6q1" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
 <div class="qviz-stage"></div>
@@ -104,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

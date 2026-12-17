@@ -8,9 +8,9 @@
 <meta name="description" content="當底層語料持續變化時，如何保持索引新鮮？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "當底層語料持續變化時，如何保持索引新鮮？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "當底層語料持續變化時，如何保持索引新鮮？", "acceptedAnswer": {"@type": "Answer", "text": "索引新鮮度靠變更資料捕獲 + 增量索引：源系統 webhook/CDC 觸發文件級 upsert，刪除要軟刪並定期壓實；對無事件的源做定期全量 diff；嵌入按內容雜湊去重，只重算變化的塊。再加版本號與時間戳，讓檢索能按新鮮度加權。"}}]}</script></head>
@@ -82,6 +82,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>新鮮度看 p95，不看單條缺口。</b>每條變更各有各的滯後；單條只是一個樣本，p95 要按多條事件的滯後分佈統計（豎條為示意條數），均值會掩蓋長尾。刪除與撤權另算：寫 tombstone、查詢按狀態過濾、定期對賬清孤兒塊。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t2q10" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
@@ -130,7 +131,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

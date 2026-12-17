@@ -8,9 +8,9 @@
 <meta name="description" content="為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？", "acceptedAnswer": {"@type": "Answer", "text": "Pre-LN 把歸一化放在子層之前，殘差路徑上是一條幹淨的恆等通路，梯度可以直達底層，因此訓練穩定、對 warmup 不敏感，深層模型才能訓得起來。RMSNorm 去掉均值中心化、只除以均方根，少一次減法和求均值，速度更快、效果相當。"}}]}</script></head>
@@ -56,6 +56,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pre-LN 與 Post-LN 殘差結構對比：Pre-LN 殘差直通、歸一化在子層前；Post-LN 歸一化在相加後；RMSNorm 只除以均方根" font-family="Menlo, monospace"><title>Pre-LN 與 RMSNorm</title><defs><marker id="at0q13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="16" font-weight="700">Pre-LN vs Post-LN：歸一化放在子層哪一側</text><text class="brown" x="12" y="40" font-size="14">Pre-LN</text><text class="ink" x="18" y="85" font-size="14">x</text><rect class="box" x="65" y="38" width="66" height="22"/><text class="ink" x="98" y="54" font-size="14" text-anchor="middle">RMSNorm</text><rect class="box" x="140" y="38" width="66" height="22"/><text class="ink" x="173" y="54" font-size="14" text-anchor="middle">注意力</text><path class="line" d="M60 80 L60 49 L63 49"/><line class="line" x1="131" y1="49" x2="138" y2="49"/><path class="line" d="M206 49 L250 49 L250 70"/><line class="line" x1="34" y1="80" x2="241" y2="80"/><circle class="box" cx="250" cy="80" r="9"/><text class="ink" x="250" y="85" font-size="14" text-anchor="middle">+</text><line class="line" x1="259" y1="80" x2="386" y2="80" marker-end="url(#at0q13)"/><text class="mute" x="386" y="72" font-size="14" text-anchor="end">→ 下一層</text><text class="mute" x="12" y="122" font-size="14">Post-LN</text><text class="ink" x="18" y="165" font-size="14">x</text><rect class="box" x="65" y="130" width="66" height="22"/><text class="ink" x="98" y="146" font-size="14" text-anchor="middle">注意力</text><path class="line" d="M60 160 L60 141 L63 141"/><line class="line" x1="131" y1="141" x2="138" y2="141"/><path class="line" d="M204 141 L250 141 L250 150"/><line class="line" x1="34" y1="160" x2="241" y2="160"/><circle class="box" cx="250" cy="160" r="9"/><text class="ink" x="250" y="165" font-size="14" text-anchor="middle">+</text><line class="line" x1="259" y1="160" x2="275" y2="160"/><rect class="box" x="275" y="149" width="66" height="22"/><text class="ink" x="308" y="165" font-size="14" text-anchor="middle">RMSNorm</text><line class="line" x1="341" y1="160" x2="386" y2="160" marker-end="url(#at0q13)"/><text class="mute" x="386" y="183" font-size="14" text-anchor="end">輸出</text></svg></div>
 <figcaption><b>Pre-LN 與 RMSNorm。</b>Pre-LN 把歸一化放在子層輸入側，殘差路徑是一條幹淨的恆等通路，梯度能直達底層，訓練穩定、對 warmup 不敏感；Post-LN 在殘差相加後歸一化，深層需要精心的 warmup。RMSNorm 去掉均值中心化，只除以均方根，少一次求均值，LLaMA 預設。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t0q13" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
@@ -106,7 +107,7 @@ RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre></div></details>
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

@@ -8,9 +8,9 @@
 <meta name="description" content="解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。", "acceptedAnswer": {"@type": "Answer", "text": "SwiGLU 是帶門控的前饋層：FFN(x) = (Swish(W₁x) ⊙ W₃x) W₂，一條支路做非線性啟用當門，去乘另一條線性支路。相比 ReLU/GELU，同等引數量下困惑度更低，已經成為 LLaMA、PaLM 等模型的標準配置。"}}]}</script></head>
@@ -56,6 +56,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SwiGLU 前饋層：輸入 x 分兩條支路，W₁ 經 Swish 作為門，與 W₃ 線性支路逐元素相乘，再由 W₂ 降維輸出" font-family="Menlo, monospace"><title>SwiGLU 的門控前饋層</title><defs><marker id="at0q14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="accent" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="10" y="18" font-size="16" font-weight="700">SwiGLU：一條支路當門，去乘另一條</text><rect class="box" x="14" y="100" width="70" height="36"/><text class="ink" x="24" y="123" font-size="14">x</text><text class="brown" x="120" y="44" font-size="14">門控支路</text><rect class="box" x="120" y="52" width="105" height="38"/><text class="ink" x="128" y="76" font-size="14">W₁ → Swish</text><path class="line" d="M84 118 L118 72"/><path class="line" d="M84 118 L118 174"/><text class="mute" x="120" y="211" font-size="14">線性支路</text><rect class="box" x="120" y="158" width="105" height="34"/><text class="ink" x="128" y="180" font-size="14">W₃x</text><path class="line" d="M225 71 L251 104"/><path class="line" d="M225 175 L251 132"/><circle class="box" cx="255" cy="118" r="18"/><text class="ink" x="255" y="126" font-size="20" text-anchor="middle">⊙</text><line class="line" x1="273" y1="118" x2="295" y2="118" marker-end="url(#at0q14)"/><rect class="box" x="295" y="98" width="70" height="40"/><text class="ink" x="303" y="123" font-size="14">W₂</text><line class="line" x1="365" y1="118" x2="385" y2="118" marker-end="url(#at0q14)"/></svg></div>
 <figcaption><b>SwiGLU 的門控前饋層。</b>SwiGLU(x) = (Swish(W₁x) ⊙ W₃x) W₂：一條支路做非線性啟用當門，去乘另一條線性支路。門控讓網路按輸入內容開關通道，同等引數預算下困惑度更低；代價是多一個投影矩陣，通常把 d_ff 降到 8/3·d。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t0q14" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
@@ -106,7 +107,7 @@ Swish(z) = z · sigmoid(βz)</code></pre></div></details>
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

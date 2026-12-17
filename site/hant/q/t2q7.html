@@ -8,9 +8,9 @@
 <meta name="description" content="設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。", "acceptedAnswer": {"@type": "Answer", "text": "權限必須在檢索層強制，而不是在 prompt 裡叮囑模型：文件入庫時寫入 ACL 後設資料，查詢時把使用者身份轉成過濾條件（租戶、組、密級），在向量庫做 pre-filter 或後置校驗，生成前再逐條核對權限，並記錄審計日誌。"}}]}</script></head>
@@ -87,6 +87,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <rect x="367" y="125" width="18" height="3" rx="1" class="red"/></svg></div>
 <figcaption><b>ACL 閘門前移：無權不進候選。</b>ACL 權限隨文件後設資料入庫。同一 10 格文件池，top-k=7，兩種閘門位置。pre-filter 把身份翻譯成過濾條件，與 ANN 檢索一起執行：灰格（無權）不進候選，7 格全部可用，也不會進入上下文、快取和日誌。post-filter 先檢索後過濾：灰格已進評分與 top-k，擠掉 3 個可用槽，只剩 4 格可用（漏召回），並在日誌、快取和 trace 留下痕跡（圖中紅條）。撤權與越權用例要進迴歸。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t2q7" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
@@ -135,7 +136,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

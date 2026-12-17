@@ -8,9 +8,9 @@
 <meta name="description" content="視覺語言模型如何把影像送進 LLM：投影器、交叉注意力，還是原生 token？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "視覺語言模型如何把影像送進 LLM：投影器、交叉注意力，還是原生 token？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "視覺語言模型如何把影像送進 LLM：投影器、交叉注意力，還是原生 token？", "acceptedAnswer": {"@type": "Answer", "text": "主流做法是“投影器 + 原生 token”：用視覺編碼器（ViT/SigLIP）出 patch 特徵，經 MLP/Resampler 投影到 LLM 的詞嵌入空間，作為一段視覺 token 拼進序列。交叉注意力的變體（Flamingo）成本更低但生態少；原生 token 方案（LLaVA、Qwen-VL）訓練簡單、效果最好。"}}]}</script></head>
@@ -66,6 +66,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </svg></div>
 <figcaption><b>保真越高，成本越高。</b>同一組視覺 patch，接法不同，token 數和保真一起變：交叉注意力壓成少量 query，最省算力但改架構；投影 token（LLaVA 兩層 MLP、Qwen-VL resampler）折中且訓練簡單；raw-patch 直拼用全部 patch token，保真最高、token 也最多。選型先看訓練與推理預算，再談效果。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t7q0" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
@@ -115,7 +116,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

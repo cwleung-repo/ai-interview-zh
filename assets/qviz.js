@@ -964,6 +964,11 @@
     var ln = S("line", { x1: 0, y1: 0, x2: 0, y2: vb.height, stroke: "var(--blueprint)", "stroke-width": 1.5, "stroke-dasharray": "4 4", "pointer-events": "none" });
     svg.appendChild(hl); svg.appendChild(ln);
     var s = slider("扫描标签", 0, Math.max(0, texts.length - 1), 0, 1, function (v) { return (v | 0) + 1; });
+    var edges = Array.prototype.slice.call(svg.querySelectorAll("line, path"));
+    var showEdges = check("显示连线", true);
+    var focusMode = check("聚焦标签", true);
+    showEdges.on(function () { edges.forEach(function (e) { e.style.opacity = showEdges.value ? "" : ".12"; }); });
+    focusMode.on(function () { select(s.value); });
     function select(i) {
       i = Math.max(0, Math.min(texts.length - 1, i | 0));
       s.input.value = i; s.out.textContent = String(i + 1);
@@ -971,8 +976,14 @@
       hl.setAttribute("x", b.x - 3); hl.setAttribute("y", b.y - 3);
       hl.setAttribute("width", b.width + 6); hl.setAttribute("height", b.height + 6);
       ln.setAttribute("x1", b.x - 3); ln.setAttribute("x2", b.x - 3);
-      clearStats(); addStat("标签", texts[i].textContent.trim()); addStat("位置", Math.round(b.x) + ", " + Math.round(b.y));
-    note.textContent = capText || "拖动扫描线或点标签；高亮的是结论图里的一个断言，不是新结论。";
+      clearStats();
+      addStat("标签", texts[i].textContent.trim());
+      addStat("位置", Math.round(b.x) + ", " + Math.round(b.y));
+      addStat("标签数", texts.length);
+      addStat("连线", edges.length);
+      if (focusMode.value) texts.forEach(function (t, j) { t.style.opacity = j === i ? "1" : ".28"; });
+      else texts.forEach(function (t) { t.style.opacity = ""; });
+      note.textContent = capText || "拖动扫描线或点标签；高亮的是结论图里的一个断言，不是新结论。";
     }
     texts.forEach(function (t, i) {
       t.style.cursor = "pointer"; t.setAttribute("tabindex", "0"); t.setAttribute("role", "button");

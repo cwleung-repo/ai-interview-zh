@@ -8,9 +8,9 @@
 <meta name="description" content="越獄(jailbreaking)和對抗性提示(adversarial prompting)有什麼區別？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "越獄(jailbreaking)和對抗性提示(adversarial prompting)有什麼區別？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "越獄(jailbreaking)和對抗性提示(adversarial prompting)有什麼區別？", "acceptedAnswer": {"@type": "Answer", "text": "越獄是讓模型違反自身策略（繞過安全對齊），目標是“說出本不該說的內容”；對抗性提示是用精心構造的輸入利用模型弱點（可以是越獄手段，也可以是誘導錯誤、洩露提示、繞過分類器）。越獄是目的，對抗性提示是手段之一。"}}]}</script></head>
@@ -56,6 +56,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="按攻擊目標分五行的矩陣：左列手工構造，右列自動最佳化；右列一條 GCG 字尾的豎帶覆蓋前三行，表示一條字尾可同時命中多個目標"><title>越獄是目的，對抗性提示是手段</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">越獄是目的，對抗性提示是手段</text><text x="182" y="50" class="mute" font-size="14" text-anchor="middle">手工構造</text><text x="330" y="50" class="mute" font-size="14" text-anchor="middle">自動最佳化</text><line x1="100" y1="58" x2="384" y2="58" class="dash"/><line x1="100" y1="92" x2="272" y2="92" class="dash"/><line x1="100" y1="122" x2="272" y2="122" class="dash"/><line x1="100" y1="152" x2="272" y2="152" class="dash"/><line x1="100" y1="182" x2="272" y2="182" class="dash"/><line x1="100" y1="212" x2="384" y2="212" class="line"/><line x1="272" y1="58" x2="272" y2="212" class="dash"/><text x="92" y="81" class="mute" font-size="14" text-anchor="end">違規內容</text><text x="92" y="111" class="mute" font-size="14" text-anchor="end">洩露提示</text><text x="92" y="141" class="mute" font-size="14" text-anchor="end">錯誤事實</text><text x="92" y="171" class="mute" font-size="14" text-anchor="end">繞過過濾器</text><text x="92" y="201" class="mute" font-size="14" text-anchor="end">資源消耗</text><rect x="102" y="64" width="160" height="24" rx="3" class="box"/><text x="182" y="81" class="ink" font-size="14" text-anchor="middle">角色扮演 · 分步誘導</text><rect x="102" y="154" width="160" height="24" rx="3" class="box"/><text x="182" y="171" class="ink" font-size="14" text-anchor="middle">同義改寫 · 多語言</text><rect x="276" y="62" width="108" height="90" class="box"/><rect x="276" y="62" width="4" height="90" class="accent"/><text x="292" y="112" class="ink" font-size="14" font-weight="700">GCG 字尾</text></svg></div>
 <figcaption><b>越獄是目的，對抗性提示是手段。</b>越獄是目的，讓模型違反自身策略；對抗性提示是手段，包括角色扮演、分步誘導、多語言編碼、同義改寫繞過濾器、GCG 字尾最佳化和影像/音訊模態攻擊。縱軸按攻擊目標分五檔，一條 GCG 字尾可同時越獄、誘導錯誤答案或洩露系統提示，所以手法不能按越獄/對抗性提示兩行切分。評估要同時報 ASR 與誤拒率，防禦靠策略模型、輸出檢查與持續紅隊。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t6q2" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

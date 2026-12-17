@@ -8,9 +8,9 @@
 <meta name="description" content="为面向数亿用户的消费级聊天助手设计服务栈。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为面向数亿用户的消费级聊天助手设计服务栈。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为面向数亿用户的消费级聊天助手设计服务栈。", "acceptedAnswer": {"@type": "Answer", "text": "消费级聊天栈分五层：接入（CDN/网关/WebSocket- SSE）→ 会话与鉴权 → 编排（路由、记忆、安全、工具）→ 推理（多模型池、连续批处理、KV/前缀缓存、P/D 分离）→ 数据（会话存储、向量记忆、分析）。目标是 p99 首 token 与稳定流式。"}}]}</script></head>
@@ -56,6 +56,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="首 token 六跳 p99 预算：边缘 CDN 20ms、网关 10、会话 15、检索 40、推理 300、流式 10，合计 395ms；推理占 76%"><title>首 token 的 76% 花在推理</title><text x="14" y="24" class="ink" font-size="16" font-weight="700">首 token 的 76% 花在推理</text><text x="14" y="48" class="mute" font-size="14">六跳 p99 预算 / ms（示意）· 合计 395</text><line x1="56" y1="62" x2="56" y2="228" class="line"/><rect x="56" y="62" width="16.8" height="16" class="mute"/><text x="78.8" y="74" class="ink" font-size="14">CDN 20</text><rect x="56" y="92" width="8.4" height="16" class="mute"/><text x="70.4" y="104" class="ink" font-size="14">网关 10</text><rect x="56" y="122" width="12.6" height="16" class="mute"/><text x="74.6" y="134" class="ink" font-size="14">会话 15</text><rect x="56" y="152" width="33.6" height="16" class="mute"/><text x="95.6" y="164" class="ink" font-size="14">检索 40</text><rect x="56" y="182" width="252.0" height="16" class="accent"/><text x="314.0" y="194" class="ink" font-size="14">推理 300</text><rect x="56" y="212" width="8.4" height="16" class="mute"/><text x="70.4" y="224" class="ink" font-size="14">流式 10</text></svg></div>
 <figcaption><b>首 token 的 76% 花在推理。</b>首 token 的 p99 预算拆成六跳：边缘/CDN 20ms、网关 10、会话 15、检索 40、推理 300、流式 10，合计约 395ms，推理占 76%。过载时先排队/限流，再降级小模型或缩短上下文；前缀、KV、回答三级缓存作为旁路，分别复用系统提示、对话前缀与整段回答。数值为示意预算，需按实测校准。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t8q9" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
 <div class="qviz-stage"></div>
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

@@ -8,9 +8,9 @@
 <meta name="description" content="多 agent 編排是如何工作的？它在什麼時候會崩潰？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "多 agent 編排是如何工作的？它在什麼時候會崩潰？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "多 agent 編排是如何工作的？它在什麼時候會崩潰？", "acceptedAnswer": {"@type": "Answer", "text": "多 agent 通常是一個 orchestrator 拆任務、若干 worker 並行/序列執行、再彙總。它在任務可清晰分解、子任務相互獨立、且單 agent 上下文裝不下時有效；在需要緊密共享狀態、強一致性、或子任務高度耦合時會崩——通訊開銷和錯誤傳播會吃掉收益。"}}]}</script></head>
@@ -56,6 +56,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="多 agent 的任務樹"><title>多 agent 的任務樹</title><rect x="130" y="18" width="140" height="44" rx="4" class="box"/><text x="200" y="39" class="ink" font-size="16" text-anchor="middle" font-weight="600">編排者</text><text x="200" y="57" class="mute" font-size="14" text-anchor="middle">拆分 · 分派</text><rect x="15" y="104" width="100" height="50" rx="4" class="box"/><text x="65" y="127" class="ink" font-size="15" text-anchor="middle" font-weight="600">子任務 A</text><text x="65" y="146" class="mute" font-size="14" text-anchor="middle">輸入輸出契約</text><rect x="150" y="104" width="100" height="50" rx="4" class="box"/><text x="200" y="127" class="ink" font-size="15" text-anchor="middle" font-weight="600">子任務 B</text><text x="200" y="146" class="mute" font-size="14" text-anchor="middle">輸入輸出契約</text><rect x="285" y="104" width="100" height="50" rx="4" class="box"/><text x="335" y="127" class="ink" font-size="15" text-anchor="middle" font-weight="600">子任務 C</text><text x="335" y="146" class="mute" font-size="14" text-anchor="middle">輸入輸出契約</text><line x1="200" y1="62" x2="68" y2="104" class="line"/><polygon points="68,104 74.88488876059583,96.61482520489722 77.8866049676376,106.04879042702851" class="ink"/><line x1="200" y1="62" x2="200" y2="104" class="line"/><polygon points="200,104 195.05,95.2 204.95,95.2" class="ink"/><line x1="200" y1="62" x2="332" y2="104" class="line"/><polygon points="332,104 322.1133950323624,106.04879042702851 325.1151112394042,96.61482520489722" class="ink"/><rect x="130" y="192" width="140" height="42" rx="4" class="box"/><text x="200" y="206" class="ink" font-size="14" text-anchor="middle">彙總：契約校驗</text><text x="200" y="226" class="mute" font-size="14" text-anchor="middle">→ 答案</text><line x1="65" y1="154" x2="160" y2="192" class="line"/><polygon points="160,192 149.9910212722569,193.3277216679659 153.66778896816254,184.13580242820186" class="ink"/><line x1="200" y1="154" x2="200" y2="192" class="line"/><polygon points="200,192 195.05,183.2 204.95,183.2" class="ink"/><line x1="335" y1="154" x2="240" y2="192" class="line"/><polygon points="240,192 246.33221103183746,184.13580242820186 250.0089787277431,193.3277216679659" class="ink"/><text x="200" y="253" class="red" font-size="14" text-anchor="middle">耦合任務：拆分只會多搬狀態</text></svg></div>
 <figcaption><b>多 agent 的任務樹。</b>契約清晰的子任務才值得拆；彙總要按契約校驗。多 agent 成立的前提是子任務有明確的輸入輸出契約、彼此不依賴隱式狀態。orchestrator 拆分、分派、彙總，控制清晰但它是單點；通訊與重複讀上下文推高成本，早期錯誤會被下游當事實放大。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t3q5" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
@@ -105,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

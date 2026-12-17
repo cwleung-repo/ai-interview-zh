@@ -703,6 +703,7 @@ def qviz_block(q: Question) -> str:
         src = f'<div class="qfig-source" hidden>{src_html}</div>'
     return f"""<section class="{cls}" data-kind="{kind}" data-q="{q.id}" aria-label="交互演示：{esc(q.text)}">
 {src}
+<p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-{q.id}" class="iv-label">交互演示</h2>
 <p class="qviz-sub">{esc(sub)}</p>
 <div class="qviz-stage"></div>

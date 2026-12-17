@@ -8,9 +8,9 @@
 <meta name="description" content="设计一个说话人分离(diarisation)系统，并解释如何归属角色，而不只是聚类。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个说话人分离(diarisation)系统，并解释如何归属角色，而不只是聚类。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模态语音与音频 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个说话人分离(diarisation)系统，并解释如何归属角色，而不只是聚类。", "acceptedAnswer": {"@type": "Answer", "text": "说话人分离是“谁在什么时候说话”：先做 VAD 分段，再提取说话人嵌入聚类，得到 diarization 结果；角色归属则要把聚类 id 映射到具体角色（医生/患者），靠自我介绍、声纹库、对话结构（谁提问）和业务元数据，而不是只靠聚类。"}}]}</script></head>
@@ -56,6 +56,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="说话人分离与角色归属：左为声纹嵌入空间的三簇，右为 S1 S2 S3 的分离时间线与聚类到角色的映射，底部为 DER 的漏检误检混淆三部分"><title>分离是聚类，角色是映射</title><text x="16" y="24" class="ink" font-size="16" text-anchor="start" font-weight="600">聚类 ≠ 角色映射</text><text x="206" y="36" class="mute" font-size="14" text-anchor="start">谁在何时说</text><rect x="16" y="40" width="150" height="128" rx="3" class="box"/><circle cx="36" cy="68" r="4" class="ink"/><circle cx="46" cy="62" r="4" class="ink"/><circle cx="40" cy="82" r="4" class="ink"/><circle cx="54" cy="76" r="4" class="ink"/><circle cx="50" cy="88" r="4" class="ink"/><text x="26" y="55" class="ink" font-size="14" text-anchor="start" font-weight="600">S1</text><circle cx="104" cy="60" r="4" class="accent"/><circle cx="118" cy="66" r="4" class="accent"/><circle cx="108" cy="80" r="4" class="accent"/><circle cx="124" cy="74" r="4" class="accent"/><circle cx="114" cy="54" r="4" class="accent"/><text x="132" y="60" class="ink" font-size="14" text-anchor="start" font-weight="600">S2</text><circle cx="68" cy="122" r="4" class="brown"/><circle cx="84" cy="128" r="4" class="brown"/><circle cx="72" cy="142" r="4" class="brown"/><circle cx="90" cy="136" r="4" class="brown"/><circle cx="78" cy="114" r="4" class="brown"/><text x="106" y="158" class="ink" font-size="14" text-anchor="start" font-weight="600">S3</text><rect x="206" y="42" width="42" height="40" rx="3" class="box"/><text x="227.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S1</text><rect x="248" y="42" width="44" height="40" rx="0" class="accent" opacity="0.25"/><text x="270.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S2</text><rect x="292" y="42" width="34" height="40" rx="3" class="box"/><text x="309.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S1</text><rect x="326" y="42" width="28" height="40" rx="0" class="brown" opacity="0.25"/><text x="340.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S3</text><rect x="354" y="42" width="30" height="40" rx="0" class="accent" opacity="0.25"/><text x="369.0" y="67" class="ink" font-size="14" text-anchor="middle" font-weight="600">S2</text><rect x="206" y="104" width="178" height="70" rx="3" class="box"/><text x="218" y="124" class="ink" font-size="14" text-anchor="start" font-weight="600">聚类 id → 角色</text><text x="218" y="142" class="mute" font-size="14" text-anchor="start">证据：名单、声纹</text><text x="218" y="162" class="mute" font-size="14" text-anchor="start">对话结构 + 人工纠正</text><text x="16" y="190" class="ink" font-size="14" text-anchor="start" font-weight="600">DER 三部分</text><rect x="16" y="196" width="90" height="20" rx="3" class="box"/><text x="61.0" y="211" class="ink" font-size="14" text-anchor="middle">漏检</text><rect x="106" y="196" width="60" height="20" rx="3" class="box"/><text x="136.0" y="211" class="ink" font-size="14" text-anchor="middle">误检</text><rect x="166" y="196" width="70" height="20" rx="3" class="box"/><text x="201.0" y="211" class="ink" font-size="14" text-anchor="middle">混淆</text><text x="250" y="208" class="ink" font-size="14" text-anchor="start">角色准确率单独算</text><text x="250" y="228" class="red" font-size="14" text-anchor="start">编号 ≠ 角色</text></svg></div>
 <figcaption><b>分离是聚类，角色是映射。</b>VAD、说话人嵌入、聚类与重分段解决“谁在何时说”；角色还要用自我介绍、声纹库、对话结构与业务元数据映射。DER 不含角色错误，角色准确率必须单独评估。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t7q8" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
 <div class="qviz-stage"></div>
@@ -104,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>

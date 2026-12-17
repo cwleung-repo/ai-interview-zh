@@ -8,9 +8,9 @@
 <meta name="description" content="设计一个 LLM 网关：跨供应商路由、故障转移、缓存、预算与限流。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qfig.css?v=3af6c5ad94">
-<link rel="stylesheet" href="../assets/qviz.css?v=3af6c5ad94">
+<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个 LLM 网关：跨供应商路由、故障转移、缓存、预算与限流。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个 LLM 网关：跨供应商路由、故障转移、缓存、预算与限流。", "acceptedAnswer": {"@type": "Answer", "text": "LLM 网关负责：统一 API、鉴权与配额、路由（按成本/能力/延迟）、故障转移与重试、语义缓存、限流、成本核算、以及可观测。它是控制面，不承担推理；关键设计是“降级链”和“预算硬上限”。"}}]}</script></head>
@@ -57,6 +57,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <text x="16" y="24" class="ink" font-size="16" font-weight="700">LLM 网关：路由选起点，降级链兜失败</text><rect x="16" y="64" width="168" height="30" class="box"/><text x="24" y="83" class="ink" font-size="14">入口 · 缓存 · 预算</text><line x1="184" y1="79" x2="212" y2="79" class="line"/><polyline points="206.5,82.3 212,79 206.5,75.7" class="line"/><polygon points="212,79 232,58 252,79 232,100" class="accent"/><text x="232" y="50" class="ink" font-size="14" text-anchor="middle">路由：难度·租户·成本</text><line x1="232" y1="100" x2="232" y2="108" class="line"/><line x1="92" y1="108" x2="320" y2="108" class="line"/><line x1="92" y1="108" x2="92" y2="124" class="line"/><polyline points="88.7,118.5 92,124 95.3,118.5" class="line"/><line x1="320" y1="108" x2="320" y2="124" class="line"/><polyline points="316.7,118.5 320,124 323.3,118.5" class="line"/><rect x="32" y="124" width="120" height="30" class="box"/><text x="92" y="144" class="ink" font-size="14" text-anchor="middle">简单 → 小模型</text><rect x="256" y="124" width="128" height="30" class="box"/><text x="320" y="144" class="ink" font-size="14" text-anchor="middle">复杂 → 大模型</text><line x1="152" y1="139" x2="250" y2="139" class="dash"/><polyline points="250.5,135.7 256,139 250.5,142.3" class="line"/><text x="16" y="194" class="ink" font-size="14">降级链：主模型失败才走</text><rect x="16" y="204" width="120" height="32" class="box"/><text x="76" y="226" class="ink" font-size="14" text-anchor="middle">同档备用</text><rect x="156" y="204" width="96" height="32" class="box"/><text x="204" y="226" class="ink" font-size="14" text-anchor="middle">小模型</text><rect x="272" y="204" width="104" height="32" class="box"/><text x="324" y="226" class="ink" font-size="14" text-anchor="middle">排队等待</text><line x1="136" y1="220" x2="150" y2="220" class="line"/><polyline points="150.5,216.7 156,220 150.5,223.3" class="line"/><line x1="252" y1="220" x2="266" y2="220" class="line"/><polyline points="266.5,216.7 272,220 266.5,223.3" class="line"/></svg></div>
 <figcaption><b>LLM 网关：路由选起点，降级链兜失败。</b>请求从单入口进来，先过缓存旁路与预算硬上限；路由闸门按难度、租户与成本选起点——简单分类走小模型，复杂推理走大模型，小模型失败再升级。失败才进入独立的降级链：同档备用 → 小模型 → 排队，而不是直接 500；预算超限即熔断拒绝。</figcaption>
 </figure></div>
+<p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t8q8" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
 <div class="qviz-stage"></div>
@@ -106,7 +107,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=3af6c5ad94" defer></script>
-<script src="../assets/qviz.js?v=3af6c5ad94" defer></script>
+<script src="../assets/site.js?v=ba758c1f97" defer></script>
+<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
 </body>
 </html>
