@@ -703,11 +703,11 @@ def qviz_block(q: Question) -> str:
         src = f'<div class="qfig-source" hidden>{src_html}</div>'
     return f"""<section class="{cls}" data-kind="{kind}" data-q="{q.id}" aria-label="交互演示：{esc(q.text)}">
 {src}
-<p class="qviz-kicker">Lab · 交互演示</p>
+<p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-{q.id}" class="iv-label">交互演示</h2>
 <p class="qviz-sub">{esc(sub)}</p>
-<div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>"""

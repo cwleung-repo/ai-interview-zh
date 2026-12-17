@@ -8,9 +8,9 @@
 <meta name="description" content="估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
-<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
-<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/site.css?v=d3517d79ad">
+<link rel="stylesheet" href="../assets/qfig.css?v=d3517d79ad">
+<link rel="stylesheet" href="../assets/qviz.css?v=d3517d79ad">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。", "acceptedAnswer": {"@type": "Answer", "text": "70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。"}}]}</script></head>
@@ -52,11 +52,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="qviz" data-kind="quant" data-q="t1q7" aria-label="互動演示：估算服務一個 70B 模型所需的 GPU 視訊記憶體:權重、KV 快取、啟用值、碎片。">
 
-<p class="qviz-kicker">Lab · 互動演示</p>
+<p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t1q7" class="iv-label">互動演示</h2>
 <p class="qviz-sub">改上下文，看不同精度下的權重 + KV 視訊記憶體。</p>
-<div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
@@ -103,7 +103,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=40b679ad66" defer></script>
-<script src="../assets/qviz.js?v=40b679ad66" defer></script>
+<script src="../assets/site.js?v=d3517d79ad" defer></script>
+<script src="../assets/qviz.js?v=d3517d79ad" defer></script>
 </body>
 </html>

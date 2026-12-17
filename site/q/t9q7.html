@@ -8,9 +8,9 @@
 <meta name="description" content="写一个针对 API 的异步批处理器，支持并发限制、带抖动的重试和错误隔离。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
-<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
-<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/site.css?v=d3517d79ad">
+<link rel="stylesheet" href="../assets/qfig.css?v=d3517d79ad">
+<link rel="stylesheet" href="../assets/qviz.css?v=d3517d79ad">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "写一个针对 API 的异步批处理器，支持并发限制、带抖动的重试和错误隔离。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "写一个针对 API 的异步批处理器，支持并发限制、带抖动的重试和错误隔离。", "acceptedAnswer": {"@type": "Answer", "text": "用 asyncio.Semaphore 限制并发，worker 池消费队列；每个任务包一层重试（指数退避 + 抖动，只重试可重试错误），用 gather(return_exceptions=True) 做错误隔离，最后汇总成功/失败并保证不丢任务。"}}]}</script></head>
@@ -52,11 +52,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="qviz qviz-probe" data-kind="custom" data-q="t9q7" aria-label="交互演示：写一个针对 API 的异步批处理器,支持并发限制、带抖动的重试和错误隔离。">
 
-<p class="qviz-kicker">Lab · 交互演示</p>
+<p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t9q7" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
-<div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
@@ -109,7 +109,7 @@ res = await asyncio.gather(*(call(i) for i in items), return_exceptions=True)</c
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=40b679ad66" defer></script>
-<script src="../assets/qviz.js?v=40b679ad66" defer></script>
+<script src="../assets/site.js?v=d3517d79ad" defer></script>
+<script src="../assets/qviz.js?v=d3517d79ad" defer></script>
 </body>
 </html>

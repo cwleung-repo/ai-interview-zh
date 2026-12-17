@@ -8,9 +8,9 @@
 <meta name="description" content="為語音 agent 設計打斷(barge-in)處理。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
-<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
-<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/site.css?v=d3517d79ad">
+<link rel="stylesheet" href="../assets/qfig.css?v=d3517d79ad">
+<link rel="stylesheet" href="../assets/qviz.css?v=d3517d79ad">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為語音 agent 設計打斷(barge-in)處理。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為語音 agent 設計打斷(barge-in)處理。", "acceptedAnswer": {"@type": "Answer", "text": "打斷處理 = 檢測 + 停止 + 理解 + 續接：VAD 檢測使用者開口後立即停止 TTS 播放並取消未完成的合成，把已播放的部分轉寫進上下文，讓 LLM 知道被打斷的位置，再基於新輸入重新規劃。要避免誤打斷（咳嗽、背景音）和“搶話”失敗。"}}]}</script></head>
@@ -52,11 +52,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="qviz" data-kind="latency" data-q="t7q3" aria-label="互動演示：為語音 agent 設計打斷(barge-in)處理。">
 
-<p class="qviz-kicker">Lab · 互動演示</p>
+<p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t7q3" class="iv-label">互動演示</h2>
 <p class="qviz-sub">改網路、ASR、LLM、TTS，看語音延遲預算。</p>
-<div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
@@ -102,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=40b679ad66" defer></script>
-<script src="../assets/qviz.js?v=40b679ad66" defer></script>
+<script src="../assets/site.js?v=d3517d79ad" defer></script>
+<script src="../assets/qviz.js?v=d3517d79ad" defer></script>
 </body>
 </html>

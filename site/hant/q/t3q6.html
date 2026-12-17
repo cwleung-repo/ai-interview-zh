@@ -8,9 +8,9 @@
 <meta name="description" content="為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
-<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
-<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/site.css?v=d3517d79ad">
+<link rel="stylesheet" href="../assets/qfig.css?v=d3517d79ad">
+<link rel="stylesheet" href="../assets/qviz.css?v=d3517d79ad">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？", "acceptedAnswer": {"@type": "Answer", "text": "記憶分三層：工作記憶（當前上下文視窗）、情節記憶（歷史會話摘要與事件）、語義記憶（抽取的事實/偏好，存向量庫或 KV）。存“對未來決策有用且穩定”的內容，寫入時去重與置信度打分，檢索時按相關性 + 時間衰減召回，並允許使用者檢視/刪除。"}}]}</script></head>
@@ -52,11 +52,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="qviz qviz-probe" data-kind="custom" data-q="t3q6" aria-label="互動演示：為長時間執行的 agent 設計記憶:存什麼、存在哪裡、如何檢索?">
 
-<p class="qviz-kicker">Lab · 互動演示</p>
+<p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t3q6" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
-<div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
@@ -102,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=40b679ad66" defer></script>
-<script src="../assets/qviz.js?v=40b679ad66" defer></script>
+<script src="../assets/site.js?v=d3517d79ad" defer></script>
+<script src="../assets/qviz.js?v=d3517d79ad" defer></script>
 </body>
 </html>

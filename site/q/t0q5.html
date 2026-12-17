@@ -8,9 +8,9 @@
 <meta name="description" content="字节对编码(Byte Pair Encoding)是如何工作的？它有哪些失效场景(数字、代码、非拉丁文字)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
-<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
-<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/site.css?v=d3517d79ad">
+<link rel="stylesheet" href="../assets/qfig.css?v=d3517d79ad">
+<link rel="stylesheet" href="../assets/qviz.css?v=d3517d79ad">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "字节对编码(Byte Pair Encoding)是如何工作的？它有哪些失效场景(数字、代码、非拉丁文字)？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "字节对编码(Byte Pair Encoding)是如何工作的？它有哪些失效场景(数字、代码、非拉丁文字)？", "acceptedAnswer": {"@type": "Answer", "text": "BPE 从字符（或字节）出发，反复合并语料中最高频的相邻符号对，直到词表达到目标大小；编码时按学到的合并顺序贪心应用。失效点在数字切分不一致、代码缩进与标识符、以及非拉丁文字（每字符消耗多个 token）。"}}]}</script></head>
@@ -52,11 +52,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 <section class="qviz qviz-probe" data-kind="custom" data-q="t0q5" aria-label="交互演示：字节对编码(Byte Pair Encoding)是如何工作的?它有哪些失效场景(数字、代码、非拉丁文字)?">
 
-<p class="qviz-kicker">Lab · 交互演示</p>
+<p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t0q5" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
-<div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
@@ -102,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=40b679ad66" defer></script>
-<script src="../assets/qviz.js?v=40b679ad66" defer></script>
+<script src="../assets/site.js?v=d3517d79ad" defer></script>
+<script src="../assets/qviz.js?v=d3517d79ad" defer></script>
 </body>
 </html>
