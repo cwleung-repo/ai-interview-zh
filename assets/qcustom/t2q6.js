@@ -4,6 +4,8 @@ window.QCUSTOM["t2q6"] = function (k) {
   var K = 4, specific = false;
   var ks = k.slider("长文档主题数 K", 1, 5, 4, 1, function (v) { return v; });
   var ck = k.check("查询带限定词", false);
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "去掉限定词，看长文档的池化向量怎样升到 Top-1；再勾选限定词，看查询被拉回单主题文档。";
 
   var ANG = [0, 25, 50, 75, 100, 125].map(function (d) { return d * Math.PI / 180; });
   function unit(i) { return [Math.cos(ANG[i]), Math.sin(ANG[i])]; }
@@ -38,22 +40,37 @@ window.QCUSTOM["t2q6"] = function (k) {
     var bestRel = scored.filter(function (s) { return s.rel; })[0];
     var max = Math.max(0.001, top.sim);
 
-    var html = '<div style="font:11px var(--mono);color:var(--muted);margin-bottom:8px">查询「' +
-      (specific ? "退款政策（中国区）" : "退款政策") + '」的检索排名；向量距离近 ≠ 语义相关。</div>';
-    scored.forEach(function (s) {
-      var pct = (s.sim * 100).toFixed(1);
-      var color = top.d.id === s.d.id ? (s.rel ? "var(--blueprint)" : "var(--lab-brown-1,#8a5a2b)") : (s.rel ? "var(--blueprint)" : "var(--rule-strong)");
-      html += '<div style="display:grid;grid-template-columns:88px minmax(0,1fr) 48px;gap:8px;align-items:center;min-height:30px">' +
-        '<span style="font:11px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + s.d.id + " · " + s.d.name + '</span>' +
-        '<span style="display:block;height:12px;background:var(--bg-surface);border:1px solid var(--rule-soft);min-width:0">' +
-        '<i style="display:block;height:100%;width:' + Math.max(2, s.sim / max * 100).toFixed(1) + '%;background:' + color + '"></i></span>' +
-        '<b style="font:11px var(--mono);text-align:right">' + pct + '%</b></div>' +
-        (s.d.id === "B" ? '<div style="font:10px var(--mono);color:var(--muted);margin:-3px 0 4px 96px">覆盖 ' + K + ' 个主题 → 平均成一个向量</div>' : "");
-    });
-    html += '<div style="margin-top:8px;font:11px var(--mono);color:' + (top.rel ? "var(--ink-soft)" : "var(--wrong,#b0344d)") + '">' +
-      (top.rel ? "Top-1 相关：限定词把查询拉回了目标主题。" : "Top-1 是近邻但无关的长文档：典型的语义漂移。") + '</div>';
+    var W = 600, H = 300, x0 = 150, x1 = 530, topY = 70, rowH = 34;
+    var pctScale = function (p) { return x0 + (p / 100) * (x1 - x0); };
+    var svg = k.svgBox("同一条 query，长文档池化后排到 Top-1");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.appendChild(k.text(8, 24, (top.rel ? "限定词生效：" : "缺少限定词：") + top.d.name + " 以 " + (top.sim * 100).toFixed(1) + "% 排到 Top-1", { "font-size": 14, "font-weight": 700, fill: "var(--ink)" }));
+    svg.appendChild(k.text(8, 42, "cosine 相似度（0–100%；五个文档，Top-1 高亮）", { "font-size": 11, fill: "var(--ink-mute)" }));
 
-    k.stage.innerHTML = html;
+    [0, 25, 50, 75, 100].forEach(function (t) {
+      var x = pctScale(t);
+      svg.appendChild(k.S("line", { x1: x, y1: topY - 10, x2: x, y2: topY + rowH * 5 + 4, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+      svg.appendChild(k.S("line", { x1: x, y1: topY + rowH * 5 + 4, x2: x, y2: topY + rowH * 5 + 9, stroke: "var(--ink)", "stroke-width": 1 }));
+      svg.appendChild(k.text(x, topY + rowH * 5 + 24, t + "%", { "text-anchor": "middle", "font-size": 10, fill: "var(--ink-mute)" }));
+    });
+    svg.appendChild(k.S("line", { x1: x0, y1: topY + rowH * 5 + 4, x2: x1, y2: topY + rowH * 5 + 4, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.text(8, topY + rowH * 5 + 40, "余弦相似度", { "font-size": 10, fill: "var(--ink-mute)" }));
+
+    scored.forEach(function (s, i) {
+      var y = topY + i * rowH;
+      var isTop = top.d.id === s.d.id;
+      var col = isTop ? (s.rel ? "var(--blueprint)" : "var(--lab-brown-1)") : (s.rel ? "var(--blueprint)" : "var(--ink-mute)");
+      svg.appendChild(k.text(8, y + 16, s.d.id + " · " + s.d.name, { "font-size": 11, fill: "var(--ink)" }));
+      svg.appendChild(k.S("rect", { x: x0, y: y + 3, width: Math.max(2, pctScale(s.sim * 100) - x0), height: 17, fill: col, opacity: isTop ? 1 : 0.55 }));
+      svg.appendChild(k.text(Math.min(x1 - 4, pctScale(s.sim * 100) + 6), y + 16, (s.sim * 100).toFixed(1) + "%", { "text-anchor": pctScale(s.sim * 100) > x1 - 50 ? "end" : "start", "font-size": 11, "font-weight": 700, fill: col }));
+    });
+
+    var tx = pctScale(top.sim * 100) - 4, ty = topY + 16;
+    svg.appendChild(k.S("line", { x1: tx, y1: ty - 11, x2: tx, y2: ty - 24, stroke: "var(--blueprint)", "stroke-width": 1.2 }));
+    svg.appendChild(k.text(tx, ty - 29, top.rel ? "相关" : "近但无关", { "text-anchor": "end", "font-size": 11, "font-weight": 700, fill: top.rel ? "var(--blueprint)" : "var(--wrong,#b0344d)" }));
+
+    k.show(svg);
+
     k.clearStats();
     k.addStat("Top-1", top.d.id + " / " + (top.sim * 100).toFixed(1) + "%");
     k.addStat("Top-1 相关", top.rel ? "是" : "否");
