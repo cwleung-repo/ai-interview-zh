@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>MQA 讓所有 query 頭共享一組 K/V，GQA 讓每 H/G 個 query 頭共享一組，共 G 組。兩者都按比例壓縮 KV 快取和 decode 時的視訊記憶體頻寬，犧牲的是表達能力和訓練穩定性：MQA 最激進，GQA 是品質與成本的折中。</p></div></details>
 
-<section class="qviz" data-kind="kv" data-q="t0q2" aria-label="互動演示：什麼是多查詢注意力(MQA)和分組查詢注意力(GQA)?它們分別犧牲了什麼?">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t0q2" aria-label="互動演示：什麼是多查詢注意力(MQA)和分組查詢注意力(GQA)?它們分別犧牲了什麼?">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t0q2" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改上下文與併發，算 KV 快取吃掉的視訊記憶體。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
