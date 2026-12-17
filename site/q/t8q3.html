@@ -8,9 +8,9 @@
 <meta name="description" content="为大型商品目录设计语义搜索。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qfig.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qviz.css?v=2a310cd30a">
+<link rel="stylesheet" href="../assets/site.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qfig.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qviz.css?v=3bf4920fe5">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为大型商品目录设计语义搜索。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为大型商品目录设计语义搜索。", "acceptedAnswer": {"@type": "Answer", "text": "商品语义搜索 = 查询理解（品类/属性/意图）+ 多路召回（BM25、向量、类目导航、行为协同）+ 排序（相关性 + 业务目标）+ 多样化。关键是属性结构化与 query-product 对齐，纯向量搜不出“红色 32G 防水”这种组合约束。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t8)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t8)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
@@ -50,10 +50,15 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>商品语义搜索 = 查询理解（品类/属性/意图）+ 多路召回（BM25、向量、类目导航、行为协同）+ 排序（相关性 + 业务目标）+ 多样化。关键是属性结构化与 query-product 对齐，纯向量搜不出“红色 32G 防水”这种组合约束。</p></div></details>
 
-<section class="qviz" data-kind="retrieval" data-q="t8q3" aria-label="交互演示：为大型商品目录设计语义搜索。">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t8q3" aria-label="交互演示：为大型商品目录设计语义搜索。">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="商品语义搜索：查询「红色 32G」先过硬约束 filter，再进四路召回，最后融合排序；纯向量会丢掉组合约束"><title>硬约束先 filter：纯向量会丢组合约束</title>
+<text x="16" y="24" class="ink" font-size="16" font-weight="700">硬约束先 filter：纯向量会丢组合约束</text><rect x="16" y="40" width="112" height="38" class="box"/><text x="24" y="64" class="ink" font-size="14">「红色 32G」</text><line x1="128" y1="59" x2="146" y2="59" class="line"/><polyline points="140.5,62.3 146,59 140.5,55.7" class="line"/><rect x="146" y="40" width="124" height="38" class="box"/><rect x="146" y="40" width="4" height="38" class="accent"/><text x="158" y="64" class="ink" font-size="14" font-weight="700">硬约束 filter</text><path d="M208 78 V92 H40" class="line"/><line x1="40" y1="92" x2="40" y2="178" class="line"/><line x1="40" y1="112" x2="48" y2="112" class="line"/><text x="54" y="117" class="ink" font-size="14">BM25 关键词</text><line x1="142.5" y1="112" x2="264" y2="112" class="line"/><polyline points="258.5,115.3 264,112 258.5,108.7" class="line"/><line x1="40" y1="134" x2="48" y2="134" class="line"/><text x="54" y="139" class="ink" font-size="14">向量语义</text><line x1="118.0" y1="134" x2="264" y2="134" class="line"/><polyline points="258.5,137.3 264,134 258.5,130.7" class="line"/><line x1="40" y1="156" x2="48" y2="156" class="line"/><text x="54" y="161" class="ink" font-size="14">类目导航</text><line x1="118.0" y1="156" x2="264" y2="156" class="line"/><polyline points="258.5,159.3 264,156 258.5,152.7" class="line"/><line x1="40" y1="178" x2="48" y2="178" class="line"/><text x="54" y="183" class="ink" font-size="14">行为协同</text><line x1="118.0" y1="178" x2="264" y2="178" class="line"/><polyline points="258.5,181.3 264,178 258.5,174.7" class="line"/><rect x="264" y="100" width="96" height="92" class="box"/><text x="312" y="150" class="ink" font-size="14" text-anchor="middle">融合排序</text></svg></div>
+<figcaption><b>硬约束先 filter：纯向量会丢组合约束。</b>查询先拆成品类、属性、意图；显式硬约束（品类、价格区间）在召回前先 filter，推断属性只进排序做 boost；四路召回在排序层合并，纯向量会丢掉组合约束。</figcaption>
+</figure></div>
 <h2 id="qviz-t8q3" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改 top-k 与混合检索，看 recall@k 的上界。</p>
+<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -101,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=2a310cd30a" defer></script>
-<script src="../assets/qviz.js?v=2a310cd30a" defer></script>
+<script src="../assets/site.js?v=3bf4920fe5" defer></script>
+<script src="../assets/qviz.js?v=3bf4920fe5" defer></script>
 </body>
 </html>

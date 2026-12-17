@@ -8,9 +8,9 @@
 <meta name="description" content="為面向數億使用者的消費級聊天助手設計服務棧。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qfig.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qviz.css?v=2a310cd30a">
+<link rel="stylesheet" href="../assets/site.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qfig.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qviz.css?v=3bf4920fe5">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為面向數億使用者的消費級聊天助手設計服務棧。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為面向數億使用者的消費級聊天助手設計服務棧。", "acceptedAnswer": {"@type": "Answer", "text": "消費級聊天棧分五層：接入（CDN/閘道器/WebSocket- SSE）→ 會話與鑑權 → 編排（路由、記憶、安全、工具）→ 推理（多模型池、連續批處理、KV/字首快取、P/D 分離）→ 資料（會話儲存、向量記憶、分析）。目標是 p99 首 token 與穩定流式。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t8)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t8)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,10 +50,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>消費級聊天棧分五層：接入（CDN/閘道器/WebSocket- SSE）→ 會話與鑑權 → 編排（路由、記憶、安全、工具）→ 推理（多模型池、連續批處理、KV/字首快取、P/D 分離）→ 資料（會話儲存、向量記憶、分析）。目標是 p99 首 token 與穩定流式。</p></div></details>
 
-<section class="qviz" data-kind="capacity" data-q="t8q9" aria-label="互動演示：為面向數億使用者的消費級聊天助手設計服務棧。">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t8q9" aria-label="互動演示：為面向數億使用者的消費級聊天助手設計服務棧。">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="首 token 六跳 p99 預算：邊緣 CDN 20ms、閘道器 10、會話 15、檢索 40、推理 300、流式 10，合計 395ms；推理佔 76%"><title>首 token 的 76% 花在推理</title><text x="14" y="24" class="ink" font-size="16" font-weight="700">首 token 的 76% 花在推理</text><text x="14" y="48" class="mute" font-size="14">六跳 p99 預算 / ms（示意）· 合計 395</text><line x1="56" y1="62" x2="56" y2="228" class="line"/><rect x="56" y="62" width="16.8" height="16" class="mute"/><text x="78.8" y="74" class="ink" font-size="14">CDN 20</text><rect x="56" y="92" width="8.4" height="16" class="mute"/><text x="70.4" y="104" class="ink" font-size="14">閘道器 10</text><rect x="56" y="122" width="12.6" height="16" class="mute"/><text x="74.6" y="134" class="ink" font-size="14">會話 15</text><rect x="56" y="152" width="33.6" height="16" class="mute"/><text x="95.6" y="164" class="ink" font-size="14">檢索 40</text><rect x="56" y="182" width="252.0" height="16" class="accent"/><text x="314.0" y="194" class="ink" font-size="14">推理 300</text><rect x="56" y="212" width="8.4" height="16" class="mute"/><text x="70.4" y="224" class="ink" font-size="14">流式 10</text></svg></div>
+<figcaption><b>首 token 的 76% 花在推理。</b>首 token 的 p99 預算拆成六跳：邊緣/CDN 20ms、閘道器 10、會話 15、檢索 40、推理 300、流式 10，合計約 395ms，推理佔 76%。過載時先排隊/限流，再降級小模型或縮短上下文；字首、KV、回答三級快取作為旁路，分別複用系統提示、對話字首與整段回答。數值為示意預算，需按實測校準。</figcaption>
+</figure></div>
 <h2 id="qviz-t8q9" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改副本數與單請求延遲，看理論 QPS。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -101,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=2a310cd30a" defer></script>
-<script src="../assets/qviz.js?v=2a310cd30a" defer></script>
+<script src="../assets/site.js?v=3bf4920fe5" defer></script>
+<script src="../assets/qviz.js?v=3bf4920fe5" defer></script>
 </body>
 </html>

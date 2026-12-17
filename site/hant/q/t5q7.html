@@ -8,9 +8,9 @@
 <meta name="description" content="在生產中如何管理 prompt 版本和回滾？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qfig.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qviz.css?v=2a310cd30a">
+<link rel="stylesheet" href="../assets/site.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qfig.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qviz.css?v=3bf4920fe5">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生產中如何管理 prompt 版本和回滾？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生產中如何管理 prompt 版本和回滾？", "acceptedAnswer": {"@type": "Answer", "text": "Prompt 要像程式碼一樣管理：存在版本庫、有 diff、有評審、有語義化版本號；執行時按 experiment/租戶固定版本；回滾是一鍵切回上一版本並清理快取。配套要有 prompt 登錄檔、模板變數校驗和 A/B 分流。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t5)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t5)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,10 +50,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>Prompt 要像程式碼一樣管理：存在版本庫、有 diff、有評審、有語義化版本號；執行時按 experiment/租戶固定版本；回滾是一鍵切回上一版本並清理快取。配套要有 prompt 登錄檔、模板變數校驗和 A/B 分流。</p></div></details>
 
-<section class="qviz" data-kind="eval" data-q="t5q7" aria-label="互動演示：在生產中如何管理 prompt 版本和回滾?">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t5q7" aria-label="互動演示：在生產中如何管理 prompt 版本和回滾?">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="prompt 版本時間線：v1 基線、v2 上線、v3 異常後回滾到 v2、v4 候選"><title>prompt 版本時間線與回滾</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">prompt 版本與回滾</text><text x="20" y="46" font-size="14" class="mute">釋出走流程；回滾一鍵切回</text><line x1="40" y1="118" x2="368" y2="118"  class="line"/><rect x="65" y="111" width="14" height="14" rx="1"  class="accent"/><text x="72" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v1</text><text x="72" y="142" font-size="14" class="mute" text-anchor="middle">基線</text><rect x="147" y="111" width="14" height="14" rx="1"  class="accent"/><text x="154" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v2</text><text x="154" y="142" font-size="14" class="mute" text-anchor="middle">上線</text><rect x="243" y="111" width="14" height="14" rx="1"  class="red"/><text x="250" y="100" font-size="14" class="red" text-anchor="middle" font-weight="700">v3</text><text x="250" y="142" font-size="14" class="red" text-anchor="middle">異常</text><rect x="325" y="111" width="14" height="14" rx="1"  class="accent"/><text x="332" y="100" font-size="14" class="accent" text-anchor="middle" font-weight="700">v4</text><text x="332" y="142" font-size="14" class="mute" text-anchor="middle">候選</text><path d="M244 111 C222 74 184 74 160 109" fill="none" stroke="#b0344d" stroke-width="1.5"/><polygon points="160,109 170,104 165,118"  class="red"/><text x="204" y="68" font-size="14" class="red" text-anchor="middle" font-weight="700">一鍵回滾</text><rect x="20" y="174" width="110" height="40" rx="4"  class="box"/><text x="75.0" y="199.0" font-size="14" class="ink" text-anchor="middle">版本庫 + diff</text><rect x="142" y="174" width="132" height="40" rx="4"  class="box"/><text x="208.0" y="199.0" font-size="14" class="ink" text-anchor="middle">變數 schema 校驗</text><rect x="286" y="174" width="94" height="40" rx="4"  class="box"/><text x="333.0" y="199.0" font-size="14" class="ink" text-anchor="middle">trace 記版本</text><text x="20" y="230" font-size="14" class="ink">禁止線上直接改字串</text><text x="190" y="230" font-size="14" class="mute">快取失效 → TTFT 短時上升</text></svg></div>
+<figcaption><b>prompt 版本時間線與回滾。</b>prompt 像程式碼一樣進版本庫，有 diff、評審和語義化版本；執行時按 experiment 或租戶固定版本，異常時一鍵切回上一版並清理字首快取。模板變數做 schema 校驗，trace 記錄 prompt_version 才能歸因。</figcaption>
+</figure></div>
 <h2 id="qviz-t5q7" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -100,7 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=2a310cd30a" defer></script>
-<script src="../assets/qviz.js?v=2a310cd30a" defer></script>
+<script src="../assets/site.js?v=3bf4920fe5" defer></script>
+<script src="../assets/qviz.js?v=3bf4920fe5" defer></script>
 </body>
 </html>

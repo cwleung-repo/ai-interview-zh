@@ -8,9 +8,9 @@
 <meta name="description" content="當沒有標註真值、專家又很貴時，如何構建評估集？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qfig.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qviz.css?v=2a310cd30a">
+<link rel="stylesheet" href="../assets/site.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qfig.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qviz.css?v=3bf4920fe5">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "當沒有標註真值、專家又很貴時，如何構建評估集？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "當沒有標註真值、專家又很貴時，如何構建評估集？", "acceptedAnswer": {"@type": "Answer", "text": "沒有真值時，用“專家產出 + 眾包 + 模型輔助”組合：先讓領域專家寫 50–200 條高品質種子，再用強模型基於文件生成候選並由專家稽核；對主觀題用多人評分取一致性；同時保留一組“無法回答”的負樣本。關鍵是覆蓋真實流量分佈，而不是隨機抽樣。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t5)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t5)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,10 +50,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>沒有真值時，用“專家產出 + 眾包 + 模型輔助”組合：先讓領域專家寫 50–200 條高品質種子，再用強模型基於文件生成候選並由專家稽核；對主觀題用多人評分取一致性；同時保留一組“無法回答”的負樣本。關鍵是覆蓋真實流量分佈，而不是隨機抽樣。</p></div></details>
 
-<section class="qviz" data-kind="eval" data-q="t5q1" aria-label="互動演示：當沒有標註真值、專家又很貴時,如何構建評估集?">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t5q1" aria-label="互動演示：當沒有標註真值、專家又很貴時,如何構建評估集?">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
+<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="評估集與線上流量覆蓋對照：頭部意圖高、評估集抬升長尾與高風險"><title>評估集覆蓋真實流量</title><text x="20" y="28" font-size="16" class="ink" font-weight="700">評估集覆蓋真實流量</text><text x="20" y="46" font-size="14" class="mute">按意圖 / 語言 / 長度 / 租戶分層</text><rect x="24" y="60" width="168" height="138" rx="4"  class="box"/><rect x="212" y="60" width="176" height="138" rx="4"  class="box"/><text x="34" y="78" font-size="14" class="ink" font-weight="700">線上流量</text><text x="222" y="78" font-size="14" class="accent" font-weight="700">評估集</text><line x1="30" y1="178" x2="190" y2="178"  class="line"/><line x1="218" y1="178" x2="380" y2="178"  class="line"/><rect x="34" y="84" width="24" height="94" rx="1"  class="box"/><rect x="222" y="116" width="24" height="62" rx="1"  class="accent"/><text x="46" y="192" font-size="14" class="mute" text-anchor="middle">頭部</text><text x="234" y="192" font-size="14" class="mute" text-anchor="middle">頭部</text><rect x="64" y="160" width="24" height="18" rx="1"  class="box"/><rect x="252" y="142" width="24" height="36" rx="1"  class="accent"/><text x="76" y="192" font-size="14" class="mute" text-anchor="middle">長尾</text><text x="264" y="192" font-size="14" class="mute" text-anchor="middle">長尾</text><rect x="94" y="166" width="24" height="12" rx="1"  class="box"/><rect x="282" y="148" width="24" height="30" rx="1"  class="accent"/><text x="106" y="192" font-size="14" class="mute" text-anchor="middle">多語</text><text x="294" y="192" font-size="14" class="mute" text-anchor="middle">多語</text><rect x="124" y="170" width="24" height="8" rx="1"  class="box"/><rect x="312" y="154" width="24" height="24" rx="1"  class="accent"/><text x="136" y="192" font-size="14" class="mute" text-anchor="middle">超長</text><text x="324" y="192" font-size="14" class="mute" text-anchor="middle">超長</text><rect x="154" y="175" width="24" height="3" rx="1"  class="box"/><rect x="342" y="140" width="24" height="38" rx="1"  class="red"/><text x="166" y="192" font-size="14" class="mute" text-anchor="middle">高危</text><text x="354" y="192" font-size="14" class="mute" text-anchor="middle">高危</text><text x="354" y="110" font-size="14" class="red" text-anchor="middle" font-weight="600">過取樣</text><line x1="354" y1="118" x2="354" y2="136"  class="dash" style="stroke:#b0344d;stroke-dasharray:4 3"/><polygon points="354,136 352.0,132.53589838486224 356.0,132.53589838486224"  class="red"/><rect x="20" y="204" width="104" height="30" rx="4"  class="box"/><text x="72.0" y="224.0" font-size="14" class="ink" text-anchor="middle">版本凍結</text><rect x="132" y="204" width="116" height="30" rx="4"  class="box"/><text x="190.0" y="224.0" font-size="14" class="ink" text-anchor="middle">訓練集重疊</text><rect x="256" y="204" width="112" height="30" rx="4"  class="box"/><text x="312.0" y="224.0" font-size="14" class="ink" text-anchor="middle">拒答負樣本</text></svg></div>
+<figcaption><b>評估集覆蓋真實流量。</b>先用專家種子打底，再按意圖、語言、長度、租戶從線上日誌分層抽樣；稀有高風險類別過取樣並單獨報指標，同時保留拒答負樣本、凍結版本，並與訓練資料做重疊檢測。</figcaption>
+</figure></div>
 <h2 id="qviz-t5q1" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -100,7 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=2a310cd30a" defer></script>
-<script src="../assets/qviz.js?v=2a310cd30a" defer></script>
+<script src="../assets/site.js?v=3bf4920fe5" defer></script>
+<script src="../assets/qviz.js?v=3bf4920fe5" defer></script>
 </body>
 </html>

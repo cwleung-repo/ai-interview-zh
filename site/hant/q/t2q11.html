@@ -8,9 +8,9 @@
 <meta name="description" content="如何把生成答案中的每一項主張都歸因到具體的檢索片段？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qfig.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qviz.css?v=2a310cd30a">
+<link rel="stylesheet" href="../assets/site.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qfig.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qviz.css?v=3bf4920fe5">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何把生成答案中的每一項主張都歸因到具體的檢索片段？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何把生成答案中的每一項主張都歸因到具體的檢索片段？", "acceptedAnswer": {"@type": "Answer", "text": "把檢索片段編號後放進 prompt，要求模型在每個主張後標註 [n]；生成後做引用校驗——把每個句子與它引用的片段做蘊含判斷，不支援的句子標紅或刪掉。結構化輸出（JSON: claim + citation）比自由文字更可靠。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t2)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t2)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,10 +50,24 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>把檢索片段編號後放進 prompt，要求模型在每個主張後標註 [n]；生成後做引用校驗——把每個句子與它引用的片段做蘊含判斷，不支援的句子標紅或刪掉。結構化輸出（JSON: claim + citation）比自由文字更可靠。</p></div></details>
 
-<section class="qviz" data-kind="retrieval" data-q="t2q11" aria-label="互動演示：如何把生成答案中的每一項主張都歸因到具體的檢索片段?">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t2q11" aria-label="互動演示：如何把生成答案中的每一項主張都歸因到具體的檢索片段?">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="主張賬本：每句答案帶編號標籤，牽線到原文片段中的具體句偏移"><title>每句主張都要有可核對錨點</title>
+<text x="8" y="22" class="ink" font-size="16" font-weight="700">答案每句，都牽一根線</text>
+<rect x="8" y="40" width="180" height="150" class="box"/><text x="16" y="60" class="ink" font-size="14">答案</text>
+<text x="18" y="88" class="mute" font-size="14">① 主張一</text><text x="18" y="116" class="mute" font-size="14">② 主張二</text><text x="18" y="144" class="red" font-size="14">③ 無支撐句</text><text x="18" y="172" class="mute" font-size="14">④ 主張三</text>
+<line x1="100" y1="84" x2="220" y2="70" class="line"/><line x1="100" y1="112" x2="220" y2="112" class="line"/><line x1="100" y1="168" x2="220" y2="158" class="line"/>
+<rect x="220" y="44" width="172" height="34" class="box"/><text x="228" y="66" class="mute" font-size="14">片段 1 · 第 3 句</text>
+<rect x="220" y="92" width="172" height="34" class="box"/><text x="228" y="114" class="mute" font-size="14">片段 2 · 第 7 句</text>
+<rect x="220" y="140" width="172" height="34" class="box"/><text x="228" y="162" class="mute" font-size="14">片段 3 · 第 2 句</text>
+
+<text x="8" y="238" class="mute" font-size="14">只給文件標題不算引用</text>
+</svg></div>
+<figcaption><b>每句主張都要有可核對錨點。</b>片段穩定編號，主張按 JSON 帶引用；生成後查編號是否存在，逐句做蘊含判斷，不支援的句子刪除或標不確定；引用要能點回頁碼/段落/句偏移。</figcaption>
+</figure></div>
 <h2 id="qviz-t2q11" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -100,7 +114,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=2a310cd30a" defer></script>
-<script src="../assets/qviz.js?v=2a310cd30a" defer></script>
+<script src="../assets/site.js?v=3bf4920fe5" defer></script>
+<script src="../assets/qviz.js?v=3bf4920fe5" defer></script>
 </body>
 </html>

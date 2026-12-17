@@ -8,9 +8,9 @@
 <meta name="description" content="嵌入檢索中的語義漂移(semantic drift)由什麼引起？如何檢測？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qfig.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qviz.css?v=2a310cd30a">
+<link rel="stylesheet" href="../assets/site.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qfig.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qviz.css?v=3bf4920fe5">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "嵌入檢索中的語義漂移(semantic drift)由什麼引起？如何檢測？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "嵌入檢索中的語義漂移(semantic drift)由什麼引起？如何檢測？", "acceptedAnswer": {"@type": "Answer", "text": "語義漂移指嵌入空間裡“看起來近但語義無關”的匹配，常見成因是領域語料與嵌入模型訓練分佈不匹配、長文件被截斷、多語言混用、以及模型版本升級。檢測靠人工標註的困難負樣本、分桶召回率監控和嵌入分佈漂移指標。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t2)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t2)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,10 +50,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>語義漂移指嵌入空間裡“看起來近但語義無關”的匹配，常見成因是領域語料與嵌入模型訓練分佈不匹配、長文件被截斷、多語言混用、以及模型版本升級。檢測靠人工標註的困難負樣本、分桶召回率監控和嵌入分佈漂移指標。</p></div></details>
 
-<section class="qviz" data-kind="retrieval" data-q="t2q6" aria-label="互動演示：嵌入檢索中的語義漂移(semantic drift)由什麼引起?如何檢測?">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t2q6" aria-label="互動演示：嵌入檢索中的語義漂移(semantic drift)由什麼引起?如何檢測?">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
+<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="語義漂移與嵌入版本切換時間線"><title>語義漂移與版本切換</title><text x="10" y="20" class="ink" font-size="16" text-anchor="start" font-weight="600">語義漂移：近鄰不等於相關</text><rect x="8" y="32" width="120" height="104" class="box"/><text x="68" y="50" class="ink" font-size="14" text-anchor="middle">v1 舊空間</text><line x1="18" y1="112" x2="112" y2="112" class="dash"/><line x1="18" y1="112" x2="18" y2="62" class="dash"/><line x1="44" y1="82" x2="64" y2="96" class="dash"/><circle cx="44" cy="82" r="4" class="accent"/><circle cx="64" cy="96" r="4" class="red"/><text x="36" y="78" class="mute" font-size="14" text-anchor="start">q</text><text x="68" y="92" class="mute" font-size="14" text-anchor="start">d</text><text x="68" y="128" class="red" font-size="14" text-anchor="middle">近鄰 ≠ 相關</text><rect x="140" y="32" width="120" height="104" class="box"/><text x="200" y="50" class="ink" font-size="14" text-anchor="middle">v2 新空間</text><line x1="150" y1="112" x2="244" y2="112" class="dash"/><line x1="150" y1="112" x2="150" y2="62" class="dash"/><line x1="172" y1="96" x2="222" y2="72" class="dash"/><circle cx="172" cy="96" r="4" class="accent"/><circle cx="222" cy="72" r="4" class="brown"/><text x="200" y="128" class="red" font-size="14" text-anchor="middle">舊向量不可混用</text><rect x="272" y="32" width="120" height="104" class="box"/><text x="332" y="48" class="ink" font-size="14" text-anchor="middle">線上分桶</text><rect x="280" y="62" width="104" height="22" class="box"/><text x="286" y="77" class="mute" font-size="14" text-anchor="start">recall</text><rect x="280" y="88" width="104" height="22" class="box"/><text x="286" y="103" class="mute" font-size="14" text-anchor="start">零結果</text><rect x="280" y="114" width="104" height="22" class="box"/><text x="286" y="129" class="mute" font-size="14" text-anchor="start">引用點選</text><text x="10" y="154" class="red" font-size="14" text-anchor="start">維度相同也不能混用：舊向量成噪聲</text><line x1="20" y1="180" x2="378" y2="180" class="line"/><polygon points="380,180 373,176 373,184" class="accent"/><line x1="40" y1="176" x2="40" y2="184" class="line"/><circle cx="40" cy="180" r="3" class="accent"/><text x="40" y="202" class="mute" font-size="14" text-anchor="middle">v1 上線</text><line x1="130" y1="176" x2="130" y2="184" class="line"/><circle cx="130" cy="180" r="3" class="red"/><text x="130" y="202" class="mute" font-size="14" text-anchor="middle">漂移出現</text><line x1="240" y1="176" x2="240" y2="184" class="line"/><circle cx="240" cy="180" r="3" class="brown"/><text x="240" y="202" class="mute" font-size="14" text-anchor="middle">換嵌入模型</text><line x1="340" y1="176" x2="340" y2="184" class="line"/><circle cx="340" cy="180" r="3" class="accent"/><text x="340" y="202" class="mute" font-size="14" text-anchor="middle">全量重嵌</text><text x="200" y="228" class="mute" font-size="14" text-anchor="middle">影子索引並行對比，再切流量</text><text x="200" y="250" class="mute" font-size="14" text-anchor="middle">困難負樣本 + 分桶監控發現漂移</text></svg></div>
+<figcaption><b>語義漂移與版本切換。</b>向量近不等於對當前問題有用；領域分佈錯配、長文件池化、多語言混用都會造成漂移。用困難負樣本和分桶召回監控發現它，短期靠混合檢索與重排糾偏，換嵌入模型則必須全量重嵌、影子對比後再切流。</figcaption>
+</figure></div>
 <h2 id="qviz-t2q6" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -100,7 +104,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=2a310cd30a" defer></script>
-<script src="../assets/qviz.js?v=2a310cd30a" defer></script>
+<script src="../assets/site.js?v=3bf4920fe5" defer></script>
+<script src="../assets/qviz.js?v=3bf4920fe5" defer></script>
 </body>
 </html>

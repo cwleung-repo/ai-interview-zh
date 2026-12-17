@@ -8,9 +8,9 @@
 <meta name="description" content="什么是 MCP(Model Context Protocol)？它与传统函数调用有何不同？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qfig.css?v=2a310cd30a">
-<link rel="stylesheet" href="../assets/qviz.css?v=2a310cd30a">
+<link rel="stylesheet" href="../assets/site.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qfig.css?v=3bf4920fe5">
+<link rel="stylesheet" href="../assets/qviz.css?v=3bf4920fe5">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是 MCP(Model Context Protocol)？它与传统函数调用有何不同？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是 MCP(Model Context Protocol)？它与传统函数调用有何不同？", "acceptedAnswer": {"@type": "Answer", "text": "MCP 是一个标准化的客户端-服务器协议：把工具、资源、提示以统一 schema 暴露给任意支持 MCP 的宿主，解决“每个模型/框架各写一套工具适配”的碎片化。传统函数调用是模型与宿主之间的调用约定，MCP 是宿主与外部能力之间的接口层，两者互补。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t3)">
+<article class="iv-article iv-question has-probe" style="--group:var(--t3)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
@@ -50,10 +50,25 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>MCP 是一个标准化的客户端-服务器协议：把工具、资源、提示以统一 schema 暴露给任意支持 MCP 的宿主，解决“每个模型/框架各写一套工具适配”的碎片化。传统函数调用是模型与宿主之间的调用约定，MCP 是宿主与外部能力之间的接口层，两者互补。</p></div></details>
 
-<section class="qviz" data-kind="agent" data-q="t3q3" aria-label="交互演示：什么是 MCP(Model Context Protocol)?它与传统函数调用有何不同?">
+<section class="qviz qviz-probe" data-kind="probe" data-q="t3q3" aria-label="交互演示：什么是 MCP(Model Context Protocol)?它与传统函数调用有何不同?">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
 
+<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MCP 宿主像一台带模型芯片与权限钥匙串的设备，客户端端口接三种服务器能力"><title>MCP 是一台带端口的宿主</title>
+<text x="8" y="22" class="ink" font-size="16" font-weight="700">宿主装模型，端口接能力</text>
+<rect x="16" y="52" width="194" height="156" class="box"/><text x="24" y="72" class="mute" font-size="14">宿主</text>
+<rect x="28" y="82" width="96" height="34" class="accent"/><text x="36" y="104" class="ink" font-size="14">模型</text>
+<text x="28" y="140" class="mute" font-size="14">权限 · 审计 · 限额</text>
+<rect x="192" y="80" width="12" height="16" class="brown"/><rect x="192" y="112" width="12" height="16" class="brown"/><rect x="192" y="144" width="12" height="16" class="brown"/>
+<rect x="260" y="44" width="122" height="44" class="box"/><text x="268" y="72" class="mute" font-size="14">工具</text>
+<rect x="260" y="110" width="122" height="44" class="box"/><text x="268" y="138" class="mute" font-size="14">资源</text>
+<rect x="260" y="176" width="122" height="44" class="box"/><text x="268" y="204" class="mute" font-size="14">提示</text>
+<line x1="204" y1="88" x2="256" y2="66" class="line"/><line x1="204" y1="120" x2="256" y2="132" class="line"/><line x1="204" y1="152" x2="256" y2="198" class="line"/>
+
+</svg></div>
+<figcaption><b>MCP 的宿主 / 客户端 / 服务器。</b>能力自描述，宿主统一持有权限、审计与限流。MCP 用统一 schema 暴露工具、资源与提示，解决 N 个宿主对 M 个工具的适配爆炸。模型与宿主之间仍是函数调用；宿主内的 client 连到 server，能力清单可版本化。第三方 server 也扩大了信任边界。</figcaption>
+</figure></div>
 <h2 id="qviz-t3q3" class="iv-label">交互演示</h2>
-<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
+<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -101,7 +116,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=2a310cd30a" defer></script>
-<script src="../assets/qviz.js?v=2a310cd30a" defer></script>
+<script src="../assets/site.js?v=3bf4920fe5" defer></script>
+<script src="../assets/qviz.js?v=3bf4920fe5" defer></script>
 </body>
 </html>
