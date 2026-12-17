@@ -8,6 +8,8 @@ window.QCUSTOM["t2q7"] = function (k) {
   var cPre = k.check("检索层前置过滤（pre-filter）", true);
   var cPart = k.check("强制租户分区", true);
   [sK, sRatio, cPre, cPart].forEach(function (c) { c.on(draw); });
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "拖动 top-k 或有权比例，看黑框窗口里返回、漏召回与越权三种点；勾掉前置过滤，越权点会直接进入上下文。";
 
   function draw() {
     var topK = sK.value, ratio = sRatio.value / 100, pre = cPre.value, part = cPart.value;
@@ -29,34 +31,48 @@ window.QCUSTOM["t2q7"] = function (k) {
     }
     var retN = Object.keys(ret).length, leakN = Object.keys(leak).length, missN = Object.keys(miss).length;
 
-    var cells = ranked.map(function (d, i) {
-      var st;
-      if (ret[i]) st = "background:var(--blueprint);border-color:var(--ink)";
-      else if (leak[i]) st = "background:rgba(176,52,77,.18);border-color:var(--wrong);color:var(--wrong)";
-      else if (miss[i]) st = "background:var(--bg);border:2px dashed var(--blueprint);color:var(--blueprint)";
-      else if (d.acl) st = "background:rgba(53,83,255,.10);border-color:var(--rule-soft)";
-      else st = "background:var(--bg-surface);border-color:var(--rule-soft);color:var(--ink-mute)";
-      var win = i < topK ? "outline:2px solid var(--ink);outline-offset:-2px;" : "";
-      var glyph = ret[i] ? "" : (leak[i] ? "×" : (miss[i] ? "!" : (d.acl ? "" : "×")));
-      return '<div title="rank ' + (i + 1) + ' · ' + (d.acl ? "有权" : "无权") + '" style="aspect-ratio:1;border:1px solid;display:flex;align-items:center;justify-content:center;font:11px/1 var(--font-mono);' + st + ';' + win + '">' + glyph + '</div>';
-    }).join("");
+    var W = 600, H = 300, x0 = 70, x1 = 550, y0 = 66, y1 = 220;
+    var rx = function (rank) { return x0 + (rank - 1) / (N - 1) * (x1 - x0); };
+    var sy = function (score) { return y1 - score * (y1 - y0); };
+    var title = pre ? "前置过滤：扫到 rank " + depth + " 才凑满 top-" + topK + "，越权 0"
+      : "后置过滤：top-" + topK + " 中越权 " + leakN + " 条";
+    var svg = k.svgBox(title);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.appendChild(k.text(8, 24, title, { "font-size": 14, "font-weight": 700, fill: "var(--ink)" }));
+    svg.appendChild(k.text(8, 42, "24 篇文档：横轴 = 相关性排名，纵轴 = 固定打分（示意）", { "font-size": 11, fill: "var(--ink-mute)" }));
 
-    var legend = [["var(--blueprint)", "已返回"], ["rgba(176,52,77,.18)", "越权进上下文"], ["var(--blueprint)", "漏召回"], ["var(--bg-surface)", "无权"]];
-    var leg = legend.map(function (l, i) {
-      return '<span style="display:inline-flex;align-items:center;gap:5px;margin-right:10px"><i style="width:10px;height:10px;background:' + l[0] + ';border:1px solid var(--rule-soft);' + (i === 2 ? "border:2px dashed var(--blueprint)" : "") + '"></i>' + l[1] + '</span>';
-    }).join("");
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (v) {
+      var y = sy(v);
+      svg.appendChild(k.S("line", { x1: x0, y1: y, x2: x1, y2: y, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+      svg.appendChild(k.text(x0 - 8, y + 4, (v * 100).toFixed(0) + "%", { "text-anchor": "end", "font-size": 10, fill: "var(--ink-mute)" }));
+    });
+    [1, 6, 12, 18, 24].forEach(function (r) {
+      var x = rx(r);
+      svg.appendChild(k.S("line", { x1: x, y1: y0, x2: x, y2: y1, stroke: "var(--rule-soft)", "stroke-width": 0.8 }));
+      svg.appendChild(k.text(x, y1 + 18, "rank " + r, { "text-anchor": "middle", "font-size": 10, fill: "var(--ink-mute)" }));
+    });
+    svg.appendChild(k.S("line", { x1: x0, y1: y1, x2: x1, y2: y1, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.S("line", { x1: x0, y1: y0, x2: x0, y2: y1, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.text(x0 - 40, y0 - 10, "打分", { "font-size": 10, fill: "var(--ink-mute)" }));
 
-    k.stage.innerHTML =
-      '<div style="display:flex;justify-content:space-between;font:10px/1.4 var(--font-mono);color:var(--ink-mute);margin-bottom:5px"><span>rank 1（最相关）</span><span>黑框 = top-' + topK + ' 窗口</span><span>rank 24</span></div>' +
-      '<div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px">' + cells + '</div>' +
-      '<div style="font:9px/1.6 var(--font-mono);color:var(--ink-mute);margin:6px 0 2px">' + leg + '</div>' +
-      '<div style="margin-top:8px;font:11px/1.6 var(--font-mono);color:' + (leakN ? "var(--wrong)" : "var(--ink-soft)") + '">' +
-      (pre ? "前置过滤：只在有权集合里检索，扫到 rank " + depth + " 才凑满 top-" + topK + "；无权内容从未进入候选。"
-        : "后置过滤：先取 top-" + topK + " 再剔除，返回 " + retN + " 条、漏 " + missN + " 条、越权 " + leakN + " 条——每个被剔除的文档都占掉了本可给有权文档的名额。") +
-      '</div>' +
-      '<div style="margin-top:6px;font:11px/1.5 var(--font-mono);color:' + (part ? "var(--ink-soft)" : "var(--wrong)") + '">' +
-      (part ? "租户分区已强制，缓存与日志按同一套 ACL 规则。" : "未强制租户分区：前缀缓存/会话历史/trace 可能跨租户残留，过滤条件靠调用方自觉。") + '</div>';
+    var bandX = rx(1), bandW = rx(Math.min(topK, N)) - rx(1);
+    svg.appendChild(k.S("rect", { x: bandX, y: y0 - 6, width: Math.max(2, bandW), height: y1 - y0 + 12, fill: "rgba(53,83,255,.06)", stroke: "var(--blueprint)", "stroke-width": 1 }));
+    svg.appendChild(k.text(bandX + bandW / 2, y0 - 14, "top-k 窗口", { "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "var(--blueprint)" }));
 
+    ranked.forEach(function (d, i) {
+      var rank = i + 1;
+      var st = ret[i] ? "ret" : leak[i] ? "leak" : miss[i] ? "miss" : d.acl ? "allow" : "deny";
+      var fill = st === "ret" || st === "allow" ? "var(--blueprint)" : st === "leak" ? "var(--wrong,#b0344d)" : "var(--ink-mute)";
+      svg.appendChild(k.S("circle", { cx: rx(rank), cy: sy(d.score), r: 4.2, fill: fill, opacity: st === "deny" || st === "allow" ? 0.38 : 0.95,
+        stroke: st === "miss" ? "var(--blueprint)" : "none", "stroke-width": st === "miss" ? 1.5 : 0, "stroke-dasharray": st === "miss" ? "3 2" : "" }));
+    });
+    if (leakN) {
+      var lr = ranked.findIndex(function (d, i) { return leak[i]; }) + 1;
+      svg.appendChild(k.text(rx(lr), sy(ranked[lr - 1].score) - 10, "越权", { "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "var(--wrong,#b0344d)" }));
+    }
+    svg.appendChild(k.text(x0, y1 + 38, pre ? "扫描深度 rank " + depth : "返回 " + retN + " / 漏 " + missN + " / 越权 " + leakN, { "font-size": 10, fill: pre ? "var(--ink-soft)" : "var(--wrong,#b0344d)" }));
+
+    k.show(svg);
     k.clearStats();
     k.addStat("返回", retN + " / " + topK);
     k.addStat("漏召回", missN + " 条");
