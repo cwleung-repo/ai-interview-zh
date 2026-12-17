@@ -7,6 +7,8 @@ window.QCUSTOM["t9q9"] = function (k) {
   var o = k.slider("重疊 tokens", 0, 64, 24, 8, function (v) { return v + ""; });
   var sm = k.check("按結構/句子邊界切", true);
   var mg = k.check("過短塊向上合併", true);
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "拖動塊上限或重疊，看每塊的起止怎樣移動；把重疊拉到 64，再看相鄰塊咬合變深。";
 
   // 示意文件：結構單元固定，語義單元邊界在 unit 內
   var DOC = [];
@@ -79,35 +81,72 @@ window.QCUSTOM["t9q9"] = function (k) {
       }
     }
 
-    var rows = chunks.slice(0, 14).map(function (c, i) {
-      var left = c.start / TOTAL * 100, wid = c.len / TOTAL * 100;
-      var big = c.len > limit * 1.02;
-      return '<div style="display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;height:19px">' +
-        '<span style="font:10px var(--font-mono);color:var(--ink-mute)">#' + (i + 1) + '</span>' +
-        '<div style="position:relative;height:12px;background:var(--bg-surface);border:1px solid var(--rule-soft);overflow:hidden">' +
-        '<i style="position:absolute;left:' + left.toFixed(2) + '%;width:' + wid.toFixed(2) + '%;height:100%;background:' +
-        (big || (smart === false) ? "var(--lab-brown-1,#8a5a2b)" : "var(--blueprint)") + '"></i></div></div>';
-    }).join("");
-    if (chunks.length > 14) rows += '<div style="font:10px var(--font-mono);color:var(--ink-mute);padding-left:60px">+ ' + (chunks.length - 14) + ' 塊</div>';
+    var overN = chunks.filter(function (c) { return c.len > limit * 1.02; }).length;
+    var title = !smart
+      ? "硬切字元：" + chunks.length + " 塊裡有 " + cuts + " 處句子斷開"
+      : overN
+        ? (ov ? "重疊 " + ov + " token 讓 " : "整塊保留讓 ") + overN + " 塊超限：" + chunks.length + " 塊，句子" + (cuts ? "仍斷 " + cuts + " 處" : "零切斷")
+        : cuts
+          ? "上限 " + limit + " 偏小：" + cuts + " 處句子被切斷"
+          : "上限 " + limit + " token：" + chunks.length + " 塊全不超限，句子零切斷";
 
-    var avg = chunks.reduce(function (a, c) { return a + c.len; }, 0) / chunks.length;
-    var html = '<div style="padding:2px 0 0">' +
-      '<div style="font:11px var(--font-mono);color:var(--ink-mute);margin-bottom:6px">塊在文件中的位置（總 ' + Math.round(TOTAL) + ' token；棕=超限或硬切）</div>' +
-      rows +
-      '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 14px;font:10px var(--font-mono);color:var(--ink-mute)">' +
-      '<span>上限 ' + limit + '</span><span>重疊 ' + ov + '</span>' +
-      '<span>' + (smart ? "結構優先" : "按字元硬切") + '</span>' +
-      '<span>切斷 ' + cuts + ' 處</span></div>' +
-      '</div>';
+    var W = 600;
+    var x0 = 96, x1 = 560;
+    var rowH = 21, bh = 13, y0 = 58;
+    var axisY = y0 + chunks.length * rowH + 6;
+    var H = axisY + 44;
+    var xt = function (t) { return x0 + Math.max(0, Math.min(TOTAL, t)) / TOTAL * (x1 - x0); };
+    var svg = k.svgBox(title + "（總 " + Math.round(TOTAL) + " token）");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.appendChild(k.text(8, 22, title, { "font-size": 15, "font-weight": 700, fill: "var(--ink)" }));
+    svg.appendChild(k.text(8, 40, "塊在文件中的位置：橫軸 0–800 token，每行一塊", { "font-size": 10, fill: "var(--ink-mute)" }));
 
-    k.stage.innerHTML = html;
+    // 重疊標註：取第一處相鄰塊的真實咬合，淺色帶橫跨兩行
+    var ai = -1, aov = 0, aEnd = 0;
+    for (var j = 1; j < chunks.length; j++) {
+      var e = Math.min(TOTAL, chunks[j - 1].start + chunks[j - 1].len);
+      if (e > chunks[j].start) { ai = j; aov = e - chunks[j].start; aEnd = e; break; }
+    }
+    if (ai > 0) {
+      var ax = xt(chunks[ai].start), aw = Math.max(1, xt(aEnd) - ax);
+      var ay = y0 + (ai - 1) * rowH, ah = rowH + bh;
+      svg.appendChild(k.S("rect", { x: ax, y: ay, width: aw, height: ah, fill: "var(--blueprint)", opacity: 0.12 }));
+      svg.appendChild(k.S("line", { x1: ax, y1: ay - 6, x2: ax, y2: ay + ah, stroke: "var(--blueprint)", "stroke-width": 1, "stroke-dasharray": "3 3" }));
+      svg.appendChild(k.text(ax + 4, y0 - 8, "重疊 " + Math.round(aov) + " token", { "font-size": 10, "font-weight": 700, fill: "var(--blueprint)" }));
+    } else if (chunks.length > 1) {
+      var nx = xt(chunks[1].start);
+      svg.appendChild(k.S("line", { x1: nx, y1: y0 + bh + 2, x2: nx, y2: y0 + rowH, stroke: "var(--rule-soft)", "stroke-width": 1, "stroke-dasharray": "3 3" }));
+      svg.appendChild(k.text(nx + 4, y0 - 8, "無重疊：塊首尾相接", { "font-size": 10, fill: "var(--ink-mute)" }));
+    }
+
+    chunks.forEach(function (c, i) {
+      var y = y0 + i * rowH;
+      var xa = xt(c.start), xb = xt(c.start + c.len);
+      var big = c.len > limit * 1.02 || !smart;
+      svg.appendChild(k.text(x0 - 10, y + bh - 2, "#" + (i + 1), { "text-anchor": "end", "font-size": 10, fill: "var(--ink-mute)" }));
+      svg.appendChild(k.S("rect", { x: xa, y: y, width: Math.max(1.5, xb - xa), height: bh, fill: big ? "var(--lab-brown-1, #8a5a2b)" : "var(--blueprint)", opacity: big ? 0.95 : 0.85 }));
+      svg.appendChild(k.text(Math.min(xb + 6, 566), y + bh - 2, Math.round(c.len), { "font-size": 10, fill: big ? "var(--lab-brown-1, #8a5a2b)" : "var(--ink)" }));
+    });
+
+    [0, 200, 400, 800].forEach(function (t) {
+      var x = xt(t);
+      svg.appendChild(k.S("line", { x1: x, y1: y0 - 6, x2: x, y2: axisY, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+      svg.appendChild(k.S("line", { x1: x, y1: axisY, x2: x, y2: axisY + 5, stroke: "var(--ink)", "stroke-width": 1 }));
+      svg.appendChild(k.text(x, axisY + 18, t, { "text-anchor": t === 0 ? "start" : (t === TOTAL ? "end" : "middle"), "font-size": 10 }));
+    });
+    svg.appendChild(k.S("line", { x1: x0, y1: axisY, x2: x1, y2: axisY, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.text(x0, H - 8, "文件位置（token）；條長即塊大小", { "font-size": 10, fill: "var(--ink-mute)" }));
+    svg.appendChild(k.text(x1, H - 8, "棕 = 超限 / 硬切", { "text-anchor": "end", "font-size": 10, fill: "var(--lab-brown-1, #8a5a2b)" }));
+
+    k.show(svg);
     k.clearStats();
+    var avg = chunks.reduce(function (a, c) { return a + c.len; }, 0) / chunks.length;
     k.addStat("塊數", chunks.length);
     k.addStat("平均塊", avg.toFixed(0) + " tok");
     var overlapTotal = chunks.reduce(function (a, c, i) { return a + (i ? Math.min(ov, c.len) : 0); }, 0);
     k.addStat("重疊 token 佔比", (overlapTotal / Math.max(1, TOTAL) * 100).toFixed(1) + "%");
     k.addStat("切斷語義單元", cuts + " 處");
-    k.addStat("超限塊", chunks.filter(function (c) { return c.len > limit * 1.02; }).length);
+    k.addStat("超限塊", overN);
     k.note.textContent = "按 token 計塊大小，邊界優先順序：結構單元 > 句子 > 字元；程式碼塊與表格不切開。" +
       (smart ? (cuts ? " 超長段落落到句子級仍有 " + cuts + " 處句子被切斷，說明上限對這段文字偏小。" : " 沒有句子被從中間切開。") : " 硬切字元會把句子、程式碼塊和表格攔腰截斷，檢索片段不可引用。") +
       " 重疊只加在相鄰塊之間，塊內同時帶標題路徑。" + (merge ? " 過短塊已向上合併。" : " 過短塊未合併，嵌入沒有資訊量。");

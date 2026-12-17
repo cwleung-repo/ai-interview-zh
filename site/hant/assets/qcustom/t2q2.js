@@ -8,6 +8,8 @@ window.QCUSTOM["t2q2"] = function (k) {
   var q = k.check("小模型/量化推理", false);
   var li = k.check("late interaction", false);
   var th = k.slider("拒答閾值", 0, 0.9, 0, 0.05, function (v) { return v ? v.toFixed(2) : "關"; });
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "拖動候選數或文件長度，看重排延遲與交給生成的門檻；再拉高拒答閾值，看在 200 ms 預算前砍掉多少候選。";
 
   function bar(label, val, max, color, text) {
     return '<div style="display:grid;grid-template-columns:70px minmax(0,1fr) 84px;gap:8px;align-items:center;height:26px">' +
@@ -44,20 +46,47 @@ window.QCUSTOM["t2q2"] = function (k) {
       reject = Math.min(0.95, reject * 100);
     }
 
-    var html = '<div style="padding:2px 0 0">' +
-      '<div style="font:11px var(--mono);color:var(--ink-mute);margin-bottom:6px">召回 → 重排 → 取前 ' + topN + '</div>' +
-      bar("召回", recallStage, recallStage, "var(--ink-mute)", recallStage + " 條") +
-      bar("參與重排", cand, recallStage, "var(--blueprint)", cand + " 條") +
-      bar("交給生成", topN, recallStage, "var(--lab-brown-1,#8a5a2b)", topN + " 條") +
-      '<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--rule-soft)">' +
-      bar("重排延遲", lat, 400, lat > 200 ? "var(--wrong,#b0344d)" : "var(--blueprint)", lat.toFixed(0) + " ms") +
-      '</div>' +
-      '<div style="font:10px var(--mono);color:var(--ink-mute);margin-top:8px">' +
-      (late ? "late interaction：文件向量可預計算" : quant ? "量化/ONNX 小模型" : "cross-encoder 全精度") +
-      ' · 每候選 ' + perCand.toFixed(2) + ' ms' + (storage ? ' · 每文件 ' + storage.toFixed(0) + ' KB 向量' : '') + '</div>' +
-      '</div>';
+    var W = 600, H = 300, x0 = 82, x1 = 540, top = 58;
+    var svg = k.svgBox("召回 300 條，只讓 5 條進生成");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.appendChild(k.text(8, 24, "候選 " + cand + " 條、文件 " + len + " token：重排 " + lat.toFixed(0) + " ms，最後只留 " + topN + " 條", { "font-size": 14, "font-weight": 700, fill: "var(--ink)" }));
+    svg.appendChild(k.text(8, 42, "召回 → 重排 → 生成（條數；下方是延遲預算）", { "font-size": 11, fill: "var(--ink-mute)" }));
 
-    k.stage.innerHTML = html;
+    var cmax = recallStage;
+    var cscale = function (v) { return x0 + Math.max(0, Math.min(1, v / cmax)) * (x1 - x0); };
+    [0, 100, 200, 300].forEach(function (t) {
+      var x = cscale(t);
+      svg.appendChild(k.S("line", { x1: x, y1: top - 8, x2: x, y2: top + 78, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+      svg.appendChild(k.S("line", { x1: x, y1: top + 78, x2: x, y2: top + 83, stroke: "var(--ink)", "stroke-width": 1 }));
+      svg.appendChild(k.text(x, top + 97, t + " 條", { "text-anchor": "middle", "font-size": 10, fill: "var(--ink-mute)" }));
+    });
+    svg.appendChild(k.S("line", { x1: x0, y1: top + 78, x2: x1, y2: top + 78, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.text(8, top + 112, "條數", { "font-size": 10, fill: "var(--ink-mute)" }));
+
+    [["召回", recallStage, "var(--ink-mute)"], ["參與重排", cand, "var(--blueprint)"], ["交給生成", topN, "var(--lab-brown-1)"]].forEach(function (r, i) {
+      var y = top + i * 24;
+      svg.appendChild(k.text(8, y + 14, r[0], { "font-size": 11, fill: "var(--ink)" }));
+      var w = Math.max(2, cscale(r[1]) - x0);
+      svg.appendChild(k.S("rect", { x: x0, y: y + 2, width: w, height: 16, fill: r[2] }));
+      svg.appendChild(k.text(x0 + w + 6, y + 14, r[1] + " 條", { "font-size": 10, "font-weight": 700, fill: "var(--ink)" }));
+    });
+
+    var ly = 205, lmax = 400, lscale = function (v) { return x0 + Math.max(0, Math.min(1, v / lmax)) * (x1 - x0); };
+    [0, 100, 200, 300, 400].forEach(function (t) {
+      var x = lscale(t);
+      svg.appendChild(k.S("line", { x1: x, y1: ly - 8, x2: x, y2: ly + 34, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+      svg.appendChild(k.S("line", { x1: x, y1: ly + 34, x2: x, y2: ly + 39, stroke: "var(--ink)", "stroke-width": 1 }));
+      svg.appendChild(k.text(x, ly + 53, t + " ms", { "text-anchor": "middle", "font-size": 10, fill: "var(--ink-mute)" }));
+    });
+    svg.appendChild(k.S("line", { x1: x0, y1: ly + 34, x2: x1, y2: ly + 34, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.text(8, ly + 16, "重排延遲", { "font-size": 11, fill: "var(--ink)" }));
+    svg.appendChild(k.S("rect", { x: x0, y: ly, width: Math.max(2, lscale(lat) - x0), height: 24, fill: lat > 200 ? "var(--wrong,#b0344d)" : "var(--blueprint)" }));
+    svg.appendChild(k.text(Math.min(x1 - 4, lscale(lat) + 7), ly + 16, lat.toFixed(0) + " ms", { "text-anchor": lscale(lat) > x1 - 80 ? "end" : "start", "font-size": 11, "font-weight": 700, fill: lat > 200 ? "var(--wrong,#b0344d)" : "var(--blueprint)" }));
+    svg.appendChild(k.S("line", { x1: lscale(200), y1: ly - 12, x2: lscale(200), y2: ly + 42, stroke: "var(--lab-brown-1)", "stroke-width": 1.4, "stroke-dasharray": "4 4" }));
+    svg.appendChild(k.text(lscale(200), ly - 18, "200 ms 預算", { "text-anchor": "middle", "font-size": 10, fill: "var(--lab-brown-1)" }));
+
+    k.show(svg);
+
     k.clearStats();
     k.addStat("重排延遲", lat.toFixed(0) + " ms");
     k.addStat("單流 QPS", qps.toFixed(1));
