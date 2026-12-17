@@ -8,9 +8,9 @@
 <meta name="description" content="在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=4f79364ccb">
-<link rel="stylesheet" href="../assets/qfig.css?v=4f79364ccb">
-<link rel="stylesheet" href="../assets/qviz.css?v=4f79364ccb">
+<link rel="stylesheet" href="../assets/site.css?v=bcc0c99213">
+<link rel="stylesheet" href="../assets/qfig.css?v=bcc0c99213">
+<link rel="stylesheet" href="../assets/qviz.css?v=bcc0c99213">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在推理服務中比較 FP16、BF16、FP8、INT8、INT4 與 FP4。每往下降一檔會壞在哪裡？", "acceptedAnswer": {"@type": "Answer", "text": "FP16 動態範圍小、易溢位；BF16 與 FP32 同指數範圍，訓練首選；FP8（E4M3 權重/啟用、E5M2 梯度）在 H100 上翻倍算力；INT8 需要逐通道 scale；INT4/NF4 一般只壓權重、配 group scale；FP4（NVFP4）靠塊級縮放，精度損失最大但視訊記憶體最省。"}}]}</script></head>
@@ -103,7 +103,7 @@ H100 SXM: BF16 ~990 TFLOPS, FP8 ~1979 TFLOPS, HBM 3.35 TB/s</code></pre></div></
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=4f79364ccb" defer></script>
-<script src="../assets/qviz.js?v=4f79364ccb" defer></script>
+<script src="../assets/site.js?v=bcc0c99213" defer></script>
+<script src="../assets/qviz.js?v=bcc0c99213" defer></script>
 </body>
 </html>

@@ -205,3 +205,10 @@
 .qviz .qviz-presets { display: inline-flex; gap: 4px; }
 .qviz .qviz-presets button { font: 600 .8rem/1 var(--font-mono); padding: 5px 9px; border: 1px solid var(--rule-soft); background: var(--bg); color: var(--ink); cursor: pointer; }
 .qviz .qviz-presets button[aria-pressed="true"] { border-color: var(--blueprint); color: var(--blueprint); }
+/* Click-first taste: continuous ranges become explicit preset buttons. */
+.qviz .qviz-controls label.qviz-ctl-seg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 0; }
+.qviz .qviz-controls label.qviz-ctl-seg > span { flex: 0 0 auto; }
+.qviz .qviz-controls label.qviz-ctl-seg > output { margin-left: auto; }
+.qviz .qviz-seg { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+.qviz .qviz-seg button { font: 600 .78rem/1 var(--font-mono); padding: 6px 9px; border: 1px solid var(--rule-soft); background: var(--bg); color: var(--ink); cursor: pointer; }
+.qviz .qviz-seg button[aria-pressed="true"] { border-color: var(--blueprint); color: var(--blueprint); background: rgba(53,83,255,.06); }

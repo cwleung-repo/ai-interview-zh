@@ -8,9 +8,9 @@
 <meta name="description" content="實現 O(1) get/put 的 LRU 快取，然後加上 TTL。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=4f79364ccb">
-<link rel="stylesheet" href="../assets/qfig.css?v=4f79364ccb">
-<link rel="stylesheet" href="../assets/qviz.css?v=4f79364ccb">
+<link rel="stylesheet" href="../assets/site.css?v=bcc0c99213">
+<link rel="stylesheet" href="../assets/qfig.css?v=bcc0c99213">
+<link rel="stylesheet" href="../assets/qviz.css?v=bcc0c99213">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現 O(1) get/put 的 LRU 快取，然後加上 TTL。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現 O(1) get/put 的 LRU 快取，然後加上 TTL。", "acceptedAnswer": {"@type": "Answer", "text": "LRU 用雜湊表 + 雙向連結串列：雜湊表 O(1) 定位節點，連結串列頭是最新、尾是最舊，get/put 都把節點移到頭部，超容量刪尾部。加 TTL 就在節點裡存過期時間，讀取時惰性刪除，並定期清理。"}}]}</script></head>
@@ -113,7 +113,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=4f79364ccb" defer></script>
-<script src="../assets/qviz.js?v=4f79364ccb" defer></script>
+<script src="../assets/site.js?v=bcc0c99213" defer></script>
+<script src="../assets/qviz.js?v=bcc0c99213" defer></script>
 </body>
 </html>

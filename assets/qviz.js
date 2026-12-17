@@ -55,13 +55,30 @@
     stats.appendChild(d);
   }
   function slider(name, min, max, val, step, fmt) {
-    var l = E("label");
+    var l = E("label", "qviz-ctl-seg");
     l.appendChild(E("span", "", name));
-    l.appendChild(document.createTextNode(" "));
     var i = E("input"); i.type = "range"; i.min = min; i.max = max; i.step = step || 1; i.value = val;
+    i.style.display = "none"; i.setAttribute("aria-hidden", "true");
     var o = E("output", "", fmt(val));
     o.setAttribute("aria-live", "off");
-    l.appendChild(i); l.appendChild(o); ctrls.appendChild(l); ctrls.appendChild(document.createTextNode(" "));
+    var vals = [min, min + (max - min) / 3, min + 2 * (max - min) / 3, max, val].map(function (v) {
+      var n = Math.round(v / (step || 1)) * (step || 1);
+      return Math.max(min, Math.min(max, n));
+    }).filter(function (v, idx, arr) { return arr.indexOf(v) === idx; }).sort(function (a, b) { return a - b; });
+    var seg = E("div", "qviz-seg");
+    vals.forEach(function (v) {
+      var b = E("button", "", fmt(v)); b.type = "button";
+      if (Math.abs(v - val) < 1e-9) b.setAttribute("aria-pressed", "true");
+      b.addEventListener("click", function () {
+        i.value = v; o.textContent = fmt(v);
+        seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+        i.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      seg.appendChild(b);
+    });
+    l.appendChild(seg); l.appendChild(o); l.appendChild(i);
+    ctrls.appendChild(l); ctrls.appendChild(document.createTextNode(" "));
     return { input: i, out: o, get value() { return parseFloat(i.value); },
       on: function (fn) { i.addEventListener("input", function () { o.textContent = fmt(parseFloat(i.value)); fn(); }); } };
   }
