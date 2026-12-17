@@ -8,6 +8,8 @@ window.QCUSTOM["t3q0"] = function (k) {
   var sTrim = k.slider("观察保留比例", 10, 100, 100, 10, function (v) { return v + "%"; });
   var sWin = k.slider("上下文窗口", 4, 64, 16, 4, function (v) { return v + "k"; });
   [cTool, sNeed, sFail, sTrim, sWin].forEach(function (c) { c.on(draw); });
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "拖动任务步数或失败率，看 ReAct 轮数与观察回填怎样把上下文推过窗口；再关掉工具，看证据链直接消失。";
 
   function draw() {
     var tool = cTool.value, need = sNeed.value, fail = sFail.value / 100, trim = sTrim.value / 100, winK = sWin.value;
@@ -18,32 +20,43 @@ window.QCUSTOM["t3q0"] = function (k) {
     var occ = ctx / (winK * 1024);
     var maxTok = Math.max(perStep, 1);
 
-    var tiles = "";
-    for (var i = 1; i <= rounds; i++) {
-      var h = Math.max(8, perStep / maxTok * 100);
-      var fill = tool ? "var(--blueprint)" : "var(--rule-strong)";
-      tiles += '<div style="flex:1 1 0;min-width:0">' +
-        '<div style="height:64px;display:flex;align-items:flex-end;background:var(--bg-surface);border:1px solid var(--rule-soft)">' +
-        '<div style="width:100%;height:' + h.toFixed(0) + '%;background:' + fill + '"></div></div>' +
-        '<div style="font:9px/1.6 var(--font-mono);text-align:center;color:var(--ink-mute)">' + i + '</div></div>';
+    var W = 600, H = 300, x0 = 62, x1 = 548, y0 = 70, y1 = 204, maxTok = 2000;
+    var n = Math.max(1, rounds), bw = (x1 - x0) / n;
+    var sy = function (v) { return y1 - Math.min(v, maxTok) / maxTok * (y1 - y0); };
+    var title = tool ? "ReAct " + rounds + " 轮：每步回填 " + obs + " token，上下文占 " + (occ * 100).toFixed(0) + "% 窗口"
+      : "纯 CoT：没有观察回填，也没有外部证据";
+    var svg = k.svgBox(title);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.appendChild(k.text(8, 24, title, { "font-size": 14, "font-weight": 700, fill: "var(--ink)" }));
+    svg.appendChild(k.text(8, 42, "每轮回填上下文的观察量（token）；虚线 = 上下文窗口", { "font-size": 11, fill: "var(--ink-mute)" }));
+
+    [0, 1000, 2000].forEach(function (t) {
+      var y = sy(t);
+      svg.appendChild(k.S("line", { x1: x0, y1: y, x2: x1, y2: y, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+      svg.appendChild(k.text(x0 - 8, y + 4, String(t), { "text-anchor": "end", "font-size": 10, fill: "var(--ink-mute)" }));
+    });
+    svg.appendChild(k.S("line", { x1: x0, y1: y1, x2: x1, y2: y1, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.S("line", { x1: x0, y1: y0, x2: x0, y2: y1, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    svg.appendChild(k.text(8, y0 - 10, "tokens/轮", { "font-size": 10, fill: "var(--ink-mute)" }));
+
+    for (var i = 0; i < n; i++) {
+      var h = Math.max(2, y1 - sy(perStep));
+      svg.appendChild(k.S("rect", { x: x0 + i * bw + 2, y: sy(perStep), width: Math.max(2, bw - 4), height: h, fill: tool ? "var(--blueprint)" : "var(--ink-mute)", opacity: tool ? 0.9 : 0.45 }));
     }
-    tiles += '<div style="flex:0 0 34px;display:flex;flex-direction:column;justify-content:center;font:10px/1.4 var(--font-mono);color:var(--ink)">→ final</div>';
+    [1, Math.ceil(n / 2), n].forEach(function (r) {
+      svg.appendChild(k.text(x0 + (r - 0.5) * bw, y1 + 18, "第 " + r + " 轮", { "text-anchor": "middle", "font-size": 10, fill: "var(--ink-mute)" }));
+    });
+    svg.appendChild(k.text(x1 - 6, y0 - 10, "窗口 " + winK + "k", { "text-anchor": "end", "font-size": 10, fill: "var(--lab-brown-1)" }));
 
-    var meter = '<div style="position:relative;height:18px;border:1px solid var(--rule-soft);background:var(--bg-surface);margin-top:8px">' +
-      '<div style="position:absolute;left:0;top:0;bottom:0;width:' + Math.min(100, occ * 100).toFixed(1) + '%;background:' + (occ > 1 ? "var(--wrong)" : "var(--lab-brown-1)") + '"></div>' +
-      '<div style="position:absolute;left:100%;top:-4px;bottom:-4px;border-left:2px dashed var(--ink)"></div></div>';
+    var cy = 242, cw = x1 - x0;
+    svg.appendChild(k.text(8, cy + 13, "上下文占用", { "font-size": 10, fill: "var(--ink-mute)" }));
+    svg.appendChild(k.S("rect", { x: x0, y: cy, width: cw, height: 18, fill: "var(--bg-surface)", stroke: "var(--rule-soft)", "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: x0, y: cy, width: Math.max(2, Math.min(1, occ) * cw), height: 18, fill: occ > 1 ? "var(--wrong,#b0344d)" : "var(--lab-brown-1)" }));
+    svg.appendChild(k.S("line", { x1: x1, y1: cy - 3, x2: x1, y2: cy + 21, stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "3 2" }));
+    svg.appendChild(k.text(x1 - 4, cy + 31, (occ * 100).toFixed(0) + "% of " + winK + "k", { "text-anchor": "end", "font-size": 10, fill: occ > 1 ? "var(--wrong,#b0344d)" : "var(--ink-soft)" }));
+    if (occ > 1) svg.appendChild(k.text(8, 292, "原始指令被挤出窗口：先裁观察或摘要，别加轮数。", { "font-size": 10, fill: "var(--wrong,#b0344d)" }));
 
-    k.stage.innerHTML =
-      '<div style="font:11px/1.5 var(--font-mono);color:var(--ink-mute);margin-bottom:6px">' +
-      (tool ? "ReAct：思考 → 行动 → 观察（每格一步，柱高 = 回填上下文的观察量）" : "纯 CoT：一次性长思考，没有观察回填，也没有外部校验") + '</div>' +
-      '<div style="display:flex;gap:4px;align-items:flex-end">' + tiles + '</div>' +
-      meter +
-      '<div style="display:flex;justify-content:space-between;font:10px/1.4 var(--font-mono);color:var(--ink-mute);margin-top:4px">' +
-      '<span>上下文 ' + ctx + " tokens</span><span>窗口 " + winK + "k · 占用 " + (occ * 100).toFixed(0) + '%</span></div>' +
-      (occ > 1 ? '<div style="font:11px/1.5 var(--font-mono);color:var(--wrong);margin-top:6px">原始指令被挤出窗口：先裁观察或摘要，别加轮数。</div>' :
-        (tool ? '<div style="font:11px/1.5 var(--font-mono);color:var(--ink-soft);margin-top:6px">观察改变了下一步推理，每步都可审计；代价是延迟与失败面。</div>' :
-          '<div style="font:11px/1.5 var(--font-mono);color:var(--wrong);margin-top:6px">没有工具动作：中间结论无法被外部数据推翻。</div>'));
-
+    k.show(svg);
     k.clearStats();
     k.addStat("轮数", rounds + (tool ? "（含重试）" : "" ));
     k.addStat("观察/步", tool ? obs + " tok" : "0（无观察）");
