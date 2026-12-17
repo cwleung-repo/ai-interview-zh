@@ -2,10 +2,20 @@ window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t2q6"] = function (k) {
   k.ctrls.innerHTML = "";
   var K = 4, specific = false;
-  var ks = k.slider("长文档主题数 K", 1, 5, 4, 1, function (v) { return v; });
+  var kl = k.E("label");
+  kl.appendChild(k.E("span", "", "长文档主题数 K"));
+  var kb = k.E("div", "qviz-presets");
+  [1, 3, 4, 5].forEach(function (v) {
+    var b = k.E("button", "", String(v)); b.type = "button";
+    b.setAttribute("aria-pressed", v === K ? "true" : "false");
+    b.addEventListener("click", function () { K = v; draw(); });
+    kb.appendChild(b);
+  });
+  kl.appendChild(kb);
+  k.ctrls.appendChild(kl);
   var ck = k.check("查询带限定词", false);
   var sub = k.host.querySelector(".qviz-sub");
-  if (sub) sub.textContent = "去掉限定词，看长文档的池化向量怎样升到 Top-1；再勾选限定词，看查询被拉回单主题文档。";
+  if (sub) sub.textContent = "点 K 预设或勾选限定词，看长文档池化向量怎样升到 Top-1；不需要拖滑块。";
 
   var ANG = [0, 25, 50, 75, 100, 125].map(function (d) { return d * Math.PI / 180; });
   function unit(i) { return [Math.cos(ANG[i]), Math.sin(ANG[i])]; }
@@ -21,7 +31,7 @@ window.QCUSTOM["t2q6"] = function (k) {
   function cos(a, b) { return a[0] * b[0] + a[1] * b[1]; }
 
   function draw() {
-    K = ks.value; specific = ck.value;
+    specific = ck.value;
     var topics = [];
     for (var i = 0; i < 6; i++) topics.push(unit(i));
     var grand = meanTopics([0, 1, 2, 3, 4, 5]);
@@ -78,5 +88,5 @@ window.QCUSTOM["t2q6"] = function (k) {
     k.addStat("K", K + " 主题");
     k.note.textContent = "示意向量：6 个主题锚点，长文档取覆盖主题的平均向量；查询缺限定词时落向泛主题中心，于是「近但无关」。检测靠困难负样本与分桶召回。";
   }
-  ks.on(draw); ck.on(draw); draw();
+  ck.on(draw); draw();
 };

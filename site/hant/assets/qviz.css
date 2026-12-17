@@ -202,3 +202,6 @@
   .qviz .qviz-controls { grid-template-columns: 1fr; gap: 8px; }
   .qviz .qviz-controls label:has(input[type="range"]) { grid-column: 1; }
 }
+.qviz .qviz-presets { display: inline-flex; gap: 4px; }
+.qviz .qviz-presets button { font: 600 .8rem/1 var(--font-mono); padding: 5px 9px; border: 1px solid var(--rule-soft); background: var(--bg); color: var(--ink); cursor: pointer; }
+.qviz .qviz-presets button[aria-pressed="true"] { border-color: var(--blueprint); color: var(--blueprint); }

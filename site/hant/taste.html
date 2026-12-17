@@ -14,9 +14,9 @@ h1{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:34px;
 figure{margin:2.4rem 0 2.8rem;padding:0}
 figcaption{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:14.5px;line-height:1.65;color:var(--mute);margin-top:12px}
 figcaption b{color:var(--ink)}
-.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:13px;color:var(--mute);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 0;margin-bottom:14px}
-.ctl output{color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
-.ctl input{grid-column:1/-1;width:100%;accent-color:var(--accent);height:24px}
+.hint{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:12px;color:var(--mute);border-top:1px solid var(--rule);padding:9px 0 0;margin:0 0 10px}
+.readout{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:14px;color:#333;line-height:1.5;min-height:22px;margin:2px 0 0}
+.readout b{color:var(--accent)}
 svg{display:block;width:100%;height:auto;font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif}
 .note{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:12px;color:var(--mute);margin-top:4px}
 @media(max-width:640px){main{padding:34px 16px 70px}h1{font-size:27px}.sub{font-size:15px}}
@@ -28,11 +28,12 @@ svg{display:block;width:100%;height:auto;font-family:-apple-system,"Segoe UI","P
 <p class="sub">Distill 的圖法 + 一個可拖動控制元件。標題寫結論，座標軸帶刻度，直接標註，唯一註解指向差異，說明寫在圖下。</p>
 
 <figure>
-<div class="ctl"><span>MHA 頭數 H</span><output id="hOut">128</output><input id="h" type="range" min="8" max="128" step="8" value="128"></div>
+<p class="hint">點選條本身看它的量，不需要拖動滑塊。</p>
 <svg id="f1" viewBox="0 0 640 280" role="img" aria-label="MHA 與 MLA 每 token KV 快取對比">
 <title>MLA 把每 token 快取從 64 KB 壓到 1.1 KB</title>
 </svg>
-<figcaption><b>圖 1 · 數量比較。</b>拖動 H，看 MHA 條沿對數軸移動、MLA 條幾乎不動；唯一註解標出壓縮幅度。不要用兩根等寬彩色卡片代替座標軸。</figcaption>
+<div class="readout" id="f1read">MHA 每 token 64 KB · MLA 1.1 KB · 壓縮 98.2%</div>
+<figcaption><b>圖 1 · 數量比較。</b>橫軸是每 token 快取的對數刻度，條端直接寫量；點 MHA 或 MLA 條看它的含義。沒有滑塊，也不拿兩顆同寬彩色卡片冒充座標軸。</figcaption>
 </figure>
 
 <figure>
@@ -56,20 +57,21 @@ svg{display:block;width:100%;height:auto;font-family:-apple-system,"Segoe UI","P
   var W=640,H=280,x0=62,x1=600,y0=64,y1=196;
   function E(tag,attrs){var n=document.createElementNS("http://www.w3.org/2000/svg",tag);Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,attrs[k]);});return n;}
   function T(x,y,s,o){var t=E("text",Object.assign({x:x,y:y,"font-size":12,fill:"#1a1a1a"},o||{}));t.textContent=s;return t;}
-  function F1(h){
+  function F1(){
     var svg=document.getElementById("f1");svg.innerHTML="";
     var title=E("title"); title.textContent="MLA 把每 token 快取壓到 1.1 KB"; svg.appendChild(title);
-    var mha=2*h*128, mla=576, bm=mha*2, bl=mla*2;
+    var DC=512, mha=2*128*128, mla=DC+64, bm=mha*2, bl=mla*2;
     var max=Math.max(bm,512), min=512;
     var lx=function(v){return x0+(Math.log(v)-Math.log(min))/(Math.log(max)-Math.log(min))*(x1-x0);};
     svg.appendChild(T(12,24,"MLA 把每 token 快取從 "+(bm/1024).toFixed(0)+" KB 壓到 "+(bl/1024).toFixed(1)+" KB",{"font-size":15,"font-weight":700}));
     svg.appendChild(T(12,43,"每 token、每層 KV 快取（fp16；橫軸對數）",{"font-size":11,fill:"#6b6b69"}));
     [1,10,100].forEach(function(kb){var x=lx(kb*1024);svg.appendChild(E("line",{x1:x,y1:y0-8,x2:x,y2:y1+18,stroke:"#e2ded6"}));svg.appendChild(E("line",{x1:x,y1:y1+18,x2:x,y2:y1+23,stroke:"#1a1a1a"}));svg.appendChild(T(x,y1+37,kb+" KB",{"text-anchor":"middle","font-size":10,fill:"#6b6b69"}));});
     svg.appendChild(E("line",{x1:x0,y1:y1+18,x2:x1,y2:y1+18,stroke:"#1a1a1a","stroke-width":1.2}));
-    [[y0,"MHA",bm,"#3553ff"],[y0+48,"MLA",bl,"#8a5a2b"]].forEach(function(r){var y=r[0],w=Math.max(2,lx(Math.max(r[2],min))-x0);svg.appendChild(T(12,y+18,r[1],{"font-size":12}));svg.appendChild(E("rect",{x:x0,y:y+3,width:w,height:22,fill:r[3]}));svg.appendChild(T(Math.min(x1-4,x0+w+6),y+18,(r[2]/1024).toFixed(r[1]==="MHA"?0:1)+" KB",{"font-size":11,"font-weight":700,"text-anchor":x0+w>x1-60?"end":"start"}));});
+    [[y0,"MHA",bm,"#3553ff"],[y0+48,"MLA",bl,"#8a5a2b"]].forEach(function(r){var y=r[0],w=Math.max(2,lx(Math.max(r[2],min))-x0);svg.appendChild(T(12,y+18,r[1],{"font-size":12}));var rect=E("rect",{x:x0,y:y+3,width:w,height:22,fill:r[3],cursor:"pointer"});rect.setAttribute("data-k",r[1]);rect.setAttribute("data-v",(r[2]/1024).toFixed(r[1]==="MHA"?0:1)+" KB");svg.appendChild(rect);svg.appendChild(T(Math.min(x1-4,x0+w+6),y+18,(r[2]/1024).toFixed(r[1]==="MHA"?0:1)+" KB",{"font-size":11,"font-weight":700,"text-anchor":x0+w>x1-60?"end":"start"}));});
     var ax=lx(bl)+2,ay=y0+48+14;
     svg.appendChild(E("line",{x1:ax,y1:ay,x2:lx(bm)-2,y2:ay,stroke:"#3553ff","stroke-width":1.3,"stroke-dasharray":"3 3"}));
     svg.appendChild(T(lx(bm)-4,ay-9,"−"+(100-bl/bm*100).toFixed(1)+"%",{"text-anchor":"end","font-size":11,"font-weight":700,fill:"#3553ff"}));
+    svg.querySelectorAll("rect[data-k]").forEach(function(r){r.addEventListener("click",function(){var out=document.getElementById("f1read");out.textContent=r.getAttribute("data-k")+" 每 token "+r.getAttribute("data-v")+"；MLA 用 "+DC+" 維 latent + 64 維 RoPE。"});});
   }
   function F2(){
     var svg=document.querySelector("figure:nth-of-type(2) svg");var p=[0.26,0.20,0.16,0.13,0.08,0.06,0.04,0.02],x0=62,x1=600,y0=64,y1=190,bw=(x1-x0)/8;
@@ -90,8 +92,7 @@ svg{display:block;width:100%;height:auto;font-family:-apple-system,"Segoe UI","P
     [1,6,12].forEach(function(r){svg.appendChild(T(x0+(r-.5)*bw,y1+17,"第 "+r+" 步",{"text-anchor":"middle","font-size":10,fill:"#6b6b69"}));});
     var ex=x0+5*bw;svg.appendChild(E("line",{x1:ex,y1:y0-6,x2:ex,y2:y1+4,stroke:"#8a5a2b","stroke-width":1.4,"stroke-dasharray":"4 3"}));svg.appendChild(T(ex-4,y0-12,"停",{"text-anchor":"end","font-size":11,"font-weight":700,fill:"#8a5a2b"}));
   }
-  var h=document.getElementById("h");h.addEventListener("input",function(){document.getElementById("hOut").textContent=h.value;F1(+h.value);});
-  F1(128);F2();F3();
+  F1();F2();F3();
 })();
 </script>
 </body>
