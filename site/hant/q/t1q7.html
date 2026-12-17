@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。</p></div></details>
 
-<section class="qviz" data-kind="quant" data-q="t1q7" aria-label="互動演示：估算服務一個 70B 模型所需的 GPU 視訊記憶體:權重、KV 快取、啟用值、碎片。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t1q7" aria-label="互動演示：估算服務一個 70B 模型所需的 GPU 視訊記憶體:權重、KV 快取、啟用值、碎片。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t1q7" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改上下文，看不同精度下的權重 + KV 視訊記憶體。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

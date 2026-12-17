@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>投機解碼用一個小 draft 模型先連續猜 k 個 token，再用目標模型一次前向並行驗證，按拒絕取樣規則接受字首。它不改變輸出分佈，因為驗證階段嚴格按目標模型的機率接受/拒絕；當 draft 命中率低、draft 本身太慢或目標模型已是算力受限（大 batch）時，收益會消失甚至變負。</p></div></details>
 
-<section class="qviz" data-kind="spec" data-q="t1q3" aria-label="互動演示：什麼是投機解碼(speculative decoding)?為什麼它不會降低輸出品質?什麼情況下它沒有幫助?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t1q3" aria-label="互動演示：什麼是投機解碼(speculative decoding)?為什麼它不會降低輸出品質?什麼情況下它沒有幫助?">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t1q3" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改接受率與草稿長度，看投機解碼加速比。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

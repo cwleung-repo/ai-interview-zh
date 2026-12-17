@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>batch=1 的 decode 是純頻寬題：每 token 要把 140 GB 權重讀一遍，H100 的 3.35 TB/s 理論極限約 24 token/s，實際 15–20 token/s。算力根本不是瓶頸——這也說明為什麼量化能近乎線性提速。</p></div></details>
 
-<section class="qviz" data-kind="roofline" data-q="t1q9" aria-label="互動演示：做一下 roofline 計算:一張 H100 在 batch size 為 1 時,為一個 70B 模型每秒能產生多少 token?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t1q9" aria-label="互動演示：做一下 roofline 計算:一張 H100 在 batch size 為 1 時,為一個 70B 模型每秒能產生多少 token?">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t1q9" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 batch 與上下文，看 token/s 被頻寬還是算力卡住。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

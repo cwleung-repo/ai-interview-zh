@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>連續批處理在每一步 decode 時重新組批：誰生成完就立刻退出、新請求立刻補位，而不是等整批結束。它取代靜態批處理，因為靜態批要等最長序列、還要為 padding 浪費算力，GPU 利用率低、尾延遲差。</p></div></details>
 
-<section class="qviz" data-kind="batching" data-q="t1q1" aria-label="互動演示：什麼是連續批處理(在途批處理)?它為什麼取代了靜態批處理?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t1q1" aria-label="互動演示：什麼是連續批處理(在途批處理)?它為什麼取代了靜態批處理?">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t1q1" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 batch，看吞吐與延遲的折中。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

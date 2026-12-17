@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>RoPE 把 q、k 按位置旋轉一個角度，使內積只與相對位置有關。要超出訓練長度，位置插值把位置索引按 1/s 壓縮排訓練區間；YaRN 進一步做 NTK-aware 的基頻調整、分段縮放和注意力溫度修正，少量微調即可擴到 32k–128k。</p></div></details>
 
-<section class="qviz" data-kind="rope" data-q="t0q7" aria-label="互動演示：解釋 RoPE,以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t0q7" aria-label="互動演示：解釋 RoPE,以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t0q7" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改維度與 θ，看 RoPE 頻率的衰減。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

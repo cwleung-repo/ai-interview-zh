@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>貪婪每步取 argmax，確定但易復讀；束搜尋保留 k 條候選，適合翻譯等有唯一答案的任務，開放生成會平淡；top-k 固定截斷 k 個候選；top-p 按累積機率截斷，隨分佈形狀自適應；溫度縮放 logits 改變分佈陡峭度。</p></div></details>
 
-<section class="qviz" data-kind="sampling" data-q="t0q11" aria-label="互動演示：比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。各自在什麼情況下會失效?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t0q11" aria-label="互動演示：比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。各自在什麼情況下會失效?">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t0q11" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改溫度與 top-p，看機率質量怎樣被截斷。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

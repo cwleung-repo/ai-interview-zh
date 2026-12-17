@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>TTFT 是首 token 延迟（排队 + prefill），TPOT 是每输出 token 的平均时间，ITL 是相邻 token 间隔（用户感知的“流畅度”），吞吐是单位时间服务的 token 数。核心权衡：batch 越大吞吐越高但 TPOT/ITL 越差；chunked prefill 用 TTFT 换 ITL 平稳。</p></div></details>
 
-<section class="qviz" data-kind="serving_latency" data-q="t1q8" aria-label="交互演示：什么是 TTFT、TPOT、ITL 和吞吐?它们之间如何相互权衡?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t1q8" aria-label="交互演示：什么是 TTFT、TPOT、ITL 和吞吐?它们之间如何相互权衡?">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t1q8" class="iv-label">交互演示</h2>
