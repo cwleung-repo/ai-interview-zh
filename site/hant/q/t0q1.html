@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>KV 快取把每層每個已生成 token 的 K、V 存下來，decode 時不再重算曆史，只算新 token 的 Q。視訊記憶體隨 batch × 序列長度線性增長，是長上下文和高併發服務的第一大開銷。</p></div></details>
 
-<section class="qviz" data-kind="kv" data-q="t0q1" aria-label="互動演示：什麼是 KV 快取?在大規模場景下它對視訊記憶體有什麼影響?請推導公式。">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t0q1" aria-label="互動演示：什麼是 KV 快取?在大規模場景下它對視訊記憶體有什麼影響?請推導公式。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t0q1" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改上下文與併發，算 KV 快取吃掉的視訊記憶體。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

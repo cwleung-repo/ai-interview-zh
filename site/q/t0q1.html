@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>KV 缓存把每层每个已生成 token 的 K、V 存下来，decode 时不再重算历史，只算新 token 的 Q。显存随 batch × 序列长度线性增长，是长上下文和高并发服务的第一大开销。</p></div></details>
 
-<section class="qviz" data-kind="kv" data-q="t0q1" aria-label="交互演示：什么是 KV 缓存?在大规模场景下它对显存有什么影响?请推导公式。">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t0q1" aria-label="交互演示：什么是 KV 缓存?在大规模场景下它对显存有什么影响?请推导公式。">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t0q1" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改上下文与并发，算 KV 缓存吃掉的显存。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

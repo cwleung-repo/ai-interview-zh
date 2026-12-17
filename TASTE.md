@@ -58,3 +58,10 @@ For every question page:
 **Reporting:** this section plus per-qid rows below; preview links are handed over in chat.
 
 This file is the taste. If a proposed visual breaks one line here, it is not ready.
+
+## Calibration status
+
+| qid | bespoke figure | status |
+|---|---|---|
+| t0q0 | Q/K/V 點積 → softmax → 加權 V，含因果遮罩 | revised detailed sample; awaiting owner approval |
+| t0q1 | 每層 × 每 token 的 K/V 快取網格 | draft |
