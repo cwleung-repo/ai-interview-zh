@@ -5,6 +5,8 @@ window.QCUSTOM["t9q10"] = function (k) {
   var d = k.slider("维度 d", 64, 1024, 384, 64, function (v) { return v; });
   var kk = k.slider("top-k", 1, 8, 5, 1, function (v) { return v; });
   var nz = k.check("入库统一归一化", true);
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "切换 top-k 预设或归一化开关，看 D4 的长向量是否被压下去；上方扫描量随库规模与维度增长。";
   var DOCS = [["D1", .82, 1], ["D2", .78, 1.6], ["D3", .74, 3.2], ["D4", .69, 5.8], ["D5", .61, 1.2], ["D6", .55, 2.4], ["D7", .48, 7], ["D8", .42, 1]];
   function draw() {
     var N = Math.pow(10, ne.value), dim = d.value, K = kk.value;
@@ -15,13 +17,44 @@ window.QCUSTOM["t9q10"] = function (k) {
     }).sort(function (a, b) { return b.s - a.s; });
     var max = Math.max(scores[0].s, .01);
     var pct = Math.min(100, Math.max(3, (Math.log(ops) / Math.LN10 - 6) / (Math.log(4e10) / Math.LN10 - 6) * 100));
-    var html = '<div class="lab-bar-row"><span>暴力扫描 2·N·d</span><div class="lab-bar thin"><i class="seg-b" style="width:' + pct.toFixed(1) + '%"></i></div><span>' + ops.toExponential(1) + ' ops</span></div>';
-    html += '<div style="font:12px var(--font-mono);color:var(--ink-mute);margin:10px 0 4px">每查询对 ' + N.toLocaleString() + ' 条 × ' + dim + ' 维算相似度' + (nz.value ? '；余弦 = 归一化点积' : '；未归一化，模长大者占优') + '</div>';
-    scores.forEach(function (x, i) {
-      var w = Math.max(2, x.s / max * 100), hot = i < K;
-      html += '<div class="lab-bar-row"><span>D' + (x.i + 1) + (x.i === 3 ? '（长向量）' : '') + '</span><div class="lab-bar thin"><i class="' + (hot ? 'seg-b' : 'seg-a') + '" style="width:' + w.toFixed(1) + '%;' + (hot ? '' : 'opacity:.35;') + '"></i></div><span>' + x.s.toFixed(2) + (hot ? ' · top' : '') + '</span></div>';
+    var W = 600, H = 300, x0 = 96, x1 = 540, yTop = 76, yDocs = 132;
+    var title = "1M × 384 维：每次查询 " + ops.toExponential(1) + " 次乘加；top-" + K + " 余弦 " + scores[0].s.toFixed(2) + " → " + scores[K - 1].s.toFixed(2);
+    var svg = k.svgBox(title);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.appendChild(k.text(8, 24, "cosine = 归一化点积；暴力检索 O(N·d)" + (nz.value ? "" : "；未归一化，模长大者占优"), { "font-size": 13, "font-weight": 700, fill: "var(--ink)" }));
+    svg.appendChild(k.text(8, 42, "上方：每查询扫描量（对数）；下方：8 篇候选的余弦分数", { "font-size": 11, fill: "var(--ink-mute)" }));
+
+    var lmin = 1e6, lmax = 1e11;
+    var lx = function (v) { return x0 + (Math.log(v) - Math.log(lmin)) / (Math.log(lmax) - Math.log(lmin)) * (x1 - x0); };
+    [1e6, 1e8, 1e10].forEach(function (v) {
+      var x = lx(v);
+      svg.appendChild(k.S("line", { x1: x, y1: yTop - 8, x2: x, y2: yTop + 28, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+      svg.appendChild(k.S("line", { x1: x, y1: yTop + 28, x2: x, y2: yTop + 33, stroke: "var(--ink)", "stroke-width": 1 }));
+      svg.appendChild(k.text(x, yTop + 47, v === 1e6 ? "1M" : v === 1e8 ? "100M" : "10B", { "text-anchor": "middle", "font-size": 10, fill: "var(--ink-mute)" }));
     });
-    k.stage.innerHTML = html;
+    svg.appendChild(k.S("line", { x1: x0, y1: yTop + 28, x2: x1, y2: yTop + 28, stroke: "var(--ink)", "stroke-width": 1.2 }));
+    var ow = Math.max(2, lx(Math.min(ops, lmax)) - x0);
+    svg.appendChild(k.S("rect", { x: x0, y: yTop + 2, width: ow, height: 20, fill: "var(--blueprint)" }));
+    svg.appendChild(k.text(8, yTop + 16, "扫描量", { "font-size": 10, fill: "var(--ink)" }));
+    svg.appendChild(k.text(Math.min(x1 - 4, x0 + ow + 6), yTop + 16, ops.toExponential(1) + " ops", { "text-anchor": x0 + ow > x1 - 70 ? "end" : "start", "font-size": 10, "font-weight": 700, fill: "var(--ink)" }));
+
+    [0, 0.5, 1].forEach(function (t) {
+      var x = x0 + t * (x1 - x0);
+      svg.appendChild(k.S("line", { x1: x, y1: yDocs - 8, x2: x, y2: yDocs + 8 * 17 + 4, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+      svg.appendChild(k.text(x, yDocs + 8 * 17 + 20, t.toFixed(1), { "text-anchor": "middle", "font-size": 10, fill: "var(--ink-mute)" }));
+    });
+    scores.forEach(function (x, i) {
+      var y = yDocs + i * 17, hot = i < K;
+      svg.appendChild(k.text(8, y + 12, "D" + (x.i + 1) + (x.i === 3 ? " 长向量" : ""), { "font-size": 10, fill: "var(--ink)" }));
+      svg.appendChild(k.S("rect", { x: x0, y: y + 2, width: Math.max(2, x.s * (x1 - x0)), height: 12, fill: hot ? "var(--blueprint)" : "var(--ink-mute)", opacity: hot ? 0.9 : 0.35 }));
+      svg.appendChild(k.text(Math.min(x1 - 4, x0 + x.s * (x1 - x0) + 5), y + 12, x.s.toFixed(2), { "text-anchor": x0 + x.s * (x1 - x0) > x1 - 45 ? "end" : "start", "font-size": 9, "font-weight": hot ? 700 : 400, fill: hot ? "var(--blueprint)" : "var(--ink-mute)" }));
+    });
+    var cy = yDocs + K * 17;
+    svg.appendChild(k.S("line", { x1: x0, y1: cy, x2: x1, y2: cy, stroke: "var(--lab-brown-1)", "stroke-width": 1.3, "stroke-dasharray": "3 3" }));
+    svg.appendChild(k.text(x1 - 4, cy - 4, "top-" + K + " 截断", { "text-anchor": "end", "font-size": 10, fill: "var(--lab-brown-1)" }));
+
+    k.show(svg);
+
     k.clearStats();
     k.addStat("扫描量/查询", ops.toExponential(1) + " 次乘加");
     k.addStat("top-1", "D" + (scores[0].i + 1));
