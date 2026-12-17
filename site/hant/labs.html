@@ -41,20 +41,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </dl>
 </section>
 <p class="iv-count" style="margin:18px 0 10px">配色：1 個藍圖藍（#3553ff）+ 3 個棕（#8a5a2b / #b08968 / #5c4033）；深色模式換成對應的亮棕。</p>
-<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" aria-label="互動演示：五個互動實驗">
-<div class="qfig-source" hidden><figure class="qfig">
 
-<p class="qfig-sub">每個實驗只改一個機制，拖引數看曲線怎麼重算。</p>
-<div class="qfig-stage"><div class="dg-flow"><div class="dg-node"><b>01</b>KV 快取</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>微調視訊記憶體</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node is-accent"><b>03</b>取樣</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>Roofline</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>注意力</div></div><p class="dg-note">實驗之間不共享結論；先估算，再拖動驗證。</p></div>
-<figcaption><b>五個互動實驗。</b>五個小工具覆蓋推理、訓練和取樣；數字是估算，假設寫在每個實驗底部。</figcaption>
-</figure></div>
-<h2 class="iv-label">互動演示</h2>
-<p class="qviz-sub">點節點或拖動掃描，看五個實驗各自改的是哪條機制。</p>
-<div class="qviz-stage"></div>
-<div class="qviz-controls"></div>
-<div class="qviz-stats" role="status" aria-live="polite"></div>
-<p class="qviz-note">點節點或拖動掃描，看它在頁面地圖裡的位置。</p>
-</section>
 <h2 class="iv-label">互動實驗</h2>
 <ul class="iv-grid"><li class="iv-card" style="--group:var(--lab-blue)"><div class="iv-card-top"><span class="iv-card-count">Lab 01</span><span>互動</span></div><h3 class="iv-card-name"><a href="labs/kv.html">KV 快取計算器</a></h3><p class="iv-card-sum">拖動層數、KV 頭數、上下文與併發，看 KV 快取怎麼把視訊記憶體吃滿。</p></li><li class="iv-card" style="--group:var(--lab-brown-1)"><div class="iv-card-top"><span class="iv-card-count">Lab 02</span><span>互動</span></div><h3 class="iv-card-name"><a href="labs/finetune.html">微調視訊記憶體預算</a></h3><p class="iv-card-sum">全量 / LoRA / QLoRA 三種方案，逐項拆開權重、梯度、最佳化器與啟用。</p></li><li class="iv-card" style="--group:var(--lab-brown-2)"><div class="iv-card-top"><span class="iv-card-count">Lab 03</span><span>互動</span></div><h3 class="iv-card-name"><a href="labs/sampling.html">取樣實驗室</a></h3><p class="iv-card-sum">溫度、top-k、top-p 同時作用在 12 個候選上，即時看機率如何被截斷。</p></li><li class="iv-card" style="--group:var(--lab-brown-3)"><div class="iv-card-top"><span class="iv-card-count">Lab 04</span><span>互動</span></div><h3 class="iv-card-name"><a href="labs/roofline.html">吞吐 roofline</a></h3><p class="iv-card-sum">給定模型與頻寬，算 batch 多大時從頻寬受限轉為算力受限。</p></li><li class="iv-card" style="--group:var(--lab-blue)"><div class="iv-card-top"><span class="iv-card-count">Lab 05</span><span>互動</span></div><h3 class="iv-card-name"><a href="labs/attention.html">注意力熱力圖</a></h3><p class="iv-card-sum">9 個 token 的 Q/K，拖動 d、溫度與掩碼，看每行如何分配注意力。</p></li></ul>
 <section class="iv-group" style="--group:var(--ink)">

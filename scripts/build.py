@@ -626,7 +626,6 @@ def build_companies_index():
 <p class="iv-lede">多数公司页包含：公开报道的岗位与面试流程、按板块分组的公司专属题、以及这家公司会问到的通用题清单。</p></div>
 {stats_box()}
 </section>
-{page_probe(companies_figure(), "公司索引", "点公司索引节点或拖动扫描，看公司页的浏览路径。")}
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">搜索公司或岗位</label><input id="filterInput" type="search" placeholder="输入关键词（按 / 聚焦）" aria-label="搜索公司或岗位"></div>
 <div class="iv-search-row"><span class="iv-count" id="filterCount" role="status" aria-live="polite">{len(COMPANIES)} / {len(COMPANIES)} 家</span></div>
@@ -1001,7 +1000,7 @@ def build_labs():
         for i, (lid, title, desc) in enumerate(LABS)
     )
     body = (tpl / "index.html").read_text(encoding="utf-8").replace("{cards}", cards)
-    body = body.replace("{pageviz}", page_probe(labs_figure(), "五个交互实验", "点节点或拖动扫描，看五个实验各自改的是哪条机制。"))
+    body = body.replace("{pageviz}", "")
     (OUT / "labs.html").write_text(
         page("交互实验 · " + SITE_NAME, "四个交互实验：KV 缓存、微调显存、采样分布、吞吐 roofline。", "", body, "labs"),
         encoding="utf-8")
@@ -1031,7 +1030,6 @@ def build_search():
 <p class="iv-lede">在 {TOTAL_Q} 道题里按关键词定位：模型名、技术名词、公司名都可以。数据在浏览器本地过滤，不会上传。</p></div>
 {stats_box()}
 </section>
-{page_probe(search_figure(), "搜索路径", "点节点或拖动扫描，看关键词怎样只在本地过滤。")}
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="searchInput">搜索 {TOTAL_Q} 道题</label><input id="searchInput" type="search" placeholder="例如：KV 缓存、DPO、提示注入、字节跳动" aria-label="搜索题目"></div>
 <div class="iv-search-row"><span class="iv-count" id="searchCount" role="status" aria-live="polite">输入关键词开始</span></div>
@@ -1067,7 +1065,6 @@ def build_about():
 <header class="iv-q-head"><p class="iv-kicker">About</p><h1>关于这个站点</h1>
 <p class="iv-lede">把一份 41 家公司、{TOTAL_Q} 道题的中文面经清单，做成可以按主题和公司两边翻的速查手册。</p></header>
 
-{page_probe(about_figure(), "内容来源", "点节点或拖动扫描，看题目、原文链接和中文要点怎么分开。")}
 
 
 <section class="iv-section"><h2 class="iv-label">内容从哪来</h2>
