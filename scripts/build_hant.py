@@ -79,9 +79,19 @@ def convert_tree() -> None:
         path.write_text(text, encoding="utf-8")
 
 
+MASS_TERMS = ("機率質量", "等質量", "質量帶", "1/16 質量", "質量 1/16", "每帶質量", "質量分位")
+
 def apply_hant_fixes(text: str) -> str:
+    # Keep probability-mass wording; the generic 質量→品質 rule is for quality.
+    tokens = {}
+    for i, term in enumerate(MASS_TERMS):
+        key = "\u0000MASS%d\u0000" % i
+        tokens[key] = term
+        text = text.replace(term, key)
     for old, new in HANT_FIXES:
         text = text.replace(old, new)
+    for key, term in tokens.items():
+        text = text.replace(key, term)
     return text
 
 

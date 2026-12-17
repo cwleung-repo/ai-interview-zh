@@ -63,13 +63,13 @@ This file is the taste. If a proposed visual breaks one line here, it is not rea
 
 | qid | bespoke figure | status |
 |---|---|---|
-| t0q0 | 6×6 因果矩陣 + Q/K/V 點積 → softmax → 加權 V | 6×6, larger cells; awaiting owner approval |
-| t0q1 | 每層 × 每 token 的 K/V 快取網格 | draft; 390px clean |
-| t2q0 | 版面區塊 + 文件樹，葉子切塊 | draft; 390px clean |
-| t4q0 | 預訓練 / SFT / 偏好優化：三段資料與目標 | draft; 390px clean |
-| t4q1 | DPO 偏好對的 log-ratio 平面與 margin | draft; 390px clean |
-| t4q2 | GRPO 同組回答的優勢：分數 − 組均值 | draft; 390px clean |
-| t4q4 | NF4 16 個常態分位電平 + 凍結基座 / LoRA 旁路 | draft; 390px clean |
-| t4q5 | 全量 / LoRA / Prefix / Prompt 在層內的位置 | draft; 390px clean |
-| t8q0 | 企業 RAG：索引與查詢，ACL 在檢索前 | draft; 390px clean |
-| t8q9 | CDN → 閘道 → 推理 → SSE/WS 的請求與串流 | draft; 390px clean |
+| t0q0 | 6×6 真 softmax 矩陣 + Q·K/√d_k → softmax → 加權 V | rebuilt; 390/1280 clean; awaiting owner approval |
+| t0q1 | 每層 × 每 token 的 K/V + 320 KiB/token、10 GiB@32k | rebuilt; 390/1280 clean; awaiting owner approval |
+| t2q0 | H1→H2→4 個葉子；只有葉子切塊 | rebuilt; 390/1280 clean; awaiting owner approval |
+| t4q0 | 同一 token strip：8/8、4/8、0/8 監督 | rebuilt; 390/1280 clean; awaiting owner approval |
+| t4q1 | DPO Δ 平面：y=x−0.10 邊界與梯度權重 | rebuilt; 390/1280 clean; awaiting owner approval |
+| t4q2 | GRPO Â=(r−μ)/σ，4 對 2 錯，正負優勢分軌 | rebuilt; 390/1280 clean; awaiting owner approval |
+| t4q4 | NF4 真正 16 個等機率質量分位電平 | rebuilt; 390/1280 clean; awaiting owner approval |
+| t4q5 | 全量 / LoRA / Prefix / Prompt 的參數位置 | rebuilt; 390/1280 clean; awaiting owner approval |
+| t8q0 | 兩條管道：入庫寫 ACL；查詢先過閘門 | rebuilt; 390/1280 clean; awaiting owner approval |
+| t8q9 | 請求 / CDN 靜態支線 / SSE 回程 / WS 雙工 | rebuilt; 390/1280 clean; awaiting owner approval |
