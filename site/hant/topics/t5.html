@@ -8,9 +8,9 @@
 <meta name="description" content="評估與可觀測性：LLM-as-judge、迴歸門禁、幻覺度量、基準汙染與線上實驗。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=a712d18a7e">
-<link rel="stylesheet" href="../assets/qfig.css?v=a712d18a7e">
-<link rel="stylesheet" href="../assets/qviz.css?v=a712d18a7e">
+<link rel="stylesheet" href="../assets/site.css?v=837cc7a629">
+<link rel="stylesheet" href="../assets/qfig.css?v=837cc7a629">
+<link rel="stylesheet" href="../assets/qviz.css?v=837cc7a629">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -38,6 +38,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">10 道題</span><span class="iv-min">4 道附原文答案</span><span class="iv-min">10 道有本站要點</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">LLM-as-judge、迴歸門禁、幻覺度量、基準汙染與線上實驗。</p>
+<section class="qviz qviz-probe" data-kind="probe" aria-label="互動演示：評估與可觀測性">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="先測得出，再決定上線" preserveAspectRatio="xMidYMid meet"><title>先測得出，再決定上線</title><text x="16" y="24" font-size="16" class="ink" font-weight="700">trace 與置信區間</text><rect x="16" y="40" width="368" height="86" rx="2" class="box"/><text x="20" y="56" font-size="14" class="ink">gateway</text><rect x="112" y="48" width="80" height="12" rx="1" class="accent"/><text x="20" y="76" font-size="14" class="ink">retrieve</text><rect x="150" y="68" width="90" height="12" rx="1" class="accent"/><text x="20" y="96" font-size="14" class="ink">model</text><rect x="230" y="88" width="100" height="12" rx="1" class="brown"/><text x="20" y="116" font-size="14" class="ink">tool</text><rect x="300" y="108" width="78" height="12" rx="1" class="accent"/><text x="16" y="138" font-size="14" class="mute">成本也按 span 記</text><text x="16" y="160" font-size="14" class="ink">迴歸門禁：看區間，不看單點</text><line x1="36" y1="220" x2="364" y2="220" class="line"/><text x="330" y="244" font-size="14" class="mute">分數</text><rect x="300" y="156" width="2" height="66" rx="0" class="red"/><text x="304" y="154" font-size="14" class="red">上線線</text><rect x="192" y="184" width="56" height="3" rx="1" class="accent"/><line x1="192" y1="179" x2="192" y2="189" class="line"/><line x1="248" y1="179" x2="248" y2="189" class="line"/><rect x="221" y="206" width="48" height="3" rx="1" class="accent"/><line x1="221" y1="201" x2="221" y2="211" class="line"/><line x1="269" y1="201" x2="269" y2="211" class="line"/><circle cx="220" cy="185" r="3" class="brown"/><circle cx="245" cy="209" r="3" class="brown"/><text x="188" y="178" font-size="14" class="ink">改動 A</text><text x="214" y="202" font-size="14" class="ink">改動 B</text><text x="16" y="248" font-size="14" class="mute">兩段 CI 重疊 → 差異不顯著</text></svg></div>
+<figcaption><b>先測得出，再決定上線。</b>可觀測性靠 trace 把一次請求拆成 span，成本、token 與延遲都掛在 span 上；評估則要給分數配置信區間，兩段區間重疊時不能宣佈改動更好。judge 先與人工對齊，門禁才有意義，單點分數不是結論。</figcaption>
+</figure></div>
+<h2 class="iv-label">互動演示</h2>
+<p class="qviz-sub">LLM-as-judge、迴歸門禁、幻覺度量、基準汙染與線上實驗。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">掃描的是這個主題的結論圖，不是新結論。</p>
+</section>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
 <div class="iv-toolbar">
@@ -143,7 +156,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=a712d18a7e" defer></script>
-<script src="../assets/qviz.js?v=a712d18a7e" defer></script>
+<script src="../assets/site.js?v=837cc7a629" defer></script>
+<script src="../assets/qviz.js?v=837cc7a629" defer></script>
 </body>
 </html>

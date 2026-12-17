@@ -8,9 +8,9 @@
 <meta name="description" content="LLM 内部机制与架构：注意力、KV 缓存、位置编码、MoE、缩放定律——所有后续问题的地基。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=a712d18a7e">
-<link rel="stylesheet" href="../assets/qfig.css?v=a712d18a7e">
-<link rel="stylesheet" href="../assets/qviz.css?v=a712d18a7e">
+<link rel="stylesheet" href="../assets/site.css?v=837cc7a629">
+<link rel="stylesheet" href="../assets/qfig.css?v=837cc7a629">
+<link rel="stylesheet" href="../assets/qviz.css?v=837cc7a629">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -38,6 +38,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">16 道题</span><span class="iv-min">15 道附原文答案</span><span class="iv-min">16 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">注意力、KV 缓存、位置编码、MoE、缩放定律——所有后续问题的地基。</p>
+<section class="qviz qviz-probe" data-kind="probe" aria-label="交互演示：LLM 内部机制与架构">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="一个 decoder block 的地基" preserveAspectRatio="xMidYMid meet"><title>一个 decoder block 的地基</title><text x="16" y="24" font-size="16" class="ink" font-weight="700">decoder block · N 层</text><rect x="104" y="32" width="192" height="192" rx="2" class="box"/><line x1="196" y1="216" x2="280" y2="216" class="line"/><line x1="280" y1="216" x2="280" y2="56" class="line"/><line x1="280" y1="142" x2="202" y2="142" class="line"/><line x1="280" y1="56" x2="202" y2="56" class="line"/><polygon points="202,142 207.0,139.2 207.0,144.8" class="ink"/><polygon points="202,56 207.0,53.2 207.0,58.8" class="ink"/><line x1="196" y1="250" x2="196" y2="224" class="line"/><polygon points="196,224 198.8,229.0 193.2,229.0" class="ink"/><line x1="196" y1="216" x2="196" y2="214" class="line"/><polygon points="196,214 198.8,219.0 193.2,219.0" class="ink"/><rect x="136" y="196" width="120" height="18" rx="2" class="box"/><text x="144" y="210" font-size="14" class="ink">RMSNorm</text><line x1="196" y1="196" x2="196" y2="184" class="line"/><polygon points="196,184 198.8,189.0 193.2,189.0" class="ink"/><rect x="136" y="152" width="120" height="32" rx="2" class="box"/><rect x="136" y="152" width="120" height="4" rx="0" class="accent"/><text x="144" y="172" font-size="14" class="ink">MHA + RoPE</text><line x1="196" y1="152" x2="196" y2="148" class="line"/><polygon points="196,148 198.8,153.0 193.2,153.0" class="ink"/><circle cx="196" cy="142" r="6" class="box"/><line x1="192" y1="142" x2="200" y2="142" class="line"/><line x1="196" y1="138" x2="196" y2="146" class="line"/><line x1="196" y1="136" x2="196" y2="126" class="line"/><polygon points="196,126 198.8,131.0 193.2,131.0" class="ink"/><rect x="136" y="108" width="120" height="18" rx="2" class="box"/><text x="144" y="122" font-size="14" class="ink">RMSNorm</text><line x1="196" y1="108" x2="196" y2="98" class="line"/><polygon points="196,98 198.8,103.0 193.2,103.0" class="ink"/><rect x="136" y="64" width="120" height="34" rx="2" class="box"/><rect x="136" y="64" width="120" height="4" rx="0" class="brown"/><text x="144" y="86" font-size="14" class="ink">SwiGLU MLP</text><line x1="196" y1="64" x2="196" y2="62" class="line"/><polygon points="196,62 198.8,67.0 193.2,67.0" class="ink"/><circle cx="196" cy="56" r="6" class="box"/><line x1="192" y1="56" x2="200" y2="56" class="line"/><line x1="196" y1="52" x2="196" y2="60" class="line"/><line x1="196" y1="50" x2="196" y2="18" class="line"/><polygon points="196,18 198.8,23.0 193.2,23.0" class="ink"/><text x="16" y="50" font-size="16" class="ink">N×</text><text x="16" y="72" font-size="14" class="mute">堆叠</text><text x="16" y="124" font-size="14" class="mute">pre-norm</text><text x="16" y="146" font-size="14" class="mute">先归一化</text><text x="16" y="196" font-size="14" class="mute">残差</text><text x="16" y="218" font-size="14" class="mute">直通</text><text x="304" y="172" font-size="14" class="mute">K/V 缓存</text><text x="304" y="92" font-size="14" class="mute">MoE</text><text x="304" y="114" font-size="14" class="mute">换 MLP</text><text x="210" y="18" font-size="14" class="ink">→ 词表 logits</text><text x="212" y="244" font-size="14" class="ink">token + 位置</text></svg></div>
+<figcaption><b>一个 decoder block 的地基。</b>所有题都落在这个重复 N 次的 block 里：pre-norm 的 RMSNorm、带 RoPE 的多头注意力（推理时配 KV 缓存）、SwiGLU MLP，两条残差让梯度直通；MoE 只是把 MLP 换成路由专家，缩放定律决定堆多深多宽。</figcaption>
+</figure></div>
+<h2 class="iv-label">交互演示</h2>
+<p class="qviz-sub">注意力、KV 缓存、位置编码、MoE、缩放定律——所有后续问题的地基。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">扫描的是这个主题的结论图，不是新结论。</p>
+</section>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">
@@ -199,7 +212,7 @@ Swish(z) = z · sigmoid(βz)</code></pre><p class="q-src">原文答案：<a href
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=a712d18a7e" defer></script>
-<script src="../assets/qviz.js?v=a712d18a7e" defer></script>
+<script src="../assets/site.js?v=837cc7a629" defer></script>
+<script src="../assets/qviz.js?v=837cc7a629" defer></script>
 </body>
 </html>

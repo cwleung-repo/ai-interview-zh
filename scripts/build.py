@@ -14,7 +14,7 @@ import json
 import re
 from datetime import date
 from pathlib import Path
-from viz_figs import figure, company_figure
+from viz_figs import figure, company_figure, index_figure, companies_figure, about_figure, search_figure, labs_figure, topic_figure
 from qviz_map import viz_kind, VIZ_SUB
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -554,6 +554,7 @@ def build_index():
 {stats_box()}
 </section>
 
+{page_probe(index_figure(), "题库地图", "点主题节点或拖动扫描，看 10 个主题在题库地图里的位置。")}
 
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">搜索公司 / 岗位 / 主题</label><input id="filterInput" type="search" placeholder="输入关键词（按 / 聚焦）" aria-label="搜索公司、岗位或主题"></div>
@@ -627,6 +628,7 @@ def build_companies_index():
 <p class="iv-lede">多数公司页包含：公开报道的岗位与面试流程、按板块分组的公司专属题、以及这家公司会问到的通用题清单。</p></div>
 {stats_box()}
 </section>
+{page_probe(companies_figure(), "公司索引", "点公司索引节点或拖动扫描，看公司页的浏览路径。")}
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">搜索公司或岗位</label><input id="filterInput" type="search" placeholder="输入关键词（按 / 聚焦）" aria-label="搜索公司或岗位"></div>
 <div class="iv-search-row"><span class="iv-count" id="filterCount" role="status" aria-live="polite">{len(COMPANIES)} / {len(COMPANIES)} 家</span></div>
@@ -662,6 +664,7 @@ def build_topic(t: dict):
 <p class="iv-meta"><span class="iv-kind">{len(t['questions'])} 道题</span><span class="iv-min">{sum(1 for q in t['questions'] if q.answers)} 道附原文答案</span><span class="iv-min">{sum(1 for q in t['questions'] if q.know)} 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">{esc(t['desc'])}</p>
+{topic_probe(t)}
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">
@@ -721,6 +724,32 @@ def company_probe(c: dict, root: str = "../") -> str:
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
 <p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>"""
+
+
+def page_probe(source: str, label: str, sub: str) -> str:
+    source = source.replace('<h2 class="iv-label">图示</h2>', '', 1)
+    return f"""<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" aria-label="交互演示：{esc(label)}">
+<div class="qfig-source" hidden>{source}</div>
+<h2 class="iv-label">交互演示</h2>
+<p class="qviz-sub">{esc(sub)}</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">点节点或拖动扫描，看它在页面地图里的位置。</p>
+</section>"""
+
+
+def topic_probe(t: dict) -> str:
+    source = topic_figure(t["id"]).replace('<h2 class="iv-label">图示</h2>', '', 1)
+    return f"""<section class="qviz qviz-probe" data-kind="probe" aria-label="交互演示：{esc(t['name'])}">
+<div class="qfig-source" hidden>{source}</div>
+<h2 class="iv-label">交互演示</h2>
+<p class="qviz-sub">{esc(t['desc'])}</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">扫描的是这个主题的结论图，不是新结论。</p>
 </section>"""
 
 
@@ -975,6 +1004,7 @@ def build_labs():
         for i, (lid, title, desc) in enumerate(LABS)
     )
     body = (tpl / "index.html").read_text(encoding="utf-8").replace("{cards}", cards)
+    body = body.replace("{pageviz}", page_probe(labs_figure(), "五个交互实验", "点节点或拖动扫描，看五个实验各自改的是哪条机制。"))
     (OUT / "labs.html").write_text(
         page("交互实验 · " + SITE_NAME, "四个交互实验：KV 缓存、微调显存、采样分布、吞吐 roofline。", "", body, "labs"),
         encoding="utf-8")
@@ -1004,6 +1034,7 @@ def build_search():
 <p class="iv-lede">在 {TOTAL_Q} 道题里按关键词定位：模型名、技术名词、公司名都可以。数据在浏览器本地过滤，不会上传。</p></div>
 {stats_box()}
 </section>
+{page_probe(search_figure(), "搜索路径", "点节点或拖动扫描，看关键词怎样只在本地过滤。")}
 <div class="iv-controls">
 <div class="iv-search"><label class="iv-search-label" for="searchInput">搜索 {TOTAL_Q} 道题</label><input id="searchInput" type="search" placeholder="例如：KV 缓存、DPO、提示注入、字节跳动" aria-label="搜索题目"></div>
 <div class="iv-search-row"><span class="iv-count" id="searchCount" role="status" aria-live="polite">输入关键词开始</span></div>
@@ -1038,6 +1069,8 @@ def build_about():
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="index.html">目录</a></li><li aria-current="page">关于</li></ol></nav>
 <header class="iv-q-head"><p class="iv-kicker">About</p><h1>关于这个站点</h1>
 <p class="iv-lede">把一份 41 家公司、{TOTAL_Q} 道题的中文面经清单，做成可以按主题和公司两边翻的速查手册。</p></header>
+
+{page_probe(about_figure(), "内容来源", "点节点或拖动扫描，看题目、原文链接和中文要点怎么分开。")}
 
 
 <section class="iv-section"><h2 class="iv-label">内容从哪来</h2>

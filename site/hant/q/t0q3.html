@@ -8,9 +8,9 @@
 <meta name="description" content="什麼是多頭潛在注意力(MLA)？DeepSeek 為什麼要引入它？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=a712d18a7e">
-<link rel="stylesheet" href="../assets/qfig.css?v=a712d18a7e">
-<link rel="stylesheet" href="../assets/qviz.css?v=a712d18a7e">
+<link rel="stylesheet" href="../assets/site.css?v=837cc7a629">
+<link rel="stylesheet" href="../assets/qfig.css?v=837cc7a629">
+<link rel="stylesheet" href="../assets/qviz.css?v=837cc7a629">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是多頭潛在注意力(MLA)？DeepSeek 為什麼要引入它？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是多頭潛在注意力(MLA)？DeepSeek 為什麼要引入它？", "acceptedAnswer": {"@type": "Answer", "text": "MLA 不快取完整 K/V，而是把每個 token 的 K/V 聯合壓縮成一個低秩隱向量（DeepSeek-V2 為 512 維）連同一個小型解耦 RoPE key 一起快取。相對 MHA 把 KV 快取壓掉約 98%，相比 DeepSeek 67B（GQA）少 93.3%，品質反而略好，代價是實現複雜。"}}]}</script></head>
@@ -105,7 +105,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=a712d18a7e" defer></script>
-<script src="../assets/qviz.js?v=a712d18a7e" defer></script>
+<script src="../assets/site.js?v=837cc7a629" defer></script>
+<script src="../assets/qviz.js?v=837cc7a629" defer></script>
 </body>
 </html>

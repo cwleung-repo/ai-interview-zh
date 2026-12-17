@@ -8,9 +8,9 @@
 <meta name="description" content="编码与数据结构：手写注意力、KV 缓存、采样、LRU、限流器、SSE 解析。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=a712d18a7e">
-<link rel="stylesheet" href="../assets/qfig.css?v=a712d18a7e">
-<link rel="stylesheet" href="../assets/qviz.css?v=a712d18a7e">
+<link rel="stylesheet" href="../assets/site.css?v=837cc7a629">
+<link rel="stylesheet" href="../assets/qfig.css?v=837cc7a629">
+<link rel="stylesheet" href="../assets/qviz.css?v=837cc7a629">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -38,6 +38,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">12 道题</span><span class="iv-min">9 道附原文答案</span><span class="iv-min">12 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">手写注意力、KV 缓存、采样、LRU、限流器、SSE 解析。</p>
+<section class="qviz qviz-probe" data-kind="probe" aria-label="交互演示：编码与数据结构">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="先画状态，再写代码" preserveAspectRatio="xMidYMid meet"><title>先画状态，再写代码</title><text x="16" y="24" font-size="16" class="ink" font-weight="700">实现题的四层答案</text><rect x="16" y="38" width="368" height="44" rx="2" class="box"/><rect x="16" y="38" width="4" height="44" rx="0" class="accent"/><text x="28" y="64" font-size="15" class="ink">形状</text><text x="102" y="60" font-size="14" class="ink">[B,H,T,d] · KV · buf</text><text x="102" y="80" font-size="14" class="mute">不要把 shape 当长度</text><rect x="16" y="92" width="368" height="44" rx="2" class="box"/><rect x="16" y="92" width="4" height="44" rx="0" class="brown"/><text x="28" y="118" font-size="15" class="ink">状态</text><text x="102" y="114" font-size="14" class="ink">length · 头尾哨兵 · tokens/last_ts</text><text x="102" y="134" font-size="14" class="mute">不靠张量形状推位置</text><rect x="16" y="146" width="368" height="44" rx="2" class="box"/><rect x="16" y="146" width="4" height="44" rx="0" class="accent"/><text x="28" y="172" font-size="15" class="ink">复杂度</text><text x="102" y="188" font-size="14" class="mute">先画状态再写码</text><rect x="16" y="200" width="368" height="44" rx="2" class="box"/><rect x="16" y="200" width="4" height="44" rx="0" class="brown"/><text x="28" y="226" font-size="15" class="ink">边界</text><text x="102" y="242" font-size="14" class="mute">单元测试打半包与混用换行</text></svg></div>
+<figcaption><b>先画状态，再写代码。</b>实现题的回答分四层：先对齐输入输出的形状，再定状态与不变量（length 指针、哨兵、tokens/last_ts），然后才是操作与复杂度（O(1) get/put、O(T²d) 注意力、O(Nd) 暴力扫描），最后逐条过边界（全 mask 行、半包、cap=0、超长句）。</figcaption>
+</figure></div>
+<h2 class="iv-label">交互演示</h2>
+<p class="qviz-sub">手写注意力、KV 缓存、采样、LRU、限流器、SSE 解析。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">扫描的是这个主题的结论图，不是新结论。</p>
+</section>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">
@@ -252,7 +265,7 @@ return fallback(&#x27;step budget exhausted&#x27;)</code></pre><p class="q-src">
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=a712d18a7e" defer></script>
-<script src="../assets/qviz.js?v=a712d18a7e" defer></script>
+<script src="../assets/site.js?v=837cc7a629" defer></script>
+<script src="../assets/qviz.js?v=837cc7a629" defer></script>
 </body>
 </html>

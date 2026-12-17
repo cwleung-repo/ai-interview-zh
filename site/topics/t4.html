@@ -8,9 +8,9 @@
 <meta name="description" content="微调后训练与对齐：RLHF、DPO、GRPO、LoRA/QLoRA、灾难性遗忘与蒸馏。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=a712d18a7e">
-<link rel="stylesheet" href="../assets/qfig.css?v=a712d18a7e">
-<link rel="stylesheet" href="../assets/qviz.css?v=a712d18a7e">
+<link rel="stylesheet" href="../assets/site.css?v=837cc7a629">
+<link rel="stylesheet" href="../assets/qfig.css?v=837cc7a629">
+<link rel="stylesheet" href="../assets/qviz.css?v=837cc7a629">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -38,6 +38,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">12 道题</span><span class="iv-min">11 道附原文答案</span><span class="iv-min">12 道有本站要点</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">RLHF、DPO、GRPO、LoRA/QLoRA、灾难性遗忘与蒸馏。</p>
+<section class="qviz qviz-probe" data-kind="probe" aria-label="交互演示：微调后训练与对齐">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">结论图</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="三阶后训练，一根 KL 绳" preserveAspectRatio="xMidYMid meet"><title>三阶后训练，一根 KL 绳</title><text x="16" y="24" font-size="16" class="ink" font-weight="700">从会说话到会取舍</text><rect x="16" y="186" width="130" height="38" rx="2" class="box"/><text x="24" y="210" font-size="14" class="ink">预训练：学知识</text><rect x="76" y="136" width="130" height="38" rx="2" class="box"/><text x="84" y="160" font-size="14" class="ink">SFT：学格式</text><rect x="136" y="86" width="144" height="38" rx="2" class="box"/><text x="144" y="110" font-size="14" class="ink">偏好优化：学取舍</text><circle cx="330" cy="150" r="40" class="dash"/><circle cx="330" cy="150" r="4" class="brown"/><text x="318" y="174" font-size="14" class="mute">π_ref</text><circle cx="359" cy="122" r="5" class="brown"/><text x="366" y="116" font-size="14" class="ink">π</text><line x1="330" y1="150" x2="359" y2="122" class="dash"/><text x="342" y="142" font-size="14" class="mute">KL</text><text x="286" y="212" font-size="14" class="mute">KL 拴住策略</text><rect x="292" y="64" width="92" height="28" rx="2" class="box"/><text x="300" y="84" font-size="14" class="ink">奖励信号</text><line x1="338" y1="92" x2="356" y2="114" class="dash"/><polygon points="356,114 351.8,112.3 355.2,109.5" class="ink"/><rect x="16" y="238" width="94" height="20" rx="2" class="box"/><text x="24" y="252" font-size="14" class="ink">RLHF</text><rect x="118" y="238" width="76" height="20" rx="2" class="box"/><text x="126" y="252" font-size="14" class="ink">DPO</text><rect x="202" y="238" width="80" height="20" rx="2" class="box"/><text x="210" y="252" font-size="14" class="ink">GRPO</text><rect x="290" y="238" width="94" height="20" rx="2" class="box"/><text x="298" y="252" font-size="14" class="ink">LoRA</text></svg></div>
+<figcaption><b>三阶后训练，一根 KL 绳。</b>预训练学知识与语言，SFT 学指令格式，偏好优化才学取舍；奖励信号推着策略走，KL 惩罚把它拴在参考模型附近，防止为了刷奖励把分布带偏。DPO/GRPO 换的是这段优化的算法，不是前三阶的目的。</figcaption>
+</figure></div>
+<h2 class="iv-label">交互演示</h2>
+<p class="qviz-sub">RLHF、DPO、GRPO、LoRA/QLoRA、灾难性遗忘与蒸馏。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">扫描的是这个主题的结论图，不是新结论。</p>
+</section>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主题内搜索题目</label><input id="filterInput" type="search" placeholder="输入关键词" aria-label="在本主题内搜索题目"></div>
 <div class="iv-toolbar">
@@ -163,7 +176,7 @@ LoRA: 14 GB + 适配器(&lt;0.2 GB) + 激活</code></pre></div></details>
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=a712d18a7e" defer></script>
-<script src="../assets/qviz.js?v=a712d18a7e" defer></script>
+<script src="../assets/site.js?v=837cc7a629" defer></script>
+<script src="../assets/qviz.js?v=837cc7a629" defer></script>
 </body>
 </html>

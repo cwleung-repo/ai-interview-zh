@@ -317,3 +317,19 @@ def companies_figure() -> str:
                  _flow(["公司", "类别", "板块", "专属题", "公司页"], accent=1,
                        note="类别不是公司内部组织；它只是本索引的浏览路径。"),
                  "先选公司，再进公司页；不要从公司名推断团队或面试轮次。")
+
+
+def topic_figure(tid: str) -> str:
+    """One static SVG per topic, reused as the interactive probe source."""
+    fig = _custom_figure(f"topic-{tid}")
+    if fig:
+        return fig
+    return _wrap("主题地图", "这个主题的题按依赖顺序排。",
+                 _flow(["概念", "机制", "取舍", "失败模式"], accent=1), "")
+
+
+def labs_figure() -> str:
+    return _wrap("五个交互实验", "每个实验只改一个机制，拖参数看曲线怎么重算。",
+                 _flow(["KV 缓存", "微调显存", "采样", "Roofline", "注意力"], accent=2,
+                       note="实验之间不共享结论；先估算，再拖动验证。"),
+                 "五个小工具覆盖推理、训练和采样；数字是估算，假设写在每个实验底部。")

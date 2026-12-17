@@ -921,7 +921,7 @@
 
   /* ------------------------------------------------------------- probe HTML */
   function probeHtml() {
-    var box = document.querySelector(".iv-category .qfig .qfig-stage");
+    var box = document.querySelector(".qfig .qfig-stage");
     if (!box) { note.textContent = "沒有可掃描的板塊圖。"; return; }
     var capNode = document.querySelector(".iv-category .qfig figcaption");
     var capText = capNode ? capNode.textContent.trim() : "";

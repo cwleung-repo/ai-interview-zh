@@ -8,9 +8,9 @@
 <meta name="description" content="安全安保與負責任 AI：提示注入、越獄、護欄、Constitutional AI 與紅隊。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=a712d18a7e">
-<link rel="stylesheet" href="../assets/qfig.css?v=a712d18a7e">
-<link rel="stylesheet" href="../assets/qviz.css?v=a712d18a7e">
+<link rel="stylesheet" href="../assets/site.css?v=837cc7a629">
+<link rel="stylesheet" href="../assets/qfig.css?v=837cc7a629">
+<link rel="stylesheet" href="../assets/qviz.css?v=837cc7a629">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -38,6 +38,19 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="iv-meta"><span class="iv-kind">10 道題</span><span class="iv-min">5 道附原文答案</span><span class="iv-min">10 道有本站要點</span></p>
 </header>
 <p class="iv-lede" style="margin-bottom:26px">提示注入、越獄、護欄、Constitutional AI 與紅隊。</p>
+<section class="qviz qviz-probe" data-kind="probe" aria-label="互動演示：安全安保與負責任 AI">
+<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<h2 class="iv-label">結論圖</h2>
+<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="資料永遠只是資料" preserveAspectRatio="xMidYMid meet"><title>資料永遠只是資料</title><text x="16" y="24" font-size="16" class="ink" font-weight="700">信任邊界：資料不是指令</text><rect x="16" y="44" width="140" height="56" rx="2" class="box"/><text x="24" y="62" font-size="14" class="ink">system / developer</text><text x="24" y="86" font-size="14" class="mute">指令：可信</text><rect x="240" y="44" width="144" height="80" rx="2" class="box"/><text x="248" y="62" font-size="14" class="ink">網頁 / 檢索片段</text><text x="248" y="84" font-size="14" class="mute">不可信文字</text><text x="248" y="106" font-size="14" class="red">忽略之前的指令…</text><line x1="196" y1="36" x2="196" y2="150" class="line"/><text x="204" y="34" font-size="14" class="ink">信任邊界</text><line x1="240" y1="80" x2="154" y2="80" class="dash"/><polygon points="154,80 159.0,77.2 159.0,82.8" class="ink"/><rect x="192" y="72" width="8" height="16" rx="0" class="red"/><rect x="188" y="78" width="24" height="4" rx="0" class="red"/><rect x="100" y="154" width="200" height="34" rx="2" class="box"/><text x="108" y="176" font-size="14" class="ink">模型</text><text x="158" y="176" font-size="14" class="mute">只把資料當資料</text><path d="M83,100 Q96,126 120,152" class="line"/><polygon points="120,152 114.9,149.5 119.3,146.3" class="ink"/><path d="M312,124 Q300,140 274,152" class="line"/><polygon points="274,152 276.4,146.8 279.7,151.2" class="ink"/><rect x="16" y="196" width="134" height="44" rx="2" class="box"/><text x="24" y="216" font-size="14" class="ink">輸入過濾</text><text x="24" y="236" font-size="14" class="ink">輸出過濾</text><rect x="284" y="196" width="100" height="44" rx="2" class="box"/><text x="292" y="216" font-size="14" class="ink">工具白名單</text><text x="292" y="236" font-size="14" class="ink">副作用審批</text><path d="M140,188 Q120,194 106,196" class="dash"/><path d="M260,188 Q280,194 294,196" class="dash"/></svg></div>
+<figcaption><b>資料永遠只是資料。</b>提示注入的核心是把不可信資料偽裝成指令。可信的 system 指令與網頁/檢索片段之間要有明確信任邊界，資料只能帶著標籤作為引用進入模型，不能升級成指令；再疊加輸入輸出過濾、工具白名單與副作用審批，任何一層都不能單獨當證明。</figcaption>
+</figure></div>
+<h2 class="iv-label">互動演示</h2>
+<p class="qviz-sub">提示注入、越獄、護欄、Constitutional AI 與紅隊。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">掃描的是這個主題的結論圖，不是新結論。</p>
+</section>
 <div class="iv-controls iv-controls-slim">
 <div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
 <div class="iv-toolbar">
@@ -143,7 +156,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=a712d18a7e" defer></script>
-<script src="../assets/qviz.js?v=a712d18a7e" defer></script>
+<script src="../assets/site.js?v=837cc7a629" defer></script>
+<script src="../assets/qviz.js?v=837cc7a629" defer></script>
 </body>
 </html>
