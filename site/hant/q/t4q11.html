@@ -8,9 +8,9 @@
 <meta name="description" content="什麼是蒸餾？如何用大模型構建一個強的小模型？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是蒸餾？如何用大模型構建一個強的小模型？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是蒸餾？如何用大模型構建一個強的小模型？", "acceptedAnswer": {"@type": "Answer", "text": "蒸餾是讓小模型（學生）模仿大模型（教師）的輸出分佈或推理軌跡：logit 蒸餾用 KL 對齊軟標籤，序列蒸餾用教師生成的答案做 SFT，推理蒸餾用教師的思維鏈。關鍵在資料品質與覆蓋，而不是單純堆量。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t4)">
+<article class="iv-article iv-question" style="--group:var(--t4)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,27 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>蒸餾是讓小模型（學生）模仿大模型（教師）的輸出分佈或推理軌跡：logit 蒸餾用 KL 對齊軟標籤，序列蒸餾用教師生成的答案做 SFT，推理蒸餾用教師的思維鏈。關鍵在資料品質與覆蓋，而不是單純堆量。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t4q11" aria-label="互動演示：什麼是蒸餾?如何用大模型構建一個強的小模型?">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t4q11" aria-label="互動演示：什麼是蒸餾?如何用大模型構建一個強的小模型?">
 
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="教師的三份材料：軟標籤直方圖、解題過程、答案；軟標籤直連學生，黑盒只放過程與答案兩路"><title>軟標籤最貴，答案最便宜</title><defs><marker id="t4q11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="ink" d="M0 0L10 5L0 10Z"/></marker></defs>
-<text x="14" y="24" class="ink" font-size="16" font-weight="700">軟標籤最貴，答案最便宜</text>
-<text x="14" y="56" class="mute" font-size="14">教師</text><text x="250" y="56" class="mute" font-size="14">學生筆記</text>
-<rect x="14" y="64" width="130" height="48" class="box"/><text x="22" y="88" class="mute" font-size="14">軟標籤</text><rect x="22" y="94" width="30" height="10" class="accent"/><rect x="58" y="94" width="22" height="10" class="ink"/><rect x="86" y="94" width="14" height="10" class="ink"/>
-<rect x="14" y="118" width="130" height="48" class="box"/><text x="22" y="142" class="mute" font-size="14">解題過程</text><line x1="22" y1="152" x2="132" y2="152" class="line"/>
-<rect x="14" y="172" width="130" height="48" class="box"/><text x="22" y="196" class="mute" font-size="14">答案</text><rect x="110" y="186" width="24" height="18" class="dash"/>
-<rect x="250" y="64" width="130" height="156" class="box"/>
-<rect x="258" y="72" width="114" height="32" class="dash"/><rect x="258" y="126" width="114" height="32" class="dash"/><rect x="258" y="180" width="114" height="32" class="dash"/>
-<rect x="166" y="112" width="56" height="112" class="brown"/><text x="194" y="106" class="mute" font-size="14" text-anchor="middle">黑盒 API</text>
-<line x1="144" y1="88" x2="244" y2="88" class="line" marker-end="url(#t4q11a)"/><text x="150" y="80" class="mute" font-size="14">不經黑盒</text>
-<line x1="144" y1="142" x2="162" y2="142" class="line" marker-end="url(#t4q11a)"/><line x1="226" y1="142" x2="246" y2="142" class="line" marker-end="url(#t4q11a)"/>
-<line x1="144" y1="196" x2="162" y2="196" class="line" marker-end="url(#t4q11a)"/><line x1="226" y1="196" x2="246" y2="196" class="line" marker-end="url(#t4q11a)"/>
-</svg></div>
-<figcaption><b>蒸餾的三條通道。</b>logit 蒸餾對齊教師完整分佈、資訊最多，推理蒸餾學思維鏈，序列蒸餾只學答案；黑盒 API 只能做後兩種，資料覆蓋與正確性比數量更重要。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t4q11" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -118,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

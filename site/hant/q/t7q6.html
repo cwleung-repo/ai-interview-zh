@@ -8,9 +8,9 @@
 <meta name="description" content="在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？", "acceptedAnswer": {"@type": "Answer", "text": "語碼轉換和口音的主要問題是訓練資料覆蓋不足與發音詞典缺失。做法：混合語言語料 + 語言邊界標註、用多語言模型共享子詞、為口音做資料增強與微調、在解碼時允許雙語詞表，並針對口音做分層評估而不是隻看平均 WER。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t7)">
+<article class="iv-article iv-question" style="--group:var(--t7)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,15 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>語碼轉換和口音的主要問題是訓練資料覆蓋不足與發音詞典缺失。做法：混合語言語料 + 語言邊界標註、用多語言模型共享子詞、為口音做資料增強與微調、在解碼時允許雙語詞表，並針對口音做分層評估而不是隻看平均 WER。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t7q6" aria-label="互動演示：在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音?">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t7q6" aria-label="互動演示：在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音?">
 
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="語碼轉換與口音：中英混合句中英文詞按單語發音硬讀，用雙語候選解碼與領域詞加權修復；下方按口音與語言對分桶，口音 B 為最差桶"><title>語碼轉換與口音：覆蓋決定上限</title><text x="16" y="24" class="ink" font-size="16" text-anchor="start" font-weight="600">切換點落在專名、數字與術語上</text><rect x="16" y="40" width="44" height="34" rx="3" class="box"/><text x="38.0" y="62" class="ink" font-size="14" text-anchor="middle">明天</text><rect x="64" y="40" width="76" height="34" rx="3" class="accent" opacity="0.22"/><text x="102.0" y="62" class="ink" font-size="14" text-anchor="middle" font-weight="600">review</text><rect x="144" y="40" width="44" height="34" rx="3" class="box"/><text x="166.0" y="62" class="ink" font-size="14" text-anchor="middle">這個</text><rect x="192" y="40" width="44" height="34" rx="3" class="accent" opacity="0.22"/><text x="214.0" y="62" class="ink" font-size="14" text-anchor="middle" font-weight="600">PR</text><line x1="60" y1="30" x2="60" y2="88" class="dash"/><text x="64" y="98" class="mute" font-size="14" text-anchor="start">語言邊界</text><rect x="16" y="108" width="116" height="30" rx="3" class="box"/><text x="74" y="127" class="ink" font-size="14" text-anchor="middle">雙語候選解碼</text><rect x="140" y="108" width="116" height="30" rx="3" class="box"/><rect x="140" y="108" width="4" height="30" rx="0" class="accent"/><text x="198" y="127" class="ink" font-size="14" text-anchor="middle">領域詞加權</text><rect x="264" y="108" width="116" height="30" rx="3" class="box"/><text x="322" y="127" class="ink" font-size="14" text-anchor="middle">真實口音微調</text><text x="16" y="161" class="ink" font-size="14" text-anchor="start">普通話</text><rect x="96" y="152" width="220" height="9" rx="3" class="accent"/><line x1="316" y1="148" x2="316" y2="165" class="dash"/><text x="16" y="179" class="ink" font-size="14" text-anchor="start">口音 A</text><rect x="96" y="170" width="190" height="9" rx="3" class="accent"/><line x1="286" y1="166" x2="286" y2="183" class="dash"/><text x="16" y="197" class="red" font-size="14" text-anchor="start">口音 B</text><rect x="96" y="188" width="110" height="9" rx="3" class="red"/><line x1="206" y1="184" x2="206" y2="201" class="dash"/><text x="16" y="215" class="ink" font-size="14" text-anchor="start">混合語</text><rect x="96" y="206" width="150" height="9" rx="3" class="accent"/><line x1="246" y1="202" x2="246" y2="219" class="dash"/></svg></div>
-<figcaption><b>語碼轉換與口音：覆蓋決定上限。</b>混合語料、語言邊界標註與雙語詞表讓切換點不被硬讀；口音要靠真實資料微調或輕量介面卡，並按口音與語言對分桶看最差桶。合成擾動替代不了真實口音。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t7q6" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -105,7 +101,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

@@ -8,9 +8,9 @@
 <meta name="description" content="什麼是重排序器(reranker)？何時該用它？交叉編碼器(cross-encoder)的代價是什麼？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是重排序器(reranker)？何時該用它？交叉編碼器(cross-encoder)的代價是什麼？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是重排序器(reranker)？何時該用它？交叉編碼器(cross-encoder)的代價是什麼？", "acceptedAnswer": {"@type": "Answer", "text": "重排序器對“query + 候選文件”做交叉編碼，直接輸出相關性分數，比雙塔的點積更準；代價是每個候選都要過一次模型，延遲隨候選數線性增長，所以只對 top 50–100 做。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t2)">
+<article class="iv-article iv-question" style="--group:var(--t2)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,15 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>重排序器對“query + 候選文件”做交叉編碼，直接輸出相關性分數，比雙塔的點積更準；代價是每個候選都要過一次模型，延遲隨候選數線性增長，所以只對 top 50–100 做。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t2q2" aria-label="互動演示：什麼是重排序器(reranker)?何時該用它?交叉編碼器(cross-encoder)的代價是什麼?">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t2q2" aria-label="互動演示：什麼是重排序器(reranker)?何時該用它?交叉編碼器(cross-encoder)的代價是什麼?">
 
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="重排漏斗：召回候選經交叉編碼後取前五到十"><title>重排只對候選集做交叉編碼</title><text x="10" y="20" class="ink" font-size="16" text-anchor="start" font-weight="600">召回池 → 交叉編碼 → top 5–10</text><rect x="8" y="34" width="132" height="150" class="box"/><text x="14" y="52" class="ink" font-size="14" text-anchor="start">召回 100–500</text><circle cx="24" cy="76" r="4" class="accent"/><circle cx="50" cy="76" r="4" class="mute"/><circle cx="76" cy="76" r="4" class="mute"/><circle cx="102" cy="76" r="4" class="accent"/><circle cx="128" cy="76" r="4" class="mute"/><circle cx="24" cy="101" r="4" class="mute"/><circle cx="50" cy="101" r="4" class="mute"/><circle cx="76" cy="101" r="4" class="accent"/><circle cx="102" cy="101" r="4" class="mute"/><circle cx="128" cy="101" r="4" class="mute"/><circle cx="24" cy="126" r="4" class="mute"/><circle cx="50" cy="126" r="4" class="accent"/><circle cx="76" cy="126" r="4" class="mute"/><circle cx="102" cy="126" r="4" class="mute"/><circle cx="128" cy="126" r="4" class="accent"/><circle cx="24" cy="151" r="4" class="accent"/><circle cx="50" cy="151" r="4" class="mute"/><circle cx="76" cy="151" r="4" class="mute"/><circle cx="102" cy="151" r="4" class="accent"/><circle cx="128" cy="151" r="4" class="mute"/><text x="8" y="198" class="mute" font-size="14" text-anchor="start">雙塔可預算</text><rect x="158" y="68" width="96" height="90" class="box"/><text x="206" y="88" class="ink" font-size="14" text-anchor="middle">cross 編碼</text><text x="206" y="108" class="ink" font-size="14" text-anchor="middle">Q + D 同框</text><text x="206" y="128" class="mute" font-size="14" text-anchor="middle">每候選一次</text><text x="206" y="148" class="mute" font-size="14" text-anchor="middle">前向計算</text><line x1="140" y1="109" x2="156" y2="109" class="line"/><polygon points="156,109 149,105 149,113" class="accent"/><text x="348" y="54" class="ink" font-size="14" text-anchor="middle">取 top 5–10</text><rect x="304" y="66" width="88" height="32" class="box"/><text x="348" y="87" class="ink" font-size="14" text-anchor="middle">top 1</text><rect x="304" y="104" width="88" height="32" class="box"/><text x="348" y="125" class="ink" font-size="14" text-anchor="middle">top 2</text><rect x="304" y="142" width="88" height="32" class="box"/><text x="348" y="163" class="ink" font-size="14" text-anchor="middle">top 5–10</text><line x1="254" y1="109" x2="302" y2="109" class="line"/><polygon points="302,109 295,105 295,113" class="accent"/><text x="8" y="218" class="mute" font-size="14" text-anchor="start">延遲隨候選數線性上升</text><text x="8" y="238" class="red" font-size="14" text-anchor="start">重排救不了召回</text><text x="210" y="218" class="mute" font-size="14" text-anchor="start">小模型 / ONNX / 量化</text><text x="210" y="238" class="mute" font-size="14" text-anchor="start">候選集決定上限</text></svg></div>
-<figcaption><b>重排只對候選集做交叉編碼。</b>雙塔可離線預算文件向量，cross-encoder 要把 query 與候選拼在一起逐條前向，所以只重排召回後的幾十到上百條，取前 5–10 條。召回裡沒有的文件，重排永遠排不上。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t2q2" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -106,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

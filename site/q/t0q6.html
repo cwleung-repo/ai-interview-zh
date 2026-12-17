@@ -8,9 +8,9 @@
 <meta name="description" content="Transformer 中的位置编码是什么？它是如何演进的(正弦式 → 可学习 → RoPE → ALiBi)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Transformer 中的位置编码是什么？它是如何演进的(正弦式 → 可学习 → RoPE → ALiBi)？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "Transformer 中的位置编码是什么？它是如何演进的(正弦式 → 可学习 → RoPE → ALiBi)？", "acceptedAnswer": {"@type": "Answer", "text": "位置编码给无序的自注意力注入顺序信息，演进路线是：正弦式固定编码 → 可学习绝对编码 → RoPE 旋转相对编码 → ALiBi 线性偏置。今天主流是 RoPE，因为它是相对的、可外推、实现便宜。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t0)">
+<article class="iv-article iv-question" style="--group:var(--t0)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
@@ -50,15 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>位置编码给无序的自注意力注入顺序信息，演进路线是：正弦式固定编码 → 可学习绝对编码 → RoPE 旋转相对编码 → ALiBi 线性偏置。今天主流是 RoPE，因为它是相对的、可外推、实现便宜。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t0q6" aria-label="交互演示：Transformer 中的位置编码是什么?它是如何演进的(正弦式 → 可学习 → RoPE → ALiBi)?">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t0q6" aria-label="交互演示：Transformer 中的位置编码是什么?它是如何演进的(正弦式 → 可学习 → RoPE → ALiBi)?">
 
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="位置编码四代时间线：正弦式、可学习、RoPE、ALiBi 四代依次出现，只有 RoPE 继续走向插值/YaRN"><title>四代位置编码，只有 RoPE 能插值扩长</title><defs><marker id="t0q6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="ink" d="M0 0L10 5L0 10Z"/></marker></defs><text class="ink" x="14" y="34" font-size="16" font-weight="700">四代位置编码，只有 RoPE 能插值扩长</text><line class="line" x1="58" y1="116" x2="376" y2="116"/><line class="line" x1="95" y1="106" x2="95" y2="126"/><line class="line" x1="180" y1="106" x2="180" y2="126"/><circle class="accent" cx="264" cy="116" r="5"/><line class="line" x1="349" y1="106" x2="349" y2="126"/><text class="ink" x="95" y="90" font-size="14" text-anchor="middle">绝·正弦式</text><text class="ink" x="180" y="90" font-size="14" text-anchor="middle">绝·可学习</text><text class="ink" x="264" y="90" font-size="14" text-anchor="middle">相·RoPE</text><text class="ink" x="349" y="90" font-size="14" text-anchor="middle">相·ALiBi</text><text class="mute" x="14" y="166" font-size="14">外推</text><text class="ink" x="95" y="166" font-size="14" text-anchor="middle">差</text><text class="ink" x="180" y="166" font-size="14" text-anchor="middle">无向量</text><text class="ink" x="264" y="166" font-size="14" text-anchor="middle">可插值</text><text class="ink" x="349" y="166" font-size="14" text-anchor="middle">天然</text><path class="line" d="M264 176 L264 212 L352 212" marker-end="url(#t0q6a)"/><text class="ink" x="311" y="200" font-size="14" text-anchor="middle">插值/YaRN</text></svg></div>
-<figcaption><b>四代位置编码，只有 RoPE 能插值扩长。</b>正弦式与可学习查表都是绝对编码（图上简写为「绝」）：正弦无参数但外推差，查表在超过最大长度后就没有向量。RoPE 与 ALiBi 是相对编码（「相」）：RoPE 把位置写成旋转，点积只依赖相对距离，可以插值／YaRN 扩长；ALiBi 给注意力加 −m|i−j| 的线性惩罚，免插值但表达固定。今天主流是 RoPE 加插值／YaRN。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t0q6" class="iv-label">交互演示</h2>
-<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -106,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

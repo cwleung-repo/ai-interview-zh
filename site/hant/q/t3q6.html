@@ -8,9 +8,9 @@
 <meta name="description" content="為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？", "acceptedAnswer": {"@type": "Answer", "text": "記憶分三層：工作記憶（當前上下文視窗）、情節記憶（歷史會話摘要與事件）、語義記憶（抽取的事實/偏好，存向量庫或 KV）。存“對未來決策有用且穩定”的內容，寫入時去重與置信度打分，檢索時按相關性 + 時間衰減召回，並允許使用者檢視/刪除。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t3)">
+<article class="iv-article iv-question" style="--group:var(--t3)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,26 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>記憶分三層：工作記憶（當前上下文視窗）、情節記憶（歷史會話摘要與事件）、語義記憶（抽取的事實/偏好，存向量庫或 KV）。存“對未來決策有用且穩定”的內容，寫入時去重與置信度打分，檢索時按相關性 + 時間衰減召回，並允許使用者檢視/刪除。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t3q6" aria-label="互動演示：為長時間執行的 agent 設計記憶:存什麼、存在哪裡、如何檢索?">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t3q6" aria-label="互動演示：為長時間執行的 agent 設計記憶:存什麼、存在哪裡、如何檢索?">
 
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三層記憶的範圍與檢索成本：工作記憶最小，情節記憶居中，語義記憶覆蓋最廣"><title>三層記憶：範圍越大，檢索越慢</title>
-<text x="16" y="22" class="ink" font-size="16" font-weight="700">三層記憶：範圍越大，檢索越慢</text>
-<line x1="56" y1="196" x2="56" y2="56" class="line"/><polygon points="56,56 53,63 59,63" class="ink"/>
-<line x1="56" y1="196" x2="368" y2="196" class="line"/><polygon points="368,196 361,193 361,199" class="ink"/>
-<text x="68" y="50" class="mute" font-size="14">檢索成本 →</text>
-<text x="368" y="214" class="mute" font-size="14" text-anchor="end">覆蓋範圍 →</text>
-<path d="M88 160 L200 116 L320 68" class="dash"/>
-<circle cx="88" cy="160" r="5" class="accent"/><text x="100" y="176" class="ink" font-size="14">① 工作記憶 上下文</text>
-<circle cx="200" cy="116" r="5" class="ink"/><text x="212" y="132" class="ink" font-size="14">② 情節記憶 摘要/事件</text>
-<circle cx="320" cy="68" r="5" class="ink"/><text x="308" y="64" class="ink" font-size="14" text-anchor="end">③ 語義記憶 事實/偏好</text>
-<text x="56" y="236" class="mute" font-size="14">先近後遠，命中即停</text>
-</svg></div>
-<figcaption><b>三層記憶：範圍越大，檢索越慢。</b>工作記憶是當前上下文視窗；情節記憶是歷史會話摘要與事件；語義記憶是事實/偏好，存向量庫或 KV。覆蓋範圍越大，檢索成本越高；先近後遠，命中即停。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t3q6" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -117,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

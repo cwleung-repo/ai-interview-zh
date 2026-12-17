@@ -8,9 +8,9 @@
 <meta name="description" content="实现 O(1) get/put 的 LRU 缓存，然后加上 TTL。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "实现 O(1) get/put 的 LRU 缓存，然后加上 TTL。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "编码与数据结构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "实现 O(1) get/put 的 LRU 缓存，然后加上 TTL。", "acceptedAnswer": {"@type": "Answer", "text": "LRU 用哈希表 + 双向链表：哈希表 O(1) 定位节点，链表头是最新、尾是最旧，get/put 都把节点移到头部，超容量删尾部。加 TTL 就在节点里存过期时间，读取时惰性删除，并定期清理。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t9)">
+<article class="iv-article iv-question" style="--group:var(--t9)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
@@ -50,15 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>LRU 用哈希表 + 双向链表：哈希表 O(1) 定位节点，链表头是最新、尾是最旧，get/put 都把节点移到头部，超容量删尾部。加 TTL 就在节点里存过期时间，读取时惰性删除，并定期清理。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t9q5" aria-label="交互演示：实现 O(1) get/put 的 LRU 缓存,然后加上 TTL。">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t9q5" aria-label="交互演示：实现 O(1) get/put 的 LRU 缓存,然后加上 TTL。">
 
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="LRU：哈希表 key → 节点；双向链表 head 最新、tail 最旧；get/put 移到 head，满则删 tail 并删 dict；TTL 惰性删 + 清扫；按 key 分片加锁"><title>哈希定位 O(1)，满则删 tail</title><text x="14" y="24" class="ink" font-size="16" font-weight="700">哈希定位 O(1)，满则删 tail</text><rect x="14" y="50" width="108" height="80" class="box"/><text x="22" y="78" class="ink" font-size="14" font-weight="600">哈希表</text><text x="22" y="106" class="mute" font-size="14">key → 节点</text><line x1="122" y1="90" x2="140" y2="90" class="dash"/><polygon points="146,90 140,86.7 140,93.3" class="ink"/><text x="146" y="52" class="mute" font-size="14">head 最新</text><text x="336" y="52" class="mute" font-size="14" text-anchor="end">tail 最旧</text><rect x="146" y="62" width="50" height="56" class="box"/><line x1="146" y1="90" x2="196" y2="90" class="dash"/><rect x="216" y="62" width="50" height="56" class="box"/><line x1="216" y1="90" x2="266" y2="90" class="dash"/><rect x="286" y="62" width="50" height="56" class="box"/><line x1="286" y1="90" x2="336" y2="90" class="dash"/><text x="171" y="81" class="mute" font-size="14" text-anchor="middle">val</text><text x="171" y="109" class="mute" font-size="14" text-anchor="middle">ttl</text><line x1="197" y1="80" x2="211" y2="80" class="line"/><polygon points="216,80 211,76.7 211,83.3" class="ink"/><line x1="215" y1="100" x2="201" y2="100" class="line"/><polygon points="196,100 201,96.7 201,103.3" class="ink"/><line x1="267" y1="80" x2="281" y2="80" class="line"/><polygon points="286,80 281,76.7 281,83.3" class="ink"/><line x1="285" y1="100" x2="271" y2="100" class="line"/><polygon points="266,100 271,96.7 271,103.3" class="ink"/><rect x="14" y="148" width="180" height="36" class="box"/><text x="22" y="171" class="ink" font-size="14">get/put → 移到 head</text><rect x="204" y="148" width="180" height="36" class="box"/><text x="212" y="171" class="ink" font-size="14">TTL：惰性删 + 清扫</text><rect x="14" y="192" width="180" height="36" class="box"/><rect x="14" y="192" width="4" height="36" class="accent"/><text x="22" y="215" class="ink" font-size="14">满 → 删 tail + dict</text><rect x="204" y="192" width="180" height="36" class="box"/><text x="212" y="215" class="ink" font-size="14">按 key 分片加锁</text></svg></div>
-<figcaption><b>哈希定位 O(1)，满则删 tail。</b>哈希表 O(1) 定位，链表头最新、尾最旧；满时删尾节点并同步删哈希项。TTL 存在节点里，读时惰性删、定期清扫；按 key 分片加锁。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t9q5" class="iv-label">交互演示</h2>
-<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -117,7 +113,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

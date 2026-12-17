@@ -8,9 +8,9 @@
 <meta name="description" content="什麼是分塊預填充(chunked prefill)？為什麼它能改善混合流量下的尾延遲？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是分塊預填充(chunked prefill)？為什麼它能改善混合流量下的尾延遲？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是分塊預填充(chunked prefill)？為什麼它能改善混合流量下的尾延遲？", "acceptedAnswer": {"@type": "Answer", "text": "分塊預填充把長 prompt 切成固定 token 預算的塊，和 decode 請求混在同一批裡跑，避免一個 32k prompt 獨佔 GPU 造成其他請求的 ITL 尖刺。它把長 prefill 的延遲攤平，主要改善混合流量下的尾延遲。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t1)">
+<article class="iv-article iv-question" style="--group:var(--t1)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,46 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>分塊預填充把長 prompt 切成固定 token 預算的塊，和 decode 請求混在同一批裡跑，避免一個 32k prompt 獨佔 GPU 造成其他請求的 ITL 尖刺。它把長 prefill 的延遲攤平，主要改善混合流量下的尾延遲。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t1q13" aria-label="互動演示：什麼是分塊預填充(chunked prefill)?為什麼它能改善混合流量下的尾延遲?">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t1q13" aria-label="互動演示：什麼是分塊預填充(chunked prefill)?為什麼它能改善混合流量下的尾延遲?">
 
-<div class="qfig-stage"><svg viewBox="0 0 400 260" role="img" aria-label="分塊預填充：不分塊時 32k prompt 佔滿一步、decode 停擺；分塊後每步先跑一小片 decode，再用剩餘預算跑一塊 prefill，始終不超預算"><title>長 prefill 切片，decode 不再等</title>
-<rect x="20" y="132" width="40" height="64" class="box" opacity="0.45"/>
-<rect x="68" y="132" width="40" height="64" class="box" opacity="0.45"/>
-<rect x="116" y="132" width="40" height="64" class="box" opacity="0.45"/>
-<rect x="164" y="132" width="40" height="64" class="box" opacity="0.45"/>
-<rect x="212" y="132" width="40" height="64" class="box" opacity="0.45"/>
-<rect x="260" y="132" width="40" height="64" class="box" opacity="0.45"/>
-<rect x="20" y="182" width="88" height="14" class="accent" opacity="0.3"/>
-<rect x="164" y="182" width="40" height="14" class="accent" opacity="0.3"/>
-<rect x="164" y="132" width="40" height="50" class="accent" opacity="0.8"/>
-<rect x="212" y="182" width="40" height="14" class="accent" opacity="0.3"/>
-<rect x="212" y="132" width="40" height="50" class="accent" opacity="0.8"/>
-<rect x="260" y="182" width="40" height="14" class="accent" opacity="0.3"/>
-<rect x="260" y="132" width="40" height="50" class="accent" opacity="0.8"/>
-<rect x="116" y="66" width="40" height="130" class="accent" opacity="0.8"/>
-<rect x="20" y="132" width="40" height="64" class="box" opacity="0.7" style="fill:none"/>
-<rect x="68" y="132" width="40" height="64" class="box" opacity="0.7" style="fill:none"/>
-<rect x="116" y="132" width="40" height="64" class="box" opacity="0.7" style="fill:none"/>
-<rect x="164" y="132" width="40" height="64" class="box" opacity="0.7" style="fill:none"/>
-<rect x="212" y="132" width="40" height="64" class="box" opacity="0.7" style="fill:none"/>
-<rect x="260" y="132" width="40" height="64" class="box" opacity="0.7" style="fill:none"/>
-<text x="16" y="22" class="ink" font-size="16" text-anchor="start" font-weight="700">分塊預填充：decode 先佔，餘量推進一塊</text>
-<text x="136" y="54" class="ink" font-size="14" text-anchor="middle">32k prompt</text>
-<text x="108" y="96" class="red" font-size="14" text-anchor="end">decode 停擺</text>
-<text x="20" y="172" class="ink" font-size="14" text-anchor="start">decode 切片</text>
-<text x="306" y="122" class="ink" font-size="14" text-anchor="start">每步預算</text>
-<text x="306" y="166" class="ink" font-size="14" text-anchor="start">prefill 塊</text>
-<text x="88" y="224" class="ink" font-size="14" text-anchor="middle">未分塊</text>
-<text x="232" y="224" class="ink" font-size="14" text-anchor="middle">分塊</text>
-<text x="386" y="246" class="mute" font-size="14" text-anchor="end">每列 = 一個排程步</text>
-<line x1="20" y1="206" x2="300" y2="206" class="dash"/>
-</svg></div>
-<figcaption><b>長 prefill 切片，decode 不再等。</b>分塊預填充給每一步設 token 預算，先滿足所有 decode，再用剩餘預算推進長 prompt 的一塊；長 prefill 不再獨佔 GPU，p99 ITL 變穩，代價是長請求 TTFT 略升。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t1q13" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -136,7 +101,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

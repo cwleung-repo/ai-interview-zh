@@ -8,9 +8,9 @@
 <meta name="description" content="什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 與檢索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？", "acceptedAnswer": {"@type": "Answer", "text": "HyDE 讓 LLM 先根據問題“編”一個假想答案，再用這個答案的嵌入去檢索。它把短問題對映到文件式的語義空間，在問題很短、術語不匹配、或跨語言檢索時優於直接查問題；但會引入幻覺，領域偏移時反而變差。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t2)">
+<article class="iv-article iv-question" style="--group:var(--t2)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,15 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>HyDE 讓 LLM 先根據問題“編”一個假想答案，再用這個答案的嵌入去檢索。它把短問題對映到文件式的語義空間，在問題很短、術語不匹配、或跨語言檢索時優於直接查問題；但會引入幻覺，領域偏移時反而變差。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t2q4" aria-label="互動演示：什麼是 HyDE(假設文件嵌入)?它在什麼時候優於標準的稠密檢索?">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t2q4" aria-label="互動演示：什麼是 HyDE(假設文件嵌入)?它在什麼時候優於標準的稠密檢索?">
 
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="HyDE 圖示：一枚很小的 query 卡片先讓模型編出一份虛線幽靈文件，文件裡全是淺灰的虛構筆畫並蓋著虛構章；幽靈文件的向量形狀像一道光束投向右側真實頁面堆，形狀最接近的那一頁被藍色邊條標為形狀命中。"><title>HyDE：先編假想文件，再按形狀檢索</title><text x="12" y="22" class="ink" font-size="16" text-anchor="start" font-weight="700">HyDE：先編假想文件，再按形狀檢索</text><rect x="12" y="50" width="76" height="56" rx="3" class="box"/><text x="20" y="70" class="ink" font-size="14" text-anchor="start">短 query</text><text x="20" y="93" class="mute" font-size="14" text-anchor="start">3 個詞</text><path d="M120 40 H232 L252 60 V196 H120 Z" class="dash" opacity="0.12"/><path d="M126 44 H238 L258 64 V200 H126 Z" class="dash" opacity="0.24"/><path d="M132 48 H244 L264 68 V202 H132 Z" class="dash"/><line x1="90" y1="78" x2="124" y2="90" class="line"/><polygon points="131,93 125.6,84.7 121.4,95.9" class="accent"/><text x="140" y="66" class="ink" font-size="14" text-anchor="start">假想文件</text><rect x="140" y="76" width="46" height="6" class="mute" opacity="0.45"/><rect x="140" y="90" width="112" height="5" class="mute" opacity="0.32"/><rect x="140" y="102" width="116" height="5" class="mute" opacity="0.32"/><rect x="140" y="114" width="96" height="5" class="mute" opacity="0.32"/><rect x="140" y="126" width="116" height="5" class="mute" opacity="0.32"/><rect x="140" y="138" width="104" height="5" class="mute" opacity="0.32"/><rect x="140" y="150" width="70" height="5" class="mute" opacity="0.32"/><circle cx="238" cy="172" r="17" class="dash"/><text x="238" y="177" class="brown" font-size="14" text-anchor="middle">虛構</text><polygon points="264,124 284,68 284,192" class="accent" opacity="0.12"/><line x1="264" y1="124" x2="284" y2="68" class="dash"/><line x1="264" y1="124" x2="284" y2="192" class="dash"/><text x="392" y="44" class="mute" font-size="14" text-anchor="end">真實頁面</text><rect x="284" y="54" width="108" height="54" class="box"/><rect x="292" y="66" width="40" height="4" class="mute"/><rect x="292" y="78" width="84" height="4" class="mute"/><rect x="292" y="90" width="64" height="4" class="mute"/><rect x="284" y="114" width="108" height="54" class="box"/><rect x="284" y="114" width="4" height="54" class="accent"/><rect x="292" y="126" width="28" height="4" class="mute"/><rect x="292" y="142" width="64" height="4" class="mute"/><rect x="292" y="154" width="84" height="4" class="mute"/><text x="384" y="132" class="accent" font-size="14" text-anchor="end">形狀命中</text><rect x="284" y="174" width="108" height="54" class="box"/><rect x="292" y="186" width="40" height="4" class="mute"/><rect x="292" y="198" width="84" height="4" class="mute"/><rect x="292" y="210" width="60" height="4" class="mute"/><text x="12" y="224" class="mute" font-size="14" text-anchor="start">適用於：短 query / 跨語言</text></svg></div>
-<figcaption><b>HyDE：先編假想文件，再按形狀檢索。</b>短 query 資訊量低，先讓模型編一份文件式假想答案；虛構文字不進答案，只用它的向量形狀去匹配真實片段，形狀最接近的頁面被取回。它補術語與書面措辭，但每次多一次生成，編錯會把檢索穩定帶偏，型號類精確查詢通常負收益。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t2q4" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -106,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

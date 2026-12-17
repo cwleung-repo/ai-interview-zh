@@ -8,9 +8,9 @@
 <meta name="description" content="为长时间运行的 agent 设计记忆：存什么、存在哪里、如何检索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为长时间运行的 agent 设计记忆：存什么、存在哪里、如何检索？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为长时间运行的 agent 设计记忆：存什么、存在哪里、如何检索？", "acceptedAnswer": {"@type": "Answer", "text": "记忆分三层：工作记忆（当前上下文窗口）、情节记忆（历史会话摘要与事件）、语义记忆（抽取的事实/偏好，存向量库或 KV）。存“对未来决策有用且稳定”的内容，写入时去重与置信度打分，检索时按相关性 + 时间衰减召回，并允许用户查看/删除。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t3)">
+<article class="iv-article iv-question" style="--group:var(--t3)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
@@ -50,26 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>记忆分三层：工作记忆（当前上下文窗口）、情节记忆（历史会话摘要与事件）、语义记忆（抽取的事实/偏好，存向量库或 KV）。存“对未来决策有用且稳定”的内容，写入时去重与置信度打分，检索时按相关性 + 时间衰减召回，并允许用户查看/删除。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t3q6" aria-label="交互演示：为长时间运行的 agent 设计记忆:存什么、存在哪里、如何检索?">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t3q6" aria-label="交互演示：为长时间运行的 agent 设计记忆:存什么、存在哪里、如何检索?">
 
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三层记忆的范围与检索成本：工作记忆最小，情节记忆居中，语义记忆覆盖最广"><title>三层记忆：范围越大，检索越慢</title>
-<text x="16" y="22" class="ink" font-size="16" font-weight="700">三层记忆：范围越大，检索越慢</text>
-<line x1="56" y1="196" x2="56" y2="56" class="line"/><polygon points="56,56 53,63 59,63" class="ink"/>
-<line x1="56" y1="196" x2="368" y2="196" class="line"/><polygon points="368,196 361,193 361,199" class="ink"/>
-<text x="68" y="50" class="mute" font-size="14">检索成本 →</text>
-<text x="368" y="214" class="mute" font-size="14" text-anchor="end">覆盖范围 →</text>
-<path d="M88 160 L200 116 L320 68" class="dash"/>
-<circle cx="88" cy="160" r="5" class="accent"/><text x="100" y="176" class="ink" font-size="14">① 工作记忆 上下文</text>
-<circle cx="200" cy="116" r="5" class="ink"/><text x="212" y="132" class="ink" font-size="14">② 情节记忆 摘要/事件</text>
-<circle cx="320" cy="68" r="5" class="ink"/><text x="308" y="64" class="ink" font-size="14" text-anchor="end">③ 语义记忆 事实/偏好</text>
-<text x="56" y="236" class="mute" font-size="14">先近后远，命中即停</text>
-</svg></div>
-<figcaption><b>三层记忆：范围越大，检索越慢。</b>工作记忆是当前上下文窗口；情节记忆是历史会话摘要与事件；语义记忆是事实/偏好，存向量库或 KV。覆盖范围越大，检索成本越高；先近后远，命中即停。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t3q6" class="iv-label">交互演示</h2>
-<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -117,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

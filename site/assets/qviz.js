@@ -1018,9 +1018,29 @@
     select(0);
   }
 
+  function custom() {
+    var qid = host.getAttribute("data-q") || "";
+    function run() {
+      var f = window.QCUSTOM && window.QCUSTOM[qid];
+      if (f) { f(window.QVLAB); return; }
+      probe();
+    }
+    if (window.QCUSTOM && window.QCUSTOM[qid]) { run(); return; }
+    var own = document.querySelector('script[src*="qviz.js"]');
+    if (!own) { probe(); return; }
+    var sc = document.createElement("script");
+    sc.src = own.src.replace(/qviz\.js.*$/, "qcustom/" + qid + ".js");
+    sc.onload = run;
+    sc.onerror = function () { probe(); };
+    document.head.appendChild(sc);
+  }
+
+  window.QVLAB = { stage: stage, ctrls: ctrls, stats: stats, note: note, E: E, S: S, text: text,
+    svgBox: svgBox, show: show, slider: slider, check: check, addStat: addStat, clearStats: clearStats,
+    fmt: fmt, W: W, H: H, host: host };
   var engines = { attention: attention, kv: kv, roofline: roofline, sampling: sampling, retrieval: retrieval,
     agent: agent, grpo: grpo, dpo: dpo, lora: lora, eval: evalq, latency: latency, capacity: capacity,
-    guard: guard, lru: lru, rate: rate, complexity: complexity, quant: quant, distill: distill, stream: stream, serving_latency: servingLatency, forward: forward, obs: obs, scaling: scaling, rope: rope, tokenizer: tokenizer, memory: memory, rlhf: rlhf, vision: vision, chunk: chunk, spec: spec, batching: batching, forget: forget, cost: cost, probe: probe, "probe-html": probeHtml };
+    guard: guard, lru: lru, rate: rate, complexity: complexity, quant: quant, distill: distill, stream: stream, serving_latency: servingLatency, forward: forward, obs: obs, scaling: scaling, rope: rope, tokenizer: tokenizer, memory: memory, rlhf: rlhf, vision: vision, chunk: chunk, spec: spec, batching: batching, forget: forget, cost: cost, probe: probe, custom: custom, "probe-html": probeHtml };
   (engines[kind] || attention)();
   if (!ctrls.querySelector('input[type="range"]')) ctrls.classList.add("qviz-checks");
 })();

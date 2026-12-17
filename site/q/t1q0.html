@@ -8,9 +8,9 @@
 <meta name="description" content="解释 prefill 和 decode 两个阶段。为什么 prefill 受算力限制，而 decode 受显存带宽限制？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解释 prefill 和 decode 两个阶段。为什么 prefill 受算力限制，而 decode 受显存带宽限制？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解释 prefill 和 decode 两个阶段。为什么 prefill 受算力限制，而 decode 受显存带宽限制？", "acceptedAnswer": {"@type": "Answer", "text": "prefill 一次并行处理整段 prompt，矩阵乘规模大、算术强度高，是算力受限；decode 每步只处理一个新 token，却要把全部权重和 KV 缓存从显存读一遍，算术强度极低，是显存带宽受限。"}}]}</script></head>
@@ -103,7 +103,7 @@ B=1 时 ≈ 1 FLOP/Byte，远低于 H100 的 ~295 FLOP/Byte 拐点</code></pre><
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

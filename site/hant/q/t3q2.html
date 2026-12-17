@@ -8,9 +8,9 @@
 <meta name="description" content="結構化輸出與函式呼叫(function calling)有什麼區別？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "結構化輸出與函式呼叫(function calling)有什麼區別？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "結構化輸出與函式呼叫(function calling)有什麼區別？", "acceptedAnswer": {"@type": "Answer", "text": "結構化輸出約束的是“模型回覆的格式”（JSON Schema），函式呼叫是模型主動發起的一次帶名字和引數的工具請求，由宿主執行並把結果送回。前者是輸出格式問題，後者是控制流問題；實現上函式呼叫常借用結構化輸出能力，但語義不同。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t3)">
+<article class="iv-article iv-question" style="--group:var(--t3)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,15 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>結構化輸出約束的是“模型回覆的格式”（JSON Schema），函式呼叫是模型主動發起的一次帶名字和引數的工具請求，由宿主執行並把結果送回。前者是輸出格式問題，後者是控制流問題；實現上函式呼叫常借用結構化輸出能力，但語義不同。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t3q2" aria-label="互動演示：結構化輸出與函式呼叫(function calling)有什麼區別?">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t3q2" aria-label="互動演示：結構化輸出與函式呼叫(function calling)有什麼區別?">
 
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="結構化輸出的語法約束"><title>結構化輸出的語法約束</title><text x="20" y="22" class="mute" font-size="16" text-anchor="start" font-weight="700">約束解碼：每步只放行語法內 token</text><text x="20" y="44" class="mute" font-size="14" text-anchor="start">JSON Schema · 根物件</text><text x="22" y="108" class="ink" font-size="20" text-anchor="start" font-weight="600">{</text><rect x="44" y="82" width="104" height="40" rx="4" class="box"/><text x="50" y="108" class="ink" font-size="14" text-anchor="start">"id": 整數</text><text x="154" y="108" class="ink" font-size="18" text-anchor="start">,</text><rect x="168" y="82" width="86" height="40" rx="4" class="box"/><text x="175" y="108" class="ink" font-size="14" text-anchor="start">"status":</text><path d="M 254,102 L 262,72 L 268,72" class="line"/><path d="M 254,102 L 262,132 L 268,132" class="line"/><rect x="268" y="56" width="66" height="32" rx="4" class="box"/><text x="301" y="77" class="ink" font-size="14" text-anchor="middle">"open"</text><rect x="268" y="116" width="76" height="32" rx="4" class="box"/><text x="304" y="137" class="ink" font-size="14" text-anchor="middle">"closed"</text><path d="M 334,72 L 350,102" class="line"/><path d="M 344,132 L 350,102" class="line"/><text x="356" y="108" class="ink" font-size="20" text-anchor="start" font-weight="600">}</text><text x="301" y="48" class="mute" font-size="14" text-anchor="middle">列舉可選</text><rect x="20" y="170" width="360" height="34" rx="4" class="dash"/><text x="20" y="226" class="red" font-size="14" text-anchor="start">合法 ≠ 正確：值仍要業務校驗</text></svg></div>
-<figcaption><b>結構化輸出的語法約束。</b>約束解碼只放行語法內的 token；合法形狀不等於業務正確。按 JSON Schema 或語法規則限制每一步可選的 token，結果天然可解析，不用事後補括號。函式呼叫則是另一回事：模型發起一次請求，宿主執行後回傳。形狀合法不代表值合理，範圍、列舉與交叉欄位仍要在業務層校驗。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t3q2" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -106,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

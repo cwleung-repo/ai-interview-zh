@@ -696,7 +696,7 @@ def topic_viz(t: dict) -> str:
 def qviz_block(q: Question) -> str:
     kind = viz_kind(q)
     sub = VIZ_SUB.get(kind, "拖动控件，图上的量会重算。")
-    cls = "qviz qviz-probe" if kind == "probe" else "qviz"
+    cls = "qviz qviz-probe" if kind in ("probe", "custom") else "qviz"
     src = ""
     if kind == "probe":
         src_html = figure(q).replace('<h2 class="iv-label">结论图</h2>', '', 1)
@@ -1122,6 +1122,9 @@ def build_assets():
     (OUT / "assets" / "fonts").mkdir(parents=True, exist_ok=True)
     for name in ("site.css", "qfig.css", "qviz.css", "qviz.js", "site.js", "search.js", "lab-kv.js", "lab-finetune.js", "lab-sampling.js", "lab-roofline.js", "lab-attention.js"):
         shutil.copyfile(ROOT / "assets" / name, OUT / "assets" / name)
+    qdir = OUT / "assets" / "qcustom"; qdir.mkdir(parents=True, exist_ok=True)
+    for f in (ROOT / "assets" / "qcustom").glob("*.js"):
+        shutil.copyfile(f, qdir / f.name)
     shutil.copyfile(ROOT / "assets" / "fonts" / "fonts.css", OUT / "assets" / "fonts" / "fonts.css")
     for f in (ROOT / "assets" / "fonts").glob("*.woff2"):
         shutil.copyfile(f, OUT / "assets" / "fonts" / f.name)

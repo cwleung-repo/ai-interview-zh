@@ -8,9 +8,9 @@
 <meta name="description" content="当底层语料持续变化时，如何保持索引新鲜？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "当底层语料持续变化时，如何保持索引新鲜？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "当底层语料持续变化时，如何保持索引新鲜？", "acceptedAnswer": {"@type": "Answer", "text": "索引新鲜度靠变更数据捕获 + 增量索引：源系统 webhook/CDC 触发文档级 upsert，删除要软删并定期压实；对无事件的源做定期全量 diff；嵌入按内容哈希去重，只重算变化的块。再加版本号与时间戳，让检索能按新鲜度加权。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t2)">
+<article class="iv-article iv-question" style="--group:var(--t2)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
@@ -50,41 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>索引新鲜度靠变更数据捕获 + 增量索引：源系统 webhook/CDC 触发文档级 upsert，删除要软删并定期压实；对无事件的源做定期全量 diff；嵌入按内容哈希去重，只重算变化的块。再加版本号与时间戳，让检索能按新鲜度加权。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t2q10" aria-label="交互演示：当底层语料持续变化时,如何保持索引新鲜?">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t2q10" aria-label="交互演示：当底层语料持续变化时,如何保持索引新鲜?">
 
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="索引新鲜度按滞后分布衡量：横轴是滞后、竖条是事件条数（示意），p50 与 p95 标在分布上；单条变更只是一个样本，读不出 p95">
-<title>新鲜度看 p95，不看单条缺口</title>
-<text x="16" y="22" class="ink" font-size="16" font-weight="700">新鲜度看 p95，不看单条缺口</text>
-
-<rect x="64" y="174" width="18" height="26" class="mute"/>
-<rect x="88" y="152" width="18" height="48" class="mute"/>
-<rect x="112" y="124" width="18" height="76" class="mute"/>
-<rect x="136" y="102" width="18" height="98" class="mute"/>
-<rect x="160" y="116" width="18" height="84" class="mute"/>
-<rect x="184" y="136" width="18" height="64" class="mute"/>
-<rect x="208" y="154" width="18" height="46" class="mute"/>
-<rect x="232" y="170" width="18" height="30" class="mute"/>
-<rect x="256" y="182" width="18" height="18" class="mute"/>
-<line x1="56" y1="200" x2="56" y2="100" class="line"/>
-<polygon points="56,92 52,101 60,101" class="ink"/>
-<text x="64" y="88" class="mute" font-size="14">事件数</text>
-<line x1="40" y1="200" x2="360" y2="200" class="line"/>
-<polygon points="364,200 354,196 354,204" class="ink"/>
-<text x="364" y="220" class="mute" font-size="14" text-anchor="end">滞后（示意）</text>
-<line x1="153" y1="100" x2="153" y2="212" class="dash"/>
-<text x="153" y="92" class="mute" font-size="14" text-anchor="middle">p50</text>
-<rect x="246" y="100" width="3" height="112" class="accent"/>
-<text x="247" y="92" class="accent" font-size="14" text-anchor="middle">p95</text>
-<circle cx="320" cy="198" r="4" class="brown"/>
-<line x1="320" y1="191" x2="320" y2="185" class="dash"/>
-<text x="320" y="178" class="mute" font-size="14" text-anchor="middle">一条</text>
-</svg></div>
-<figcaption><b>新鲜度看 p95，不看单条缺口。</b>每条变更各有各的滞后；单条只是一个样本，p95 要按多条事件的滞后分布统计（竖条为示意条数），均值会掩盖长尾。删除与撤权另算：写 tombstone、查询按状态过滤、定期对账清孤儿块。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t2q10" class="iv-label">交互演示</h2>
-<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -131,7 +101,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

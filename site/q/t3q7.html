@@ -8,9 +8,9 @@
 <meta name="description" content="agent 如何决定是调用工具还是用自己的知识回答？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "agent 如何决定是调用工具还是用自己的知识回答？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "agent 如何决定是调用工具还是用自己的知识回答？", "acceptedAnswer": {"@type": "Answer", "text": "靠提示与训练共同决定：系统提示里写清“涉及实时/私有/精确数据必须查工具，常识和写作可直接回答”；工具描述写清适用条件；再用少量示例和评估集调优。模型本质上是在权衡“参数记忆的置信度”与“调用成本”，所以要让不调用的代价可见（例如要求引用）。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t3)">
+<article class="iv-article iv-question" style="--group:var(--t3)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
@@ -50,15 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>靠提示与训练共同决定：系统提示里写清“涉及实时/私有/精确数据必须查工具，常识和写作可直接回答”；工具描述写清适用条件；再用少量示例和评估集调优。模型本质上是在权衡“参数记忆的置信度”与“调用成本”，所以要让不调用的代价可见（例如要求引用）。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t3q7" aria-label="交互演示：agent 如何决定是调用工具还是用自己的知识回答?">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t3q7" aria-label="交互演示：agent 如何决定是调用工具还是用自己的知识回答?">
 
-<div class="qfig-stage"><svg viewBox="0 0 400 260" width="100%" role="img" aria-label="查工具还是直接答"><title>查工具还是直接答</title><text x="20" y="24" class="mute" font-size="16" text-anchor="start" font-weight="700">先判答案性质</text><rect x="145" y="16" width="110" height="30" rx="4" class="box"/><text x="200" y="36" class="ink" font-size="15" text-anchor="middle" font-weight="600">用户问题</text><line x1="200" y1="46" x2="200" y2="60" class="line"/><polygon points="200,60 195.05,51.2 204.95,51.2" class="ink"/><path d="M 200,60 L 282,96 L 200,132 L 118,96 Z" class="box"/><text x="200" y="90" class="ink" font-size="15" text-anchor="middle" font-weight="600">答案需要</text><text x="200" y="110" class="ink" font-size="15" text-anchor="middle" font-weight="600">外部事实?</text><line x1="118" y1="96" x2="88" y2="148" class="line"/><polygon points="88,148 88.1099389397677,137.9039406979989 96.68517624164885,142.85119298754574" class="ink"/><line x1="282" y1="96" x2="312" y2="148" class="line"/><polygon points="312,148 303.31482375835117,142.85119298754574 311.89006106023226,137.9039406979989" class="ink"/><text x="52" y="116" class="accent" font-size="14" text-anchor="start">调工具</text><text x="315" y="120" class="brown" font-size="14" text-anchor="start">直接答</text><rect x="15" y="148" width="153" height="38" rx="4" class="box"/><text x="24" y="172" class="ink" font-size="14" text-anchor="start">时效 · 私有 · 精确</text><rect x="232" y="148" width="153" height="38" rx="4" class="box"/><text x="241" y="172" class="ink" font-size="14" text-anchor="start">常识 · 定义 · 写作</text><text x="15" y="210" class="mute" font-size="14" text-anchor="start">硬规则 + 触发词</text><text x="15" y="232" class="mute" font-size="14" text-anchor="start">答案标注来源</text><text x="295" y="210" class="mute" font-size="14" text-anchor="start">可直答清单</text><text x="280" y="232" class="mute" font-size="14" text-anchor="start">复用已检索结果</text><text x="15" y="254" class="red" font-size="14" text-anchor="start">漏调用 → 加硬规则</text><text x="200" y="254" class="mute" font-size="14" text-anchor="start">过度调用 → 加直答清单</text></svg></div>
-<figcaption><b>查工具还是直接答。</b>按时效、私有、精确三分；规则写死在提示里，不靠临场感觉。判据是答案的性质，不是问题难度：价格、库存、订单、条款编号必须查；常识与写作可直接答。硬规则加反向清单，工具描述写清适用与不适用；评估分开统计过度调用与漏调用。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t3q7" class="iv-label">交互演示</h2>
-<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -106,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

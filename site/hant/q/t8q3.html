@@ -8,9 +8,9 @@
 <meta name="description" content="為大型商品目錄設計語義搜尋。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為大型商品目錄設計語義搜尋。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為大型商品目錄設計語義搜尋。", "acceptedAnswer": {"@type": "Answer", "text": "商品語義搜尋 = 查詢理解（品類/屬性/意圖）+ 多路召回（BM25、向量、類目導航、行為協同）+ 排序（相關性 + 業務目標）+ 多樣化。關鍵是屬性結構化與 query-product 對齊，純向量搜不出“紅色 32G 防水”這種組合約束。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t8)">
+<article class="iv-article iv-question" style="--group:var(--t8)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,16 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>商品語義搜尋 = 查詢理解（品類/屬性/意圖）+ 多路召回（BM25、向量、類目導航、行為協同）+ 排序（相關性 + 業務目標）+ 多樣化。關鍵是屬性結構化與 query-product 對齊，純向量搜不出“紅色 32G 防水”這種組合約束。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t8q3" aria-label="互動演示：為大型商品目錄設計語義搜尋。">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t8q3" aria-label="互動演示：為大型商品目錄設計語義搜尋。">
 
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="商品語義搜尋：查詢「紅色 32G」先過硬約束 filter，再進四路召回，最後融合排序；純向量會丟掉組合約束"><title>硬約束先 filter：純向量會丟組合約束</title>
-<text x="16" y="24" class="ink" font-size="16" font-weight="700">硬約束先 filter：純向量會丟組合約束</text><rect x="16" y="40" width="112" height="38" class="box"/><text x="24" y="64" class="ink" font-size="14">「紅色 32G」</text><line x1="128" y1="59" x2="146" y2="59" class="line"/><polyline points="140.5,62.3 146,59 140.5,55.7" class="line"/><rect x="146" y="40" width="124" height="38" class="box"/><rect x="146" y="40" width="4" height="38" class="accent"/><text x="158" y="64" class="ink" font-size="14" font-weight="700">硬約束 filter</text><path d="M208 78 V92 H40" class="line"/><line x1="40" y1="92" x2="40" y2="178" class="line"/><line x1="40" y1="112" x2="48" y2="112" class="line"/><text x="54" y="117" class="ink" font-size="14">BM25 關鍵詞</text><line x1="142.5" y1="112" x2="264" y2="112" class="line"/><polyline points="258.5,115.3 264,112 258.5,108.7" class="line"/><line x1="40" y1="134" x2="48" y2="134" class="line"/><text x="54" y="139" class="ink" font-size="14">向量語義</text><line x1="118.0" y1="134" x2="264" y2="134" class="line"/><polyline points="258.5,137.3 264,134 258.5,130.7" class="line"/><line x1="40" y1="156" x2="48" y2="156" class="line"/><text x="54" y="161" class="ink" font-size="14">類目導航</text><line x1="118.0" y1="156" x2="264" y2="156" class="line"/><polyline points="258.5,159.3 264,156 258.5,152.7" class="line"/><line x1="40" y1="178" x2="48" y2="178" class="line"/><text x="54" y="183" class="ink" font-size="14">行為協同</text><line x1="118.0" y1="178" x2="264" y2="178" class="line"/><polyline points="258.5,181.3 264,178 258.5,174.7" class="line"/><rect x="264" y="100" width="96" height="92" class="box"/><text x="312" y="150" class="ink" font-size="14" text-anchor="middle">融合排序</text></svg></div>
-<figcaption><b>硬約束先 filter：純向量會丟組合約束。</b>查詢先拆成品類、屬性、意圖；顯式硬約束（品類、價格區間）在召回前先 filter，推斷屬性只進排序做 boost；四路召回在排序層合併，純向量會丟掉組合約束。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t8q3" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -107,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

@@ -58,7 +58,7 @@ OVERRIDES = {
 
 def viz_kind(q):
     if q.id in PROBE:
-        return "probe"
+        return "custom"
     if q.id in OVERRIDES:
         return OVERRIDES[q.id]
     text = q.text.lower()

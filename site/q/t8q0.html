@@ -8,9 +8,9 @@
 <meta name="description" content="设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。", "acceptedAnswer": {"@type": "Answer", "text": "分层：文档接入（解析/分块/ACL 同步）→ 索引（向量 + 关键词 + 元数据）→ 检索（pre-filter + hybrid + rerank）→ 生成（引用 + 拒答）→ 服务（缓存、限流、trace）。每用户权限在检索前用 metadata filter 强制，10M 文档按租户/密级分片，索引增量更新。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t8)">
+<article class="iv-article iv-question" style="--group:var(--t8)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
@@ -50,31 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>分层：文档接入（解析/分块/ACL 同步）→ 索引（向量 + 关键词 + 元数据）→ 检索（pre-filter + hybrid + rerank）→ 生成（引用 + 拒答）→ 服务（缓存、限流、trace）。每用户权限在检索前用 metadata filter 强制，10M 文档按租户/密级分片，索引增量更新。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t8q0" aria-label="交互演示：设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t8q0" aria-label="交互演示：设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。">
 
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="企业 RAG 双通道：离线写入 ACL 并建索引，在线先按 ACL 过滤再检索重排"><title>离线建索引，在线按人筛</title>
-<text x="14" y="22" class="ink" font-size="16" font-weight="700">离线建索引，在线按人筛</text>
-<rect x="14" y="56" width="112" height="34" class="box"/><text x="24" y="78" class="ink" font-size="14">文档 + ACL</text>
-<line x1="126" y1="73" x2="135" y2="73" class="line"/><polygon points="142,73 135,69 135,77" class="ink"/>
-<rect x="142" y="56" width="112" height="34" class="box"/><text x="152" y="78" class="mute" font-size="14">写 ACL 字段</text>
-<line x1="254" y1="73" x2="263" y2="73" class="line"/><polygon points="270,73 263,69 263,77" class="ink"/>
-<rect x="270" y="56" width="112" height="34" class="box"/><text x="280" y="78" class="ink" font-size="14">建索引</text>
-<line x1="326" y1="90" x2="326" y2="124" class="dash"/><polygon points="326,130 322,123 330,123" class="ink"/>
-<rect x="14" y="130" width="112" height="34" class="box"/><text x="24" y="152" class="ink" font-size="14">用户 query</text>
-<line x1="126" y1="147" x2="135" y2="147" class="line"/><polygon points="142,147 135,143 135,151" class="ink"/>
-<rect x="142" y="130" width="112" height="34" class="box"/>
-<rect x="142" y="130" width="4" height="34" class="accent"/>
-<text x="152" y="152" class="ink" font-size="14">ACL 筛</text>
-<line x1="254" y1="147" x2="263" y2="147" class="line"/><polygon points="270,147 263,143 263,151" class="ink"/>
-<rect x="270" y="130" width="112" height="34" class="box"/><text x="280" y="152" class="ink" font-size="14">检索 + 重排</text>
-<text x="198" y="182" class="red" font-size="14" text-anchor="middle">先筛再搜，否则漏权</text>
-</svg></div>
-<figcaption><b>10M 文档 + 每用户 ACL 的 RAG。</b>离线摄取写入 ACL 字段并建索引；在线查询在检索前按同一权限过滤，不能只在 prompt 里筛；漏权是事故。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 交互演示</p>
 <h2 id="qviz-t8q0" class="iv-label">交互演示</h2>
-<p class="qviz-sub">拖动扫描线，点每个标签看它在结论图里的位置。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -120,7 +100,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

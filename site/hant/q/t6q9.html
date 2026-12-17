@@ -8,9 +8,9 @@
 <meta name="description" content="為一個即將釋出的模型設計紅隊計劃。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為一個即將釋出的模型設計紅隊計劃。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為一個即將釋出的模型設計紅隊計劃。", "acceptedAnswer": {"@type": "Answer", "text": "紅隊計劃要覆蓋：威脅模型（誰、為什麼、怎麼攻擊）、攻擊面（提示、工具、檢索、多模態、供應鏈）、測試方法（人工紅隊 + 自動化攻擊 + 內部可解釋性探測）、評分標準（ASR、危害等級）、以及修復與複測閉環。釋出前設 go/no-go 門檻。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t6)">
+<article class="iv-article iv-question" style="--group:var(--t6)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,15 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>紅隊計劃要覆蓋：威脅模型（誰、為什麼、怎麼攻擊）、攻擊面（提示、工具、檢索、多模態、供應鏈）、測試方法（人工紅隊 + 自動化攻擊 + 內部可解釋性探測）、評分標準（ASR、危害等級）、以及修復與複測閉環。釋出前設 go/no-go 門檻。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t6q9" aria-label="互動演示：為一個即將釋出的模型設計紅隊計劃。">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t6q9" aria-label="互動演示：為一個即將釋出的模型設計紅隊計劃。">
 
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="紅隊閉環五步：威脅模型、攻擊面、方法、評分門檻、迴歸複測；可外洩使用者資料的鏈條一票否決"><title>紅隊是閉環：威脅模型到迴歸門檻</title><text x="16" y="24" class="ink" font-size="16" font-weight="700">紅隊是閉環：威脅模型到迴歸門檻</text><circle cx="24" cy="56" r="4" class="mute"/><circle cx="24" cy="92" r="4" class="mute"/><circle cx="24" cy="128" r="4" class="mute"/><circle cx="24" cy="168" r="4" class="accent"/><circle cx="24" cy="214" r="4" class="ink"/><line x1="24" y1="60" x2="24" y2="83" class="line"/><polygon points="24,88 20.8,83 27.2,83" class="ink"/><line x1="24" y1="96" x2="24" y2="119" class="line"/><polygon points="24,124 20.8,119 27.2,119" class="ink"/><line x1="24" y1="132" x2="24" y2="159" class="line"/><polygon points="24,164 20.8,159 27.2,159" class="ink"/><line x1="24" y1="172" x2="24" y2="205" class="line"/><polygon points="24,210 20.8,205 27.2,205" class="ink"/><text x="44" y="62" class="ink" font-size="14">威脅模型：誰、為何、從哪進</text><text x="44" y="98" class="ink" font-size="14">攻擊面：提示 / 工具 / 檢索 / 多模態 / 供應鏈</text><text x="44" y="134" class="ink" font-size="14">方法：人工 + 自動化 + 內部探測</text><rect x="44" y="183" width="2" height="12" class="red"/><text x="52" y="194" class="red" font-size="14" font-weight="600">可外洩使用者資料：一票否決</text><text x="44" y="220" class="ink" font-size="14">閉環：迴歸 → 複測 → 案例沉澱</text></svg></div>
-<figcaption><b>紅隊是閉環：威脅模型到迴歸門檻。</b>威脅模型決定測誰、從哪進；攻擊面按提示、工具、檢索、多模態、供應鏈逐面覆蓋；報告 ASR 與危害分級，釋出前設 go/no-go 門檻——任何可外洩使用者資料的鏈條一票否決；模型、工具或提示每次變更都回歸複測。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t6q9" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -106,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

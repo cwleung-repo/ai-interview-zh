@@ -8,9 +8,9 @@
 <meta name="description" content="實現一個 KV 快取和單步解碼。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現一個 KV 快取和單步解碼。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現一個 KV 快取和單步解碼。", "acceptedAnswer": {"@type": "Answer", "text": "KV 快取就是一個按層儲存的 K/V 張量，decode 時把新 token 的 K/V 追加進去，Q 只有當前 token，注意力對全部歷史 K/V 計算。關鍵是位置索引與快取長度要對齊。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t9)">
+<article class="iv-article iv-question" style="--group:var(--t9)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,15 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>KV 快取就是一個按層儲存的 K/V 張量，decode 時把新 token 的 K/V 追加進去，Q 只有當前 token，注意力對全部歷史 K/V 計算。關鍵是位置索引與快取長度要對齊。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t9q2" aria-label="互動演示：實現一個 KV 快取和單步解碼。">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t9q2" aria-label="互動演示：實現一個 KV 快取和單步解碼。">
 
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="KV 快取：歷史 K/V 按層存放，新 token 追加一列，Q 只有當前一個"><title>KV 快取：歷史 K/V 按層存放，新 token 追加一列，Q 只有當前一個</title><text x="12" y="32" class="mute" font-size="16" text-anchor="start" fill="#6b6b6b" font-weight="700">第 l 層 cache[H_kv, L, d]</text><rect x="12" y="40" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="36" y="40" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="60" y="40" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="84" y="40" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="108" y="40" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="132" y="40" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="12" y="64" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="36" y="64" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="60" y="64" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="84" y="64" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="108" y="64" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="132" y="64" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="12" y="88" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="36" y="88" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="60" y="88" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="84" y="88" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="108" y="88" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="132" y="88" width="24" height="24" class="box" fill="#ffffff" stroke="#111111"/><rect x="156" y="40" width="24" height="24" class="accent" fill="#3553ff"/><rect x="156" y="64" width="24" height="24" class="accent" fill="#3553ff"/><rect x="156" y="88" width="24" height="24" class="accent" fill="#3553ff"/><text x="12" y="128" class="mute" font-size="14" text-anchor="start" fill="#6b6b6b">L 列已快取</text><text x="156" y="128" class="mute" font-size="14" text-anchor="start" fill="#6b6b6b">追加</text><rect x="12" y="146" width="80" height="34" rx="0" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="52.0" y="159.0" class="ink" font-size="14" text-anchor="middle" fill="#111111">Q_t</text><text x="52.0" y="177.0" class="mute" font-size="14" text-anchor="middle" fill="#6b6b6b">1×d</text><line x1="92" y1="163" x2="100" y2="163" class="line" stroke="#111111" stroke-width="1.5"/><polyline points="94.5,166.3 100,163 94.5,159.7" class="line" fill="none" stroke="#111111" stroke-width="1.5"/><rect x="100" y="146" width="96" height="34" rx="0" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="148.0" y="159.0" class="ink" font-size="14" text-anchor="middle" fill="#111111">S</text><text x="148.0" y="177.0" class="mute" font-size="14" text-anchor="middle" fill="#6b6b6b">1×(L+1)</text><line x1="196" y1="163" x2="204" y2="163" class="line" stroke="#111111" stroke-width="1.5"/><polyline points="198.5,166.3 204,163 198.5,159.7" class="line" fill="none" stroke="#111111" stroke-width="1.5"/><rect x="204" y="146" width="78" height="34" rx="0" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="243.0" y="168.0" class="ink" font-size="14" text-anchor="middle" fill="#111111">softmax</text><line x1="282" y1="163" x2="290" y2="163" class="line" stroke="#111111" stroke-width="1.5"/><polyline points="284.5,166.3 290,163 284.5,159.7" class="line" fill="none" stroke="#111111" stroke-width="1.5"/><rect x="290" y="146" width="44" height="34" rx="0" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="312.0" y="168.0" class="ink" font-size="14" text-anchor="middle" fill="#111111">×V</text><line x1="334" y1="163" x2="342" y2="163" class="line" stroke="#111111" stroke-width="1.5"/><polyline points="336.5,166.3 342,163 336.5,159.7" class="line" fill="none" stroke="#111111" stroke-width="1.5"/><rect x="342" y="146" width="46" height="34" rx="0" class="box" fill="#ffffff" stroke="#111111" stroke-width="1"/><text x="365.0" y="168.0" class="ink" font-size="14" text-anchor="middle" fill="#111111">o_t</text><line x1="148" y1="112" x2="148" y2="146" class="dash" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="4 3"/></svg></div>
-<figcaption><b>KV 快取與單步解碼。</b>每層存歷史 K/V，新 token 追加一列；Q 只有當前一個 token，位置索引必須和 cache_len 對齊。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t9q2" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -110,7 +106,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

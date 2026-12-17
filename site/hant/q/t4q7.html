@@ -8,9 +8,9 @@
 <meta name="description" content="提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。", "acceptedAnswer": {"@type": "Answer", "text": "決策順序：先用提示 + few-shot（小時級、零訓練）；不夠就上 RAG（知識頻繁變、需要引用）；如果問題是“行為/格式/風格/領域語彙”而非“缺知識”，或者 RAG 的延遲/成本不可接受，才微調；最後才考慮繼續預訓練。成本上提示 \u003c RAG \u003c LoRA \u003c 全量，延遲上微調最低（可合併）、RAG 中等、長提示最高。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t4)">
+<article class="iv-article iv-question" style="--group:var(--t4)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,33 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>決策順序：先用提示 + few-shot（小時級、零訓練）；不夠就上 RAG（知識頻繁變、需要引用）；如果問題是“行為/格式/風格/領域語彙”而非“缺知識”，或者 RAG 的延遲/成本不可接受，才微調；最後才考慮繼續預訓練。成本上提示 &lt; RAG &lt; LoRA &lt; 全量，延遲上微調最低（可合併）、RAG 中等、長提示最高。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t4q7" aria-label="互動演示：提示、RAG 還是微調:請給出你的決策框架,並附上成本與延遲。">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t4q7" aria-label="互動演示：提示、RAG 還是微調:請給出你的決策框架,並附上成本與延遲。">
 
-<div class="qfig-stage"><svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="決策階梯：提示夠用就走提示+few-shot；要外部知識走 RAG；知識缺口與行為缺口都有時兩路併成 RAG+LoRA；要改行為或格式，或 RAG 延遲/成本不可接受，走微調 LoRA；都不滿足才繼續預訓練"><title>按缺口分流：RAG 補知識，LoRA 補行為</title><text x="14" y="24" class="ink" font-size="16" font-weight="700">按缺口分流：RAG 補知識，LoRA 補行為</text>
-<rect x="14" y="44" width="130" height="34" class="box"/><text x="79" y="66" class="ink" font-size="14" text-anchor="middle">提示夠用？</text>
-<rect x="14" y="100" width="130" height="34" class="box"/><text x="79" y="122" class="ink" font-size="14" text-anchor="middle">要外部知識？</text>
-<rect x="14" y="156" width="130" height="34" class="box"/><text x="79" y="178" class="ink" font-size="14" text-anchor="middle">改行為 / 格式？</text>
-<rect x="14" y="212" width="130" height="28" class="box"/><text x="79" y="231" class="ink" font-size="14" text-anchor="middle">繼續預訓練</text>
-<line x1="79" y1="78" x2="79" y2="94" class="dash"/><polygon points="79,98 75.4,89.4 82.6,89.4" class="mute"/>
-<line x1="79" y1="134" x2="79" y2="152" class="dash"/><polygon points="79,156 75.4,147.4 82.6,147.4" class="mute"/>
-<line x1="79" y1="190" x2="79" y2="207" class="dash"/><polygon points="79,212 75.4,203.4 82.6,203.4" class="mute"/>
-<line x1="144" y1="61" x2="148" y2="61" class="line"/><polygon points="154,61 145.4,57.4 145.4,64.6" class="ink"/>
-<line x1="144" y1="117" x2="148" y2="117" class="line"/><polygon points="154,117 145.4,113.4 145.4,120.6" class="ink"/>
-<line x1="144" y1="173" x2="148" y2="173" class="line"/><polygon points="154,173 145.4,169.4 145.4,176.6" class="ink"/>
-<rect x="154" y="44" width="122" height="34" class="box"/><text x="215" y="66" class="ink" font-size="14" font-weight="700" text-anchor="middle">提示+few-shot</text>
-<rect x="154" y="100" width="122" height="34" class="box"/><text x="215" y="122" class="ink" font-size="14" font-weight="700" text-anchor="middle">RAG</text>
-<rect x="154" y="156" width="122" height="34" class="box"/><text x="215" y="178" class="ink" font-size="14" font-weight="700" text-anchor="middle">微調 LoRA</text>
-<line x1="215" y1="134" x2="215" y2="149" class="dash"/><polygon points="215,156 211.9,148.6 218.1,148.6" class="mute"/>
-<line x1="280" y1="117" x2="280" y2="173" class="line"/>
-<line x1="280" y1="145" x2="282" y2="145" class="line"/><polygon points="288,145 280,141.4 280,148.6" class="ink"/>
-<rect x="288" y="128" width="90" height="34" class="box"/><text x="333" y="150" class="accent" font-size="14" font-weight="700" text-anchor="middle">RAG+LoRA</text>
-</svg></div>
-<figcaption><b>按缺口分流：RAG 補知識，LoRA 補行為。</b>實線＝是，虛線＝繼續判斷或條件旁路。提示 + few-shot 零訓練、小時級，但長提示延遲最高；知識會變、要引用才走 RAG，延遲中等；行為、格式或風格問題，或 RAG 的延遲/成本不可接受，才上 LoRA，可合併、延遲低；知識缺口與行為缺口都有時，先 RAG 保證事實再疊加 LoRA 調行為，兩邊可獨立迭代；繼續預訓練要注入領域語料，最後才考慮。成本 提示&lt;RAG&lt;LoRA&lt;全量，延遲 微調&lt;RAG&lt;長提示。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t4q7" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -124,7 +102,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>

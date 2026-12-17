@@ -8,9 +8,9 @@
 <meta name="description" content="在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)和 TTS 品質？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qfig.css?v=ba758c1f97">
-<link rel="stylesheet" href="../assets/qviz.css?v=ba758c1f97">
+<link rel="stylesheet" href="../assets/site.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qfig.css?v=40b679ad66">
+<link rel="stylesheet" href="../assets/qviz.css?v=40b679ad66">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)和 TTS 品質？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)和 TTS 品質？", "acceptedAnswer": {"@type": "Answer", "text": "ASR 除了 WER 還要看：實體/數字/專有名詞準確率、標點與分段、時間戳對齊、延遲、以及下游任務成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韻律與情感、說話人相似度、以及流式首包延遲。沒有唯一答案時用成對比較 + 人工評分校準自動指標。"}}]}</script></head>
@@ -30,7 +30,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question has-probe" style="--group:var(--t7)">
+<article class="iv-article iv-question" style="--group:var(--t7)">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
@@ -50,30 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>ASR 除了 WER 還要看：實體/數字/專有名詞準確率、標點與分段、時間戳對齊、延遲、以及下游任務成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韻律與情感、說話人相似度、以及流式首包延遲。沒有唯一答案時用成對比較 + 人工評分校準自動指標。</p></div></details>
 
-<section class="qviz qviz-probe" data-kind="probe" data-q="t7q5" aria-label="互動演示：在沒有唯一正確答案的情況下,如何評估 ASR 品質(超越 WER)和 TTS 品質?">
-<div class="qfig-source" hidden><figure class="qfig qfig-custom qfig-poster">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t7q5" aria-label="互動演示：在沒有唯一正確答案的情況下,如何評估 ASR 品質(超越 WER)和 TTS 品質?">
 
-<div class="qfig-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="語音評估三層：ASR 與 TTS 分段指標 → 自動篩選、人工成對驗收 → 端到端任務成功率"><title>只看 WER 會漏掉端到端失敗</title>
-<text x="14" y="22" class="ink" font-size="16" font-weight="700">只看 WER 會漏掉端到端失敗</text>
-<line x1="14" y1="27" x2="386" y2="27" class="dash"/>
-<rect x="14" y="104" width="116" height="76" rx="3" class="box"/>
-<text x="22" y="134" class="ink" font-size="14" font-weight="700">分段指標</text>
-<text x="22" y="156" class="mute" font-size="14">ASR/TTS 兩組</text>
-<line x1="130" y1="142" x2="139" y2="142" class="line"/><polygon points="146,142 139,138 139,146" class="ink"/>
-<rect x="146" y="104" width="116" height="76" rx="3" class="box"/>
-<text x="154" y="134" class="ink" font-size="14" font-weight="700">篩選 → 驗收</text>
-<text x="154" y="156" class="mute" font-size="14">自動→人工成對</text>
-<line x1="262" y1="142" x2="271" y2="142" class="line"/><polygon points="278,142 271,138 271,146" class="ink"/>
-<rect x="278" y="104" width="106" height="76" rx="3" class="box"/>
-<rect x="278" y="104" width="106" height="4" class="accent"/>
-<text x="286" y="134" class="ink" font-size="14" font-weight="700">端到端</text>
-<text x="286" y="156" class="mute" font-size="14">任務成功率</text>
-</svg></div>
-<figcaption><b>只看 WER 會漏掉端到端失敗。</b>WER 受文字歸一化影響，實體、數字與專名的錯誤要單獨報；流式還要看部分結果穩定度與延遲。TTS 看自然度 MOS/CMOS、可懂度（反向 ASR 的 WER）、說話人相似度 SECS 與首包延遲；UTMOS/SECS 只做篩選，驗收用人工成對比較，最終以端到端任務成功率定稿。</figcaption>
-</figure></div>
 <p class="qviz-kicker">Lab · 互動演示</p>
 <h2 id="qviz-t7q5" class="iv-label">互動演示</h2>
-<p class="qviz-sub">拖動掃描線，點每個標籤看它在結論圖裡的位置。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-stage"></div>
 <div class="qviz-controls"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -120,7 +101,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ba758c1f97" defer></script>
-<script src="../assets/qviz.js?v=ba758c1f97" defer></script>
+<script src="../assets/site.js?v=40b679ad66" defer></script>
+<script src="../assets/qviz.js?v=40b679ad66" defer></script>
 </body>
 </html>
