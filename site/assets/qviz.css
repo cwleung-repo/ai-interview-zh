@@ -95,3 +95,16 @@
   .qviz .qviz-controls label:has(input[type="range"]) { grid-column: 1 / -1; }
   .qviz .qviz-controls label:has(input[type="checkbox"]) { min-width: 0; }
 }
+.qviz-lora-matrix { display: flex; align-items: flex-end; gap: 10px; overflow-x: auto; padding: 6px 0 10px; --qviz-cell: 11px; }
+.qviz-mx { flex: 0 0 auto; }
+.qviz-mx-label { font-size: .82rem; font-weight: 700; color: var(--ink); }
+.qviz-mx-meta { font-size: .72rem; color: var(--ink-mute); margin-bottom: 4px; white-space: nowrap; }
+.qviz-mx-grid { display: grid; gap: 2px; }
+.qviz-mx-cell { width: var(--qviz-cell); height: var(--qviz-cell); background: var(--bg-surface); border: 1px solid var(--rule-soft); }
+.qviz-mx-cell.train { background: var(--blueprint); border-color: var(--blueprint); }
+.qviz-mx-cell.merged { background: var(--lab-brown-1, #8a5a2b); border-color: var(--lab-brown-1, #8a5a2b); }
+.qviz-mx-op { font-family: var(--font-mono); font-size: 1rem; color: var(--ink); padding-bottom: 18px; }
+.qviz-lora-formula { font-family: var(--font-mono); font-size: .82rem; color: var(--ink-soft); }
+@media (max-width: 640px) { .qviz-lora-matrix { --qviz-cell: 9px; gap: 7px; } .qviz-mx-meta { font-size: .68rem; } }
+.qviz-lora-note { margin-top: 4px; font-family: var(--font-mono); font-size: .74rem; color: var(--ink-mute); }
+@media (min-width: 641px) { .qviz-lora-matrix { --qviz-cell: 15px; } }

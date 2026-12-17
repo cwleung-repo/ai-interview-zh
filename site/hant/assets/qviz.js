@@ -375,35 +375,35 @@
     function draw() {
       rank = r.value;
       var d = 4096, L = 32, params = 2 * rank * d * L / 1e6;
-      var ranks = [4, 8, 16, 32, 64];
-      if (ranks.indexOf(rank) < 0) ranks.push(rank);
-      ranks.sort(function (a, b) { return a - b; });
-      var labels = ranks.map(function (x) { return "r=" + x; });
-      var vals = ranks.map(function (x) { return 2 * x * d * L / 1e6; });
+      var visualRank = Math.max(1, Math.min(6, Math.round(Math.log(rank) / Math.log(2))));
+      function cells(rows, cols, cls) {
+        var g = E("div", "qviz-mx-grid");
+        g.style.gridTemplateColumns = "repeat(" + cols + ", var(--qviz-cell))";
+        for (var i = 0; i < rows * cols; i++) g.appendChild(E("span", "qviz-mx-cell " + cls));
+        return g;
+      }
+      function block(name, meta, rows, cols, cls) {
+        var b = E("div", "qviz-mx");
+        b.appendChild(E("div", "qviz-mx-label", name));
+        b.appendChild(E("div", "qviz-mx-meta", meta));
+        b.appendChild(cells(rows, cols, cls));
+        return b;
+      }
       var wrap = E("div", "qviz-lora");
-      var head = E("div", "qviz-lora-head");
-      head.appendChild(E("span", "", "秩 "));
-      head.appendChild(E("span", "", "可訓練引數（M） "));
-      head.appendChild(E("span", "", "引數量 "));
-      wrap.appendChild(head);
+      var mx = E("div", "qviz-lora-matrix");
+      mx.setAttribute("role", "img");
+      mx.setAttribute("aria-label", "LoRA 低秩分解：凍結 W（d×d）加上 B（d×r）乘 A（r×d）；當前 r=" + rank);
+      mx.appendChild(block("W", "d×d 凍結", 6, 6, "frozen"));
+      mx.appendChild(E("span", "qviz-mx-op", "+"));
+      mx.appendChild(block("B", "d×r", 6, visualRank, "train"));
+      mx.appendChild(E("span", "qviz-mx-op", "×"));
+      mx.appendChild(block("A", "r×d", visualRank, 6, "train"));
+      mx.appendChild(E("span", "qviz-mx-op", "="));
+      mx.appendChild(block("W′", "d×d", 6, 6, "merged"));
+      wrap.appendChild(mx);
+      wrap.appendChild(E("div", "qviz-lora-formula", "W′ = W + B·A；r=" + rank + "，引數 " + params.toFixed(1) + "M"));
+      wrap.appendChild(E("div", "qviz-lora-note", "矩陣按 6×6 示意；實際 d=4096，B/A 只佔 r 列/行。"));
       wrap.appendChild(document.createTextNode("\n"));
-      var max = Math.max.apply(null, vals);
-      ranks.forEach(function (x, i) {
-        var row = E("div", "qviz-lora-row" + (i === ranks.indexOf(rank) ? " is-active" : ""));
-        row.setAttribute("role", "listitem");
-        if (i === ranks.indexOf(rank)) row.setAttribute("aria-current", "true");
-        row.appendChild(E("span", "qviz-lora-rank", "r=" + x + " "));
-        var track = E("div", "qviz-lora-track");
-        var fill = E("div", "qviz-lora-fill");
-        fill.style.width = (vals[i] / max * 100).toFixed(1) + "%";
-        track.appendChild(fill);
-        row.appendChild(track);
-        row.appendChild(E("span", "qviz-lora-val", vals[i].toFixed(1) + "M"));
-        wrap.appendChild(row);
-        wrap.appendChild(document.createTextNode("\n"));
-      });
-      wrap.setAttribute("role", "list");
-      wrap.setAttribute("aria-label", "LoRA 秩與可訓練引數量");
       stage.innerHTML = ""; stage.appendChild(wrap);
       clearStats();
       addStat("當前", params.toFixed(1) + "M");
