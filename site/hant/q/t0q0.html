@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>注意力就是 softmax(QKᵀ/√d_k)·V：先算每個 query 與所有 key 的相似度，歸一化成權重，再對 value 加權求和。除以 √d_k 是把點積的方差拉回 1，防止 softmax 進入飽和區、梯度消失。</p></div></details>
 
-<section class="qviz" data-kind="attention" data-q="t0q0" aria-label="互動演示：解釋縮放點積注意力(scaled dot-product attention),以及 1/sqrt(d_k) 縮放因子的作用。">
+<section class="qviz qviz-probe" data-kind="custom" data-q="t0q0" aria-label="互動演示：解釋縮放點積注意力(scaled dot-product attention),以及 1/sqrt(d_k) 縮放因子的作用。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t0q0" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 d_k、溫度與掩碼，點任意一行看該行的權重分佈。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

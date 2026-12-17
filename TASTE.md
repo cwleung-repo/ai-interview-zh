@@ -43,4 +43,18 @@ For every question page:
 - A range slider as the only way to understand a quantity.
 - A shared engine reused on materially different questions without changing its x-axis and controlled variable.
 
+## Calibration goal lock (2026-12-17)
+
+**Goal:** rebuild the 10 longest-answer question pages in Traditional Chinese, each with one bespoke schematic chosen by its concept, not a template. No figure on questions with no natural spatial structure. A figure must be readable without its caption. Click-to-focus is the default interaction; no range sliders. Preserve technical conclusions and numbers while rewriting the answer.
+
+**Calibration qids:** `t8q0`, `t4q1`, `t0q0`, `t4q2`, `t8q9`, `t4q0`, `t4q4`, `t2q0`, `t0q1`, `t4q5`.
+
+**Boundary:** only these 10 hant question pages; do not touch index, topic pages, labs, company pages, search, about, or the other 109 questions. Shared `qviz` shell may change because the final 119 will use it.
+
+**Done:** each of the 10 has a bespoke figure that passes the owner's subjective read; a page with no natural structure is explicitly left without a figure. Progress and acceptance state are appended here. Local commits only; no push before the owner approves.
+
+**Budgets/stop rule:** no time cap; iterate until the owner approves. A failed figure is replaced, not polished indefinitely.
+
+**Reporting:** this section plus per-qid rows below; preview links are handed over in chat.
+
 This file is the taste. If a proposed visual breaks one line here, it is not ready.
