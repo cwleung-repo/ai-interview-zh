@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Abridge 面试题 · AI 工程面试题库</title>
 <meta name="description" content="Abridge 的 AI 工程面试题：11 道，覆盖 8 个板块。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,57 +22,85 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/abridge.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Abridge</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">AI 原生应用公司</p>
 <h1>Abridge</h1>
-<p class="iv-meta"><span class="iv-kind">11 道专属题</span><span class="iv-min">8 个板块</span><span class="iv-min">4 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">11 道专属题</span><span class="iv-min">8 个板块</span><span class="iv-min">11 道有答题思路</span><span class="iv-min">4 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>机器学习工程师(ASR / NLP)、研究科学家、软件工程师(临床产品)、前向部署 / 实施工程师。</p></div>
 <div class="note"><h2>公开报道的面试流程</h2><p>一轮临床 ASR 深度、一轮评估设计(这里很少有唯一正确的病历)、一轮医疗系统集成的系统设计，以及一轮隐私/合规。</p></div>
 <div class="note"><h2>另外还要准备</h2><p><a href="../index.html">跨公司通用面试题</a>中标注 Abridge 的题目，分布在 <a href="../topics/t2.html">RAG 与检索</a>、<a href="../topics/t6.html">安全安保与负责任 AI</a>、<a href="../topics/t7.html">多模态语音与音频 AI</a>。</p></div>
 </div>
-<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（4）</h2>
-<div class="iv-related"><ul><li><a href="../q/t2q11.html">如何把生成答案中的每一项主张都归因到具体的检索片段？</a></li><li><a href="../q/t6q6.html">如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？</a></li><li><a href="../q/t7q6.html">在生产 ASR 系统中如何处理语码转换(code-switching)和口音？</a></li><li><a href="../q/t7q8.html">设计一个说话人分离(diarisation)系统，并解释如何归属角色，而不只是聚类。</a></li></ul></div></section>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-abridge" aria-label="交互演示：Abridge">
+<h2 id="qviz-company-abridge" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">这家公司的专属题版面：先看板块，再进入具体题。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>机器学习与深度学习基础</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>推理服务与 GPU 性能</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>RAG 与检索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>Agent 与工具调用</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>AI 系统设计</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>评估与可观测性</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>07</b>安全安保与负责任 AI</div></div><p class="dg-note">按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。</p></div>
+<figcaption><b>Abridge。</b>11 道公司专属题，覆盖 8 个主题；不把公司内部流程写进图里。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">11 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">机器学习与深度学习基础</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>把一段对话转成可计费的诊断编码。准确率的门槛是多少，你如何构建到达标？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>把一段对话转成可计费的诊断编码。准确率的门槛是多少，你如何构建到达标？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先给结论：编码没有单一门槛，要按码类分层——HCC/风险调整要求极高 precision，E&amp;M 等级要文档支持。路径是证据抽取 → 候选码 → 规则校验 → 置信度分流，低置信不给码。</p><ul><li>链路：对话 → 证据 span（诊断/症状/药物/时间/严重度）→ ICD-10-CM 候选 → 编码规则校验。</li><li>门槛分层：HCC 错误带来审计与欺诈风险，precision 优先；漏码是收入损失，可靠提示医生补。</li><li>构建：规则 + 码表检索 + LLM 候选，再用独立校验器做蕴含；低置信交编码员或医生确认。</li><li>评估：与专业编码员按码类的一致性（precision/recall、Kappa）、拒付率；upcoding 比漏码严重得多。</li></ul><pre><code>dialogue -&gt; evidence spans -&gt; ICD-10-CM candidates -&gt; rule check -&gt; confidence split
+metric: per-code precision/recall, kappa, denial rate</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服务与 GPU 性能</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>病历应该在临床医生离开诊室之前就准备好。给我做一份延迟预算，并告诉我钱花在哪里。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>病历应该在临床医生离开诊室之前就准备好。给我做一份延迟预算，并告诉我钱花在哪里。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>按「就诊结束到草稿可见」倒推：流式 ASR 在诊中就跑完大半，LLM 生成是主要成本，目标通常几十秒内。钱花在长上下文 prefill、ASR 的 GPU 小时与合规存储。</p><ul><li>预算链：音频流式上传 → ASR（RTF &lt; 1，诊中完成）→ 分离 → LLM 生成 → 引用对齐 → EHR 写入。</li><li>目标：医生离开诊室前看到草稿；超时不如先给前几段再增量补全。</li><li>成本大头：LLM prefill（一次就诊几千到几万 token）× 就诊量，其次 ASR GPU 与音频存储。</li><li>优化：诊中流式转写、分段增量生成、小模型分诊 + 大模型关键段、模板缓存；失败是诊后批量跑。</li></ul><pre><code>T_total = t_upload + t_asr + t_llm + t_align + t_write
+target: 草稿在医生离开诊室前可见（几十秒量级）</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">RAG 与检索</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>患者的病历里已经列了他们在用的药。你会如何利用它来改善药名的转写，又如何防止它适得其反？</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>患者的病历里已经列了他们在用的药。你会如何利用它来改善药名的转写，又如何防止它适得其反？</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>把用药清单当 ASR 的偏置词表，只在「发音相近 + 上下文支持」时纠正拼写；绝不能因为清单里有就把没说的药补进去。冲突时保留原话并标记给医生。</p><ul><li>正向一：药名进 biasing 词表，提升声学层对生僻药名的识别；品牌名与通用名都覆盖。</li><li>正向二：作为后处理纠错候选约束——只在编辑距离近且剂量/频次吻合时才替换。</li><li>防反噬一：清单可能过期（停药换药），不能把「清单里有」当成「这次提到了」的证据。</li><li>防反噬二：不能把清单里的药插入转写或病历，那是幻觉；评估分开测药名 WER、误改率与漏改率。</li></ul><pre><code>bias: hotwords = meds(chart)
+rewrite iff edit_dist(音似) 低 and context(剂量/频次) 支持</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">Agent 与工具调用</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>设计一个服务，把对话转成草稿医嘱：化验、影像、转诊、处方，通过对接 EHR 的工具调用来完成。</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-function-calling-work-in-llms" target="_blank" rel="noopener">LLM 中的函数调用是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>设计一个服务，把对话转成草稿医嘱：化验、影像、转诊、处方，通过对接 EHR 的工具调用来完成。</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>草稿医嘱的链路是「对话 → 意图与实体 → 标准编码 → 校验 → EHR 工具调用 → 医生确认」。关键设计：只生成草稿、不自动提交，每个 order 能指回对话证据。</p><ul><li>抽取：order 类型（化验/影像/转诊/处方）、项目名、优先级、指征；映射 LOINC/SNOMED/NDC。</li><li>校验：过敏禁忌、重复用药、剂量范围、保险与事先授权；不通过降级为建议并提示原因。</li><li>工具：FHIR ServiceRequest/MedicationRequest，结构化 schema + 参数校验 + 幂等键。</li><li>人在环：医生逐条确认才能提交，系统绝不自动下单；评估看 order 准确率与医生修改率。</li></ul><pre><code>dialogue -&gt; {type, item, code, indication} -&gt; validate -&gt; FHIR draft -&gt; clinician approve</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-function-calling-work-in-llms" target="_blank" rel="noopener">LLM 中的函数调用是如何工作的？</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系统设计</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>讲讲把一份写好的病历回写到 Epic 的过程。会出什么问题？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>讲讲把一份写好的病历回写到 Epic 的过程。会出什么问题？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>回写 Epic 的风险集中在接口形态、幂等与权限、医生编辑冲突三处。设计上要写草稿态 + 显式插入动作 + 全链路审计，避免覆盖医生修改或写出未签名文档。</p><ul><li>接口：FHIR DocumentReference 或 Note 编辑器插入；处理作者、时间、文档类型与签名状态映射。</li><li>幂等：同一就诊重复写入会产生重复笔记；用就诊 id + 版本号做幂等键，失败进死信队列。</li><li>冲突：医生已在 EHR 改过，回写会覆盖；要检测版本冲突提示合并，而不是盲写。</li><li>权限审计：服务账号最小权限、每次写入记录来源与操作者；格式长度与 HL7 版本差异也要验。</li><li>指标：回写成功率、冲突率、重复笔记率与 p99 时延；每次写入可审计追溯来源。</li></ul><pre><code>idempotency_key = (encounter_id, note_version)
+write mode = draft + explicit insert, never overwrite</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">评估与可观测性</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>两位好医生对同一次就诊会写出不同的病历。那你到底如何评估病历质量？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>编辑率是衡量临床医生信任度的直观指标。它掩盖了什么，你会改埋什么指标？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>两位好医生对同一次就诊会写出不同的病历。那你到底如何评估病历质量？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>两位好医生写出不同病历，说明不存在单一参考答案：评估拆成「事实一致性、完整性、准确性、可用性」四维，用 rubric + 多参考 + 盲评，而不是文本相似度。</p><ul><li>维度：与对话证据的事实一致性（最重要）、关键要素完整、无幻觉、可读与简洁。</li><li>方法：多份医生参考 + 结构化 rubric；LLM-judge 先与人工校准，再做 pairwise 盲评。</li><li>别用 BLEU/ROUGE：病历是自由文本，措辞差异大但都正确，n-gram 相似度会误判。</li><li>一致性检验：评分者间 Kappa 低说明 rubric 定义模糊，先修 rubric；下游看编辑距离与拒付率。</li></ul><pre><code>score = Σ_d w_d · rubric_d,  d ∈ {fact, completeness, safety, style}
+Kappa &gt;= 0.6 才可用</code></pre></div></details></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>编辑率是衡量临床医生信任度的直观指标。它掩盖了什么，你会改埋什么指标？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>编辑率混合了「修正错误」与「个人风格」两种信号，还会被「不读直接签」拉低。要改埋分类化指标：编辑类型、编辑距离、签名前停留时间、逐句接受率、下游编码与拒付。</p><ul><li>掩盖一：整段删掉重写编辑率很高但病历可用；改标点也计入，噪声大。</li><li>掩盖二：低编辑率可能是没读就签，时间压力下尤其危险，比高编辑率更糟。</li><li>掩盖三：不同专科与医生的基线差异大，跨人群比较没意义，要按人做基线。</li><li>改埋：编辑类型分类（事实纠正/补充/删除/格式）、段落编辑距离、看到草稿到签名的时间、逐句接受。</li></ul><pre><code>edit_rate = edited_chars / total_chars  (信息量低)
+替代: {fact_fix, omission, style, format} 计数 + 停留时间</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">安全安保与负责任 AI</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>一份生成的病历里出现了一种患者从未提到的药物。请把它当作一次安全事件：在临床医生看到之前，你如何检测它？</h3><div class="q-tags"><span class="iv-tag">安全安保与负责任 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>临床医生不会为他们无法核实的东西签字。你会如何构建从病历每一行回溯到对话的 span 级出处(provenance)？</h3><div class="q-tags"><span class="iv-tag">安全安保与负责任 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
-<div class="q-body"><h3>你接触的每一个音频文件、转写文本和病历里都有 PHI。这对架构有什么影响？什么可以发给第三方模型 API？</h3><div class="q-tags"><span class="iv-tag">安全安保与负责任 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>一份生成的病历里出现了一种患者从未提到的药物。请把它当作一次安全事件：在临床医生看到之前，你如何检测它？</h3><div class="q-tags"><span class="iv-tag">安全安保与负责任 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>当成安全事件：展示前用「无依据断言检测」拦住——每个临床事实必须有对话 span 支持，药物实体要同时出现在对话或病历既有清单里，否则阻断或高亮待确认。</p><ul><li>生成侧：要求模型输出引用（turn id + span），做存在性校验，编造引用直接判失败。</li><li>生成后：抽取药物/剂量/频次实体，与对话实体集合比对；不在集合也不在既有清单 → 拦截。</li><li>独立校验：用 NLI/蕴含模型判断该句是否被引用片段支持，不要依赖生成模型自检。</li><li>处置与根因：阻断或红色高亮并记录事件与模型版本；查 ASR 幻觉、检索污染、prompt 注入并进回归集。</li></ul><pre><code>unsupported(s) = not exists span: entail(span, s)
+meds(note) ⊆ meds(dialogue) ∪ meds(chart)</code></pre></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>临床医生不会为他们无法核实的东西签字。你会如何构建从病历每一行回溯到对话的 span 级出处(provenance)？</h3><div class="q-tags"><span class="iv-tag">安全安保与负责任 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>span 级出处要在生成时产出结构，而不是事后猜：每句带 turn id 与字符区间，UI 可反查音频。难点是摘要句跨多个 span、否定与时态、说话人归属。</p><ul><li>数据模型：note 段落 → 句子 → [turn_id, char_start, char_end, timestamp]；转写不可变且带词级时间戳。</li><li>生成：模型输出引用再校验存在性；不可靠时改后处理对齐（句与对话句做蕴含匹配取最佳 span）。</li><li>UI：hover 高亮原文并跳音频时间点；无出处句子必须显式标注「无直接依据」。</li><li>难点与指标：摘要跨多 turn、否定句、时态条件、重叠语音归属；看覆盖率、span 精确率、编造引用率。</li></ul><pre><code>span* = argmax_span sim(emb(sent), emb(span)) s.t. entail(span, sent)
+store: (note_id, sent_idx) -&gt; [(turn_id, start, end)]</code></pre></div></details></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>你接触的每一个音频文件、转写文本和病历里都有 PHI。这对架构有什么影响？什么可以发给第三方模型 API？</h3><div class="q-tags"><span class="iv-tag">安全安保与负责任 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>PHI 影响的是架构边界，不只是加密：谁能接触数据、数据在哪处理、日志留什么。原则是能不出去就不出去——原始音频与完整转写留本地，第三方只接去标识化文本且有 BAA。</p><ul><li>范围：音频、转写、病历、时间戳与就诊元数据都可能构成 PHI；先做分类与最小化。</li><li>架构：区域内处理、传输与静态加密、密钥隔离、访问审计、留存删除策略；日志必须脱敏。</li><li>第三方：只有签 BAA 且零留存的企业端点能接触 PHI；能本地跑的（ASR、嵌入）就别外发。</li><li>去标识：姓名/DOB/MRN/地址/日期换占位符，输出后回填；小心间接标识（罕见病 + 邮编）。</li></ul><pre><code>allowed: local ASR + de-identified text -&gt; BAA-covered LLM
+not allowed: raw audio / full transcript -&gt; 无 BAA 的 API</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">多模态语音与音频 AI</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q11"><span class="q-num">11</span>
-<div class="q-body"><h3>我们的音频场景是一间诊室：两三个说话人、背景噪声、口音，以及满是与药名相关的词汇。你会如何构建并持续改进这个场景下的 ASR？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>我们的音频场景是一间诊室：两三个说话人、背景噪声、口音，以及满是与药名相关的词汇。你会如何构建并持续改进这个场景下的 ASR？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>构建顺序是「采集与分层评测 → 领域适配 → 说话人分离 → 持续错误挖掘」。核心指标不是总体 WER，而是药名与剂量的召回，因为那才影响病历安全。</p><ul><li>数据：真实诊室采集（知情同意）、远场麦克风、2–3 人重叠语音、多口音与噪声，按场景分层。</li><li>适配：医疗词表与药名 biasing、领域微调、数字剂量格式；口音与语速做数据增广。</li><li>前端：VAD、去噪与回声消除、说话人分离与重叠处理；谁说的直接决定病历归属。</li><li>评测与闭环：分层 WER + 关键实体召回；错误挖掘、主动学习低置信片段、灰度 A/B，警惕总体好但药名差。</li></ul><pre><code>WER = (S + D + I) / N
+关键: med_recall = 正确药名 / 总药名, 按口音/SNR 分层</code></pre></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（4）</h2>
+<div class="iv-related"><ul><li><a href="../q/t2q11.html">如何把生成答案中的每一项主张都归因到具体的检索片段？</a></li><li><a href="../q/t6q6.html">如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？</a></li><li><a href="../q/t7q6.html">在生产 ASR 系统中如何处理语码转换(code-switching)和口音？</a></li><li><a href="../q/t7q8.html">设计一个说话人分离(diarisation)系统，并解释如何归属角色，而不只是聚类。</a></li></ul></div></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -82,8 +113,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

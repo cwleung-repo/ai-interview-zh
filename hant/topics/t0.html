@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>LLM 內部機制與架構 · 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="LLM 內部機制與架構：注意力、KV 快取、位置編碼、MoE、縮放定律——所有後續問題的地基。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../topics/t0.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-category" style="--group:var(--t0)">
+<header class="iv-q-head iv-card-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li aria-current="page">主題</li></ol></nav>
+<p class="iv-kicker">主題</p>
+<h1>LLM 內部機制與架構</h1>
+<p class="iv-meta"><span class="iv-kind">16 道題</span><span class="iv-min">15 道附原文答案</span><span class="iv-min">16 道有本站要點</span></p>
+</header>
+<p class="iv-lede" style="margin-bottom:26px">注意力、KV 快取、位置編碼、MoE、縮放定律——所有後續問題的地基。</p>
+<div class="iv-controls iv-controls-slim">
+<div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
+<div class="iv-toolbar">
+<button class="btn" id="expandAll" type="button">全部展開</button>
+<button class="btn" id="collapseAll" type="button">全部收起</button>
+<span class="iv-count" id="filterCount" role="status" aria-live="polite">16 / 16 道</span>
+</div>
+<p id="filterEmpty" class="iv-empty" hidden>沒有匹配的題目，換個關鍵詞試試。</p>
+</div>
+<h2 class="iv-label">題目</h2>
+<ol class="q-list"><li class="q-item" data-filter-item data-search="解釋縮放點積注意力(scaled dot-product attention),以及 1/sqrt(d_k) 縮放因子的作用。" data-cat="t0">
+<span class="q-num">01</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q0.html">解釋縮放點積注意力(scaled dot-product attention)，以及 1/sqrt(d_k) 縮放因子的作用。</a></h3>
+<div class="q-tags"><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>注意力就是 softmax(QKᵀ/√d_k)·V：先算每個 query 與所有 key 的相似度，歸一化成權重，再對 value 加權求和。除以 √d_k 是把點積的方差拉回 1，防止 softmax 進入飽和區、梯度消失。</p><ul><li>若 q、k 各分量獨立、均值 0 方差 1，則 q·k 的方差是 d_k，標準差隨 √d_k 增長；不縮放時 d_k=128 的 logits 量級約 ±11，softmax 會接近 one-hot。</li><li>softmax 飽和後最大機率接近 1，梯度 ∂p/∂z 接近 0，反向傳播幾乎學不動，且對權重初始化極其敏感。</li><li>除以 √d_k 後方差恆為 1，logits 落在 softmax 的敏感區間，訓練穩定、可用較大學習率。</li><li>工程上還要乘 causal mask（上三角置 -inf），以及按 1/√d_k 預先縮放 q 以省一次除法。</li></ul><pre><code>Attention(Q,K,V) = softmax(QKᵀ / √d_k + M) V
+Var(q·k) = d_k  →  Var((q·k)/√d_k) = 1
+d_k=128 時未縮放 logits 標準差 ≈ 11.3</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/scaling-dot-product-attention" target="_blank" rel="noopener">注意力中 √dₖ 縮放因子背後的數學</a> · <a href="https://outcomeschool.com/blog/math-behind-attention-qkv" target="_blank" rel="noopener">注意力背後的數學：Q、K、V</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">為了數值穩定把 softmax 前的 logits 直接截斷——會改變分佈，正確答案是減最大值（log-sum-exp 技巧）。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="什麼是 KV 快取?在大規模場景下它對視訊記憶體有什麼影響?請推導公式。" data-cat="t0">
+<span class="q-num">02</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q1.html">什麼是 KV 快取？在大規模場景下它對視訊記憶體有什麼影響？請推導公式。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/apple.html">Apple</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a><a class="iv-tag" href="../companies/character-ai.html">Character.AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>KV 快取把每層每個已生成 token 的 K、V 存下來，decode 時不再重算曆史，只算新 token 的 Q。視訊記憶體隨 batch × 序列長度線性增長，是長上下文和高併發服務的第一大開銷。</p><ul><li>公式：bytes = 2 × L × H_kv × d_head × S × B × bytes_per_elem，其中 2 是 K 和 V，L 是層數，H_kv 是 KV 頭數（GQA 後小於注意力頭數）。</li><li>以 70B（80 層、8 個 KV 頭、head_dim 128、bf16）為例：每 token 約 320 KB；單條 32k 上下文約 10 GB，併發 32 條就是 320 GB。</li><li>它把 decode 從 O(S²) 的重算變成 O(S) 的讀取，代價是視訊記憶體；於是有了 MQA/GQA、MLA、PagedAttention、KV 量化、字首共享這一整套最佳化。</li><li>估算時要和權重一起算：70B 的 bf16 權重已經 140 GB，KV 往往是壓垮併發的最後一根稻草。</li></ul><pre><code>per_token = 2 · L · H_kv · d_head · dtype_bytes
+70B: 2·80·8·128·2 = 327,680 B ≈ 0.31 MiB/token
+32k 上下文 ≈ 10 GiB / 條</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什麼是 LLM 中的 KV Cache？</a> · <a href="https://outcomeschool.com/blog/kv-cache-compression" target="_blank" rel="noopener">KV Cache 壓縮</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">KV cache 快取的是注意力權重矩陣，同一段 KV 可以跨不同 prompt 複用。</p></li><li><p class="iv-wrong-a">KV cache 只佔視訊記憶體、不影響生成速度，所以視訊記憶體規劃只算權重就夠，KV 可以忽略。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="什麼是多查詢注意力(MQA)和分組查詢注意力(GQA)?它們分別犧牲了什麼?" data-cat="t0">
+<span class="q-num">03</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q2.html">什麼是多查詢注意力(MQA)和分組查詢注意力(GQA)？它們分別犧牲了什麼？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/didi.html">滴滴</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>MQA 讓所有 query 頭共享一組 K/V，GQA 讓每 H/G 個 query 頭共享一組，共 G 組。兩者都按比例壓縮 KV 快取和 decode 時的視訊記憶體頻寬，犧牲的是表達能力和訓練穩定性：MQA 最激進，GQA 是品質與成本的折中。</p><ul><li>MHA：H 個 query 頭對應 H 組 KV，KV 快取最大；MQA：1 組 KV，快取降到 1/H，但品質下降、訓練易不穩。</li><li>GQA：H/G 組 KV（Llama 3 70B 用 8 組、64 個 query 頭），快取降到 G/H，品質接近 MHA，是當前主流。</li><li>收益主要來自 decode：decode 是視訊記憶體頻寬受限，KV 越小每步讀得越少，batch 才能開大。</li><li>實現上就是把 K、V 投影成 H_kv 組，前向時 repeat_kv 到 H 組；不能簡單在 head 維求平均。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/grouped-query-attention" target="_blank" rel="noopener">分組查詢注意力(Grouped Query Attention)</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">GQA 是把多個 query 頭的輸出求平均來省計算，因此 KV 快取大小不變。</p></li><li><p class="iv-wrong-a">MQA/GQA 省的是注意力的 FLOPs，對視訊記憶體和 decode 頻寬沒有影響。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="什麼是多頭潛在注意力(MLA)?DeepSeek 為什麼要引入它?" data-cat="t0">
+<span class="q-num">04</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q3.html">什麼是多頭潛在注意力(MLA)？DeepSeek 為什麼要引入它？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/deepseek.html">DeepSeek</a><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/meituan.html">美團</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>MLA 不快取完整 K/V，而是把每個 token 的 K/V 聯合壓縮成一個低秩隱向量（DeepSeek-V2 為 512 維）連同一個小型解耦 RoPE key 一起快取。相對 MHA 把 KV 快取壓掉約 98%，相比 DeepSeek 67B（GQA）少 93.3%，品質反而略好，代價是實現複雜。</p><ul><li>做法：K = W_dk · c，V = W_dv · c，c 是低秩 latent；快取 c（加 RoPE 部分）而不是 K、V 本身，相當於把 KV 快取做了可學習的低秩分解。</li><li>DeepSeek-V2 報告：KV 快取比 DeepSeek 67B（GQA）少 93.3%，對 MHA 約少 98%，最大生成吞吐提升 5.76 倍；同時因為低秩瓶頸起到正則作用，效果不降。</li><li>推理時可以把 W_dk、W_dv 吸收進相鄰矩陣（absorb），避免每步顯式解壓，否則低秩反而變慢。</li><li>代價：訓練要同時學壓縮與解壓，kernel 實現複雜，生態支援不如 GQA 廣。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/kv-cache-compression" target="_blank" rel="noopener">KV Cache 壓縮</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">MLA 本質上是對 K/V 做量化或稀疏化，所以能省視訊記憶體，但代價是長文生成時明顯掉點。</p></li><li><p class="iv-wrong-a">把已有的 MHA 權重做一次低秩分解就能等價轉成 MLA，不需要繼續訓練或微調。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="解釋 FlashAttention。它並沒有減少 FLOPs,為什麼卻更快?" data-cat="t0">
+<span class="q-num">05</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q4.html">解釋 FlashAttention。它並沒有減少 FLOPs，為什麼卻更快？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/together.html">Together AI</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>FlashAttention 不是近似，而是 IO 感知的精確注意力：把 Q/K/V 分塊塞進 SRAM，線上 softmax 累加，從不把 T×T 的注意力矩陣寫回 HBM。FLOPs 不變，HBM 讀寫大幅減少，所以更快、視訊記憶體降到 O(T)。</p><ul><li>標準實現要把 S=QKᵀ 寫回 HBM 再讀出來做 softmax，HBM 頻寬成為瓶頸；FlashAttention 用 tiling + 線上 softmax（running max/sum）分塊計算。</li><li>反向傳播不儲存注意力矩陣，用輸出和 softmax 統計量重算，用算力換視訊記憶體。</li><li>實際收益：長序列上 2–4 倍加速，視訊記憶體從 O(T²) 降到 O(T)，是長上下文可行的前提之一。</li><li>它不是稀疏或線性注意力，結果與標準注意力數值等價（浮點誤差內）。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/decoding-flash-attention" target="_blank" rel="noopener">解讀 LLM 中的 Flash Attention</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">FlashAttention 是一種近似注意力，用精度換取更快速度，所以長序列結果不可信。</p></li><li><p class="iv-wrong-a">FlashAttention 減少了矩陣乘的 FLOPs，所以長序列的理論算力需求也下降了。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="位元組對編碼(Byte Pair Encoding)是如何工作的?它有哪些失效場景(數字、程式碼、非拉丁文字)?" data-cat="t0">
+<span class="q-num">06</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q5.html">位元組對編碼(Byte Pair Encoding)是如何工作的？它有哪些失效場景(數字、程式碼、非拉丁文字)？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>BPE 從字元（或位元組）出發，反覆合併語料中最高頻的相鄰符號對，直到詞表達到目標大小；編碼時按學到的合併順序貪心應用。失效點在數字切分不一致、程式碼縮排與識別符號、以及非拉丁文字（每字元消耗多個 token）。</p><ul><li>訓練：統計相鄰 pair 頻次 → 合併最高頻 pair → 更新語料 → 重複 V − |Σ₀| 次；合併表就是詞表，順序不能亂。</li><li>數字：&#x27;1234&#x27; 與 &#x27;1235&#x27; 可能切成不同片段，模型學不到位值關係，算術容易錯；緩解是數字逐位切分或加分隔符。</li><li>程式碼：縮排空格、下劃線命名、長識別符號被切碎；中文/泰文等每字常佔 1–3 個 token，等於變相縮短上下文、抬高成本。</li><li>位元組級 BPE（GPT-2 起）保證任何輸入都可編碼、無 UNK，但 UTF-8 多位元組字元仍會被切成多個 token。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">位元組對編碼</a> · <a href="https://www.youtube.com/watch?v=sK2s9I84EVI" target="_blank" rel="noopener">大語言模型(LLM)中的分詞</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">BPE 編碼就是取詞表裡最長的匹配子串，合併順序隻影響訓練速度，不影響切分結果。</p></li><li><p class="iv-wrong-a">位元組級 BPE 完全消除了多位元組字元被拆開的問題，只是不再有 UNK 這一個限制。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="Transformer 中的位置編碼是什麼?它是如何演進的(正弦式 → 可學習 → RoPE → ALiBi)?" data-cat="t0">
+<span class="q-num">07</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q6.html">Transformer 中的位置編碼是什麼？它是如何演進的(正弦式 → 可學習 → RoPE → ALiBi)？</a></h3>
+<div class="q-tags"><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>位置編碼給無序的自注意力注入順序資訊，演進路線是：正弦式固定編碼 → 可學習絕對編碼 → RoPE 旋轉相對編碼 → ALiBi 線性偏置。今天主流是 RoPE，因為它是相對的、可外推、實現便宜。</p><ul><li>正弦式（原版 Transformer）：不同頻率的 sin/cos，無需訓練，但外推差、表達固定。</li><li>可學習絕對編碼（BERT/GPT-2）：簡單，但超過最大長度就沒有對應向量。</li><li>RoPE（LLaMA、Qwen、多數開源模型）：把位置寫成旋轉矩陣作用在 q、k 上，點積只依賴相對距離。</li><li>ALiBi（BLOOM 等）：直接給注意力分數加 -m·|i-j| 的線性懲罰，零引數、外推好，但被 RoPE + 插值方案後來居上。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.substack.com/p/positional-embeddings-in-llms" target="_blank" rel="noopener">LLM 中的位置嵌入</a> · <a href="https://outcomeschool.com/blog/math-behind-rope-rotary-position-embedding" target="_blank" rel="noopener">RoPE(旋轉位置編碼)背後的數學</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">位置編碼必須可學習，固定正弦編碼已被完全淘汰，RoPE 本身也是有引數的位置編碼。</p></li><li><p class="iv-wrong-a">RoPE 是把位置向量加到 embedding 上，和絕對位置編碼在本質上是同一類。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="解釋 RoPE,以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。" data-cat="t0">
+<span class="q-num">08</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q7.html">解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>RoPE 把 q、k 按位置旋轉一個角度，使內積只與相對位置有關。要超出訓練長度，位置插值把位置索引按 1/s 壓縮排訓練區間；YaRN 進一步做 NTK-aware 的基頻調整、分段縮放和注意力溫度修正，少量微調即可擴到 32k–128k。</p><ul><li>旋轉角 θ_i = base^(-2i/d)，base 預設 10000；每對維度轉一個頻率，低頻維度負責長距離。</li><li>直接外推會在訓練長度之外崩掉：未見過的角度導致注意力分佈失控；位置插值（PI）線性壓縮位置，代價是高頻解析度下降。</li><li>YaRN：NTK-aware 改 base（如 10000 → 500000）保住高頻、分段插值保住低頻、再按 1/√t 縮放 q、k（等價於把注意力溫度調到 t）；通常還需幾百步微調。</li><li>工程上要同時改 tokenizer 的最大長度、RoPE scaling 配置和推理框架引數，改錯一處就會出現復讀或胡言亂語。</li></ul><pre><code>q&#x27;_m = R(θ, m) q,  k&#x27;_n = R(θ, n) k
+q&#x27;ᵀk&#x27; = qᵀ R(θ, n-m) k   → 只依賴相對位置 n-m</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/math-behind-rope-rotary-position-embedding" target="_blank" rel="noopener">RoPE(旋轉位置編碼)背後的數學</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 max_position_embeddings 調大就能支援長上下文，不需要改 rope scaling。</p></li><li><p class="iv-wrong-a">位置插值能提升所有頻率的解析度，所以擴長之後區域性順序會變得更清楚、更可靠，不需要微調。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="Chinchilla 縮放定律講了什麼?它與早期關於縮放的直覺有何不同?" data-cat="t0">
+<span class="q-num">09</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q8.html">Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不同？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a></div>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>Chinchilla 說在固定算力下，引數量和資料量應同比例增長，最優約每引數 20 個 token；此前 Kaplan 等人的結論偏向了“模型越大越好”，導致大模型訓練不足。</p><ul><li>Chinchilla 70B 用 1.4T token 訓練，在同等算力下全面超過 280B 的 Gopher，說明當時的大模型“餓著”訓練。</li><li>結論修正了縮放配方：算力 C 下，N_opt ∝ C^0.5，D_opt ∝ C^0.5，比例約 D/N ≈ 20。</li><li>今天實際訓練普遍“過度訓練”（Llama 3 8B 用 15T token，遠超 20×8B），因為推理成本遠大於訓練成本，小模型多喂資料更划算。</li><li>面試延伸：這是“訓練最優”與“推理最優”的區別，答題時要主動說出後者。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Chinchilla 證明模型越大越好、資料量不重要，所以應該優先把引數堆上去。</p></li><li><p class="iv-wrong-a">每引數 20 token 是通用硬規則，任何規模、任何部署場景都應當照這個比例配比。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="什麼是混合專家(mixture-of-experts)架構?它如何在不增加 FLOPs 的前提下擴充套件模型容量?" data-cat="t0">
+<span class="q-num">10</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q9.html">什麼是混合專家(mixture-of-experts)架構？它如何在不增加 FLOPs 的前提下擴充套件模型容量？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/deepseek.html">DeepSeek</a><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/zhipu.html">Zhipu AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>MoE 把每個 block 的 FFN 換成 E 個專家加一個路由器，每個 token 只啟用 top-k 個專家。總引數量隨 E 增長、容量變大，但每 token 的 FLOPs 只按 k 計算，所以能“不加算力地加容量”。</p><ul><li>路由：gate 打分 → top-k（常用 k=2）→ 加權求和專家輸出；負載均衡靠 aux loss 或 capacity factor 約束。</li><li>收益：同等 FLOPs 下品質更好（Mixtral 8×7B 總參 47B、啟用 13B）；代價是視訊記憶體要裝下全部專家。</li><li>工程難點：專家並行帶來的 all-to-all 通訊、負載不均導致的熱點專家、batch 小時專家利用不足。</li><li>推理時的 batch 越大越划算，單條低併發場景反而不如稠密模型。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/mixture-of-experts" target="_blank" rel="noopener">混合專家(Mixture of Experts)詳解</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">MoE 的總引數量就是每 token 的計算量，所以 47B 的模型每步要算 47B。</p></li><li><p class="iv-wrong-a">MoE 在同啟用量下一定比稠密模型推理更快，因為它每步只啟用少數專家，通訊可以忽略。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="解釋預訓練、監督微調與偏好最佳化之間的區別。" data-cat="t0">
+<span class="q-num">11</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q10.html">解釋預訓練、監督微調與偏好最佳化之間的區別。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>預訓練學“下一個 token”的通用語言能力，用海量無標註語料；監督微調（SFT）用人工寫的指令-回答對教會模型聽指令、按格式回答；偏好最佳化（RLHF/DPO/GRPO）用成對比較把輸出分佈往人更喜歡的方向推。</p><ul><li>預訓練：目標 p(x_t | x_&lt;t)，學到的是世界知識與語言分佈，不理解“什麼是有用的回答”。</li><li>SFT：交叉熵在高品質示範上繼續訓練，負責格式、語氣、任務遵循；資料品質遠比數量重要。</li><li>偏好最佳化：在 chosen/rejected 對上最佳化相對偏好，負責有用性、無害性、風格；這一步最容易引入對齊稅。</li><li>順序不能反：沒有預訓練知識，SFT 學不會知識；沒有 SFT 的格式，偏好最佳化難以穩定。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/decoding-instructgpt" target="_blank" rel="noopener">解讀 InstructGPT</a> · <a href="https://outcomeschool.com/blog/reinforcement-learning-from-human-feedback-rlhf" target="_blank" rel="noopener">基於人類回饋的強化學習(RLHF)</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">RLHF 是在預訓練階段用人類回饋調整模型，和 SFT 基本上是同一件事，只是資料格式不同。</p></li><li><p class="iv-wrong-a">SFT 的資料越多越好，格式一致性並不重要，模型自己會從海量樣本里學會正確格式。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。各自在什麼情況下會失效?" data-cat="t0">
+<span class="q-num">12</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q11.html">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。各自在什麼情況下會失效？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/apple.html">Apple</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>貪婪每步取 argmax，確定但易復讀；束搜尋保留 k 條候選，適合翻譯等有唯一答案的任務，開放生成會平淡；top-k 固定截斷 k 個候選；top-p 按累積機率截斷，隨分佈形狀自適應；溫度縮放 logits 改變分佈陡峭度。</p><ul><li>貪婪/溫度為 0：可復現，但容易迴圈、缺乏多樣性，不適合創作。</li><li>束搜尋：最大化序列機率，BLEU 類指標好，但開放對話會退化成安全廢話，且成本 ×k。</li><li>top-k：k 固定，分佈平坦時截掉合理候選、分佈尖銳時引入垃圾；top-p（nucleus）按累積機率 p 截斷，更自適應，通常 p=0.9–0.95。</li><li>溫度與 top-p 會互相影響：高溫先把分佈拉平、抬高尾部機率，低 top-p 再把尾部截掉，調參要一起看。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-temperature-control-llm-output" target="_blank" rel="noopener">溫度如何控制 LLM 的輸出？</a> · <a href="https://outcomeschool.com/blog/how-do-top-k-and-top-p-sampling-work" target="_blank" rel="noopener">Top-k 與 Top-p 取樣是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">溫度越高模型越準確、創造力越好，所以開放生成應該把溫度調到最高值，以激發更多靈感。</p></li><li><p class="iv-wrong-a">設定 temperature=0 就能完全復現同一輸出，與 batch 和 kernel 無關。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)問題是什麼?如何緩解?" data-cat="t0">
+<span class="q-num">13</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q12.html">長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)問題是什麼？如何緩解？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>長上下文模型對開頭和結尾的資訊召回好，對中間段落明顯變差，呈 U 形曲線，這就是 lost-in-the-middle。緩解靠把關鍵資訊放在首尾、先檢索重排再截斷、以及針對長上下文做訓練和位置魯棒性評估。</p><ul><li>成因與訓練資料的位置分佈、注意力衰減、以及位置編碼在長距離上的解析度下降都有關。</li><li>產品側最有效：把問題與關鍵文件放在 prompt 末尾，檢索結果按相關性排序而不是按時間堆疊。</li><li>評估要用“大海撈針”之外的多人稱、多跳任務，單針檢索會高估長上下文能力。</li><li>結構化提示（先給提綱再給細節）、顯式引用編號，也能顯著降低中間資訊丟失。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms" target="_blank" rel="noopener">LLM 中的中間遺忘問題</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只要上下文視窗夠大，模型就能均勻利用其中的全部內容，中間段落和首尾一樣可靠、一樣重要。</p></li><li><p class="iv-wrong-a">把所有文件塞進 prompt 一定優於檢索，因為模型能看到的資訊更多、更不容易漏。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前?什麼是 RMSNorm?" data-cat="t0">
+<span class="q-num">14</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q13.html">為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前？什麼是 RMSNorm？</a></h3>
+<div class="q-tags"><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>Pre-LN 把歸一化放在子層之前，殘差路徑上是一條幹淨的恆等通路，梯度可以直達底層，因此訓練穩定、對 warmup 不敏感，深層模型才能訓得起來。RMSNorm 去掉均值中心化、只除以均方根，少一次減法和求均值，速度更快、效果相當。</p><ul><li>Post-LN（原版）在殘差相加後歸一化，深層時梯度容易爆炸，需要精心的 warmup。</li><li>Pre-LN 的代價是表達力略降（有研究用 Post-LN 初始化技巧追回），但工程上穩定優先。</li><li>RMSNorm：y = x / sqrt(mean(x²) + ε) · γ，不減均值、不加偏置；LLaMA 系列預設。</li><li>還有 QK-Norm（對 q、k 單獨歸一化）用於超深模型或低精度訓練的穩定性。</li></ul><pre><code>LayerNorm: (x - μ) / √(σ² + ε) · γ + β
+RMSNorm:   x / √(mean(x²) + ε) · γ</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/rmsnorm-root-mean-square-layer-normalization" target="_blank" rel="noopener">RMSNorm(均方根層歸一化)</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">RMSNorm 比 LayerNorm 多算一次均值，所以更慢，但數值上會更穩定一些。</p></li><li><p class="iv-wrong-a">Pre-LN 完全不需要 warmup，任何學習率和初始化組合下都不會出現發散。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="解釋 SwiGLU,以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。" data-cat="t0">
+<span class="q-num">15</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q14.html">解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/meta.html">Meta</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>SwiGLU 是帶門控的前饋層：FFN(x) = (Swish(W₁x) ⊙ W₃x) W₂，一條支路做非線性啟用當門，去乘另一條線性支路。相比 ReLU/GELU，同等引數量下困惑度更低，已經成為 LLaMA、PaLM 等模型的標準配置。</p><ul><li>門控讓網路可以學著“按輸入內容開關通道”，比逐元素啟用表達力更強。</li><li>代價是多一個投影矩陣，通常把隱藏維從 4d 降到 8/3·d，保持總引數量不變。</li><li>PaLM 論文的消融顯示同引數預算下 SwiGLU 最好；但 kernel 更復雜，低精度下要注意數值範圍。</li><li>相關變體：GeGLU、ReGLU，結論類似——門控比啟用函式本身更重要。</li></ul><pre><code>SwiGLU(x) = (Swish(xW₁) ⊙ xW₃) W₂
+Swish(z) = z · sigmoid(βz)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/feed-forward-networks-in-llms" target="_blank" rel="noopener">LLM 中的前饋網路</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">SwiGLU 只是把 ReLU 換成 Swish，結構沒有變化，引數量也保持不變。</p></li><li><p class="iv-wrong-a">加門控不必調整 FFN 維度，引數量不會增加，收益是免費的，可以直接替換原有 MLP。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="請逐張量地講一遍僅解碼器(decoder-only)Transformer 的一次前向傳播都發生了什麼。" data-cat="t0">
+<span class="q-num">16</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t0q15.html">請逐張量地講一遍僅解碼器(decoder-only)Transformer 的一次前向傳播都發生了什麼。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>token → embedding → 每層（RMSNorm → QKV 投影 → 分頭 + RoPE → 因果注意力 → 輸出投影 → 殘差 → RMSNorm → SwiGLU → 殘差）→ 最終 norm → lm_head → logits → 取樣。要能說清每一步的張量形狀和引數量來源。</p><ul><li>輸入 [B,T] → embedding [B,T,d]；每層 QKV 投影產生 [B,T,H·d_head] 三份，GQA 時 K/V 只有 H_kv 份。</li><li>注意力：scores [B,H,T,T] = QKᵀ/√d + mask，softmax 後乘 V 得 [B,H,T,d_head]，拼回 [B,T,d]，再過 W_o。</li><li>MLP：升維到 8/3·d 或 4d，SwiGLU 門控後降回 d；整個 block 兩次殘差相加。</li><li>最後 lm_head [d,V]（常與 embedding 共享權重）得 logits [B,T,V]；訓練時算交叉熵，推理時取最後一位取樣。</li></ul><pre><code>params/layer ≈ 4d² (attn, GQA 更少) + 3·d·d_ff (SwiGLU)
+7B ≈ 32 層 × (attn 0.067B + mlp 0.135B) + embedding</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/decoding-transformer-architecture" target="_blank" rel="noopener">解讀 Transformer 架構</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">embedding 查表是一次矩陣乘，所以它的成本必須按 FLOPs 和引數量來算。</p></li><li><p class="iv-wrong-a">推理時每層都要重新計算歷史 token 的 K、V，KV cache 只是最佳化視訊記憶體。</p></li></ul></div></details>
+</div></li></ol>
+</article>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

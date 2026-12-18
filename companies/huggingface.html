@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Hugging Face 面试题 · AI 工程面试题库</title>
 <meta name="description" content="Hugging Face 的 AI 工程面试题：11 道，覆盖 5 个板块。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,51 +22,70 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/huggingface.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Hugging Face</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">AI 基础设施与平台公司</p>
 <h1>Hugging Face</h1>
-<p class="iv-meta"><span class="iv-kind">11 道专属题</span><span class="iv-min">5 个板块</span><span class="iv-min">4 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">11 道专属题</span><span class="iv-min">5 个板块</span><span class="iv-min">11 道有答题思路</span><span class="iv-min">4 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>机器学习工程师(开源维护者)、研究工程师、基础设施工程师、开发者布道工程师、推理工程师。</p></div>
 <div class="note"><h2>公开报道的面试流程</h2><p>开源味道很浓：一轮库内部机制深挖、一轮维护者/代码评审、一轮实操的微调或显存预算、一轮 Hub/系统设计，以及一轮文化面。你的公开 GitHub 记录确实会被纳入评估。</p></div>
 <div class="note"><h2>另外还要准备</h2><p><a href="../index.html">跨公司通用面试题</a>中标注 Hugging Face 的题目，分布在 <a href="../topics/t0.html">LLM 内部机制与架构</a>、<a href="../topics/t4.html">微调后训练与对齐</a>。</p></div>
 </div>
-<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（4）</h2>
-<div class="iv-related"><ul><li><a href="../q/t0q5.html">字节对编码(Byte Pair Encoding)是如何工作的？它有哪些失效场景…</a></li><li><a href="../q/t4q1.html">什么是 DPO？为什么它在许多实验室取代了基于 PPO 的 RLHF？什么时候在线 RL…</a></li><li><a href="../q/t4q4.html">QLoRA 是如何实现显存降低的？它的量化权衡是什么？</a></li><li><a href="../q/t4q8.html">做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。…</a></li></ul></div></section>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-huggingface" aria-label="交互演示：Hugging Face">
+<h2 id="qviz-company-huggingface" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">这家公司的专属题版面：先看板块，再进入具体题。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>编码与数据结构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>LLM 内部机制与架构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>微调后训练与对齐</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>AI 系统设计</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>行为与文化</div></div><p class="dg-note">按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。</p></div>
+<figcaption><b>Hugging Face。</b>11 道公司专属题，覆盖 5 个主题；不把公司内部流程写进图里。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">11 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">编码与数据结构</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3><code>transformers</code> 以重复代码著称：每个模型都有一个自包含的实现文件。请为这个决定辩护，然后再批评它。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>既然基于 pickle 的 checkpoint 到处都能用，Hugging Face 为什么还要做 safetensors？</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>一个用户在一台 64 GB 内存的机器上用 <code>datasets</code> 加载一个 2 TB 的数据集，居然能跑通。怎么做到的？什么时候会跑不通？</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3><code>transformers</code> 以重复代码著称：每个模型都有一个自包含的实现文件。请为这个决定辩护，然后再批评它。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先辩护：单文件自包含让社区贡献门槛最低，复制一个文件改结构即可提 PR，review 面小，废弃长尾模型不影响别人。再批评：同一 bug 要改几十处、实现漂移、无法统一融合 kernel。结论是默认模块化、长尾允许自包含。</p><ul><li>辩护：贡献者只需懂一个文件，社区并行加模型，维护者 review 成本可控。</li><li>辩护：架构差异大（位置编码、attention 变体、MoE），硬抽象会变 if-else 地狱。</li><li>批评：mask/dtype/device 的同一 bug 要在几十处重复修，历史上多次同步遗漏。</li><li>批评：难统一走融合 kernel 与编译，性能优化只能逐个打补丁，测试覆盖也难保证。</li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>既然基于 pickle 的 checkpoint 到处都能用，Hugging Face 为什么还要做 safetensors？</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>pickle 反序列化会执行任意代码（__reduce__），加载陌生 checkpoint 等于远程代码执行；safetensors 是纯张量格式，只读 header，mmap 零拷贝加载，支持分片与惰性读取。</p><ul><li>安全：pickle 是通用对象序列化，可构造恶意 payload；weights_only 只是缓解。</li><li>格式：8 字节 header 长度+JSON header+连续 buffer，解析不需反序列化对象。</li><li>性能：mmap 按张量惰性加载，多进程共享页缓存，比 pickle 快且省内存。</li><li>限制：只能存张量，存不了任意 Python 对象与优化器状态结构。</li><li>时间取张量 O(1)（mmap），pickle 要 O(文件大小)；空间 O(1) 额外拷贝；边界：非张量对象、缺 index.json。</li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>一个用户在一台 64 GB 内存的机器上用 <code>datasets</code> 加载一个 2 TB 的数据集，居然能跑通。怎么做到的？什么时候会跑不通？</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>靠 Arrow+内存映射+惰性转换：数据落成列式 Arrow 文件后按需 mmap，内存里只有页缓存可被 OS 回收；streaming=True 连下载都按 shard 流式做，不物化全量。</p><ul><li>load_dataset 转 Arrow 存 cache，查询时 mmap 分页读，不在堆上持全量。</li><li>streaming=True：按 shard/HTTP range 逐条拉，配 shuffle buffer 近似打散。</li><li>map 惰性写新 Arrow 文件，num_proc 分片并行，不改原数据。</li><li>会崩：to_pandas、全量 sort/groupby、随机索引、gzip 分片被迫全解压。</li><li>时间按需读 O(命中页数)，空间 O(页缓存) 不随数据集增；边界：to_pandas 全量爆内存、gzip 不能分片读。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">LLM 内部机制与架构</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>讲讲当有人调用 AutoModelForCausalLM.from_pretrained(…, device_map=“auto”, torch_dtype=“auto”) 时，底层到底发生了什么。</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>对比 BPE、WordPiece 和 Unigram 分词。为什么 <code>tokenizers</code> 用 Rust 写？实践中有哪些分词器的坑会咬人？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">字节对编码</a><span class="iv-src">Outcome School</span></li><li><a href="https://www.youtube.com/watch?v=sK2s9I84EVI" target="_blank" rel="noopener">大语言模型(LLM)中的分词</a><span class="iv-src">YouTube</span></li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>chat template 解决了什么问题？忽略它会出什么错？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>讲讲当有人调用 AutoModelForCausalLM.from_pretrained(…, device_map=“auto”, torch_dtype=“auto”) 时，底层到底发生了什么。</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>五步：读 config 定类→解析 checkpoint 索引与 dtype→meta 设备建模型→按 device_map 分片加载→tie weights 并 eval。torch_dtype=auto 读权重实际 dtype，非猜测。</p><ul><li>Auto 映射由 config.architectures/model_type 决定，trust_remote_code 才走自定义代码。</li><li>dtype=auto 读 safetensors header 的 dtype，避免默认 fp32 显存翻倍。</li><li>device_map=auto 由 accelerate 估每层参数与可用显存，贪心铺到 GPU/CPU/磁盘。</li><li>风险：跨卡推理无张量并行，层间激活搬运慢；估不准会 OOM，用 max_memory 限定。</li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>对比 BPE、WordPiece 和 Unigram 分词。为什么 <code>tokenizers</code> 用 Rust 写？实践中有哪些分词器的坑会咬人？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>三者都是子词但目标不同：BPE 反复合并最高频相邻对（自底向上），WordPiece 合并似然增益最大的对并用 ## 续接，Unigram 从大词表按概率剪枝（自顶向下）。Rust 是把字符串处理移出 Python 循环，多线程零拷贝。</p><ul><li>BPE：GPT 系 byte-level，天然无 UNK；WordPiece：BERT 系贪心最长匹配。</li><li>Unigram：SentencePiece（T5），EM 学词表概率再剪枝，支持 subword 正则化。</li><li>坑 1：byte-level 对中文/emoji 效率低，一个汉字可能多 token，影响成本与外推。</li><li>坑 2：空白与数字切分差异、tokenizer 与模型不匹配、offset 错位致引用偏移。</li><li>Rust 实现：无 GIL、可并行预分词、零拷贝返回 offset；Python 只做调度与批处理。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">字节对编码</a> · <a href="https://www.youtube.com/watch?v=sK2s9I84EVI" target="_blank" rel="noopener">大语言模型(LLM)中的分词</a></p></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>chat template 解决了什么问题？忽略它会出什么错？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>chat template 保证推理时的对话格式与训练一致：模型是在特定 role 标记上训的，必须用同一 Jinja 模板渲染 messages。忽略会角色混淆、不停生成、工具调用格式错。</p><ul><li>模板在 tokenizer_config.json，apply_chat_template(tokenize=False) 先看字符串再分词。</li><li>常见族：ChatML、Llama 3 header 标记、Mistral [INST]、Gemma start_of_turn。</li><li>缺 BOS/EOS 与 add_generation_prompt 会跑偏或不停；多轮要保 system、从最旧轮裁剪。</li><li>训练侧必须用同一模板造 labels，否则 SFT 学到错格式。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">微调后训练与对齐</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>在一张 24 GB 的 GPU 上微调一个 8B 模型。讲讲显存的算式以及你会用的具体技术栈。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/lora-low-rank-adaptation-of-llms" target="_blank" rel="noopener">LoRA——LLM 的低秩适配</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-fine-tuning-work" target="_blank" rel="noopener">微调是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>你正在构建一个 web 规模的预训练语料(FineWeb 那种)。讲讲整条流水线，以及你如何判断每个过滤器是否值得保留。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>在一张 24 GB 的 GPU 上微调一个 8B 模型。讲讲显存的算式以及你会用的具体技术栈。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>先算账：8B 全参 bf16 权重 16GB，Adam 状态约 96GB（12 字节/参数），加梯度共 128GB 量级，24GB 单卡只能参数高效。选 QLoRA：4-bit 基座约 4-5GB+LoRA&lt;1GB+激活 2-4GB。</p><ul><li>显存分解：权重、梯度、优化器状态、激活、临时 buffer、碎片。</li><li>QLoRA：4bit NF4+双量化+bf16 计算，target 全线性层，r=16/32。</li><li>激活控制：gradient checkpointing、micro-batch=1+累积、seq 先 2k。</li><li>栈：transformers+peft+bitsandbytes+trl；全参只能 ZeRO-3/FSDP 多卡加 offload。</li></ul><pre><code>全参 Adam bf16 ≈ 16 B/param → 8B ≈ 128 GB
+QLoRA 4bit 权重 ≈ 0.5 B/param → ~4 GB</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/lora-low-rank-adaptation-of-llms" target="_blank" rel="noopener">LoRA——LLM 的低秩适配</a> · <a href="https://outcomeschool.com/blog/how-does-fine-tuning-work" target="_blank" rel="noopener">微调是如何工作的？</a></p></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>你正在构建一个 web 规模的预训练语料(FineWeb 那种)。讲讲整条流水线，以及你如何判断每个过滤器是否值得保留。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>流水线：抓取→语言识别→去样板→质量过滤→去重→PII/安全→分片打包。过滤器是否保留不看“更干净”，而做小模型消融：固定算力训小模型看下游 benchmark，同时报保留率与去重率。</p><ul><li>抽取用 trafilatura 去标签，fastText 做语言识别，URL 白黑名单过滤。</li><li>质量：启发式（长度、符号比、重复行）+参考集训出的分类器保留 top 比例。</li><li>去重：MinHash/LSH 近似重复+行级去样板，全局与分片两级。</li><li>判据：同 token 预算的训练消融+评测集 n-gram 污染检测；记录数据版本与配比。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系统设计</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>设计 Hugging Face Hub：数百万个 git 仓库，其中单个文件可达几十到几百 GB。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
-<div class="q-body"><h3>设计 serverless 推理层：Hub 上数千个模型中的任意一个，都可能在任意时刻收到请求。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>设计 Hugging Face Hub：数百万个 git 仓库，其中单个文件可达几十到几百 GB。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>拆两条路径：git 存 refs/commit 历史与 LFS pointer，大文件走对象存储加分块上传加 CDN；元数据进关系库，搜索走独立索引。核心是让 git 的版本语义与大文件成本解耦。</p><ul><li>每仓库一个 bare repo，大文件用 LFS pointer 提交，实体存 S3 兼容存储。</li><li>上传：多段上传+内容 hash 秒传+断点续传；下载走 CDN 签名 URL 与 range 请求。</li><li>元数据 Postgres 存卡片/标签/下载计数，搜索用 OpenSearch；私有库靠 token+ACL。</li><li>失败模式：超大文件中断、热门模型打爆带宽、恶意仓库滥用存储，需配额限流。</li><li>监控上传成功率、LFS 超时率、CDN 回源带宽成本与仓库配额占用，异常自动限流。</li></ul></div></details></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>设计 serverless 推理层：Hub 上数千个模型中的任意一个，都可能在任意时刻收到请求。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>核心矛盾是冷启动 vs 利用率：数千模型不能常驻，用按需加载+模型缓存池+分级预热。架构=路由→调度队列→worker 池（GPU 节点按 LRU 缓存模型）→推理运行时→计量。</p><ul><li>澄清：QPS 长尾分布、延迟 SLO、冷启动可接受时长、计费模型。</li><li>调度：节点内多模型共存分显存池，集群级按热度扩缩，scale-to-zero 加最小副本。</li><li>冷启动：权重预取本地 NVMe、CUDA context 与 kernel autotune 预热、小模型常驻。</li><li>隔离与背压：每请求超时与 token 上限、队列上限拒绝、多租户按 token 计量。</li><li>失败：冷启动超时或显存不足返回 503 并排队重试，扩容失败降级到邻近模型。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行为与文化</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q11"><span class="q-num">11</span>
-<div class="q-body"><h3>一位社区贡献者提了个 PR，给 <code>transformers</code> 加一种新的模型架构。你是负责评审的维护者：你会检查什么，又如何处理这次互动？</h3><div class="q-tags"><span class="iv-tag">行为与文化</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>一位社区贡献者提了个 PR，给 <code>transformers</code> 加一种新的模型架构。你是负责评审的维护者：你会检查什么，又如何处理这次互动？</h3><div class="q-tags"><span class="iv-tag">行为与文化</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>检查分三层：正确性（与参考实现对齐、有测试、生成与 mask 都对）、仓库一致性（Auto 映射、导出、文档、复用组件）、合规（许可证、权重来源、是否重复已有架构）。互动上先肯定，给“阻塞项/建议项”两栏清单。</p><ul><li>正确性：小配置 logits 对齐、greedy 可复现、batch/padding/左填充、dtype 与 device。</li><li>工程：注册 auto mapping、__init__ 导出、dummy 测试、slow test 标记、文档页。</li><li>合规：许可证兼容、权重可再分发、训练数据声明；长尾可走 remote code。</li><li>维护约定：作者是否跟进 bug；拒绝时给替代路径，别留悬空 PR。</li></ul></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（4）</h2>
+<div class="iv-related"><ul><li><a href="../q/t0q5.html">字节对编码(Byte Pair Encoding)是如何工作的？它有哪些失效场景…</a></li><li><a href="../q/t4q1.html">什么是 DPO？为什么它在许多实验室取代了基于 PPO 的 RLHF？什么时候在线 RL…</a></li><li><a href="../q/t4q4.html">QLoRA 是如何实现显存降低的？它的量化权衡是什么？</a></li><li><a href="../q/t4q8.html">做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。…</a></li></ul></div></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -76,8 +98,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

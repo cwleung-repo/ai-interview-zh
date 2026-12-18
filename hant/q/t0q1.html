@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>什麼是 KV 快取？在大規模場景下它對視訊記憶體有什麼影響？… · LLM 內部機制與架構 · AI 工程面試題庫</title>
+<meta name="description" content="什麼是 KV 快取？在大規模場景下它對視訊記憶體有什麼影響？請推導公式。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是 KV 快取？在大規模場景下它對視訊記憶體有什麼影響？請推導公式。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是 KV 快取？在大規模場景下它對視訊記憶體有什麼影響？請推導公式。", "acceptedAnswer": {"@type": "Answer", "text": "KV 快取把每層每個已生成 token 的 K、V 存下來，decode 時不再重算曆史，只算新 token 的 Q。視訊記憶體隨 batch × 序列長度線性增長，是長上下文和高併發服務的第一大開銷。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t0q1.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t0)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
+<li aria-current="page">第 2 / 16 題</li></ol></nav>
+<h1 class="q-title">什麼是 KV 快取？在大規模場景下它對視訊記憶體有什麼影響？請推導公式。</h1>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t0.html">LLM 內部機制與架構</a><span class="iv-min">出現於 12 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">2 條原文答案</span></div>
+</header>
+
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t0q1">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單 + 公式</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t0q0.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t0q2.html" rel="next" aria-label="下一題">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>KV 快取把每層每個已生成 token 的 K、V 存下來，decode 時不再重算曆史，只算新 token 的 Q。視訊記憶體隨 batch × 序列長度線性增長，是長上下文和高併發服務的第一大開銷。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t0q1" data-kind="custom" data-q="t0q1" aria-label="互動演示：什麼是 KV 快取?在大規模場景下它對視訊記憶體有什麼影響?請推導公式。">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
+</section>
+
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>快取的是 K 和 V</h3><p>因果注意力下，第 t 個 token 的 K、V 只由它自己和它之前的內容決定，與未來無關，所以生成新 token 時歷史 K/V 可以原樣複用，只需要為當前 token 算一份新的 Q、K、V。快取 Q 沒有意義，因為每一步的 Q 都不同，它只用於當步打分；KV 與具體字首繫結，只有完全相同的字首（如 system prompt）才能複用。</p><h3>一條長度與併發的乘積</h3><p>每 token 的 KV 位元組數是模型結構的常數，與上下文長短無關；但總量等於這個常數乘以 batch、再乘以序列長度。這意味著容量規劃的本質是約束 batch × S 的乘積：想支援 32k 上下文，就得把併發壓到與 4k 時相同的視訊記憶體預算下；反過來，提高併發最有效的手段往往是縮短上下文或壓縮 KV。</p><h3>decode 的隱形稅</h3><p>decode 每一步都要把全部歷史 KV 從視訊記憶體讀進片上快取，序列越長，每步讀取量越大，TPOT 隨時間線性上升。這就是長上下文對話“越聊越慢”的機制，也是 KV 量化、GQA、MLA 能直接改善互動體驗的原因：它們壓縮的正是每步必須搬動的位元組數。</p><h3>和權重搶同一塊視訊記憶體</h3><p>權重是固定開銷：70B bf16 約 140 GB，KV 則隨併發與長度增長，兩者搶同一塊 HBM。剩下多少空間決定 batch 上限：每 token 約 320 KB，單條 32k 就要 10 GB，幾條併發就能吃掉一張 80 GB 卡。PagedAttention 按塊分配、按需增長，驅逐或搶佔時先回收 KV 而不是權重；量化權重省的是固定開銷，GQA/MLA 與 KV 量化省的是增長項。</p><h3>失敗模式</h3><p>除了 OOM，還有兩類常見錯誤：KV 的 dtype 與權重不一致，比如權重 bf16、KV fp16，會導致 kernel 走慢路徑或精度異常；共享字首的塊表寫錯，把別的請求的 KV 當自己的讀，輸出裡會混入無關內容。壓測要用真實長度分佈，否則平均長度會掩蓋尾部風險。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單 + 公式<span class="iv-sum-meta">4 條要點</span></summary>
+<div class="iv-answer-body iv-prose"><ul><li>公式：bytes = 2 × L × H_kv × d_head × S × B × bytes_per_elem，其中 2 是 K 和 V，L 是層數，H_kv 是 KV 頭數（GQA 後小於注意力頭數）。</li><li>以 70B（80 層、8 個 KV 頭、head_dim 128、bf16）為例：每 token 約 320 KB；單條 32k 上下文約 10 GB，併發 32 條就是 320 GB。</li><li>它把 decode 從 O(S²) 的重算變成 O(S) 的讀取，代價是視訊記憶體；於是有了 MQA/GQA、MLA、PagedAttention、KV 量化、字首共享這一整套最佳化。</li><li>估算時要和權重一起算：70B 的 bf16 權重已經 140 GB，KV 往往是壓垮併發的最後一根稻草。</li></ul><pre><code>per_token = 2 · L · H_kv · d_head · dtype_bytes
+70B: 2·80·8·128·2 = 327,680 B ≈ 0.31 MiB/token
+32k 上下文 ≈ 10 GiB / 條</code></pre></div></details>
+</section>
+</section>
+
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不能快取 Q？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">Q 只參與當前步的打分，每個新 token 都會產生新的 Q，歷史 Q 不會再被用到；快取它只增加視訊記憶體，不省任何計算，也不能加速後續步驟。</p></div></details></li><li><p class="iv-follow-q"><strong>KV 佔用怎麼快速心算？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">2 × 層數 × KV 頭數 × head_dim × 位元組數，得到每 token 位元組，再乘 batch 和序列長度。70B bf16 約 320 KB 每 token，32k 就是 10 GB 一條。</p></div></details></li><li><p class="iv-follow-q"><strong>KV 量化到多低比較穩？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">FP8 通常幾乎無損，INT8 需要 per-channel 或 per-token 的 scale；更低位元在長上下文上誤差會累積，必須用任務級評測確認，不能只看困惑度。</p></div></details></li></ol></section>
+
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">KV cache 快取的是注意力權重矩陣，同一段 KV 可以跨不同 prompt 複用。</p></li><li><p class="iv-wrong-a">KV cache 只佔視訊記憶體、不影響生成速度，所以視訊記憶體規劃只算權重就夠，KV 可以忽略。</p></li></ul></div></details></section>
+
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">公司與原文</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/apple.html">Apple</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a><a class="iv-tag" href="../companies/character-ai.html">Character.AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什麼是 LLM 中的 KV Cache？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/kv-cache-compression" target="_blank" rel="noopener">KV Cache 壓縮</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-ref-note">連結指向公開來源，非本站內容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t0.html">LLM 內部機制與架構</a> 主題頁刷同類題；動手推導時配合 <a href="../labs/kv.html">KV 快取計算器</a>；全部實驗見 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
+
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q3.html"><span class="iv-rel-txt">什麼是多頭潛在注意力(MLA)？DeepSeek 為什麼要引入它？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q4.html"><span class="iv-rel-txt">解釋 FlashAttention。它並沒有減少 FLOPs，為什麼…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q5.html"><span class="iv-rel-txt">位元組對編碼(Byte Pair Encoding)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q6.html"><span class="iv-rel-txt">Transformer 中的位置編碼是什麼？它是如何演進的…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t0q0.html" rel="prev"><span>← 上一題</span>解釋縮放點積注意力…</a><a class="iv-pager-up" href="../topics/t0.html"><span>↑ 返回主題</span>LLM 內部機制與架構</a><a href="../q/t0q2.html" rel="next"><span>下一題 →</span>什麼是多查詢注意力(MQA)和分組查詢注意力(GQA)…</a>
+</nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t0.html">LLM 內部機制與架構</a>
+      <span class="iv-rail-step">2 / 16</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:12%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t0q1">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單 + 公式</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t0q0.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t0q2.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
+</div>
+</aside>
+</div>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

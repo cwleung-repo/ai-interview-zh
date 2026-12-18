@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>做一下 roofline 计算… · 推理服务与 GPU 性能 · AI 工程面试题库</title>
 <meta name="description" content="做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为一个 70B 模型每秒能产生多少 token？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为一个 70B 模型每秒能产生多少 token？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为一个 70B 模型每秒能产生多少 token？", "acceptedAnswer": {"@type": "Answer", "text": "batch=1 的 decode 是纯带宽题：每 token 要把 140 GB 权重读一遍，H100 的 3.35 TB/s 理论极限约 24 token/s，实际 15–20 token/s。算力根本不是瓶颈——这也说明为什么量化能近乎线性提速。"}}]}</script></head>
@@ -19,66 +22,98 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t1q9.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t1)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t1)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t1.html">推理服务与 GPU 性能</a></li>
-<li aria-current="page">第 10 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">推理服务与 GPU 性能 · Question 10</p>
+<li aria-current="page">第 10 / 15 题</li></ol></nav>
 <h1 class="q-title q-long">做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为一个 70B 模型每秒能产生多少 token？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">2 家公司出现</span>
-<span class="iv-min">1 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服务与 GPU 性能</a></p>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t1.html">推理服务与 GPU 性能</a><span class="iv-min">出现于 2 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 条原文答案</span></div>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t1.html">推理服务与 GPU 性能</a></dd></div>
-<div><dt>出现于</dt><dd>2 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
-<p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目录 ▾</summary><ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t1q9">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单 + 公式</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">公司与原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已复制" aria-label="复制本页链接" type="button">复制</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t1q8.html" rel="prev" aria-label="上一题">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t1q10.html" rel="next" aria-label="下一题">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">参考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">点此收起可自测口述</span></summary><div class="iv-answer-body"><p>batch=1 的 decode 是纯带宽题：每 token 要把 140 GB 权重读一遍，H100 的 3.35 TB/s 理论极限约 24 token/s，实际 15–20 token/s。算力根本不是瓶颈——这也说明为什么量化能近乎线性提速。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t1q9" data-kind="custom" data-q="t1q9" aria-label="交互演示：做一下 roofline 计算:一张 H100 在 batch size 为 1 时,为一个 70B 模型每秒能产生多少 token?">
+
+<h2 class="iv-qviz-head">交互演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>batch=1 的 decode 是纯带宽题：每 token 要把 140 GB 权重读一遍，H100 的 3.35 TB/s 理论极限约 24 token/s，实际 15–20 token/s。算力根本不是瓶颈——这也说明为什么量化能近乎线性提速。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点 + 公式）</summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">详细解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>带宽除法</h3><p>batch=1 时每生成一个 token 要把全部权重从 HBM 读一遍，bf16 下字节数就是参数量的两倍，所以 tok/s 约等于带宽除以模型字节数。算力在这个场景几乎全程闲置，换更强的算力卡帮助有限。带宽才是这个场景的硬上限，任何算力优化都改不了这条除法。</p><h3>实际为什么打折</h3><p>除了权重，每步还要读 KV 和做 attention，kernel launch 与 GEMV 的低 SM 占用也会拉低效率；实测通常比理论上限低一截。序列越长，KV 读取占比越高，tok/s 越差，这也是长上下文对话变慢的直接原因。优化时要分别测权重读取和 KV 读取的占比。</p><h3>量化为什么近乎线性</h3><p>字节数减半，理论上限就翻倍，因为瓶颈是读而不是算；但反量化本身要花指令，kernel 也可能走非最优路径，实测收益通常小于理论值。INT4 还要看是否支持融合反量化，否则收益会被额外访存吃掉。所以量化选型要看 kernel 实现，而不只看位宽。</p><h3>batch 增大后转向</h3><p>batch 变大，权重读取被摊薄，每步算力需求线性上升，算术强度随之提高，直到越过 roofline 拐点变成算力受限。拐点之后再加 batch，每 token 时间上升，单位时间产出不再增长，只增延迟。找拐点的办法是扫 batch 画吞吐-延迟曲线，而不是拍一个数。</p><h3>失败模式</h3><p>用 batch=1 的 tok/s 推断生产吞吐，往往差一个数量级；把首 token 时间算进 tok/s，数字虚高；忽略 KV 长度，用短上下文的结果代表长上下文；以及没关掉后台任务，GPU 被别的进程占着带宽。这些错误的共同点是拿单点数据外推到整条曲线。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要点清单 + 公式<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>roofline：bf16 每参数读 2 字节、算 2 FLOP，算术强度 ≈ 1 FLOP/Byte，远低于 H100 拐点 ~295，所以性能 = 带宽 / 字节数。</li><li>加上 KV 读取和 kernel 开销，实测通常再打 20–30% 折扣。</li><li>若权重量化到 INT8，字节减半，理论上限翻倍到 ~48 token/s；INT4 约 ~96 token/s。</li><li>batch 增大后逐渐转为算力受限，roofline 的点会向右移动。</li></ul><pre><code>tokens/s ≈ HBM_BW / model_bytes
 = 3.35e12 / 1.4e11 ≈ 24 tok/s (70B bf16)</code></pre></div></details>
 </section>
+</section>
 
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展开全部追问</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>换更贵的算力卡为什么帮助不大？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">batch=1 的 decode 是带宽受限，算力大量闲置；只有带宽同步提升才有用，算力翻倍但带宽不变，tok/s 几乎不变。</p></div></details></li><li><p class="iv-follow-q"><strong>上下文变长为什么 tok/s 下降？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">每步除了权重还要读全部历史 KV，序列越长读取量越大；KV 压缩和量化能直接缓解，这也是 GQA 在长上下文下更有价值的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>什么时候 decode 会变成算力受限？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">batch 大到每步的矩阵乘足以填满 SM 时，算术强度越过 roofline 拐点；具体 batch 取决于模型大小、量化和 GPU 的算力带宽比。</p></div></details></li></ol></section>
 
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法<span class="iv-label-count">2 条</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常见错误说法清单<span class="iv-sum-meta">2 条误区</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">batch=1 时推理慢是因为 GPU 算力不足，换一张更高 FLOPs 的卡就能线性提速。</p></li><li><p class="iv-wrong-a">量化只省显存，对 batch=1 时单条请求的生成速度没有任何帮助，基本可以忽略。</p></li></ul></div></details></section>
 
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">公司与原文</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/prefill-vs-decode-llm-inference-optimization" target="_blank" rel="noopener">Prefill 与 Decode:LLM 推理优化</a><span class="iv-src">Outcome School</span></li></ul>
-<p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
+<p class="iv-ref-note">链接指向公开来源，非本站内容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t1.html">推理服务与 GPU 性能</a> 主题页刷同类题；动手推导时配合 <a href="../labs/roofline.html">吞吐 roofline</a>；全部实验见 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-<section class="iv-related"><h2>相关可视化</h2><ul><li><a href="../labs/roofline.html">吞吐 roofline</a></li></ul></section>
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t1q6.html">比较张量并行、流水线并行、数据并行、序列并行与专家并行。…</a></li><li><a href="../q/t1q7.html">估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存…</a></li><li><a href="../q/t1q8.html">什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？</a></li><li><a href="../q/t1q10.html">什么情况下你会选择 vLLM、SGLang…</a></li><li><a href="../q/t1q11.html">你如何把 LLM 服务成本降低 10 倍？请列举所有可用的手段并排序…</a></li><li><a href="../q/t1q12.html">一次没有改模型的发布之后，p99 延迟翻倍了。请讲讲你的排查思路。</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
-<a href="../q/t1q8.html" rel="prev"><span>上一题</span>什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？</a>
-<a class="iv-pager-up" href="../topics/t1.html"><span>主题</span>推理服务与 GPU 性能</a>
-<a href="../q/t1q10.html" rel="next"><span>下一题</span>什么情况下你会选择 vLLM、SGLang…</a>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t1q7.html"><span class="iv-rel-txt">估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q11.html"><span class="iv-rel-txt">你如何把 LLM 服务成本降低 10 倍？请列举所有可用的手段并排序…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q6.html"><span class="iv-rel-txt">比较张量并行、流水线并行、数据并行、序列并行与专家并行。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q12.html"><span class="iv-rel-txt">一次没有改模型的发布之后，p99 延迟翻倍了。请讲讲你的排查思路。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
+<a href="../q/t1q8.html" rel="prev"><span>← 上一题</span>什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？</a><a class="iv-pager-up" href="../topics/t1.html"><span>↑ 返回主题</span>推理服务与 GPU 性能</a><a href="../q/t1q10.html" rel="next"><span>下一题 →</span>什么情况下你会选择 vLLM、SGLang…</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t1.html">推理服务与 GPU 性能</a>
+      <span class="iv-rail-step">10 / 15</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:67%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t1q9">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单 + 公式</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展开全部答案（快捷键 Alt+E ）">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自测（快捷键 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t1q8.html" rel="prev" title="上一题（快捷键 Alt+[ ）">← 上一题</a><a href="../q/t1q10.html" rel="next" title="下一题（快捷键 Alt+] ）">下一题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -89,8 +124,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

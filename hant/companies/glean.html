@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>Glean 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Glean 的 AI 工程面試題：10 道，覆蓋 6 個板塊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../companies/glean.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Glean</li></ol></nav>
+<p class="iv-kicker">AI 原生應用公司</p>
+<h1>Glean</h1>
+<p class="iv-meta"><span class="iv-kind">10 道專屬題</span><span class="iv-min">6 個板塊</span><span class="iv-min">10 道有答題思路</span><span class="iv-min">4 道通用題</span></p>
+</header>
+<div class="notes">
+<div class="note"><h2>覆蓋崗位</h2><p>軟體工程師(搜尋 / 排序)、機器學習工程師、AI 工程師(agent)、前向部署工程師、基礎設施工程師。</p></div>
+<div class="note"><h2>公開報道的面試流程</h2><p>招聘官初篩 → 編碼篩查 → onsite：一輪檢索/排序設計、一輪權限與連接器的系統輪、一輪實操編碼、一輪評估，以及行為面。</p></div>
+<div class="note"><h2>另外還要準備</h2><p><a href="../index.html">跨公司通用面試題</a>中標註 Glean 的題目，分佈在 <a href="../topics/t2.html">RAG 與檢索</a>、<a href="../topics/t4.html">微調後訓練與對齊</a>。</p></div>
+</div>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-glean" aria-label="互動演示：Glean">
+<h2 id="qviz-company-glean" class="iv-label">互動演示</h2>
+<p class="qviz-sub">拖動掃描或點板塊，逐個看這家公司的題分佈在哪些板塊。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板塊圖裡的一個節點，不是新的公司事實。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">圖示</h2>
+<p class="qfig-sub">這家公司的專屬題版面：先看板塊，再進入具體題。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>編碼與資料結構</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>推理服務與 GPU 效能</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>RAG 與檢索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>Agent 與工具呼叫</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>AI 系統設計</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>評估與可觀測性</div></div><p class="dg-note">按公開報道的板塊分組；同一板塊內的題共享背景，但不共享答案。</p></div>
+<figcaption><b>Glean。</b>10 道公司專屬題，覆蓋 6 個主題；不把公司內部流程寫進圖裡。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展開</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">10 道</span></div></div>
+<section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
+<p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">編碼與資料結構</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
+<div class="q-body"><h3>把來自 N 個連接器分片的排序結果合併成一個全域性 top-k，並施加按使用者的權限過濾。要高效。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>兩件事分開：權限過濾儘量下推到分片（ACL 作為查詢條件），再對 N 路有序流做 k 路歸併（堆），取滿 k 即停；分片不支援過濾時逐條過濾，但要能判斷“過濾後還能湊滿 k”。</p><ul><li>下推 ACL 減少傳輸與無效計算，無權限文件不進歸併。</li><li>每路取頭條進大小 N 的堆，彈出最大者入結果並從該路補一條。</li><li>複雜度 O(k log N)，流式友好不用全量物化；分數口徑不統一就用 RRF。</li><li>邊界：分片為空或報錯要跳過降級；ACL 繼承、組巢狀、外部共享帶 TTL 快取。</li></ul><pre><code>heap(N) of shard heads; pop max → result; refill; O(k log N)</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服務與 GPU 效能</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>講一遍一次查詢的延遲預算：查詢理解 → 檢索 → 重排 → LLM 回答。你在哪裡花時間，又在哪裡砍時間？</h3><div class="q-tags"><span class="iv-tag">推理服務與 GPU 效能</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>典型 p95 2-4 秒：理解 150ms、檢索（多源並行）400ms、重排 250ms、TTFT 600ms、生成 1.4s。砍時間順序：並行檢索與超時預算、縮小重排候選、字首快取+流式、限制輸出長度。</p><ul><li>每段打 span 報 p50/p95/p99，閘道器與序列化常被漏算。</li><li>多連接器並行 fan-out，單源超時就用部分結果降級。</li><li>重排只對 top-30~50；或用 ColBERT 粗排+小模型精排。</li><li>穩定 system prompt 命中 prefix cache；超時階梯：跳重排→減 top-k→換小模型。</li></ul><pre><code>3s ≈ 0.15+0.4+0.25+0.6+1.4+0.2(餘量)</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">RAG 與檢索</h2><p>2 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>你會如何對企業裡異構的內容做分塊與嵌入：Slack 會話串、Jira 工單、Google Docs、PDF？</h3><div class="q-tags"><span class="iv-tag">RAG 與檢索</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>原則是按結構邊界切而不是按字數切，每個 chunk 帶足後設資料才可檢索可展示。Slack 按執行緒、Jira 按工單欄位+評論、Docs 按 heading 層級、PDF 按版面條款，各自不同。</p><ul><li>Slack：一個 thread 是語義單元，長執行緒按根訊息+每 N 條回覆切，保留參與者與時間。</li><li>Jira：標題+描述+驗收標準一塊，評論單獨成塊；狀態/專案/負責人進 metadata。</li><li>Docs 按 H1/H2 切並保留父標題路徑做字首；PDF 先版面分析，表格單獨處理。</li><li>chunk 200-800 token、10-20% overlap；短文字（單句）要補上下文再嵌入。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/chunking-strategies-for-rag" target="_blank" rel="noopener">RAG 的分塊策略</a></p></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>為什麼對企業助手來說 RAG 是比在公司資料上微調更合適的架構？RAG 又在哪裡會崩？</h3><div class="q-tags"><span class="iv-tag">RAG 與檢索</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>企業資料三個特性決定 RAG：變更頻繁、必須可引用可審計、權限逐文件。微調把事實燒進權重，既不能更新也不能按使用者裁剪。RAG 的崩點在召回缺口、chunk 割裂、權限過濾錯、多跳問題。</p><ul><li>更新：改文件只需重建索引；微調無法刪除單條知識。</li><li>權限：檢索時按 ACL 過濾是唯一可靠隔離層，權重裡做不了文件級權限。</li><li>審計：引用到段落才能讓使用者信任並糾錯，合規也要求出處。</li><li>崩點：多跳（A 引用 B 的定義）單輪 top-k 不夠，要迭代檢索。</li></ul><p class="q-src">原文答案：<a href="https://www.youtube.com/watch?v=lnfWvX66FUk" target="_blank" rel="noopener">AI 工程詳解：LLM、RAG、MCP、Agent、微調、量化</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">Agent 與工具呼叫</h2><p>2 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>設計一個代表使用者在企業工具裡執行動作的 agent(建 Jira 工單、起草郵件)。你如何處理權限，又如何評估它？</h3><div class="q-tags"><span class="iv-tag">Agent 與工具呼叫</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>權限必須繼承使用者身份，不能給 agent 超級 token：用使用者的 OAuth 授權換短期 token，每個動作在其 scope 內執行，檢查在工具服務端做。評估分動作正確性、權限合規、人機協作品質三層。</p><ul><li>授權：OAuth 授權碼+短期 access token，按使用者按 scope，絕不共用服務賬號。</li><li>寫操作單獨申請 scope，敏感動作二次確認；帶冪等鍵防重複建單。</li><li>評估 1：欄位級精確率、草稿採納率與編輯距離；評估 2：越權嘗試率應為 0。</li><li>審計：記錄 who/what/why 與結果；失敗模式是 token 過期與跨工具 id 對映錯誤。</li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>設計跨幾十個已接入 SaaS 系統的 agent 編排。授權在哪一層強制執行，為什麼它不能放在模型裡？</h3><div class="q-tags"><span class="iv-tag">Agent 與工具呼叫</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>編排層要做策略執行點：模型只提議動作，編排器用使用者身份換 token、按策略校驗、再調工具。模型既不該持憑證也不該判權限——它可被提示注入操縱，且無法保證每次都檢查、日誌也不可信。</p><ul><li>分工：模型=規劃與引數；編排器=鑑權限流重試審計；工具服務=最終 ACL 執行。</li><li>每工具宣告所需 scope 與風險等級，編排器按 (user,tool,action) 查策略表。</li><li>令牌短期、按 scope 與 audience 簽發，refresh token 不進模型上下文。</li><li>工具返回先過濾敏感欄位再進上下文，防讀到的內容變成可執行指令。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/ai-orchestration" target="_blank" rel="noopener">AI 編排</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系統設計</h2><p>3 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>設計一個連接器框架，把 100 多個 SaaS 應用的內容與權限同步到一個索引裡。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>框架抽象三件事：認證（每應用 OAuth/API key）、增量同步（webhook/輪詢+遊標）、物件模型對映（內容/使用者/組/ACL 歸一化）。難點是權限映象：組巢狀、繼承、外部共享都要持續同步並處理刪除撤權。</p><ul><li>連接器介面：auth/list_objects(cursor)/fetch_content/list_permissions/handle_webhook。</li><li>增量優先 webhook 與變更流，退化為 updated_at 輪詢，存 checkpoint 可重放。</li><li>統一 schema：doc_id 用 source:native_id，帶 acl、mtime、深鏈 URL；組巢狀展開防環。</li><li>內容與 ACL 必須同版本寫入，否則出現“文件更新但權限沒同步”的視窗。</li><li>失敗：webhook 丟失退化為輪詢補償，token 失效標連線不健康；監控同步延遲與權限不一致率。</li></ul></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>Glean 的排序依賴一張由人、內容與活動構成的知識圖譜。你會如何構建這張圖？它相比嵌入相似度為檢索帶來了什麼提升？</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>圖補的是關係與權威性：embedding 只答文字像不像，圖能答誰寫的、誰常看、屬於哪個專案。構建分實體歸一（人/團隊/文件/專案）、關係抽取（author/mention/edited_with）、邊權（頻次×時間衰減）。</p><ul><li>節點 person/team/doc/project；邊 author、member_of、mentions、viewed、shared_with。</li><li>結構化關係從連接器後設資料拿，mention/reference 用 NER 與規則補。</li><li>檢索增益：個性化、多跳擴充套件、權威性與副本去重；工程上種子實體+2 跳擴充套件+剪枝防爆炸，評估看 NDCG 與多跳答案率。</li><li>連接器同步失敗或實體消歧衝突時保留舊邊並標記待審；圖服務超時降級到純向量檢索。</li><li>指標：加圖前後 NDCG@10、多跳答案率、實體消歧準確率、圖查詢 p99 延遲與新鮮度。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/graphrag" target="_blank" rel="noopener">GraphRAG</a></p></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>你有幾十個排序訊號，以及一個零互動資料的全新租戶。你怎麼排序，又如何改進？</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>冷啟動退回內容與結構訊號：相關性、權威性、新鮮度、租戶先驗（行業/角色）；互動訊號用貝葉斯收縮到全域性先驗，資料夠了再放開。用“全域性模型+租戶特徵”而非每租戶一個模型。</p><ul><li>訊號族：相關性、權威性、新鮮度、個性化（人/團隊圖）、行為、文件品質。</li><li>冷啟動把互動權重置 0 或先驗均值，別把未觀測當負回饋。</li><li>收縮：CTR=(clicks+α·prior)/(views+α)；用同角色群體先驗替代個人歷史。</li><li>留小流量探索（ε-greedy/Thompson）收回饋；評估用人工相關性+任務完成率。</li><li>排序服務故障即回退 BM25 基線；監控任務完成率、零結果率與新租戶 p95 延遲。</li></ul><pre><code>CTR_smooth = (clicks + α·prior)/(views + α)</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">評估與可觀測性</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>當你不能檢視客戶資料時，請設計一個企業 AI 助手的評估框架。</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>把評估搬到客戶側、只回傳指標不回傳內容：提供可自執行的評估包（客戶自建金標題或用合成資料），本地跑分只上報聚合指標與雜湊樣本 id；另用合成租戶做集中迴歸。</p><ul><li>資料邊界：評估在客戶 VPC 內執行，只上傳分數、樣本數、錯誤型別分佈。</li><li>金標：給模板與工具，客戶從自己文件出 50-100 條含引用段落的問答對。</li><li>合成租戶覆蓋不同行業/權限結構/噪音，避免只對一家調優；judge 也要本地部署。</li><li>遙測：聚合閾值與差分隱私，小於 N 條不上報；釋出門禁跑合成集+客戶本地包。</li></ul></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">這家公司會問的通用題（4）</h2>
+<div class="iv-related"><ul><li><a href="../q/t2q0.html">對大型技術文件語料，你會採用什麼分塊策略？為什麼？</a></li><li><a href="../q/t2q1.html">如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇？什麼時候兩者都需要？</a></li><li><a href="../q/t2q7.html">設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。</a></li><li><a href="../q/t4q7.html">提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。</a></li></ul></div></section>
+</article>
+<nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>Palantir 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Palantir 的 AI 工程面試題：20 道，覆蓋 7 個板塊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../companies/palantir.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Palantir</li></ol></nav>
+<p class="iv-kicker">前向部署與企業級 AI</p>
+<h1>Palantir</h1>
+<p class="iv-meta"><span class="iv-kind">20 道專屬題</span><span class="iv-min">7 個板塊</span><span class="iv-min">20 道有答題思路</span><span class="iv-min">6 道通用題</span></p>
+</header>
+<div class="notes">
+<div class="note"><h2>覆蓋崗位</h2><p>前向部署工程師、前向部署軟體工程師、軟體工程師、資料工程師、部署策略師、AIP 工程師。</p></div>
+<div class="note"><h2>公開報道的面試流程</h2><p>招聘官電話(約 30 分鐘)→ 技術篩查(現場編碼或 HackerRank：一道編碼題、一條 SQL 查詢和一個 API 任務)→ 三輪 60 分鐘的 onsite，從分解(decomposition)、學習、編碼、再工程、系統設計中抽取 → 招聘經理 輪，會回頭考察較弱的環節。分解是標誌性的那一輪。</p></div>
+<div class="note"><h2>另外還要準備</h2><p><a href="../index.html">跨公司通用面試題</a>中標註 Palantir 的題目，分佈在 <a href="../topics/t2.html">RAG 與檢索</a>、<a href="../topics/t3.html">Agent 與工具呼叫</a>、<a href="../topics/t8.html">AI 系統設計</a>。</p></div>
+</div>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-palantir" aria-label="互動演示：Palantir">
+<h2 id="qviz-company-palantir" class="iv-label">互動演示</h2>
+<p class="qviz-sub">拖動掃描或點板塊，逐個看這家公司的題分佈在哪些板塊。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板塊圖裡的一個節點，不是新的公司事實。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">圖示</h2>
+<p class="qfig-sub">這家公司的專屬題版面：先看板塊，再進入具體題。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>編碼與資料結構</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>RAG 與檢索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>Agent 與工具呼叫</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>AI 系統設計</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>評估與可觀測性</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>應用與前向部署場景</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>07</b>行為與文化</div></div><p class="dg-note">按公開報道的板塊分組；同一板塊內的題共享背景，但不共享答案。</p></div>
+<figcaption><b>Palantir。</b>20 道公司專屬題，覆蓋 7 個主題；不把公司內部流程寫進圖裡。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展開</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">20 道</span></div></div>
+<section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
+<p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">編碼與資料結構</h2><p>7 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
+<div class="q-body"><h3>實現一組計算面積的形狀類，然後擴充套件它們以支援一種新的形狀。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>第一版用抽象基類/Protocol + 每個形狀實現 area()，加新形狀不改正檔案。追問通常是「加新操作」：操作增長快就上 visitor/表驅動，形狀增長快就多型；判據是哪邊在變。</p><ul><li>抽象基類/Protocol + area()，呼叫方只依賴介面，新形狀=新類。</li><li>加 perimeter/匯出時每個類都要改——操作增長快就該 visitor 或函式分派。</li><li>判據：形狀增得快→多型；操作增得快→visitor；都變說明抽象沒找對。</li><li>細節：dataclass 不可變、邊長校驗、浮點比較用 isclose；基類別寫 isinstance 分支。</li><li>複雜度：每種形狀 area O(1)，n 個批次 O(n)；visitor 分派每元素 O(1)，不多一輪遍歷。</li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>寫一條 SQL 查詢，跨表 join 並聚合，回答一個業務問題。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先定粒度（一行代表什麼）和鍵，再選 join 型別；維表先去重防扇出，LEFT JOIN 保底表並處理 NULL，行級條件進 WHERE、聚合後進 HAVING，用 CTE 分層並給出校驗方法。</p><ul><li>先說清粒度：訂單級還是客戶級；粒度錯了所有聚合都錯。</li><li>join 前確認維表唯一性，重複鍵會扇出使行數翻倍，先去重或 DISTINCT ON。</li><li>LEFT JOIN 保底表，聚合裡顯式處理 NULL；行級條件 WHERE、聚合後 HAVING。</li><li>CTE 分層（原始 join→中間聚合→指標），並用總行數與源表對賬校驗。</li><li>時間 hash join 期望 O(n+m)，扇出到 O(n×重複度)；空間 O(維表)；邊界：維表鍵 NULL 不匹配、事實表重複先 distinct。</li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>寫一個函式，從一個 REST API 拉取分頁資料，處理好頁大小與總頁數的邏輯。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先確認分頁語義：offset/limit、page/total_pages 還是 cursor；只有 cursor 在資料變化時穩定。終止條件同時看空頁/不滿頁/next 為空，配限流退避、冪等去重與遊標持久化。</p><ul><li>先看 API 分頁語義：offset、page/total 還是 cursor；只有 cursor 穩定。</li><li>終止條件別隻看 total_pages：空頁/不滿頁/next 為空任一即停，並防計數越界。</li><li>限流：取文件最大頁大小、有限併發、429 指數退避+jitter、尊重 Retry-After。</li><li>冪等：翻頁期間資料會變，按 id 去重並持久化遊標，失敗可續傳；401 早失敗。</li><li>複雜度：請求數 O(總條數/頁大小)，流式記憶體 O(一頁)；序列牆鍾≈頁數×RTT，可有限併發壓縮。</li></ul></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>找出並修復一個在 HashMap 裡累加數值的函式中的重複計數 bug。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先復現：構造含重複鍵的輸入，對比累加結果與獨立求和。常見根因是 key 的 equals/hashCode 缺失或可變、get+put 非原子、上游重複投遞；修完加不變數斷言與重複輸入迴歸測試。</p><ul><li>復現：含重複鍵輸入對比累加值與獨立求和，看是 2 倍還是某鍵多計。</li><li>根因一：key 沒實現 equals/hashCode 或用可變欄位，同一邏輯鍵散成多個。</li><li>根因二：get 後 put 非原子；用 merge/getAndAdd 或 ConcurrentHashMap。</li><li>根因三：上游重試重複投遞；按業務主鍵去重再累加，並加 sum==期望 的斷言。</li><li>複雜度：修好後單趟 O(n)、每元素均攤 O(1)，記憶體 O(不同鍵數)；壞 key 退化 O(n²)。</li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>除錯一個模擬社交圖上感染傳播的程式。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先用 5 節點手算用例逐步列印 S/I/R。最經典 bug 是同一步邊遍歷邊更新，新感染節點當步再傳染；改成用上一輪快照算新狀態、批次應用。再查有向/重複邊/自環與隨機種子。</p><ul><li>先寫 5 節點手算用例，逐步列印各狀態集合與紙面推演對比。</li><li>經典 bug：同一步邊遍歷邊更新，新感染節點當步再傳染，擴散被放大。</li><li>修法：用上一輪狀態快照計算、批次應用，固定隨機種子保證可復現。</li><li>查圖語義：有向/無向、自環、重複邊、機率按邊還是按步；加 S+I+R 守恆斷言。</li><li>複雜度：每步 O(V+E)，T 步 O(T·(V+E))；狀態與快照記憶體 O(V+E)，別每步深複製全圖。</li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>你從之前的一次部署裡繼承了一個 800 行的流水線指令碼。它很慢，偶爾還會算錯數。原作者已經走了。開始吧。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>別先重構：跑一遍落快照、加分段計時、寫 characterization test 鎖住當前行為。先修正確性再修效能：按階段做行數守恆/主鍵唯一/空值率校驗定位錯處，profile 找慢點，再按階段增量重構並 diff 驗證等價。</p><ul><li>先固定現狀：跑一遍落快照、分段計時、寫 characterization test。</li><li>先正確後效能：按階段校驗行數守恆、主鍵唯一、空值率、金額勾稽。</li><li>profile 找慢點：重複讀檔案、N+1 查詢、全表掃、逐行 apply。</li><li>增量重構，每拆一步用新舊 diff 驗等價；同時補冪等、日誌、執行手冊。</li><li>時間逐行 apply O(n) 次呼叫，批次化 O(n/B)，空間 O(批)；邊界：空分割槽、重複跑要冪等。</li></ul></div></details></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>給定三個客戶系統各自的匯出資料，每個系統都有自己的客戶記錄，請寫程式碼產出去重後的一套實體，並解釋你的設計。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>實體解析：規範化（名稱/地址/電話/郵箱）→ 分塊避免 O(n²) → 多欄位加權打分與強識別符號即合 → 聚類防鏈式合併 → 欄位級存活規則、置信度與人工複核。</p><ul><li>規範化先行：名稱字尾、地址標準化+地理編碼、電話 E.164、郵箱去 +tag。</li><li>分塊：按郵編/名稱首字母/稅號分桶，只在桶內兩兩比較，否則平方級。</li><li>打分：名稱模糊+地址一致+識別符號精確；稅號等強標識命中即合併。</li><li>防鏈式合併：A~B、B~C 但 A≠C 仍會被傳遞閉包連一體，需連通分量複核。</li><li>時間分桶後 O(Σ桶內²)，最壞大桶 O(N²)；空間 O(N)；邊界：空郵編成大桶、鏈式合併誤並。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">RAG 與檢索</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>使用者問“有多少未結訂單被供應商問題卡住了？”樸素的 RAG 會答錯。為什麼？正確的架構是什麼？</h3><div class="q-tags"><span class="iv-tag">RAG 與檢索</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>RAG 會錯是因為這是對結構化表的計數+過濾+join，向量檢索找不到「全量」也保證不了精確計數。正確架構是 text-to-SQL/語義層：問題對映成對訂單與供應商實體的查詢，資料庫執行；RAG 只用來查口徑。</p><ul><li>為什麼錯：計數+過濾+join 要全量與精確，向量召回只給「看起來相關」的片段。</li><li>正確路徑：text-to-SQL / 語義層，模型產出查詢（status=open AND block_reason=supplier）。</li><li>「卡住」先定義：缺料、延期、質檢未過是列舉還是自由文字，本體裡要顯式建模。</li><li>RAG 只用於口徑（欄位含義、SOP）；結果要回查詢語句、行數與抽樣明細可核對。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">Agent 與工具呼叫</h2><p>2 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>在 Palantir 的語境裡，什麼是本體(ontology)？為什麼要把 LLM agent 放在本體之上，而不是直接放在原始的庫和文件上？</h3><div class="q-tags"><span class="iv-tag">Agent 與工具呼叫</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>公開概念：本體是物件型別+屬性+關係+動作的語義層，承載權限與寫入校驗。給 LLM 的好處是 schema 即工具簽名、權限在平臺層強制、join 關係預定義；代價是要維護對映與資料品質。</p><ul><li>公開概念：物件型別+屬性+關係+動作，把庫表對映成業務實體並承載權限校驗。</li><li>schema 即工具簽名：物件/關係/動作就是可呼叫介面，比裸 SQL 更少幻覺。</li><li>權限與審計在本體層強制：誰能看哪個物件、執行哪個動作，prompt 越不過去。</li><li>代價：對映與演化要維護，覆蓋不到的問題仍需回落原始資料/專家。</li></ul></div></details></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>設計一個在客戶 ERP 裡建立並更新工單的 LLM agent：這是對生產系統的真實寫操作。你如何保證它安全？</h3><div class="q-tags"><span class="iv-tag">Agent 與工具呼叫</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>寫操作分級授權：新建可自動草稿、更新狀態需校驗、關閉/刪除必須人工批准。寫必須走本體動作/受控 API 做欄位與狀態機校驗、帶冪等鍵；先沙箱影子跑，再灰度；每筆可回滾可審計，異常熔斷。</p><ul><li>分級：新建（自動草稿）、更新（校驗+抽檢）、刪除/關閉（必須人工批准）。</li><li>寫走本體動作/受控 API，服務端做欄位與狀態機校驗、冪等鍵，不讓模型拼 SQL。</li><li>先沙箱試執行，比較 agent 提議與人工實際操作差異，再灰度開權限。</li><li>確認要展示具體 diff（哪個工單哪個欄位改成什麼）；事務 ID+補償+審計+熔斷。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系統設計</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>你的平臺必須支援多種 LLM 供應商，包括那些在受限環境中只有部分模型可用的部署。你如何設計模型選擇？</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>核心是能力登錄檔：每個模型登記上下文、工具/JSON/視覺支援、延遲成本、資料駐留與合規狀態；路由按「需求→候選→部署允許集→品質成本打分」篩。prompt 與工具按家族適配，回退鏈明確，模型名是配置。</p><ul><li>能力登錄檔：上下文長度、工具/JSON/視覺、延遲成本、駐留與審批狀態。</li><li>路由順序：需求→候選→部署允許集（受限環境只有本地模型）→品質成本打分。</li><li>prompt/工具按家族適配，模板版本化；能力不足要顯式降級而不是靜默換模型。</li><li>回退鏈：主→備→本地小模型→明確報錯；按模型記成功率/延遲/成本/駁回率。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/llm-routing" target="_blank" rel="noopener">LLM 路由</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">評估與可觀測性</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q12"><span class="q-num">12</span>
+<div class="q-body"><h3>在給一個 LLM 工作流開放生產操作權限之前與之後，你分別如何評估它？</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>上線前黃金集+對抗集離線跑，看工具呼叫合法率、欄位正確率、該拒時是否拒，並用影子模式與人工決策比一致率；上線後權限分級開放、抽樣回源審計真實動作、看駁回率與誤操作率，回滾能力決定敢開多大權限。</p><ul><li>上線前：黃金集+對抗集，重點工具呼叫合法率、欄位正確率、該拒絕是否拒絕。</li><li>影子模式：與人工決策比一致率；權限先只讀→草稿→高風險仍需批准。</li><li>上線後抽樣回源系統審計真實動作，不看模型自述；看駁回率與誤操作率。</li><li>護欄：延遲成本拒絕率異常寫量；分鐘級批次撤銷能力決定權限開多大。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">應用與前向部署場景</h2><p>6 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q13"><span class="q-num">13</span>
+<div class="q-body"><h3>一家鐵路貨運運營商每年因機車非計劃停運損失數千萬美元。請把它分解成一個工程計劃。</h3><div class="q-tags"><span class="iv-tag">應用與前向部署場景</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先算錢再建模：每停運一小時損失、故障模式 Pareto 與 MTTR 決定預測什麼。資料先按機車號對齊（遙測/工單/備件/排程），先上閾值規則再上 RUL；預警必須落到工單、備件與排程視窗。</p><ul><li>先算錢：每停運一小時損失、故障模式佔比與 MTTR，決定該預測什麼。</li><li>資料盤點：遙測、維保工單、備件、排程能否按機車號對齊；不行先做治理。</li><li>分階段：閾值規則先上線（可解釋），再做故障分類/RUL，用攔截到的真實故障驗證。</li><li>預警落到動作：自動開單、備件預留、排進排程視窗；指標=避免停運小時 vs 誤報成本。</li></ul></div></details></div></li><li class="q-item" id="q14"><span class="q-num">14</span>
+<div class="q-body"><h3>設計一個改善紐約市交通的系統。</h3><div class="q-tags"><span class="iv-tag">應用與前向部署場景</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先澄清「改善」是時間/事故/排放以及誰批准：訊號燈歸 DOT、公交歸 MTA、事故歸 NYPD，跨機構是主難點。底座是路網數字孿生+即時檢測器/公交 GPS/施工許可；先做一條走廊的配時或事件響應，做對照試驗。</p><ul><li>澄清目標與權屬：時間/事故/排放，DOT 管訊號、MTA 管公交、NYPD 管事故。</li><li>資料底座：線圈/雷達、攝像頭、公交 GPS、施工許可、311 與事故流。</li><li>先做一個應用：走廊自適應配時或事故清障，不要一上來「城市大腦」。</li><li>試點對照：3–5 條走廊改前改後+控制組，報行程時間、排隊、公交準點、事故率。</li><li>訊號機通訊故障即回退本地定時方案；監控行程時間、排隊長度與配時下發成功率。</li></ul></div></details></div></li><li class="q-item" id="q15"><span class="q-num">15</span>
+<div class="q-body"><h3>設計兩個員工檔案系統之間的同步系統。</h3><div class="q-tags"><span class="iv-tag">應用與前向部署場景</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先定欄位所有權矩陣（誰是工號/職位/部門/薪酬的權威），以穩定工號或企業郵箱做身份對映，變更走 webhook/CDC、帶冪等鍵與版本號，衝突用欄位級 LWW+來源優先順序，刪除用 tombstone，每日對賬兜底。</p><ul><li>欄位所有權矩陣：工號/職位/部門/薪酬各歸哪個系統，衝突規則寫清。</li><li>身份主鍵：穩定工號或企業郵箱+對映表，處理改名、離職與郵箱複用。</li><li>變更捕獲：webhook/CDC 優先，退化增量輪詢；冪等鍵+版本號，重放安全。</li><li>刪除用 tombstone 防同步回來；每日對賬數量與雜湊，差異進人工佇列。</li><li>失敗：webhook 丟事件靠每日對賬補齊，對映衝突進人工佇列；監控延遲、差異數與重試。</li></ul></div></details></div></li><li class="q-item" id="q16"><span class="q-num">16</span>
+<div class="q-body"><h3>設計一個讓多個團隊在不暴露原始資料的前提下查詢同一份共享資料集的系統。</h3><div class="q-tags"><span class="iv-tag">應用與前向部署場景</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先分層：列級脫敏、行級過濾、聚合限制，多數場景不需密碼學。治理層統一 catalog+ABAC 策略，查詢閘道器服務端強制策略重寫與小樣本抑制，全程審計；跨機構互不信任才上 TEE/差分隱私。</p><ul><li>分層：列級掩碼、行級按租戶/區域過濾、聚合只看統計量；統一 catalog + 標籤制 ABAC，策略跟資料打標而非寫死。</li><li>查詢閘道器強制：所有查詢過同一入口做策略重寫與審計，禁止繞過直連庫。</li><li>小樣本抑制：最小分組計數（如 k 行）+ 查詢預算，防重識別；更強隔離才上 TEE/DP。</li><li>策略服務不可用時預設拒絕查詢，並回滾未審計的直連通道；審計日誌寫失敗則阻斷該查詢。</li><li>指標：越權攔截率、策略評估 p99 延遲、審計完整率、小樣本查詢攔截數與查詢成本。</li></ul></div></details></div></li><li class="q-item" id="q17"><span class="q-num">17</span>
+<div class="q-body"><h3>設計一個在陌生環境中探索時用於編目和記錄物種的應用。</h3><div class="q-tags"><span class="iv-tag">應用與前向部署場景</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>野外應用要離線優先：採集、識別、地圖都本地可用，聯網後增量同步並處理衝突。識別給 Top-k 候選+置信度+「不確定」，先用地理物種清單縮小候選；記錄結構化、敏感物種位置模糊化、模型量化省電。</p><ul><li>離線優先：採集/推理/地圖本地可用，聯網後增量同步，帶衝突解決與斷點續傳。</li><li>識別給不確定性：Top-k 候選+置信度+「未識別」，強制單選會汙染標籤。</li><li>先用地理物種清單縮小候選再細分；新物種可上報待專家鑑定。</li><li>結構化記錄 GPS/時間/生境/數量並校驗 EXIF；敏感物種位置模糊化，模型量化省電。</li><li>同步衝突或模型載入失敗即保留本地草稿並重試；監控同步成功率、識別準確率與耗電。</li></ul></div></details></div></li><li class="q-item" id="q18"><span class="q-num">18</span>
+<div class="q-body"><h3>一位客戶高管說“這個 AI 老是搞錯”，並且想取消試點。講講你接下來的 48 小時。</h3><div class="q-tags"><span class="iv-tag">應用與前向部署場景</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>別辯護，先取樣：讓客戶給 5–10 個具體錯例，當場對比預期與實際。分類歸因（口徑/資料/模型/流程），用基線證明是不如預期還是不如現狀；48 小時內修 1–2 類高頻錯誤並演示，然後把成功標準寫成書面指標。</p><ul><li>頭兩小時只聽取樣：5–10 個具體錯例，記錄預期 vs 實際，別急著講指標。</li><li>歸因三類：口徑/資料不一致、模型能力不足、流程沒接上——解法完全不同。</li><li>用基線說話：AI vs 人工/舊系統的準確率與處理時長，判斷是不如預期還是不如現狀。</li><li>48 小時內修 1–2 類高頻錯誤並當面演示；書面重定驗收標準，不達標就縮範圍。</li><li>失敗：48 小時修不好就縮範圍並書面降級承諾，保留回滾舊流程的選項。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行為與文化</h2><p>2 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q19"><span class="q-num">19</span>
+<div class="q-body"><h3>為什麼是 Palantir，為什麼是這個團隊？講一次你頂回客戶需求的經歷。</h3><div class="q-tags"><span class="iv-tag">行為與文化</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>為什麼這家要給可驗證的具體理由：駐場交付模式、在本體上做業務系統、你做過相近的事、想學的具體能力。頂回客戶的故事選有風險的技術判斷：用資料量化風險、給替代方案、找對的人升級，結果既保質又保關係。</p><ul><li>給具體理由：交付模式（駐場+本體）、你做過相近的事、想學的具體能力。</li><li>說得出產品技術點（本體、權限、部署形態），並和你過去經驗對上。</li><li>頂回客戶選技術判斷類：跳過資料校驗、誤導性口徑、不可能的時間線。</li><li>方法：量化風險→給替代與代價→升級到對的人；結果是既保品質又保客戶。</li></ul></div></details></div></li><li class="q-item" id="q20"><span class="q-num">20</span>
+<div class="q-body"><h3>Palantir 與國防和情報機構有合作。你怎麼看這件事？如果讓你構建讓你不舒服的東西，你會怎麼做？</h3><div class="q-tags"><span class="iv-tag">行為與文化</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先區分場景再回答：後勤、供應鏈、反欺詐、災難響應與人群監控性質不同。說清具體紅線（無人類複核的致命決策、針對平民的大規模監控），再講流程：弄清用途與法律依據、走合規渠道提異議、書面留痕、必要時拒絕。</p><ul><li>先分場景：後勤/供應鏈/反欺詐/災難響應 vs 人群監控，別一句話概括。</li><li>紅線要具體：無人類複核的致命決策、針對平民的大規模監控、壓制異見的名單。</li><li>流程：弄清用途與法律依據→合規/倫理渠道提異議→書面留痕→決定是否執行。</li><li>承認個人判斷有限：能做的是不隱瞞不沉默，把問題抬到能決策的層級。</li></ul></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">這家公司會問的通用題（6）</h2>
+<div class="iv-related"><ul><li><a href="../q/t2q7.html">設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。</a></li><li><a href="../q/t3q9.html">在生產系統中，如何讓 agent 的動作可逆，或至少可審計？</a></li><li><a href="../q/t3q10.html">為一個會執行有後果動作的 agent 設計人在環路(human-in-the-loop)…</a></li><li><a href="../q/t8q5.html">設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1000 萬文件。</a></li><li><a href="../q/t8q6.html">為擁有數千張表的數倉設計一個 Text-to-SQL 系統。</a></li><li><a href="../q/t8q8.html">設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。</a></li></ul></div></section>
+</article>
+<nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>在生產 ASR 系統中如何處理語碼轉換… · 多模態語音與音訊 AI · AI 工程面試題庫</title>
+<meta name="description" content="在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？", "acceptedAnswer": {"@type": "Answer", "text": "語碼轉換和口音的主要問題是訓練資料覆蓋不足與發音詞典缺失。做法：混合語言語料 + 語言邊界標註、用多語言模型共享子詞、為口音做資料增強與微調、在解碼時允許雙語詞表，並針對口音做分層評估而不是隻看平均 WER。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t7q6.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t7)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t7.html">多模態語音與音訊 AI</a></li>
+<li aria-current="page">第 7 / 10 題</li></ol></nav>
+<h1 class="q-title q-long">在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？</h1>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t7.html">多模態語音與音訊 AI</a><span class="iv-min">出現於 2 家公司</span></div>
+</header>
+
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t7q6">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（1）</a></li><li><a href="#references">出現公司與延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t7q5.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t7q7.html" rel="next" aria-label="下一題">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>語碼轉換和口音的主要問題是訓練資料覆蓋不足與發音詞典缺失。做法：混合語言語料 + 語言邊界標註、用多語言模型共享子詞、為口音做資料增強與微調、在解碼時允許雙語詞表，並針對口音做分層評估而不是隻看平均 WER。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t7q6" data-kind="custom" data-q="t7q6" aria-label="互動演示：在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音?">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
+</section>
+
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>根因在覆蓋</h3><p>語碼轉換與口音的難點都在覆蓋：訓練資料裡混合語言句子少，發音詞典又沒有對應的跨語言發音，聲學模型與語言模型兩側都缺上下文。結果是把英文詞按中文發音硬讀，或者把專名切成幾個無意義音節，聽起來像另一個詞。這類錯誤在專名、金額與藥名上最致命，使用者往往當場就能察覺。</p><h3>資料與建模</h3><p>做法是混合語言語料加語言邊界標註，用多語言子詞共享詞表，解碼時允許雙語候選。語碼轉換常發生在實體、數字與專業詞上，要保證這些詞不被強行翻譯或切碎；必要時給領域詞表加權，讓專名優先於語言模型的語言偏好。這部分的成本主要落在詞表維護與標註上，不在模型結構。</p><h3>口音</h3><p>重取樣、速度擾動、加噪只是輔助，合成資料無法替代真實口音，因為口音的偏差是有結構的，不是隨機噪聲。可行路徑是收集真實口音資料做微調或加輕量介面卡，並按口音分組評估，避免平均值掩蓋某一組的嚴重退化。介面卡比對全量微調更省資料，也更不容易災難性遺忘。</p><h3>評估</h3><p>按口音與語言對分桶，報告每桶 WER 與最差桶，而不是一個總數；同時看實體錯誤率，因為專名往往錯得最多。分桶樣本少時要給置信區間，否則調參只是在噪聲上過擬合，調完在真實流量上並不改善。最差桶比平均值更能說明產品能不能上線，因為體驗由最差的那群使用者決定。</p><h3>產品兜底</h3><p>讓使用者確認或編輯關鍵實體，是比模型最佳化更快的止損手段；轉寫可編輯、可回讀確認，能顯著降低誤識別帶來的業務損失。失敗模式是把口音問題當成使用者說話不清，從而一直不去修資料與詞表。不分桶的投訴記錄無法歸因，同一類問題會反覆出現，卻始終沒人修到根上。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<div class="iv-answer-body iv-prose"><ul><li>語碼轉換常發生在實體、數字、專業詞上，要保證這些詞不被強行翻譯或切碎。</li><li>口音：重取樣、速度擾動、以及真實口音資料（合成資料無法替代）。</li><li>評估按口音/語言對分桶，避免平均值掩蓋某群體嚴重退化。</li><li>產品側兜底：允許使用者確認/編輯轉寫結果。</li></ul></div></details>
+</section>
+</section>
+
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>語碼轉換為什麼常在實體詞上出錯？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">混合語言的切換點往往落在專名與數字上，語言模型在這裡沒有足夠的雙語上下文，容易按單語發音或單語詞表去猜，所以語言邊界標註很有用。</p></div></details></li><li><p class="iv-follow-q"><strong>合成口音資料為什麼不夠？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">合成只能複製已知的擾動型別，真實口音有系統性替換與韻律差異；用合成資料訓練常常在真實口音上泛化失敗，這也是口音適配更依賴真實資料的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼判斷是資料問題還是模型問題？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">看同一口音在增大該組訓練資料後是否改善；若不改善，多半是發音詞典或解碼約束的問題，而不是資料量不夠，再看解碼日誌裡的候選。</p></div></details></li></ol></section>
+
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">1 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">1 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把口音識別差歸因於使用者發音不清，而不檢查資料覆蓋、發音詞典與解碼約束，問題就一直修不好。</p></li></ul></div></details></section>
+
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">出現公司與延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/abridge.html">Abridge</a></p></div>
+
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t7.html">多模態語音與音訊 AI</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
+
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t7q4.html"><span class="iv-rel-txt">級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q8.html"><span class="iv-rel-txt">設計一個說話人分離(diarisation)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q3.html"><span class="iv-rel-txt">為語音 agent 設計打斷(barge-in)處理。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q9.html"><span class="iv-rel-txt">如何在一個索引中對影像、影片和文字構建多模態檢索？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t7q5.html" rel="prev"><span>← 上一題</span>在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)…</a><a class="iv-pager-up" href="../topics/t7.html"><span>↑ 返回主題</span>多模態語音與音訊 AI</a><a href="../q/t7q7.html" rel="next"><span>下一題 →</span>解釋流式 TTS 的分塊與抖動緩衝(jitter buffer)…</a>
+</nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t7.html">多模態語音與音訊 AI</a>
+      <span class="iv-rail-step">7 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:70%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t7q6">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（1）</a></li><li><a href="#references">出現公司與延伸</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t7q5.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t7q7.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
+</div>
+</aside>
+</div>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

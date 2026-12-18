@@ -1,0 +1,177 @@
+/* Static, intuitive mechanism figures: no controls, no experiment panel. */
+.qfig {
+  border: 1px solid var(--ink);
+  border-top: 6px solid var(--lab-blue, var(--blueprint));
+  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--bg);
+  padding: 16px 18px 14px;
+  margin: 0 0 30px;
+}
+.qfig h2 { margin: 0 0 4px; }
+.qfig .qfig-sub {
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  color: var(--ink-mute);
+}
+.qfig .qfig-stage { display: grid; gap: 10px; }
+.qfig figcaption {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  font-size: .92rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.qfig .dg-flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  padding: 4px 0;
+}
+.qfig .dg-node {
+  flex: 1 0 92px;
+  min-height: 74px;
+  border: 1px solid var(--rule-soft);
+  border-top: 4px solid var(--blueprint);
+  background: var(--bg-surface);
+  padding: 8px 8px;
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  line-height: 1.4;
+}
+.qfig .dg-node b { display: block; color: var(--blueprint); font-size: .75rem; margin-bottom: 4px; }
+.qfig .dg-node.is-accent { border-top-color: var(--lab-brown-1, #8a5a2b); }
+.qfig .dg-arrow {
+  flex: 0 0 18px;
+  display: grid;
+  place-items: center;
+  color: var(--blueprint);
+  font-family: var(--font-mono);
+}
+.qfig .dg-arrow::before { content: "→"; font-size: 16px; }
+.qfig .dg-matrix {
+  display: grid;
+  grid-template-columns: 34px repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  align-items: stretch;
+  max-width: 420px;
+}
+.qfig .dg-cell {
+  aspect-ratio: 1;
+  background: var(--blueprint);
+  opacity: .15;
+  border: 1px solid var(--rule-soft);
+}
+.qfig .dg-cell.is-on { opacity: .85; }
+.qfig .dg-axis { font-family: var(--font-mono); font-size: .7rem; color: var(--ink-mute); display: grid; place-items: center; }
+.qfig .dg-stack { display: grid; gap: 6px; }
+.qfig .dg-bar {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 52px;
+  gap: 8px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: .74rem;
+}
+.qfig .dg-bar span { color: var(--ink-soft); }
+.qfig .dg-bar i {
+  display: block;
+  height: 18px;
+  background: var(--blueprint);
+}
+.qfig .dg-bar i.b2 { background: var(--lab-brown-1, #8a5a2b); }
+.qfig .dg-bar i.b3 { background: var(--lab-brown-2, #c08a4a); }
+.qfig .dg-bar em { font-style: normal; color: var(--ink-mute); text-align: right; font-size: .7rem; }
+.qfig .dg-lanes { display: grid; gap: 7px; }
+.qfig .dg-lane {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+}
+.qfig .dg-lane span { color: var(--ink-soft); }
+.qfig .dg-lane i { display: block; height: 16px; background: var(--blueprint); }
+.qfig .dg-loop {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.qfig .dg-loop .dg-node { min-height: 60px; }
+.qfig .dg-note {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  line-height: 1.5;
+  color: var(--ink-mute);
+}
+@media (max-width: 640px) {
+  .qfig { padding: 14px 12px 12px; }
+  .qfig .dg-flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; overflow: visible; }
+  .qfig .dg-node { flex: none; width: auto; min-height: 0; }
+  .qfig .dg-arrow { display: none; }
+  .qfig .dg-loop { grid-template-columns: 1fr; }
+  .qfig .dg-bar { grid-template-columns: 96px minmax(0, 1fr) 42px; }
+  .qfig .dg-matrix { grid-template-columns: 28px repeat(6, minmax(0, 1fr)); }
+}
+
+/* class palette for independently authored SVGs */
+.qfig svg .ink { fill: var(--ink); }
+.qfig svg .mute { fill: var(--ink-mute); }
+.qfig svg .box { fill: var(--bg-surface); stroke: var(--ink); stroke-width: 1; }
+.qfig svg .accent { fill: var(--blueprint); }
+.qfig svg .brown { fill: var(--lab-brown-1, #8a5a2b); }
+.qfig svg .red { fill: var(--wrong, #b0344d); }
+.qfig svg .line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.qfig svg .dash { stroke: var(--ink-mute); stroke-width: 1; stroke-dasharray: 4 3; fill: none; }
+.qfig svg text { font-family: var(--font-mono); }
+
+.qfig svg { display: block; width: 100%; height: auto; max-width: 560px; margin-left: auto; margin-right: auto; }
+
+/* Theme-normalize legacy inline palette to semantic tokens. */
+.qfig svg [fill="#111111"] { fill: var(--ink) !important; }
+.qfig svg [stroke="#111111"] { stroke: var(--ink) !important; }
+.qfig svg [fill="#6b6b6b"] { fill: var(--ink-mute) !important; }
+.qfig svg [stroke="#6b6b6b"] { stroke: var(--ink-mute) !important; }
+.qfig svg [fill="#3553ff"] { fill: var(--blueprint) !important; }
+.qfig svg [stroke="#3553ff"] { stroke: var(--blueprint) !important; }
+.qfig svg [fill="#b0344d"] { fill: var(--wrong, #b0344d) !important; }
+.qfig svg [stroke="#b0344d"] { stroke: var(--wrong, #b0344d) !important; }
+.qfig svg [fill="#8a5a2b"] { fill: var(--lab-brown-1, #8a5a2b) !important; }
+.qfig svg [stroke="#8a5a2b"] { stroke: var(--lab-brown-1, #8a5a2b) !important; }
+.qfig svg rect[fill="#ffffff"], .qfig svg polygon[fill="#ffffff"], .qfig svg circle[fill="#ffffff"] { fill: var(--bg-surface) !important; }
+.qfig svg { max-width: 560px !important; }
+@media (max-width: 640px) {
+  .qfig svg { width: calc(100% + 16px); margin-left: -8px; margin-right: -8px; max-width: none !important; }
+}
+
+/* Compact conclusion poster: the interactive lab is the primary visual. */
+.qfig.qfig-poster {
+  border: 0;
+  border-top: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+  margin: 0 0 26px;
+}
+.qfig.qfig-poster h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  color: var(--ink-mute);
+  text-transform: uppercase;
+}
+.qfig.qfig-poster .qfig-stage { max-width: 369px; margin-inline: auto; }
+.qfig.qfig-poster .qfig-stage > svg { width: 100%; height: auto; }
+.qfig.qfig-poster figcaption {
+  max-width: 420px;
+  margin: 8px auto 0;
+  padding-top: 8px;
+  font-size: .82rem;
+  line-height: 1.55;
+}

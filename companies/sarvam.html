@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Sarvam AI 面试题 · AI 工程面试题库</title>
 <meta name="description" content="Sarvam AI 的 AI 工程面试题：12 道，覆盖 9 个板块。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,60 +22,98 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/sarvam.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Sarvam AI</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">前沿 AI 实验室</p>
 <h1>Sarvam AI</h1>
-<p class="iv-meta"><span class="iv-kind">12 道专属题</span><span class="iv-min">9 个板块</span><span class="iv-min">5 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">12 道专属题</span><span class="iv-min">9 个板块</span><span class="iv-min">12 道有答题思路</span><span class="iv-min">5 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>研究工程师(LLM / 语音)、机器学习工程师、应用 AI / 前向部署工程师、语音工程师、边缘 / 推理工程师。</p></div>
 <div class="note"><h2>公开报道的面试流程</h2><p>研究轮与应用轮并行：印度语系 NLP 与分词深度、一轮语音/ASR、一轮实现、一轮在受限硬件上的部署，以及一轮政府/企业部署场景。</p></div>
 <div class="note"><h2>另外还要准备</h2><p><a href="../index.html">跨公司通用面试题</a>中标注 Sarvam AI 的题目，分布在 <a href="../topics/t0.html">LLM 内部机制与架构</a>、<a href="../topics/t4.html">微调后训练与对齐</a>、<a href="../topics/t7.html">多模态语音与音频 AI</a>。</p></div>
 </div>
-<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（5）</h2>
-<div class="iv-related"><ul><li><a href="../q/t0q5.html">字节对编码(Byte Pair Encoding)是如何工作的？它有哪些失效场景…</a></li><li><a href="../q/t4q5.html">比较 LoRA、prefix tuning、prompt tuning 与全量微调。…</a></li><li><a href="../q/t4q9.html">什么是 RLVR(可验证奖励的 RL)？它在哪些方面优于学习式奖励模型？</a></li><li><a href="../q/t7q2.html">为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS、网络。时间花在哪里？</a></li><li><a href="../q/t7q6.html">在生产 ASR 系统中如何处理语码转换(code-switching)和口音？</a></li></ul></div></section>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-sarvam" aria-label="交互演示：Sarvam AI">
+<h2 id="qviz-company-sarvam" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">这家公司的专属题版面：先看板块，再进入具体题。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>编码与数据结构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>LLM 内部机制与架构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>推理服务与 GPU 性能</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>RAG 与检索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>微调后训练与对齐</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>AI 系统设计</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>07</b>评估与可观测性</div></div><p class="dg-note">按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。</p></div>
+<figcaption><b>Sarvam AI。</b>12 道公司专属题，覆盖 9 个主题；不把公司内部流程写进图里。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">12 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">编码与数据结构</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>写代码衡量一个分词器在不同语言上的 fertility(每个词平均 token 数)，并说明你会拿这个结果做什么。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">字节对编码</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>写代码衡量一个分词器在不同语言上的 fertility(每个词平均 token 数)，并说明你会拿这个结果做什么。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>fertility 是每个词被切成几个 token，按语言分别统计 tokens/word 和 chars/token。它量化同一句话在哪种语言更贵，直接对应成本、上下文预算和公平性。</p><ul><li>口径：用 FLORES 平行语料，每语言几百句，按空格分词，同时报 tokens/word 和 chars/token。</li><li>实现：encode 后取长度，累计 token 和词数，按语言平均，别把特殊 token 算进去。</li><li>解读：英语约 1.3，印地语/泰米尔语常见 2–4，token 翻倍则成本延迟上下文都恶化。</li><li>用途：决定扩词表、按语言配额定价，以及判断模型对某语言是否真的够用。</li><li>复杂度：encode 每句 O(字符数)，总 O(语料字符数)；内存只需 O(词数) 计数器，可流式。</li></ul><pre><code>def fertility(tok, sents):
+  t=w=0
+  for s in sents: t+=len(tok.encode(s)); w+=len(s.split())
+  return t/max(w,1)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">字节对编码</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只算全局平均 fertility——英语样本多会掩盖印地语的差，必须分语言报。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">LLM 内部机制与架构</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>为什么分词是印度语系 LLM 的第一个瓶颈？一个低 fertility 的分词器如何改变成本结构？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">字节对编码</a><span class="iv-src">Outcome School</span></li><li><a href="https://www.youtube.com/watch?v=sK2s9I84EVI" target="_blank" rel="noopener">大语言模型(LLM)中的分词</a><span class="iv-src">YouTube</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>为什么分词是印度语系 LLM 的第一个瓶颈？一个低 fertility 的分词器如何改变成本结构？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>印度语系文字多、形态黏着，英文词表会把一个词拆成 2–4 个 token。token 是计费和计算单位，fertility 高就直接意味着更贵、更慢、上下文更短。</p><ul><li>文字：天城文、泰米尔文组合多，英文 BPE 学不到 merge，退化成字符甚至字节级。</li><li>形态：印地语、泰卢固语一个词带多个后缀，切碎后模型要自己重组语义。</li><li>成本：token 翻倍则 prefill、decode、KV 全翻倍，同预算能服务的请求减半。</li><li>对策：扩词表做 vocab surgery，新 embedding 用子词均值初始化，再继续预训练。</li></ul><pre><code>cost ∝ tokens ∝ fertility
+context_eff = window / fertility
+2× fertility → 2× 成本，½ 有效上下文</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">字节对编码</a> · <a href="https://www.youtube.com/watch?v=sK2s9I84EVI" target="_blank" rel="noopener">大语言模型(LLM)中的分词</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只谈效果差不谈 tokenizer 经济账——在印度市场 fertility 首先是成本问题。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服务与 GPU 性能</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>在没有数据中心 GPU 的情况下，你如何把一个够用的助手部署到成本敏感或端侧硬件上？讲讲这套效率工具箱。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-model-quantization-work" target="_blank" rel="noopener">模型量化是如何工作的？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/small-language-models-slms" target="_blank" rel="noopener">小语言模型(SLMs)</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>在没有数据中心 GPU 的情况下，你如何把一个够用的助手部署到成本敏感或端侧硬件上？讲讲这套效率工具箱。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>先把模型变小，再把每步变省：蒸馏到 1–3B、4-bit 量化、CPU/端侧推理引擎、投机解码和 KV 压缩，最后用级联把难题转回云端。验收看目标硬件的 tokens/s 和 p95。</p><ul><li>模型：蒸馏剪枝到 1–3B，4-bit 权重约 0.6–1.8GB，云端大模型做兜底。</li><li>推理栈：llama.cpp/ONNX Runtime 走 CPU，CoreML/NNAPI 走 NPU。</li><li>省算力：投机解码、KV int8、短上下文、prompt 精简、流式输出。</li><li>工程：模型常驻、mmap 权重、预热；CPU 上靠多进程并发而非大 batch。</li></ul><pre><code>3B 4-bit ≈ 1.5 GB
+CPU tps ≈ BW / weights ≈ 20–40 GB/s ÷ 1.5 GB</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-model-quantization-work" target="_blank" rel="noopener">模型量化是如何工作的？</a> · <a href="https://outcomeschool.com/blog/small-language-models-slms" target="_blank" rel="noopener">小语言模型(SLMs)</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">拿数据中心 tokens/s 推算端侧——内存带宽差一个数量级，实际常只有 1/10。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">RAG 与检索</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>设计跨语言 RAG：知识库是英文和印地语，而用户用泰米尔语、泰卢固语或罗马化的 Hinglish 提问。</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>设计跨语言 RAG：知识库是英文和印地语，而用户用泰米尔语、泰卢固语或罗马化的 Hinglish 提问。</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>别让用户语言决定检索语言。查询先做语言识别和脚本规范化，用多语言 embedding 跨语言检索英文与印地语库，再精排。最后用用户的语言回答并引用原文。</p><ul><li>查询：语言 ID 加罗马化转写（Hinglish），保留原查询做多路召回。</li><li>索引：英/印地语各自分块，用同一多语言向量模型编码，空间对齐才能跨语言命中。</li><li>召回：dense 加 BM25 混检，多语言 cross-encoder 精排；BM25 对罗马化拼写不稳。</li><li>生成：英文段落直接喂模型，要求用泰米尔语/泰卢固语回答并附原文，别先翻译知识库。</li></ul><pre><code>q → lang-id/normalize → multilingual embed
+recall = dense(q) ∪ bm25(q)
+rerank → generate(user_lang) + cite</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">先把知识库全翻成用户语言再检索——成本延迟翻倍，专名译错，引用对不上。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">微调后训练与对齐</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>Sarvam-M 提供思考/非思考混合模式，后训练流程是 SFT 之后接 RLVR。你会怎么构建它？为什么用 RLVR 而不是原生 RLHF？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/large-reasoning-models" target="_blank" rel="noopener">大型推理模型(LRMs)</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/group-relative-policy-optimization-grpo" target="_blank" rel="noopener">组相对策略优化(GRPO)</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>某地方政府想要一个低资源语言的助手，但只有几千句干净文本。你如何把模型适配到它？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-fine-tuning-work" target="_blank" rel="noopener">微调是如何工作的？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/lora-low-rank-adaptation-of-llms" target="_blank" rel="noopener">LoRA——LLM 的低秩适配</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>Sarvam-M 提供思考/非思考混合模式，后训练流程是 SFT 之后接 RLVR。你会怎么构建它？为什么用 RLVR 而不是原生 RLHF？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>先 SFT 教两种模式和格式，再用 RLVR 在可验证任务上拉高推理质量。RLVR 比 RLHF 便宜稳定，因为奖励来自执行或判等，不是人的偏好。</p><ul><li>SFT 混直接答和带推理两类样本，用模板区分模式，同时教语言和格式。</li><li>RLVR：数学符号判等、代码单测、转写精确匹配，0/1 奖励加格式分，GRPO 省 critic。</li><li>为何不用纯 RLHF：10+ 语言偏好标注极贵、一致性低，RM 还被长度和风格带偏。</li><li>混合：自然度、礼貌、语言纯度用少量偏好数据做 DPO，安全用规则加小 RM。</li></ul><pre><code>R = 1[verify(y)] + λ·1[lang=target] + μ·R_format
+GRPO: A = (r - mean)/std（组内）</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/large-reasoning-models" target="_blank" rel="noopener">大型推理模型(LRMs)</a> · <a href="https://outcomeschool.com/blog/group-relative-policy-optimization-grpo" target="_blank" rel="noopener">组相对策略优化(GRPO)</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 RLVR 当 RLHF 的完全替代——它只覆盖有 verifier 的任务。</p></li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>某地方政府想要一个低资源语言的助手，但只有几千句干净文本。你如何把模型适配到它？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>几千句够适配，不够从零学一门语言。路线是多语言底座加参数高效微调，再用回译和模板放大数据，少量通用数据回放防遗忘。</p><ul><li>底座：选见过该文字或语系的多语言模型；完全没见过的脚本要先扩词表。</li><li>微调：LoRA 只训低秩适配器，几千句够学任务格式和语言风格，全参会灾难遗忘。</li><li>放大：高资源回译、模板生成指令对、句子改写成问答；质量比数量重要。</li><li>验收：母语者评分加留出集，看幻觉、语言纯度、脚本正确性，别用回译 BLEU 自欺。</li></ul><pre><code>θ&#x27; = θ + BA (rank r ≪ d)
+D_aug = backtranslate(D_high) ∪ template(D_low)
+replay 5–10% 通用数据</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-fine-tuning-work" target="_blank" rel="noopener">微调是如何工作的？</a> · <a href="https://outcomeschool.com/blog/lora-low-rank-adaptation-of-llms" target="_blank" rel="noopener">LoRA——LLM 的低秩适配</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">拿几千句做全参微调，指望学会这门语言——常见结果是记住格式、忘掉通用能力。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系统设计</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>为一个市民热线设计一个印地语加三种地方语言的实时语音 agent，在电话线路上做到低于 250 ms 的感知延迟。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">设计一个实时语音 AI Agent</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>为一个市民热线设计一个印地语加三种地方语言的实时语音 agent，在电话线路上做到低于 250 ms 的感知延迟。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>250ms 是用户说完到听到第一个音节，必须全链路流式：VAD 端点、流式 ASR 出 partial、小模型出话术、流式 TTS 分块播。任何一段批处理都会超预算。</p><ul><li>预算：端点100–200、ASR100–150、首token100–200、TTS100–150ms；串行400–700ms，靠流水线重叠到250ms。</li><li>并行：partial 一稳定就启 LLM，TTS 拿到前几个词就开播，用填充语掩蔽尾部生成。</li><li>架构：SIP/媒体服务器加 GPU 池，按 call 维 KV；8kHz 窄带、G.711、回声消除在前端。</li><li>打断：barge-in 立刻停 TTS、清队列，播报时 ASR 仍监听；否则像对讲机。</li><li>任一段超时即降级：先播填充语、切小模型或回退兜底话术；监控 p99 首音延迟与打断成功率。</li></ul><pre><code>T ≈ max(endpoint, asr_partial) + llm_first + tts_first（重叠时）
+串行相加 ≈ 400–700ms；250ms 需要端到端语音模型或强重叠
+电话带宽 300–3400Hz，8kHz 取样</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">设计一个实时语音 AI Agent</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把各段延迟串行相加再优化单点——真实链路要重叠，只优化 LLM 也到不了 250ms。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">评估与可观测性</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>你会如何正确地评估一个印度语 LLM？为什么跑翻译过来的英文基准是不够的？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 评估</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>你会如何正确地评估一个印度语 LLM？为什么跑翻译过来的英文基准是不够的？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>翻译版英文基准测的是翻译质量加英文能力，不是印度语能力。正确做法是原生基准、分语言报告、母语者评分，并单独考 code-mix、转写和文化常识。</p><ul><li>原生基准：用 IndicMMLU/IndicXTREME 原题或母语者写的题，翻译题要标注来源。</li><li>分语言：每语言单独报，不给平均分，低资源语言的掉点最容易被平均掩盖。</li><li>维度：不止 QA，还要考转写、数字日期、命名实体、敬语和英印混写输入。</li><li>人评：母语者打自然度、正确性、语言纯度；自动指标只能做筛子。</li></ul><pre><code>score_lang = mean over tasks, per language
+report: native benchmark + human MOS + code-mix WER</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 评估</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">拿 MMLU 翻成印地语当本地基准——高分可能来自认出了英文原题的翻译痕迹。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">多模态语音与音频 AI</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>从零构建一个语音活动检测(VAD)。你如何让它对电话质量的印度语音频足够鲁棒？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">设计一个实时语音 AI Agent</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
-<div class="q-body"><h3>Whisper 转写 Hinglish 效果很差，经常强行输出成单一语言或产生幻觉。为什么？你会如何构建一个能处理语码混合语音的 ASR？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
-<div class="q-body"><h3>Bulbul 式的 TTS 必须自然地朗读语码混合、混合书写系统的文本。对印度语 TTS 来说，文本归一化和韵律的难点在哪？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>从零构建一个语音活动检测(VAD)。你如何让它对电话质量的印度语音频足够鲁棒？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>先做能量和过零率的轻量门限，再叠 20–30ms 帧的小模型判语音/非语音，最后用 hangover 和自适应噪声底平滑。电话语音关键在窄带、编码失真和突发噪声。</p><ul><li>特征：帧长 25ms、帧移 10ms；log 能量、过零率、谱通量、子带能量、周期性。</li><li>模型：2–3 层 CNN/GRU 输出每帧语音概率，参数小、CPU 可实时。</li><li>鲁棒：训练加 G.711、窄带滤波、babble/街道噪声、混响；推理用前 1–2 秒估噪声底。</li><li>后处理：双阈值加 hangover 200–400ms，词尾气音不被切；起始端用短 hangover。</li></ul><pre><code>frame 25ms / hop 10ms → 100 fps
+p_speech = model(feats)
+双阈值滞回 + hangover 200–400ms</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">设计一个实时语音 AI Agent</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只用一个固定能量阈值——线路增益差异大，换一通电话就全错。</p></li></ul></div></details></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>Whisper 转写 Hinglish 效果很差，经常强行输出成单一语言或产生幻觉。为什么？你会如何构建一个能处理语码混合语音的 ASR？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>Whisper 每 30 秒窗口强制选一种语言，训练数据里句内切换又少，所以会把整段归一成单语，或在静音噪声上编话。修法是训语言无关、逐帧建模的 ASR。</p><ul><li>语言 ID：先检测整窗语言再解码，窗内两种语言只能二选一，另一种被翻译或音译掉。</li><li>分布：主流语料多为单语整句，code-switch 稀少，模型没有句内换语言的先验。</li><li>幻觉：静音和噪声时 decoder 的 LM 先验会补常见句，VAD 切干净能消掉一大半。</li><li>建法：共享词表加 CTC/attention 混合，去掉整窗语言 ID，用真实和合成 code-mix 训练。</li></ul><pre><code>WER_mono, WER_switch, CSER(语言归属错误)
+逐帧建模: p(y|x) 不条件于 lang_id</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只微调不换架构——整窗语言 ID 的假设还在，微调只能减轻不能消除。</p></li></ul></div></details></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>Bulbul 式的 TTS 必须自然地朗读语码混合、混合书写系统的文本。对印度语 TTS 来说，文本归一化和韵律的难点在哪？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>TTS 难点一半在怎么读、一半在怎么停顿。数字、货币、缩写、英文词混在天城文里要先归一化再做 G2P。韵律要处理长短元音、送气音、词边界和 code-switch 语调。</p><ul><li>TN：1,20,000、₹、%、日期、小数、电话号、单位都要按语言规则展开。</li><li>混写：英文词用天城文拼写时，按英文还是印地语化发音要词典加语言 ID 决策。</li><li>G2P：印地语有 schwa 删除、送气辅音、鼻化元音；泰米尔语长短元音标错就变词义。</li><li>韵律：短语边界、焦点重音、疑问句尾升调；code-switch 处别套印地语语调模板。</li></ul><pre><code>text → normalize → lang-id → G2P → prosody → acoustic
+MOS + TN accuracy + round-trip ASR WER</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">直接用英语 TN 规则处理印度语文本——lakh/crore、₹ 和本地数字分组都会读错。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">应用与前向部署场景</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q12"><span class="q-num">12</span>
-<div class="q-body"><h3>某邦政府机构希望把一个靠纸质和呼叫中心运转的福利补贴服务，迁移到一个多语言助手上，并且出于数据 residency 要求必须本地部署。你如何界定范围并交付它？</h3><div class="q-tags"><span class="iv-tag">应用与前向部署场景</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>某邦政府机构希望把一个靠纸质和呼叫中心运转的福利补贴服务，迁移到一个多语言助手上，并且出于数据 residency 要求必须本地部署。你如何界定范围并交付它？</h3><div class="q-tags"><span class="iv-tag">应用与前向部署场景</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先缩小范围：选一个高频、规则清晰、失败可回滚的补贴做查询类试点，再扩语言和流程。架构全本地化：开源权重、本地 GPU、RAG 规则库、人工兜底和审计。</p><ul><li>范围：先做查询而非审批；资格判定要可解释、可追溯到条款，错了能人工复核。</li><li>架构：on-prem GPU 加开源模型加本地向量库，规则文档版本化，回答带条款引用。</li><li>合规：推理、日志、备份都在境内；PII 最小化、加密、按角色授权、审计留痕。</li><li>交付：真实热线录音做 golden set，影子运行对比人工再灰度；培训坐席，设转人工入口。</li><li>失败：方言识别差或条款版本过期转人工并标红引用；监控转人工率、引用准确率与 p99。</li></ul><pre><code>pilot: 1 scheme × 1 district × 1 language
+metrics: containment, accuracy vs human, escalation
+residency: inference/logs/backups on-prem</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">一上来做全流程自动申请——审批的法律和审计责任远超模型能力，试点必选查询。</p></li></ul></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（5）</h2>
+<div class="iv-related"><ul><li><a href="../q/t0q5.html">字节对编码(Byte Pair Encoding)是如何工作的？它有哪些失效场景…</a></li><li><a href="../q/t4q5.html">比较 LoRA、prefix tuning、prompt tuning 与全量微调。…</a></li><li><a href="../q/t4q9.html">什么是 RLVR(可验证奖励的 RL)？它在哪些方面优于学习式奖励模型？</a></li><li><a href="../q/t7q2.html">为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS、网络。时间花在哪里？</a></li><li><a href="../q/t7q6.html">在生产 ASR 系统中如何处理语码转换(code-switching)和口音？</a></li></ul></div></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -85,8 +126,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

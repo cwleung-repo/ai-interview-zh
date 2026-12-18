@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>互動實驗 · AI 工程面試題庫</title>
+<meta name="description" content="四個互動實驗：KV 快取、微調視訊記憶體、取樣分佈、吞吐 roofline。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="index.html">目錄</a>
+<a href="companies.html">公司</a>
+<a href="search.html">搜尋</a>
+<a href="labs.html" aria-current="page">實驗</a>
+<a href="about.html">關於</a>
+<a class="lang-switch" href="../labs.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<section class="iv-hero">
+<div><p class="iv-kicker">Labs · 互動實驗</p><h1>動手調引數</h1>
+<p class="iv-lede">五個小工具，把面試裡最常被追問的數字變成可以拖的滑塊：KV 快取、微調視訊記憶體、取樣分佈、吞吐 roofline、注意力矩陣。全部在瀏覽器本地計算，無外部請求。</p></div>
+<dl class="iv-stats">
+<div><dt>實驗</dt><dd>5</dd></div>
+<div><dt>配色</dt><dd>1+3</dd></div>
+<div><dt>外部依賴</dt><dd>0</dd></div>
+<div><dt>離線可用</dt><dd>是</dd></div>
+</dl>
+</section>
+<p class="iv-count" style="margin:18px 0 10px">配色：1 個藍圖藍（#3553ff）+ 3 個棕（#8a5a2b / #b08968 / #5c4033）；深色模式換成對應的亮棕。</p>
+
+<h2 class="iv-label">互動實驗</h2>
+<ul class="iv-grid"><li class="iv-card" style="--group:var(--lab-blue)"><div class="iv-card-top"><span class="iv-card-count">Lab 01</span><span>互動</span></div><h3 class="iv-card-name"><a href="labs/kv.html">KV 快取計算器</a></h3><p class="iv-card-sum">拖動層數、KV 頭數、上下文與併發，看 KV 快取怎麼把視訊記憶體吃滿。</p></li><li class="iv-card" style="--group:var(--lab-brown-1)"><div class="iv-card-top"><span class="iv-card-count">Lab 02</span><span>互動</span></div><h3 class="iv-card-name"><a href="labs/finetune.html">微調視訊記憶體預算</a></h3><p class="iv-card-sum">全量 / LoRA / QLoRA 三種方案，逐項拆開權重、梯度、最佳化器與啟用。</p></li><li class="iv-card" style="--group:var(--lab-brown-2)"><div class="iv-card-top"><span class="iv-card-count">Lab 03</span><span>互動</span></div><h3 class="iv-card-name"><a href="labs/sampling.html">取樣實驗室</a></h3><p class="iv-card-sum">溫度、top-k、top-p 同時作用在 12 個候選上，即時看機率如何被截斷。</p></li><li class="iv-card" style="--group:var(--lab-brown-3)"><div class="iv-card-top"><span class="iv-card-count">Lab 04</span><span>互動</span></div><h3 class="iv-card-name"><a href="labs/roofline.html">吞吐 roofline</a></h3><p class="iv-card-sum">給定模型與頻寬，算 batch 多大時從頻寬受限轉為算力受限。</p></li><li class="iv-card" style="--group:var(--lab-blue)"><div class="iv-card-top"><span class="iv-card-count">Lab 05</span><span>互動</span></div><h3 class="iv-card-name"><a href="labs/attention.html">注意力熱力圖</a></h3><p class="iv-card-sum">9 個 token 的 Q/K，拖動 d、溫度與掩碼，看每行如何分配注意力。</p></li></ul>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head"><h2>怎麼用</h2><p>先自己按公式估一遍，再拖滑塊驗證；數字對不上時，回到對應題目看推導。</p></header>
+<div class="notes">
+<div class="note"><h2>1 · 先估算</h2><p>每條滑塊旁都有即時讀數。先口算量級，再拖動看曲線拐點，比背結論牢。</p></div>
+<div class="note"><h2>2 · 找拐點</h2><p>KV 與微調實驗看“哪一項先撞線”，roofline 看 batch 多大時從頻寬受限切到算力受限。</p></div>
+<div class="note"><h2>3 · 回到題</h2><p>每個實驗底部列出相關題目；數字只是估算，面試時要能說清假設。</p></div>
+</div></section>
+</main>
+<footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="index.html">目錄</a>
+<a href="companies.html">公司</a>
+<a href="search.html">搜尋</a>
+<a href="about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="assets/site.js?v=955a0154d0" defer></script>
+<script src="assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

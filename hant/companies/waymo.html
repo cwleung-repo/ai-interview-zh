@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>Waymo 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Waymo 的 AI 工程面試題：12 道，覆蓋 6 個板塊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../companies/waymo.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Waymo</li></ol></nav>
+<p class="iv-kicker">AI 原生應用公司</p>
+<h1>Waymo</h1>
+<p class="iv-meta"><span class="iv-kind">12 道專屬題</span><span class="iv-min">6 個板塊</span><span class="iv-min">12 道有答題思路</span><span class="iv-min">0 道通用題</span></p>
+</header>
+<div class="notes">
+<div class="note"><h2>覆蓋崗位</h2><p>軟體工程師(感知、預測、規劃)、研究科學家、ML 基礎設施工程師、模擬工程師、安全工程師。</p></div>
+<div class="note"><h2>公開報道的面試流程</h2><p>編碼篩查 → onsite：兩輪編碼(通常是數值/向量化的)、一輪感知或規劃深度、一輪 ML 基礎設施或模擬設計，以及行為面。對資深崗位，安全論證(safety case)的推理權重很高。</p></div>
+
+</div>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-waymo" aria-label="互動演示：Waymo">
+<h2 id="qviz-company-waymo" class="iv-label">互動演示</h2>
+<p class="qviz-sub">拖動掃描或點板塊，逐個看這家公司的題分佈在哪些板塊。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板塊圖裡的一個節點，不是新的公司事實。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">圖示</h2>
+<p class="qfig-sub">這家公司的專屬題版面：先看板塊，再進入具體題。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>編碼與資料結構</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>機器學習與深度學習基礎</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>推理服務與 GPU 效能</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>AI 系統設計</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>評估與可觀測性</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>多模態語音與音訊 AI</div></div><p class="dg-note">按公開報道的板塊分組；同一板塊內的題共享背景，但不共享答案。</p></div>
+<figcaption><b>Waymo。</b>12 道公司專屬題，覆蓋 6 個主題；不把公司內部流程寫進圖裡。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展開</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">12 道</span></div></div>
+<section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
+<p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">編碼與資料結構</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
+<div class="q-body"><h3>用 NumPy 計算多模態軌跡預測、且真值長度可變時的 minADE 與 minFDE。不許用 Python 迴圈。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>形狀先定：preds (B,M,T,2)，GT 變長則 pad 並帶 mask。ADE 每個 mode 算逐步 L2、mask 後求均值再取 min；FDE 取最後有效步，用 cumsum/argmax 定位。</p><ul><li>形狀：preds (B,M,T,2)，GT pad 到 T 加 mask；所有歸約都帶 mask。</li><li>ADE：逐步 L2 → mask 求和/有效步數 → (B,M) → min over M；FDE 取最後有效步。</li><li>末步不要寫死索引：mask.cumsum(-1).argmax(-1) 再 take_along_axis。</li><li>先算平方距離、最後才 sqrt；中間張量是 (B,M,T)，別廣播出 (B,M,T,N)。</li><li>複雜度：時間與視訊記憶體均 O(B·M·T)；別廣播成 O(B·M·T·N)，mask 歸約只加常數。</li></ul><pre><code>d2 = ((pred - gt[:,None])**2).sum(-1)   # B,M,T
+ade = (sqrt(d2)*m).sum(-1)/m.sum(-1)    # B,M → min(-1)
+last = m.cumsum(-1).argmax(-1)         # 最後有效步</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">機器學習與深度學習基礎</h2><p>3 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>模組化的感知-預測-規劃，還是端到端學習式駕駛？先論證，再告訴我你實際上會構建什麼。</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>模組化的價值是可驗證與可歸因，端到端的價值是少丟資訊、少人為介面。論證兩邊後給實際方案：學習做感知預測與提議，規則/形式化約束做最終裁決，介面保留結構化場景圖。</p><ul><li>模組化真價值是「可驗證」：每層有獨立指標、迴歸與失效歸因，安全論證寫得出來。</li><li>端到端真價值是「少丟資訊」：感知不確定性與意圖一起最佳化，長尾更自然。</li><li>端到端代價：錯誤不可歸因、分佈外無兜底、需要海量帶標註駕駛資料。</li><li>實際方案混合：learned proposal + verified veto，介面用 agent 軌跡/地圖/不確定度。</li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>設計一個行為預測模型的輸出表示。你會用什麼指標來卡住它？</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>輸出 K 條帶機率的軌跡（anchor 化 + 取樣保多樣），逐步可帶協方差。指標卡三件事：精度（minADE/minFDE/miss rate）、機率校準（NLL/Brier）、物理可行與安全。</p><ul><li>表示：K 條 anchor/聚類軌跡 + 機率 + 協方差；固定 K 易模式坍縮。</li><li>機率必須校準：NLL/Brier + 可靠性圖，否則下游按錯誤權重選軌跡。</li><li>精度：minADE/minFDE、miss rate@閾值；安全：off-road、碰撞、曲率與加速度可行。</li><li>內部一致性：各 mode 不應既左轉又直行還都高機率，需多樣性約束與語義標籤。</li></ul></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>視覺語言模型與基礎模型在自動駕駛棧裡真正有幫助的地方在哪，又在哪裡是負擔？</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>有用的是資料側與工程側：開放詞表預標註、文字檢索稀有場景、生成模擬場景、地圖質檢、日誌問答。負擔在閉環：延遲、未校準置信度與幻覺、無法歸因，所以不能做安全關鍵的唯一判據。</p><ul><li>有用：開放詞表檢測做預標註、文字描述檢索稀有場景、生成模擬 corner case。</li><li>有用：地圖質檢、日誌問答、把自然語言變成場景查詢，省人時而非車上算力。</li><li>負擔一：引數量與自迴歸結構不適合 10 Hz 以上的車端閉環。</li><li>負擔二：幻覺與未校準置信度無法構成安全論證；只能做離線工具或冗餘訊號。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服務與 GPU 效能</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>為車載棧做算力與延遲預算。當模型變大時什麼會崩？</h3><div class="q-tags"><span class="iv-tag">推理服務與 GPU 效能</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>預算由閉環決定：感測器 10–20 Hz 給出每幀幾十毫秒，功耗與散熱再壓一層，冗餘還要佔一半。模型變大先崩的是 p99 與熱降頻，不是均值；靠蒸餾量化、分級排程、共享 backbone 換空間。</p><ul><li>預算是閉環的：10–20 Hz 決定每幀幾十毫秒，功耗散熱限制能上多大算力。</li><li>先崩的是 p99：均值還行，但記憶體競爭與佇列抖動讓最壞幀超時。</li><li>功耗熱設計是硬牆：車端散熱有限，持續滿載降頻，標稱算力用不滿。</li><li>冗餘佔預算：雙通道/獨立校驗下實際可用算力約一半；靠蒸餾量化與分級排程。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系統設計</h2><p>3 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>你有數億英里的車隊里程。你如何找到並利用那些真正重要的稀有場景？</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先定義「重要」：安全相關（近碰撞、急剎、接管）與效能相關（OOD/新穎度高）分開挖。手段是不確定性打分+事件觸發器+文字語義檢索，再聚類成場景庫量化覆蓋缺口，產出迴流模擬與定向採集。</p><ul><li>挖掘目標：安全相關與效能相關分開建庫，分別定取樣率、標籤口徑與保留週期。</li><li>挖掘三件套：整合方差/密度估計、事件觸發器（TTC/加速度）、文字語義檢索。</li><li>聚成場景 taxonomy，量化覆蓋與缺口，而不是存一堆孤立片段。</li><li>利用三路：回放評測、模擬引數化變體、封閉場地定向採集；考核每小時產出率。</li><li>失敗：觸發器漏檢或標註漂移就回看召回並補採；監控稀有場景覆蓋率與每小時產出成本。</li></ul></div></details></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>設計一個在整個車隊歸檔中找出與給定片段相似的駕駛片段的系統。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>把片段編碼成定長向量（軌跡形狀、agent 數量與相對位置、地圖型別、速度統計），用場景標籤/對比學習訓練；檢索兩段式：ANN 粗召回 + agent 軌跡幾何重排，後設資料前置過濾。</p><ul><li>表示：軌跡形狀、agent 數量與相對位置、路口型別、速度統計編碼成向量；編碼器要有監督訊號，否則相似度無語義。</li><li>兩段式：HNSW/IVF-PQ 粗召回，再用匈牙利匹配/Chamfer 距離重排。</li><li>後設資料前置過濾（時間/城市/是否含行人）；返回結果給「為什麼相似」的可解釋欄位。</li><li>索引重建期間查詢走舊索引並標註可見延遲；向量服務超時降級到後設資料過濾加軌跡距離粗排。</li><li>指標：召回@k、相似判定標註一致率、查詢 p99 延遲、索引新鮮度與單查詢成本。</li></ul></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>你們要在一個新城市開城。請組織這個安全論證。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>按安全論證組織：先寫 ODD（道路/天氣/時段/速度），再做地圖與本地規則適配、城市專屬場景模擬、封閉場地+安全員路測、與人類基準對比，最後是圍欄/天氣熔斷/遠端協助/監管溝通與分階段放量。</p><ul><li>先寫 ODD：道路型別、天氣、時段、速度、施工與特殊事件——擴張是 ODD 的擴張。</li><li>地圖與規則本地化：標誌車道線、右轉規則、校車施工區手勢逐項核對。</li><li>證據鏈分層：城市場景庫模擬→封閉場地→有安全員路測，每層有透過判據。</li><li>與人類同路段基準對比；運營側圍欄、天氣熔斷、遠端協助、事故響應與監管溝通。</li><li>監控每千英里接管數、險情率與模擬透過率，未達門檻不進下一層。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">評估與可觀測性</h2><p>3 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>接管率是一個很弱的安全代理指標。你到底會如何衡量這個 Driver 是否安全到可以釋出？</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>接管率有偏（依賴安全員警覺與上報），也不覆蓋系統避免的近失。改測替代安全指標（TTC/PET、嚴重度加權衝突率）、用泊松/貝葉斯給稀有事件置信區間、反事實重建檢驗「人類會剎它是否也剎」，並與人類基準分場景對比。</p><ul><li>接管率有偏：安全員反應快就不接管，累了就多接管，跨城市跨人不可比。</li><li>改測近失：TTC/PET 類替代指標與嚴重度加權衝突率，模擬與日誌都能算。</li><li>稀有事件講區間：零事故≠安全，用泊松/貝葉斯給事故率上界，說明能排除多大風險。</li><li>反事實：真實片段擾動重建，看人類會剎的場景系統是否也剎；再分場景對比人類基準。</li></ul></div></details></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>你如何構建一個你敢用它來卡釋出門禁的模擬器？</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>可信的模擬要能「重建回放並復現真實結果」，再量化 sim-real 偏差持續校準。場景庫版本化、可追溯、每個帶預期結果；指標要有確定性 oracle；還要用真實路測回頭檢驗模擬預測，否則是自我迴圈。</p><ul><li>可信度來自對齊：重建回放同一片段能復現真實結果，量化 sim-real 偏差並校準。</li><li>場景庫治理：版本化、可追溯、每個帶預期結果與來源，改動要評審防調參過門禁。</li><li>覆蓋與難度並重：ODD 內常規 + 對抗生成/引數掃邊，報新增覆蓋不是總數。</li><li>指標要可判：碰撞/違規/舒適度/進度都有確定性 oracle；模糊指標不能當門禁。</li></ul></div></details></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>在釋出決策前兩天，模擬顯示在某個場景簇裡急剎車事件增加了 15%。講講你怎麼辦。</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先驗偽：可能是場景庫/指標/agent 模型版本漂移，用新舊管線跑同一批場景對比。再分桶看絕對次數與置信區間、二分定位最近變更；ODD 核心且可復現就卡釋出，只在極稀有簇且更保守可帶監控放量。</p><ul><li>先驗偽：場景庫版本、指標定義、agent 模型換了都會造成假迴歸，新舊對跑同一批。</li><li>分桶：漲幅是否集中在特定場景/城市/時段；15% 相對的絕對次數可能個位數。</li><li>歸因：感知漏檢、預測變保守、還是規劃閾值改了；二分回滾最近變更。</li><li>決策預註冊：ODD 核心+可復現就卡；極稀有且更保守可帶監控放量，必須簽字留檔。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">多模態語音與音訊 AI</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q12"><span class="q-num">12</span>
+<div class="q-body"><h3>為什麼要同時帶鐳射雷達、雷達和攝像頭，而不是隻用攝像頭？你會在哪一層做融合？</h3><div class="q-tags"><span class="iv-tag">多模態語音與音訊 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>物理互補：相機有語義無直接深度、強光黑夜雨霧失效；鐳射雷達幾何精確黑夜可用但稀疏且怕雨霧粉塵；雷達有 Doppler 全天候但解析度低。融合常在中層（BEV 特徵）+ 目標級一致性校驗，並做失效降級。</p><ul><li>相機：語義紋理豐富但無直接深度，逆光黑夜雨霧失效。</li><li>鐳射雷達：幾何精確、黑夜可用，但稀疏、貴、怕雨霧粉塵。</li><li>雷達：Doppler 直接測速、全天候，但解析度低噪聲大。</li><li>融合層次：前融合資訊多但要嚴格同步標定；BEV 中融合主流；後融合簡單但丟資訊。</li></ul></div></details></div></li></ol></section>
+
+</article>
+<nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

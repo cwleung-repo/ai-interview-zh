@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Cognition 面试题 · AI 工程面试题库</title>
 <meta name="description" content="Cognition 的 AI 工程面试题：9 道，覆盖 6 个板块。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,51 +22,69 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/cognition.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Cognition</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">AI 原生应用公司</p>
 <h1 class="q-long">Cognition (Devin, Windsurf)</h1>
-<p class="iv-meta"><span class="iv-kind">9 道专属题</span><span class="iv-min">6 个板块</span><span class="iv-min">6 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">9 道专属题</span><span class="iv-min">6 个板块</span><span class="iv-min">9 道有答题思路</span><span class="iv-min">6 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>Member of Technical Staff、Agent 工程师、基础设施工程师、外派工程师、研究工程师(agent RL)。</p></div>
 <div class="note"><h2>公开报道的面试流程</h2><p>偏重动手构建的快速流程：一轮实操的 agent 构建或调试、一轮基础设施设计、一轮 agent 评估，以及面向客户岗位的一轮外派工程场景。</p></div>
 <div class="note"><h2>另外还要准备</h2><p><a href="../index.html">跨公司通用面试题</a>中标注 Cognition 的题目，分布在 <a href="../topics/t3.html">Agent 与工具调用</a>、<a href="../topics/t5.html">评估与可观测性</a>、<a href="../topics/t9.html">编码与数据结构</a>。</p></div>
 </div>
-<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（6）</h2>
-<div class="iv-related"><ul><li><a href="../q/t3q1.html">在 agent 循环中，你如何处理工具调用错误、超时和重试？</a></li><li><a href="../q/t3q4.html">工具多到什么程度算太多？如何设计 LLM 真的能正确使用的工具 schema？</a></li><li><a href="../q/t3q5.html">多 agent 编排是如何工作的？它在什么时候会崩溃？</a></li><li><a href="../q/t5q4.html">为什么基准分数提升了，用户却说系统变差了？请列举原因。</a></li><li><a href="../q/t5q9.html">如何评估一个 agent(相对于单次模型回答)？</a></li><li><a href="../q/t9q11.html">实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。</a></li></ul></div></section>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-cognition" aria-label="交互演示：Cognition">
+<h2 id="qviz-company-cognition" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">这家公司的专属题版面：先看板块，再进入具体题。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>Agent 与工具调用</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>微调后训练与对齐</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>AI 系统设计</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>评估与可观测性</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>安全安保与负责任 AI</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>应用与前向部署场景</div></div><p class="dg-note">按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。</p></div>
+<figcaption><b>Cognition。</b>9 道公司专属题，覆盖 6 个主题；不把公司内部流程写进图里。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">9 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">Agent 与工具调用</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>你有八小时从零构建一个编码 agent。讲讲你会构建什么，更重要的是，你会砍掉什么。</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>Cognition 发表过一个反对多 agent 系统的论点，后来又发表了什么真正有效。请把这两种立场调和起来。</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/multi-agent-systems" target="_blank" rel="noopener">多 Agent 系统</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/ai-subagents" target="_blank" rel="noopener">AI 子 Agent</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>你的 agent 在第一轮里有超过一半时间只是用来找相关代码。你如何修这个问题？</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-claude-code-work" target="_blank" rel="noopener">Claude Code 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>你有八小时从零构建一个编码 agent。讲讲你会构建什么，更重要的是，你会砍掉什么。</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>八小时只能做闭环：读文件→改→跑测试→读错误→再改，加四五个工具和一个强模型。砍掉多 agent、向量库、自研 UI、微调；约束是上下文管理与验证，不是功能数量。</p><ul><li>先定闭环：在真实仓库上端到端跑通才算有产品，demo 不算。</li><li>工具只留 bash、读、写/patch、grep/glob；工具越多选错概率越高。</li><li>砍 RAG：先让模型用 grep/ls 自己找，检索能力来自工具而非向量库。</li><li>必须留轨迹与 20–50 个真实任务的回归集，否则做出来的是演示不是工具。</li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>Cognition 发表过一个反对多 agent 系统的论点，后来又发表了什么真正有效。请把这两种立场调和起来。</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>那篇反多 agent 的核心是上下文不共享 + 隐式决策冲突；后来有效的不是加 agent，而是把并行限制在只读、可验证、上下文可隔离的子任务上，并由单一 owner 集成。</p><ul><li>公开信息：反多 agent 的论点是两个 agent 各自做了对方不知道的假设，最后拼不起来。</li><li>判据一：子任务之间要来回协商就别拆，拆了就是分布式一致性问题。</li><li>判据二：接口能用工件表达（patch、测试结果、摘要），而不是自然语言对话传状态。</li><li>判据三：必须有单一 owner 做集成与冲突裁决；并行是吞吐工具不是能力工具。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/multi-agent-systems" target="_blank" rel="noopener">多 Agent 系统</a> · <a href="https://outcomeschool.com/blog/ai-subagents" target="_blank" rel="noopener">AI 子 Agent</a></p></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>你的 agent 在第一轮里有超过一半时间只是用来找相关代码。你如何修这个问题？</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>这是检索/导航问题不是模型问题。先量化「首次有效编辑前的工具调用数」，再给仓库地图、ripgrep 与 LSP 工具、issue 里的文件种子、以及探索结果缓存。</p><ul><li>先量化：首次有效编辑前的工具调用数与耗时，否则改完不知道有没有用。</li><li>给仓库地图：文件树 + 顶层符号 + 最近改动，先窄化到几十个候选文件。</li><li>工具升级：ripgrep 正则、glob、LSP go-to-def/find-refs，比反复 cat 快一个数量级。</li><li>从 issue/报错栈抽路径与符号做第一轮种子；已读摘要进 scratchpad 防重复搜。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-claude-code-work" target="_blank" rel="noopener">Claude Code 是如何工作的？</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">微调后训练与对齐</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>你在自己的 harness 里用端到端 RL 训练一个 agent 模型。讲讲环境与奖励的设计。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>你在自己的 harness 里用端到端 RL 训练一个 agent 模型。讲讲环境与奖励的设计。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>环境是真实 harness 跑在沙箱仓库里，可重置、判分只看测试与编译；奖励=稀疏终局（测试通过）+ 塑形项（新增通过测试、无回归、diff 小、步数惩罚）。用 GRPO 类方法并过滤零方差组。</p><ul><li>环境可重置：每 episode 从干净 commit 起，容器隔离，判分不看模型自述。</li><li>奖励两层：稀疏终局 + 塑形（新增通过测试数、是否回归、diff 大小、步数惩罚）。</li><li>防刷：禁止改测试/CI 来通过，用 held-out 测试与禁改路径检测。</li><li>GRPO 省 critic 但要过滤全对/全错组；课程按 30–70% 成功率采样。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系统设计</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>为数千个并发的云端编码 agent 设计执行环境。它必须能扛住 agent 等 CI 等上四十分钟这种情况。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>Devin 在云端异步运行；Windsurf 的 Cascade 在编辑器里紧挨着用户运行。这两个产品在技术上到底有什么不同？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>为数千个并发的云端编码 agent 设计执行环境。它必须能扛住 agent 等 CI 等上四十分钟这种情况。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>控制面/执行面分离：调度器管排队限额，sandbox 无状态可丢；等 CI 是挂起状态 + 回调而不是占着资源；状态机、轨迹、快照外置持久化，可从 commit 续跑；冷启动靠预热池。</p><ul><li>控制面管排队/亲和/配额，执行面是无状态 sandbox，随时可重建。</li><li>等 CI 变挂起 + 事件回调，sandbox 可休眠/快照，回调到了再唤起。</li><li>状态外置：任务状态机、轨迹、文件快照持久化，挂了能从 checkpoint 续跑。</li><li>预热池 + 镜像分层缓存把起容器压到秒级；每租户独立网络/凭据/资源上限。</li><li>失败：sandbox 挂掉从 checkpoint 重建，回调丢失靠对账补救；监控 p99 排队、恢复率与成本。</li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>Devin 在云端异步运行；Windsurf 的 Cascade 在编辑器里紧挨着用户运行。这两个产品在技术上到底有什么不同？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>云端异步是分钟级回合、无人在场、必须自带完整验证闭环与持久状态；编辑器内是秒级回合、能看见未保存缓冲区和光标、人在环可随时打断撤销。技术重心完全不同。</p><ul><li>时间尺度：云端回合以分钟计可跑构建/浏览器/等 CI；编辑器内以秒计，首 token 要快。</li><li>上下文：云端靠 clone + 自检索；编辑器内直接拿未保存缓冲、光标、打开文件。</li><li>验证：云端必须自己装依赖跑测试，环境是最大失败源；本地可复用用户跑通的环境。</li><li>交互：云端交作业（PR + 异步 review），编辑器内结对（每步可见可撤销）。</li><li>指标：云端任务成功率与平均回合时长、环境准备失败率；编辑器内首 token 延迟与建议接受率。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">评估与可观测性</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>你会如何评估一个自主软件工程 agent？解释为什么 SWE-bench 的通过率会误导人。</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/ai-agent-evaluation" target="_blank" rel="noopener">AI Agent 评估</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>你会如何评估一个自主软件工程 agent？解释为什么 SWE-bench 的通过率会误导人。</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>SWE-bench 是 12 个 Python 仓库上的测试通过率，覆盖窄、易污染、判分弱；真实使用是多轮有反馈的。改测私有 held-out 仓库、每任务成本、回归率与人工 review 通过率。</p><ul><li>公开数据：原始集 2,294 条、12 个 Python 仓库，Verified 是 500 条人工筛过的子集。</li><li>污染与时间：题目来自公开 issue，模型可能见过修复；要时间切分 + 私有仓库复测。</li><li>判分弱：只跑指定测试，删测试、写死期望值、修表面症状都能骗过。</li><li>单次 vs 迭代：真实是多轮有测试反馈；只报 pass@1 会掩盖「要 10 次才成」的成本。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/ai-agent-evaluation" target="_blank" rel="noopener">AI Agent 评估</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">安全安保与负责任 AI</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>一个自主 agent 拥有客户代码仓库的写权限、CI 凭据和网络访问。你的威胁模型是什么？</h3><div class="q-tags"><span class="iv-tag">安全安保与负责任 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>一个自主 agent 拥有客户代码仓库的写权限、CI 凭据和网络访问。你的威胁模型是什么？</h3><div class="q-tags"><span class="iv-tag">安全安保与负责任 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>威胁模型：资产是源码 + CI 凭据 + 制品 + 客户数据，入口主要是仓库/issue/依赖/网页里的间接注入。控制：短期最小权限令牌、出网白名单、分支保护+人工 review、改 CI/lockfile 单独审批、全命令审计与熔断。</p><ul><li>资产盘点：最值钱的是「能改 CI」而不是「能读代码」。</li><li>主要入口是间接注入：issue 正文、依赖 README、网页、注释都进上下文，一律当不可信输入。</li><li>凭据最小化：短期、按仓库、只读优先；生产凭据永不下发；出网走白名单代理。</li><li>变更控制：分支保护 + 必须人工 review + 签名提交；改 CI/lockfile/依赖源单独审批。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">应用与前向部署场景</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>作为外派工程师，你要把 Devin 推广到一个 2000 人工程师的组织里。前九十天是什么样子？</h3><div class="q-tags"><span class="iv-tag">应用与前向部署场景</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>作为外派工程师，你要把 Devin 推广到一个 2000 人工程师的组织里。前九十天是什么样子？</h3><div class="q-tags"><span class="iv-tag">应用与前向部署场景</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>30-60-90：前 30 天选 3 个 ROI 明确的用例并量化基线，同时启动安全合规评审；30–60 天用小范围试点和他们自己的 issue 做评测集；60–90 天固化 playbook、配额与内部 champion。</p><ul><li>0–30 天：选依赖升级/测试补齐/小 bug 修复三个用例，先量化基线（每周多少小时）。</li><li>同期启动安全评审：SSO、仓库权限映射、数据留存——拖到第 60 天就会卡上线。</li><li>30–60 天：10–30 人试点，用真实 issue 做评测集，每周看成功率/PR 接受率/节省时间。</li><li>60–90 天：固化 playbook 与配额看板，培训内部 champion 接手；成功标准提前写死。</li><li>试点 PR 接受率跌破基线或出现越权写入即暂停扩量并回滚权限变更。</li></ul></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（6）</h2>
+<div class="iv-related"><ul><li><a href="../q/t3q1.html">在 agent 循环中，你如何处理工具调用错误、超时和重试？</a></li><li><a href="../q/t3q4.html">工具多到什么程度算太多？如何设计 LLM 真的能正确使用的工具 schema？</a></li><li><a href="../q/t3q5.html">多 agent 编排是如何工作的？它在什么时候会崩溃？</a></li><li><a href="../q/t5q4.html">为什么基准分数提升了，用户却说系统变差了？请列举原因。</a></li><li><a href="../q/t5q9.html">如何评估一个 agent(相对于单次模型回答)？</a></li><li><a href="../q/t9q11.html">实现一个最小 agent 循环，包含工具分发、错误处理和步数预算。</a></li></ul></div></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -76,8 +97,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

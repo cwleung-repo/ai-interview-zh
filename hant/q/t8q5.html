@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位… · AI 系統設計 · AI 工程面試題庫</title>
+<meta name="description" content="設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1000 萬文件。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1000 萬文件。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1000 萬文件。", "acceptedAnswer": {"@type": "Answer", "text": "流水線：PDF 解析（版面分析 + OCR）→ 區域分類（表/圖/正文/印章）→ 欄位抽取（結構化 schema + LLM/規則）→ 校驗（跨欄位一致性、金額合計）→ 人工複核佇列 → 落庫。10M 規模靠批處理、去重、增量與失敗重試。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t8q5.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t8)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t8.html">AI 系統設計</a></li>
+<li aria-current="page">第 6 / 10 題</li></ol></nav>
+<h1 class="q-title q-long">設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1000 萬文件。</h1>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t8.html">AI 系統設計</a><span class="iv-min">出現於 1 家公司</span></div>
+</header>
+
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t8q5">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">出現公司與延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t8q4.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t8q6.html" rel="next" aria-label="下一題">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>流水線：PDF 解析（版面分析 + OCR）→ 區域分類（表/圖/正文/印章）→ 欄位抽取（結構化 schema + LLM/規則）→ 校驗（跨欄位一致性、金額合計）→ 人工複核佇列 → 落庫。10M 規模靠批處理、去重、增量與失敗重試。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t8q5" data-kind="custom" data-q="t8q5" aria-label="互動演示：設計一個文件智慧流水線:輸入掃描版 PDF,輸出結構化欄位,規模 1000 萬文件。">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
+</section>
+
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>解析與版面</h3><p>掃描件先做影像增強，去噪、糾偏、去陰影，再做版面分析：分出正文、表格、圖、印章、頁首頁尾，按區域型別分別處理。OCR 只跑需要文字的區域，表格單獨走結構還原，行列線檢測加合併單元格，別指望 OCR 直接吐出可用的表格。解析失敗的頁要留原圖與區域座標，方便人工比對而不是重跑整批。</p><h3>欄位抽取</h3><p>為每類文件定義 schema：欄位名、型別、是否必填、取值範圍；抽取時把 schema 與版面文字一起給模型，輸出帶原文位置的 JSON。不同模板走不同抽取器，先用文件分類路由再決定 prompt 與規則，一個 prompt 打天下會在版式變化時整批失效。</p><h3>校驗</h3><p>機器校驗比模型自信更可靠：金額合計等於明細之和、日期先後合理、稅號校驗位、跨頁欄位一致。校驗不過的欄位降置信度進人審，而不是直接丟棄；置信度要按欄位校準，模型自報的機率通常偏樂觀，拿它當閾值會漏掉大量錯值。閾值按欄位分別定，金額與日期的寬容度本來就不一樣。</p><h3>人審閉環</h3><p>複核介面把原圖區域高亮，稽核員只確認有爭議的欄位，一次點選完成；複核結果迴流成標註，用於微調抽取器與校準閾值。人審吞吐是瓶頸，所以哪些欄位值得人看也要做成模型決策，否則所有低置信欄位都湧進佇列，等於沒篩。佇列要能看到每類欄位的積壓量與平均處理時長，才知道瓶頸在哪。</p><h3>規模與運維</h3><p>千萬級文件按檔案雜湊去重，任務佇列分片、冪等、斷點續跑；按頁計成本與限流，單頁重試三次後進死信佇列，不阻塞整批。增量按源系統變更拉取，全量重建要能灰度切換，避免一次性重跑打爆配額與下游庫。重跑前先在小樣本上 dry run，確認下游 schema 相容再放開。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<div class="iv-answer-body iv-prose"><ul><li>先做文件分類與路由，不同模板走不同抽取器，別用一個 prompt 打天下。</li><li>表格用專用模型/庫抽取，保留單元格座標；掃描件品質差時先做影像增強。</li><li>置信度低的欄位進入人工複核，複核結果迴流做訓練資料。</li><li>吞吐：按頁計費與限流，任務佇列 + 冪等 + 斷點續跑。</li></ul></div></details>
+</section>
+</section>
+
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>表格為什麼不能直接用 OCR 文字？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">OCR 只給字元與座標，丟失行列關係與合併單元格；財務與合同欄位常跨格，必須先還原表格結構，再按單元格取值並做合計校驗。</p></div></details></li><li><p class="iv-follow-q"><strong>模型自報的置信度能直接當閾值嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">通常偏樂觀且未校準，要在驗證集上做溫度縮放或分桶校準；再用跨欄位校驗結果做第二訊號，兩者都低才進人審，別隻看模型自報的數。</p></div></details></li><li><p class="iv-follow-q"><strong>人審積壓怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按金額、截止日期、客戶等級排優先順序，低風險欄位用規則自動透過；同時把高頻錯誤型別迴流，從源頭減少進入人審的比例。長期看要把高頻錯誤直接固化成規則或模板，而不是一直靠人。</p></div></details></li></ol></section>
+
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把掃描 PDF 當純文字抽取，表格結構與印章位置全丟，整條流水線的輸入就是錯的。</p></li><li><p class="iv-wrong-a">對所有文件模板用同一個大 prompt 抽取，版式一變就整批失敗，也無法定位錯在哪個欄位。</p></li></ul></div></details></section>
+
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">出現公司與延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/palantir.html">Palantir</a></p></div>
+
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t8.html">AI 系統設計</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
+
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t8q3.html"><span class="iv-rel-txt">為大型商品目錄設計語義搜尋。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t8q7.html"><span class="iv-rel-txt">設計一個會議助手：錄音、說話人分離、摘要、待辦事項、整合。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t8q2.html"><span class="iv-rel-txt">設計一個能執行真實動作、並可升級到人工的客服 agent。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t8q8.html"><span class="iv-rel-txt">設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t8q4.html" rel="prev"><span>← 上一題</span>設計一個結合分類器與 LLM 的內容稽核系統。</a><a class="iv-pager-up" href="../topics/t8.html"><span>↑ 返回主題</span>AI 系統設計</a><a href="../q/t8q6.html" rel="next"><span>下一題 →</span>為擁有數千張表的數倉設計一個 Text-to-SQL 系統。</a>
+</nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t8.html">AI 系統設計</a>
+      <span class="iv-rail-step">6 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:60%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t8q5">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">出現公司與延伸</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t8q4.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t8q6.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
+</div>
+</aside>
+</div>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

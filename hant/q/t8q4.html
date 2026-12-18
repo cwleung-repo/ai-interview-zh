@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>設計一個結合分類器與 LLM 的內容稽核系統。 · AI 系統設計 · AI 工程面試題庫</title>
+<meta name="description" content="設計一個結合分類器與 LLM 的內容稽核系統。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個結合分類器與 LLM 的內容稽核系統。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個結合分類器與 LLM 的內容稽核系統。", "acceptedAnswer": {"@type": "Answer", "text": "兩級：便宜的分類器/規則處理高流量與明確違規（色情、暴力、垃圾廣告），LLM 處理語義複雜、需要解釋的案例（仇恨、隱晦誘導、上下文相關）；LLM 輸出結構化判定 + 理由 + 置信度，低置信度轉人工，並保留申訴通道。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t8q4.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t8)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t8.html">AI 系統設計</a></li>
+<li aria-current="page">第 5 / 10 題</li></ol></nav>
+<h1 class="q-title">設計一個結合分類器與 LLM 的內容稽核系統。</h1>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t8.html">AI 系統設計</a><span class="iv-min">出現於 1 家公司</span></div>
+</header>
+
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t8q4">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">出現公司與延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t8q3.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t8q5.html" rel="next" aria-label="下一題">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>兩級：便宜的分類器/規則處理高流量與明確違規（色情、暴力、垃圾廣告），LLM 處理語義複雜、需要解釋的案例（仇恨、隱晦誘導、上下文相關）；LLM 輸出結構化判定 + 理由 + 置信度，低置信度轉人工，並保留申訴通道。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t8q4" data-kind="custom" data-q="t8q4" aria-label="互動演示：設計一個結合分類器與 LLM 的內容稽核系統。">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
+</section>
+
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>分層路由</h3><p>按風險與流量分層：已知的色情、暴力、垃圾廣告模板交給毫秒級分類器；語義複雜、需要解釋的隱晦仇恨、反諷、上下文相關案例交給 LLM；中間地帶用分類器打分，只有落在灰區才升級。這樣絕大多數流量走便宜路徑，預算和延遲都留給難例。分流閾值用離線標註集調，不能照抄別人給的比例。</p><h3>分類器與 LLM 分工</h3><p>分類器從大模型蒸餾而來，負責高吞吐與穩定閾值；LLM 輸出結構化判定：命中的 policy 條目、嚴重級別、證據片段、置信度，而不是一句違規。有了證據片段，人審只需看爭議處，這些欄位也才能與分類器分數做校準；否則申訴時連命中哪條政策都說不清。</p><h3>策略與閾值</h3><p>同一套分數按風險分檔處置：刪除、限流、打標、放行，各檔閾值不同，誤殺代價也不同，誤殺與漏放的代價要按風險分檔，不能一概而論：兒童安全、法律內容漏放可能遠高於誤刪一條普通廣告。閾值要按業務的 precision/recall 曲線選，而不是拍一個 0.5；不同語種、不同內容形態要分別校準。閾值上調要看誤殺投訴，下調要看漏放事故，兩邊都得有數。</p><h3>一致性與對抗</h3><p>給 LLM 明確 rubric 與 few-shot，定期用人工標註集測一致性；使用者會不斷改寫規避，同音字、拆字、圖片化層層升級，所以樣本要持續迴流，分類器做對抗訓練，規則要能熱更新而不發版，否則永遠追在攻擊者後面。新變體要能在小時級進入樣本集，否則規則永遠滯後於攻擊。</p><h3>申訴與人審</h3><p>人審佇列按風險排序，優先處理高曝光、高金額、創作者申訴的案例；每次人審結果迴流成標註，形成模型判、人複核、再訓練的閉環。申訴通道要有時限承諾，誤殺拖久了就從技術問題變成公關事件，處理成本遠高於當時多審一條。申訴處理時長本身也要監控，它是誤殺成本的直接體現。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<div class="iv-answer-body iv-prose"><ul><li>分類器：蒸餾的小模型，延遲毫秒級，負責召回大部分；LLM 負責難例與二審。</li><li>策略：按風險分級（刪除/限流/打標/放行），不同級別不同稽核強度。</li><li>一致性：給 LLM 明確 policy rubric 與 few-shot，定期用人工標註校準。</li><li> adversarial：使用者會改寫規避，需要持續更新樣本與對抗訓練。</li></ul></div></details>
+</section>
+</section>
+
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不讓 LLM 直接審所有內容？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">成本和延遲都撐不住，且大模型對模板化違規並不比小分類器準；分層讓 LLM 只處理灰區與難例，難例準確率與整體成本都更好。</p></div></details></li><li><p class="iv-follow-q"><strong>稽核系統的一致性怎麼衡量？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">固定一批人工標註樣本，定期跑模型算與人的一致率和分檔混淆矩陣；分歧集中在哪一檔，就補那一檔的 rubric 與樣本。一致率低於人工之間的一致率，說明 rubric 本身有歧義。</p></div></details></li><li><p class="iv-follow-q"><strong>使用者用同音字和拆字規避怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">送入模型前做歸一化，諧音對映、拆字還原、圖片 OCR，並把新變體持續加入訓練集；只靠規則列表永遠追不上，樣本回流才是主線。</p></div></details></li></ol></section>
+
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用一個 LLM prompt 覆蓋所有稽核場景，沒有分級與閾值，成本和一致性都不可控。</p></li><li><p class="iv-wrong-a">只讓模型回答是否違規，不輸出命中的政策條目與證據，出了問題無法審計，申訴時也給不出理由。</p></li></ul></div></details></section>
+
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">出現公司與延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/meta.html">Meta</a></p></div>
+
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t8.html">AI 系統設計</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
+
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t8q2.html"><span class="iv-rel-txt">設計一個能執行真實動作、並可升級到人工的客服 agent。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t8q6.html"><span class="iv-rel-txt">為擁有數千張表的數倉設計一個 Text-to-SQL 系統。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t8q1.html"><span class="iv-rel-txt">設計一個程式碼助手：倉庫索引、上下文組裝、編輯應用、評估。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t8q7.html"><span class="iv-rel-txt">設計一個會議助手：錄音、說話人分離、摘要、待辦事項、整合。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t8q3.html" rel="prev"><span>← 上一題</span>為大型商品目錄設計語義搜尋。</a><a class="iv-pager-up" href="../topics/t8.html"><span>↑ 返回主題</span>AI 系統設計</a><a href="../q/t8q5.html" rel="next"><span>下一題 →</span>設計一個文件智慧流水線：輸入掃描版 PDF，輸出結構化欄位，規模 1…</a>
+</nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t8.html">AI 系統設計</a>
+      <span class="iv-rail-step">5 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:50%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t8q4">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">出現公司與延伸</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t8q3.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t8q5.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
+</div>
+</aside>
+</div>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>KV 快取計算器 · 實驗 · AI 工程面試題庫</title>
+<meta name="description" content="拖動層數、KV 頭數、上下文與併發，看 KV 快取怎麼把視訊記憶體吃滿。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html" aria-current="page">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../labs/kv.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article lab">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../labs.html">實驗</a></li><li aria-current="page">KV 快取計算器</li></ol></nav>
+<header class="iv-q-head"><p class="iv-kicker">Lab 01 · 推理視訊記憶體</p><h1>KV 快取計算器</h1>
+<p class="iv-meta"><span class="iv-kind">互動</span><span class="iv-min">bytes = 2·L·H<sub>kv</sub>·d·S·B·精度</span></p></header>
+<p class="iv-lede">KV 快取隨上下文和併發線性增長；在高併發或超長上下文下，它往往比權重更早撞牆。拖動滑塊，看它什麼時候超過一張 24 GB 卡。</p>
+
+<section class="lab-panel" aria-label="KV 快取計算">
+<div class="lab-controls">
+<label class="lab-field"><span>模型預設</span>
+<select id="kvModel">
+<option value="8,32,8,128" selected>Llama 3 8B（32 層 / 8 KV 頭）</option>
+<option value="13,40,40,128">13B MHA（40 層 / 40 KV 頭）</option>
+<option value="70,80,8,128">Llama 3 70B（80 層 / 8 KV 頭）</option>
+<option value="405,126,8,128">405B（126 層 / 8 KV 頭）</option>
+</select></label>
+<label class="lab-field"><span>層數 <output id="kvLOut">80</output></span><input id="kvL" type="range" min="1" max="128" value="80"></label>
+<label class="lab-field"><span>KV 頭數 <output id="kvHOut">8</output></span><input id="kvH" type="range" min="1" max="64" value="8"></label>
+<label class="lab-field"><span>上下文 <output id="kvSOut">32k</output></span><input id="kvS" type="range" min="1" max="128" value="32"></label>
+<label class="lab-field"><span>併發 <output id="kvBOut">8</output></span><input id="kvB" type="range" min="1" max="128" value="8"></label>
+<fieldset class="lab-field" style="border:0"><legend>精度</legend>
+<div class="lab-choices">
+<label><input type="radio" name="kvdtype" value="2" checked><span>FP16/BF16</span></label>
+<label><input type="radio" name="kvdtype" value="1"><span>FP8</span></label>
+<label><input type="radio" name="kvdtype" value="0.5"><span>INT4</span></label>
+</div></fieldset>
+</div>
+
+<dl class="lab-stats">
+<div><dt>每 token</dt><dd id="kvPerToken">—</dd></div>
+<div><dt>KV 合計</dt><dd id="kvTotal">—</dd></div>
+<div><dt>權重</dt><dd id="kvWeights">—</dd></div>
+<div><dt>合計（含 10% 餘量）</dt><dd id="kvAll">—</dd></div>
+</dl>
+
+<div class="lab-chart" id="kvChart" aria-live="polite"></div>
+<p class="lab-legend"><span><i class="k-a"></i>權重</span><span><i class="k-b"></i>KV 快取</span><span><i class="k-d"></i>固定 + 8% 餘量</span><span>豎線 = 顯示卡容量</span></p>
+<p class="lab-note">餘量 = 1 GB 固定開銷 + 8%；不含啟用值與視訊記憶體碎片。</p>
+</section>
+
+<section class="lab-how"><h2>怎麼讀</h2><ul>
+<li>先把併發拉到 1，只看單條上下文的 KV；再把上下文拉到 128k，看斜率。</li>
+<li>把精度從 FP16 調到 INT4：KV 與權重同時減半/四分之一，但啟用不變。</li>
+<li>GQA 的價值在“KV 頭數”：把它從 40 調到 8，快取立刻降到 1/5。</li>
+</ul></section>
+<section class="iv-related"><h2>相關題目</h2><ul>
+<li><a href="../q/t0q1.html">什麼是 KV 快取？它對視訊記憶體有什麼影響？</a></li>
+<li><a href="../q/t1q7.html">估算服務 70B 模型所需的視訊記憶體</a></li>
+<li><a href="../q/t0q2.html">MQA 與 GQA 各自犧牲了什麼？</a></li>
+</ul></section>
+</article></main>
+<script src="../assets/lab-kv.js" defer></script>
+<footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

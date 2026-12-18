@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>NVIDIA 面试题 · AI 工程面试题库</title>
 <meta name="description" content="NVIDIA 的 AI 工程面试题：13 道，覆盖 6 个板块。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,55 +22,96 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/nvidia.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">NVIDIA</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">大型科技公司的 AI 组织</p>
 <h1>NVIDIA</h1>
-<p class="iv-meta"><span class="iv-kind">13 道专属题</span><span class="iv-min">6 个板块</span><span class="iv-min">11 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">13 道专属题</span><span class="iv-min">6 个板块</span><span class="iv-min">13 道有答题思路</span><span class="iv-min">11 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>深度学习软件工程师(推理 / LLM 性能)、CUDA 算子工程师、机器学习工程师、解决方案架构师、应用科学家、TensorRT-LLM / Dynamo 工程师。</p></div>
 <div class="note"><h2>公开报道的面试流程</h2><p>招聘官初筛 → 招聘经理 技术电话 → 4–6 轮 onsite:CUDA/C++ 或 Python 编码、GPU 性能与 roofline 推理、LLM 推理深度、ML 基础，以及系统/方案设计。解决方案架构师流程会用客户场景轮替代算子深度轮。</p></div>
 <div class="note"><h2>另外还要准备</h2><p><a href="../index.html">跨公司通用面试题</a>中标注 NVIDIA 的题目，分布在 <a href="../topics/t0.html">LLM 内部机制与架构</a>、<a href="../topics/t1.html">推理服务与 GPU 性能</a>。</p></div>
 </div>
-<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（11）</h2>
-<div class="iv-related"><ul><li><a href="../q/t0q1.html">什么是 KV 缓存？在大规模场景下它对显存有什么影响？请推导公式。</a></li><li><a href="../q/t1q0.html">解释 prefill 和 decode 两个阶段。为什么 prefill 受算力限制，而…</a></li><li><a href="../q/t1q1.html">什么是连续批处理(在途批处理)？它为什么取代了静态批处理？</a></li><li><a href="../q/t1q2.html">PagedAttention 是如何工作的？它解决了 KV 缓存的什么碎片化问题？</a></li><li><a href="../q/t1q3.html">什么是投机解码(speculative decoding)？为什么它不会降低输出质量？什…</a></li><li><a href="../q/t1q5.html">在推理服务中比较 FP16、BF16、FP8、INT8、INT4 与 FP4。…</a></li><li><a href="../q/t1q6.html">比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？</a></li><li><a href="../q/t1q7.html">估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。</a></li><li><a href="../q/t1q9.html">做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为…</a></li><li><a href="../q/t1q10.html">什么情况下你会选择 vLLM、SGLang、TensorRT-LLM 还是自研栈？</a></li><li><a href="../q/t1q11.html">你如何把 LLM 服务成本降低 10 倍？请列举所有可用的手段并排序。</a></li></ul></div></section>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-nvidia" aria-label="交互演示：NVIDIA">
+<h2 id="qviz-company-nvidia" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">这家公司的专属题版面：先看板块，再进入具体题。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>编码与数据结构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>机器学习与深度学习基础</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>推理服务与 GPU 性能</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>AI 系统设计</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>应用与前向部署场景</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>行为与文化</div></div><p class="dg-note">按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。</p></div>
+<figcaption><b>NVIDIA。</b>13 道公司专属题，覆盖 6 个主题；不把公司内部流程写进图里。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">13 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">编码与数据结构</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>这里有个 CUDA kernel 比预期慢 10 倍。在不运行它的前提下，常见的嫌疑点有哪些，你如何逐个确认？</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-a-gpu-work-for-deep-learning" target="_blank" rel="noopener">GPU 是如何支撑深度学习的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>实现一个分页 KV 缓存的 block manager：分配、追加、释放，以及前缀共享的写时复制。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/paged-attention-in-llms" target="_blank" rel="noopener">LLM 中的 Paged Attention</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>一个模型在 FP32 下跑得好好的，转成 FP16 之后输出就成了垃圾。请调试。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>这里有个 CUDA kernel 比预期慢 10 倍。在不运行它的前提下，常见的嫌疑点有哪些，你如何逐个确认？</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>不跑也能先排高概率嫌疑：访存不合并、占用率被寄存器或 shared memory 压死、bank conflict、分支发散、launch 配置不对。先用 ptxas 和 SASS 静态排除，再上 ncu 定量。</p><ul><li>访存：全局访问是否按 128B 合并、是否跨步或随机；不合并会让有效带宽掉到 1/8–1/32。</li><li>占用率：-Xptxas -v 看寄存器与 spill；寄存器爆或 shared 超限，occupancy 直接掉。</li><li>shared：bank conflict、过多 __syncthreads、false sharing；用 padding 和合并访问修。</li><li>控制流与 host：warp 内发散、循环不展开、昂贵指令；kernel 太碎、隐式同步、H2D 拷贝。</li><li>时间下界 max(字节/带宽，FLOP/吞吐)，空间 = 寄存器 + shared；边界：规模小于 SM 数时启动开销主导。</li></ul><pre><code>BW_eff = 实际字节 / 理论带宽
+occupancy = active_warps / max_warps
+看 ptxas: registers, spill loads/stores</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-a-gpu-work-for-deep-learning" target="_blank" rel="noopener">GPU 是如何支撑深度学习的？</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">一上来调 block size——访存不合并或寄存器溢出时，调 launch 只是挪噪声。</p></li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>实现一个分页 KV 缓存的 block manager：分配、追加、释放，以及前缀共享的写时复制。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>按固定大小 block 管理 KV。每条序列一张 block table，物理块从 free list 分配。前缀共享靠引用计数，写入前 copy-on-write。</p><ul><li>结构：free 栈、block_table、ref_count；alloc/free O(1)，append 均摊 O(1)；alloc 失败就驱逐或排队。</li><li>append：增长时按需分配新块，末块可有空位，用 num_tokens 记有效长度。</li><li>共享：相同前缀指向同一物理块并 ref++；prefix cache 用前 N token 的 hash 查。</li><li>COW 与释放：写共享块先复制再写；ref 归零才回 free list。</li></ul><pre><code>class BlockManager:
+  alloc: table[seq].append(free.pop())  # 空则驱逐
+  append: if block full: alloc 1 block
+  free/write: ref-=1, 0 才回收; ref&gt;1 则 cow</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/paged-attention-in-llms" target="_blank" rel="noopener">LLM 中的 Paged Attention</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">共享前缀原地写——没有 ref_count 和 COW，一个序列的 decode 会改掉别人的 KV。</p></li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>一个模型在 FP32 下跑得好好的，转成 FP16 之后输出就成了垃圾。请调试。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>最典型是溢出：FP16 上限 65504，attention logits、exp、未归一化中间值会变 inf/NaN；其次是 fp16 累加精度不够。先定位第一处分叉。</p><ul><li>范围：最大 65504、最小正规数 6e-5；softmax 前 logits 和 exp 很容易越界。</li><li>累加：attention、layernorm、matmul 的 K 维长 reduction 要用 fp32 accumulate。</li><li>定位：逐层对比 FP32/FP16 的 max abs diff，找第一次爆掉的层。</li><li>修法：softmax 减最大值、归一化层用 fp32、残差和 optimizer 保持 fp32，或换 bf16。</li><li>时间 O(L) 次前向（L 为层数），空间 O(单层激活)；边界：只在大 batch 溢出、首层即出 NaN。</li></ul><pre><code>fp16 max = 65504; min normal ≈ 6.1e-5
+bf16: 8 位指数（同 fp32），7 位尾数
+softmax: exp(x - max(x)) 在 fp32 里做</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">直接全局 autocast 上线——溢出只在少数算子，混合精度要按算子白名单。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">机器学习与深度学习基础</h2><p>4 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>讲讲在树模型分类中对抗过拟合的策略。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>总结 Adam 优化器相比其他方法在神经网络图像分类上的差异与收益。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>一个网络会把巴哥犬和比特犬搞混，而且部分训练标签是错的。你会如何改模型、改数据？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>在没有预标注分组的情况下，你如何评估一个聚类模型的效果？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>讲讲在树模型分类中对抗过拟合的策略。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>树模型过拟合主要是树太深、叶子太纯：先限深、限叶子样本、限特征，再用验证集早停和剪枝。单树靠正则，集成靠学习率和子采样。</p><ul><li>单树：max_depth、min_samples_leaf、min_samples_split、max_features，叶子要有足够样本。</li><li>剪枝：cost-complexity 用验证集选 ccp_alpha，或直接早停，别长到完全纯。</li><li>集成：降学习率加树数、行列子采样；随机森林靠 bagging 加特征随机。</li><li>验证：分层 K-fold、时间序列按时间切、group split 防同实体泄漏。</li></ul><pre><code>min_samples_leaf ↑, max_depth ↓ → variance ↓
+GBDT: lr ↓ 且 n_trees ↑；subsample &lt; 1
+ccp_alpha 由 validation 选</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只看训练集准确率调参——树能把训练集背到 100%，这个数字没有泛化信息。</p></li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>总结 Adam 优化器相比其他方法在神经网络图像分类上的差异与收益。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>Adam 用一阶二阶动量做逐参数自适应步长，收敛快、对学习率不敏感；SGD 加 momentum 在经典 CNN 上最终精度常略好但调参更贵。实践多用 AdamW。</p><ul><li>机制：m、v 估梯度一二阶矩，更新约 lr·m/(√v+ε)，梯度尺度差异大的层也能共用 lr。</li><li>优势：稀疏噪声梯度、Transformer、小 batch、快速原型，前期收敛明显快。</li><li>代价：每参数多两份状态，有时泛化略差；weight decay 要和自适应分母解耦。</li><li>选法：算力紧选 AdamW 加 cosine；追极致精度且有预算就两者都跑，按验证集定。</li></ul><pre><code>m_t = β1m + (1-β1)g; v_t = β2v + (1-β2)g²
+θ -= lr·m̂/(√v̂+ε)
+AdamW: θ -= lr·(m̂/(√v̂+ε) + λθ)</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">说 Adam 一定比 SGD 好或反过来——差异依赖模型、batch、schedule，要同预算对照。</p></li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>一个网络会把巴哥犬和比特犬搞混，而且部分训练标签是错的。你会如何改模型、改数据？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>两件事分开：模型侧提升细粒度区分（分辨率、增广、预训练、hard example），数据侧找并修正错标（置信学习、top-loss 复核）。别用更复杂的模型去拟合噪声。</p><ul><li>审计：按 loss 排序看 top 1–5% 样本人工复核，用 cleanlab 估错标概率。</li><li>去重：近重复图跨 train/val 会虚高，先做 perceptual hash 去重再切分。</li><li>模型：更高分辨率、RandAugment、mixup/cutmix、ImageNet 预训练。</li><li>损失：label smoothing、symmetric CE 对噪声更鲁棒；别在噪声上长时间微调。</li></ul><pre><code>ℓ_sym = CE(y,x) + CE(x,y)
+label smoothing: y&#x27; = (1-ε)y + ε/K
+按 per-sample loss 排序复核</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">直接加大模型或加层——噪声下容量越大越容易记住错标，验证集更差。</p></li></ul></div></details></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>在没有预标注分组的情况下，你如何评估一个聚类模型的效果？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>无标签时看三件事：簇内紧簇间离、跨种子稳定性、以及簇对下游是否有用。内部指标只能做相对比较，不能证明「对」。</p><ul><li>内部指标：silhouette、Davies-Bouldin、Calinski-Harabasz，对凸簇有效，长条簇会误判。</li><li>稳定性：换种子、子采样、扰动特征跑多次算 ARI/NMI，稳定比单次分数可信。</li><li>k 选择：elbow、gap statistic、silhouette 曲线一起看，别只取最大值。</li><li>外部效用：簇当特征喂下游看是否提升，或人工抽检每簇代表样本是否有共同主题。</li></ul><pre><code>silhouette = (b-a)/max(a,b)
+ARI: 跨运行一致性
+k: elbow + gap + silhouette</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">拿 silhouette 最高的一组宣布效果好——它偏向凸簇，且和业务可用性无关。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服务与 GPU 性能</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>你想在一张 80 GB 的 GPU 上服务一个 70B 参数模型。讲讲它是否装得下，以及单流每秒大概能出多少 token。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-model-quantization-work" target="_blank" rel="noopener">模型量化是如何工作的？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什么是 LLM 中的 KV Cache？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>TensorRT / TensorRT-LLM 到底对模型做了什么才让它变快？什么时候它不会有帮助？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-tensorrt-llm-work" target="_blank" rel="noopener">TensorRT-LLM 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
-<div class="q-body"><h3>为服务一个 405B 参数的稠密模型设计并行策略。TP、PP、EP：各自放在哪里，为什么？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>你想在一张 80 GB 的 GPU 上服务一个 70B 参数模型。讲讲它是否装得下，以及单流每秒大概能出多少 token。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>bf16 权重 140GB，单张 80GB 装不下；INT8 约 70GB 能塞但 KV 很紧，4-bit 约 35GB 才宽松。单流速度由显存带宽决定，每 token 读一遍权重。</p><ul><li>容量：bf16 140GB 超 80GB；INT8 约 70GB 加 KV 就爆；4-bit 约 35GB，留 45GB 给 KV。</li><li>带宽：H100 约 3.35TB/s，bf16 每 token 读 140GB，理论上限约 24 tok/s。</li><li>4-bit 35GB 理论上限约 95 tok/s，实际 kernel 开销和 KV 读取打 5–7 折。</li><li>装不下的正解：2×80GB TP=2，或 4-bit 加小上下文；offload 到 CPU 不会快。</li></ul><pre><code>tps_max ≈ BW / weight_bytes
+bf16: 3.35TB/s ÷ 140GB ≈ 24 tok/s
+4-bit: 3.35TB/s ÷ 35GB ≈ 95 tok/s（上限）</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-model-quantization-work" target="_blank" rel="noopener">模型量化是如何工作的？</a> · <a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什么是 LLM 中的 KV Cache？</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">说量化到 4-bit 就能在 80GB 跑满——能跑和跑得快是两回事，带宽是硬上限。</p></li></ul></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>TensorRT / TensorRT-LLM 到底对模型做了什么才让它变快？什么时候它不会有帮助？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>它把模型编译成针对特定 GPU 的引擎：层融合、精选 kernel、精度校准、显存规划，再加 in-flight batching 和 paged KV。省的是 kernel 启动、访存和框架开销。</p><ul><li>图优化：Conv/BN/ReLU 融合、常量折叠、消除冗余 transpose，减少 kernel 数和中间张量。</li><li>kernel：按 shape 自动选或调优 GEMM 与 attention，权重预排布，避免运行时转置。</li><li>精度：FP8/INT4 量化加校准、KV 量化，Tensor Core 利用率高于手写 PyTorch。</li><li>没帮助：batch=1 的 decode 已带宽受限，只能靠量化；动态 shape 多、算子不支持会回退。</li></ul><pre><code>speedup ≈ kernel 数 ↓ + 访存 ↓ + 精度 ↓
+decode 上限 = BW / bytes_per_token</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-tensorrt-llm-work" target="_blank" rel="noopener">TensorRT-LLM 是如何工作的？</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为 TensorRT 能突破显存带宽——它只能逼近 BW/权重大小的上限。</p></li></ul></div></details></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>为服务一个 405B 参数的稠密模型设计并行策略。TP、PP、EP：各自放在哪里，为什么？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>405B bf16 是 810GB，至少 11 张 80GB，实际 16 张起。TP 放 NVLink 域内 8 卡，PP 跨节点，DP 做吞吐副本；EP 对稠密模型不适用。</p><ul><li>容量：810GB，TP=8 每卡 101GB 仍超，需 PP=2 或 FP8。</li><li>TP：只走 NVLink，每层两次 all-reduce，跨 IB 会把 decode 延迟打爆，TP 度通常 ≤8。</li><li>PP：跨节点按层切，microbatch 要够填 pipeline，bubble 随 stage 数上升。</li><li>DP/SP 提吞吐、切长上下文激活；EP 只有 MoE 才有，稠密别硬套。</li></ul><pre><code>405B bf16 = 810 GB
+TP=8, PP=2 → 50 GB/GPU 权重
+每层 TP all-reduce 2 次（NVLink）</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 TP 开到 16 跨两台机器——每层 all-reduce 走 IB，decode 会慢一个量级。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系统设计</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q11"><span class="q-num">11</span>
-<div class="q-body"><h3>设计一个带转写索引的播客搜索引擎。/ 为输入即搜(type-ahead)设计一个推荐算法。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>设计一个带转写索引的播客搜索引擎。/ 为输入即搜(type-ahead)设计一个推荐算法。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>搜索侧是转写、分段索引、混合检索、时间戳定位；type-ahead 侧是前缀候选加热度排序，几十毫秒出结果。两题都考索引结构和延迟预算。</p><ul><li>入库：ASR 加说话人分离加分段，每段存 episode、start、end、text、embedding。</li><li>检索：BM25 加 dense 混合，段级召回后按 episode 聚合，返回可跳转时间戳。</li><li>排序：相关性、热度、新鲜度、个人偏好，用 CTR 和完播率做在线学习。</li><li>type-ahead：前缀 trie 加热门查询缓存，debounce 加请求取消，P99 控在 100ms。</li><li>type-ahead 进阶：前缀缓存按前缀失效，个性化排序用近期搜索，冷启动退回全局热度。</li></ul><pre><code>index: (episode, seg, start, end, text, emb)
+score = α·BM25 + β·cos(q,emb) + γ·pop
+type-ahead: trie prefix → top-k cache</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把整集播客当一个文档索引——用户要跳到第 37 分钟，段级索引才给得出时间戳。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">应用与前向部署场景</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q12"><span class="q-num">12</span>
-<div class="q-body"><h3>某客户的 LLM 聊天机器人跑在 8 张 GPU 上，“又慢又贵”。你和他们有一周时间。你会做什么？</h3><div class="q-tags"><span class="iv-tag">应用与前向部署场景</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://www.youtube.com/watch?v=jV2sCj4lHYk" target="_blank" rel="noopener">LLM 推理优化</a><span class="iv-src">YouTube</span></li><li><a href="https://outcomeschool.com/blog/llm-inference-optimization" target="_blank" rel="noopener">LLM 推理优化</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>某客户的 LLM 聊天机器人跑在 8 张 GPU 上，“又慢又贵”。你和他们有一周时间。你会做什么？</h3><div class="q-tags"><span class="iv-tag">应用与前向部署场景</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>先量再改：拿 TTFT、tokens/s、p95、GPU 利用率、batch、KV 占用、prompt 长度做基线。通常立刻看到没用连续批处理、没量化、上下文塞太多三类问题。</p><ul><li>基线：录一小时真实流量，算 p50/p95 TTFT、每请求 token、GPU 利用率、$/1k 请求。</li><li>快赢一：换 vLLM/TRT-LLM 开连续批处理加 paged KV，通常 2–5 倍吞吐。</li><li>快赢二：FP8/INT4 加 KV 量化，显存和带宽各降一半，先评质量再上线。</li><li>快赢三：砍 prompt，RAG 少喂、历史摘要、system prompt 精简，prefill 线性下降。</li><li>压测对比盯 p99 TTFT、吞吐与 $/1k 请求成本；掉精度或 OOM 就回滚量化版本。</li></ul><pre><code>$/1k = GPU_hour_cost × GPU_h × 1000 / requests
+tput ≈ batch × tps_decode; prefill ∝ tokens</code></pre><p class="q-src">原文答案：<a href="https://www.youtube.com/watch?v=jV2sCj4lHYk" target="_blank" rel="noopener">LLM 推理优化</a> · <a href="https://outcomeschool.com/blog/llm-inference-optimization" target="_blank" rel="noopener">LLM 推理优化</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">一上来建议加卡——多数又慢又贵是配置问题，加卡只是把浪费放大。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行为与文化</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q13"><span class="q-num">13</span>
-<div class="q-body"><h3>讲一次你处理冲突优先级或相关方反馈的经历。你现在的经理会怎么评价你？</h3><div class="q-tags"><span class="iv-tag">行为与文化</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>讲一次你处理冲突优先级或相关方反馈的经历。你现在的经理会怎么评价你？</h3><div class="q-tags"><span class="iv-tag">行为与文化</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>讲优先级冲突而非人际冲突。你如何把冲突翻译成可比较的代价（延迟 vs 上线 vs 成本），谁拍板，以及怎么让双方接受结果。</p><ul><li>素材：跨团队争资源或争排期的真实事件，别选「我和某同事关系不好」。</li><li>结构：冲突是什么 → 各方真实诉求 → 用数据量化取舍 → 决策机制 → 结果。</li><li>量化：延迟、成本、风险敞口、延期天数，把「我觉得」换成「选 A 则 p95 +200ms」。</li><li>沟通：先私下对齐再上会，给可选项而非二选一，决定后记录并复盘。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把冲突讲成「我说服了对方」——更想看你怎么让决策可比较、可复盘。</p></li></ul></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（11）</h2>
+<div class="iv-related"><ul><li><a href="../q/t0q1.html">什么是 KV 缓存？在大规模场景下它对显存有什么影响？请推导公式。</a></li><li><a href="../q/t1q0.html">解释 prefill 和 decode 两个阶段。为什么 prefill 受算力限制，而…</a></li><li><a href="../q/t1q1.html">什么是连续批处理(在途批处理)？它为什么取代了静态批处理？</a></li><li><a href="../q/t1q2.html">PagedAttention 是如何工作的？它解决了 KV 缓存的什么碎片化问题？</a></li><li><a href="../q/t1q3.html">什么是投机解码(speculative decoding)？为什么它不会降低输出质量？什…</a></li><li><a href="../q/t1q5.html">在推理服务中比较 FP16、BF16、FP8、INT8、INT4 与 FP4。…</a></li><li><a href="../q/t1q6.html">比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？</a></li><li><a href="../q/t1q7.html">估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。</a></li><li><a href="../q/t1q9.html">做一下 roofline 计算：一张 H100 在 batch size 为 1 时，为…</a></li><li><a href="../q/t1q10.html">什么情况下你会选择 vLLM、SGLang、TensorRT-LLM 还是自研栈？</a></li><li><a href="../q/t1q11.html">你如何把 LLM 服务成本降低 10 倍？请列举所有可用的手段并排序。</a></li></ul></div></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -80,8 +124,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

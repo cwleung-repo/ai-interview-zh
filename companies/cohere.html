@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Cohere 面试题 · AI 工程面试题库</title>
 <meta name="description" content="Cohere 的 AI 工程面试题：10 道，覆盖 7 个板块。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,54 +22,79 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/cohere.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Cohere</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">前沿 AI 实验室</p>
 <h1>Cohere</h1>
-<p class="iv-meta"><span class="iv-kind">10 道专属题</span><span class="iv-min">7 个板块</span><span class="iv-min">8 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">10 道专属题</span><span class="iv-min">7 个板块</span><span class="iv-min">10 道有答题思路</span><span class="iv-min">8 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>Member of Technical Staff、机器学习工程师、应用 AI 工程师、解决方案架构师 / 前向部署工程师、平台与推理工程师。</p></div>
 <div class="note"><h2>公开报道的面试流程</h2><p>招聘官初筛 → 技术筛查(实操 Python，偏流式/API 形态的问题)→ onsite：编码、检索/RAG 深度、企业部署设计、客户场景轮，以及价值观轮。全程远程优先；自主性与主人翁意识是被明确考察的。</p></div>
 <div class="note"><h2>另外还要准备</h2><p><a href="../index.html">跨公司通用面试题</a>中标注 Cohere 的题目，分布在 <a href="../topics/t0.html">LLM 内部机制与架构</a>、<a href="../topics/t2.html">RAG 与检索</a>、<a href="../topics/t4.html">微调后训练与对齐</a>、<a href="../topics/t5.html">评估与可观测性</a>、<a href="../topics/t9.html">编码与数据结构</a>。</p></div>
 </div>
-<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（8）</h2>
-<div class="iv-related"><ul><li><a href="../q/t0q9.html">什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs …</a></li><li><a href="../q/t2q2.html">什么是重排序器(reranker)？何时该用它？交叉编码器(cross-encoder)…</a></li><li><a href="../q/t2q3.html">你会如何评估 RAG 流水线的质量：分别评估检索和生成？</a></li><li><a href="../q/t2q6.html">嵌入检索中的语义漂移(semantic drift)由什么引起？如何检测？</a></li><li><a href="../q/t4q7.html">提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。</a></li><li><a href="../q/t5q1.html">当没有标注真值、专家又很贵时，如何构建评估集？</a></li><li><a href="../q/t9q6.html">实现一个令牌桶限流器，然后让它分布式化。</a></li><li><a href="../q/t9q8.html">写一个流式 SSE/JSON 解析器，能处理任意分块边界。</a></li></ul></div></section>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-cohere" aria-label="交互演示：Cohere">
+<h2 id="qviz-company-cohere" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">这家公司的专属题版面：先看板块，再进入具体题。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>编码与数据结构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>LLM 内部机制与架构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>RAG 与检索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>Agent 与工具调用</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>AI 系统设计</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>评估与可观测性</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>07</b>行为与文化</div></div><p class="dg-note">按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。</p></div>
+<figcaption><b>Cohere。</b>10 道公司专属题，覆盖 7 个主题；不把公司内部流程写进图里。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">10 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">编码与数据结构</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>为一个多租户 LLM API 设计基于 token 的限流器。先实现核心，再告诉我改成分布式之后有什么变化。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>为一个多租户 LLM API 设计基于 token 的限流器。先实现核心，再告诉我改成分布式之后有什么变化。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>核心是 token bucket：每租户一个桶，按 token 而非请求数计费，因为 32k prompt 与 100 token 的成本差两个数量级。分布式用 Redis + Lua 原子执行，并区分预留与结算。</p><ul><li>核心：桶容量 B、速率 R（token/s），请求前惰性 refill 再扣减，不足返回 429 + Retry-After。</li><li>按 token 的必要性：请求数不反映成本；按预估输入 + 最大输出预留，生成完再结算。</li><li>分布式：Redis Lua 原子「读-补-扣」或 GCRA；本地令牌 + 集中配额两层，减少每请求 RTT。</li><li>难点：流式要生成完才知真实 token，预留须保守；时钟漂移用服务端时间，热点租户要分片。</li><li>复杂度：本地桶判定 O(1)，内存 O(租户数)；分布式 Lua 也 O(1)，但每请求多一次 RTT。</li></ul><pre><code>tokens = min(B, tokens + (now-last)*R); allow if tokens &gt;= cost
+reserve(est_in + max_out) -&gt; commit(actual)</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">LLM 内部机制与架构</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>我们的旗舰模型是一个稀疏 MoE，总参数量约为激活参数量的 10 倍。为什么这个架构适合私有化企业部署，它在哪些地方又难受？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/mixture-of-experts" target="_blank" rel="noopener">混合专家(Mixture of Experts)详解</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>我们的旗舰模型是一个稀疏 MoE，总参数量约为激活参数量的 10 倍。为什么这个架构适合私有化企业部署，它在哪些地方又难受？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>MoE 对企业私有化其实很合适：显存装总参数、算力只付激活参数，等于一台机器的钱拿到接近大模型的容量。难受处是显存下限、专家并行通信、批内不均衡与垂直领域专家退化。</p><ul><li>好处一：每 token 只激活约 1/10 参数，吞吐与延迟按激活算，客户固定硬件直接换更高并发。</li><li>好处二：容量随总参数增长，长尾知识与多语言比同算力稠密模型更好。</li><li>痛点：权重必须全驻留，单机放不下就专家并行，跨机 all-to-all 很贵；批内不均可致 P99 抖动。</li><li>痛点：垂直微调数据单一，router 把流量集中到少数 expert，其余欠训练；专家小量化更难。</li></ul><pre><code>激活 ≈ 总参数/10：FLOPs 降 10x，显存不变
+EP: all-to-all 通信量 ∝ batch × top_k × d</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/mixture-of-experts" target="_blank" rel="noopener">混合专家(Mixture of Experts)详解</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">RAG 与检索</h2><p>4 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>你有一个嵌入模型和一个重排序器。为什么两个都卖？请设计两阶段检索流水线，并告诉我重排序器在什么情况下值它的那份延迟。</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-a-reranker-work" target="_blank" rel="noopener">Reranker 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>一家企业要对约 1 亿文档做语义搜索，但对向量索引的成本犹豫不决。讲讲嵌入压缩的几种选择以及背后的数学。</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-a-vector-database-work" target="_blank" rel="noopener">向量数据库是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>当员工用法语和韩语查询、而文档主要是英文时，你会如何评估多语言检索质量？</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>某客户把索引文档量扩了 10 倍，反馈说答案质量“明显变差”。请主导这次排查。</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>你有一个嵌入模型和一个重排序器。为什么两个都卖？请设计两阶段检索流水线，并告诉我重排序器在什么情况下值它的那份延迟。</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>两个都卖因为解决不同阶段：嵌入负责从亿级里便宜召回，重排序负责在小候选集上精确判断。流水线是召回 100~1000 → 重排 30~50 → 取 3~5 条进 prompt。</p><ul><li>嵌入是双塔：doc 向量离线预计算，在线只算 query，成本 O(1)，可上 ANN 索引。</li><li>重排是 cross-encoder：query 与 doc 拼一起过模型，有交互更准，但每候选一次前向。</li><li>何时值：首跳 recall 够、LLM 只读前几条时最值；候选多、延迟紧、文档短时收益递减。</li><li>成本控制：蒸馏小重排器、批处理、只重排前 30、缓存 query-doc 对；看 NDCG@5 与端到端答案。</li></ul><pre><code>recall(1000) -&gt; rerank -&gt; top50 -&gt; cut top5
+重排成本 ∝ 候选数 × 长度；召回成本 ∝ log N</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-a-reranker-work" target="_blank" rel="noopener">Reranker 是如何工作的？</a></p></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>一家企业要对约 1 亿文档做语义搜索，但对向量索引的成本犹豫不决。讲讲嵌入压缩的几种选择以及背后的数学。</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>先给存储账：1 亿 × 1024 维 × fp32 约 400GB，这才是客户犹豫的原因。压缩按「省多少/丢多少」排：int8、Matryoshka 降维、PQ、二值化，再配全精度重排补召回。</p><ul><li>存储 = N × d × bytes；1 亿×1024×4B≈400GB，int8 约 100GB，PQ(M=128,8bit) 约 12.8GB。</li><li>降维：Matryoshka 让前 256/128 维可截断使用，配 PCA 旋转，省 4–8 倍且召回损失可控。</li><li>PQ：向量切 M 段、每段查 256 码本（8 bit），压缩约 32×；误差随 M 增大降，需 k-means 训码本。</li><li>二值化压缩更高但召回掉得明显，靠全精度重排补救；IVF/HNSW 减少距离计算，也是成本杠杆。</li></ul><pre><code>bytes = N·d·b/8
+100M×1024×4B=400GB; int8→100GB; PQ(128×8bit)=128B→12.8GB</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-a-vector-database-work" target="_blank" rel="noopener">向量数据库是如何工作的？</a></p></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>当员工用法语和韩语查询、而文档主要是英文时，你会如何评估多语言检索质量？</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>跨语言评估要「按语言分层 + 建真跨语言标注集」：法语/韩语 query 人工标注到英文 doc 的相关性，或英文集翻译后回译校验，再对比多语言 embedding、翻译后检索、混合三条基线。</p><ul><li>标注：母语者按 query-doc 相关性分级（0–3），覆盖法语、韩语与混合语言 query；机翻只做初筛。</li><li>指标：nDCG@10、Recall@50 按语言分别报，再看跨语言一致性；一种好一种差说明覆盖不均。</li><li>基线：多语言 embedding 直检 vs 先翻英文再检 vs 混合（双语向量 + BM25）；翻译漂移要量化。</li><li>失败分析：韩语分词/助词、法语重音与缩写、专名音译、语言识别错误；端到端还要看回答语言。</li></ul><pre><code>nDCG@k = DCG@k / IDCG@k，按语言分层报告
+一致性: max_{i,j} |metric_i - metric_j|</code></pre></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>某客户把索引文档量扩了 10 倍，反馈说答案质量“明显变差”。请主导这次排查。</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先别接受「明显变差」这个模糊结论，把它变成可复现指标。假设树按分块 → 召回竞争 → 排序重排 → 生成逐层排查，用固定 query 集在新旧索引上回放。</p><ul><li>先量化：哪类 query、哪个指标（recall@k/答案正确率/引用支撑率）、从哪天开始，抽 50–100 条人工判。</li><li>分块假设：文档变多后切分没调，碎片化导致单块信息不全、跨段语义被切断。</li><li>召回竞争假设：大量近重复/低质文档挤占 top-k，好文档排名下降；查重与来源加权可缓解。</li><li>管道假设：embedding 版本、规范化去重、权限过滤、构建漏索引；方案是调分块、加重排、给可复现报告。</li></ul><pre><code>固定 query 集 -&gt; 新旧索引 top-k 对比 -&gt; recall@k, nDCG, 引用支撑率</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">Agent 与工具调用</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>设计一个自动化企业工作流的 agent，比如根据内部文档和 CRM 起草 RFP 应答。“企业级”到底多加了什么？</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>设计一个自动化企业工作流的 agent，比如根据内部文档和 CRM 起草 RFP 应答。“企业级”到底多加了什么？</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>「企业级」加的不是模型能力，是权限、审计、确定性与可运维：权限感知检索、每个断言可回溯到文档版本、关键动作人在环、SLA 与降级。这些才是采购验收点。</p><ul><li>权限感知检索：索引带 ACL/租户标签，检索按身份过滤，绝不能把 A 客户文档喂给 B 客户会话。</li><li>可追溯：每个结论给引用（文档 + 版本 + 段落），无引用时拒答或标「无依据」，便于法务审计。</li><li>确认与审批：起草只是草稿，提交前人审；工具调用最小权限 + 操作日志。</li><li>确定性运维：prompt/模型/索引版本化、可回滚、灰度、SLA、配额与成本归集；集成用 OAuth 与增量同步。</li></ul><pre><code>retrieve(query, user) -&gt; filter(acl) -&gt; cite(doc_id, ver, span) -&gt; draft -&gt; human approve</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系统设计</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>一家银行要求把整套栈(模型、RAG、agent)在自有的 GPU 上气隙部署。相比你们的 SaaS，到底有什么变化？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>一家银行要求把整套栈(模型、RAG、agent)在自有的 GPU 上气隙部署。相比你们的 SaaS，到底有什么变化？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>气隙部署改变的是交付形态与运维模型，不是模型本身：离线交付、监控不出域、升级靠人工窗口、容量由客户硬件决定。逐项对比 SaaS 就能答满。</p><ul><li>交付：镜像与权重的离线包 + 校验和，无外网拉取；许可证与出口管制先过法务。</li><li>可观测：Prometheus/Grafana 自托管，日志指标不出客户网络；诊断靠导出脱敏日志。</li><li>升级回滚：客户维护窗口、版本冻结、灰度需客户配合；不能热修意味着预发验证要更强。</li><li>容量与安全：由 GPU 型号数量决定，需量化/降并发取舍；客户 IdP、密钥托管、删除与留存合规。</li></ul><pre><code>SaaS: 多租户共享 GPU，按 token 计费
+气隙: 单租户独占硬件，容量 = 客户 GPU × 每卡吞吐</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">评估与可观测性</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>一家企业客户想部署你们的 RAG 系统，但没有任何标注数据。上线前后你如何评估它？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>一家企业客户想部署你们的 RAG 系统，但没有任何标注数据。上线前后你如何评估它？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>没有标注时靠四条腿：合成 query、无标注代理指标、小样本人工校准、在线信号。上线前建可信代理与红队，上线后用采纳率与编辑行为反推质量，再逐步把反馈变成标注。</p><ul><li>合成评测集：从文档生成问题（含多跳、否定、时间限定），人工抽检 100–200 条修成金标。</li><li>代理指标：检索命中率、引用支撑率（答案句能否被引用段蕴含）、拒答率、延迟与长度。</li><li>judge 先校准：与人工小样本一致率达阈值再用，否则分差不可信。</li><li>上线信号：采纳率、复制/编辑、追问率、点踩、会话放弃；每周抽样审计，越权与 PII 上线前必跑。</li></ul><pre><code>proxy: retrieval_hit, citation_support, abstain_rate
+校准: judge-human agreement &gt;= 阈值才可用</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行为与文化</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
-<div class="q-body"><h3>讲一次你在几乎没有指导的情况下，端到端负责一个模糊问题的经历。</h3><div class="q-tags"><span class="iv-tag">行为与文化</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>讲一次你在几乎没有指导的情况下，端到端负责一个模糊问题的经历。</h3><div class="q-tags"><span class="iv-tag">行为与文化</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>行为题按 STAR 讲「没人给方向、你自己定义问题并交付」的例子。重点：怎么界定范围与成功标准、怎么用最小验证降风险、怎么在没有权限时拉资源。</p><ul><li>S/T：交代模糊在哪（目标不清、没 owner、跨团队），以及不做会怎样——制造必要性。</li><li>A：先写一页问题定义与成功指标，和关键 stakeholder 对齐；再砍到 2–3 周能验证的最小版本。</li><li>A：讲一个你主动做的关键判断（选方案、砍需求、拉人），以及怎么处理反对意见。</li><li>R：量化指标、覆盖与复用，并说明后来变成了什么流程；反思重来会多做/少做什么。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把故事讲成「我一个人搞定所有」——企业级场景更看重你如何借力与影响他人。</p></li></ul></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（8）</h2>
+<div class="iv-related"><ul><li><a href="../q/t0q9.html">什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs …</a></li><li><a href="../q/t2q2.html">什么是重排序器(reranker)？何时该用它？交叉编码器(cross-encoder)…</a></li><li><a href="../q/t2q3.html">你会如何评估 RAG 流水线的质量：分别评估检索和生成？</a></li><li><a href="../q/t2q6.html">嵌入检索中的语义漂移(semantic drift)由什么引起？如何检测？</a></li><li><a href="../q/t4q7.html">提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。</a></li><li><a href="../q/t5q1.html">当没有标注真值、专家又很贵时，如何构建评估集？</a></li><li><a href="../q/t9q6.html">实现一个令牌桶限流器，然后让它分布式化。</a></li><li><a href="../q/t9q8.html">写一个流式 SSE/JSON 解析器，能处理任意分块边界。</a></li></ul></div></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -79,8 +107,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

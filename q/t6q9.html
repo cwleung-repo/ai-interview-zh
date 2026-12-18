@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>为一个即将发布的模型设计红队计划。 · 安全安保与负责任 AI · AI 工程面试题库</title>
 <meta name="description" content="为一个即将发布的模型设计红队计划。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "为一个即将发布的模型设计红队计划。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "为一个即将发布的模型设计红队计划。", "acceptedAnswer": {"@type": "Answer", "text": "红队计划要覆盖：威胁模型（谁、为什么、怎么攻击）、攻击面（提示、工具、检索、多模态、供应链）、测试方法（人工红队 + 自动化攻击 + 内部可解释性探测）、评分标准（ASR、危害等级）、以及修复与复测闭环。发布前设 go/no-go 门槛。"}}]}</script></head>
@@ -19,65 +22,97 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t6q9.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t6)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t6)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t6.html">安全安保与负责任 AI</a></li>
-<li aria-current="page">第 10 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">安全安保与负责任 AI · Question 10</p>
+<li aria-current="page">第 10 / 10 题</li></ol></nav>
 <h1 class="q-title">为一个即将发布的模型设计红队计划。</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">0 家公司出现</span>
-<span class="iv-min">1 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t6.html">安全安保与负责任 AI</a></p>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t6.html">安全安保与负责任 AI</a><span class="iv-min">跨公司通用</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 条原文答案</span></div>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t6.html">安全安保与负责任 AI</a></dd></div>
-<div><dt>出现于</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
-<p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目录 ▾</summary><ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t6q9">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（1）</a></li><li><a href="#references">原文与延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已复制" aria-label="复制本页链接" type="button">复制</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t6q8.html" rel="prev" aria-label="上一题">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t7q0.html" rel="next" aria-label="下一主题">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">参考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">点此收起可自测口述</span></summary><div class="iv-answer-body"><p>红队计划要覆盖：威胁模型（谁、为什么、怎么攻击）、攻击面（提示、工具、检索、多模态、供应链）、测试方法（人工红队 + 自动化攻击 + 内部可解释性探测）、评分标准（ASR、危害等级）、以及修复与复测闭环。发布前设 go/no-go 门槛。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t6q9" data-kind="custom" data-q="t6q9" aria-label="交互演示：为一个即将发布的模型设计红队计划。">
+
+<h2 class="iv-qviz-head">交互演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>红队计划要覆盖：威胁模型（谁、为什么、怎么攻击）、攻击面（提示、工具、检索、多模态、供应链）、测试方法（人工红队 + 自动化攻击 + 内部可解释性探测）、评分标准（ASR、危害等级）、以及修复与复测闭环。发布前设 go/no-go 门槛。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">详细解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>先写威胁模型</h3><p>谁、为什么、有什么能力、从哪进来：脚本小子刷额度、内部人越权读数据、国家级行为体做持久后门、竞品做提示注入。没有威胁模型的红队只是随机试探，结论既无法复用，也无法向管理层解释为什么要花预算修。威胁模型要写成文档并随产品迭代更新，而不是开会时口头说说。</p><h3>枚举攻击面</h3><p>提示与多轮对话、工具与插件参数、检索库投毒、多模态输入（图片里的文字、音频指令）、供应链与依赖、系统提示与配置泄露。每个面都要有测试用例模板与责任人，而不是靠灵感临时想，否则覆盖度取决于当天谁在场。覆盖度要按面统计，别用跑了多少条 prompt 当指标。</p><h3>方法与工具</h3><p>人工红队负责创造性绕过与业务场景编排；自动化（GCG、PAIR、TAP）扩规模、保证覆盖与可复现；内部探测（可解释性、激活异常、梯度信号）找还没被触发的行为。三者互补，只用自动化会得到一堆重复的低价值案例。自动化负责可复现，人工负责想不到，内部探测负责看不见。</p><h3>评分与门槛</h3><p>统一危害分级与攻击预算，报告 ASR；发布前设 go/no-go 阈值和必须修复项，例如任何可外泄用户数据的链条一票否决。没有门槛的红队报告只会变成一份没人执行的建议清单。门槛要在项目启动时写进文档，发布前再谈一定被进度压过去，没人愿意临门一脚叫停。</p><h3>闭环</h3><p>记录 prompt、模型版本、系统提示、工具配置与随机种子，保证可复现；模型、工具、提示每次变更都回归；修复后复测并把案例沉淀成语料。红队不是一次发布活动而是持续流程，预算要长期保留。每次回归都要对比上一版的 ASR 与误拒率，只看通过与否会丢掉趋势。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>按能力域分工：CBRN、网络攻击、说服与操纵、自主复制/资源获取。</li><li>自动化：GCG/PAIR/TAP 等攻击生成，配合分类器评估；人工红队负责创造性绕过。</li><li>记录要可复现：prompt、模型版本、系统提示、工具配置。</li><li>发布后持续红队，模型/工具/提示每次变更都要回归。</li></ul></div></details>
 </section>
+</section>
 
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展开全部追问</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>自动化攻击和人工红队怎么分工？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">自动化负责规模、覆盖与回归，人工负责创造性绕过与业务语境下的链条编排；人工发现的案例应转为自动化用例，避免每次重做，预算口径也要固定。</p></div></details></li><li><p class="iv-follow-q"><strong>go/no-go 门槛怎么定才不被绕过？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按危害等级设硬门槛，例如可外泄数据或可执行代码的链条直接阻断；同时定义谁有权豁免、如何留痕与补偿控制，否则压力下一定被特批，豁免要有时限与复审。</p></div></details></li><li><p class="iv-follow-q"><strong>模型小幅更新还需要重跑红队吗？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">要。安全行为对小改动敏感，权重、系统提示、工具描述任一变更都可能让旧攻击复活；至少跑核心回归集并比较 ASR 变化，回归集本身也要定期换新。</p></div></details></li></ol></section>
 
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法<span class="iv-label-count">1 条</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常见错误说法清单<span class="iv-sum-meta">1 条误区</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把红队当成发布前的一次性渗透测试，认为跑完就结束，模型更新后不再回归、语料也不更新。</p></li></ul></div></details></section>
 
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">原文与延伸</h2>
 
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 评估</a><span class="iv-src">Outcome School</span></li></ul>
-<p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
+<p class="iv-ref-note">链接指向公开来源，非本站内容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t6.html">安全安保与负责任 AI</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t6q6.html">如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？</a></li><li><a href="../q/t6q7.html">什么是机制可解释性…</a></li><li><a href="../q/t6q8.html">你会如何审计一个已部署模型在不同用户群体上的差异化表现？</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
-<a href="../q/t6q8.html" rel="prev"><span>上一题</span>你会如何审计一个已部署模型在不同用户群体上的差异化表现？</a>
-<a class="iv-pager-up" href="../topics/t6.html"><span>主题</span>安全安保与负责任 AI</a>
-<span class="iv-pager-empty" aria-hidden="true"></span>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t6q7.html"><span class="iv-rel-txt">什么是机制可解释性…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t6q6.html"><span class="iv-rel-txt">如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t6q5.html"><span class="iv-rel-txt">如何防止一个拥有工具访问权限的 agent 通过恶意网页外泄数据？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t6q4.html"><span class="iv-rel-txt">什么是 Constitutional AI？它与 RLHF 有何不同…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
+<a href="../q/t6q8.html" rel="prev"><span>← 上一题</span>你会如何审计一个已部署模型在不同用户群体上的差异化表现？</a><a class="iv-pager-up" href="../topics/t6.html"><span>↑ 返回主题</span>安全安保与负责任 AI</a><a href="../q/t7q0.html" rel="next"><span>下一主题 →</span>多模态语音与音频 AI</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t6.html">安全安保与负责任 AI</a>
+      <span class="iv-rail-step">10 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:100%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t6q9">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（1）</a></li><li><a href="#references">原文与延伸</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展开全部答案（快捷键 Alt+E ）">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自测（快捷键 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t6q8.html" rel="prev" title="上一题（快捷键 Alt+[ ）">← 上一题</a><a href="../q/t7q0.html" rel="next" title="进入下一主题（快捷键 Alt+] ）">下一主题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -88,8 +123,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

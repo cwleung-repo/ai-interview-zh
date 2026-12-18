@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>如何把生成答案中的每一项主张都归因到具体的检索片段？ · RAG 与检索 · AI 工程面试题库</title>
 <meta name="description" content="如何把生成答案中的每一项主张都归因到具体的检索片段？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何把生成答案中的每一项主张都归因到具体的检索片段？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何把生成答案中的每一项主张都归因到具体的检索片段？", "acceptedAnswer": {"@type": "Answer", "text": "把检索片段编号后放进 prompt，要求模型在每个主张后标注 [n]；生成后做引用校验——把每个句子与它引用的片段做蕴含判断，不支持的句子标红或删掉。结构化输出（JSON: claim + citation）比自由文本更可靠。"}}]}</script></head>
@@ -19,64 +22,95 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t2q11.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t2)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t2)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t2.html">RAG 与检索</a></li>
-<li aria-current="page">第 12 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">RAG 与检索 · Question 12</p>
+<li aria-current="page">第 12 / 12 题</li></ol></nav>
 <h1 class="q-title">如何把生成答案中的每一项主张都归因到具体的检索片段？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">3 家公司出现</span>
-<span class="iv-min">0 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 与检索</a></p>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t2.html">RAG 与检索</a><span class="iv-min">出现于 3 家公司</span></div>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t2.html">RAG 与检索</a></dd></div>
-<div><dt>出现于</dt><dd>3 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
-<p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目录 ▾</summary><ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t2q11">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">出现公司与延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已复制" aria-label="复制本页链接" type="button">复制</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t2q10.html" rel="prev" aria-label="上一题">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t3q0.html" rel="next" aria-label="下一主题">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">参考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">点此收起可自测口述</span></summary><div class="iv-answer-body"><p>把检索片段编号后放进 prompt，要求模型在每个主张后标注 [n]；生成后做引用校验——把每个句子与它引用的片段做蕴含判断，不支持的句子标红或删掉。结构化输出（JSON: claim + citation）比自由文本更可靠。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t2q11" data-kind="custom" data-q="t2q11" aria-label="交互演示：如何把生成答案中的每一项主张都归因到具体的检索片段?">
+
+<h2 class="iv-qviz-head">交互演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>把检索片段编号后放进 prompt，要求模型在每个主张后标注 [n]；生成后做引用校验——把每个句子与它引用的片段做蕴含判断，不支持的句子标红或删掉。结构化输出（JSON: claim + citation）比自由文本更可靠。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">详细解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>片段编号与格式</h3><p>把检索到的片段按顺序编号后放进上下文，要求每个事实性主张后面标注对应编号。结构化输出比自由文本可靠：直接要 JSON，每条包含主张和引用字段，解析后逐条校验，避免正文里漏标或标错。编号要稳定，不能中途重排，否则模型引用的编号和最终展示的片段对不上。</p><h3>生成时就约束</h3><p>提示里明确只能使用给定片段，无法支持就输出不知道，并给出引用格式与示例。更稳的做法是先让模型抽取证据句，再基于证据写答案，减少自由发挥的空间。片段之间冲突时要显式指出，而不是悄悄选一个。生成时就约束比事后修补有效，因为事后无法判断某句话到底从哪来。</p><h3>生成后做校验</h3><p>后校验是硬约束：检查引用的编号是否存在、被引片段是否真的蕴含该句，不支持的句子删除或标为不确定。逐句做蕴含判断比整体打分更能定位问题，也便于统计引用准确率。校验失败时宁可重新生成，也不要放行。校验器本身也会误判，所以阈值和人工抽检要一起用。</p><h3>展示要能核对</h3><p>引用要能点回原文的具体位置：页码、段落锚点或句子偏移，最好高亮被引的那一句。只给文档标题的引用等于没有引用，用户无法判断是原文说的还是模型编的。多句共用一个引用时，要点出每句各自的支撑片段，否则表面引用齐全，实际只有一句有依据，这类问题最难靠人眼发现。</p><h3>常见失败</h3><p>引用编号正确但支持很弱是典型问题：片段只是提到了关键词，并没有给出结论，模型却当成依据。还有引用错位，标了第二段而实际依据来自第三段；以及一句话引了五个片段，实际只有第一个相关。这些都能通过逐句蕴含校验抓出来，前提是校验器按句而不是按段工作。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>提示层：明确“只能使用给定片段，无法支持就说不知道”，并给引用格式。</li><li>校验层：用小模型或 NLI 模型逐句验蕴含；引用不存在的编号直接判失败。</li><li>展示层：点击引用跳到原文位置（页码/段落锚点），让用户能核对。</li><li>评估：引用准确率（引用的片段确实支持该句）与覆盖率（有主张没引用）分开统计。</li></ul></div></details>
 </section>
+</section>
 
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展开全部追问</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>引用准确率和覆盖率怎么权衡？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">强校验会删掉弱支持的句子，覆盖率下降。宁可少说也不要错引，缺口通过追问或补充检索解决，而不是靠放宽校验换一个好看的覆盖率数字。</p></div></details></li><li><p class="iv-follow-q"><strong>模型引用了不存在的编号怎么办？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">编号存在性检查是最廉价的硬约束，直接判失败并重新生成。不要试图修补编号，那通常意味着整段内容是编的，而不是把标错了位置。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么定位到具体句子？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">入库时存块内句子 id 或字符偏移，展示时按偏移高亮。只存文档链接无法证明这句话出自原文，用户也就无法真正核对，引用就退回成装饰。</p></div></details></li></ol></section>
 
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法<span class="iv-label-count">2 条</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常见错误说法清单<span class="iv-sum-meta">2 条误区</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">让模型自己保证引用正确就够了，加后校验反而会降低答案完整度，也没必要多花一次调用。</p></li><li><p class="iv-wrong-a">只要句子里引用了编号，就说明这句话有原文支持，不必逐句核对，编号本身就是证据，用户看到编号就信了。</p></li></ul></div></details></section>
 
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/harvey.html">Harvey</a><a class="iv-tag" href="../companies/abridge.html">Abridge</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">出现公司与延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/harvey.html">Harvey</a><a class="iv-tag" href="../companies/abridge.html">Abridge</a></p></div>
 
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
-<p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q8.html">比较 HNSW、IVF-PQ 与扁平(flat)索引。…</a></li><li><a href="../q/t2q9.html">如何在检索流水线中处理表格、图和多栏 PDF？</a></li><li><a href="../q/t2q10.html">当底层语料持续变化时，如何保持索引新鲜？</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
-<a href="../q/t2q10.html" rel="prev"><span>上一题</span>当底层语料持续变化时，如何保持索引新鲜？</a>
-<a class="iv-pager-up" href="../topics/t2.html"><span>主题</span>RAG 与检索</a>
-<span class="iv-pager-empty" aria-hidden="true"></span>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q9.html"><span class="iv-rel-txt">如何在检索流水线中处理表格、图和多栏 PDF？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t2q8.html"><span class="iv-rel-txt">比较 HNSW、IVF-PQ 与扁平(flat)索引。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t2q7.html"><span class="iv-rel-txt">设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t2q6.html"><span class="iv-rel-txt">嵌入检索中的语义漂移(semantic drift)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
+<a href="../q/t2q10.html" rel="prev"><span>← 上一题</span>当底层语料持续变化时，如何保持索引新鲜？</a><a class="iv-pager-up" href="../topics/t2.html"><span>↑ 返回主题</span>RAG 与检索</a><a href="../q/t3q0.html" rel="next"><span>下一主题 →</span>Agent 与工具调用</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t2.html">RAG 与检索</a>
+      <span class="iv-rail-step">12 / 12</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:100%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t2q11">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">出现公司与延伸</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展开全部答案（快捷键 Alt+E ）">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自测（快捷键 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t2q10.html" rel="prev" title="上一题（快捷键 Alt+[ ）">← 上一题</a><a href="../q/t3q0.html" rel="next" title="进入下一主题（快捷键 Alt+] ）">下一主题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -87,8 +121,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

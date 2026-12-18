@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>从图像到视频，会有什么变化？ · 多模态语音与音频 AI · AI 工程面试题库</title>
 <meta name="description" content="从图像到视频，会有什么变化？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "从图像到视频，会有什么变化？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模态语音与音频 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "从图像到视频，会有什么变化？", "acceptedAnswer": {"@type": "Answer", "text": "视频多了时间维：帧采样策略（均匀/关键帧/场景切分）、时序位置编码、以及 token 爆炸。常见做法是每帧独立编码后加时间嵌入，或用时空注意力/3D patch；帧数、分辨率和上下文长度三者互相挤压。"}}]}</script></head>
@@ -19,64 +22,95 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t7q1.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t7)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t7)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t7.html">多模态语音与音频 AI</a></li>
-<li aria-current="page">第 2 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">多模态语音与音频 AI · Question 02</p>
+<li aria-current="page">第 2 / 10 题</li></ol></nav>
 <h1 class="q-title">从图像到视频，会有什么变化？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">2 家公司出现</span>
-<span class="iv-min">0 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t7.html">多模态语音与音频 AI</a></p>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t7.html">多模态语音与音频 AI</a><span class="iv-min">出现于 2 家公司</span></div>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t7.html">多模态语音与音频 AI</a></dd></div>
-<div><dt>出现于</dt><dd>2 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
-<p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目录 ▾</summary><ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t7q1">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（1）</a></li><li><a href="#references">出现公司与延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已复制" aria-label="复制本页链接" type="button">复制</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t7q0.html" rel="prev" aria-label="上一题">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t7q2.html" rel="next" aria-label="下一题">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">参考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">点此收起可自测口述</span></summary><div class="iv-answer-body"><p>视频多了时间维：帧采样策略（均匀/关键帧/场景切分）、时序位置编码、以及 token 爆炸。常见做法是每帧独立编码后加时间嵌入，或用时空注意力/3D patch；帧数、分辨率和上下文长度三者互相挤压。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t7q1" data-kind="custom" data-q="t7q1" aria-label="交互演示：从图像到视频,会有什么变化?">
+
+<h2 class="iv-qviz-head">交互演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>视频多了时间维：帧采样策略（均匀/关键帧/场景切分）、时序位置编码、以及 token 爆炸。常见做法是每帧独立编码后加时间嵌入，或用时空注意力/3D patch；帧数、分辨率和上下文长度三者互相挤压。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">详细解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>时间维的代价</h3><p>视频比图像多一个时间轴：帧要采样、时间要有位置编码、token 数随帧数线性增长。最省事的做法是每帧独立过视觉编码器再加时间嵌入；时空注意力或 3D patch 表达更强，但算力与 token 预算会迅速失控，几分钟视频的全帧注意力基本扛不住；稀疏采样加分层片段索引才能把预算压回可用范围。而这正是长视频评测最容易忽略的约束。</p><h3>采样策略</h3><p>均匀采样简单、覆盖均匀，但会漏掉短促的关键动作；按场景切分或视觉变化选关键帧，能把预算花在有信息量的片段上。帧率与分辨率互相挤占同一个上下文预算，先定“要看清什么”，再反推采样参数，顺序反了就会两头不够。动作识别与视频问答对帧率的要求并不相同，评估要按任务分开看。</p><h3>长视频要分层</h3><p>整段塞进上下文在几分钟以上就不可行。实用做法是分层：先抽稀疏帧做片段摘要与索引，按问题检索相关片段，再对候选片段密集采样细看。这样既控制 token，又能回答“第几分钟讲了什么”，代价是需要一套片段级索引与时间戳对齐。索引还要增量更新，否则新入库的视频永远检索不到。</p><h3>音频不能丢</h3><p>纯视觉会漏掉一半信息：谁在说话、语气、掌声、警报都只在音频轨里。多模态视频模型应把 ASR 转写与音频事件作为并行输入，时间戳对齐到帧；否则摘要会把“他在开玩笑”写成“他在陈述”，也会漏掉画面里看不见的提示音。字幕与说话人分离结果也要带时间码，才能和画面片段对齐。</p><h3>评估与失败模式</h3><p>单帧描述分数高不代表懂时序。要专门测先后顺序、因果、动作是否完成与跨帧计数；典型失败是只看中间帧导致首尾丢失、帧率太低错过快速动作、以及把相似片段混为一谈。评估集要包含倒放与乱序样本；把正序与乱序的答案差异当成指标，比看总分灵敏得多，也更容易暴露只学了外观的模型。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>关键权衡：帧率 ↑ 时序理解 ↑ 但 token 线性增长；长视频要做层次化摘要或检索。</li><li>音频轨是重要信号（说话人、事件），纯视觉会漏掉一半信息。</li><li>评估要看时序因果（先后顺序）而不只是单帧描述。</li><li>工程：抽帧 + 缩略图 + 关键片段检索，比整段塞进上下文更实用。</li></ul></div></details>
 </section>
+</section>
 
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展开全部追问</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>视频模型为什么需要专门的时间位置编码？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">每帧编码后模型只看到一堆无标签的图像 token，必须靠位置编码区分先后与间隔；没有它，倒放与正放对模型是一样的，动作的因果方向也就无从判断。</p></div></details></li><li><p class="iv-follow-q"><strong>关键帧选择和均匀采样怎么取舍？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">内容平缓时均匀采样更稳，动作密集时关键帧更省预算；实务上先做场景切分，再在每段内均匀抽帧，兼顾覆盖与信息量，并用同一批查询做对比才公平。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么评估模型是否真的理解时序？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">构造顺序颠倒、因果替换与动作是否完成的对照题，比较正序与乱序输入的答案差异；只看单帧描述会明显高估能力，乱序样本是必要的对照组。</p></div></details></li></ol></section>
 
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法<span class="iv-label-count">1 条</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常见错误说法清单<span class="iv-sum-meta">1 条误区</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为视频理解就是把更多帧塞进上下文，忽略采样策略、时序位置编码与音频轨，只做均匀采样。</p></li></ul></div></details></section>
 
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">出现公司与延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a></p></div>
 
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
-<p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t7.html">多模态语音与音频 AI</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t7q0.html">视觉语言模型如何把图像送进 LLM：投影器…</a></li><li><a href="../q/t7q2.html">为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS…</a></li><li><a href="../q/t7q3.html">为语音 agent 设计打断(barge-in)处理。</a></li><li><a href="../q/t7q4.html">级联式 ASR+LLM+TTS 与原生语音到语音：请为双方辩护。</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
-<a href="../q/t7q0.html" rel="prev"><span>上一题</span>视觉语言模型如何把图像送进 LLM：投影器…</a>
-<a class="iv-pager-up" href="../topics/t7.html"><span>主题</span>多模态语音与音频 AI</a>
-<a href="../q/t7q2.html" rel="next"><span>下一题</span>为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS…</a>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t7q3.html"><span class="iv-rel-txt">为语音 agent 设计打断(barge-in)处理。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q4.html"><span class="iv-rel-txt">级联式 ASR+LLM+TTS 与原生语音到语音：请为双方辩护。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q5.html"><span class="iv-rel-txt">在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q6.html"><span class="iv-rel-txt">在生产 ASR 系统中如何处理语码转换…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
+<a href="../q/t7q0.html" rel="prev"><span>← 上一题</span>视觉语言模型如何把图像送进 LLM：投影器…</a><a class="iv-pager-up" href="../topics/t7.html"><span>↑ 返回主题</span>多模态语音与音频 AI</a><a href="../q/t7q2.html" rel="next"><span>下一题 →</span>为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS…</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t7.html">多模态语音与音频 AI</a>
+      <span class="iv-rail-step">2 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:20%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t7q1">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（1）</a></li><li><a href="#references">出现公司与延伸</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展开全部答案（快捷键 Alt+E ）">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自测（快捷键 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t7q0.html" rel="prev" title="上一题（快捷键 Alt+[ ）">← 上一题</a><a href="../q/t7q2.html" rel="next" title="下一题（快捷键 Alt+] ）">下一题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -87,8 +121,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

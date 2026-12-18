@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Alibaba (Qwen) 面试题 · AI 工程面试题库</title>
 <meta name="description" content="Alibaba (Qwen) 的 AI 工程面试题：10 道，覆盖 6 个板块。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,52 +22,86 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/alibaba-qwen.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Alibaba (Qwen)</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">前沿 AI 实验室</p>
 <h1>Alibaba (Qwen)</h1>
-<p class="iv-meta"><span class="iv-kind">10 道专属题</span><span class="iv-min">6 个板块</span><span class="iv-min">9 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">10 道专属题</span><span class="iv-min">6 个板块</span><span class="iv-min">10 道有答题思路</span><span class="iv-min">9 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>算法工程师(LLM)、研究工程师、推理工程师、多模态工程师、应用 AI 工程师(阿里云 / 百炼)。</p></div>
 <div class="note"><h2>公开报道的面试流程</h2><p>典型的阿里结构：两到三轮技术面(算法 + ML 深度)、一轮资深主管的交叉面，以及一轮 HR 面，上面还会叠加 Qwen 专属的架构与多语言问题。</p></div>
 <div class="note"><h2>另外还要准备</h2><p><a href="../index.html">跨公司通用面试题</a>中标注 Alibaba 的题目，分布在 <a href="../topics/t0.html">LLM 内部机制与架构</a>、<a href="../topics/t4.html">微调后训练与对齐</a>、<a href="../topics/t5.html">评估与可观测性</a>、<a href="../topics/t7.html">多模态语音与音频 AI</a>、<a href="../topics/t9.html">编码与数据结构</a>。</p></div>
 </div>
-<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（9）</h2>
-<div class="iv-related"><ul><li><a href="../q/t0q5.html">字节对编码(Byte Pair Encoding)是如何工作的？它有哪些失效场景…</a></li><li><a href="../q/t0q7.html">解释 RoPE，以及位置插值 / YaRN 如何把上下文扩展到训练长度之外。</a></li><li><a href="../q/t0q9.html">什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs …</a></li><li><a href="../q/t4q9.html">什么是 RLVR(可验证奖励的 RL)？它在哪些方面优于学习式奖励模型？</a></li><li><a href="../q/t4q11.html">什么是蒸馏？如何用大模型构建一个强的小模型？</a></li><li><a href="../q/t5q5.html">什么是基准污染(benchmark contamination)？如何防范？</a></li><li><a href="../q/t7q0.html">视觉语言模型如何把图像送进 LLM：投影器、交叉注意力，还是原生 token？</a></li><li><a href="../q/t9q1.html">实现多头注意力，然后把它改造成分组查询注意力。</a></li><li><a href="../q/t9q5.html">实现 O(1) get/put 的 LRU 缓存，然后加上 TTL。</a></li></ul></div></section>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-alibaba-qwen" aria-label="交互演示：Alibaba (Qwen)">
+<h2 id="qviz-company-alibaba-qwen" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">这家公司的专属题版面：先看板块，再进入具体题。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>编码与数据结构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>LLM 内部机制与架构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>微调后训练与对齐</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>评估与可观测性</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>多模态语音与音频 AI</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>行为与文化</div></div><p class="dg-note">按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。</p></div>
+<figcaption><b>Alibaba (Qwen)。</b>10 道公司专属题，覆盖 6 个主题；不把公司内部流程写进图里。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">10 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">编码与数据结构</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>Qwen2.5-Coder 用仓库级的中间填充(fill-in-the-middle)训练，使用 &lt;|fim_prefix|&gt;、&lt;|fim_suffix|&gt;、&lt;|repo_name|&gt; 这类 token。请写出格式化一个仓库级 FIM 样本的函数，并解释为什么仓库级优于文件级。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>Qwen2.5-Coder 用仓库级的中间填充(fill-in-the-middle)训练，使用 &lt;|fim_prefix|&gt;、&lt;|fim_suffix|&gt;、&lt;|repo_name|&gt; 这类 token。请写出格式化一个仓库级 FIM 样本的函数，并解释为什么仓库级优于文件级。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>FIM 把文档切成 prefix/suffix/middle 三段，用特殊 token 拼成「看前后补中间」的样本；仓库级再加 repo 名和路径。仓库级更强，因为真实补全依赖 import、类型和同仓 API。</p><ul><li>拼法：repo_name 与 file_sep 标路径，fim_prefix、fim_suffix、fim_middle 夹住三段。</li><li>采样：随机切点，middle 长度按分布采样，覆盖短补全和整函数，别只在换行切。</li><li>上下文：prefix 放相关文件 import/签名，但答案不能出现在上下文，否则学成复制。</li><li>仓库级为何强：文件内变量好猜，跨文件类名、API 签名、配置键才是真实难点。</li><li>时间 O(仓库字符数)、空间 O(样本长度)；边界：文件短于窗口切点越界、middle 为空要允许。</li></ul><pre><code>def fim(repo, path, pre, mid, suf):
+  return (f&#x27;&lt;|repo_name|&gt;{repo}&lt;|file_sep|&gt;{path}\n&#x27;
+          f&#x27;&lt;|fim_prefix|&gt;{pre}&lt;|fim_suffix|&gt;{suf}&lt;|fim_middle|&gt;{mid}&lt;|endoftext|&gt;&#x27;)</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把整文件塞进 prefix、答案留在里面——模型学会复制，分数虚高。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">LLM 内部机制与架构</h2><p>4 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>Qwen 使用字节级 BPE，词表约 151K，针对多语言覆盖做了增强，并把数字拆成单个字符。为什么做这些选择，代价是什么？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">字节对编码</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>Qwen3 在一个模型里统一了思考模式与非思考模式，并支持调用方设置思考预算。你会怎么训练它，又怎么服务它？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/large-reasoning-models" target="_blank" rel="noopener">大型推理模型(LRMs)</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>Qwen 同时发布稠密和 MoE 模型(30B 激活约 3B;235B 激活约 22B)。什么时候你会选 30B-A3B 这个 MoE，而不是 32B 稠密模型？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/mixture-of-experts" target="_blank" rel="noopener">混合专家(Mixture of Experts)详解</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>Qwen2.5 用 YaRN 加上 Dual Chunk Attention 把上下文扩展到 128K(Turbo 约 1M)，基本不需要训练。解释是怎么做到的，以及为什么事后扩展很有吸引力。</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/math-behind-rope-rotary-position-embedding" target="_blank" rel="noopener">RoPE(旋转位置编码)背后的数学</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>Qwen 使用字节级 BPE，词表约 151K，针对多语言覆盖做了增强，并把数字拆成单个字符。为什么做这些选择，代价是什么？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>字节级 BPE 保证任何 Unicode 不 OOV；151K 词表用共享子词压低非英语 fertility；数字拆单字符让数值 token 化稳定可对齐。代价是词表大、数字序列变长。</p><ul><li>字节底座：任何语言、emoji、生僻字都能回退，不出现 unk；罕见文字被拆成多字节。</li><li>多语言词表：给 CJK、阿拉伯、印度语系留额度，英语压缩率略降是有意取舍。</li><li>数字拆字符：避免 1234 被切成 12+34，可逐位对齐、做进位和复制。</li><li>代价：数字日期序列变长；embedding 和 LM head 随词表线性涨，softmax 更贵。</li></ul><pre><code>embed+head ≈ 2·V·d（未 tie 时）
+V=151K, d=3584 → ≈1.08B 参数
+fertility = tokens/word</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/bpe-in-llms" target="_blank" rel="noopener">字节对编码</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">认为词表越大越好——小模型上 embedding 和 softmax 开销会反噬。</p></li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>Qwen3 在一个模型里统一了思考模式与非思考模式，并支持调用方设置思考预算。你会怎么训练它，又怎么服务它？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>训练把模式当条件：SFT 同时覆盖直接答和带推理链答，用模板/特殊 token 区分；RL 强化思考模式并教它服从预算。服务就是两套模板加一个 token 上限。</p><ul><li>数据：同一 prompt 准备两种答案，比例要够；只训一种会让另一种退化。</li><li>预算：样本覆盖 0、短、长三档推理长度，推理时给上限，到限强制闭合。</li><li>RL：思考模式用可验证奖励，直接模式用偏好或蒸馏，两套评估分开。</li><li>服务：按 enable_thinking 走不同 template，前缀缓存分桶，思考模式单设最大输出。</li></ul><pre><code>y ~ p(·|x, mode, budget B)
+think tokens ≤ B → force close
+cost ≈ S_in + S_think + S_ans</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/large-reasoning-models" target="_blank" rel="noopener">大型推理模型(LRMs)</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把非思考实现成不显示推理——token 照生成，延迟和成本没省。</p></li></ul></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>Qwen 同时发布稠密和 MoE 模型(30B 激活约 3B;235B 激活约 22B)。什么时候你会选 30B-A3B 这个 MoE，而不是 32B 稠密模型？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>要单卡放下、吞吐高、质量接近 32B，选 30B-A3B；要延迟可预测、微调简单、端侧部署，选 32B 稠密。MoE 用显存换算力，稠密用算力换简单。</p><ul><li>MoE：每 token 只算 3B，decode 带宽也按 3B 读，吞吐可达稠密数倍。</li><li>MoE 代价：权重仍 60GB，80GB 卡加 KV 就紧；EP 和路由带来尾延迟。</li><li>稠密：无路由无 all-to-all，batch=1 的 p99 稳，量化剪枝端侧都成熟。</li><li>判据：高 QPS 且显存足选 MoE；低 QPS 要稳延迟或消费级卡选稠密。</li></ul><pre><code>MoE: FLOPs/token ≈ 2·3B；weights ≈ 60GB
+Dense: FLOPs/token ≈ 2·32B；weights ≈ 64GB</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/mixture-of-experts" target="_blank" rel="noopener">混合专家(Mixture of Experts)详解</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">拿两者单 token 延迟比就下结论——要按同吞吐下的 GPU 数和总成本比。</p></li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>Qwen2.5 用 YaRN 加上 Dual Chunk Attention 把上下文扩展到 128K(Turbo 约 1M)，基本不需要训练。解释是怎么做到的，以及为什么事后扩展很有吸引力。</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>YaRN 改 RoPE 频率分配，让没见过的长位置落回训练过的相对距离；DCA 把长序列切块，块内正常 RoPE、块间重映射相对位置。两者都是推理期扩展，不改权重；32K 以上仍要长上下文数据或继续训练才稳。</p><ul><li>YaRN：低频插值外推，高频保留局部分辨率，再加温度系数补偿注意力熵。</li><li>DCA：块内用原始位置，跨块把 query 位置重映射，使相对距离不超训练范围。</li><li>吸引力：128K 预训练注意力平方成本、长文数据稀少；先训短再扩省大量算力。</li><li>代价：不继续训练时 32K 以上困惑度仍缓升；DCA 要改 mask 和 position id。</li></ul><pre><code>YaRN: 分频段插值 + attention scale
+DCA: intra-chunk 原位置，inter-chunk 重映射</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/math-behind-rope-rotary-position-embedding" target="_blank" rel="noopener">RoPE(旋转位置编码)背后的数学</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为改了 RoPE 就无损——位置算得出不等于模型会用，超出分布仍要数据和评估兜底。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">微调后训练与对齐</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>Qwen3 使用强到弱蒸馏，从旗舰模型引导出小模型。它是怎么工作的，为什么更便宜？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-knowledge-distillation-work" target="_blank" rel="noopener">知识蒸馏是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>Qwen 的推理模型在数学和代码上用可验证奖励做 RL。为什么在这些领域上，它优于带学习式奖励模型的 PPO？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/group-relative-policy-optimization-grpo" target="_blank" rel="noopener">组相对策略优化(GRPO)</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>Qwen3 使用强到弱蒸馏，从旗舰模型引导出小模型。它是怎么工作的，为什么更便宜？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>让旗舰当老师，对大量 prompt 生成答案或给学生 rollout 打分，小模型只学怎么答对，不用自己探索。比给每个小模型跑 RL 便宜一个数量级。</p><ul><li>数据：老师生成回答，按正确性和格式过滤后 SFT；也可 on-policy 让学生 rollout 由老师打分。</li><li>信号：可只学输出，也可加 logit 蒸馏，后者在分类和格式化任务更稳。</li><li>便宜在哪：RL 每样本多次 rollout 加验证，蒸馏一次前向产一条数据。</li><li>上限：学生容量决定接得住多少，老师长链塞不进 1B 模型；老师错误会被复制。</li></ul><pre><code>D = {y ~ p_teacher(·|x) | verifier(y)=1}
+L = CE(student(x), y) [+ KL(p_t||p_s)]</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-knowledge-distillation-work" target="_blank" rel="noopener">知识蒸馏是如何工作的？</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为蒸馏一定优于 RL——它省基础设施不省老师成本，学生也超不过老师。</p></li></ul></div></details></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>Qwen 的推理模型在数学和代码上用可验证奖励做 RL。为什么在这些领域上，它优于带学习式奖励模型的 PPO？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>数学和代码有天然 verifier：答案对错、测试过不过，奖励确定，不需要学一个会被 hack 的奖励模型。PPO 留给没有标准答案的开放任务。</p><ul><li>信号：单测和符号判等是 0/1 真值；RM 是近似，分布一漂就偏，模型很快学会骗它。</li><li>成本：RM 要偏好标注、单独训练托管；RLVR 只要一个沙箱执行器。</li><li>算法：有 verifier 可直接用 GRPO，组内归一化替代 critic，省 value network 显存。</li><li>局限：verifier 覆盖不到主观质量、安全和多轮 agent；测试弱时会过测试不过需求。</li></ul><pre><code>R = 1[verifier(y)] + λ·R_format
+GRPO: A_i = (r_i - mean(r))/std(r)
+PPO: A_t = r_t + γV(s&#x27;) - V(s)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/group-relative-policy-optimization-grpo" target="_blank" rel="noopener">组相对策略优化(GRPO)</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">说 PPO 过时了——开放域对话和主观偏好仍需要学习式奖励。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">评估与可观测性</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>Qwen 发布的开源权重在公开榜单上名列前茅。作为发布工程师，你如何确保这些基准数字可信且没有被污染？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 评估</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>Qwen 发布的开源权重在公开榜单上名列前茅。作为发布工程师，你如何确保这些基准数字可信且没有被污染？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>先假定分数一定有污染，再逐项排除：n-gram 重叠、prompt 格式泄露、harness 差异、只挑好种子。发布时把配置、方差和失败案例一起给。</p><ul><li>去污染：训练语料与评测题做 13-gram 比对，命中就剔除；代码题查仓库是否进过预训练。</li><li>固定 harness：同一 few-shot 数、同一 tokenizer 归一化；换 harness 的数字不和他家比。</li><li>方差：生成任务多次跑报均值和置信区间，单次满分可能只是种子运气。</li><li>防调参：prompt 只在 dev 选，test 一次过；反复按 test 错误改 prompt 就是手工过拟合。</li></ul><pre><code>contamination: 13-gram overlap &gt; 0 → drop
+CI = 1.96·√(p(1-p)/n)
+report: mean ± CI, n, temp, few-shot</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 评估</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只报最好一次的成绩、不报方差和 harness——一问就穿。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">多模态语音与音频 AI</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>Qwen2.5-VL 使用原生动态分辨率的 ViT，配合窗口注意力与多模态 RoPE。为什么用原生分辨率而不是固定切块？MRoPE 编码了什么？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/decoding-vision-transformer-vit" target="_blank" rel="noopener">解读视觉 Transformer(ViT)</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>Qwen2.5-VL 使用原生动态分辨率的 ViT，配合窗口注意力与多模态 RoPE。为什么用原生分辨率而不是固定切块？MRoPE 编码了什么？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>原生分辨率按真实尺寸切 patch，不缩放不拉伸，文档小字和表格线才保得住；固定切块会在 resize 那步丢信息。MRoPE 把旋转位置拆成时间、高、宽三段。</p><ul><li>原生分辨率：按 patch size 动态切 token，长宽各自成序列，计算随信息量走。</li><li>窗口注意力：多数层局部窗口、少数层全局，避免大图 token 数的平方爆炸。</li><li>MRoPE：RoPE 维度分 t/h/w 三份，图像 t 固定、视频 t 递增，一套编码表达时空。</li><li>代价：变长序列 batching 难、负载不均，要按 token 数分桶；大图 KV 和延迟都涨。</li></ul><pre><code>tokens ≈ (H/p)·(W/p)（原生切块）
+MRoPE: mrope_section=[16,24,24]（64/128 维给 t/h/w）
+多数层 window，少数层 global</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/decoding-vision-transformer-vit" target="_blank" rel="noopener">解读视觉 Transformer(ViT)</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 MRoPE 说成加一个位置 id——它编码三维位置，缺一维视频和文档就错位。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行为与文化</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
-<div class="q-body"><h3>阿里一边以 Apache 2.0 开源 Qwen，一边运营商业云业务。讲讲这个策略，并讲一个你端到端负责过的模糊技术决策。</h3><div class="q-tags"><span class="iv-tag">行为与文化</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>阿里一边以 Apache 2.0 开源 Qwen，一边运营商业云业务。讲讲这个策略，并讲一个你端到端负责过的模糊技术决策。</h3><div class="q-tags"><span class="iv-tag">行为与文化</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>开源和商业化不矛盾：权重用 Apache 2.0 换生态、信任和人才，收入放在云上的推理、微调和企业支持。开源是获客入口，云卖运维和合规。</p><ul><li>开源：允许商用修改，降低采用门槛，形成生态和事实标准，社区反馈反哺模型。</li><li>商业：卖托管推理、私有化部署、微调平台和 SLA，客户为合规稳定和省心付费。</li><li>风险：对手白嫖权重、开源版安全责任、开源与商用版能力差距的舆论。</li><li>个人故事：选信息不全但要拍板的决策，讲清假设、最小验证、量化结果和复盘。</li></ul><pre><code>open weights → adoption ↑ → cloud inference/finetune revenue
+risk: free-ride, security liability</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把开源说成做慈善或纯营销；也别说开源必然拖累收入，收入本就不在权重上。</p></li></ul></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（9）</h2>
+<div class="iv-related"><ul><li><a href="../q/t0q5.html">字节对编码(Byte Pair Encoding)是如何工作的？它有哪些失效场景…</a></li><li><a href="../q/t0q7.html">解释 RoPE，以及位置插值 / YaRN 如何把上下文扩展到训练长度之外。</a></li><li><a href="../q/t0q9.html">什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs …</a></li><li><a href="../q/t4q9.html">什么是 RLVR(可验证奖励的 RL)？它在哪些方面优于学习式奖励模型？</a></li><li><a href="../q/t4q11.html">什么是蒸馏？如何用大模型构建一个强的小模型？</a></li><li><a href="../q/t5q5.html">什么是基准污染(benchmark contamination)？如何防范？</a></li><li><a href="../q/t7q0.html">视觉语言模型如何把图像送进 LLM：投影器、交叉注意力，还是原生 token？</a></li><li><a href="../q/t9q1.html">实现多头注意力，然后把它改造成分组查询注意力。</a></li><li><a href="../q/t9q5.html">实现 O(1) get/put 的 LRU 缓存，然后加上 TTL。</a></li></ul></div></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -77,8 +114,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

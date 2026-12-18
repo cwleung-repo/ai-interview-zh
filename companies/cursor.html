@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Cursor 面试题 · AI 工程面试题库</title>
 <meta name="description" content="Cursor 的 AI 工程面试题：17 道，覆盖 7 个板块。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,61 +22,84 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/cursor.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Cursor</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">AI 原生应用公司</p>
 <h1>Cursor (Anysphere)</h1>
-<p class="iv-meta"><span class="iv-kind">17 道专属题</span><span class="iv-min">7 个板块</span><span class="iv-min">4 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">17 道专属题</span><span class="iv-min">7 个板块</span><span class="iv-min">17 道有答题思路</span><span class="iv-min">4 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>软件工程师(产品、基础设施、模型服务)、机器学习工程师、研究工程师、基础设施工程师。</p></div>
 <div class="note"><h2>公开报道的面试流程</h2><p>招聘官/招聘经理 初筛(约 45 分钟)→ 一到三轮 60 分钟技术筛查，对着 Cursor 的真实代码库实现数据结构(各轮是否允许用 AI 工具不同)→ 为期两天的现场项目 onsite(或约 8 小时的远程版本)，你在真实的 Cursor 代码上设计并交付一个功能。界定范围、自主性以及高效使用 AI 工具是被明确打分的。</p></div>
 <div class="note"><h2>另外还要准备</h2><p><a href="../index.html">跨公司通用面试题</a>中标注 Cursor 的题目，分布在 <a href="../topics/t1.html">推理服务与 GPU 性能</a>、<a href="../topics/t2.html">RAG 与检索</a>、<a href="../topics/t5.html">评估与可观测性</a>、<a href="../topics/t8.html">AI 系统设计</a>。</p></div>
 </div>
-<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（4）</h2>
-<div class="iv-related"><ul><li><a href="../q/t1q11.html">你如何把 LLM 服务成本降低 10 倍？请列举所有可用的手段并排序。</a></li><li><a href="../q/t2q10.html">当底层语料持续变化时，如何保持索引新鲜？</a></li><li><a href="../q/t5q2.html">在生产 RAG 系统中，如何检测和度量幻觉？</a></li><li><a href="../q/t8q1.html">设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。</a></li></ul></div></section>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-cursor" aria-label="交互演示：Cursor">
+<h2 id="qviz-company-cursor" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">这家公司的专属题版面：先看板块，再进入具体题。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>编码与数据结构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>推理服务与 GPU 性能</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>RAG 与检索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>Agent 与工具调用</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>AI 系统设计</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>评估与可观测性</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>07</b>行为与文化</div></div><p class="dg-note">按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。</p></div>
+<figcaption><b>Cursor。</b>17 道公司专属题，覆盖 7 个主题；不把公司内部流程写进图里。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">17 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">编码与数据结构</h2><p>5 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>构建一棵哈希树，用来组织一个代码仓库中的数据。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>给定一个代码仓库快照(路径 → 内容)，构建一棵 Merkle 树，并写一个函数返回两次快照之间哪些文件变了，且不必比较每个文件的内容。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>打印一棵二叉树的顶视图。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>找出一个文件系统中的重复文件。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>实现一个编辑器文本缓冲区的核心：在任意位置高效插入/删除，以及快速按行查找。你选什么结构？</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>构建一棵哈希树，用来组织一个代码仓库中的数据。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>哈希树把文件内容摘要当叶子、目录摘要当父节点，父节点由子节点摘要排序后哈希得到；根哈希就是整个仓库的快照指纹。只比根哈希就知道有没有变，变了再沿树往下钻。</p><ul><li>叶子 = H(规范化路径 ‖ 内容摘要)，目录 = H(子节点摘要按名排序拼接)，根哈希代表一次快照。</li><li>两快照只比根哈希；不同则剪掉相同子树，只递归变化分支，代价与变化文件数×树高成正比。</li><li>内容寻址让相同内容只存一份、未变子树跨版本共享——这就是 git 的 tree/blob 结构。</li><li>细节：路径与大小写规范化、子节点排序、符号链接标记类型；大二进制先做内容定义分块(CDC)。</li><li>复杂度：建树 O(文件数×(路径+内容))，单文件更新 O(树高)；diff O(变化数×树高)，内存 O(节点数)。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（2）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">子节点不排序直接拼接哈希——换顺序就得到不同根，diff 报假阳性。</p></li><li><p class="iv-wrong-a">用内置 hash() 当摘要，不稳定也不抗碰撞，跨进程无法比较。</p></li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>给定一个代码仓库快照(路径 → 内容)，构建一棵 Merkle 树，并写一个函数返回两次快照之间哪些文件变了，且不必比较每个文件的内容。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>两棵 Merkle 树同步下行：哈希相同的子树整枝跳过，只走不同分支。叶子不等即内容变，单侧缺失即增删；再用内容摘要索引识别重命名，全程不必逐字节比较。</p><ul><li>三条规则：摘要相等剪枝；都是目录且不等则递归；叶子不等则该文件变更。</li><li>只访问相等子树的边界，代价 O(变化路径数×树高 + 变化文件数)，不是全仓库。</li><li>重命名靠内容摘要→路径索引：旧快照有同摘要、路径变了即 rename。</li><li>边界：单侧缺失直接判增删不下钻；空目录显式建模；要带快照 ID 才能说「相对哪版」。</li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>打印一棵二叉树的顶视图。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>顶视图就是每一列最靠上的节点。按层 BFS 带列号，每列第一次遇到的就是答案；也可用 DFS 记每列最小深度。O(n) 时间、O(树宽) 空间。</p><ul><li>根列号 0，左孩子 -1、右孩子 +1；同一列只保留首次访问节点，BFS 保证层级最浅。</li><li>BFS 队列存 (node, col)，首次见到该 col 入结果，最后按列号排序输出。</li><li>DFS 记录每列最小 depth，只有更浅才覆盖，结果与 BFS 等价。</li><li>边界：空树、单链、同列同深度只取一个；别依赖访问顺序输出。</li><li>时间 O(n)，空间 O(树宽+列数)；边界：只有左链时列号全负、满二叉树列数只有 O(log n)。</li></ul></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>找出一个文件系统中的重复文件。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>三层漏斗：先按大小分组，再算快速摘要（xxhash 或首尾采样），最后只对幸存者做 SHA-256 流式校验。绝大多数文件读一次 stat 就被排除。</p><ul><li>大小唯一的文件不可能重复，第一层零成本排除。</li><li>同大小候选再算 64 位快速摘要，把候选对再砍一到两个数量级。</li><li>最后 SHA-256 全量流式读 + 逐字节确认，防哈希碰撞误判。</li><li>硬链接按 (dev,inode) 去重不算副本；符号链接不跟随；空文件与大文件单独处理。</li><li>复杂度：时间 O(文件数×stat + 幸存字节哈希)，内存 O(文件数)；同大小组最坏 O(m²) 次两两比较。</li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>实现一个编辑器文本缓冲区的核心：在任意位置高效插入/删除，以及快速按行查找。你选什么结构？</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>选 piece table：不可变原文 + 只追加编辑区，编辑只在片段表里切一刀。配平衡树后任意位置 O(log n)，片段记换行数则行号查找也 O(log n)。超大文件或协作场景再考虑 rope。</p><ul><li>对比：gap buffer 光标附近 O(1) 但跳转 O(n)；piece table 不复制文本；rope 适合超大文件与并发。</li><li>插入 = 在片段偏移处分裂再插入一段引用，原始缓冲永不修改。</li><li>片段表必须是平衡树/跳表，否则数组中间插入退化成 O(n)。</li><li>行号靠子树换行计数前缀和；undo 用不可变节点，一次编辑只生成新节点。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服务与 GPU 性能</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>为一个面向数百万日活的自研补全模型提供服务：讲讲推理成本模型以及你最看重的三个杠杆。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://www.youtube.com/watch?v=jV2sCj4lHYk" target="_blank" rel="noopener">LLM 推理优化</a><span class="iv-src">YouTube</span></li><li><a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>为一个面向数百万日活的自研补全模型提供服务：讲讲推理成本模型以及你最看重的三个杠杆。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>每请求成本 ≈ (输入+输出 token) × 每 token 成本。前填算力受限（2·N·P FLOPs），解码带宽受限（每 token 读一遍权重）。三个杠杆：前缀/KV 复用、砍 token、批处理+量化+模型路由。</p><ul><li>TTFT 由 prefill 决定、TPOT 由 decode 决定，两段分开优化而不是看总延迟。</li><li>前缀缓存：同仓库 system prompt 与文件在多请求间重复，命中后 prefill 几乎归零。</li><li>砍 token：只送相关片段、压缩历史、限制输出长度——补全几十 token 就够。</li><li>continuous batching + int8/4-bit 量化 + 大小模型路由；峰值 p99 由排队决定。</li></ul><pre><code>cost ≈ (P_in + P_out) × c_per_token
+prefill 2·N·P FLOPs；decode 每 token 读 N·2 bytes
+TPOT ≥ N·2 bytes / HBM_bw</code></pre><p class="q-src">原文答案：<a href="https://www.youtube.com/watch?v=jV2sCj4lHYk" target="_blank" rel="noopener">LLM 推理优化</a> · <a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">RAG 与检索</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>长上下文窗口越来越便宜了。为什么不去掉检索，每次请求都把整个仓库塞进上下文？</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms" target="_blank" rel="noopener">LLM 中的中间遗忘问题</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>长上下文窗口越来越便宜了。为什么不去掉检索，每次请求都把整个仓库塞进上下文？</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>不是窗口够不够，是「选什么进上下文」。十万文件约数亿 token，成本与 O(S²) 注意力都不可接受，超长上下文还有中段召回下降。检索的价值是提信噪比并给可核对的出处。</p><ul><li>规模不成立：10 万文件 × 几千 token ≈ 数亿 token，单次请求就是几百美元量级。</li><li>稠密注意力 O(S²)，prefill 时间与显存吃不住，p95 首 token 直接崩。</li><li>质量上长上下文有 lost in the middle，无关代码还会稀释关键信号。</li><li>长上下文留作兜底：小仓库整仓送，大仓库让 agent 自己 grep/read。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms" target="_blank" rel="noopener">LLM 中的中间遗忘问题</a> · <a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">Agent 与工具调用</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>为一个根据自然语言任务做多文件修改的 agent 设计 harness。你如何防止它把代码库搞坏？</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/harness-engineering-in-ai" target="_blank" rel="noopener">AI 中的 Harness 工程</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>设计一个能自主适应新任务的 agentic AI 系统。</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>为一个根据自然语言任务做多文件修改的 agent 设计 harness。你如何防止它把代码库搞坏？</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>把「不搞坏」做成工程约束：任务跑在独立 worktree/容器，读后写并校验哈希，编辑走结构化 patch + 语法校验，build/test 失败即回滚。爆炸半径靠文件上限、禁改清单与人工审批。</p><ul><li>隔离：每任务独立 worktree/容器，agent 不写用户工作区，交付物是 diff。</li><li>读后写 + 乐观并发：编辑前必须读过，带内容哈希校验，变了就拒绝重读。</li><li>结构化编辑（AST/符号替换或统一 diff），写完立刻 parser+lint，语法错就地回滚。</li><li>验证闭环 build→typecheck→测试→lint，限制重试轮数；锁文件、CI、密钥禁改需审批。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a> · <a href="https://outcomeschool.com/blog/harness-engineering-in-ai" target="_blank" rel="noopener">AI 中的 Harness 工程</a></p></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>设计一个能自主适应新任务的 agentic AI 系统。</h3><div class="q-tags"><span class="iv-tag">Agent 与工具调用</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先把「自主适应」变成可测指标：不改 harness、靠尝试把新任务成功率拉起来。三块：环境自省、计划-执行-验证循环、跨任务记忆；学习信号必须来自环境（测试/schema/退出码）。</p><ul><li>环境自省：先 ls/--help/schema 探测真实接口，再定计划。</li><li>验证循环：每步有客观判据，失败原因分类后改写计划。</li><li>跨任务记忆：成功轨迹沉淀为技能/示例库，新任务先检索相似旧任务。</li><li>预算与停止条件（步数/token/时间）+ 人工升级，否则自主=无限重试。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系统设计</h2><p>5 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
-<div class="q-body"><h3>设计 Cursor 的 tab(下一次编辑预测)系统：对数百万日活用户必须做到“即时”(感知延迟低于 100 ms)。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
-<div class="q-body"><h3>你会如何为一个 10 万文件的 monorepo 建索引，让 AI 编辑器能检索到相关上下文，并在用户编辑时保持索引新鲜？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q12"><span class="q-num">12</span>
-<div class="q-body"><h3>模型正在流式输出一次多文件编辑，而用户正在其中一个文件里继续打字。你如何在不破坏缓冲区的前提下应用这些编辑？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q13"><span class="q-num">13</span>
-<div class="q-body"><h3>你的 agent 模型输出了一个 500 行文件的编辑后版本。原样套用既慢又容易出错。你如何让“应用”又快又可靠？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q14"><span class="q-num">14</span>
-<div class="q-body"><h3>一个 agent 需要对代码做迭代(跑构建、测试、lint)，同时又不能打扰用户在编辑器里看到的东西。请做架构设计。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>设计 Cursor 的 tab(下一次编辑预测)系统：对数百万日活用户必须做到“即时”(感知延迟低于 100 ms)。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>100 ms 拆账：网络 20–40、tokenize+prefill 20–30、解码 30–40，只剩十几毫秒抖动余量。所以模型必须很小、只出 1–3 个短候选，客户端可取消、超时静默放弃。</p><ul><li>每 token 解码要读一遍权重，2 GB 模型在 1 TB/s 下最快 ~2 ms/token，十几个 token 已 30 ms。</li><li>只发增量：光标前后窗口 + 最近编辑 diff，不重传整文件；同文件复用前缀 KV。</li><li>按键去抖、新按键取消在途请求、只展示最高分，置信度低就不显示；区域 GPU 批处理，过载按队列长度直接返回空。</li><li>模型超时或低置信直接不显示（宁可空）；GPU 节点故障把请求切到备用区域并降级到小模型。</li><li>指标：接受率、p99 端到端延迟、空结果率、缓存命中率与每千次请求 GPU 成本。</li></ul><pre><code>100 ms ≈ 网络 30 + tokenize/prefill 25 + decode(12 tok×3 ms) 36 + 抖动 9
+TPOT_min ≈ N·2 bytes / HBM_bw</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a></p></div></details></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>你会如何为一个 10 万文件的 monorepo 建索引，让 AI 编辑器能检索到相关上下文，并在用户编辑时保持索引新鲜？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>四层索引：符号/词法（tree-sitter+BM25）、向量（按符号切块）、代码图（import/引用）、使用信号（最近打开与改动）。新鲜度靠内容哈希增量，只重建变化的符号与引用，嵌入异步去抖。</p><ul><li>切块以函数/类为单位，带路径、签名与 import 上下文；固定行窗会切断语义。</li><li>三路召回再重排：BM25 打精确标识符、向量打语义、图打调用与引用关系。</li><li>结构优先：LSP/tree-sitter 的符号表通常比 embedding 更准更便宜，先建。</li><li>保存后哈希变了才重建该文件块；冷启动按最近打开 + import 可达优先。</li><li>索引落后或构建失败即回退上一快照；监控检索 p95 延迟、索引新鲜度与命中率。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a></p></div></details></div></li><li class="q-item" id="q12"><span class="q-num">12</span>
+<div class="q-body"><h3>模型正在流式输出一次多文件编辑，而用户正在其中一个文件里继续打字。你如何在不破坏缓冲区的前提下应用这些编辑？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>本质是并发编辑冲突：输出绑定它读到的那一版，应用前比对版本，变了做三方合并而非覆盖。落影子文档、事务提交、整批一个 undo 组；用户正在打字的文件先让路。</p><ul><li>每文件记版本号/哈希，模型输出绑定 base；不匹配就走 rebase。</li><li>三方合并 base→模型版→用户当前版，冲突块标给人，不静默取舍。</li><li>写影子/虚拟文档，编辑器 API 事务提交，UI 是 diff 预览；失败整体不落盘。</li><li>流式只在完整 hunk 边界落盘；整套改动记一个 undo group，一次 Ctrl-Z 全退。</li><li>指标：应用成功率、冲突率、一次 undo 后重做率与 p99 落盘延迟，失败事件可回放。</li></ul></div></details></div></li><li class="q-item" id="q13"><span class="q-num">13</span>
+<div class="q-body"><h3>你的 agent 模型输出了一个 500 行文件的编辑后版本。原样套用既慢又容易出错。你如何让“应用”又快又可靠？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>不要整文件落盘：把新全文和原文做行级 diff，只应用变化 hunk。可靠性靠锚点匹配（±2 行上下文、空白归一化、唯一性）加前置镜像哈希校验，对不上就拒绝并要求更小的编辑。</p><ul><li>先 diff 再写：500 行全文压成几块 hunk，写盘与撤销成本降一个量级。</li><li>锚点容忍漂移：归一化空白与行尾，要求唯一命中，否则扩大上下文或按符号定位。</li><li>前置镜像校验：原文件哈希变了就拒绝，避免错位硬套。</li><li>落盘后 parser/typecheck 后验，失败整批回滚，一个事务不留半截。</li></ul><pre><code>1) old,new → 行级 diff → hunks
+2) ±2 行 context 定位锚点，要求唯一
+3) 校验 pre-image hash → 临时文件 + 原子 rename</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-cursor-work" target="_blank" rel="noopener">Cursor 是如何工作的？</a></p></div></details></div></li><li class="q-item" id="q14"><span class="q-num">14</span>
+<div class="q-body"><h3>一个 agent 需要对代码做迭代(跑构建、测试、lint)，同时又不能打扰用户在编辑器里看到的东西。请做架构设计。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>把 agent 执行面和用户编辑器彻底分开：每任务一个临时容器，从同一 commit 检出，写操作落 overlay，回传 diff 和流式日志。用户只看到只读预览，接受后才合并。</p><ul><li>容器/VM per task，从同一 commit 起，agent 写 overlay，用户工作区零改动。</li><li>回传 diff + 结构化日志，不是直接改文件；编辑器只读预览，接受才落地。</li><li>依赖/编译缓存 + 只跑受影响目标的测试选择，把几十分钟 CI 压到分钟级。</li><li>任务状态机、幂等重试、断点续跑；容器回收后能从中间 commit 恢复。</li><li>容器 OOM 或测试失败即中止任务并保留日志；监控任务成功率、p95 时长与每任务成本。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">评估与可观测性</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q15"><span class="q-num">15</span>
-<div class="q-body"><h3>在上线之前，你如何评估一个代码编辑模型？请为 tab 或 agent 编辑设计离线与在线的评估方案。</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>在上线之前，你如何评估一个代码编辑模型？请为 tab 或 agent 编辑设计离线与在线的评估方案。</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>离线按时间切分仓库，测「预测是否命中真实下一次编辑」、单测/编译通过率与 diff 规模；在线测接受率、撤销率、接受后又被改的比例、p95 延迟。只测 exact match 会选出看着好但不好用的模型。</p><ul><li>按时间切分防同仓库近重复泄漏；按语言/文件大小/任务类型分层报。</li><li>tab 指标：预测落在开发者真实下一次编辑上，等价改写用编辑距离判正。</li><li>agent 指标：测试/编译/lint 通过率、diff 规模、人工接受率。</li><li>在线看撤销率与接受后 30 秒又被改的比例；A/B + 护栏（延迟/成本/崩溃）。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行为与文化</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q16"><span class="q-num">16</span>
-<div class="q-body"><h3>你在我们的代码库里有两天，没有指定任务。你会做什么，时间怎么花？</h3><div class="q-tags"><span class="iv-tag">行为与文化</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q17"><span class="q-num">17</span>
-<div class="q-body"><h3>讲一次你为了长期收益做短期牺牲的经历。</h3><div class="q-tags"><span class="iv-tag">行为与文化</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>你在我们的代码库里有两天，没有指定任务。你会做什么，时间怎么花？</h3><div class="q-tags"><span class="iv-tag">行为与文化</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>两天要交出可合并的 diff。第一天当用户走主流程、读 git log 与 issue 找痛点；第二天修一个半天能落地的小问题并提 PR 附度量，同时把环境坑写成 onboarding 文档。</p><ul><li>先当用户走 tab/agent 主流程记录卡点，再看最近提交与 issue 找「大家在绕什么」。</li><li>选半天能落地的改动：修一个真实 bug 或补埋点/测试，而不是发起重构。</li><li>跑通本地构建测试本身就是交付物，把坑写成新人文档。</li><li>主动问 15 分钟问题，列「以为是 bug 其实是设计」清单，结尾给一页发现。</li></ul></div></details></div></li><li class="q-item" id="q17"><span class="q-num">17</span>
+<div class="q-body"><h3>讲一次你为了长期收益做短期牺牲的经历。</h3><div class="q-tags"><span class="iv-tag">行为与文化</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>选一个明确放弃了什么的故事：推迟发布修数据一致性、放下 OKR 做可观测性、或把产出时间投进测试基建。讲代价、量化回报、怎么说服与控风险，最后给复盘。</p><ul><li>素材要含机会成本：推迟哪个功能、少做哪个需求、多花多少人日。</li><li>回报要量化：缺陷率、on-call 次数、发布周期、p99 的前后对比。</li><li>讲决策：用数据说服利益相关者，用时间盒/小验证降风险。</li><li>讲风控与复盘：灰度、flag、回退路径；重来会做得更早更小。</li></ul></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（4）</h2>
+<div class="iv-related"><ul><li><a href="../q/t1q11.html">你如何把 LLM 服务成本降低 10 倍？请列举所有可用的手段并排序。</a></li><li><a href="../q/t2q10.html">当底层语料持续变化时，如何保持索引新鲜？</a></li><li><a href="../q/t5q2.html">在生产 RAG 系统中，如何检测和度量幻觉？</a></li><li><a href="../q/t8q1.html">设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。</a></li></ul></div></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -86,8 +112,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

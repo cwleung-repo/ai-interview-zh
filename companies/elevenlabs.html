@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>ElevenLabs 面试题 · AI 工程面试题库</title>
 <meta name="description" content="ElevenLabs 的 AI 工程面试题：8 道，覆盖 5 个板块。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,48 +22,72 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/elevenlabs.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">ElevenLabs</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">AI 原生应用公司</p>
 <h1>ElevenLabs</h1>
-<p class="iv-meta"><span class="iv-kind">8 道专属题</span><span class="iv-min">5 个板块</span><span class="iv-min">5 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">8 道专属题</span><span class="iv-min">5 个板块</span><span class="iv-min">8 道有答题思路</span><span class="iv-min">5 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>研究工程师(语音)、机器学习工程师、软件工程师(实时音频)、前向部署工程师、基础设施工程师。</p></div>
 <div class="note"><h2>公开报道的面试流程</h2><p>一轮实时音频系统、一轮语音模型深度、一轮实操的流式编码、一轮关于声音克隆的安全轮，以及面向 FDE 岗位的一轮客户部署。</p></div>
 <div class="note"><h2>另外还要准备</h2><p><a href="../index.html">跨公司通用面试题</a>中标注 ElevenLabs 的题目，见 <a href="../topics/t7.html">多模态语音与音频 AI</a>。</p></div>
 </div>
-<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（5）</h2>
-<div class="iv-related"><ul><li><a href="../q/t7q2.html">为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS、网络。时间花在哪里？</a></li><li><a href="../q/t7q3.html">为语音 agent 设计打断(barge-in)处理。</a></li><li><a href="../q/t7q4.html">级联式 ASR+LLM+TTS 与原生语音到语音：请为双方辩护。</a></li><li><a href="../q/t7q5.html">在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)和 TTS 质量？</a></li><li><a href="../q/t7q7.html">解释流式 TTS 的分块与抖动缓冲(jitter buffer)大小设置。</a></li></ul></div></section>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-elevenlabs" aria-label="交互演示：ElevenLabs">
+<h2 id="qviz-company-elevenlabs" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">这家公司的专属题版面：先看板块，再进入具体题。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>编码与数据结构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>推理服务与 GPU 性能</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>安全安保与负责任 AI</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>多模态语音与音频 AI</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>应用与前向部署场景</div></div><p class="dg-note">按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。</p></div>
+<figcaption><b>ElevenLabs。</b>8 道公司专属题，覆盖 5 个主题；不把公司内部流程写进图里。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">8 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">编码与数据结构</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>写一个把流式 TTS 代理到浏览器的服务，并在用户离开页面时干净地取消。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>写一个把流式 TTS 代理到浏览器的服务，并在用户离开页面时干净地取消。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>主线是「可取消的流式管道」：接入 → 上游 TTS 流 → 边收边转发 → 客户端断开逐层取消。最关键的是把连接 close 事件传播成上游 AbortSignal，并处理背压。</p><ul><li>接口：WebSocket 或 chunked HTTP；禁用代理缓冲（X-Accel-Buffering: no），chunk 要小。</li><li>取消链：客户端断开 → 取消上游请求 → 释放会话/停止合成 → 结算已生成字符。</li><li>背压：res.write 返回 false 就暂停读上游，配队列上限与超时，避免慢客户端把内存堆爆。</li><li>错误：流开始前用状态码，流中出错发 error 事件而非静默截断；重试要幂等键防重复计费。</li><li>复杂度：每 chunk 转发 O(1)，总 O(合成字符数)；背压队列封顶，内存 O(队列上限)。</li></ul><pre><code>client.close -&gt; abort.upstream -&gt; stop synth -&gt; settle(chars)
+if !res.write(chunk): pause upstream reader</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服务与 GPU 性能</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>服务实时 TTS 与服务文本 LLM 是不同的容量问题。为什么？你如何做容量规划？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>服务实时 TTS 与服务文本 LLM 是不同的容量问题。为什么？你如何做容量规划？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>TTS 是实时流容量问题：每个并发流持续占算力，像电路交换；LLM 是批处理，可 continuous batching 摊薄。所以 TTS 按峰值并发流 × 每流 GPU 占比算，而不是按 QPS。</p><ul><li>约束不同：TTS 硬实时（RTF &lt; 1、不能欠载），LLM 可排队与抖动，靠 batching 提吞吐。</li><li>负载单位：并发流数 × 实时倍率；一个长文本会长期占住槽位，突发要按流数预留。</li><li>容量：所需 GPU ≈ 峰值并发流 × 每流 GPU 占比 / 目标利用率，再加长尾（长文本、慢语速）。</li><li>不能靠大 batch：延迟敏感限制批大小，扩容量靠更多副本与就近边缘；降级用低采样率或小模型。</li></ul><pre><code>GPU ≈ 峰值并发流 × 单流 GPU 占比 / 目标利用率
+RTF = 合成耗时 / 音频时长, 需 &lt; 1</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">安全安保与负责任 AI</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>设计声音克隆的安全栈：consent、水印与滥用响应。</h3><div class="q-tags"><span class="iv-tag">安全安保与负责任 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>设计声音克隆的安全栈：consent、水印与滥用响应。</h3><div class="q-tags"><span class="iv-tag">安全安保与负责任 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>声音克隆安全栈分三段：授权（consent）、可追溯（水印/指纹）、滥用响应（检测 + 下架 + 封禁）。关键设计是「没有可验证授权就不给克隆」，水印要抗转码。</p><ul><li>Consent：录音读指定语句验证本人、保存授权记录与用途范围、支持撤回并联动删除模型。</li><li>活体与反诈：防止用公开音频冒名授权；名人/政治人物提高验证等级或直接禁用。</li><li>水印：不可听见音频水印 + 生成指纹 + C2PA 元数据，要抗转码、重采样与裁剪。</li><li>滥用响应：与名人/受害者声纹库比对、阈值告警、限流审核、快速下架；报检出率与误伤率。</li></ul><pre><code>clone allowed iff consent_verified and not_in_denylist
+watermark: robust to transcode / resample</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">多模态语音与音频 AI</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>为一个实时语音 agent 做端到端延迟预算。为什么“首帧音频时间(TTFA)”与 LLM 的“首 token 时间”是不同的问题？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">设计一个实时语音 AI Agent</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>文本归一化才是 TTS 质量在生产中真正死掉的地方。请讲一遍。</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>设计配音流水线：一个英文视频变成西班牙语，说话人不变、时间轴不变。</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>为一个实时语音 agent 做端到端延迟预算。为什么“首帧音频时间(TTFA)”与 LLM 的“首 token 时间”是不同的问题？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>端到端是链式预算：VAD 端点 → ASR → LLM 首 token → TTS 首帧 → 播放缓冲。TTFA 与 TTFT 不同，因为音频要先攒够帧填 jitter buffer，还要过文本前端与声码器。</p><ul><li>链路：端点检测（静默等待常是最大隐藏成本）→ 流式 ASR → LLM 首句 → TTS 首帧 → 网络播放。</li><li>TTFT：token 出现即可展示，粒度是 token，可被后续覆盖，不要求连续供给。</li><li>TTFA：文本前端（TN/分词/韵律）+ 声学 + 声码器产出可播放帧，还要攒 100–300ms 防抖动。</li><li>优化：流式 TTS、LLM 首句短化、模型预热与预连接、边缘节点；TTFT 与 TTFA 分开打点监控。</li></ul><pre><code>E2E = t_vad + t_asr + t_llm_first + t_tts_first + t_network
+TTFA ≈ t_text_frontend + t_acoustic + t_vocoder + jitter_buffer</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">设计一个实时语音 AI Agent</a></p></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>文本归一化才是 TTS 质量在生产中真正死掉的地方。请讲一遍。</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>TN 在生产的死法很具体：数字、日期、金额、缩写、单位、多语言混写、同形异义，规则引擎覆盖不住，纯 LLM 前端又幻觉。做法是规则 + 上下文模型 + 词典混合，并建金标集。</p><ul><li>高频坑：年份/电话/金额/小数/序数/范围（1990s、1-2、3.5）、单位货币、时间、URL、emoji。</li><li>同形异义要上下文：「read」时态、「1984」年份还是数量、中文多音字（行、重、了）。</li><li>混合架构：规则处理格式明确的，上下文模型处理歧义，领域词典（药名、品牌）保读法。</li><li>按 locale 分开做，别用一套正则打天下；验收用 TN 单测 + 人工听测，决策日志留痕。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把电话号码按小数读成「three point five」——场景判断错了，听起来立刻不专业。</p></li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>设计配音流水线：一个英文视频变成西班牙语，说话人不变、时间轴不变。</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>配音流水线五段：转写 → 翻译 → 克隆合成 → 时间对齐 → 混音。难点全在长度与时间轴：译文变长会溢出，克隆要保音色，背景音乐不能被抹掉。</p><ul><li>转写分离：ASR + 说话人分离 + 词级时间戳；重叠语音要单独处理。</li><li>翻译：长度受控的口语化翻译 + 术语表 + 整段上下文，并预测每句目标时长。</li><li>合成：每说话人一个克隆音色，用时长预测或时间拉伸对齐原轴，保留韵律与情绪。</li><li>混音：保留背景音乐与环境声，做人声 ducking；验收看同步偏差、相似度、MOS 与语义保真。</li></ul><pre><code>target_dur = src_dur; TTS 用 duration predictor + 时间拉伸
+mix = vocal + music·(1 - duck(t))</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">应用与前向部署场景</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>一家医院集团靠三个人轮班手动打电话来安排和确认门诊预约。请设计我们会为他们构建什么。</h3><div class="q-tags"><span class="iv-tag">应用与前向部署场景</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>一个呼叫中心想用语音 agent 替换它的 IVR。请主导这次合作。</h3><div class="q-tags"><span class="iv-tag">应用与前向部署场景</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>一家医院集团靠三个人轮班手动打电话来安排和确认门诊预约。请设计我们会为他们构建什么。</h3><div class="q-tags"><span class="iv-tag">应用与前向部署场景</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>这是前向部署题：先摸清真实流程（谁打给谁、确认/改约/取消、no-show 规则），再分层交付——先低风险外呼确认，再做接听与改约，最后才谈全自动。</p><ul><li>发现：跟班 1–2 天、统计通话类型与时长分布，找出真正耗时是「找不到人」还是「改约」。</li><li>分层：短信或语音提醒 + 按键确认 → 外呼确认改约（写排班）→ 接听来电与 FAQ。</li><li>集成：EHR/排班系统读写预约、电话平台媒体流、身份核验用 DOB + 姓名，不索取多余信息。</li><li>兜底合规：识别失败立即转人工、录音告知、HIPAA 最小必要；看接通、确认、no-show 与每预约成本。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">一上来就设计全自动接听 + 改约——误改预约的代价远高于省下的人力。</p></li></ul></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>一个呼叫中心想用语音 agent 替换它的 IVR。请主导这次合作。</h3><div class="q-tags"><span class="iv-tag">应用与前向部署场景</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>主导合作的说法是「先量化再替换」：用通话数据算意图分布与可自动化率，选高命中低风险意图先上，灰度上线并保留转人工。评估看自助解决率（containment）、平均处理时长（AHT）、满意度（CSAT）与误路由。</p><ul><li>范围：先做意图分流与常见问题（查单、改期、营业时间），投诉/退款/紧急直接转人工。</li><li>数据：分析历史录音与转写，算每意图占比与可自动化率，据此定 ROI 而非拍脑袋。</li><li>架构：SIP/媒体流 → 流式 ASR → 对话策略（LLM + 状态机 + 工具调用）→ TTS → 带上下文转人工。</li><li>上线与风险：影子模式、按号码与时段灰度、A/B；口音噪声、录音告知、供应商锁定、计价方式。</li><li>识别失败或置信度低即转人工；监控自助解决率、转人工率、p95 延迟与每通话成本。</li></ul><pre><code>ROI ≈ 自动化通话占比 × 单通话成本节省 - 平台集成成本
+指标: containment, 转人工率, AHT, CSAT</code></pre></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（5）</h2>
+<div class="iv-related"><ul><li><a href="../q/t7q2.html">为实时语音 agent 做延迟预算：VAD、ASR、LLM、TTS、网络。时间花在哪里？</a></li><li><a href="../q/t7q3.html">为语音 agent 设计打断(barge-in)处理。</a></li><li><a href="../q/t7q4.html">级联式 ASR+LLM+TTS 与原生语音到语音：请为双方辩护。</a></li><li><a href="../q/t7q5.html">在没有唯一正确答案的情况下，如何评估 ASR 质量(超越 WER)和 TTS 质量？</a></li><li><a href="../q/t7q7.html">解释流式 TTS 的分块与抖动缓冲(jitter buffer)大小设置。</a></li></ul></div></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -73,8 +100,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

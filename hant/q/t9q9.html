@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>實現一個帶重疊、且絕不切斷語義單元的文字分塊器。 · 編碼與資料結構 · AI 工程面試題庫</title>
+<meta name="description" content="實現一個帶重疊、且絕不切斷語義單元的文字分塊器。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現一個帶重疊、且絕不切斷語義單元的文字分塊器。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現一個帶重疊、且絕不切斷語義單元的文字分塊器。", "acceptedAnswer": {"@type": "Answer", "text": "先按結構邊界（標題、段落、列表、程式碼塊）切，再對超長段落按句子切，最後在塊之間加重疊。關鍵是“邊界優先順序”：語義單元 > 句子 > 字元，絕不從句子/程式碼塊中間切斷。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t9q9.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t9)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t9.html">編碼與資料結構</a></li>
+<li aria-current="page">第 10 / 12 題</li></ol></nav>
+<h1 class="q-title">實現一個帶重疊、且絕不切斷語義單元的文字分塊器。</h1>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t9.html">編碼與資料結構</a><span class="iv-min">出現於 1 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 條原文答案</span></div>
+</header>
+
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t9q9">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單 + 公式</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t9q8.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t9q10.html" rel="next" aria-label="下一題">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>先按結構邊界（標題、段落、列表、程式碼塊）切，再對超長段落按句子切，最後在塊之間加重疊。關鍵是“邊界優先順序”：語義單元 &gt; 句子 &gt; 字元，絕不從句子/程式碼塊中間切斷。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t9q9" data-kind="custom" data-q="t9q9" aria-label="互動演示：實現一個帶重疊、且絕不切斷語義單元的文字分塊器。">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
+</section>
+
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>邊界優先順序</h3><p>切分優先順序是結構單元大於句子大於字元：標題、段落、列表、程式碼塊、表格優先保留完整。寧可在結構邊界留一個小塊，也不要把程式碼塊或表格從中間切開，一旦切斷，檢索到的片段既不可讀也不可引用，模型只能靠猜。塊之間寧可適度重疊，也不要把兩節的內容拼成一塊，語義會互相汙染。</p><h3>遞迴切分</h3><p>先按空行切段，段落超過上限就按句子切，中文按句號、問號、分號、歎號切，句子還超長才硬切字元；分隔符從強到弱依次嘗試。塊大小按 token 計，因為嵌入模型與上下文視窗都按 token 算，按字元算會嚴重低估中文。分隔符列表按文件型別調整，程式碼與表格優先自身邊界，別跟正文共用一套。</p><h3>重疊與後設資料</h3><p>重疊只加在相鄰塊之間，取上一塊尾部若干 token，且不跨越結構邊界；每塊寫入來源、標題路徑、頁碼與更新時間，標題路徑最好也拼進塊文字。否則塊離開文件就失去這是哪一節的上下文，短塊幾乎無法被召回。markdown 標題層級保留下來，檢索後還能重建文件結構。</p><h3>邊界與品質</h3><p>過短的塊，一句話或一個標題，要向上合併到相鄰塊，否則嵌入沒有資訊量；超長無標點文字如日誌、長串數字必須有硬切兜底，不能死迴圈。表格與程式碼塊整體保留，必要時按行切但要保留表頭，否則每行都看不懂。合併後要重新計算 token 數，不能沿用合併前的數字繼續判斷。</p><h3>怎麼驗證</h3><p>塊大小不是拍出來的：用一批真實問題測 recall@k 與答案完整率，掃幾個檔位選最優；同時看塊的 token 分佈，長尾過多說明切分規則有漏洞。上線後監控引用片段答不上問題的比例，它通常指向切分而不是模型能力。還可以看召回結果的分佈，判斷塊是過大導致稀釋，還是過碎導致缺上下文。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單 + 公式<span class="iv-sum-meta">4 條要點</span></summary>
+<div class="iv-answer-body iv-prose"><ul><li>用遞迴切分：分隔符列表從強到弱（\n\n → \n → 。→ 空格）。</li><li>塊大小按 token 計（不是字元），因為嵌入模型有 token 上限。</li><li>重疊只加在相鄰塊之間，且不要跨越結構邊界。</li><li>保留 metadata（來源、標題路徑、頁碼），供引用與過濾。</li></ul><pre><code>def chunk(text, size=500, overlap=50):   # size/overlap 以 token 計
+    out, cur = [], []
+    for p in split_by_structure(text):      # headings, code, tables
+        if cur: out.append(cur); cur = []   # 結構邊界不跨塊重疊
+        for s in split_sentences(p):
+            if ntok(s) &gt; size:              # 超長句必須硬切，不能死迴圈
+                if cur: out.append(cur); cur = []
+                out.extend(hard_split(s, size)); continue
+            if ntok(cur) + ntok(s) &gt; size:
+                out.append(cur)             # 先落盤完整塊
+                cur = tail_tokens(cur, overlap)
+            cur.append(s)
+    if cur: out.append(cur)
+    return out</code></pre></div></details>
+</section>
+</section>
+
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼塊大小按 token 而不是字元？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">嵌入模型與生成視窗都有 token 上限，中英文的字元 token 比差異很大；按字元切會在中文上嚴重超限，英文反而留下大量空餘。</p></div></details></li><li><p class="iv-follow-q"><strong>重疊會不會造成重複召回？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">會，所以檢索後要去重，同文件相鄰塊合併或取更高分那塊；重疊比例也要小，否則 top-k 會被同一段內容佔滿，有效召回數下降。</p></div></details></li><li><p class="iv-follow-q"><strong>標題路徑拼進塊裡有什麼用？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">塊被單獨檢索出來時，標題提供這是哪一節、講什麼的語境，能明顯改善短塊與跨節問題的召回品質。引用時也能定位到具體小節，而不是隻給一個檔名。</p></div></details></li></ol></section>
+
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">按固定字元數硬切，句子、程式碼塊、表格都會被從中間切斷，檢索到的片段不可讀也沒法引用。</p></li><li><p class="iv-wrong-a">以為塊越小召回越準，實際塊太小丟失上下文，答案需要的條件被切到隔壁塊裡，模型只能靠猜。</p></li></ul></div></details></section>
+
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">公司與原文</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/harvey.html">Harvey</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/chunking-strategies-for-rag" target="_blank" rel="noopener">RAG 的分塊策略</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-ref-note">連結指向公開來源，非本站內容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t9.html">編碼與資料結構</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
+
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t9q7.html"><span class="iv-rel-txt">寫一個針對 API 的非同步批處理器，支援併發限制…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t9q11.html"><span class="iv-rel-txt">實現一個最小 agent 迴圈，包含工具分發、錯誤處理和步數預算。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t9q6.html"><span class="iv-rel-txt">實現一個令牌桶限流器，然後讓它分散式化。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t9q5.html"><span class="iv-rel-txt">實現 O(1) get/put 的 LRU 快取，然後加上 TTL。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t9q8.html" rel="prev"><span>← 上一題</span>寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。</a><a class="iv-pager-up" href="../topics/t9.html"><span>↑ 返回主題</span>編碼與資料結構</a><a href="../q/t9q10.html" rel="next"><span>下一題 →</span>在嵌入上實現餘弦相似度檢索，然後解釋為什麼你最終不會直接上線它。</a>
+</nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t9.html">編碼與資料結構</a>
+      <span class="iv-rail-step">10 / 12</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:83%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t9q9">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單 + 公式</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t9q8.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t9q10.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
+</div>
+</aside>
+</div>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

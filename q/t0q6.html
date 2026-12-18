@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Transformer 中的位置编码是什么？… · LLM 内部机制与架构 · AI 工程面试题库</title>
 <meta name="description" content="Transformer 中的位置编码是什么？它是如何演进的(正弦式 → 可学习 → RoPE → ALiBi)？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Transformer 中的位置编码是什么？它是如何演进的(正弦式 → 可学习 → RoPE → ALiBi)？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "Transformer 中的位置编码是什么？它是如何演进的(正弦式 → 可学习 → RoPE → ALiBi)？", "acceptedAnswer": {"@type": "Answer", "text": "位置编码给无序的自注意力注入顺序信息，演进路线是：正弦式固定编码 → 可学习绝对编码 → RoPE 旋转相对编码 → ALiBi 线性偏置。今天主流是 RoPE，因为它是相对的、可外推、实现便宜。"}}]}</script></head>
@@ -19,65 +22,97 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t0q6.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t0)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t0)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t0.html">LLM 内部机制与架构</a></li>
-<li aria-current="page">第 7 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 内部机制与架构 · Question 07</p>
+<li aria-current="page">第 7 / 16 题</li></ol></nav>
 <h1 class="q-title q-long">Transformer 中的位置编码是什么？它是如何演进的(正弦式 → 可学习 → RoPE → ALiBi)？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">0 家公司出现</span>
-<span class="iv-min">2 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 内部机制与架构</a></p>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t0.html">LLM 内部机制与架构</a><span class="iv-min">跨公司通用</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">2 条原文答案</span></div>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t0.html">LLM 内部机制与架构</a></dd></div>
-<div><dt>出现于</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>2 条链接</dd></div>
-</dl>
-<p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目录 ▾</summary><ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t0q6">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">原文与延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已复制" aria-label="复制本页链接" type="button">复制</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t0q5.html" rel="prev" aria-label="上一题">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t0q7.html" rel="next" aria-label="下一题">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">参考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">点此收起可自测口述</span></summary><div class="iv-answer-body"><p>位置编码给无序的自注意力注入顺序信息，演进路线是：正弦式固定编码 → 可学习绝对编码 → RoPE 旋转相对编码 → ALiBi 线性偏置。今天主流是 RoPE，因为它是相对的、可外推、实现便宜。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t0q6" data-kind="custom" data-q="t0q6" aria-label="交互演示：Transformer 中的位置编码是什么?它是如何演进的(正弦式 → 可学习 → RoPE → ALiBi)?">
+
+<h2 class="iv-qviz-head">交互演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>位置编码给无序的自注意力注入顺序信息，演进路线是：正弦式固定编码 → 可学习绝对编码 → RoPE 旋转相对编码 → ALiBi 线性偏置。今天主流是 RoPE，因为它是相对的、可外推、实现便宜。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">详细解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>没有位置就无序</h3><p>自注意力对输入是置换等变的：把 token 顺序打乱，只要同时打乱 key 和 value，输出只发生同样的置换，模型无法区分顺序。位置编码就是把顺序信息注入 q、k 或分数里，让模型能区分“A 在 B 之前”和“B 在 A 之前”，这也是它必须与注意力结构配套设计的原因。</p><h3>绝对编码与相对编码</h3><p>绝对编码把位置当成额外特征加到输入上，模型学到的是“第几个位置”的表示；相对编码直接把距离写进注意力分数，天然更适合长度外推。RoPE 用旋转实现相对性，ALiBi 用线性惩罚实现，前者不增加参数、实现便宜，与 KV cache 兼容，但不兼容线性注意力的核分解，因此成为主流。</p><h3>RoPE 的频率分工</h3><p>RoPE 把每个 head 的维度成对分组，每对是一个不同频率的旋转：低频维度转得慢、负责长距离，高频维度转得快、负责局部顺序。base（θ）决定最低频的周期，调大 base 等于把低频拉长，是长上下文外推最常用的旋钮；YaRN 进一步按频段插值并加温度补偿。频率怎么分配，决定了模型能分辨多远的位置，也决定了外推时哪些维度先崩。</p><h3>外推为什么会崩</h3><p>训练长度之外的旋转角度是模型从未见过的，注意力分数分布随之漂移，模型分不清远处 token 的相对距离，表现为复读、跑题或忽略指令。位置插值把新长度压回训练区间，代价是高频率被压缩、局部顺序分辨率下降；训练时就见长文本是最可靠但也最贵的解法。</p><h3>失败模式</h3><p>工程上最容易犯的是只改 max_position_embeddings 而不配 rope_scaling，配置能加载，但超过训练长度就崩；其次是训练与推理的 base 或 scaling 不一致，位置整体错位。前缀缓存也要注意位置对齐，缓存块必须对应相同的位置偏移，否则复用的 KV 带的是错的位置。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>正弦式（原版 Transformer）：不同频率的 sin/cos，无需训练，但外推差、表达固定。</li><li>可学习绝对编码（BERT/GPT-2）：简单，但超过最大长度就没有对应向量。</li><li>RoPE（LLaMA、Qwen、多数开源模型）：把位置写成旋转矩阵作用在 q、k 上，点积只依赖相对距离。</li><li>ALiBi（BLOOM 等）：直接给注意力分数加 -m·|i-j| 的线性惩罚，零参数、外推好，但被 RoPE + 插值方案后来居上。</li></ul></div></details>
 </section>
+</section>
 
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展开全部追问</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>RoPE 的点积为什么只依赖相对位置？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">旋转矩阵满足 R(m)ᵀR(n)=R(n−m)，q、k 各转自己的位置后，内积里只剩位置差，绝对位置被消掉，这正是它能替代绝对编码的关键。</p></div></details></li><li><p class="iv-follow-q"><strong>ALiBi 为什么外推好？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">它给分数加的是与距离成正比的线性惩罚，不依赖具体的最大长度，超出训练长度时惩罚仍然单调；代价是表达固定，长距离信息被强行压制。</p></div></details></li><li><p class="iv-follow-q"><strong>RoPE 的高频和低频各负责什么？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">高频维度转得快，对相邻位置敏感，负责局部顺序；低频维度转得慢，负责长距离。外推出问题往往是高频维度先进入未见角度，表现为局部顺序先乱。</p></div></details></li></ol></section>
 
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法<span class="iv-label-count">2 条</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常见错误说法清单<span class="iv-sum-meta">2 条误区</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">位置编码必须可学习，固定正弦编码已被完全淘汰，RoPE 本身也是有参数的位置编码。</p></li><li><p class="iv-wrong-a">RoPE 是把位置向量加到 embedding 上，和绝对位置编码在本质上是同一类。</p></li></ul></div></details></section>
 
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">原文与延伸</h2>
 
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.substack.com/p/positional-embeddings-in-llms" target="_blank" rel="noopener">LLM 中的位置嵌入</a><span class="iv-src">Substack</span></li><li><a href="https://outcomeschool.com/blog/math-behind-rope-rotary-position-embedding" target="_blank" rel="noopener">RoPE(旋转位置编码)背后的数学</a><span class="iv-src">Outcome School</span></li></ul>
-<p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
+<p class="iv-ref-note">链接指向公开来源，非本站内容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t0.html">LLM 内部机制与架构</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q3.html">什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？</a></li><li><a href="../q/t0q4.html">解释 FlashAttention。它并没有减少 FLOPs，为什么…</a></li><li><a href="../q/t0q5.html">字节对编码(Byte Pair Encoding)…</a></li><li><a href="../q/t0q7.html">解释 RoPE，以及位置插值 / YaRN 如何把上下文扩展到训练长…</a></li><li><a href="../q/t0q8.html">Chinchilla 缩放定律讲了什么？它与早期关于缩放的直觉有何不…</a></li><li><a href="../q/t0q9.html">什么是混合专家(mixture-of-experts)…</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
-<a href="../q/t0q5.html" rel="prev"><span>上一题</span>字节对编码(Byte Pair Encoding)…</a>
-<a class="iv-pager-up" href="../topics/t0.html"><span>主题</span>LLM 内部机制与架构</a>
-<a href="../q/t0q7.html" rel="next"><span>下一题</span>解释 RoPE，以及位置插值 / YaRN 如何把上下文扩展到训练长…</a>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q4.html"><span class="iv-rel-txt">解释 FlashAttention。它并没有减少 FLOPs，为什么…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q8.html"><span class="iv-rel-txt">Chinchilla 缩放定律讲了什么？它与早期关于缩放的直觉有何不…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q3.html"><span class="iv-rel-txt">什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q9.html"><span class="iv-rel-txt">什么是混合专家(mixture-of-experts)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
+<a href="../q/t0q5.html" rel="prev"><span>← 上一题</span>字节对编码(Byte Pair Encoding)…</a><a class="iv-pager-up" href="../topics/t0.html"><span>↑ 返回主题</span>LLM 内部机制与架构</a><a href="../q/t0q7.html" rel="next"><span>下一题 →</span>解释 RoPE，以及位置插值 / YaRN 如何把上下文扩展到训练长…</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t0.html">LLM 内部机制与架构</a>
+      <span class="iv-rail-step">7 / 16</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:44%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t0q6">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">原文与延伸</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展开全部答案（快捷键 Alt+E ）">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自测（快捷键 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t0q5.html" rel="prev" title="上一题（快捷键 Alt+[ ）">← 上一题</a><a href="../q/t0q7.html" rel="next" title="下一题（快捷键 Alt+] ）">下一题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -88,8 +123,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

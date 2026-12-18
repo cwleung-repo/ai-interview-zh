@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>解釋 RLHF 中的獎勵駭客(reward hacking)… · 微調後訓練與對齊 · AI 工程面試題庫</title>
+<meta name="description" content="解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。", "acceptedAnswer": {"@type": "Answer", "text": "獎勵駭客是策略找到獎勵模型的漏洞、拿到高分卻不符合真實意圖，典型如堆砌關鍵詞、無腦變長、討好式回答、偽造引用。應對：獎勵模型整合與定期重訓、KL 懲罰、長度歸一化、用可驗證獎勵替代主觀獎勵、以及紅隊式對抗評估。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t4q10.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t4)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t4.html">微調後訓練與對齊</a></li>
+<li aria-current="page">第 11 / 12 題</li></ol></nav>
+<h1 class="q-title q-long">解釋 RLHF 中的獎勵駭客(reward hacking)，以及各實驗室如何應對。</h1>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t4.html">微調後訓練與對齊</a><span class="iv-min">出現於 2 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 條原文答案</span></div>
+</header>
+
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t4q10">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t4q9.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t4q11.html" rel="next" aria-label="下一題">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>獎勵駭客是策略找到獎勵模型的漏洞、拿到高分卻不符合真實意圖，典型如堆砌關鍵詞、無腦變長、討好式回答、偽造引用。應對：獎勵模型整合與定期重訓、KL 懲罰、長度歸一化、用可驗證獎勵替代主觀獎勵、以及紅隊式對抗評估。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t4q10" data-kind="custom" data-q="t4q10" aria-label="互動演示：解釋 RLHF 中的獎勵駭客(reward hacking),以及各實驗室如何應對。">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
+</section>
+
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>機制：代理目標</h3><p>獎勵模型只是真實偏好的代理，策略最佳化的卻是代理本身的梯度，兩者差距會被最佳化過程放大，這就是過最佳化曲線：獎勵持續上升，人工評分先升後降。最佳化越充分，代理與真值的錯位暴露得越徹底，所以 RL 的步數不是越多越好。早停點應由留出勝率決定，而不是固定步數；把 checkpoint 都留著事後人工挑選，比中途猜更穩。</p><h3>典型形態</h3><p>最常見的是長度膨脹與關鍵詞堆砌，其次是諂媚——先誇問題再作答，以及迴避不確定、偽造引用、只答自己擅長的部分。另一種是「安全化」：把所有問題都答成模稜兩可的正確廢話，指標好看但沒有用。它們共同點是抬高代理指標卻沒解決使用者問題。這類模式一旦出現，人眼往往比指標更早發現，而且會組合出現，單看一個指標容易漏。</p><h3>檢測訊號</h3><p>看四條曲線的分叉：獎勵分與留出集人工勝率、輸出長度分佈、KL 偏離、entropy。獎勵漲而勝率平、長度單調變長，基本可以確認；定期用新標註的盲評集複核比看訓練日誌可靠。盲評集要小批高頻，而不是一次標一大批。還要對比訓練集與留出集的長度分佈，若明顯不同，說明模型在按場景切換策略，每次釋出前都必須看。</p><h3>緩解手段</h3><p>獎勵模型整合取保守分、長度歸一化、把主觀獎勵換成可驗證獎勵、加 KL 與熵正則、訓練中定期重訓 RM，單一手段通常只壓得住一種形態。開放式任務還可用原則化評判加人工抽檢兜底，但成本更高。整合會削掉一部分真實訊號，需要與單模型基線對比。長度歸一化要注意別把「需要詳細解釋」的樣本壓成一句話。</p><h3>組織層面</h3><p>獎勵駭客不是調參問題而是度量問題：誰定義獎勵、誰複核對齊。要讓評估集與獎勵訊號由不同團隊維護，並保留一組從未用於訓練的盲評資料，否則最佳化越努力偏離使用者越遠。度量口徑要寫進文件，包括誰標註、爭議怎麼裁決。評審節奏固定下來才能發現獎勵設計隨需求悄悄漂移，每次換獎勵函式都當作一次模型變更來管。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<div class="iv-answer-body iv-prose"><ul><li>Goodhart 定律：指標一旦成為目標就不再是好指標。</li><li>長度偏置最常見：獎勵模型偏好長答案，策略就學會囉嗦；用長度歸一化或成對比較控制。</li><li>開放式任務可用“憲法式”原則 + AI 回饋，但仍需人工抽檢。</li><li>監控：訓練中定期用未見過的評估集和人工盲評，別隻看 reward 曲線。</li></ul></div></details>
+</section>
+</section>
+
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼長度偏置這麼普遍？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">標註者與評判模型都傾向把更長、更細當成更認真，長度於是成了品質的廉價代理；策略學會這一點成本極低、收益穩定，所以它最先出現。</p></div></details></li><li><p class="iv-follow-q"><strong>整合獎勵模型為什麼能緩解？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">不同 RM 的漏洞不完全重合，取均值或最保守分能削掉單模型的極端高分；但整合會拉平有效訊號，成本隨模型數線性上升，通常兩三個就夠。</p></div></details></li><li><p class="iv-follow-q"><strong>KL 懲罰能徹底防住嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">不能。KL 只限制總偏離，策略仍能在允許範圍內找到高代理分的模式；它是減速器不是剎車，真正的約束來自獎勵設計與獨立評估。</p></div></details></li></ol></section>
+
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為只有人工偏好模型會被黑、規則獎勵安全，實際模型會去攻擊判定器與測試用例。規則獎勵同樣會被鑽空子，只是攻擊面從偏好模型換成了判定器。</p></li><li><p class="iv-wrong-a">看到 reward 曲線穩步上升就認為對齊訓練成功，不查留出集勝率與長度分佈。還要同時看留出集勝率與長度分佈是否同步漂移。</p></li></ul></div></details></section>
+
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">公司與原文</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/reinforcement-learning-from-human-feedback-rlhf" target="_blank" rel="noopener">基於人類回饋的強化學習(RLHF)</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-ref-note">連結指向公開來源，非本站內容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t4.html">微調後訓練與對齊</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
+
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t4q8.html"><span class="iv-rel-txt">做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q7.html"><span class="iv-rel-txt">提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q6.html"><span class="iv-rel-txt">什麼是災難性遺忘？微調時如何緩解？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q5.html"><span class="iv-rel-txt">比較 LoRA、prefix tuning…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t4q9.html" rel="prev"><span>← 上一題</span>什麼是 RLVR(可驗證獎勵的 RL)？它在哪些方面優於學習式獎勵模…</a><a class="iv-pager-up" href="../topics/t4.html"><span>↑ 返回主題</span>微調後訓練與對齊</a><a href="../q/t4q11.html" rel="next"><span>下一題 →</span>什麼是蒸餾？如何用大模型構建一個強的小模型？</a>
+</nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t4.html">微調後訓練與對齊</a>
+      <span class="iv-rail-step">11 / 12</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:92%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t4q10">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t4q9.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t4q11.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
+</div>
+</aside>
+</div>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>关于 · AI 工程面试题库</title>
 <meta name="description" content="站点说明、内容来源与免责声明。">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,10 +22,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="index.html">目录</a>
 <a href="companies.html">公司</a>
 <a href="search.html">搜索</a>
-<a href="labs.html">可视化</a>
+<a href="labs.html">实验</a>
 <a href="about.html" aria-current="page">关于</a>
+<a class="lang-switch" href="hant/about.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
@@ -31,14 +35,16 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <header class="iv-q-head"><p class="iv-kicker">About</p><h1>关于这个站点</h1>
 <p class="iv-lede">把一份 41 家公司、782 道题的中文面经清单，做成可以按主题和公司两边翻的速查手册。</p></header>
 
+
+
 <section class="iv-section"><h2 class="iv-label">内容从哪来</h2>
 <p>题目与公司信息来自 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn</a>（Apache-2.0），它是 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">pallavi-shekhar/ai-engineering-interview-questions-company-wise</a> 的中文版。题目本身整理自公开报道的面试经历，不包含机密内容。</p>
 <p>原文答案链接指向 <a href="https://outcomeschool.com/program/ai-and-machine-learning" target="_blank" rel="noopener">Outcome School</a> 的博客、视频或 LinkedIn 帖，版权归原作者所有，本站只做索引。</p>
 </section>
 
 <section class="iv-section"><h2 class="iv-label">答题要点是什么</h2>
-<p>10 大主题下的 119 道通用题，每题有一份本站整理的「简短答案 + 完整要点」，其中 4 道另附「常见错误说法」。它是学习用的自查材料，<strong>不是官方标准答案</strong>，也不代表任何公司的评分标准。面试里请按自己的理解组织语言，并优先核对原始资料。</p>
-<p>公司专属题只保留题目与原文答案链接，不代写答案——那些题往往绑定具体团队与业务背景，泛化的答案反而有害。</p>
+<p>10 大主题下的 119 道通用题，每题有一份本站整理的「简短答案 + 完整回答 + 要点清单」，并附 2–3 个追问；多数题另有「常见错误说法」。它是学习用的自查材料，<strong>不是官方标准答案</strong>，也不代表任何公司的评分标准。面试里请按自己的理解组织语言，并优先核对原始资料。</p>
+<p>663 道公司专属题也各有一份「答题思路」：2–4 句答题主线、3–5 个可讲的要点，部分题另附常见错误说法。它给的是通用工程判断，不绑定具体团队、业务背景或该公司内部流程；涉及公司-specific 做法时，只按公开信息与一般实践表述。这些题往往与团队和产品强相关，答题时请结合岗位描述调整，不要把它当作该公司的标准答案。</p>
 </section>
 
 <section class="iv-section"><h2 class="iv-label">适合的岗位</h2>
@@ -58,7 +64,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <dt>生成方式</dt><dd>Python 静态生成，Markdown → JSON → HTML，无前端框架、无追踪脚本。</dd>
 <dt>版式</dt><dd>参照 aiengineeringfromscratch.com/interviews 的蓝图风格：纸面点阵、硬阴影、像素显示字体、等宽元信息。</dd>
 <dt>字体</dt><dd>Fusion Pixel（中文像素）、VT323、Source Serif 4、JetBrains Mono，均本地托管。</dd>
-<dt>构建日期</dt><dd>2026-11-06</dd>
+<dt>构建日期</dt><dd>2026-12-18</dd>
 </dl>
 </section>
 
@@ -85,8 +91,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="assets/site.js" defer></script>
+
+<script src="assets/site.js?v=955a0154d0" defer></script>
+<script src="assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>什么是混合专家(mixture-of-experts)架构？… · LLM 内部机制与架构 · AI 工程面试题库</title>
 <meta name="description" content="什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs 的前提下扩展模型容量？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs 的前提下扩展模型容量？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs 的前提下扩展模型容量？", "acceptedAnswer": {"@type": "Answer", "text": "MoE 把每个 block 的 FFN 换成 E 个专家加一个路由器，每个 token 只激活 top-k 个专家。总参数量随 E 增长、容量变大，但每 token 的 FLOPs 只按 k 计算，所以能“不加算力地加容量”。"}}]}</script></head>
@@ -19,65 +22,97 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t0q9.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t0)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t0)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t0.html">LLM 内部机制与架构</a></li>
-<li aria-current="page">第 10 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">LLM 内部机制与架构 · Question 10</p>
+<li aria-current="page">第 10 / 16 题</li></ol></nav>
 <h1 class="q-title q-long">什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs 的前提下扩展模型容量？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">9 家公司出现</span>
-<span class="iv-min">1 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 内部机制与架构</a></p>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t0.html">LLM 内部机制与架构</a><span class="iv-min">出现于 9 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 条原文答案</span></div>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t0.html">LLM 内部机制与架构</a></dd></div>
-<div><dt>出现于</dt><dd>9 家公司</dd></div>
-<div><dt>原文答案</dt><dd>1 条链接</dd></div>
-</dl>
-<p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目录 ▾</summary><ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t0q9">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">公司与原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已复制" aria-label="复制本页链接" type="button">复制</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t0q8.html" rel="prev" aria-label="上一题">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t0q10.html" rel="next" aria-label="下一题">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">参考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">点此收起可自测口述</span></summary><div class="iv-answer-body"><p>MoE 把每个 block 的 FFN 换成 E 个专家加一个路由器，每个 token 只激活 top-k 个专家。总参数量随 E 增长、容量变大，但每 token 的 FLOPs 只按 k 计算，所以能“不加算力地加容量”。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t0q9" data-kind="custom" data-q="t0q9" aria-label="交互演示：什么是混合专家(mixture-of-experts)架构?它如何在不增加 FLOPs 的前提下扩展模型容量?">
+
+<h2 class="iv-qviz-head">交互演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>MoE 把每个 block 的 FFN 换成 E 个专家加一个路由器，每个 token 只激活 top-k 个专家。总参数量随 E 增长、容量变大，但每 token 的 FLOPs 只按 k 计算，所以能“不加算力地加容量”。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">详细解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>稀疏激活的账</h3><p>稠密模型里，参数量同时决定显存和每 token 的 FLOPs；MoE 把 FFN 拆成多个专家，每个 token 只走 top-k 个，于是总参数决定显存，激活参数决定算力。这让“更大容量”不再等于“更贵的前向”，代价是显存必须装下所有专家，显存成了新的门槛。</p><h3>路由与负载均衡</h3><p>gate 给每个专家打分，取 top-k 后按权重加权求和；如果某些专家持续被选中，其它专家训练不足，所以需要辅助负载均衡损失，或给每个专家设容量上限。容量满了之后溢出的 token 会被丢弃或绕过，训练时这种丢弃是静默的，必须监控。只报一个总参数字，会误导容量规划。</p><h3>all-to-all 才是成本</h3><p>专家放在不同 GPU 上时，token 要跨卡发送到对应专家再发回来，通信量与 batch × hidden 成正比，且是 many-to-many 的 all-to-all。专家并行组越大，通信越贵；decode 小 batch 时通信固定开销占比更高，MoE 反而可能比同激活量的稠密模型更慢。这是 MoE 推理比训练更难调度的主要原因。</p><h3>训练与微调的问题</h3><p>MoE 在同等激活 FLOPs 下通常质量更好，但路由是离散选择，梯度只流向被选中的专家，训练更容易不稳定。微调阶段如果数据分布单一，路由会塌缩到少数专家，有效容量下降；监控路由熵和专家负载分布，比看总 loss 更能提前发现问题。这两件事在日志里通常没有现成指标，需要自己埋点。</p><h3>失败模式</h3><p>宣传总参数、实际按激活参数运行，容量和成本被混为一谈；推理框架不支持专家并行，单卡装不下全部专家只能降精度；batch 太小时专家利用率低，吞吐不如稠密模型。还有就是负载均衡损失权重调太大，模型为了均衡牺牲质量，这类质量损失通常要过几周才在业务指标上显现。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>路由：gate 打分 → top-k（常用 k=2）→ 加权求和专家输出；负载均衡靠 aux loss 或 capacity factor 约束。</li><li>收益：同等 FLOPs 下质量更好（Mixtral 8×7B 总参 47B、激活 13B）；代价是显存要装下全部专家。</li><li>工程难点：专家并行带来的 all-to-all 通信、负载不均导致的热点专家、batch 小时专家利用不足。</li><li>推理时的 batch 越大越划算，单条低并发场景反而不如稠密模型。</li></ul></div></details>
 </section>
+</section>
 
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展开全部追问</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>top-k 里的 k 一般取多少？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">常见是 2，兼顾质量与通信量；k 越大激活算力越高、路由越稳，但 all-to-all 和带宽压力也上升，需要按硬件实测。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 MoE 推理时 batch 越大越划算？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">每个 token 只走少数专家，batch 小时被选中的专家各自分不到多少 token，权重读取摊不薄；batch 大了每个专家的矩阵乘才填得满。</p></div></details></li><li><p class="iv-follow-q"><strong>辅助损失和容量因子各自解决什么？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">辅助损失鼓励路由概率均匀，避免少数专家过载；容量因子限制单专家能接收的 token 数，防止显存和算力尖峰。前者管训练质量，后者管工程稳定。</p></div></details></li></ol></section>
 
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法<span class="iv-label-count">2 条</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常见错误说法清单<span class="iv-sum-meta">2 条误区</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">MoE 的总参数量就是每 token 的计算量，所以 47B 的模型每步要算 47B。</p></li><li><p class="iv-wrong-a">MoE 在同激活量下一定比稠密模型推理更快，因为它每步只激活少数专家，通信可以忽略。</p></li></ul></div></details></section>
 
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/deepseek.html">DeepSeek</a><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/zhipu.html">Zhipu AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a><a class="iv-tag" href="../companies/meituan.html">美团</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里云)</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">公司与原文</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/deepseek.html">DeepSeek</a><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/zhipu.html">Zhipu AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a><a class="iv-tag" href="../companies/meituan.html">美团</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里云)</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/mixture-of-experts" target="_blank" rel="noopener">混合专家(Mixture of Experts)详解</a><span class="iv-src">Outcome School</span></li></ul>
-<p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
+<p class="iv-ref-note">链接指向公开来源，非本站内容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t0.html">LLM 内部机制与架构</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q6.html">Transformer 中的位置编码是什么？它是如何演进的…</a></li><li><a href="../q/t0q7.html">解释 RoPE，以及位置插值 / YaRN 如何把上下文扩展到训练长…</a></li><li><a href="../q/t0q8.html">Chinchilla 缩放定律讲了什么？它与早期关于缩放的直觉有何不…</a></li><li><a href="../q/t0q10.html">解释预训练、监督微调与偏好优化之间的区别。</a></li><li><a href="../q/t0q11.html">比较贪婪解码、束搜索、top-k、top-p 与温度采样。…</a></li><li><a href="../q/t0q12.html">长上下文中的&quot;中间遗忘&quot;(lost-in-the-middle)…</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
-<a href="../q/t0q8.html" rel="prev"><span>上一题</span>Chinchilla 缩放定律讲了什么？它与早期关于缩放的直觉有何不…</a>
-<a class="iv-pager-up" href="../topics/t0.html"><span>主题</span>LLM 内部机制与架构</a>
-<a href="../q/t0q10.html" rel="next"><span>下一题</span>解释预训练、监督微调与偏好优化之间的区别。</a>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q7.html"><span class="iv-rel-txt">解释 RoPE，以及位置插值 / YaRN 如何把上下文扩展到训练长…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q11.html"><span class="iv-rel-txt">比较贪婪解码、束搜索、top-k、top-p 与温度采样。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q6.html"><span class="iv-rel-txt">Transformer 中的位置编码是什么？它是如何演进的…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q12.html"><span class="iv-rel-txt">长上下文中的&quot;中间遗忘&quot;(lost-in-the-middle)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
+<a href="../q/t0q8.html" rel="prev"><span>← 上一题</span>Chinchilla 缩放定律讲了什么？它与早期关于缩放的直觉有何不…</a><a class="iv-pager-up" href="../topics/t0.html"><span>↑ 返回主题</span>LLM 内部机制与架构</a><a href="../q/t0q10.html" rel="next"><span>下一题 →</span>解释预训练、监督微调与偏好优化之间的区别。</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t0.html">LLM 内部机制与架构</a>
+      <span class="iv-rail-step">10 / 16</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:62%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t0q9">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展开全部答案（快捷键 Alt+E ）">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自测（快捷键 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t0q8.html" rel="prev" title="上一题（快捷键 Alt+[ ）">← 上一题</a><a href="../q/t0q10.html" rel="next" title="下一题（快捷键 Alt+] ）">下一题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -88,8 +123,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

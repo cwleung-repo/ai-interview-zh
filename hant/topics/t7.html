@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>多模態語音與音訊 AI · 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="多模態語音與音訊 AI：視覺 token、即時語音延遲預算、打斷、說話人分離。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../topics/t7.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-category" style="--group:var(--t7)">
+<header class="iv-q-head iv-card-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li aria-current="page">主題</li></ol></nav>
+<p class="iv-kicker">主題</p>
+<h1>多模態語音與音訊 AI</h1>
+<p class="iv-meta"><span class="iv-kind">10 道題</span><span class="iv-min">5 道附原文答案</span><span class="iv-min">10 道有本站要點</span></p>
+</header>
+<p class="iv-lede" style="margin-bottom:26px">視覺 token、即時語音延遲預算、打斷、說話人分離。</p>
+<div class="iv-controls iv-controls-slim">
+<div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
+<div class="iv-toolbar">
+<button class="btn" id="expandAll" type="button">全部展開</button>
+<button class="btn" id="collapseAll" type="button">全部收起</button>
+<span class="iv-count" id="filterCount" role="status" aria-live="polite">10 / 10 道</span>
+</div>
+<p id="filterEmpty" class="iv-empty" hidden>沒有匹配的題目，換個關鍵詞試試。</p>
+</div>
+<h2 class="iv-label">題目</h2>
+<ol class="q-list"><li class="q-item" data-filter-item data-search="視覺語言模型如何把影像送進 LLM:投影器、交叉注意力,還是原生 token?" data-cat="t7">
+<span class="q-num">01</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t7q0.html">視覺語言模型如何把影像送進 LLM：投影器、交叉注意力，還是原生 token？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>主流做法是“投影器 + 原生 token”：用視覺編碼器（ViT/SigLIP）出 patch 特徵，經 MLP/Resampler 投影到 LLM 的詞嵌入空間，作為一段視覺 token 拼進序列。交叉注意力的變體（Flamingo）成本更低但生態少；原生 token 方案（LLaVA、Qwen-VL）訓練簡單、效果最好。</p><ul><li>投影器：2 層 MLP 最常見；Q-Former/Resampler 把變長 patch 壓成固定數量 query，省 token。</li><li>解析度決定 OCR 與小字能力：切圖（tiling）+ 位置編碼插值是常見手段。</li><li>訓練通常分階段：先凍結 LLM 對齊投影器，再聯合微調。</li><li>token 成本：一張圖可能佔幾百到幾千 token，直接影響延遲與價格。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/multimodal-ai" target="_blank" rel="noopener">多模態 AI</a> · <a href="https://outcomeschool.com/blog/decoding-vision-transformer-vit" target="_blank" rel="noopener">解讀視覺 Transformer(ViT)</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為換更大的視覺編碼器就能解決 OCR 差，忽略解析度、切圖策略與位置編碼才是主因。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="從影像到影片,會有什麼變化?" data-cat="t7">
+<span class="q-num">02</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t7q1.html">從影像到影片，會有什麼變化？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></div>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>影片多了時間維：幀取樣策略（均勻/關鍵幀/場景切分）、時序位置編碼、以及 token 爆炸。常見做法是每幀獨立編碼後加時間嵌入，或用時空注意力/3D patch；幀數、解析度和上下文長度三者互相擠壓。</p><ul><li>關鍵權衡：幀率 ↑ 時序理解 ↑ 但 token 線性增長；長影片要做層次化摘要或檢索。</li><li>音訊軌是重要訊號（說話人、事件），純視覺會漏掉一半資訊。</li><li>評估要看時序因果（先後順序）而不只是單幀描述。</li><li>工程：抽幀 + 縮圖 + 關鍵片段檢索，比整段塞進上下文更實用。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為影片理解就是把更多幀塞進上下文，忽略取樣策略、時序位置編碼與音訊軌，只做均勻取樣。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="為即時語音 agent 做延遲預算:VAD、ASR、LLM、TTS、網路。時間花在哪裡?" data-cat="t7">
+<span class="q-num">03</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t7q2.html">為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS、網路。時間花在哪裡？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>即時語音的延遲預算通常按端到端 800 ms–1.2 s 設計：VAD 100–200 ms、ASR 150–300 ms（流式部分結果）、LLM 首 token 200–400 ms、TTS 首包 100–200 ms、網路往返 50–150 ms。時間主要花在 LLM 首 token 和 TTS 首包上，所以要做流式與預合成。</p><ul><li>ASR 用流式部分結果可以提前觸發 LLM，但會增加誤觸發，需要用穩定度閾值。</li><li>TTS 首包延遲比總時長更影響體感；按句切分流式合成。</li><li>LLM 側用短系統提示、限制輸出長度、快取常用回覆模板。</li><li>要留抖動緩衝，否則網路抖動會造成斷音。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">設計一個即時語音 AI Agent</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只最佳化平均延遲，忽略 p95 與抖動緩衝，線上仍會頻繁卡頓，體感比平均數字差得多。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="為語音 agent 設計打斷(barge-in)處理。" data-cat="t7">
+<span class="q-num">04</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t7q3.html">為語音 agent 設計打斷(barge-in)處理。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>打斷處理 = 檢測 + 停止 + 理解 + 續接：VAD 檢測使用者開口後立即停止 TTS 播放並取消未完成的合成，把已播放的部分轉寫進上下文，讓 LLM 知道被打斷的位置，再基於新輸入重新規劃。要避免誤打斷（咳嗽、背景音）和“搶話”失敗。</p><ul><li>狀態機：listening → thinking → speaking → interrupted → listening。</li><li>取消要貫穿整條鏈路：LLM 生成、TTS 合成、音訊播放緩衝。</li><li>回聲消除（AEC）必須做好，否則 agent 會聽到自己的聲音。</li><li>打斷後的上下文要標註“使用者在第 N 句打斷”，否則模型會重複已說內容。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">設計一個即時語音 AI Agent</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只在播放層停止音訊，不同時取消 TTS 合成與 LLM 生成，舊內容仍會漏出來。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="級聯式 ASR+LLM+TTS 與原生語音到語音:請為雙方辯護。" data-cat="t7">
+<span class="q-num">05</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t7q4.html">級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>級聯式（ASR→LLM→TTS）可控、可觀測、可替換元件，文字中間態便於稽核與記憶，但延遲疊加、會丟掉語氣與副語言資訊；原生語音到語音（SpeechLLM）保留韻律、情感、重疊說話，延遲更低，但訓練資料稀缺、可控性差、難以插入工具與安全過濾。</p><ul><li>級聯式適合企業場景：需要轉寫、合規審計、工具呼叫、文字檢索。</li><li>原生 S2S 適合陪伴、情感互動、低延遲對話，但錯誤難定位。</li><li>混合：原生模型出語義 token，再走文字側的工具與安全層。</li><li>成本：原生音訊 token 通常比文字 token 貴得多。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">設計一個即時語音 AI Agent</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為原生語音到語音一定優於級聯，忽略可審計性、工具呼叫、錯誤定位與音訊 token 成本。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="在沒有唯一正確答案的情況下,如何評估 ASR 品質(超越 WER)和 TTS 品質?" data-cat="t7">
+<span class="q-num">06</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t7q5.html">在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)和 TTS 品質？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a></div>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>ASR 除了 WER 還要看：實體/數字/專有名詞準確率、標點與分段、時間戳對齊、延遲、以及下游任務成功率；TTS 要看自然度（MOS/CMOS）、可懂度（反向 ASR 的 WER）、韻律與情感、說話人相似度、以及流式首包延遲。沒有唯一答案時用成對比較 + 人工評分校準自動指標。</p><ul><li>WER 會被正常化規則操縱（去標點、數字轉寫），報告時要說明預處理。</li><li>領域詞表：醫療/法律術語錯誤代價遠高於普通詞，要單獨統計。</li><li>TTS 自動指標（UTMOS、SECS）與人工 MOS 相關性有限，關鍵決策要人工。</li><li>端到端：用“語音進、語音出”的任務成功率評估，而不是分段指標。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只看 WER 平均值就判斷 ASR 好壞，既不區分實體錯誤，也不按口音與語言對切片。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音?" data-cat="t7">
+<span class="q-num">07</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t7q6.html">在生產 ASR 系統中如何處理語碼轉換(code-switching)和口音？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/abridge.html">Abridge</a></div>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>語碼轉換和口音的主要問題是訓練資料覆蓋不足與發音詞典缺失。做法：混合語言語料 + 語言邊界標註、用多語言模型共享子詞、為口音做資料增強與微調、在解碼時允許雙語詞表，並針對口音做分層評估而不是隻看平均 WER。</p><ul><li>語碼轉換常發生在實體、數字、專業詞上，要保證這些詞不被強行翻譯或切碎。</li><li>口音：重取樣、速度擾動、以及真實口音資料（合成資料無法替代）。</li><li>評估按口音/語言對分桶，避免平均值掩蓋某群體嚴重退化。</li><li>產品側兜底：允許使用者確認/編輯轉寫結果。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把口音識別差歸因於使用者發音不清，而不檢查資料覆蓋、發音詞典與解碼約束，問題就一直修不好。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="解釋流式 TTS 的分塊與抖動緩衝(jitter buffer)大小設定。" data-cat="t7">
+<span class="q-num">08</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t7q7.html">解釋流式 TTS 的分塊與抖動緩衝(jitter buffer)大小設定。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a></div>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>流式 TTS 按句或按語義單元切塊合成，塊太小會導致韻律斷裂、塊太大增加首包延遲；抖動緩衝要覆蓋網路抖動與解碼抖動，通常 100–300 ms，可自適應調整。目標是最小化首包延遲的同時不產生斷音。</p><ul><li>切塊邊界優先放在標點/句末，避免在詞中間切。</li><li>緩衝策略：固定緩衝簡單但延遲高；自適應緩衝按到達時間方差調整。</li><li>首包優先：先合成短開場白，後續句子並行合成。</li><li>監控：underrun（緩衝耗盡）次數與首包延遲的分佈。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">為了壓低首包延遲把文字切得很碎，結果韻律斷裂、重音錯位，使用者聽到第一句就出戲，後面再自然也救不回來。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="設計一個說話人分離(diarisation)系統,並解釋如何歸屬角色,而不只是聚類。" data-cat="t7">
+<span class="q-num">09</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t7q8.html">設計一個說話人分離(diarisation)系統，並解釋如何歸屬角色，而不只是聚類。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/abridge.html">Abridge</a></div>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>說話人分離是“誰在什麼時候說話”：先做 VAD 分段，再提取說話人嵌入聚類，得到 diarization 結果；角色歸屬則要把聚類 id 對映到具體角色（醫生/患者），靠自我介紹、聲紋庫、對話結構（誰提問）和業務後設資料，而不是隻靠聚類。</p><ul><li>經典流水線：VAD → 分段 → 嵌入（ECAPA/x-vector）→ 聚類（譜聚類/AGR）→ 重分段。</li><li>端到端模型（pyannote、EEND）在重疊語音上更好。</li><li>角色歸屬可用規則 + LLM：誰先說、誰提問、稱呼、以及會議參與者列表。</li><li>評估用 DER（diarization error rate），角色歸屬要單獨算準確率。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把說話人分離的聚類編號直接當角色標籤輸出，既不做對映也不做置信度校驗，角色錯誤無人兜底。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="如何在一個索引中對影像、影片和文字構建多模態檢索?" data-cat="t7">
+<span class="q-num">10</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t7q9.html">如何在一個索引中對影像、影片和文字構建多模態檢索？</a></h3>
+<div class="q-tags"><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>多模態檢索有兩種路線：共享嵌入空間（CLIP 類）把圖/影片幀/文字對映到同一向量空間，支援跨模態查詢；或者為每種模態建獨立索引 + 統一的結果融合層。影片要抽幀/切片並保留時間戳，檢索結果回到具體片段。</p><ul><li>文字查圖用 CLIP；圖查圖用視覺嵌入；影片用幀級 + 片段級兩層索引。</li><li>混合檢索：BM25（OCR 文字、字幕）+ 向量 + 後設資料過濾。</li><li>結果要能定位：影片時間碼、影像區域（bbox）、PDF 頁碼。</li><li>評估用跨模態 recall@k，並單獨看罕見實體。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-do-image-embeddings-work" target="_blank" rel="noopener">影像嵌入是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只用 CLIP 向量檢索圖片與影片，遇到型號、錯誤碼這類精確詞就查不到，也不做 OCR 索引。</p></li></ul></div></details>
+</div></li></ol>
+</article>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

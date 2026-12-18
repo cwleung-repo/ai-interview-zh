@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Google DeepMind 面试题 · AI 工程面试题库</title>
 <meta name="description" content="Google DeepMind 的 AI 工程面试题：22 道，覆盖 6 个板块。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,64 +22,109 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/google-deepmind.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Google DeepMind</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">前沿 AI 实验室</p>
 <h1 class="q-long">Google DeepMind and Google AI</h1>
-<p class="iv-meta"><span class="iv-kind">22 道专属题</span><span class="iv-min">6 个板块</span><span class="iv-min">6 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">22 道专属题</span><span class="iv-min">6 个板块</span><span class="iv-min">22 道有答题思路</span><span class="iv-min">6 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>研究工程师、研究科学家、机器学习工程师、软件工程师(ML)、前向部署工程师、应用 AI 工程师(Google Cloud / Vertex AI)、数据科学家。</p></div>
 <div class="note"><h2>公开报道的面试流程</h2><p>招聘官初筛 → 技术电话面(编码，有时含 ML 基础)→ onsite：两轮编码、一轮 ML 领域/广度、一轮 ML 系统设计，以及 Googleyness/领导力。DeepMind 研究工程师流程还会加一轮研究深挖、数学/概率，以及从零实现的一轮；之后是招聘委员会与团队匹配。</p></div>
 <div class="note"><h2>另外还要准备</h2><p><a href="../index.html">跨公司通用面试题</a>中标注 Google DeepMind 的题目，分布在 <a href="../topics/t0.html">LLM 内部机制与架构</a>、<a href="../topics/t1.html">推理服务与 GPU 性能</a>、<a href="../topics/t8.html">AI 系统设计</a>、<a href="../topics/t9.html">编码与数据结构</a>。</p></div>
 </div>
-<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（6）</h2>
-<div class="iv-related"><ul><li><a href="../q/t0q11.html">比较贪婪解码、束搜索、top-k、top-p 与温度采样。各自在什么情况下会失效？</a></li><li><a href="../q/t1q6.html">比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？</a></li><li><a href="../q/t8q9.html">为面向数亿用户的消费级聊天助手设计服务栈。</a></li><li><a href="../q/t9q0.html">用 NumPy 或 PyTorch 从零实现带因果掩码的缩放点积注意力。</a></li><li><a href="../q/t9q1.html">实现多头注意力，然后把它改造成分组查询注意力。</a></li><li><a href="../q/t9q4.html">在 logits 向量上实现 top-k、top-p 与温度采样。</a></li></ul></div></section>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-google-deepmind" aria-label="交互演示：Google DeepMind">
+<h2 id="qviz-company-google-deepmind" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">这家公司的专属题版面：先看板块，再进入具体题。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>编码与数据结构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>机器学习与深度学习基础</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>微调后训练与对齐</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>AI 系统设计</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>评估与可观测性</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>行为与文化</div></div><p class="dg-note">按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。</p></div>
+<figcaption><b>Google DeepMind。</b>22 道公司专属题，覆盖 6 个主题；不把公司内部流程写进图里。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">22 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">编码与数据结构</h2><p>4 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>你在接收一个无界的事件 ID 流。请任意时刻都能返回目前为止出现频率最高的 k 个 ID，且内存有界。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>最近键：给定一个字典，键是字母、值是字母列表，找出最近的键。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>写一个函数，给定 y_pred 和 y_true 列表，计算均方根误差。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>解析二元组(bigram)：从字符串中提取两词短语，用于 NLP 特征工程。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>你在接收一个无界的事件 ID 流。请任意时刻都能返回目前为止出现频率最高的 k 个 ID，且内存有界。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>无界流上精确 top-k 不可能有界内存，所以答近似：Misra-Gries 维护 m≈2k 个计数器，未命中全体减一，误差上界 O(N/m)。</p><ul><li>下界：精确解至少需 Ω(不同 ID 数) 内存，无界流下无解，必须接受近似。</li><li>机制：命中 +1；有空槽占位；否则所有计数 −1，归零项删除，O(1) 摊销。</li><li>误差：f − N/m ≤ est ≤ f，取 m=2k 即误差 ≤ N/(2k)；Space-Saving 变体更准。</li><li>工程：按窗口分段或指数衰减处理热度迁移，否则老爆款永久占坑。</li></ul><pre><code>m = 2k 个槽；未命中: 所有 count -= 1
+误差上界: est(x) &gt;= f(x) - N/m
+精确解下界: Omega(不同 ID 数)</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用一个 dict 统计全部 ID 再排序取前 k——内存随不同 ID 数无界增长，正是题目排除的做法。</p></li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>最近键：给定一个字典，键是字母、值是字母列表，找出最近的键。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先澄清「最近」：键是字母、值是字母列表，最自然读作邻接表，用 BFS 求最少跳数；若指字符串相似则换 Trie + 编辑距离。</p><ul><li>邻接表 BFS：O(V+E)；多目标用多源或反向 BFS，避免每个键各跑一次。</li><li>边界：起点不在表、有向/无向、自环、重复邻居、目标即起点（距离 0）。</li><li>若指字符串相似：Trie 前缀剪枝，或编辑距离 DP，每条候选 O(mn)。</li><li>先复述假设再写十行内可跑版本，比猜一种硬写更稳。</li></ul><pre><code>BFS: dist[v] = dist[u] + 1, 队列 O(V+E)
+编辑距离: dp[i][j] = min(del, ins, sub), O(mn)</code></pre></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>写一个函数，给定 y_pred 和 y_true 列表，计算均方根误差。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先校验长度与非空，再算平方误差均值开根，用 fsum/float64 累加；补一句它对离群点敏感、单位同 y。</p><ul><li>RMSE = sqrt(mean((ŷ−y)²))，顺序不能反：先平方和、除以 n、再开根。</li><li>长度不等或空列表显式报错；整数先转 float，避免溢出与精度损失。</li><li>n 大时朴素 sum 误差会累积，用 math.fsum 或 numpy 的 float64。</li><li>生产用 sklearn root_mean_squared_error，别手写（squared=False 已弃用）。</li></ul><pre><code>def rmse(y_true, y_pred):
+    n = len(y_true)
+    return math.sqrt(math.fsum((a-b)**2 for a,b in zip(y_true,y_pred)) / n)
+时间 O(n)，额外空间 O(1)</code></pre></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>解析二元组(bigram)：从字符串中提取两词短语，用于 NLP 特征工程。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先定义「词」：切分、小写、剥标点，再用 zip(words, words[1:]) 配对；生产还要处理句边界、频次与中文分词。</p><ul><li>核心：tokens = normalize(s).split()，pairs = zip(tokens, tokens[1:])，O(n)。</li><li>少于两个 token 返回空；空串与纯标点先过滤，否则出现 (&#x27;&#x27;,&#x27;&#x27;) 脏特征。</li><li>先按句切再句内配对，否则 end-start 这类假 bigram 污染统计。</li><li>频次用 Counter（list.count 是 O(n²)）；中文无空格，必须先分词。</li></ul><pre><code>for a, b in zip(tokens, tokens[1:]):
+    count[(a, b)] += 1
+时间 O(n)，空间 O(不同 bigram 数)</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">机器学习与深度学习基础</h2><p>8 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>定义偏差-方差权衡，并讨论二者之间的关系。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>线性回归有哪些假设？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>区分正则化与验证：什么时候各自才是正确的工具？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/regularization-in-machine-learning" target="_blank" rel="noopener">机器学习中的正则化：L1 vs L2</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>推导 softmax 输入下交叉熵损失的梯度，并解释为什么数值上要把它们融合在一起。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/math-behind-cross-entropy-loss" target="_blank" rel="noopener">交叉熵损失背后的数学</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/math-behind-backpropagation" target="_blank" rel="noopener">反向传播背后的数学</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>解释 SVD，并给出它在现代深度学习中出现的两处位置。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
-<div class="q-body"><h3>平均而言，掷一枚公平硬币要多少次才能出现连续两个正面？请讲一遍推导。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
-<div class="q-body"><h3>什么时候你选 Q-learning 而不是策略梯度，反之呢？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q12"><span class="q-num">12</span>
-<div class="q-body"><h3>你有一个贷款审批的二分类器，并且只能有限地访问特征权重。你如何解释一次拒贷？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>定义偏差-方差权衡，并讨论二者之间的关系。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先给分解式：误差 = 偏差² + 方差 + 不可约噪声，此消彼长即权衡；再用学习曲线诊断，末尾补 double descent。</p><ul><li>偏差是模型族表达不足的系统性误差；方差是换一批训练数据预测就抖。</li><li>高偏差：训练与验证都高（欠拟合）；高方差：训练低、验证高。</li><li>噪声不可约，别把验证误差的下限当成模型不行。</li><li>学习曲线收敛同点=偏差问题，间隙大=方差问题；过参数化会 double descent。</li></ul><pre><code>E[(y - f_hat(x))^2] = bias^2 + variance + sigma^2
+bias = E[f_hat] - f;  var = E[(f_hat - E[f_hat])^2]</code></pre></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>线性回归有哪些假设？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>分两层：求解 OLS 只需 X 满秩 + 误差零均值；做统计推断才额外要同方差、独立、正态。</p><ul><li>线性于参数，误差零均值 E[ε|X]=0，即无遗漏变量导致的内生性。</li><li>X 满秩、无完全共线，否则 (XᵀX)⁻¹ 不存在；近似共线让系数方差爆炸。</li><li>同方差 + 独立：违反则仍无偏，但标准误错、t 检验与区间失效。</li><li>正态性只影响小样本检验；诊断看残差图、VIF、Durbin-Watson，补救用 WLS 或稳健标准误。</li></ul><pre><code>y = Xw + eps,  E[eps|X] = 0,  rank(X) = d
+Var(eps) = sigma^2 I  (推断所需，非点估计必需)</code></pre></div></details></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>区分正则化与验证：什么时候各自才是正确的工具？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>验证是估计泛化、选模型与超参，不改变假设空间；正则化把先验写进目标函数、直接压复杂度。先问「在选东西还是在约束模型」。</p><ul><li>验证回答「这配置在没见过的数据上多好」，用于模型选择、早停、调 λ。</li><li>正则回答「怎么让解更稳」，L1/L2 把稀疏、平滑先验写进损失。</li><li>数据少时验证噪声大，用 k 折或嵌套 CV；正则化是更稳的兜底。</li><li>有泄漏或漂移时验证系统性乐观，正则救不了；二者串联，λ 由验证选。</li></ul><pre><code>min_w  L(w) + λ R(w)   (λ 由验证集选)
+验证: 在 D_val 上比较配置的泛化误差</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/regularization-in-machine-learning" target="_blank" rel="noopener">机器学习中的正则化：L1 vs L2</a></p></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>推导 softmax 输入下交叉熵损失的梯度，并解释为什么数值上要把它们融合在一起。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>结论先给：交叉熵对 softmax 输入的梯度就是 p − y，与 logits 同形。推一遍链式法则，再讲框架为何把 log_softmax 与 NLL 融合。</p><ul><li>p_i = softmax(z)_i，L = −Σ y_i log p_i；one-hot 时即 −log p_t。</li><li>∂L/∂z_j = p_j − y_j：非目标类被压低 p_j，目标类是 p_t − 1。</li><li>数值上先 softmax 再 log 会溢出且 log(0)=−inf，应先做 log_softmax。</li><li>融合后梯度有界 [−1,1]，无 1/p_t 爆炸；CrossEntropyLoss 内部即此。</li></ul><pre><code>p_i = exp(z_i) / sum_j exp(z_j)
+dL/dz_i = p_i - y_i
+L = logsumexp(z) - z_t</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/math-behind-cross-entropy-loss" target="_blank" rel="noopener">交叉熵损失背后的数学</a> · <a href="https://outcomeschool.com/blog/math-behind-backpropagation" target="_blank" rel="noopener">反向传播背后的数学</a></p></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>解释 SVD，并给出它在现代深度学习中出现的两处位置。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>SVD 把矩阵写成 UΣVᵀ，截断奇异值给最优低秩近似。深度学习里最常提 LoRA 的低秩增量假设与 MLA 的低秩 KV 压缩。</p><ul><li>A = UΣVᵀ，取前 r 项即秩 r 最优近似（Frobenius 范数意义）。</li><li>等价于中心化数据的 PCA 与推荐矩阵分解，是降维 + 去噪的通用工具。</li><li>LoRA：ΔW 假设低秩，参数化成 B·A，可训参数从 d² 降到 2dr，推理可合并。</li><li>MLA 把 K/V 联合压成低秩潜向量，KV 按潜维度存，长上下文显存大降。</li></ul><pre><code>A = U Σ V^T,  A_r = U_r Σ_r V_r^T  (rank-r 最优)
+LoRA: W&#x27; = W + B A,  B∈R^{d×r}, A∈R^{r×k}</code></pre></div></details></div></li><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>平均而言，掷一枚公平硬币要多少次才能出现连续两个正面？请讲一遍推导。</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>答案是 6。状态法：E0 不以 H 结尾、E1 末尾恰一个 H，列两个方程解出；再用 2²+2¹=6 交叉验证。</p><ul><li>E1 = 1 + ½·0 + ½·E0：再掷出 H 结束，掷出 T 退回 E0。</li><li>E0 = 1 + ½·E1 + ½·E0：掷出 H 进 E1，掷出 T 留在 E0。</li><li>联立得 E0 = 6；四种两连只有 HH 成功，但有重叠结构，所以不是 4 也不是 8。</li><li>通用等待期望 = 2^{k+1}−2；HH（k=2）得 6，k=3 得 14。</li></ul><pre><code>E0 = 1 + 0.5·E0 + 0.5·E1
+E1 = 1 + 0.5·0  + 0.5·E0
+=&gt; E0 = 6;  通用 HH(k=2): 2^{k+1}-2 = 6</code></pre></div></details></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>什么时候你选 Q-learning 而不是策略梯度，反之呢？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>判断轴是动作空间与样本来源：离散小动作、能在线交互、要复用数据 → Q-learning；连续动作或需随机策略 → 策略梯度；中间用 actor-critic。</p><ul><li>Q 是 off-policy：可重用 replay，样本效率高，但 max 过估计（Double 修）。</li><li>连续动作 argmax over Q 要先解优化，才有 DDPG/TD3/SAC 的 actor-critic。</li><li>PG 直接对回报求梯度，支持随机策略与部分可观测，代价是方差大、样本效率低。</li><li>只有离线数据选 Q 系（CQL/IQL）；稠密奖励小动作 Q 更省样本。</li></ul><pre><code>Q:  L = E[(r + γ max_a&#x27; Q(s&#x27;,a&#x27;) - Q(s,a))^2]
+PG: ∇J = E[∇log π(a|s) · A(s,a)]</code></pre></div></details></div></li><li class="q-item" id="q12"><span class="q-num">12</span>
+<div class="q-body"><h3>你有一个贷款审批的二分类器，并且只能有限地访问特征权重。你如何解释一次拒贷？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先声明约束：只有局部解释，而拒贷理由多为法定要求。用 SHAP 摊贡献取前几条做主因，再给反事实建议与申诉通道。</p><ul><li>局部而非全局：SHAP 可加，把这一笔拆成每个特征推了多少分。</li><li>理由要可操作合规：两到四条主因（负债收入比、近期逾期），别甩几十个特征。</li><li>相关特征会分摊贡献（收入/负债），按业务分组做 grouped SHAP。</li><li>反事实更实用：「首付提高 X 可通过」；受保护属性及其代理绝不能写进理由。</li></ul><pre><code>phi_i: SHAP value,  Σ phi_i = f(x) - E[f]
+解释 = top-|phi| 的业务分组 + counterfactual</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">微调后训练与对齐</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q13"><span class="q-num">13</span>
-<div class="q-body"><h3>在一次长跑训练中，预训练损失在第 300k 步突然发散。请诊断并修复。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q14"><span class="q-num">14</span>
-<div class="q-body"><h3>为一个装不进单张加速器的模型(比如在一个 pod 上训 70B 参数)设计训练方案。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>在一次长跑训练中，预训练损失在第 300k 步突然发散。请诊断并修复。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>30 万步突发发散多半是数据或数值被放大。顺序：定位（哪个 shard、grad norm、loss scale）→ 回滚 → 跳脏数据、收紧 clip、调 β2 → 加监控。</p><ul><li>看形态：一步暴涨常对应坏 batch；渐进抬升多是 lr 偏高或数值漂移。</li><li>查数据：重复 shard、错位 tokenize、超长序列、标签错乱；用 loss 与 shard 的相关性定位。</li><li>查数值：bf16 下 logits/norm 溢出、梯度尖峰、Adam 二阶矩被极端 batch 打崩。</li><li>处置：回滚一两千步、跳该数据、clip 0.5–1.0、β2=0.95、必要时加 z-loss；已 NaN 只能重启。</li></ul><pre><code>监控: loss, grad_norm, update_norm, loss_scale
+处置: rollback -&gt; skip shard -&gt; clip↓ / β2↓ -&gt; 重跑</code></pre></div></details></div></li><li class="q-item" id="q14"><span class="q-num">14</span>
+<div class="q-body"><h3>为一个装不进单张加速器的模型(比如在一个 pod 上训 70B 参数)设计训练方案。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先算显存账（权重 140GB、Adam 状态约 560GB）得出单卡放不下，于是 TP 节点内、PP 跨节点、DP 最外层 + ZeRO 切状态，再用重计算补效率。</p><ul><li>70B bf16 权重 140GB；Adam fp32 m/v 约 560GB；单卡 80GB 不可能。</li><li>拓扑：TP 只在 NVLink 域（≤8 卡），PP 跨节点，DP 最外层，组成 3D 并行。</li><li>ZeRO-3/FSDP 切参数、梯度、优化器状态，按层 all-gather；省显存但通信涨。</li><li>激活靠重计算省（多一次前向）；千卡要异步 checkpoint、elastic 重启与 MFU 监控。</li></ul><pre><code>70B: 权重 140GB + Adam(fp32 m,v) 560GB ≈ 700GB
+8×80GB = 640GB -&gt; TP=8, PP&gt;=2, DP=剩余</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系统设计</h2><p>5 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q15"><span class="q-num">15</span>
-<div class="q-body"><h3>为面向数亿用户的多模态助手设计服务系统(输入文本 + 图像，输出流式文本)。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q16"><span class="q-num">16</span>
-<div class="q-body"><h3>用人口统计信息、房源元数据、设施、价格、评论与位置，设计一个租房房源的个性化推荐系统。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q17"><span class="q-num">17</span>
-<div class="q-body"><h3>设计一个分类器，预测在视频中插入广告的最佳时刻。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q18"><span class="q-num">18</span>
-<div class="q-body"><h3>你会如何改进商品搜索结果，重点关注检索到的相关文档比例(recall)？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/precision-vs-recall" target="_blank" rel="noopener">精确率 vs 召回率</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q19"><span class="q-num">19</span>
-<div class="q-body"><h3>论证在某个问题上使用神经网络的合理性：关于网络、数据集、时间线与业务背景，你需要了解什么？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>为面向数亿用户的多模态助手设计服务系统(输入文本 + 图像，输出流式文本)。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先立约束：QPS、图像尺寸分布、TTFT/TPOT 的 SLO、多区域与数据驻留。架构按接入→预处理→视觉编码→LLM decode→流式回传，异构池 + 前缀缓存 + 降级控成本。</p><ul><li>分层：网关（鉴权/限流/配额）→ 图像预处理 → 视觉编码批处理 → LLM 池 → SSE 流式。</li><li>视觉塔算力密集可大批量，decode 带宽密集怕尾延迟，拆两个池各自扩缩容。</li><li>缓存三层：图像 embedding、prompt/prefix KV、语义缓存；命中率直接决定成本。</li><li>失败：解压炸弹、下载超时、长尾大图拖垮 P99、缓存击穿；要队列、超时、小模型兜底。</li></ul><pre><code>SLO: TTFT_p95, TPOT_p95, 错误率
+tokens ≈ 文本 + 图像 patch 数 × 每 patch token</code></pre></div></details></div></li><li class="q-item" id="q16"><span class="q-num">16</span>
+<div class="q-body"><h3>用人口统计信息、房源元数据、设施、价格、评论与位置，设计一个租房房源的个性化推荐系统。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>按四段答：多路召回（协同/地理/文本/硬约束）→ 特征 → 多目标排序（点击/收藏/看房）→ 重排与公平性约束。租房特有之处是硬约束与歧视风险。</p><ul><li>召回：item2vec/协同、地理等时圈、描述向量，加价格与户型硬过滤。</li><li>特征：长短期偏好、房源元数据与设施、位置、价格市场分位、评论情感。</li><li>排序多目标：点击/收藏/预约/成交分别建模再加权；成交稀疏，用预约代理并校准。</li><li>重排：去重、房东配额、探索多样性；禁按受保护属性定向，代理特征要审计。</li><li>失败模式：新城市/新房源冷启动靠内容与地理先验；反馈回路留探索配额防马太；看房预约链路压 p99，库存变化做硬过滤。</li></ul><pre><code>score = Σ_m w_m·p(m|u,i),  m ∈ {click, save, tour, lease}
+重排: 去重 + 房东配额 + 多样性惩罚</code></pre></div></details></div></li><li class="q-item" id="q17"><span class="q-num">17</span>
+<div class="q-body"><h3>设计一个分类器，预测在视频中插入广告的最佳时刻。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先定义可观测代理：不流失、不跳过、不割裂内容。做成序列打分（镜头边界、语音停顿、字幕句界、流失曲线），最后业务规则兜底。</p><ul><li>标签：人工标注 + 行为代理（前后 3 秒流失、跳过、后续完播），冲突以行为为准。</li><li>特征：镜头与场景边界、静音与语气停顿、字幕句界、情绪曲线、历史热力图。</li><li>建模：候选点打分 + 约束解码——最小间隔、避开高潮与片头、不切断句中。</li><li>评估：线上看广告完播/跳过率，同时监控视频完播与订阅不降；规则保底 + 人工抽检。</li><li>模型服务超时或置信度低时回退到规则与人工候选位；坏标签或指标下滑回滚上一版模型，A/B 可一键关闭。</li></ul><pre><code>t* = argmax score(t)  s.t. 间隔&gt;=Δ, t ∉ 高潮区间
+score ≈ p(continue) × relevance(context)</code></pre></div></details></div></li><li class="q-item" id="q18"><span class="q-num">18</span>
+<div class="q-body"><h3>你会如何改进商品搜索结果，重点关注检索到的相关文档比例(recall)？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>先问口径：recall 相对什么标注、@k 还是全库。主攻多路召回（稀疏 + 稠密 + 改写 + 类目扩展），并用池化标注避免只看现有排序。</p><ul><li>量化：人工相关性分级或点击弱标签算 Recall@k；无标注先 pooling 多系统结果再人工判。</li><li>多路：BM25 + 双塔向量 + RRF 融合，再叠 query 改写、同义词、拼写纠正。</li><li>长尾与零结果 query 是主漏点，按 query 频次分层看指标。</li><li>索引侧 nprobe/ef 是换 recall 的成本杠杆；recall 升会拉低 precision，用重排收口。</li><li>零结果率突增即告警并回滚上一索引版本；新分析器先影子对比再切流量。</li></ul><pre><code>Recall@k = |相关且被召回| / |全部相关|
+融合: RRF(d) = Σ_r 1/(60 + rank_r(d))</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/precision-vs-recall" target="_blank" rel="noopener">精确率 vs 召回率</a></p></div></details></div></li><li class="q-item" id="q19"><span class="q-num">19</span>
+<div class="q-body"><h3>论证在某个问题上使用神经网络的合理性：关于网络、数据集、时间线与业务背景，你需要了解什么？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>考的是「先证明需要 NN」：有没有更简单基线、数据是否高维非结构化且够、延迟成本合规能否接受、时间线与失败代价。都过再上 NN。</p><ul><li>网络：高维非结构化输入（图/文/语音）或有强序列结构；表格上 GBDT 常更划算。</li><li>数据：样本量与标签质量、类别覆盖、漂移速度、能否持续采集；用学习曲线判断。</li><li>业务：上线周期、迭代频率、可解释与审计要求、失败代价与人工兜底。</li><li>句式：「先 X 基线拿到 Y，再论证 NN 带来 Z」——给可比较指标，而非只夸模型先进。</li></ul><pre><code>判据: Δmetric(NN vs baseline) &gt; 可接受成本增量
+否则: 规则 / GBDT / 线性 + 特征工程</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">评估与可观测性</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q20"><span class="q-num">20</span>
-<div class="q-body"><h3>为一个新的前沿模型发布构建评估体系。它需要做到什么？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 评估</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q21"><span class="q-num">21</span>
-<div class="q-body"><h3>100 万条西雅图打车行程，够不够训练一个准确的 ETA 预测模型？你会如何判断？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>为一个新的前沿模型发布构建评估体系。它需要做到什么？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>四层：能力矩阵、安全与对齐、鲁棒性与回归门禁、人类与在线偏好。核心是可复现 + 能阻断发布，而不是堆 benchmark 分数。</p><ul><li>能力：知识/推理/代码/多语言/长上下文/多模态，每维两三个基准并做污染检查。</li><li>安全：红队、越狱、提示注入、有害内容、PII、拒答恰当性，应为否决门禁。</li><li>judge 要校准：与人工一致率、位置偏差、长度偏好；prompt 与 judge 版本化。</li><li>回归：与上版配对比较做显著性；人类盲评 + 上线 A/B，按意图切片归因。</li></ul><pre><code>门禁: 安全指标回退 -&gt; block；能力回退 &gt; δ -&gt; 人工签核
+报告: 均值 ± 95% CI, 配对显著性检验</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 评估</a></p></div></details></div></li><li class="q-item" id="q21"><span class="q-num">21</span>
+<div class="q-body"><h3>100 万条西雅图打车行程，够不够训练一个准确的 ETA 预测模型？你会如何判断？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>结论：100 万条对城市级中位 ETA 大概率够，对 P99 与极端场景不够。决定性因素是时空覆盖与标签质量，用学习曲线和分层误差判断。</p><ul><li>覆盖：按起终点网格×时段×天气分桶看样本量，长尾桶常只有几十条。</li><li>学习曲线：还陡说明数据不够，已平台说明瓶颈在特征或标签。</li><li>特征比数据量关键：路网、实时交通、时段、天气；缺这些再多行程也学不到。</li><li>验证按时间切分防泄漏；清洗 GPS 漂移与异常停留，输出分位数而非点估计。</li></ul><pre><code>分层评估: MAE / RMSE / P90, 按 区域×时段 分桶
+判据: error vs n_train 是否已平台</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行为与文化</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q22"><span class="q-num">22</span>
-<div class="q-body"><h3>讲一次你与某位研究员或技术负责人就优先级产生分歧的经历，以及后续发生了什么。</h3><div class="q-tags"><span class="iv-tag">行为与文化</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>讲一次你与某位研究员或技术负责人就优先级产生分歧的经历，以及后续发生了什么。</h3><div class="q-tags"><span class="iv-tag">行为与文化</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>行为题按 STAR：选「技术路线 vs 交付优先级」这种可量化分歧。重点是把分歧转成可检验假设、用实验收敛，并说明双方都前进了。</p><ul><li>S/T：一句话交代双方目标差异与约束，别把对方写成不讲理。</li><li>A：把分歧写成两个假设，设计低成本实验，约定判定标准与时间盒。</li><li>A：约定升级规则「X 天内数据不支持我，就按你的走」，用 memo 留痕。</li><li>R：给结论与量化影响；自己错了直说学到什么。空泛答法是只讲「沟通好」。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把故事讲成自己永远正确、对方被说服——缺反思，行为面最忌讳。</p></li></ul></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（6）</h2>
+<div class="iv-related"><ul><li><a href="../q/t0q11.html">比较贪婪解码、束搜索、top-k、top-p 与温度采样。各自在什么情况下会失效？</a></li><li><a href="../q/t1q6.html">比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？</a></li><li><a href="../q/t8q9.html">为面向数亿用户的消费级聊天助手设计服务栈。</a></li><li><a href="../q/t9q0.html">用 NumPy 或 PyTorch 从零实现带因果掩码的缩放点积注意力。</a></li><li><a href="../q/t9q1.html">实现多头注意力，然后把它改造成分组查询注意力。</a></li><li><a href="../q/t9q4.html">在 logits 向量上实现 top-k、top-p 与温度采样。</a></li></ul></div></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -89,8 +137,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

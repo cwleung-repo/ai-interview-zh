@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>xAI 面试题 · AI 工程面试题库</title>
 <meta name="description" content="xAI 的 AI 工程面试题：10 道，覆盖 5 个板块。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,50 +22,77 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/xai.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">xAI</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">前沿 AI 实验室</p>
 <h1>xAI</h1>
-<p class="iv-meta"><span class="iv-kind">10 道专属题</span><span class="iv-min">5 个板块</span><span class="iv-min">5 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">10 道专属题</span><span class="iv-min">5 个板块</span><span class="iv-min">10 道有答题思路</span><span class="iv-min">5 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>Member of Technical Staff、AI 工程师、基础设施工程师、研究工程师、产品工程师(Grok)、数据 / RL 环境工程师。</p></div>
 <div class="note"><h2>公开报道的面试流程</h2><p>快、流程感很弱。通常是招聘官或 招聘经理 初筛 → 一到两轮偏数据结构与系统的现场编码 → 一轮“做个东西出来”的实操(通常是限时四小时做一个产品，或在真实代码库里补全一个模块)→ 创始人/leader 对话。速度与纯粹的交付能力权重很高。</p></div>
 <div class="note"><h2>另外还要准备</h2><p><a href="../index.html">跨公司通用面试题</a>中标注 xAI 的题目，分布在 <a href="../topics/t0.html">LLM 内部机制与架构</a>、<a href="../topics/t1.html">推理服务与 GPU 性能</a>、<a href="../topics/t8.html">AI 系统设计</a>、<a href="../topics/t9.html">编码与数据结构</a>。</p></div>
 </div>
-<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（5）</h2>
-<div class="iv-related"><ul><li><a href="../q/t0q1.html">什么是 KV 缓存？在大规模场景下它对显存有什么影响？请推导公式。</a></li><li><a href="../q/t1q1.html">什么是连续批处理(在途批处理)？它为什么取代了静态批处理？</a></li><li><a href="../q/t8q9.html">为面向数亿用户的消费级聊天助手设计服务栈。</a></li><li><a href="../q/t9q5.html">实现 O(1) get/put 的 LRU 缓存，然后加上 TTL。</a></li><li><a href="../q/t9q6.html">实现一个令牌桶限流器，然后让它分布式化。</a></li></ul></div></section>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-xai" aria-label="交互演示：xAI">
+<h2 id="qviz-company-xai" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">这家公司的专属题版面：先看板块，再进入具体题。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>编码与数据结构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>推理服务与 GPU 性能</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>微调后训练与对齐</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>AI 系统设计</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>行为与文化</div></div><p class="dg-note">按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。</p></div>
+<figcaption><b>xAI。</b>10 道公司专属题，覆盖 5 个主题；不把公司内部流程写进图里。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">10 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">编码与数据结构</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>构建一个内存键值存储，支持 SET/GET/DELETE，再加入 BEGIN/COMMIT/ROLLBACK 事务，包括嵌套事务。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>写一个迭代器类，惰性地把任意嵌套的 list-of-lists/integers 展平：不能用生成器，要显式维护状态。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>这是一个小型 LLM 推理引擎里的调度器类。其中 \_admit_requests 是个空壳：没有 spec、没有 docstring、没有测试。讲讲你的前三十分钟。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>构建一个内存键值存储，支持 SET/GET/DELETE，再加入 BEGIN/COMMIT/ROLLBACK 事务，包括嵌套事务。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>嵌套事务用 savepoint 而不是真嵌套：最外层持有 undo log，BEGIN 记当前日志长度，ROLLBACK 回滚到该位置，COMMIT 只在最外层生效。</p><ul><li>store(dict) 加事务栈；写操作把 (key, old) 追加到共享 undo log。</li><li>BEGIN 压入 savepoint（日志长度）；ROLLBACK 逆序恢复并截断，然后 pop。</li><li>内层 COMMIT 只 pop savepoint 保留日志；最外层 COMMIT 清空并递增版本。</li><li>边界：内层回滚后外层可继续；已提交不能再回滚；跨线程每线程独立事务。</li><li>时间：SET/GET 均摊 O(1)，ROLLBACK O(k)，空间 O(键数+日志)；边界：空事务 COMMIT、删不存在的键。</li></ul><pre><code>begin: stack.append(len(log))
+write: log.append((k, old)); store[k]=v
+rollback: while len(log)&gt;stack[-1]: restore(pop); stack.pop()</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">每次 BEGIN 深拷贝整个 store，嵌套几层就 O(k·n) 内存；内层 commit 清日志。</p></li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>写一个迭代器类，惰性地把任意嵌套的 list-of-lists/integers 展平：不能用生成器，要显式维护状态。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>把递归的调用栈搬进对象字段：栈里放待处理的迭代器，next() 循环弹层直到拿到 int；不用生成器也不用递归。</p><ul><li>stack=[iter(输入)]；取栈顶元素，是 list 就压入它的 iter，是 int 就返回。</li><li>空列表压入后立即弹出继续循环，不会误返回；栈空抛 StopIteration。</li><li>构造 O(1)，空间是嵌套深度 O(d)，每个元素均摊 O(1)。</li><li>字符串会被迭代成字符，需显式排除；__iter__ 返回 self。</li></ul><pre><code>while self.stack:
+  try: x=next(self.stack[-1])
+  except StopIteration: self.stack.pop(); continue
+  push(iter(x)) if isinstance(x,list) else return x</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用递归 yield from（题目禁用生成器）；或先全量展平成列表（不惰性）。</p></li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>这是一个小型 LLM 推理引擎里的调度器类。其中 \_admit_requests 是个空壳：没有 spec、没有 docstring、没有测试。讲讲你的前三十分钟。</h3><div class="q-tags"><span class="iv-tag">编码与数据结构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>前三十分钟是补规格不是写代码：读调用点推出契约、写下不变量与失败语义、用测试锁住行为，再实现最小版本让测试变绿。</p><ul><li>0 到 10 分钟：读调用方、相邻调度逻辑、配置与日志，搞清输入输出。</li><li>10 到 20 分钟：写契约：等待队列、KV 预算、max_batch、token 预算，输出准入列表。</li><li>20 到 25 分钟：列边界（空队列、单请求超预算、prefill 与 decode 混合）并写成测试。</li><li>25 到 30 分钟：按预算累计 KV 与 token，超了停；拒绝原因写进结构化日志。</li><li>复杂度：每次准入扫等待队列 O(Q)，Q 为待准入数；批量后每请求摊销 O(1)，内存 O(Q)。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">凭猜直接写实现不提假设；或把空壳任务做成周边代码重构。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服务与 GPU 性能</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>估算在 128k 上下文下服务一个 70B 级模型所需的 KV 缓存显存。装不下时你怎么办？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什么是 LLM 中的 KV Cache？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/kv-cache-compression" target="_blank" rel="noopener">KV Cache 压缩</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>为一个 LLM API 设计限流器，其中成本随 token 而不是随请求数变化。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>估算在 128k 上下文下服务一个 70B 级模型所需的 KV 缓存显存。装不下时你怎么办？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>先给公式：每 token 为 2·L·H_kv·d_head·字节数；70B 级（80 层、8 个 KV 头、head_dim 128、bf16）约 320 KB 每 token，128k 一条约 40 GB。</p><ul><li>单条就吃掉半张 80GB 卡，并发必然装不下，问题变成压缩加调度。</li><li>不改模型：KV 量化、PagedAttention 减碎片、前缀共享只存一份系统提示。</li><li>调度：按剩余 KV 预算准入、chunked prefill、低优先级序列抢占换出。</li><li>架构：冷 KV 放 host 或分层缓存，超长上下文改检索而不是硬塞。</li></ul><pre><code>per_token = 2·L·H_kv·d_head·2 bytes
+70B: 2·80·8·128·2 = 327,680 B ≈ 320 KiB
+128k: 131,072 × 320 KiB ≈ 40 GiB</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什么是 LLM 中的 KV Cache？</a> · <a href="https://outcomeschool.com/blog/kv-cache-compression" target="_blank" rel="noopener">KV Cache 压缩</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只算权重 140GB 忽略 KV；或说「加卡就行」不算每卡预算与带宽。</p></li></ul></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>为一个 LLM API 设计限流器，其中成本随 token 而不是随请求数变化。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>把请求数限流换成 token 预算桶：按 org 给 TPM 与并发上限，准入时按 prompt 加 max_tokens 预扣，结束按实际用量结算退差额。</p><ul><li>两层：RPM 控洪峰、TPM 控成本；再加在飞并发上限，长请求会长期占 KV。</li><li>预扣 reserve=prompt+max_tokens，结束后按 usage reconcile，多扣退回。</li><li>桶用 Redis 加 Lua 保原子，capacity 给突发倍数、refill 按 TPM/60；超限 429 带 Retry-After。</li><li>单请求上限防一个 128k 请求耗尽配额；多租户加权公平留保底池。</li></ul><pre><code>reserve = prompt_tokens + max_tokens
+if tokens &gt;= reserve: tokens -= reserve; allow</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只限 QPS 不看 token；或结束后才计费导致超支。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">微调后训练与对齐</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>你在数万张 GPU 上训练，硬件故障是常态。你如何保持高 goodput？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>一次大规模预训练中途出现 loss 尖峰。讲讲你的调试过程。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>为 web 规模的预训练语料设计一个去重流水线。它必须能以流式方式运行。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>你在数万张 GPU 上训练，硬件故障是常态。你如何保持高 goodput？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>goodput 是有效训练时间占比，所以两条腿：缩短恢复时间（异步分片 checkpoint、弹性重启）与减少故障影响（慢节点摘除、容错算法）。</p><ul><li>先定义：有效 step 时间与墙钟时间之比，按故障类型统计 MTBF 与 MTTR。</li><li>检查点分片存（每 rank 只存自己那片），频率按 MTTR 与丢失工作量权衡。</li><li>弹性调度：故障节点摘除后剩余节点重组，别让全局 barrier 卡死。</li><li>straggler 检测看 step 时间分位，链路降级要能踢出 communicator。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只答多存 checkpoint 不量化频率；或忽略不宕机但拖慢全局的慢节点。</p></li></ul></div></details></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>一次大规模预训练中途出现 loss 尖峰。讲讲你的调试过程。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>分级定位：先确认是单步跳升还是持续、是否伴 grad norm 爆炸，再按 step 二分回放，落到具体层或数据分片。</p><ul><li>看现象：loss scale 是否归零（AMP）、是否单 rank 特有、是否伴随 NCCL 超时。</li><li>二分：从 checkpoint 回放窗口找第一个异常 step，按 rank 与层看梯度范数。</li><li>查数据：该 batch 的超长、乱码、重复、标签错样本；脏数据常是诱因。</li><li>修：grad clip、延长 warmup、bf16 配 fp32 master weights；小规模复现后再全量。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">一见尖峰就全局降学习率；或跳过坏 batch 不记录，掩盖数据问题。</p></li></ul></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>为 web 规模的预训练语料设计一个去重流水线。它必须能以流式方式运行。</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>三级去重：文档级精确哈希、近重复 MinHash 加 LSH 分带、段落级文档内哈希；流式要求每级有界内存加可淘汰索引。</p><ul><li>先规范化：去 HTML、统一空白与 Unicode、去模板导航，否则哈希大量漏。</li><li>精确：内容 sha256 加 URL 归一，用 Bloom filter 或按 hash 前缀分片落盘。</li><li>近重复：k-shingle 取最小哈希签名，banding LSH 只比候选桶内 Jaccard。</li><li>流式：按 shingle 前缀分区外部排序，每分区独立 LSH；留采样审计防过度去重。</li></ul><pre><code>sig = min over k hashes of shingles
+LSH b bands, r rows: P ≈ 1-(1-s^r)^b</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只按 URL 去重（镜像与转载漏掉）；或全文哈希判近重复，空格差异就判不同。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系统设计</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>为一个带实时搜索的消费级聊天机器人设计服务栈，搜索对象是社交媒体的信息流洪流。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>为一个带实时搜索的消费级聊天机器人设计服务栈，搜索对象是社交媒体的信息流洪流。</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>难点是实时加噪声加规模：搜索侧做秒级可见的近线索引与质量过滤，聊天侧把结果压成带来源与时间的证据，并处理信息反转。</p><ul><li>写入：社媒流→Kafka→过滤垃圾与机器人→倒排加向量加时间字段→秒级可见。</li><li>检索：实体与时间窗理解→多路召回→同事件聚类去重→rerank 看权威时效多样性。</li><li>生成：证据压成卡片（来源、时间、立场）并要求引用，矛盾并列；热门事件标截至时间与置信度，防注入。</li><li>Kafka 积压或索引写入失败时暂停该源可见性并告警；检索超时降级到已索引结果，无证据则拒答。</li><li>指标：端到端 p99 延迟、索引新鲜度、引用覆盖率、空结果率与单查询成本。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">每次现爬（延迟与限流顶不住）；或让模型自由总结不标来源与时效。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行为与文化</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
-<div class="q-body"><h3>你有四小时构建并演示一个可用的 AI 产品。你会怎么花这四小时？</h3><div class="q-tags"><span class="iv-tag">行为与文化</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>你有四小时构建并演示一个可用的 AI 产品。你会怎么花这四小时？</h3><div class="q-tags"><span class="iv-tag">行为与文化</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>目标是能演示的闭环不是完整产品：20 分钟定窄场景与判据，100 分钟搭端到端，60 分钟加兜底，40 分钟演示脚本，留 20 分钟缓冲。</p><ul><li>选场景要输入真实、输出可判断、失败可兜底；避开需要大量数据或训练的任务。</li><li>技术选型：现成 API 加最少依赖，先跑通一个样例再谈 UI，能流式就加分。</li><li>每 30 分钟一个可运行里程碑，卡住 20 分钟就降级到规则或更小模型。</li><li>演示前用固定输入预跑防翻车；讲问题、做法、现场跑真实输入、结果与限制。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">花三小时调 UI 或训练模型，最后一小时才跑端到端；演示只用完美输入。</p></li></ul></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（5）</h2>
+<div class="iv-related"><ul><li><a href="../q/t0q1.html">什么是 KV 缓存？在大规模场景下它对显存有什么影响？请推导公式。</a></li><li><a href="../q/t1q1.html">什么是连续批处理(在途批处理)？它为什么取代了静态批处理？</a></li><li><a href="../q/t8q9.html">为面向数亿用户的消费级聊天助手设计服务栈。</a></li><li><a href="../q/t9q5.html">实现 O(1) get/put 的 LRU 缓存，然后加上 TTL。</a></li><li><a href="../q/t9q6.html">实现一个令牌桶限流器，然后让它分布式化。</a></li></ul></div></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -75,8 +105,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>RAG 與檢索 · 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="RAG 與檢索：分塊、混合檢索、重排序、索引新鮮度與權限感知檢索。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../topics/t2.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-category" style="--group:var(--t2)">
+<header class="iv-q-head iv-card-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li aria-current="page">主題</li></ol></nav>
+<p class="iv-kicker">主題</p>
+<h1>RAG 與檢索</h1>
+<p class="iv-meta"><span class="iv-kind">12 道題</span><span class="iv-min">7 道附原文答案</span><span class="iv-min">12 道有本站要點</span></p>
+</header>
+<p class="iv-lede" style="margin-bottom:26px">分塊、混合檢索、重排序、索引新鮮度與權限感知檢索。</p>
+<div class="iv-controls iv-controls-slim">
+<div class="iv-search"><label class="iv-search-label" for="filterInput">在本主題內搜尋題目</label><input id="filterInput" type="search" placeholder="輸入關鍵詞" aria-label="在本主題內搜尋題目"></div>
+<div class="iv-toolbar">
+<button class="btn" id="expandAll" type="button">全部展開</button>
+<button class="btn" id="collapseAll" type="button">全部收起</button>
+<span class="iv-count" id="filterCount" role="status" aria-live="polite">12 / 12 道</span>
+</div>
+<p id="filterEmpty" class="iv-empty" hidden>沒有匹配的題目，換個關鍵詞試試。</p>
+</div>
+<h2 class="iv-label">題目</h2>
+<ol class="q-list"><li class="q-item" data-filter-item data-search="對大型技術文件語料,你會採用什麼分塊策略?為什麼?" data-cat="t2">
+<span class="q-num">01</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t2q0.html">對大型技術文件語料，你會採用什麼分塊策略？為什麼？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/glean.html">Glean</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>技術文件首選結構感知分塊：按標題層級、程式碼塊、表格切，單塊 300–800 token，相鄰塊留 10–15% 重疊，並把標題路徑寫進塊內容。原因是檢索命中依賴語義完整，而固定視窗會把步驟、參數列和上下文切斷。</p><ul><li>先解析文件樹（h1/h2/h3、列表、程式碼塊），再在葉子節點上切；超長葉子按句子邊界二次切。</li><li>每個塊前置 breadcrumb（產品 &gt; 章節 &gt; 小節），既提升嵌入品質，也讓答案能引用來源。</li><li>程式碼塊、命令列、表格儘量整塊保留，不要跨塊切斷；必要時單獨建索引。</li><li>重疊只是補救，不是策略；重疊過多會讓 top-k 全是重複內容，浪費上下文。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/chunking-strategies-for-rag" target="_blank" rel="noopener">RAG 的分塊策略</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">無腦按 512 字元滑窗切——會把參數列切成兩半，檢索到的片段無法回答“預設值是多少”。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇?什麼時候兩者都需要?" data-cat="t2">
+<span class="q-num">02</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t2q1.html">如何在稀疏檢索器(BM25)和稠密檢索器之間做選擇？什麼時候兩者都需要？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/glean.html">Glean</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/didi.html">滴滴</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>BM25 擅長精確詞、型號、錯誤碼、人名，稠密檢索擅長同義改寫和自然語言問法。技術文件、程式碼、客服工單這類“專有名詞多 + 問法多樣”的語料兩者都要，用 hybrid（RRF 或加權融合）再加重排序。</p><ul><li>純稠密在罕見詞上會失敗（模型沒見過內部代號）；純稀疏在“怎麼重置密碼”和“密碼忘了怎麼辦”之間匹配不上。</li><li>融合：RRF（按名次倒數求和）無需調權重，魯棒；加權分數融合需要歸一化，容易過擬合。</li><li>中文要配好分詞（jieba/字元級 BM25），否則稀疏側退化。</li><li>評估時分開看 recall@k：如果稀疏召回補上了稠密漏掉的 10–20%，就值得雙路。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-hybrid-search-work" target="_blank" rel="noopener">混合檢索(Hybrid Search)是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只用稠密向量檢索就夠了，BM25 屬於過時技術，做混合檢索只是多花一份索引成本。</p></li><li><p class="iv-wrong-a">把 BM25 分數和餘弦相似度直接相加做融合，不歸一化也能得到穩定排序，因為兩者都是分數。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="什麼是重排序器(reranker)?何時該用它?交叉編碼器(cross-encoder)的代價是什麼?" data-cat="t2">
+<span class="q-num">03</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t2q2.html">什麼是重排序器(reranker)？何時該用它？交叉編碼器(cross-encoder)的代價是什麼？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>重排序器對“query + 候選文件”做交叉編碼，直接輸出相關性分數，比雙塔的點積更準；代價是每個候選都要過一次模型，延遲隨候選數線性增長，所以只對 top 50–100 做。</p><ul><li>典型流水線：召回 100–500 → 重排取 top 5–10 → 送進 LLM；重排通常是價效比最高的一步。</li><li>代價：cross-encoder 不能預計算，GPU 上 100 條的延遲約幾十毫秒；用小的 reranker（如 0.6B）或 ONNX/量化。</li><li>也可以讓 LLM 做 listwise 重排，但成本和延遲更高，適合離線或低 QPS。</li><li>重排會放大召回的偏差：召回沒進來的文件永遠排不上，別指望它救召回。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-a-reranker-work" target="_blank" rel="noopener">Reranker 是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">重排能把召回階段漏掉的文件重新撈回來，所以召回做到八成就夠，後面還有重排兜底，反正候選集裡總能找到它。</p></li><li><p class="iv-wrong-a">重排器對每個候選都要一次前向計算，但這部分可以在離線階段預先算好，線上只做點積。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="你會如何評估 RAG 流水線的品質:分別評估檢索和生成?" data-cat="t2">
+<span class="q-num">04</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t2q3.html">你會如何評估 RAG 流水線的品質：分別評估檢索和生成？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/cohere.html">Cohere</a><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>檢索和生成必須分開評：檢索看 recall@k、nDCG、MRR（有沒有把正確片段找回來），生成看忠實度（答案是否被檢索內容支援）、相關性、完整性和引用正確率。端到端分數只能告訴你“壞了”，分開評才知道該修哪一段。</p><ul><li>先構造帶標註的 (query，相關文件 id) 集合，哪怕只有 100–300 條，也能量化檢索改動。</li><li>生成側用 LLM-as-judge 打分 + 人工抽檢校準；忠實度要逐句對照證據，而不是整體印象。</li><li>端到端指標（答案正確率、人工透過率）用於驗收，不用於定位。</li><li>線上補：無答案率、引用點選率、使用者追問率，能反映離線集覆蓋不到的問題。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 評估</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">端到端答案準確率提升，就說明檢索那一段改好了，不必再分開評估生成品質，反正使用者只看最終答案。</p></li><li><p class="iv-wrong-a">用 LLM 當評委打分，分數可以直接當驗收線，不必再花人力校準，模型比人更穩定。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="什麼是 HyDE(假設文件嵌入)?它在什麼時候優於標準的稠密檢索?" data-cat="t2">
+<span class="q-num">05</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t2q4.html">什麼是 HyDE(假設文件嵌入)？它在什麼時候優於標準的稠密檢索？</a></h3>
+<div class="q-tags"><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>HyDE 讓 LLM 先根據問題“編”一個假想答案，再用這個答案的嵌入去檢索。它把短問題對映到文件式的語義空間，在問題很短、術語不匹配、或跨語言檢索時優於直接查問題；但會引入幻覺，領域偏移時反而變差。</p><ul><li>適用：問題只有幾個詞、文件是長段落、query 與文件措辭差異大。</li><li>不適用：事實型精確查詢（型號、錯誤碼），假想答案可能把檢索帶偏。</li><li>成本：每次查詢多一次 LLM 呼叫，延遲增加；可以快取或只對短 query 啟用。</li><li>改進：生成多個假想文件取平均、或用領域內的小模型生成，減少幻覺。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-hyde-work" target="_blank" rel="noopener">HyDE 在 RAG 中是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">HyDE 能提升所有型別 query 的檢索效果，所以應該預設開啟，不必分場景，成本也只多一次呼叫。</p></li><li><p class="iv-wrong-a">HyDE 會引入幻覺，所以在任何場景下都不該用，風險大於收益，即使問題很短也一樣。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="Agentic RAG 與標準 RAG 有何不同?什麼時候值得引入這份額外複雜度?" data-cat="t2">
+<span class="q-num">06</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t2q5.html">Agentic RAG 與標準 RAG 有何不同？什麼時候值得引入這份額外複雜度？</a></h3>
+<div class="q-tags"><span class="iv-tag">1 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>標準 RAG 是“一次檢索 → 一次生成”；Agentic RAG 讓模型自己決定何時檢索、檢索什麼、是否要再查、是否呼叫其他工具，可以多輪迭代。它在多跳問題、需要跨源核對、或問題本身需要澄清時值得引入；代價是延遲、成本和不可控性大幅上升。</p><ul><li>典型形態：query 改寫 → 檢索 → 判斷證據是否足夠 → 不足則再檢索/換工具 → 生成並引用。</li><li>適合：研究型問答、合規審查、跨文件對比、需要呼叫資料庫/API 的場景。</li><li>不適合：高頻低延遲的 FAQ、答案在單篇文件裡的簡單查詢——直接 RAG 更便宜更穩。</li><li>工程上要設步數上限、證據充分性判據和降級路徑，否則會陷入無限檢索。</li></ul><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/agentic-rag" target="_blank" rel="noopener">Agentic RAG</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Agentic RAG 效果更好，所以所有問答場景都應該預設使用，標準 RAG 已經過時，延遲高一點也值得。</p></li><li><p class="iv-wrong-a">讓模型自己決定檢索幾次，不需要設步數上限，它總會自然收斂到答案，多花點預算換品質。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="嵌入檢索中的語義漂移(semantic drift)由什麼引起?如何檢測?" data-cat="t2">
+<span class="q-num">07</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t2q6.html">嵌入檢索中的語義漂移(semantic drift)由什麼引起？如何檢測？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/cohere.html">Cohere</a></div>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>語義漂移指嵌入空間裡“看起來近但語義無關”的匹配，常見成因是領域語料與嵌入模型訓練分佈不匹配、長文件被截斷、多語言混用、以及模型版本升級。檢測靠人工標註的困難負樣本、分桶召回率監控和嵌入分佈漂移指標。</p><ul><li>典型表現：查詢“退款政策”召回“退貨物流”，向量很近但答非所問。</li><li>檢測：構造 hard negatives 評估集；線上按 query 型別分桶看 recall 與點選率；監控嵌入均值/協方差的漂移。</li><li>緩解：領域微調嵌入模型、加關鍵詞混合檢索、用 reranker 糾偏、按語言/領域分索引。</li><li>版本升級要重新跑評估集，嵌入模型換代常是“靜默故障”的來源。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">向量距離近就說明語義相關，可以直接把相似度當相關性分數用，連重排都可以省掉，簡單直接。</p></li><li><p class="iv-wrong-a">換嵌入模型只要介面相容，舊索引可以繼續用，不必全量重嵌，向量維度一樣就行，不必重建。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="設計一個權限感知的檢索:使用者絕不能看到其在源系統中無權訪問的內容。" data-cat="t2">
+<span class="q-num">08</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t2q7.html">設計一個權限感知的檢索：使用者絕不能看到其在源系統中無權訪問的內容。</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/glean.html">Glean</a><a class="iv-tag" href="../companies/palantir.html">Palantir</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></div>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>權限必須在檢索層強制，而不是在 prompt 裡叮囑模型：文件入庫時寫入 ACL 後設資料，查詢時把使用者身份轉成過濾條件（租戶、組、密級），在向量庫做 pre-filter 或後置校驗，生成前再逐條核對權限，並記錄審計日誌。</p><ul><li>ACL 同步：從源系統（Drive/Confluence/工單）拉取權限，增量更新；刪除與撤權要及時傳播到索引。</li><li>檢索：先用 metadata filter 縮小候選（pre-filter），再做向量搜尋；後置過濾會漏召回，但可作為第二道防線。</li><li>快取與日誌同樣要隔離：字首快取、會話歷史、trace 都不能跨租戶。</li><li>測試要包含“越權查詢”用例，驗證返回為空而不是靠模型自覺。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把使用者權限寫進 system prompt 讓模型自己過濾——提示注入可以繞過，且模型無法驗證文件 ACL。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇?recall@k 會帶來多少延遲代價?" data-cat="t2">
+<span class="q-num">09</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t2q8.html">比較 HNSW、IVF-PQ 與扁平(flat)索引。如何選擇？recall@k 會帶來多少延遲代價？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/jd.html">京東</a><span class="iv-tag">2 條原文答案</span></div>
+<details class="q-answer"><summary>本站答題要點 + 原文答案</summary>
+<div class="q-answer-body"><p>Flat 是精確暴力檢索，recall 最高、延遲隨 N 線性；HNSW 是圖索引，高 recall、低延遲、記憶體佔用大；IVF-PQ 先聚類再量化，記憶體最省、適合十億級，但 recall 最低、需要調 nprobe。選型看資料規模、記憶體預算和 recall 要求。</p><ul><li>經驗：&lt;100 萬向量用 HNSW；千萬級看記憶體；十億級用 IVF-PQ 或 DiskANN。</li><li>recall@10 從 0.95 提到 0.99 往往要翻倍延遲；多數 RAG 場景 0.9–0.95 足夠，因為後面還有 reranker。</li><li>HNSW 的 M、efConstruction、efSearch 是三個主要旋鈕；efSearch 直接換 recall 與延遲。</li><li>量化（PQ/SQ）會損失精度，配合重排或原始向量重打分可以補回來。</li></ul><pre><code>HNSW 查詢 ≈ O(log N) 跳數 × efSearch 次距離計算
+IVF-PQ: nlist 個簇，查 nprobe 個簇</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-approximate-nearest-neighbor-ann-search-work" target="_blank" rel="noopener">近似最近鄰(ANN)搜尋是如何工作的？</a> · <a href="https://outcomeschool.com/blog/how-does-a-vector-database-work" target="_blank" rel="noopener">向量資料庫是如何工作的？</a></p></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">上了 HNSW 就一定比暴力檢索好：查詢更快、召回一樣高，記憶體也更省，所以預設選它。</p></li><li><p class="iv-wrong-a">recall 越高越好，所以應該把 efSearch 調到最大，延遲不是問題，反正有快取，使用者也不在意。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="如何在檢索流水線中處理表格、圖和多欄 PDF?" data-cat="t2">
+<span class="q-num">10</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t2q9.html">如何在檢索流水線中處理表格、圖和多欄 PDF？</a></h3>
+<div class="q-tags"></div>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>表格、圖和多欄 PDF 不能當純文字切：先做版面分析（檢測欄、表、圖、標題），按閱讀順序重排；表格轉成 Markdown/HTML 並保留表頭，圖用多模態模型生成描述或直接走視覺檢索；多欄要按欄切分再拼接，避免左右欄序列。</p><ul><li>工具：PyMuPDF/pdfplumber 取文字與座標，LayoutLM/版面模型判區域，Camelot 抽表格，OCR 兜底掃描件。</li><li>表格檢索：保留表頭 + 行上下文，或把每行轉成一句自然語言；聚合類問題需要 Text-to-SQL 而非 RAG。</li><li>圖：生成 caption + 周圍文字一起索引，查詢時同時檢索文字與影像嵌入。</li><li>面試加分：說明“分塊邊界要跟版面邊界對齊”，否則再好的嵌入也救不回來。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">PDF 抽出文字後按段落切塊就行，版面資訊對檢索沒有影響，反正嵌入模型能理解，缺失的版面資訊它會自己補全。</p></li><li><p class="iv-wrong-a">多欄 PDF 直接按字元流的順序讀就行，反正文字都在檔案裡，切塊時也不會丟內容。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="當底層語料持續變化時,如何保持索引新鮮?" data-cat="t2">
+<span class="q-num">11</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t2q10.html">當底層語料持續變化時，如何保持索引新鮮？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/cursor.html">Cursor</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></div>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>索引新鮮度靠變更資料捕獲 + 增量索引：源系統 webhook/CDC 觸發文件級 upsert，刪除要軟刪並定期壓實；對無事件的源做定期全量 diff；嵌入按內容雜湊去重，只重算變化的塊。再加版本號與時間戳，讓檢索能按新鮮度加權。</p><ul><li>文件級：內容雜湊不變就跳過；變了只重嵌受影響的塊（按塊雜湊）。</li><li>刪除與權限回收是最容易漏的，必須有 tombstone 和定期對賬。</li><li>向量庫的更新是“插入新版本 + 刪舊版本”，要處理近即時可見性與 compaction。</li><li>監控：索引滯後時間、未處理事件數、孤兒塊數量。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">每天全量重建索引是最穩妥的新鮮度方案，實現簡單也不會漏刪除，成本高點沒關係，可用性最重要。</p></li><li><p class="iv-wrong-a">文件更新後重建整個索引最省事，也不必單獨處理刪除和撤權，邏輯上最乾淨，反正一次跑完就能收斂。</p></li></ul></div></details>
+</div></li><li class="q-item" data-filter-item data-search="如何把生成答案中的每一項主張都歸因到具體的檢索片段?" data-cat="t2">
+<span class="q-num">12</span>
+<div class="q-body">
+<h3><a class="q-link" href="../q/t2q11.html">如何把生成答案中的每一項主張都歸因到具體的檢索片段？</a></h3>
+<div class="q-tags"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/harvey.html">Harvey</a><a class="iv-tag" href="../companies/abridge.html">Abridge</a></div>
+<details class="q-answer"><summary>本站答題要點</summary>
+<div class="q-answer-body"><p>把檢索片段編號後放進 prompt，要求模型在每個主張後標註 [n]；生成後做引用校驗——把每個句子與它引用的片段做蘊含判斷，不支援的句子標紅或刪掉。結構化輸出（JSON: claim + citation）比自由文字更可靠。</p><ul><li>提示層：明確“只能使用給定片段，無法支援就說不知道”，並給引用格式。</li><li>校驗層：用小模型或 NLI 模型逐句驗蘊含；引用不存在的編號直接判失敗。</li><li>展示層：點選引用跳到原文位置（頁碼/段落錨點），讓使用者能核對。</li><li>評估：引用準確率（引用的片段確實支援該句）與覆蓋率（有主張沒引用）分開統計。</li></ul></div></details>
+<details class="iv-answer iv-answer-small"><summary>常見錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">讓模型自己保證引用正確就夠了，加後校驗反而會降低答案完整度，也沒必要多花一次呼叫。</p></li><li><p class="iv-wrong-a">只要句子裡引用了編號，就說明這句話有原文支援，不必逐句核對，編號本身就是證據，使用者看到編號就信了。</p></li></ul></div></details>
+</div></li></ol>
+</article>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Figure AI 面试题 · AI 工程面试题库</title>
 <meta name="description" content="Figure AI 的 AI 工程面试题：12 道，覆盖 6 个板块。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,19 +22,20 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/figure.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Figure AI</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">AI 原生应用公司</p>
 <h1>Figure AI</h1>
-<p class="iv-meta"><span class="iv-kind">12 道专属题</span><span class="iv-min">6 个板块</span><span class="iv-min">0 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">12 道专属题</span><span class="iv-min">6 个板块</span><span class="iv-min">12 道有答题思路</span><span class="iv-min">0 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>机器人 AI 工程师、研究工程师(VLA / 操控)、控制工程师、数据工程师(遥操作)、部署工程师。</p></div>
@@ -39,33 +43,50 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 
 </div>
 
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-figure" aria-label="交互演示：Figure AI">
+<h2 id="qviz-company-figure" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">这家公司的专属题版面：先看板块，再进入具体题。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>机器学习与深度学习基础</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>推理服务与 GPU 性能</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>AI 系统设计</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>评估与可观测性</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>安全安保与负责任 AI</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>多模态语音与音频 AI</div></div><p class="dg-note">按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。</p></div>
+<figcaption><b>Figure AI。</b>12 道公司专属题，覆盖 6 个主题；不把公司内部流程写进图里。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">12 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">机器学习与深度学习基础</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>在遥操作数据上做行为克隆有一个众所周知的失效模式。它是什么？在一台真人形机器人上你会怎么办？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>一个完全在仿真里训练的全身控制器要跑在真实硬件上。什么能迁移，什么不能，你如何弥合差距？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>在模仿学习之上，强化学习在操控任务里处于什么位置？为什么奖励是难的部分？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>在遥操作数据上做行为克隆有一个众所周知的失效模式。它是什么？在一台真人形机器人上你会怎么办？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>主失效模式是复合误差/协变量偏移：一步偏差把状态推出训练分布，后面越错越远。还有多峰动作被 MSE 平均、因果混淆。真机上用 DAgger 采纠正数据、动作分块、扩散/flow 策略、恢复数据与安全兜底。</p><ul><li>复合误差：一步小偏差把状态推到分布外，后续误差累积放大。</li><li>多峰性：同一观测下动作不一致，MSE 回归会平均出「都不像」的动作。</li><li>因果混淆：学到背景/光照/操作员习惯而不是因果线索，靠增广与消融验证。</li><li>解法：策略自身状态上做 DAgger、专录恢复片段、动作分块、扩散策略、限幅安全层。</li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>一个完全在仿真里训练的全身控制器要跑在真实硬件上。什么能迁移，什么不能，你如何弥合差距？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>能迁的是刚体动力学与几何；迁不过去的是执行器摩擦/背隙/延迟、传感噪声、接触与地面。桥接靠系统辨识回填参数、域随机化、学执行器残差、真实数据微调，以及吊架/限幅/逐级放开的验证阶梯。</p><ul><li>能迁：质量惯量、关节限位、地形几何这些可算的物理量。</li><li>迁不过：摩擦、背隙、延迟、柔性、传感噪声、打滑——仿真里常被理想化。</li><li>桥接：系统辨识测阶跃响应与延迟回填，再随机化剩余不确定性。</li><li>学残差补偿 actuator 差；真机从吊架低速软垫到全放开，每步有安全层。</li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>在模仿学习之上，强化学习在操控任务里处于什么位置？为什么奖励是难的部分？</h3><div class="q-tags"><span class="iv-tag">机器学习与深度学习基础</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>模仿学习给你「像人一样动」和任务启动，但精度/鲁棒/恢复会卡在示范天花板；RL 优化真目标、修复合误差、学恢复动作。奖励难在规格化：把成功拆成位置/姿态/接触力/无碰撞且都不可刷。</p><ul><li>IL 的天花板：演示里没有的精度、扰动与恢复行为学不到。</li><li>RL 的价值：优化真实目标而非模仿轨迹，能修复合误差并在示范外找更优解。</li><li>奖励难在规格化：「放好」要拆成位置、姿态、接触力、无碰撞、无滑落。</li><li>稀疏无信号、稠密易 hack；真机样本贵，所以常用离线 RL/残差 RL/少量在线微调。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服务与 GPU 性能</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>一位同事想把语义层搬到云端，这样就可以用一个大得多的模型。讲讲延迟预算。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>一位同事想把语义层搬到云端，这样就可以用一个大得多的模型。讲讲延迟预算。</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先看频率：关节回路几十到几百 Hz、策略 10–30 Hz、语义层 1–3 Hz，只有最慢那层可能上云。云带来的是尾延迟与中断，安全回路绝不依赖云；上云必须设计超时降级。</p><ul><li>分层频率：关节控制高频、策略 10–30 Hz、语义 1–3 Hz，只有慢层可上云。</li><li>云的成本是尾延迟与中断：公网 RTT 加抖动，丢一次包机器人就停在原地。</li><li>安全回路（平衡、接触、人机距离）必须本地闭环，绝不依赖云。</li><li>可拆出去的是任务规划、语言问答、日志分析；超时必须降级为保持/安全停止。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系统设计</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>设计遥操作数据流水线。为什么在机器人领域瓶颈是数据采集而不是算力？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>你有一个新任务的 10 小时演示数据，以及再采 50 小时的预算。你如何决定采什么，预期回报是多少？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>设计遥操作数据流水线。为什么在机器人领域瓶颈是数据采集而不是算力？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>流水线：遥操作+多机位+本体感觉（统一时钟）→ 入库校验（丢帧/标定漂移）→ 分段标注与语言对齐 → 去重与覆盖统计 → 版本化数据集。瓶颈在采集是因为一小时真机数据要人时、设备、复位与标定。</p><ul><li>采集端多机位 + 本体感觉，时间戳统一到同一时钟，否则后面所有对齐都错。</li><li>入库即校验：丢帧、断连、标定漂移、力超限自动隔离，脏数据比少数据更糟。</li><li>标注：按任务阶段切 episode，标成功/失败/人工干预，语言指令对齐片段。</li><li>瓶颈是采集：一小时真机数据要人时+设备+复位标定，算力能买、示范时间买不到。</li><li>指标：有效数据小时数、丢帧率、标定失败率、单小时采集成本与标注一致率。</li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>你有一个新任务的 10 小时演示数据，以及再采 50 小时的预算。你如何决定采什么，预期回报是多少？</h3><div class="q-tags"><span class="iv-tag">AI 系统设计</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先评测再采：用现有 10 小时训一版，把失败分成「没见过/精度不够/不会恢复」三桶。预算按覆盖 30%、纠正 30%、多样性 20%、扰动 10%、留出评测 10%，用「每小时提升的成功率」决定何时停。</p><ul><li>先训一版再按失败分三桶：覆盖缺口、精度不足、出错不会恢复。</li><li>分配：新场景 30%、策略失败状态纠正 30%、多操作员与速度 20%、扰动 10%、留出 10%。</li><li>多样性优先于重复：同动作刷 10 小时收益趋零，换物体位姿光照风格更值。</li><li>画学习曲线，斜率变平就停；预期回报写下来与实际对比。</li><li>每轮记录各失败桶成功率、学习曲线斜率与每有效小时采集成本，回报不符就停采。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">评估与可观测性</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>当每一次试验都要消耗机器人时间、每一次失败都有物理后果时，你如何评估一个操控策略？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>你把一个策略推到 300 台机器人上。它在实验室里有效，在真实场景里退化。请排查。</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>当每一次试验都要消耗机器人时间、每一次失败都有物理后果时，你如何评估一个操控策略？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>分层评估：留出数据离线回放 → 仿真随机化 → 真机协议化。真机要固定场景矩阵、随机顺序、预注册成功判据，每条件几十次并报置信区间；吊架/急停/力矩上限兜底，高风险条件最后。</p><ul><li>先在留出数据离线回放与成功分类，再仿真随机化，最后才上真机。</li><li>真机协议化：固定场景矩阵、随机顺序、预注册判据，防事后挑好看结果。</li><li>小样本统计：每条件至少几十次，报置信区间而不是「10 次 9 成=90%」。</li><li>护栏：吊架、软包、急停、力矩上限；指标含干预次数、损伤、力超限、恢复能力。</li></ul></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>你把一个策略推到 300 台机器人上。它在实验室里有效，在真实场景里退化。请排查。</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>先分桶：按站点、机型批次、时段、软件版本切指标，看是全 fleet 均匀退化还是某几台。优先查标定漂移、执行器磨损、光照地面、网络延迟与分布差异；处置是先 OTA 回滚止血，再按站点灰度加运行监控。</p><ul><li>分桶：站点/机型批次/时段/版本，判断是均匀退化还是局部。</li><li>先查硬件与标定：相机外参、关节零位、执行器磨损、电池电压。</li><li>环境与分布：光照地面反光、网络延迟、真实场景长尾远超实验室。</li><li>先回滚到已知好版本止血，再按站点灰度，监控干预率与力超限率。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">安全安保与负责任 AI</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>为一个在人群附近运行的学出来的全身策略设计安全架构。</h3><div class="q-tags"><span class="iv-tag">安全安保与负责任 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>为一个在人群附近运行的学出来的全身策略设计安全架构。</h3><div class="q-tags"><span class="iv-tag">安全安保与负责任 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>分层：硬件急停与力矩限位是最底层，中间是独立于学习策略的安全控制器做速度/力/工作空间约束，策略只能输出被裁剪的意图。人检测独立且分区（工作/警戒/停机），失效必须落到安全态。</p><ul><li>最底层是硬件急停与力矩/速度硬件限位，不依赖任何软件。</li><li>中间层独立安全控制器（非学习策略）强制包络：动作限幅、工作空间、力上限。</li><li>人检测走独立感知链路 + 分区（工作/警戒/停机），进入即减速停止。</li><li>通信中断、推理超时、OOD 触发都要落到保持/收拢/软停，而不是执行上一条动作。</li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">多模态语音与音频 AI</h2><p>3 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
-<div class="q-body"><h3>什么是视觉-语言-动作(VLA)模型？它和一个带工具的 LLM 有什么不同？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
-<div class="q-body"><h3>Helix 拆成了一个大的慢模型和一个小的快模型。为什么不直接跑一个端到端的网络？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q12"><span class="q-num">12</span>
-<div class="q-body"><h3>解释动作分块(action chunking)。为什么预测一串未来动作，而不是只预测下一个？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section>
+<div class="q-body"><h3>什么是视觉-语言-动作(VLA)模型？它和一个带工具的 LLM 有什么不同？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>VLA 是视觉+语言 → 控制级动作序列，在遥操作轨迹上训练；带工具的 LLM 输出离散 API 调用、频率低、隔着一层执行器。差别在输出空间、数据来源、失败代价与延迟要求。</p><ul><li>VLA = 视觉编码器 + 语言指令 → 动作块（关节/末端位姿），输出是控制级的。</li><li>带工具的 LLM 输出离散 API 调用，语义接口、低频，中间隔着执行器。</li><li>数据不同：VLA 吃遥操作轨迹与多视角视频；工具 LLM 吃文本与工具返回。</li><li>失败代价不同：VLA 错误是物理后果，必须有安全层；常见组合是 LLM 分解任务 + VLA 执行。</li></ul></div></details></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>Helix 拆成了一个大的慢模型和一个小的快模型。为什么不直接跑一个端到端的网络？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>公开信息：Helix 是快慢双系统。拆开的根本原因是频率与数据不匹配：语义推理要大模型但只需几 Hz，动作要高频但对语义不敏感；而且慢系统能借视觉语言预训练，快系统只能靠轨迹。</p><ul><li>公开信息：Helix 采用高层慢、底层快的双系统，是分层控制的神经版本。</li><li>频率不匹配：语义大模型几 Hz 够用，动作要高频平滑，一个网络同时满足代价极高。</li><li>数据来源不同：慢系统借视觉语言预训练，快系统只能靠机器人轨迹。</li><li>部署解耦：慢系统可在更强算力、快系统必须机载低延迟；代价是层间接口会造成动作滞后。</li></ul></div></details></div></li><li class="q-item" id="q12"><span class="q-num">12</span>
+<div class="q-body"><h3>解释动作分块(action chunking)。为什么预测一串未来动作，而不是只预测下一个？</h3><div class="q-tags"><span class="iv-tag">多模态语音与音频 AI</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>动作分块一次预测 k 步：降低决策频率、绕开推理延迟、把「左绕还是右绕」作为整段一起选以缓解多峰。代价是反应性变差，需要提前终止/重规划或时序集成平滑。</p><ul><li>动机一：一步出 k 步，复合误差按 k 步才修一次，短时抖动更少。</li><li>动机二：绕开推理延迟，一次前向 50 步，控制回路不用等模型。</li><li>动机三：缓解多峰：「左绕还是右绕」整段一起选，不会平均出撞中间。</li><li>代价是反应性：执行期间对扰动不敏感，要提前终止/重规划或时序集成。</li></ul></div></details></div></li></ol></section>
+
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -78,8 +99,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

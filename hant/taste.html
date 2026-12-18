@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TASTE · 視覺化樣板</title>
+<style>
+:root{--paper:#fdfcf9;--ink:#1a1a1a;--mute:#6b6b69;--rule:#e2ded6;--accent:#3553ff;--brown:#8a5a2b;--red:#b0344d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.7 "Source Serif 4","Songti SC",Georgia,serif}
+main{max-width:760px;margin:0 auto;padding:56px 22px 90px}
+h1{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:34px;line-height:1.18;letter-spacing:-.4px;margin:0 0 10px}
+.sub{font-size:17px;color:var(--mute);margin:0 0 34px}
+figure{margin:2.4rem 0 2.8rem;padding:0}
+figcaption{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:14.5px;line-height:1.65;color:var(--mute);margin-top:12px}
+figcaption b{color:var(--ink)}
+.hint{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:12px;color:var(--mute);border-top:1px solid var(--rule);padding:9px 0 0;margin:0 0 10px}
+.readout{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:14px;color:#333;line-height:1.5;min-height:22px;margin:2px 0 0}
+.readout b{color:var(--accent)}
+svg{display:block;width:100%;height:auto;font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif}
+.note{font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:12px;color:var(--mute);margin-top:4px}
+@media(max-width:640px){main{padding:34px 16px 70px}h1{font-size:27px}.sub{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<h1>TASTE：一張圖只證明一件事</h1>
+<p class="sub">Distill 的圖法 + 一個可拖動控制元件。標題寫結論，座標軸帶刻度，直接標註，唯一註解指向差異，說明寫在圖下。</p>
+
+<figure>
+<p class="hint">點選條本身看它的量，不需要拖動滑塊。</p>
+<svg id="f1" viewBox="0 0 640 280" role="img" aria-label="MHA 與 MLA 每 token KV 快取對比">
+<title>MLA 把每 token 快取從 64 KB 壓到 1.1 KB</title>
+</svg>
+<div class="readout" id="f1read">MHA 每 token 64 KB · MLA 1.1 KB · 壓縮 98.2%</div>
+<figcaption><b>圖 1 · 數量比較。</b>橫軸是每 token 快取的對數刻度，條端直接寫量；點 MHA 或 MLA 條看它的含義。沒有滑塊，也不拿兩顆同寬彩色卡片冒充座標軸。</figcaption>
+</figure>
+
+<figure>
+<svg viewBox="0 0 640 280" role="img" aria-label="教師 softmax 分佈">
+<title>溫度 3.0：熵 1.98 nats，top-4 保留 69% 機率質量</title>
+</svg>
+<figcaption><b>圖 2 · 分佈。</b>機率有統一縱軸、刻度與單位；藍條是 top-k，灰條是長尾；截斷線是唯一註解。</figcaption>
+</figure>
+
+<figure>
+<svg viewBox="0 0 640 280" role="img" aria-label="Agent 步預算與終止">
+<title>第 5 步停：連續無進展，累計 5950 token</title>
+</svg>
+<figcaption><b>圖 3 · 時間/預算。</b>每步是同一座標系的柱，終止線是唯一註解；不畫 55 個等高狀態框。</figcaption>
+</figure>
+
+<p class="note">這條樣板就是驗收標準；任何圖缺座標軸、註解或結論標題，都不算完成。</p>
+</main>
+<script>
+(function(){
+  var W=640,H=280,x0=62,x1=600,y0=64,y1=196;
+  function E(tag,attrs){var n=document.createElementNS("http://www.w3.org/2000/svg",tag);Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,attrs[k]);});return n;}
+  function T(x,y,s,o){var t=E("text",Object.assign({x:x,y:y,"font-size":12,fill:"#1a1a1a"},o||{}));t.textContent=s;return t;}
+  function F1(){
+    var svg=document.getElementById("f1");svg.innerHTML="";
+    var title=E("title"); title.textContent="MLA 把每 token 快取壓到 1.1 KB"; svg.appendChild(title);
+    var DC=512, mha=2*128*128, mla=DC+64, bm=mha*2, bl=mla*2;
+    var max=Math.max(bm,512), min=512;
+    var lx=function(v){return x0+(Math.log(v)-Math.log(min))/(Math.log(max)-Math.log(min))*(x1-x0);};
+    svg.appendChild(T(12,24,"MLA 把每 token 快取從 "+(bm/1024).toFixed(0)+" KB 壓到 "+(bl/1024).toFixed(1)+" KB",{"font-size":15,"font-weight":700}));
+    svg.appendChild(T(12,43,"每 token、每層 KV 快取（fp16；橫軸對數）",{"font-size":11,fill:"#6b6b69"}));
+    [1,10,100].forEach(function(kb){var x=lx(kb*1024);svg.appendChild(E("line",{x1:x,y1:y0-8,x2:x,y2:y1+18,stroke:"#e2ded6"}));svg.appendChild(E("line",{x1:x,y1:y1+18,x2:x,y2:y1+23,stroke:"#1a1a1a"}));svg.appendChild(T(x,y1+37,kb+" KB",{"text-anchor":"middle","font-size":10,fill:"#6b6b69"}));});
+    svg.appendChild(E("line",{x1:x0,y1:y1+18,x2:x1,y2:y1+18,stroke:"#1a1a1a","stroke-width":1.2}));
+    [[y0,"MHA",bm,"#3553ff"],[y0+48,"MLA",bl,"#8a5a2b"]].forEach(function(r){var y=r[0],w=Math.max(2,lx(Math.max(r[2],min))-x0);svg.appendChild(T(12,y+18,r[1],{"font-size":12}));var rect=E("rect",{x:x0,y:y+3,width:w,height:22,fill:r[3],cursor:"pointer"});rect.setAttribute("data-k",r[1]);rect.setAttribute("data-v",(r[2]/1024).toFixed(r[1]==="MHA"?0:1)+" KB");svg.appendChild(rect);svg.appendChild(T(Math.min(x1-4,x0+w+6),y+18,(r[2]/1024).toFixed(r[1]==="MHA"?0:1)+" KB",{"font-size":11,"font-weight":700,"text-anchor":x0+w>x1-60?"end":"start"}));});
+    var ax=lx(bl)+2,ay=y0+48+14;
+    svg.appendChild(E("line",{x1:ax,y1:ay,x2:lx(bm)-2,y2:ay,stroke:"#3553ff","stroke-width":1.3,"stroke-dasharray":"3 3"}));
+    svg.appendChild(T(lx(bm)-4,ay-9,"−"+(100-bl/bm*100).toFixed(1)+"%",{"text-anchor":"end","font-size":11,"font-weight":700,fill:"#3553ff"}));
+    svg.querySelectorAll("rect[data-k]").forEach(function(r){r.addEventListener("click",function(){var out=document.getElementById("f1read");out.textContent=r.getAttribute("data-k")+" 每 token "+r.getAttribute("data-v")+"；MLA 用 "+DC+" 維 latent + 64 維 RoPE。"});});
+  }
+  function F2(){
+    var svg=document.querySelector("figure:nth-of-type(2) svg");var p=[0.26,0.20,0.16,0.13,0.08,0.06,0.04,0.02],x0=62,x1=600,y0=64,y1=190,bw=(x1-x0)/8;
+    svg.appendChild(T(12,24,"溫度 3.0：熵 1.98 nats，top-4 保留 69% 機率質量",{"font-size":15,"font-weight":700}));
+    svg.appendChild(T(12,43,"教師 softmax（8 類）；藍 = top-4，灰 = 長尾",{"font-size":11,fill:"#6b6b69"}));
+    [0,.1,.2,.3].forEach(function(v){var y=y1-v/.3*(y1-y0);svg.appendChild(E("line",{x1:x0,y1:y,x2:x1,y2:y,stroke:"#e2ded6"}));svg.appendChild(T(x0-8,y+4,v.toFixed(2),{"text-anchor":"end","font-size":9,fill:"#6b6b69"}));});
+    svg.appendChild(E("line",{x1:x0,y1:y1,x2:x1,y2:y1,stroke:"#1a1a1a","stroke-width":1.2}));
+    p.forEach(function(v,i){var bh=v/.3*(y1-y0),on=i<4;svg.appendChild(E("rect",{x:x0+i*bw+4,y:y1-bh,width:bw-8,height:bh,fill:on?"#3553ff":"#6b6b69",opacity:on?0.9:0.45}));svg.appendChild(T(x0+(i+0.5)*bw,y1+17,"c"+(i+1),{"text-anchor":"middle","font-size":10,fill:on?"#1a1a1a":"#6b6b69"}));});
+    var cx=x0+4*bw;svg.appendChild(E("line",{x1:cx,y1:y0-6,x2:cx,y2:y1+4,stroke:"#8a5a2b","stroke-width":1.4,"stroke-dasharray":"4 3"}));svg.appendChild(T(cx+4,y0-12,"top-4 截斷",{"font-size":10,"font-weight":700,fill:"#8a5a2b"}));
+  }
+  function F3(){
+    var svg=document.querySelector("figure:nth-of-type(3) svg");var tok=[950,1380,760,1620,1240,2080,900,1500,1120,1740,1310,2380],x0=62,x1=600,y0=64,y1=190,bw=(x1-x0)/12,mx=2500;
+    svg.appendChild(T(12,24,"第 5 步停：連續無進展，累計 5950 token",{"font-size":15,"font-weight":700}));
+    svg.appendChild(T(12,43,"每步 token 消耗；虛線 = 終止邊界",{"font-size":11,fill:"#6b6b69"}));
+    [0,1000,2000,2500].forEach(function(t){var y=y1-t/mx*(y1-y0);svg.appendChild(E("line",{x1:x0,y1:y,x2:x1,y2:y,stroke:"#e2ded6"}));svg.appendChild(T(x0-8,y+4,String(t),{"text-anchor":"end","font-size":9,fill:"#6b6b69"}));});
+    svg.appendChild(E("line",{x1:x0,y1:y1,x2:x1,y2:y1,stroke:"#1a1a1a","stroke-width":1.2}));
+    tok.forEach(function(v,i){var bh=v/mx*(y1-y0),on=i<5;svg.appendChild(E("rect",{x:x0+i*bw+2,y:y1-bh,width:bw-4,height:bh,fill:on?(i===4?"#b0344d":"#3553ff"):"#e2ded6",opacity:on?0.9:0.8}));});
+    [1,6,12].forEach(function(r){svg.appendChild(T(x0+(r-.5)*bw,y1+17,"第 "+r+" 步",{"text-anchor":"middle","font-size":10,fill:"#6b6b69"}));});
+    var ex=x0+5*bw;svg.appendChild(E("line",{x1:ex,y1:y0-6,x2:ex,y2:y1+4,stroke:"#8a5a2b","stroke-width":1.4,"stroke-dasharray":"4 3"}));svg.appendChild(T(ex-4,y0-12,"停",{"text-anchor":"end","font-size":11,"font-weight":700,fill:"#8a5a2b"}));
+  }
+  F1();F2();F3();
+})();
+</script>
+</body>
+</html>

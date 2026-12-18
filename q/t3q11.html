@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>你的 agent 跑久了之后跑偏了，还很自信地在做错的事。… · Agent 与工具调用 · AI 工程面试题库</title>
 <meta name="description" content="你的 agent 跑久了之后跑偏了，还很自信地在做错的事。请诊断。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "你的 agent 跑久了之后跑偏了，还很自信地在做错的事。请诊断。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 与工具调用", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "你的 agent 跑久了之后跑偏了，还很自信地在做错的事。请诊断。", "acceptedAnswer": {"@type": "Answer", "text": "“跑偏还自信”通常是上下文污染 + 目标漂移：早期错误 observation 被当作事实反复引用、记忆写入错误、工具返回被误读、或子目标完成后没有回到主目标。诊断要看 trace：从哪一步开始偏离、当时的 observation 与计划是什么、是否有未验证的假设被固化。"}}]}</script></head>
@@ -19,64 +22,95 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t3q11.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t3)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t3)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t3.html">Agent 与工具调用</a></li>
-<li aria-current="page">第 12 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">Agent 与工具调用 · Question 12</p>
+<li aria-current="page">第 12 / 12 题</li></ol></nav>
 <h1 class="q-title">你的 agent 跑久了之后跑偏了，还很自信地在做错的事。请诊断。</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">0 家公司出现</span>
-<span class="iv-min">0 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t3.html">Agent 与工具调用</a></p>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t3.html">Agent 与工具调用</a><span class="iv-min">跨公司通用</span></div>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t3.html">Agent 与工具调用</a></dd></div>
-<div><dt>出现于</dt><dd>0 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
-<p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目录 ▾</summary><ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t3q11">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">延伸练习</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已复制" aria-label="复制本页链接" type="button">复制</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t3q10.html" rel="prev" aria-label="上一题">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t4q0.html" rel="next" aria-label="下一主题">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">参考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">点此收起可自测口述</span></summary><div class="iv-answer-body"><p>“跑偏还自信”通常是上下文污染 + 目标漂移：早期错误 observation 被当作事实反复引用、记忆写入错误、工具返回被误读、或子目标完成后没有回到主目标。诊断要看 trace：从哪一步开始偏离、当时的 observation 与计划是什么、是否有未验证的假设被固化。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t3q11" data-kind="custom" data-q="t3q11" aria-label="交互演示：你的 agent 跑久了之后跑偏了,还很自信地在做错的事。请诊断。">
+
+<h2 class="iv-qviz-head">交互演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>“跑偏还自信”通常是上下文污染 + 目标漂移：早期错误 observation 被当作事实反复引用、记忆写入错误、工具返回被误读、或子目标完成后没有回到主目标。诊断要看 trace：从哪一步开始偏离、当时的 observation 与计划是什么、是否有未验证的假设被固化。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">详细解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>漂移怎么发生</h3><p>跑偏通常不是突然的，而是某一步的结论超出了当时证据，之后每轮都把它当前提。常见起点是误读工具返回、把摘要当成原文、或子目标完成后没有回到主目标。模型越自信，往往说明错误前提已经被反复引用固化，而不是它对答案真有把握。这时追问也很难问出问题，因为它已经把错误前提当成了已知事实。</p><h3>从 trace 定位</h3><p>沿 trace 逐步对照计划与观察，找第一步结论强于证据的位置，那之后基本都是连锁错误。看当时的上下文是否被截断、观察是否被误解析、有没有未验证的假设被写进状态。定位到起点再谈修复，否则改提示只是治标，换个任务又会以同样方式跑偏，同一个 bug 会反复出现。</p><h3>在线纠偏</h3><p>每若干步重述一次目标与已完成事项，让模型重新对齐；关键事实要求附来源，没有来源的标为待验证。发现偏离时回滚到最后可信状态重跑，而不是在错误前提上继续修补。必要时中断并升级人工，继续跑只会让错误前提被更多轮引用，修复成本更高，而且错误前提可能已经写进外部状态。</p><h3>架构层预防</h3><p>把目标和已完成清单写到外部状态，每次从那里重读，不依赖上下文记忆；限制单步观察长度并做压缩，压缩时必须保留原始目标。关键决策落盘而不是只存在对话里，这样回滚才有锚点可退。目标是让跑偏可检测、可回退，而不是假设它不会发生，这也是长任务能够收敛的前提。</p><h3>用测试暴露</h3><p>构造长链任务并注入干扰：无关的长文档、偶发失败的工具、前后矛盾的两份资料，看它是否仍收敛到正确结果。回归集要覆盖中途被纠正后能否改回来，这一类最容易退化。只看单轮问答测不出漂移，必须放到多步任务上跑。等线上暴露时，往往已经执行了错误动作，代价远不止延迟。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>常见机制：错误摘要进入长期记忆 → 后续每轮都基于错误前提；或上下文被长工具输出挤占，原始目标被挤出窗口。</li><li>修复：每 N 步重述目标与已完成事项（scratchpad 重写）、对关键事实要求引用来源、错误时回滚到最后可信状态。</li><li>加“自我检查”步骤：让模型列出当前假设与证据，缺证据的假设标为待验证。</li><li>工程：限制单步 observation 长度、定期压缩并保留原始目标、关键决策写外部状态而非依赖上下文。</li></ul></div></details>
 </section>
+</section>
+
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展开全部追问</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎么找第一步偏离？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">沿 trace 对照每步计划与证据，找结论强于证据的那一步；其后多为连锁错误，修后面没用。回到起点重跑，才知道原计划是否本身就错了。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么要周期性重述目标？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">长上下文里原始指令会被挤出，或被后续摘要改写成另一个版本。周期性重述目标能把注意力拉回主目标，也顺便暴露已完成与未完成之间的差异。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么测长程任务的鲁棒性？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">构造含干扰文档、偶发工具失败、矛盾资料的长链任务，看是否仍收敛，并测被纠正后能否改回。单轮问答测不出这类问题，必须在多步任务上跑。</p></div></details></li></ol></section>
+
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法<span class="iv-label-count">2 条</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常见错误说法清单<span class="iv-sum-meta">2 条误区</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">agent 跑偏时通常会表现出犹豫，从回答的置信度高低就能直接看出它已经不可靠。</p></li><li><p class="iv-wrong-a">只要底层模型足够强，长任务里就不会把早期的错误前提一路带下去，不需要外部状态校验。</p></li></ul></div></details></section>
+
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">延伸练习</h2>
 
 
+<div class="iv-ref-block iv-taught-inline"><p>回到 <a href="../topics/t3.html">Agent 与工具调用</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
-<p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
-
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t3q8.html">什么能让 agent 循环正确终止？如何限制成本和步数？</a></li><li><a href="../q/t3q9.html">在生产系统中，如何让 agent 的动作可逆，或至少可审计？</a></li><li><a href="../q/t3q10.html">为一个会执行有后果动作的 agent 设计人在环路…</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
-<a href="../q/t3q10.html" rel="prev"><span>上一题</span>为一个会执行有后果动作的 agent 设计人在环路…</a>
-<a class="iv-pager-up" href="../topics/t3.html"><span>主题</span>Agent 与工具调用</a>
-<span class="iv-pager-empty" aria-hidden="true"></span>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t3q9.html"><span class="iv-rel-txt">在生产系统中，如何让 agent 的动作可逆，或至少可审计？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q8.html"><span class="iv-rel-txt">什么能让 agent 循环正确终止？如何限制成本和步数？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q7.html"><span class="iv-rel-txt">agent 如何决定是调用工具还是用自己的知识回答？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q6.html"><span class="iv-rel-txt">为长时间运行的 agent 设计记忆：存什么、存在哪里、如何检索？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
+<a href="../q/t3q10.html" rel="prev"><span>← 上一题</span>为一个会执行有后果动作的 agent 设计人在环路…</a><a class="iv-pager-up" href="../topics/t3.html"><span>↑ 返回主题</span>Agent 与工具调用</a><a href="../q/t4q0.html" rel="next"><span>下一主题 →</span>微调后训练与对齐</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t3.html">Agent 与工具调用</a>
+      <span class="iv-rail-step">12 / 12</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:100%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t3q11">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">延伸练习</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展开全部答案（快捷键 Alt+E ）">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自测（快捷键 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t3q10.html" rel="prev" title="上一题（快捷键 Alt+[ ）">← 上一题</a><a href="../q/t4q0.html" rel="next" title="进入下一主题（快捷键 Alt+] ）">下一主题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -87,8 +121,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

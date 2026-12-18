@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線… · 評估與可觀測性 · AI 工程面試題庫</title>
+<meta name="description" content="設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。", "acceptedAnswer": {"@type": "Answer", "text": "迴歸門禁 = 固定評估集 + 明確閾值 + 自動跑批 + 人工複核。每次 prompt/模型/檢索改動跑同一套離線評估（任務準確率、忠實度、安全、延遲、成本），任何一項跌破閾值就阻斷；再做小流量灰度，對比線上指標後才全量。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t5q3.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t5)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t5.html">評估與可觀測性</a></li>
+<li aria-current="page">第 4 / 10 題</li></ol></nav>
+<h1 class="q-title">設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。</h1>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t5.html">評估與可觀測性</a><span class="iv-min">出現於 1 家公司</span></div>
+</header>
+
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t5q3">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">出現公司與延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t5q2.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t5q4.html" rel="next" aria-label="下一題">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>迴歸門禁 = 固定評估集 + 明確閾值 + 自動跑批 + 人工複核。每次 prompt/模型/檢索改動跑同一套離線評估（任務準確率、忠實度、安全、延遲、成本），任何一項跌破閾值就阻斷；再做小流量灰度，對比線上指標後才全量。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t5q3" data-kind="custom" data-q="t5q3" aria-label="互動演示：設計一個迴歸門禁,用來決定 prompt 或模型改動能否上線。">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
+</section>
+
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>門禁的組成</h3><p>固定評估集、明確閾值、自動跑批、人工複核，四件缺一不可。評估集分層覆蓋核心任務、邊界與對抗樣本、歷史事故用例；閾值按業務定，並區分「必須不降」與「允許波動」。只設一個總分閾值，等於預設所有任務同等重要。閾值要寫進配置檔案並納入評審，臨時調低就等於取消門禁；閾值評審要有記錄，誰改的、為什麼改都要留痕。</p><h3>配對比較而非均分</h3><p>同一批樣本上新舊版本逐條比較，逐條二元結果用 McNemar；連續評委分用配對 bootstrap/置換檢驗（或 Wilcoxon），並報效應量與置信區間，比看兩個總分更可靠。總分持平可能是一邊漲一邊跌，必須輸出逐條 diff 報告。報告要能點開每條樣本，否則沒人會認真看。差異還要按任務族聚合，避免個別長尾樣本主導結論；顯著性檢驗的前提是樣本同分布，跨版本換題後不再成立。</p><h3>降方差</h3><p>生成有隨機性，評估本身會 flaky：固定溫度與解碼策略、多次取樣取聚合、快取評委結果，並記錄每次執行的模型與 prompt 版本。flaky 的門禁最終會被團隊繞過，繞過之後就沒有門禁了。先把方差測出來，再定閾值，否則閾值只是拍腦袋。評委快取要按樣本與 rubric 版本雙鍵，避免錯用舊結果。</p><h3>灰度與線上指標</h3><p>離線過關後先小流量灰度，把解決率、追問與投訴、p95 延遲與成本放在一起看；線上與離線不一致時以線上為準，並把失敗樣本回流進評估集。灰度要按使用者雜湊分流，避免同一使用者體驗兩版。灰度比例與觀察期要事先寫清，否則會變成憑感覺放量；同時提前定好回滾條件，觸線就立刻切回。</p><h3>門禁的自我腐化</h3><p>反覆針對同一評估集調 prompt，評估集就變成了訓練集，分數漲而泛化不漲。要留一份不參與調優的盲測集，並定期換題、加新事故用例。所有權也要分清：做迭代的人不應有權修改閾值。門禁報告要長期存檔，才能看出標準是不是在悄悄放鬆；同時記錄每次閾值調整的理由，否則門禁會變成事後追認的工具。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<div class="iv-answer-body iv-prose"><ul><li>評估集要覆蓋：核心任務、邊界/對抗樣本、歷史事故迴歸用例。</li><li>閾值按業務定，並區分“必須不降”和“允許波動”；用置信區間而不是單點。</li><li>把評估跑進 CI，輸出 diff 報告（哪條變好/變壞），而不是一個總分。</li><li>灰度階段看真實指標：任務成功率、追問率、投訴率、p95 延遲。</li></ul></div></details>
+</section>
+</section>
+
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>閾值該定多嚴？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按業務容忍度與指標方差定：先測同一版本多次執行的波動，閾值至少大於這個噪聲，再在其上留出迴歸餘量；太緊會導致無法釋出，太鬆則漏掉真實退化。</p></div></details></li><li><p class="iv-follow-q"><strong>評估跑得太慢怎麼辦？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">分層抽樣：核心集每次都跑，長尾與對抗集按釋出節奏跑；評委結果按樣本雜湊快取，只重跑受改動影響的子集，並把呼叫並行化。快取要按模型版本失效，否則換模型後會拿到舊分。</p></div></details></li><li><p class="iv-follow-q"><strong>離線指標和線上指標打架聽誰的？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">以線上為準，但要先確認分流正確、樣本足夠；若線上無差異而離線大跌，多半是評估集不代表真實流量，應迴流線上樣本修評估集。兩邊都錯時，先修評估集再談模型。</p></div></details></li></ol></section>
+
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把門禁簡化成一個總分閾值，漲了就發，掩蓋了分群退化與逐條回退，也讓回滾失去依據。</p></li><li><p class="iv-wrong-a">用同一套評估集反覆調 prompt 直到分數達標，等於把評估集當成訓練集用了一遍。</p></li></ul></div></details></section>
+
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">出現公司與延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a></p></div>
+
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t5.html">評估與可觀測性</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
+
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t5q1.html"><span class="iv-rel-txt">當沒有標註真值、專家又很貴時，如何構建評估集？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q5.html"><span class="iv-rel-txt">什麼是基準汙染(benchmark contamination)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q0.html"><span class="iv-rel-txt">設計一個 LLM-as-judge 評估。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q6.html"><span class="iv-rel-txt">生產級 LLM 系統需要哪些可觀測性：traces、spans…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t5q2.html" rel="prev"><span>← 上一題</span>在生產 RAG 系統中，如何檢測和度量幻覺？</a><a class="iv-pager-up" href="../topics/t5.html"><span>↑ 返回主題</span>評估與可觀測性</a><a href="../q/t5q4.html" rel="next"><span>下一題 →</span>為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。</a>
+</nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t5.html">評估與可觀測性</a>
+      <span class="iv-rail-step">4 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:40%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t5q3">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">出現公司與延伸</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t5q2.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t5q4.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
+</div>
+</aside>
+</div>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

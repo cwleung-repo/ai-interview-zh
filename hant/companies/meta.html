@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>Meta 面試題 · AI 工程面試題庫</title>
+<meta name="description" content="Meta 的 AI 工程面試題：26 道，覆蓋 11 個板塊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../companies/meta.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page" tabindex="-1">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol><li><a href="../index.html">目錄</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Meta</li></ol></nav>
+<p class="iv-kicker">前沿 AI 實驗室</p>
+<h1 class="q-long">Meta (Superintelligence Labs, FAIR, Llama)</h1>
+<p class="iv-meta"><span class="iv-kind">26 道專屬題</span><span class="iv-min">11 個板塊</span><span class="iv-min">26 道有答題思路</span><span class="iv-min">9 道通用題</span></p>
+</header>
+<div class="notes">
+<div class="note"><h2>覆蓋崗位</h2><p>機器學習工程師(E4–E7)、研究工程師、研究科學家、AI 基礎設施工程師、軟體工程師(ML)、應用研究科學家。</p></div>
+<div class="note"><h2>公開報道的面試流程</h2><p>招聘官初篩 → 技術篩查(45 分鐘內 2 道編碼題)→ onsite：兩輪編碼、一輪 ML 系統設計、一輪 ML 領域/廣度，以及一輪行為面(“Jedi”輪)。部分 2026 年的流程還包含一輪分三階段的 AI 輔助編碼：排查並修復問題、實現新功能、擴充套件並改進系統。</p></div>
+<div class="note"><h2>另外還要準備</h2><p><a href="../index.html">跨公司通用面試題</a>中標註 Meta 的題目，分佈在 <a href="../topics/t0.html">LLM 內部機制與架構</a>、<a href="../topics/t1.html">推理服務與 GPU 效能</a>、<a href="../topics/t7.html">多模態語音與音訊 AI</a>、<a href="../topics/t8.html">AI 系統設計</a>。</p></div>
+</div>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-meta" aria-label="互動演示：Meta">
+<h2 id="qviz-company-meta" class="iv-label">互動演示</h2>
+<p class="qviz-sub">拖動掃描或點板塊，逐個看這家公司的題分佈在哪些板塊。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板塊圖裡的一個節點，不是新的公司事實。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">圖示</h2>
+<p class="qfig-sub">這家公司的專屬題版面：先看板塊，再進入具體題。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>編碼與資料結構</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>機器學習與深度學習基礎</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>LLM 內部機制與架構</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>推理服務與 GPU 效能</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>Agent 與工具呼叫</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>06</b>微調後訓練與對齊</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>07</b>AI 系統設計</div></div><p class="dg-note">按公開報道的板塊分組；同一板塊內的題共享背景，但不共享答案。</p></div>
+<figcaption><b>Meta。</b>26 道公司專屬題，覆蓋 11 個主題；不把公司內部流程寫進圖裡。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展開</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">26 道</span></div></div>
+<section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司專屬題</h2>
+<p class="iv-try" style="border-top:0">按主題分組。每題可展開「本站答題思路」：通用工程判斷，不繫結該團隊的具體流程；掛原文連結的題另有原作者答案。</p></section>
+<section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">編碼與資料結構</h2><p>8 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
+<div class="q-body"><h3>給定一個包含 n 個整數的陣列 nums(n &gt; 1)，返回一個輸出陣列(除自身以外陣列的乘積)。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>前字尾兩趟：先從庫存字首積，再從右用滾動字尾積乘上去，O(n) 時間、O(1) 額外空間。不能用總積除以自己，因為陣列有 0。</p><ul><li>第一趟 ans[i] = nums[0..i-1] 的積；第二趟 right 累積 nums[i+1..]，ans[i] *= right。</li><li>禁止除法：有 0 時總積為 0，除法失效；無 0 也要防 −0 與整數溢位。</li><li>邊界：n=2、單個 0、多個 0（除這些位置外全 0）、負數。</li><li>O(n) 時間；除輸出外 O(1) 空間，比兩個輔助陣列的版本更受青睞。</li></ul><pre><code>left: ans[i] = ans[i-1] * nums[i-1]
+right running *= nums[i+1]; ans[i] *= right
+ans[i] = prod(nums[:i]) * prod(nums[i+1:])</code></pre></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>在 S 中找出包含 T 中所有字元的最小視窗。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>滑窗 + 計數：右指標擴張到覆蓋 T 全部字元，再收縮左指標到剛好不合法，記錄最短視窗。O(n+m)，關鍵是別每步重比較兩個 Counter。</p><ul><li>維護 need、window 計數與 formed；formed == len(need) 即合法視窗。</li><li>擴張右界；合法後收縮左界並更新答案，每步 O(1)，總 O(n+m)。</li><li>邊界：T 含重複字元（AA 要兩個 A）、S 短於 T、大小寫敏感、T 為空。</li><li>返回 start+len 而不是每步切片，否則複雜度偷偷變 O(n²)。</li></ul><pre><code>while r &lt; n: add s[r]; while valid: update ans; remove s[l]; l++
+時間 O(n+m)，空間 O(不同字元數)</code></pre></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>二叉樹的序列化與反序列化。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>前序遍歷 + 空標記（null）序列化，反序列化按同序遞迴消費，O(n) 且無歧義。層序也行，但要處理尾部 null 與分隔符轉義。</p><ul><li>編碼：輸出 val 或 &#x27;#&#x27; 表示空；解碼用索引/迭代器按前序重建，天然確定。</li><li>必須帶空標記：只有值序列無法區分不同形狀的樹，結構不可逆。</li><li>邊界：空樹、單節點、負數、值含分隔符（用 JSON 或轉義，別裸拼逗號）。</li><li>遞迴深度 O(h)，退化鏈會爆棧；生產用顯式棧或層序 + 佇列。</li></ul><pre><code>serialize: preorder + &#x27;#&#x27;
+deserialize: idx 指標遞迴，遇到 &#x27;#&#x27; 返回 None</code></pre></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>把一棵二叉樹轉換成一個迴圈雙向連結串列。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>中序遍歷 + 就地改指標：遞迴返回 (head, tail)，把左子樹 tail 接 root、root 接右子樹 head，最後首尾互連成環。O(n) 時間、O(h) 棧。</p><ul><li>BST 中序即升序，轉連結串列本質是用 left/right 串起中序序列，不需要排序。</li><li>空樹返回空；單節點自己指自己；迴圈：head.left = tail、tail.right = head。</li><li>邊界：只有左/右子樹的退化樹；要求 O(1) 空間就上 Morris 中序。</li><li>別用「中序收集到陣列再重建」——O(n) 額外空間會被追問。</li></ul><pre><code>inorder(node): (h1,t1)=inorder(left); t1.right=node; node.left=t1
+finally: head.left=tail; tail.right=head</code></pre></div></details></div></li><li class="q-item" id="q5"><span class="q-num">05</span>
+<div class="q-body"><h3>外星字典：從一個已排序的單詞列表中推斷字元順序。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>外星字典是拓撲排序：相鄰兩詞首個不同字元給一條有向邊，Kahn 求序；有環或「長詞是短詞字首」返回空串。O(總字元數)。</p><ul><li>建圖：每對相鄰詞找首個不同字元 a→b；相同字首且前詞更長 → 非法，返回 &#x27;&#x27;。</li><li>Kahn：入度 0 入隊，彈出並減鄰居入度；輸出長度 != 字母數說明有環。</li><li>只出現過的字母都要輸出，哪怕沒進任何邊；順序不唯一時任取合法序。</li><li>邊界：單字元、重複單詞、空列表；比較時注意越界。</li><li>時間 O(N·L+C)、空間 O(C+E)，N 詞數 L 平均詞長 C 字母數；邊界：只有一個詞時無約束、相鄰詞相同跳過。</li></ul><pre><code>for (w1,w2) in pairs: first diff a-&gt;b  add edge
+topo size &lt; len(letters) =&gt; cycle =&gt; &#x27;&#x27;</code></pre></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>距離原點最近的 K 個點；前 K 個高頻元素；會議室的最小數量。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>三題合一：K 近點、Top-K 高頻、最少會議室。前兩用堆 O(n log k) 或 quickselect 平均 O(n)，第三用差分掃描。共同點是隻需前 k，不必全排序。</p><ul><li>K 近點：最大堆存 k 個，超了彈最遠；或 quickselect，平均 O(n)、最壞 O(n²)。</li><li>Top-K 高頻：Counter + 小頂堆 O(n log k)；頻次 ≤ n，可桶排序到 O(n)。</li><li>會議室：把 (start,+1)、(end,−1) 排序掃描，同一時刻先處理 −1，峰值即答案。</li><li>邊界：k &gt; n、距離相同、區間端點相接算不算重疊；k 接近 n 時直接排序更快。</li></ul><pre><code>K 近點: heapq.nsmallest(k, points, key=dist)
+會議室: sort events (+1 start, -1 end), 字首和最大值</code></pre></div></details></div></li><li class="q-item" id="q7"><span class="q-num">07</span>
+<div class="q-body"><h3>含 &#x27;.&#x27; 和 &#x27;\*&#x27; 的正規表示式匹配。</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>DP：dp[i][j] 表示 s 前 i 個字元能否匹配 p 前 j 個。&#x27;.&#x27; 匹配任意單字元，&#x27;*&#x27; 要麼用 0 次跳過前一字元，要麼在前一字元匹配時消耗一個 s 字元。</p><ul><li>非 &#x27;*&#x27;：dp[i][j] = match(s[i-1], p[j-1]) and dp[i-1][j-1]。</li><li>&#x27;*&#x27;：dp[i][j] = dp[i][j-2]（零次）or (match(s[i-1],p[j-2]) and dp[i-1][j])。</li><li>初始化 dp[0][0]=True；dp[0][j] 僅當 p 形如 a* 連續成立；空串單獨處理。</li><li>邊界：連續 &#x27;*&#x27;、&#x27;*&#x27; 在開頭（非法）、大小寫；滾動陣列可把空間降到 O(n)。</li></ul><pre><code>dp[i][j]: s[:i] matches p[:j]
+star: dp[i][j] = dp[i][j-2] or (match(s[i-1],p[j-2]) and dp[i-1][j])
+時間 O(mn)</code></pre></div></details></div></li><li class="q-item" id="q8"><span class="q-num">08</span>
+<div class="q-body"><h3>兩段式熱身：給定一個使用者行為流，返回互動量最高的 k 個元素。然後是：為什麼你的堆解法在生產中可能是錯的選擇？</h3><div class="q-tags"><span class="iv-tag">編碼與資料結構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>第一問給堆解：Counter + 小頂堆取 top-k，O(n log k)。第二問才是考點——生產裡流無界、計數會過期、還要分散式合併，堆只給瞬間快照。</p><ul><li>堆解：維護大小 k 的小頂堆，O(n log k) 時間、O(k) 空間，離線批資料夠用。</li><li>無界流：記憶體隨不同元素增長，堆要定期重算，重算間隙答不了「當前 top-k」。</li><li>時間維度：要滑動視窗或衰減計數，否則歷史爆款永久霸榜。</li><li>分散式：各 shard 區域性 top-k 合併會漏「處處不多但總和最大」的元素，得用 sketch 近似。</li></ul><pre><code>heap: O(n log k), O(k) 空間
+流式: Misra-Gries 誤差 &lt;= N/m；視窗: count *= exp(-λΔt)</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">機器學習與深度學習基礎</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>你的廣告 CTR 模型離線 AUC 提升了 2%，但線上 A/B 收入持平且校準變差。發生了什麼，你會怎麼做？</h3><div class="q-tags"><span class="iv-tag">機器學習與深度學習基礎</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先給判斷：AUC 只衡量排序、不管校準，而收入取決於 pCTR 絕對值 × 出價。離線漲 2% 很可能是特徵穿越或漂移，線上校準變差會讓競價失準。</p><ul><li>AUC 是序關係：全體分數乘 0.5，AUC 不變但期望收益全錯，和收入沒有直接因果。</li><li>先查資料：特徵穿越、訓練/服務 skew、沒按時間切分導致離線樂觀。</li><li>再看校準：reliability curve、ECE、校準後 log loss；校準錯會讓 eCPM 系統性偏高或偏低。</li><li>動作：加線上校準層、用 log loss 與期望收益做主指標、按曝光位置分層評估、A/B 按流量切片。</li></ul><pre><code>eCPM = bid × pCTR × pCVR (+ quality)
+校準: ECE = Σ |acc - conf| / n</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">LLM 內部機制與架構</h2><p>2 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
+<div class="q-body"><h3>講講 Llama 一類模型的架構選擇：為什麼用分組查詢注意力、RoPE 和 SwiGLU，而不是 2017 年的原始 Transformer？</h3><div class="q-tags"><span class="iv-tag">LLM 內部機制與架構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>按「每個元件解決什麼瓶頸」講：GQA 壓 KV 快取與 decode 頻寬，RoPE 給相對位置且可外推，SwiGLU 用門控換品質。背景是 2017 版面向短序列、單卡訓練。</p><ul><li>GQA：KV 頭少於 query 頭，快取按比例縮小；decode 頻寬受限，直接換成更高併發。</li><li>代價：KV 表達力下降、早期訓練不如 MHA 穩；8 組這類折中品質接近 MHA。</li><li>RoPE：位置編碼成旋轉，注意力只依賴相對位移，無需位置表，可配 NTK/YaRN 外推。</li><li>SwiGLU：Swish(xW1) ⊙ xW3 再 W2，門控提升同引數效果；代價是多一個投影，hidden 取 8/3·d。</li></ul><pre><code>SwiGLU(x) = (Swish(x W1) ⊙ (x W3)) W2,  d_ff = 8/3 d
+GQA: KV bytes ∝ H_kv / H_q</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/grouped-query-attention" target="_blank" rel="noopener">分組查詢注意力(Grouped Query Attention)</a> · <a href="https://outcomeschool.com/blog/math-behind-rope-rotary-position-embedding" target="_blank" rel="noopener">RoPE(旋轉位置編碼)背後的數學</a> · <a href="https://outcomeschool.com/blog/feed-forward-networks-in-llms" target="_blank" rel="noopener">LLM 中的前饋網路</a></p></div></details></div></li><li class="q-item" id="q11"><span class="q-num">11</span>
+<div class="q-body"><h3>把 LLM 訓練從 8 張 GPU 擴充套件到數千張時，什麼會崩？現代訓練棧又是如何應對的？</h3><div class="q-tags"><span class="iv-tag">LLM 內部機制與架構</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>8 卡到數千卡，崩的不是模型程式碼，是通訊、視訊記憶體和故障率。答法：先講拓撲（NVLink vs IB），再講並行組合，最後講容錯與效率監控。</p><ul><li>通訊：all-reduce/all-gather 隨規模變貴；TP 跨節點會拖死，所以 TP 只放 NVLink 域內。</li><li>視訊記憶體：最佳化器狀態與啟用是主因，靠 ZeRO/FSDP 切分 + 重計算 + 序列並行解決。</li><li>故障：千卡 MTBF 是小時級，必須非同步 checkpoint、elastic 重啟、壞卡隔離。</li><li>效率：看 MFU、每卡吞吐、通訊佔比、straggler；先擴 DP 到節點上限，再加 TP/PP。</li></ul><pre><code>並行: DP(最外層) × PP(跨節點) × TP(節點內 &lt;=8)
+有效算力 ≈ MFU × 可用率(1 - 故障停機佔比)</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服務與 GPU 效能</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q12"><span class="q-num">12</span>
+<div class="q-body"><h3>你需要為一個面向數億助手使用者的 Llama 類 70B+ 模型提供服務。服務棧長什麼樣，錢花在哪裡？</h3><div class="q-tags"><span class="iv-tag">推理服務與 GPU 效能</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>先拆成本：錢在 GPU 小時和 KV 快取決定的併發上限，不在權重。棧是閘道器 + 連續批處理引擎 + 字首快取 + 量化 + 多副本多區域。</p><ul><li>70B bf16 權重約 140GB，單卡裝不下 → TP=8；權重是固定成本，KV 才是隨流量增長的變數。</li><li>引擎：continuous batching + PagedAttention + prefix cache，通常比換硬體更能降單位成本。</li><li>量化：權重 FP8/INT4 + KV INT8，省下的視訊記憶體直接換併發；要驗長上下文與程式碼任務回退。</li><li>錢花在：為 TTFT SLA 預留的峰值容量、KV 導致的併發上限、跨區流量；先快取、再批處理、再量化。</li></ul><pre><code>cost/1M tokens ≈ GPU 小時單價 / 吞吐(tokens/s)
+併發上限 ≈ (HBM - 權重) / KV_bytes_per_seq</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/llm-inference-optimization" target="_blank" rel="noopener">LLM 推理最佳化</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">Agent 與工具呼叫</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q13"><span class="q-num">13</span>
+<div class="q-body"><h3>你被丟進一個不熟悉的、多檔案的程式碼庫，其中有一個行為是錯的，並且有一個 LLM 助手可用。講講你會怎麼修。</h3><div class="q-tags"><span class="iv-tag">Agent 與工具呼叫</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>先復現再定位：寫最小失敗用例，跑通入口，用搜尋與呼叫鏈縮到單檔案，再讓 LLM 提假設和候選 diff，每步都用測試驗證。紀律是「LLM 給候選，你負責證明」。</p><ul><li>復現：找到觸發路徑，寫能穩定失敗的單測；沒復現就別改程式碼。</li><li>建地圖：讓 LLM 總結模組職責與資料流，再人工抽查關鍵檔案，避免被幻覺帶偏。</li><li>定位：grep/符號跳轉/git bisect 縮小範圍，日誌與偵錯程式確認真實執行路徑。</li><li>改與驗收：一次改一處，先加斷言再改邏輯；補回歸測試，檢查有無過度重構。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常見錯誤說法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把整個倉庫丟給 LLM 讓它「找出 bug」——上下文塞不下，輸出多為泛泛猜測。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">微調後訓練與對齊</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q14"><span class="q-num">14</span>
+<div class="q-body"><h3>講一遍把一個預訓練基座模型變成個性化助手的後訓練配方。</h3><div class="q-tags"><span class="iv-tag">微調後訓練與對齊</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>三階段講：SFT 教格式與工具用法，偏好最佳化（DPO/RLHF）對齊有用性與風格，個性化放在上下文與記憶而非為每人訓模型。最後給評估與資料飛輪。</p><ul><li>SFT：高品質指令 + 多輪 + 工具軌跡；個性化用少量語氣樣本教模型跟隨系統提示。</li><li>偏好：成對資料做 DPO 或 RLHF，目標 helpful/honest/harmless 與風格一致，獎勵模型防長度偏置。</li><li>個性化：畫像與長期記憶作檢索上下文注入，配租戶級 LoRA；每使用者全參微調成本不可行。</li><li>安全與評估：拒答、越權工具呼叫負樣本必須進訓練集；離線分能力/安全/個性化三套集。</li></ul><pre><code>SFT: L = -Σ log π(y|x)
+DPO: L = -log σ(β·log π(y_w|x)/π_ref - β·log π(y_l|x)/π_ref)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/decoding-instructgpt" target="_blank" rel="noopener">解讀 InstructGPT</a> · <a href="https://outcomeschool.com/blog/reinforcement-learning-from-human-feedback-rlhf" target="_blank" rel="noopener">基於人類回饋的強化學習(RLHF)</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">AI 系統設計</h2><p>6 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q15"><span class="q-num">15</span>
+<div class="q-body"><h3>設計 Instagram Reels 的推薦系統。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>四段答：多路召回 → 特徵 → 多目標排序 → 重排。Reels 特殊在強時效、強多模態與創作者生態，評估必須帶留存和創作者側指標。</p><ul><li>召回：關注關係、協同（同看/同贊）、影片多模態向量、熱門與探索，各配額避免單一來源壟斷。</li><li>特徵：短期興趣序列、影片視覺/音訊/文字 embedding、完播與重播、社交圖、時效衰減。</li><li>排序：完播/點贊/分享/評論/負回饋多工分別建模；用 watch time 而非點選率抗標題黨。</li><li>重排：去重、同作者疲勞、題材多樣性、已見過濾；加創作者曝光分佈（基尼）作生態指標。</li><li>模型或特徵服務超時降級到熱門+關注召回；新模型灰度指標下滑即回滾，完播與多樣性不降才放量。</li></ul><pre><code>score = Σ w_i · p_i(action) - λ · p(negative)
+重排約束: 同作者 &lt;= m, 同題材 &lt;= n, 已見剔除</code></pre></div></details></div></li><li class="q-item" id="q16"><span class="q-num">16</span>
+<div class="q-body"><h3>設計一個個性化的資訊流排序系統 / Facebook 資訊流的“下一條帖子”邏輯。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>資訊流是「多目標打分 + 強重排」：候選來自關注與推薦兩池，排序用行為機率加權組合，重排處理多樣性與疲勞。評估同時看互動與負面回饋。</p><ul><li>候選：關注物件近期帖（時間 + 親密度）、推薦池（協同/內容向量）、廣告單獨一路。</li><li>特徵：歷史互動強度、社交親密度、內容型別與新近度、已見/已互動、負回饋歷史。</li><li>排序：多工輸出各行為機率，效用函式里評論/分享權重高於點贊，負回饋為負項。</li><li>重排：位置偏差校正、會話疲勞、多樣性、重要更新插隊；離線 AUC 受位置偏差汙染需校正。</li><li>失敗模式：冷啟動用內容/社交先驗；回饋迴路留探索配額；位置偏差校正要線上 A/B 驗證；延遲超預算時降級到輕量排序。</li></ul><pre><code>utility = Σ w_b·p(b) - Σ w_n·p(n),  b ∈ {like, comment, share}</code></pre></div></details></div></li><li class="q-item" id="q17"><span class="q-num">17</span>
+<div class="q-body"><h3>設計 Facebook 廣告的推薦系統，以及廣告排序的評估框架。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>分三層：候選（定向/預算/頻控）→ 預估（pCTR/pCVR）→ 拍賣排序（eCPM）。評估的關鍵是校準，因為機率要乘出價，絕對值錯了收入就錯。</p><ul><li>候選：定向與預算過濾、頻控、品牌安全；候選量級決定後續模型的延遲預算。</li><li>預估：pCTR/pCVR 多工，特徵含使用者、廣告主、上下文、歷史；必須做校準。</li><li>排序：eCPM = bid × pCTR × pCVR × 1000（bid 以貨幣計）+ quality；pacing 單獨一層，機制不同扣費不同。</li><li>評估：離線 AUC + 校準誤差 + 模擬拍賣收入；線上收入、ROI、隱藏率與舉報率。</li><li>失敗：校準漂移或過濾過緊會掉收入；監控 eCPM、隱藏率與舉報率，異常回滾排序。</li></ul><pre><code>eCPM = bid × pCTR × pCVR × 1000 (+ quality)
+排序按 eCPM，扣費按機制（一價/二價）</code></pre></div></details></div></li><li class="q-item" id="q18"><span class="q-num">18</span>
+<div class="q-body"><h3>設計 Instagram Story 某個功能背後的 ML 元件。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>題目沒指定功能，先澄清再答。我按「推薦該 @ 誰 / 貼紙音樂建議」這類候選生成 + 排序講：候選、特徵、排序、隱私約束、端側延遲。</p><ul><li>先問功能：是 Story 排序、可 @ 的人、貼紙/音樂建議，還是稽核；元件差別很大。</li><li>候選：社交圖譜（共同好友/近期互動）、內容 embedding（畫面/音訊匹配）、地域趨勢。</li><li>排序：輕量模型 + 端側特徵，延遲預算幾十毫秒；重模型只能離線預計算。</li><li>約束與評估：隱私不能暴露非好友關係、頻控、多樣性；看使用率、撤銷率、關閉率並按使用者分層。</li><li>特徵或模型超時降級到規則候選（近期互動）；隱私策略變更失敗時關閉相關推薦並回滾配置。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常見錯誤說法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">直接套資訊流推薦的完整棧——Story 建議是低延遲、強隱私的端側場景，重模型用不上。</p></li></ul></div></details></div></li><li class="q-item" id="q19"><span class="q-num">19</span>
+<div class="q-body"><h3>為 Marketplace 商品設計一個端到端的分類流水線。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>端到端：接入清洗 → 多模態分類（圖 + 標題 + 描述）→ 置信度門與人工兜底 → 屬性抽取 → 上架索引 → 監控再訓練。難點是長尾類目與體系演化。</p><ul><li>輸入融合：主圖/多圖、標題、描述、價格與賣家歷史；文字與影像分支後融合，比單模態穩。</li><li>分層類目：大類→子類，長尾靠 few-shot 與層級共享，別給每個細類單獨訓。</li><li>置信度門：低於閾值走賣家自選或人工稽核；誤分類的代價是曝光浪費與買家投訴。</li><li>監控：類目分佈漂移、按類目準確率與申訴率、賣家改類目行為；標註迴流 + 季度再訓練。</li><li>模型服務故障即降級到規則/賣家自選類目並回滾版本；錯分高發類目進複核佇列。</li></ul><pre><code>top-k 類目 -&gt; 閾值 τ: 高置信自動，低置信轉人工
+評估: top-1/top-3 acc, 按類目分層 macro-F1</code></pre></div></details></div></li><li class="q-item" id="q20"><span class="q-num">20</span>
+<div class="q-body"><h3>設計一個語言翻譯模型 / 服務。</h3><div class="q-tags"><span class="iv-tag">AI 系統設計</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>按「模型 + 資料 + 服務 + 評估」四塊答：多語言 NMT 或 decoder-only，資料靠平行語料 + 回譯 + 過濾，服務要術語約束與吞吐，評估不能只看 BLEU。</p><ul><li>模型：多語言 encoder-decoder 在小語種與延遲上有優勢；decoder-only 便於統一棧與指令控制。</li><li>資料：平行語料 + 回譯 + COMET/LaBSE 過濾去噪；低資源語言靠多語言遷移與課程學習。</li><li>服務：整段非流式、術語表強約束（constrained decoding）、語言識別路由、格式與長度保留。</li><li>評估：BLEU/COMET + 人工 MQM，按語言對與領域分層；失敗是專名錯譯、幻覺增譯、低資源斷崖。</li></ul><pre><code>MQM: 錯誤點按 severity 扣分 / 字數
+約束解碼: 允許 token 集 = 術語表對映</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">評估與可觀測性</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q21"><span class="q-num">21</span>
+<div class="q-body"><h3>你會如何在每次模型釋出前後，構建 Meta AI 助手的評估體系？</h3><div class="q-tags"><span class="iv-tag">評估與可觀測性</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>要回答兩件事：這版比上版好在哪、有沒有差到不能發。做法是固定迴歸集 + 能力/安全分層 + judge 校準 + 線上 A/B，並設安全回退即阻斷。</p><ul><li>固定迴歸集：按意圖/語言/難度分層，prompt 與溫度版本化，每次發版跑同一集合並配對比較。</li><li>能力：知識/推理/程式碼/多語言/長對話一致性；安全：有害內容、越獄、PII、越權工具呼叫。</li><li>judge 校準：先驗與人工一致率，控制位置與長度偏差，否則指標不可信。</li><li>門禁與閉環：安全回退 block，能力回退超閾值人工籤核；線上失敗樣本回流進迴歸集。</li></ul><pre><code>gate: Δsafety &lt; 0 -&gt; block；Δcapability &lt; -δ -&gt; 人工籤核
+report: 均值 ± 95% CI, 配對檢驗</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/llm-evaluation" target="_blank" rel="noopener">LLM 評估</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">安全安保與負責任 AI</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q22"><span class="q-num">22</span>
+<div class="q-body"><h3>為 Facebook 與 Instagram 上傳內容設計有害內容檢測系統。</h3><div class="q-tags"><span class="iv-tag">安全安保與負責任 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>多層訊號 + 分級處置：雜湊匹配已知違規庫、多模態分類器、政策規則，再按風險分到刪除/降權/警告/人工複核。核心取捨是漏放率與誤殺率。</p><ul><li>訊號：已知內容雜湊/指紋（CSAM、恐怖內容庫）、影像/影片/文字/音訊分類器、賬號行為與舉報。</li><li>多模態：影片要抽幀 + 音軌 + 畫面 OCR，只看文字會漏掉畫面內的違規。</li><li>分級：高危直接攔、邊界降權或警示、不確定進人工佇列；閾值按政策分開定。</li><li>對抗與治理：變體/裁剪/編碼規避要持續紅隊再訓練；申訴、稽核員保護、按語言地區報漏放率。</li></ul><pre><code>同步: 雜湊 + 輕量分類器；非同步: 深檢 + 人工
+tradeoff: 漏放率 vs 誤殺率，按政策定閾值</code></pre></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">多模態語音與音訊 AI</h2><p>1 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q23"><span class="q-num">23</span>
+<div class="q-body"><h3>現代多模態模型是如何把影像和影片理解能力塞進 LLM 的？對影片而言又有什麼不同？</h3><div class="q-tags"><span class="iv-tag">多模態語音與音訊 AI</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路 + 原文答案</summary><div class="q-answer-body"><p>主線是「視覺編碼器 → 投影 → 拼進 LLM 序列」：影像靠 resize/分塊控 token，影片多一層時間維（抽幀、時空編碼、按幀壓縮）。難點是 token 爆炸與長程時序。</p><ul><li>影像：ViT/CLIP 編碼 patch → projector（MLP/Q-Former）對映到 LLM 維度，作為字首 token。</li><li>訓練：先對齊（凍結 LLM 只訓 projector）、再聯合微調；資料是圖文對 + 指令資料。</li><li>影片：均勻/關鍵幀取樣 + 每幀少 token（pooling）+ 時間位置編碼，或 3D patch 編碼時空。</li><li>差異：token 數 = 幀數 × 每幀 token，直接決定上下文與 KV 成本；還要音軌、字幕與長程因果。</li></ul><pre><code>image tokens ≈ (H/p)·(W/p)
+video tokens ≈ frames × tokens_per_frame</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/multimodal-ai" target="_blank" rel="noopener">多模態 AI</a></p></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">行為與文化</h2><p>3 道題</p></header>
+<ol class="q-list"><li class="q-item" id="q24"><span class="q-num">24</span>
+<div class="q-body"><h3>舉一個你用資料和機器學習做過的專案。你遇到了哪些障礙？</h3><div class="q-tags"><span class="iv-tag">行為與文化</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>行為題用 STAR，挑一個「資料髒 + 上線阻力」都有的專案，重點講你怎麼發現問題和量化影響。收尾給結果數字與你在其中不可替代的動作。</p><ul><li>S/T：一句話交代業務目標與約束（資料規模、上線視窗、跨團隊依賴），別鋪兩分鐘背景。</li><li>A：講兩三個具體障礙——標籤噪聲、特徵洩漏、離線線上不一致、延遲預算，以及你的診斷動作。</li><li>A：說清取捨：為什麼砍某特徵、為什麼先上規則基線、怎麼說服 stakeholder 接受延期。</li><li>R：量化指標提升、延遲、成本、覆蓋使用者；空泛答法是隻說「資料很髒，我清洗了」。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常見錯誤說法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把團隊成果全說成個人成果——追問細節容易露餡，行為面會深挖。</p></li></ul></div></details></div></li><li class="q-item" id="q25"><span class="q-num">25</span>
+<div class="q-body"><h3>講一次你在模糊不清中推動出重要結果的經歷，以及一次你錯了的經歷。</h3><div class="q-tags"><span class="iv-tag">行為與文化</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>兩問兩答各用 STAR。模糊那題展示你如何定義成功與切分範圍；「我錯了」要挑真有代價的判斷失誤，講清發現、補救與之後改的機制。</p><ul><li>模糊題選「目標不清但必須交付」：先對齊可量化目標與最小可交付，再迭代。</li><li>講砍範圍：列假設、標風險、設檢查點（兩週評審），而不是悶頭做完再彙報。</li><li>錯題要真錯：誤判假設或選錯方案導致返工，給出代價，而非「我太追求完美」。</li><li>補救與機制：怎麼發現、怎麼止損、之後加了什麼評審門或監控；每題兩分鐘內講完 S/T。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常見錯誤說法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用「我太追求完美」當缺點——像凡爾賽，且沒有代價與機制改變。</p></li></ul></div></details></div></li><li class="q-item" id="q26"><span class="q-num">26</span>
+<div class="q-body"><h3>講講你維護生產級 ML 流水線的經歷。為什麼選擇 Meta？</h3><div class="q-tags"><span class="iv-tag">行為與文化</span><span class="iv-tag">答題思路</span></div><details class="q-answer"><summary>本站答題思路</summary><div class="q-answer-body"><p>前半 STAR 講流水線：資料校驗、特徵、訓練編排、灰度、監控與回滾，並給一個線上事故。後半「為什麼 Meta」要具體到產品規模、開源棧與這個團隊。</p><ul><li>元件：資料契約與校驗、特徵儲存、訓練編排與版本、模型註冊、影子/灰度、漂移與延遲監控、回滾開關。</li><li>事故：例如特徵上線後分布漂移導致指標掉，怎麼定位（分片對比、回放）、止血、防復發。</li><li>量化：釋出頻率、恢復時間、覆蓋模型數或 QPS，用數字體現「生產級」。</li><li>為什麼 Meta：說清用過/貢獻過 PyTorch、Llama 的具體點，以及你想解決的規模問題。</li></ul></div></details><details class="iv-answer iv-answer-small"><summary>常見錯誤說法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">「Meta 平臺大、資料多、能學到很多」——任何公司都能這麼說，等於沒答。</p></li></ul></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">這家公司會問的通用題（9）</h2>
+<div class="iv-related"><ul><li><a href="../q/t0q2.html">什麼是多查詢注意力(MQA)和分組查詢注意力(GQA)？它們分別犧牲了什麼？</a></li><li><a href="../q/t0q7.html">解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長度之外。</a></li><li><a href="../q/t0q10.html">解釋預訓練、監督微調與偏好最佳化之間的區別。</a></li><li><a href="../q/t0q14.html">解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU…</a></li><li><a href="../q/t1q6.html">比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用？</a></li><li><a href="../q/t7q0.html">視覺語言模型如何把影像送進 LLM：投影器、交叉注意力，還是原生 token？</a></li><li><a href="../q/t7q1.html">從影像到影片，會有什麼變化？</a></li><li><a href="../q/t8q4.html">設計一個結合分類器與 LLM 的內容稽核系統。</a></li><li><a href="../q/t8q9.html">為面向數億使用者的消費級聊天助手設計服務棧。</a></li></ul></div></section>
+</article>
+<nav class="iv-pager" aria-label="公司翻頁"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

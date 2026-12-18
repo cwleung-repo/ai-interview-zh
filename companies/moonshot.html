@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Moonshot AI (Kimi) 面试题 · AI 工程面试题库</title>
 <meta name="description" content="Moonshot AI (Kimi) 的 AI 工程面试题：10 道，覆盖 5 个板块。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 </head>
@@ -19,50 +22,86 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/companies/moonshot.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
 <main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article" style="--group:var(--ink)">
+<article class="iv-article iv-category has-probe" style="--group:var(--ink)">
+<header class="iv-q-head iv-card-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol><li><a href="../index.html">目录</a></li><li><a href="../companies.html">公司</a></li><li aria-current="page">Moonshot AI (Kimi)</li></ol></nav>
-<header class="iv-q-head">
 <p class="iv-kicker">前沿 AI 实验室</p>
 <h1>Moonshot AI (Kimi)</h1>
-<p class="iv-meta"><span class="iv-kind">10 道专属题</span><span class="iv-min">5 个板块</span><span class="iv-min">9 道通用题</span></p>
+<p class="iv-meta"><span class="iv-kind">10 道专属题</span><span class="iv-min">5 个板块</span><span class="iv-min">10 道有答题思路</span><span class="iv-min">9 道通用题</span></p>
 </header>
 <div class="notes">
 <div class="note"><h2>覆盖岗位</h2><p>研究工程师、基础设施工程师、推理 / 服务工程师、Agent 工程师。</p></div>
 <div class="note"><h2>公开报道的面试流程</h2><p>聚焦研究与长上下文系统：架构深挖、分布式服务设计、一轮 PyTorch 实现，以及一场关于 agentic 评估的讨论。</p></div>
 <div class="note"><h2>另外还要准备</h2><p><a href="../index.html">跨公司通用面试题</a>中标注 Moonshot AI 的题目，分布在 <a href="../topics/t0.html">LLM 内部机制与架构</a>、<a href="../topics/t1.html">推理服务与 GPU 性能</a>、<a href="../topics/t5.html">评估与可观测性</a>、<a href="../topics/t9.html">编码与数据结构</a>。</p></div>
 </div>
-<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（9）</h2>
-<div class="iv-related"><ul><li><a href="../q/t0q3.html">什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？</a></li><li><a href="../q/t0q7.html">解释 RoPE，以及位置插值 / YaRN 如何把上下文扩展到训练长度之外。</a></li><li><a href="../q/t0q9.html">什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs …</a></li><li><a href="../q/t0q12.html">长上下文中的&quot;中间遗忘&quot;(lost-in-the-middle)问题是什么？如何缓解？</a></li><li><a href="../q/t1q0.html">解释 prefill 和 decode 两个阶段。为什么 prefill 受算力限制，而…</a></li><li><a href="../q/t1q4.html">解释前缀缓存 / 提示缓存(prompt caching)。…</a></li><li><a href="../q/t1q14.html">解释预填充/解码分离(prefill/decode disaggregation)…</a></li><li><a href="../q/t5q9.html">如何评估一个 agent(相对于单次模型回答)？</a></li><li><a href="../q/t9q2.html">实现一个 KV 缓存和单步解码。</a></li></ul></div></section>
+
+<section class="qviz qviz-probe qviz-probe-html" data-kind="probe-html" data-q="company-moonshot" aria-label="交互演示：Moonshot AI (Kimi)">
+<h2 id="qviz-company-moonshot" class="iv-label">交互演示</h2>
+<p class="qviz-sub">拖动扫描或点板块，逐个看这家公司的题分布在哪些板块。</p>
+<div class="qviz-stage"></div>
+<div class="qviz-controls"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">高亮的是板块图里的一个节点，不是新的公司事实。</p>
+</section>
+
+<figure class="qfig">
+<h2 class="iv-label">图示</h2>
+<p class="qfig-sub">这家公司的专属题版面：先看板块，再进入具体题。</p>
+<div class="qfig-stage"><div class="dg-flow"><div class="dg-node is-accent"><b>01</b>LLM 内部机制与架构</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>02</b>推理服务与 GPU 性能</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>03</b>RAG 与检索</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>04</b>微调后训练与对齐</div><div class="dg-arrow" aria-hidden="true"></div><div class="dg-node"><b>05</b>评估与可观测性</div></div><p class="dg-note">按公开报道的板块分组；同一板块内的题共享背景，但不共享答案。</p></div>
+<figcaption><b>Moonshot AI (Kimi)。</b>10 道公司专属题，覆盖 5 个主题；不把公司内部流程写进图里。</figcaption>
+</figure>
+<div class="iv-controls iv-controls-slim"><div class="iv-toolbar"><button class="btn" id="expandAll" type="button">全部展开</button><button class="btn" id="collapseAll" type="button">全部收起</button><span class="iv-count">10 道</span></div></div>
 <section class="iv-section" style="margin-top:30px"><h2 class="iv-label">公司专属题</h2>
-<p class="iv-try" style="border-top:0">按主题分组。没有答案链接的题目，可以先到「10 大主题」里找对应的通用解法。</p></section>
+<p class="iv-try" style="border-top:0">按主题分组。每题可展开「本站答题思路」：通用工程判断，不绑定该团队的具体流程；挂原文链接的题另有原作者答案。</p></section>
 <section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">LLM 内部机制与架构</h2><p>4 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q1"><span class="q-num">01</span>
-<div class="q-body"><h3>Kimi 的招牌特性是超长上下文。当你从 8K 推到几十万 token 时，最先崩的是什么，为什么？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms" target="_blank" rel="noopener">LLM 中的中间遗忘问题</a><span class="iv-src">Outcome School</span></li><li><a href="https://www.youtube.com/watch?v=CGIhxIaOg3M&amp;lc" target="_blank" rel="noopener">为什么 LLM 的上下文窗口是有限的？</a><span class="iv-src">YouTube</span></li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
-<div class="q-body"><h3>Kimi K2 使用了多头潜在注意力(MLA)。解释它做了什么，以及在降低 KV 缓存方面与 GQA 相比如何。</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span></div><details class="q-answer"><summary>2 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/kv-cache-compression" target="_blank" rel="noopener">KV Cache 压缩</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/grouped-query-attention" target="_blank" rel="noopener">分组查询注意力(Grouped Query Attention)</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
-<div class="q-body"><h3>Kimi K2 是一个 1T 参数的 MoE，每 token 激活约 32B，拥有数百个专家。讲讲它的路由，以及训练它的系统成本。</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/mixture-of-experts" target="_blank" rel="noopener">混合专家(Mixture of Experts)详解</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
-<div class="q-body"><h3>你如何把一个在 8K–32K 上训练的模型用到 128K 甚至更长？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/math-behind-rope-rotary-position-embedding" target="_blank" rel="noopener">RoPE(旋转位置编码)背后的数学</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>Kimi 的招牌特性是超长上下文。当你从 8K 推到几十万 token 时，最先崩的是什么，为什么？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>工程上最先崩的是 prefill 的 O(n²) 注意力和 KV 显存；质量上更早崩的是位置外推和注意力稀释。8K 模型直接喂 200K，往往读到了却用不上。</p><ul><li>prefill 计算随长度平方增长，200K 首 token 从百毫秒涨到数十秒；decode 带宽线性增长。</li><li>KV 显存：70B GQA 每 token 约 320KB，200K 单条 64GB，不压缩放不下一条。</li><li>位置：RoPE 没学过训练长度外的相对位置，外推会出现困惑度飙升和重复。</li><li>有效上下文：needle 过不代表推理过，lost-in-the-middle 让中段信息权重最低。</li></ul><pre><code>prefill FLOPs ≈ 2·N·S + 2·L·S²·d
+KV = 2·L·H_kv·d_head·S·B·2 (bf16)
+70B/GQA-8: ≈320 KB/token → 200K ≈ 64 GB</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms" target="_blank" rel="noopener">LLM 中的中间遗忘问题</a> · <a href="https://www.youtube.com/watch?v=CGIhxIaOg3M&amp;lc" target="_blank" rel="noopener">为什么 LLM 的上下文窗口是有限的？</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只答「显存放不下」，漏掉平方级 prefill 延迟和有效上下文。</p></li></ul></div></details></div></li><li class="q-item" id="q2"><span class="q-num">02</span>
+<div class="q-body"><h3>Kimi K2 使用了多头潜在注意力(MLA)。解释它做了什么，以及在降低 KV 缓存方面与 GQA 相比如何。</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>MLA 把 K/V 联合压成低秩潜向量，缓存只存潜向量加一份解耦 RoPE key。GQA 靠减少 KV 头数省显存，MLA 靠降每 token 维度省，压缩比更高且不牺牲头数。</p><ul><li>先 down-proj 到 d_c≈512 得 c_KV，再 up-proj 出每头 K/V；RoPE 走单独 64 维 key。</li><li>每 token 每层只存 576 个数值；GQA-8/128 要 2048 个，bf16 下约为其 1/3.5。</li><li>权重吸收：W_UK 折进 W_Q、W_UV 折进 W_O，decode 不必展开每头 K/V。</li><li>GQA 压缩比被头数卡住；MLA 可用满头数，代价是自定义 attention kernel。</li></ul><pre><code>c_KV = x·W_DKV (d_c=512); k_pe = x·W_KR (d_rope=64)
+cache/token/layer = (512+64)·2B ≈ 1.1 KB (bf16)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/kv-cache-compression" target="_blank" rel="noopener">KV Cache 压缩</a> · <a href="https://outcomeschool.com/blog/grouped-query-attention" target="_blank" rel="noopener">分组查询注意力(Grouped Query Attention)</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 MLA 当另一种 GQA，或说它缓存完整 K/V。</p></li></ul></div></details></div></li><li class="q-item" id="q3"><span class="q-num">03</span>
+<div class="q-body"><h3>Kimi K2 是一个 1T 参数的 MoE，每 token 激活约 32B，拥有数百个专家。讲讲它的路由，以及训练它的系统成本。</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>路由是 token 级 top-k：gate 打分选 8 个 routed expert 加 1 个 shared expert。成本关键不是 FLOPs，而是 1T 参数带来的显存、EP all-to-all 和负载均衡。</p><ul><li>1T 总参、32B 激活：每 token 计算按 32B，权重/优化器/通信按 1T 算。</li><li>bf16 权重 2TB，Adam 动量约 8TB；8×80GB 只有 640GB，规模由显存决定。</li><li>每层 all-to-all 把 token 发到专家所在 GPU；EP 组越大通信越重。</li><li>无负载均衡会让少数专家吃满、其余饿死，step 被最慢 expert 拖住。</li></ul><pre><code>compute ≈ 6·N_act·T (N_act=32B)
+weights bf16 = 2·N_total = 2TB
+Adam(fp32 m,v + master) ≈ 12–16 B/param</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/mixture-of-experts" target="_blank" rel="noopener">混合专家(Mixture of Experts)详解</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把激活 32B 当成训练只需 32B 显存。</p></li></ul></div></details></div></li><li class="q-item" id="q4"><span class="q-num">04</span>
+<div class="q-body"><h3>你如何把一个在 8K–32K 上训练的模型用到 128K 甚至更长？</h3><div class="q-tags"><span class="iv-tag">LLM 内部机制与架构</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>把扩上下文拆成位置外推、长文数据、推理实现三件事。只改 RoPE 参数通常撑到 2–4 倍训练长度，再往上必须继续预训练补分布。</p><ul><li>位置：线性插值把 128K 压回 32K 区间；YaRN 按频段插值，低频外推、高频保局部。</li><li>数据：长文档/代码仓库继续预训练，混 10–20% 短数据防短文本回退。</li><li>训练：ring/sequence parallel 加 activation checkpointing 才放得下长序列。</li><li>推理：chunked prefill 控 TTFT，PagedAttention 控碎片，KV 量化控显存。</li></ul><pre><code>PI: pos&#x27; = pos · (L_train / L_target)
+YaRN: 分频段插值 + attention 温度 1/√t
+无继续预训练的有效长度 ≈ 2–4× 训练长度</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/math-behind-rope-rotary-position-embedding" target="_blank" rel="noopener">RoPE(旋转位置编码)背后的数学</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只改 RoPE base 就宣称支持 128K，不做长文评测。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">推理服务与 GPU 性能</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q5"><span class="q-num">05</span>
-<div class="q-body"><h3>讲讲为什么你会像 Mooncake 那样把 prefill 和 decode 拆到不同的机器上。这换来了什么，又付出了什么？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/prefill-decode-disaggregation" target="_blank" rel="noopener">LLM 推理中的 Prefill-Decode 分离</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
-<div class="q-body"><h3>一个聊天助手每一轮都会把很长的对话历史重新发一遍。你如何避免全部重算，其中有哪些坑？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-prompt-caching-work" target="_blank" rel="noopener">提示缓存是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>讲讲为什么你会像 Mooncake 那样把 prefill 和 decode 拆到不同的机器上。这换来了什么，又付出了什么？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>prefill 算力受限、decode 带宽受限，混跑时长 prompt 会阻塞别人的 decode。拆开后两类机器各选并行和量化，代价是要搬 KV。</p><ul><li>消除队头阻塞：32K prefill 不再占满 step，decode 的 ITL 稳定。</li><li>资源匹配：prefill 适合大 TP，decode 适合大 batch，甚至可用不同代 GPU。</li><li>KV 复用：前缀缓存放独立存储层，多轮和共享 system prompt 直接命中。</li><li>代价：70B 每 token 约 320KB，32K 即 10GB，400Gb IB 上约 0.2 秒。</li></ul><pre><code>transfer_time = KV_bytes / link_BW
+32K × 320KB ≈ 10GB → 400Gbps ≈ 0.2s
+prefill_time ≈ 2·N·S / (GPU_FLOPS·MFU)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/prefill-decode-disaggregation" target="_blank" rel="noopener">LLM 推理中的 Prefill-Decode 分离</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">说拆开是为省显存——主因是延迟隔离，KV 传输反而增加开销。</p></li></ul></div></details></div></li><li class="q-item" id="q6"><span class="q-num">06</span>
+<div class="q-body"><h3>一个聊天助手每一轮都会把很长的对话历史重新发一遍。你如何避免全部重算，其中有哪些坑？</h3><div class="q-tags"><span class="iv-tag">推理服务与 GPU 性能</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>核心是前缀缓存：历史 KV 只要 token 序列完全一致就复用，只对新轮 prefill。难点是「完全一致」和缓存隔离。</p><ul><li>命中要求 template、system prompt、tokenizer 归一化逐 token 一致。</li><li>复用后新 token 的 position id 要接在缓存长度后，RoPE 不能从 0 重算。</li><li>PagedAttention 按 block 管理，radix 树共享前缀，旧块按引用计数释放。</li><li>缓存 key 必须带 tenant/user，否则 A 的前缀会被 B 读到。</li></ul><pre><code>TTFT ≈ prefill(新增 token) + read_cache
+无缓存: prefill(全部历史) ∝ 轮数
+hit_rate = 一致前缀 token / 总历史 token</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/how-does-prompt-caching-work" target="_blank" rel="noopener">提示缓存是如何工作的？</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为把历史拼进 prompt 就够——不共享 KV 每轮都在重算全部历史。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">RAG 与检索</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q7"><span class="q-num">07</span>
-<div class="q-body"><h3>对一个长上下文助手来说，什么时候 1M token 的上下文窗口才是正确的工具，什么时候应该用检索？</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms" target="_blank" rel="noopener">LLM 中的中间遗忘问题</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>对一个长上下文助手来说，什么时候 1M token 的上下文窗口才是正确的工具，什么时候应该用检索？</h3><div class="q-tags"><span class="iv-tag">RAG 与检索</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>看两点：回答是否需要跨全文联合推理，以及语料是否远大于窗口。整份合同/整仓代码用长窗口，海量常更新语料用检索。</p><ul><li>长窗口适合单篇长文理解、跨章节一致性、agent 长轨迹回放。</li><li>检索适合语料远大于窗口、要时效/引用/权限过滤、QPS 高到付不起 1M prefill。</li><li>成本：1M prefill 是平方级注意力加数十 GB KV，单次就是几十秒 GPU 时间。</li><li>质量：长窗口有 lost-in-the-middle，检索挡噪声但召回错就全错。</li></ul><pre><code>prefill FLOPs ≈ 2·N·S + 2·L·S²·d
+S=1M, N=70B → ≈1.4×10^17 FLOPs
+KV ≈ 320KB/token × 1M ≈ 320GB (GQA-8)</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms" target="_blank" rel="noopener">LLM 中的中间遗忘问题</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把「支持 1M」当成「应该用 1M」，窗口是上限不是默认值。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">微调后训练与对齐</h2><p>2 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q8"><span class="q-num">08</span>
-<div class="q-body"><h3>训练万亿参数模型时，注意力 logits 会爆掉并让训练不稳定。发生了什么？像 MuonClip 这样的东西是如何解决的？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
-<div class="q-body"><h3>Kimi K1.5 在不使用过程奖励模型和树搜索的情况下扩展了推理用的 RL。为什么刻意把 RL 配方保持得这么简单？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span></div><p class="q-tags" style="margin-top:4px">源仓库未附答案链接</p></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
+<div class="q-body"><h3>训练万亿参数模型时，注意力 logits 会爆掉并让训练不稳定。发生了什么？像 MuonClip 这样的东西是如何解决的？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>q、k 范数持续增长，注意力 logits 逐层复合放大，softmax 饱和成 one-hot，梯度消失或爆掉。MuonClip 给 logits 设上限，超了按比例缩 W_q/W_k。</p><ul><li>logit=q·k/√d，范数变大后最大值指数上升，softmax 熵塌到 0。</li><li>Muon 步长更大、更会放大范数；万亿参数层数多，放大被逐层复合。</li><li>QK-Clip：每步统计每层最大 logit，超过阈值 t 就把 W_q、W_k 乘 √(t/max)。</li><li>配套 qk-norm、z-loss，并监控每层 max logit 和熵。</li></ul><pre><code>logit_max = max(q·k/√d)
+if logit_max &gt; t: W_q,W_k ← W_q,W_k · √(t/logit_max)
+熵 → 0 时 attention 梯度 → 0 或 NaN</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只说梯度爆炸、调小学习率——裁剪梯度管不住前向 logits。</p></li></ul></div></details></div></li><li class="q-item" id="q9"><span class="q-num">09</span>
+<div class="q-body"><h3>Kimi K1.5 在不使用过程奖励模型和树搜索的情况下扩展了推理用的 RL。为什么刻意把 RL 配方保持得这么简单？</h3><div class="q-tags"><span class="iv-tag">微调后训练与对齐</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路</summary><div class="q-answer-body"><p>可验证的 outcome reward 已给出足够强信号，PRM 和树搜索是用工程复杂度换不确定收益。配方简单才能把算力花在 rollout 数量和长上下文上。</p><ul><li>PRM 要步级标注，贵且标准难统一，模型很快学会迎合 RM。</li><li>树搜索把每个样本 rollout 放大数倍，infra 复杂、样本效率未必更好。</li><li>奖励只有正确性和格式，超参少，出问题能定位到数据还是 reward。</li><li>边界：无 verifier 的开放任务仍需 RM 或偏好数据。</li></ul><pre><code>R = R_verifier(答案) + λ·R_format
+A_t 由组内归一化得到（GRPO），不需要 critic
+objective ≈ E[Σ_t logπ(a_t|s_t)·A_t]</code></pre></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">说「PRM 没用」——是当下不用，不是永远不用。</p></li></ul></div></details></div></li></ol></section><section class="iv-group" style="--group:var(--ink)">
 <header class="iv-group-head" style="grid-template-columns:minmax(0,1fr)"><h2 style="font-size:1.5rem">评估与可观测性</h2><p>1 道题</p></header>
 <ol class="q-list"><li class="q-item" id="q10"><span class="q-num">10</span>
-<div class="q-body"><h3>Kimi K2 面向 agentic 与编码任务。除了一个基准分数之外，你会如何评估一个 agentic 模型到底好不好？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span></div><details class="q-answer"><summary>1 条原文答案</summary><div class="q-answer-body"><ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/ai-agent-evaluation" target="_blank" rel="noopener">AI Agent 评估</a><span class="iv-src">Outcome School</span></li></ul></div></details></div></li></ol></section>
+<div class="q-body"><h3>Kimi K2 面向 agentic 与编码任务。除了一个基准分数之外，你会如何评估一个 agentic 模型到底好不好？</h3><div class="q-tags"><span class="iv-tag">评估与可观测性</span><span class="iv-tag">答题思路</span></div><details class="q-answer"><summary>本站答题思路 + 原文答案</summary><div class="q-answer-body"><p>基准分数只说明固定题集上能做对；agentic 要看多轮工具、错误恢复和成本。用真实环境、执行验证、轨迹指标三件套。</p><ul><li>真实仓库/终端任务来自未公开 issue，用仓库测试执行验证，不靠自评。</li><li>指标：成功率、步数、无效工具调用率、错误后恢复率、每任务 token 成本。</li><li>同题跑 5–10 次报均值和方差，temperature 与工具版本固定。</li><li>分层报单文件、跨文件、需跑命令、需读文档四类，避免平均掩盖短板。</li></ul><pre><code>pass@1 = 成功次数 / 尝试次数（k 次取平均）
+cost_per_task = token 成本 + 工具调用成本</code></pre><p class="q-src">原文答案：<a href="https://outcomeschool.com/blog/ai-agent-evaluation" target="_blank" rel="noopener">AI Agent 评估</a></p></div></details><details class="iv-answer iv-answer-small"><summary>常见错误说法（1）</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只报一个 SWE-bench 数字，不报方差和成本，或让模型自评。</p></li></ul></div></details></div></li></ol></section>
+<section class="iv-section"><h2 class="iv-label">这家公司会问的通用题（9）</h2>
+<div class="iv-related"><ul><li><a href="../q/t0q3.html">什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？</a></li><li><a href="../q/t0q7.html">解释 RoPE，以及位置插值 / YaRN 如何把上下文扩展到训练长度之外。</a></li><li><a href="../q/t0q9.html">什么是混合专家(mixture-of-experts)架构？它如何在不增加 FLOPs …</a></li><li><a href="../q/t0q12.html">长上下文中的&quot;中间遗忘&quot;(lost-in-the-middle)问题是什么？如何缓解？</a></li><li><a href="../q/t1q0.html">解释 prefill 和 decode 两个阶段。为什么 prefill 受算力限制，而…</a></li><li><a href="../q/t1q4.html">解释前缀缓存 / 提示缓存(prompt caching)。…</a></li><li><a href="../q/t1q14.html">解释预填充/解码分离(prefill/decode disaggregation)…</a></li><li><a href="../q/t5q9.html">如何评估一个 agent(相对于单次模型回答)？</a></li><li><a href="../q/t9q2.html">实现一个 KV 缓存和单步解码。</a></li></ul></div></section>
 </article>
 <nav class="iv-pager" aria-label="公司翻页"><a href="../companies.html"><span>全部</span>公司索引</a><span></span><span></span></nav>
 </main><footer class="iv-site-foot">
@@ -75,8 +114,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>為語音 agent 設計打斷(barge-in)處理。 · 多模態語音與音訊 AI · AI 工程面試題庫</title>
+<meta name="description" content="為語音 agent 設計打斷(barge-in)處理。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為語音 agent 設計打斷(barge-in)處理。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為語音 agent 設計打斷(barge-in)處理。", "acceptedAnswer": {"@type": "Answer", "text": "打斷處理 = 檢測 + 停止 + 理解 + 續接：VAD 檢測使用者開口後立即停止 TTS 播放並取消未完成的合成，把已播放的部分轉寫進上下文，讓 LLM 知道被打斷的位置，再基於新輸入重新規劃。要避免誤打斷（咳嗽、背景音）和“搶話”失敗。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t7q3.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t7)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t7.html">多模態語音與音訊 AI</a></li>
+<li aria-current="page">第 4 / 10 題</li></ol></nav>
+<h1 class="q-title">為語音 agent 設計打斷(barge-in)處理。</h1>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t7.html">多模態語音與音訊 AI</a><span class="iv-min">出現於 1 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 條原文答案</span></div>
+</header>
+
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t7q3">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（1）</a></li><li><a href="#references">公司與原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t7q2.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t7q4.html" rel="next" aria-label="下一題">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>打斷處理 = 檢測 + 停止 + 理解 + 續接：VAD 檢測使用者開口後立即停止 TTS 播放並取消未完成的合成，把已播放的部分轉寫進上下文，讓 LLM 知道被打斷的位置，再基於新輸入重新規劃。要避免誤打斷（咳嗽、背景音）和“搶話”失敗。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t7q3" data-kind="custom" data-q="t7q3" aria-label="互動演示：為語音 agent 設計打斷(barge-in)處理。">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
+</section>
+
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>四步鏈路</h3><p>打斷處理是檢測、停止、理解、續接四步：VAD 判斷使用者開口，立即停掉 TTS 播放並取消未完成的合成請求，把已播放的文字寫回上下文並標註打斷位置，再基於新輸入重新規劃回答。任何一步缺失，使用者都會覺得系統要麼沒聽見，要麼自顧自說。狀態機與取消令牌最好在協議層定義，而不是散落在各個服務裡。</p><h3>取消要貫穿全鏈路</h3><p>只停播放不停合成，下一次開口時會突然吐出舊內容；只停 TTS 不停 LLM，會繼續燒算力並讓上下文錯位。取消要能傳到 LLM 生成、TTS 佇列與播放緩衝三層，每層都要有超時與冪等處理，否則恢復時狀態會對不上。冪等尤其重要：重複的取消請求不能誤傷新一輪生成。</p><h3>誤打斷</h3><p>咳嗽、背景人聲、自己的回聲都會觸發假打斷。要有回聲消除（AEC）、最短語音時長與置信度門檻，寧可慢 100 ms 也不要頻繁誤停；移動端還要區分近講與擴音，閾值不能一套用到底。閾值最好按裝置型別分檔，並在設定裡給使用者一個靈敏度開關，否則總有一端不舒服。</p><h3>上下文怎麼寫</h3><p>被打斷的半句要不要保留，取決於關鍵資訊是否已經傳達。通常標註“使用者在第 N 句打斷”，讓模型知道哪些已說、哪些沒說；否則它會重複開場白，或者接著錯誤的位置往下講，使用者會覺得它沒在聽。標註方式要統一，否則同一段對話在不同輪次裡的解釋會不一致。</p><h3>失敗模式</h3><p>典型故障是回聲導致自我打斷、狀態機卡在 speaking 不回到 listening、以及播放緩衝沒清空導致舊音訊殘留。上線前要用真實裝置與揚聲器測，耳機場景往往會把這些毛病全掩蓋掉。所以迴歸必須覆蓋外放、擴音與回聲路徑，並把失敗錄音留下來。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<div class="iv-answer-body iv-prose"><ul><li>狀態機：listening → thinking → speaking → interrupted → listening。</li><li>取消要貫穿整條鏈路：LLM 生成、TTS 合成、音訊播放緩衝。</li><li>回聲消除（AEC）必須做好，否則 agent 會聽到自己的聲音。</li><li>打斷後的上下文要標註“使用者在第 N 句打斷”，否則模型會重複已說內容。</li></ul></div></details>
+</section>
+</section>
+
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼打斷後要把已播放文字寫回上下文？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">模型不知道 TTS 實際播到哪裡，不寫回就會重複已說內容或接著錯的地方講；寫入時還要標註被打斷的位置，供後續輪次參考，這也是多輪上下文裡最容易丟的資訊。</p></div></details></li><li><p class="iv-follow-q"><strong>AEC 沒做好會發生什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">麥克風收到自己的聲音，VAD 判定使用者開口，系統不斷打斷自己，形成迴圈；表現為回答說到一半就停、反覆重啟，使用者多半會以為是網路卡了。</p></div></details></li><li><p class="iv-follow-q"><strong>打斷太靈敏和太遲鈍，哪個更糟？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">太靈敏會頻繁誤停，使用者覺得系統不穩定；太遲鈍會讓使用者重複說兩三遍。通常寧可略遲鈍，但要用“正在聽”的介面狀態給出明確回饋，讓使用者知道該不該繼續說。</p></div></details></li></ol></section>
+
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">1 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">1 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只在播放層停止音訊，不同時取消 TTS 合成與 LLM 生成，舊內容仍會漏出來。</p></li></ul></div></details></section>
+
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">公司與原文</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/elevenlabs.html">ElevenLabs</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
+<ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent" target="_blank" rel="noopener">設計一個即時語音 AI Agent</a><span class="iv-src">Outcome School</span></li></ul>
+<p class="iv-ref-note">連結指向公開來源，非本站內容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t7.html">多模態語音與音訊 AI</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
+
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t7q1.html"><span class="iv-rel-txt">從影像到影片，會有什麼變化？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q5.html"><span class="iv-rel-txt">在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q0.html"><span class="iv-rel-txt">視覺語言模型如何把影像送進 LLM：投影器…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q6.html"><span class="iv-rel-txt">在生產 ASR 系統中如何處理語碼轉換…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t7q2.html" rel="prev"><span>← 上一題</span>為即時語音 agent 做延遲預算：VAD、ASR、LLM、TTS…</a><a class="iv-pager-up" href="../topics/t7.html"><span>↑ 返回主題</span>多模態語音與音訊 AI</a><a href="../q/t7q4.html" rel="next"><span>下一題 →</span>級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。</a>
+</nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t7.html">多模態語音與音訊 AI</a>
+      <span class="iv-rail-step">4 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:40%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t7q3">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（1）</a></li><li><a href="#references">公司與原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t7q2.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t7q4.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
+</div>
+</aside>
+</div>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>

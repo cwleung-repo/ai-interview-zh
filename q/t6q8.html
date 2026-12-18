@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>你会如何审计一个已部署模型在不同用户群体上的差异化表现？ · 安全安保与负责任 AI · AI 工程面试题库</title>
 <meta name="description" content="你会如何审计一个已部署模型在不同用户群体上的差异化表现？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "你会如何审计一个已部署模型在不同用户群体上的差异化表现？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保与负责任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "你会如何审计一个已部署模型在不同用户群体上的差异化表现？", "acceptedAnswer": {"@type": "Answer", "text": "审计差异化表现要按群体切片评估：先定义受保护群体与切片维度，构造代表性评估集（含交叉切片），比较任务成功率、拒答率、有害输出率与校准误差，做统计显著性检验，再追溯到数据与提示环节。没有切片数据就先补数据，而不是先调模型。"}}]}</script></head>
@@ -19,64 +22,95 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="../index.html">目录</a>
 <a href="../companies.html">公司</a>
 <a href="../search.html">搜索</a>
-<a href="../labs.html">可视化</a>
+<a href="../labs.html">实验</a>
 <a href="../about.html">关于</a>
+<a class="lang-switch" href="../hant/q/t6q8.html" hreflang="zh-Hant" lang="zh-Hant">繁體</a>
 <a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">N</span></button>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t6)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t6)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t6.html">安全安保与负责任 AI</a></li>
-<li aria-current="page">第 9 题</li></ol></nav>
-<header class="iv-q-head">
-<p class="iv-kicker">安全安保与负责任 AI · Question 09</p>
+<li aria-current="page">第 9 / 10 题</li></ol></nav>
 <h1 class="q-title">你会如何审计一个已部署模型在不同用户群体上的差异化表现？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">1 家公司出现</span>
-<span class="iv-min">0 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t6.html">安全安保与负责任 AI</a></p>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t6.html">安全安保与负责任 AI</a><span class="iv-min">出现于 1 家公司</span></div>
 </header>
 
-<section class="iv-section" aria-labelledby="spec">
-<h2 id="spec" class="iv-label">本题信息</h2>
-<dl class="iv-spec">
-<div><dt>主题</dt><dd><a href="../topics/t6.html">安全安保与负责任 AI</a></dd></div>
-<div><dt>出现于</dt><dd>1 家公司</dd></div>
-<div><dt>原文答案</dt><dd>0 条链接</dd></div>
-</dl>
-<p class="iv-try">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目录 ▾</summary><ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t6q8">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（1）</a></li><li><a href="#references">出现公司与延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已复制" aria-label="复制本页链接" type="button">复制</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t6q7.html" rel="prev" aria-label="上一题">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t6q9.html" rel="next" aria-label="下一题">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">参考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">点此收起可自测口述</span></summary><div class="iv-answer-body"><p>审计差异化表现要按群体切片评估：先定义受保护群体与切片维度，构造代表性评估集（含交叉切片），比较任务成功率、拒答率、有害输出率与校准误差，做统计显著性检验，再追溯到数据与提示环节。没有切片数据就先补数据，而不是先调模型。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t6q8" data-kind="custom" data-q="t6q8" aria-label="交互演示：你会如何审计一个已部署模型在不同用户群体上的差异化表现?">
+
+<h2 class="iv-qviz-head">交互演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer"><summary>展开简短答案</summary><div class="iv-answer-body"><p>审计差异化表现要按群体切片评估：先定义受保护群体与切片维度，构造代表性评估集（含交叉切片），比较任务成功率、拒答率、有害输出率与校准误差，做统计显著性检验，再追溯到数据与提示环节。没有切片数据就先补数据，而不是先调模型。</p></div></details>
-<details class="iv-answer"><summary>展开完整答案（要点）</summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">详细解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>先定义切片</h3><p>切片要在评估之前定好：语言、地区、性别、年龄、残障、口音，以及交叉组合，例如非英语加低带宽加老年用户。事后从结果里找差异，很容易变成挑数据讲故事的确认偏误，也会让团队只修那些被点名看过的切片。切片名单最好由业务、合规与评估三方共同签字，避免评估者自选。</p><h3>评估集怎么造</h3><p>每个切片要有足够样本与难例，并用同一套 prompt 跨切片比较，避免难度差异污染结论。交叉切片样本少，要合并设计或明确标注样本不足、结论不可用，而不是给一个看起来很精确的小数。每个切片至少要有能区分“明显退化”和“噪声”的样本量，否则只能做定性判断。</p><h3>指标与统计</h3><p>看任务成功率、拒答率、有害输出率与校准误差（ECE，按切片分别算），同时报绝对差与相对差。小样本要给置信区间，多切片比较要做多重比较校正，否则切得够细总会有某个组显著变差，团队会在噪声里疲于奔命。报告里要写清楚比较的基线：上一版模型、人类水平，还是同版本的另一切片。</p><h3>根因追溯</h3><p>差异常来自训练数据覆盖、tokenizer 对非英语的低效（同样内容更多 token、更贵也更容易被截断）、提示模板的语言假设、以及检索库的语料偏斜。先定位环节再决定补数据还是改模板，否则改错层次。定位到 tokenizer 就只能换分词或改截断策略，调 prompt 没用。</p><h3>治理与失败模式</h3><p>上线前设差异化门槛，上线后按切片监控，保留人工申诉通道。典型失败是只看平均指标、把系统性差异归因于“用户水平”，或者用更多训练数据掩盖评估集本身的覆盖缺陷。还要防止“修好评估集”变成把难例移出测试集，那只是让数字好看，而不是真的改善。申诉通道要能真正改判，而不只是收集抱怨。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>切片：语言、地区、性别、年龄、残障、口音、以及交叉组合。</li><li>指标要看差异的相对值与绝对影响，不只看 p 值；小样本切片要报告置信区间。</li><li>根因常在训练数据覆盖与 tokenizer（非英语 token 效率低导致成本更高）。</li><li>治理：上线前评估、上线后监控、以及可申诉的人工通道。</li></ul></div></details>
 </section>
+</section>
 
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展开全部追问</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>某个切片样本只有几十条，怎么下结论？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">报置信区间并标注不可用于发布决策；先做定性错误分析，再补采样。用几十条算出的百分点差异当结论，是审计里最常见的伪精确。这是最基本的诚实。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 tokenizer 会造成群体差异？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">非拉丁文字常被切成更多 token，同样内容成本更高、更早触发长度上限，长文档任务因此系统性退化，表现为该语言成功率偏低。</p></div></details></li><li><p class="iv-follow-q"><strong>发现差异后先改模型还是先补数据？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">先看评估集是否覆盖不足；覆盖不足就补数据与难例，覆盖足够才动模型，否则调完也无法验证是否改善，还会污染对比基线，否则只是白调一轮。</p></div></details></li></ol></section>
 
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法<span class="iv-label-count">1 条</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常见错误说法清单<span class="iv-sum-meta">1 条误区</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只看总体平均指标就宣布模型公平，既不做切片对比，也不报置信区间与样本量，这在审计里等于没做评估。</p></li></ul></div></details></section>
 
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">出现公司与延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a></p></div>
 
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
-<p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t6.html">安全安保与负责任 AI</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t6q5.html">如何防止一个拥有工具访问权限的 agent 通过恶意网页外泄数据？</a></li><li><a href="../q/t6q6.html">如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？</a></li><li><a href="../q/t6q7.html">什么是机制可解释性…</a></li><li><a href="../q/t6q9.html">为一个即将发布的模型设计红队计划。</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
-<a href="../q/t6q7.html" rel="prev"><span>上一题</span>什么是机制可解释性…</a>
-<a class="iv-pager-up" href="../topics/t6.html"><span>主题</span>安全安保与负责任 AI</a>
-<a href="../q/t6q9.html" rel="next"><span>下一题</span>为一个即将发布的模型设计红队计划。</a>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t6q6.html"><span class="iv-rel-txt">如何在 prompt、日志和训练数据中处理 PII(个人身份信息)？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t6q5.html"><span class="iv-rel-txt">如何防止一个拥有工具访问权限的 agent 通过恶意网页外泄数据？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t6q4.html"><span class="iv-rel-txt">什么是 Constitutional AI？它与 RLHF 有何不同…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t6q3.html"><span class="iv-rel-txt">为面向消费者的助手设计护栏。输入过滤、输出过滤，还是两者都用？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
+<a href="../q/t6q7.html" rel="prev"><span>← 上一题</span>什么是机制可解释性…</a><a class="iv-pager-up" href="../topics/t6.html"><span>↑ 返回主题</span>安全安保与负责任 AI</a><a href="../q/t6q9.html" rel="next"><span>下一题 →</span>为一个即将发布的模型设计红队计划。</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t6.html">安全安保与负责任 AI</a>
+      <span class="iv-rail-step">9 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:90%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t6q8">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（1）</a></li><li><a href="#references">出现公司与延伸</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展开全部答案（快捷键 Alt+E ）">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自测（快捷键 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t6q7.html" rel="prev" title="上一题（快捷键 Alt+[ ）">← 上一题</a><a href="../q/t6q9.html" rel="next" title="下一题（快捷键 Alt+] ）">下一题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -87,8 +121,10 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-11-06 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
-<script src="../assets/site.js" defer></script>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

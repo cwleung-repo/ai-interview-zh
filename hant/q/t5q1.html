@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>當沒有標註真值、專家又很貴時，如何構建評估集？ · 評估與可觀測性 · AI 工程面試題庫</title>
+<meta name="description" content="當沒有標註真值、專家又很貴時，如何構建評估集？">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
+r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "當沒有標註真值、專家又很貴時，如何構建評估集？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "當沒有標註真值、專家又很貴時，如何構建評估集？", "acceptedAnswer": {"@type": "Answer", "text": "沒有真值時，用“專家產出 + 眾包 + 模型輔助”組合：先讓領域專家寫 50–200 條高品質種子，再用強模型基於文件生成候選並由專家稽核；對主觀題用多人評分取一致性；同時保留一組“無法回答”的負樣本。關鍵是覆蓋真實流量分佈，而不是隨機抽樣。"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="header-inner">
+<a href="../index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / 面試題庫</a>
+<nav class="header-nav" aria-label="站點導航">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../labs.html">實驗</a>
+<a href="../about.html">關於</a>
+<a class="lang-switch" href="../../q/t5q1.html" hreflang="zh-Hans" lang="zh-Hans">簡體</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" class="header-github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+<button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
+</nav></div></header>
+
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t5)">
+<article class="iv-article iv-question">
+<header class="iv-q-head">
+<nav class="iv-crumbs" aria-label="麵包屑"><ol>
+<li><a href="../index.html">目錄</a></li>
+<li><a href="../topics/t5.html">評估與可觀測性</a></li>
+<li aria-current="page">第 2 / 10 題</li></ol></nav>
+<h1 class="q-title">當沒有標註真值、專家又很貴時，如何構建評估集？</h1>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t5.html">評估與可觀測性</a><span class="iv-min">出現於 2 家公司</span></div>
+</header>
+
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t5q1">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">出現公司與延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t5q0.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t5q2.html" rel="next" aria-label="下一題">→</a>
+</div>
+
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>沒有真值時，用“專家產出 + 眾包 + 模型輔助”組合：先讓領域專家寫 50–200 條高品質種子，再用強模型基於文件生成候選並由專家稽核；對主觀題用多人評分取一致性；同時保留一組“無法回答”的負樣本。關鍵是覆蓋真實流量分佈，而不是隨機抽樣。</p></div></details>
+
+<section class="qviz qviz-custom" id="qviz-t5q1" data-kind="custom" data-q="t5q1" aria-label="互動演示：當沒有標註真值、專家又很貴時,如何構建評估集?">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
+<div class="qviz-controls"></div>
+<div class="qviz-stage"></div>
+<div class="qviz-stats" role="status" aria-live="polite"></div>
+<p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
+</section>
+
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>種子集打底</h3><p>先讓領域專家寫幾十到上百條高品質種子，覆蓋核心意圖與邊界，再用強模型基於真實文件擴寫候選，由專家稽核採納。種子決定標準，擴寫決定覆蓋，順序不能反。種子階段就要寫清什麼算好答案，否則擴寫只會把模糊的標準放大成大量噪聲。稽核只保留能達成一致的候選，分歧樣本進仲裁而不是硬塞進集合。</p><h3>按流量分層</h3><p>從線上日誌按意圖、語言、長度、租戶分層抽樣，讓評估集的比例貼近真實請求分佈；隨機抽樣會被頭部意圖淹沒，長尾永遠測不到。稀有但高風險的類別要過取樣，並在報告裡單獨列指標，否則總體分會把它蓋住。分層比例隨業務變化要重算，不能一次定死。抽樣時保留原始上下文，去掉上下文會讓很多問題變得無解。</p><h3>主觀題怎麼標</h3><p>主觀維度用多人獨立評分再取一致部分，分歧樣本進仲裁併寫進標註指南；只留一個人拍板會掩蓋標準本身的模糊。一致性指標要隨標註過程持續監控，掉下來通常說明指南需要補例。仲裁記錄本身就是評估集裡最有價值的部分，它解釋了標準邊界在哪。標註者要看到參考答案與證據，而不是隻看問題。</p><h3>主動學習省預算</h3><p>優先標註評委分歧大、模型不確定、或落在決策邊界上的樣本，比均勻標註更快提升評估集的資訊量。每輪補標後重跑一次基線，確認評估集本身沒有漂移。若某個子集長期沒人能標一致，先懷疑問題定義而不是標註者。主動學習省下的是標註預算，不是覆蓋度，稀有類別仍要全量覆蓋；補標後的集合要重新凍結版本，別邊標邊比。</p><h3>隔離與版本</h3><p>評估集要版本化、訪問受控、與訓練資料做重疊檢測，避免被下一代模型吸收。還要保留「應當拒答」與「無法回答」的負樣本，否則模型學會硬答也測不出來。每次釋出記錄用了哪個版本，跨版本比較才有意義。評估集的改動也要評審，悄悄換題等於悄悄換標準；同時把每次換題的 diff 與原因留檔，否則標準幾輪迭代後就不可追溯。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<div class="iv-answer-body iv-prose"><ul><li>從線上日誌分層抽樣（按意圖、語言、長度），保證評估集代表真實使用。</li><li>模型生成標註要有人工抽檢與仲裁，記錄標註指南與分歧。</li><li>主動學習：優先標註模型不確定或評委分歧大的樣本。</li><li>評估集要版本化、隔離，避免被訓練資料汙染。</li></ul></div></details>
+</section>
+</section>
+
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>模型生成的標註能直接用嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">不能直接用。要先定義指南、讓模型按指南產出，再由專家抽檢與仲裁；同時記錄模型版本，否則標準會隨模型換代悄悄漂移。標註者只看指南、不看模型身份，能減少先驗偏見。</p></div></details></li><li><p class="iv-follow-q"><strong>評估集多大才夠？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">取決於要檢測的最小差異：要分辨幾個點的提升，每個子類都需要足夠樣本並先算功效；分層後每層至少幾十條，總體常從數百條起步再按方差擴。</p></div></details></li><li><p class="iv-follow-q"><strong>怎麼防止評估集被教會？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">評估集不進訓練、不公開細節、定期換新題並保留私有 holdout；反覆按同一評估集調 prompt 會把評估集變成訓練集，需要另留一份盲測。</p></div></details></li></ol></section>
+
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為評估集越大越好，直接拿線上日誌全量當評估集，結果被頭部意圖淹沒、長尾測不到。</p></li><li><p class="iv-wrong-a">讓生成候選的同一個模型給自己打分並直接當真值，等於用同一份偏差驗證同一份偏差。一致率高只說明它自洽。</p></li></ul></div></details></section>
+
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">出現公司與延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/harvey.html">Harvey</a></p></div>
+
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t5.html">評估與可觀測性</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
+
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t5q3.html"><span class="iv-rel-txt">設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q4.html"><span class="iv-rel-txt">為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q5.html"><span class="iv-rel-txt">什麼是基準汙染(benchmark contamination)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q6.html"><span class="iv-rel-txt">生產級 LLM 系統需要哪些可觀測性：traces、spans…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t5q0.html" rel="prev"><span>← 上一題</span>設計一個 LLM-as-judge 評估。…</a><a class="iv-pager-up" href="../topics/t5.html"><span>↑ 返回主題</span>評估與可觀測性</a><a href="../q/t5q2.html" rel="next"><span>下一題 →</span>在生產 RAG 系統中，如何檢測和度量幻覺？</a>
+</nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t5.html">評估與可觀測性</a>
+      <span class="iv-rail-step">2 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:20%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t5q1">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">出現公司與延伸</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t5q0.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t5q2.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
+</div>
+</aside>
+</div>
+</main><footer class="iv-site-foot">
+<nav class="footer-links" aria-label="頁尾">
+<a href="../index.html">目錄</a>
+<a href="../companies.html">公司</a>
+<a href="../search.html">搜尋</a>
+<a href="../about.html">關於</a>
+<a href="https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn" target="_blank" rel="noopener">題目來源倉庫</a>
+<a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
+</nav>
+<p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
+</footer>
+
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
+</body>
+</html>
