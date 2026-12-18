@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>“跑偏還自信”通常是上下文汙染 + 目標漂移：早期錯誤 observation 被當作事實反覆引用、記憶寫入錯誤、工具返回被誤讀、或子目標完成後沒有回到主目標。診斷要看 trace：從哪一步開始偏離、當時的 observation 與計劃是什麼、是否有未驗證的假設被固化。</p></div></details>
 
-<section class="qviz" data-kind="agent" data-q="t3q11" aria-label="互動演示：你的 agent 跑久了之後跑偏了,還很自信地在做錯的事。請診斷。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t3q11" aria-label="互動演示：你的 agent 跑久了之後跑偏了,還很自信地在做錯的事。請診斷。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t3q11" class="iv-label">互動演示</h2>
-<p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

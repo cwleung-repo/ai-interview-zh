@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>線上評估記錄：每次請求的輸入、檢索結果、輸出、引用、延遲、token 成本、使用者回饋（點贊/點踩/改寫/追問）；按流量分層取樣做人工或 LLM 評審；A/B 以會話為單位分流，主指標是任務成功率，護欄指標是延遲、成本、安全違規率。</p></div></details>
 
-<section class="qviz" data-kind="eval" data-q="t5q8" aria-label="互動演示：設計線上評估:你會記錄什麼、取樣什麼、對什麼做 A/B?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t5q8" aria-label="互動演示：設計線上評估:你會記錄什麼、取樣什麼、對什麼做 A/B?">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t5q8" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改樣本數與準確率，看 95% 置信區間有多寬。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
