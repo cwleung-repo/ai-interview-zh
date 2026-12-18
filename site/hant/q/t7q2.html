@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>即時語音的延遲預算通常按端到端 800 ms–1.2 s 設計：VAD 100–200 ms、ASR 150–300 ms（流式部分結果）、LLM 首 token 200–400 ms、TTS 首包 100–200 ms、網路往返 50–150 ms。時間主要花在 LLM 首 token 和 TTS 首包上，所以要做流式與預合成。</p></div></details>
 
-<section class="qviz" data-kind="latency" data-q="t7q2" aria-label="互動演示：為即時語音 agent 做延遲預算:VAD、ASR、LLM、TTS、網路。時間花在哪裡?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t7q2" aria-label="互動演示：為即時語音 agent 做延遲預算:VAD、ASR、LLM、TTS、網路。時間花在哪裡?">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t7q2" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改網路、ASR、LLM、TTS，看語音延遲預算。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

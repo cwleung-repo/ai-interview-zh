@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>級聯式（ASR→LLM→TTS）可控、可觀測、可替換元件，文字中間態便於稽核與記憶，但延遲疊加、會丟掉語氣與副語言資訊；原生語音到語音（SpeechLLM）保留韻律、情感、重疊說話，延遲更低，但訓練資料稀缺、可控性差、難以插入工具與安全過濾。</p></div></details>
 
-<section class="qviz" data-kind="latency" data-q="t7q4" aria-label="互動演示：級聯式 ASR+LLM+TTS 與原生語音到語音:請為雙方辯護。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t7q4" aria-label="互動演示：級聯式 ASR+LLM+TTS 與原生語音到語音:請為雙方辯護。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t7q4" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改網路、ASR、LLM、TTS，看語音延遲預算。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>流式 TTS 按句或按语义单元切块合成，块太小会导致韵律断裂、块太大增加首包延迟；抖动缓冲要覆盖网络抖动与解码抖动，通常 100–300 ms，可自适应调整。目标是最小化首包延迟的同时不产生断音。</p></div></details>
 
-<section class="qviz" data-kind="latency" data-q="t7q7" aria-label="交互演示：解释流式 TTS 的分块与抖动缓冲(jitter buffer)大小设置。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t7q7" aria-label="交互演示：解释流式 TTS 的分块与抖动缓冲(jitter buffer)大小设置。">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t7q7" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改网络、ASR、LLM、TTS，看语音延迟预算。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
