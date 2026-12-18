@@ -1,7 +1,17 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: Deterministic Streaming TTS Jitter-Buffer Simulation (50–350 ms pre-buffer)
+ *   grounded strictly in knowledge/full/t7.json["t7q7"].
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t7q7"] = function (k) {
   "use strict";
   k.ctrls.innerHTML = "";
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "图示设计：Gemini"));
+  }
 
   /* Deterministic streaming TTS jitter-buffer simulation.
      Disclosed schematic schedule: 6 semantic sentence/clause chunks (each 180 ms of audio),
@@ -133,6 +143,7 @@ window.QCUSTOM["t7q7"] = function (k) {
     svg = k.svgBox("流式 TTS 抖动缓冲：首包等待与断音之间的折中");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("role", "group");
+    svg.setAttribute("data-author", "gemini");
     svg.setAttribute("aria-label",
       "流式 TTS 抖动缓冲深度随时间变化图：6 个语义块按示意到达时间入队，对比 50、150、250、350 ms 起播缓冲下的断音次数与峰值积压。");
 

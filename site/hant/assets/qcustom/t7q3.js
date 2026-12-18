@@ -1,7 +1,17 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: Voice Barge-in Multi-Layer Cancellation Timeline (Play vs TTS vs LLM)
+ *   grounded strictly in knowledge/full/t7.json["t7q3"].
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t7q3"] = function (k) {
   "use strict";
   k.ctrls.innerHTML = "";
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "圖示設計：Gemini"));
+  }
 
   /* Schematic 8-cell timeline for a single barge-in event at t = 3 (after AEC + min-duration gate).
      Pre-trigger segments: LLM [0, 3], TTS [1, 3], Play [2, 3].
@@ -106,6 +116,7 @@ window.QCUSTOM["t7q3"] = function (k) {
     svg = k.svgBox("語音打斷處理：取消令牌必須同時貫穿播放、TTS 與 LLM 三層");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("role", "group");
+    svg.setAttribute("data-author", "gemini");
     svg.setAttribute("aria-label",
       "語音打斷三層取消時間線：對比僅停播放、停播放加停 TTS、全鏈路取消三種方案在打斷觸發線後的舊音訊殘留與無效生成。");
 

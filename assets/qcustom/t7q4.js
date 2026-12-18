@@ -1,7 +1,17 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: Cascaded vs Native S2S vs Hybrid Voice Architecture Structural Matrix
+ *   grounded strictly in knowledge/full/t7.json["t7q4"].
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t7q4"] = function (k) {
   "use strict";
   k.ctrls.innerHTML = "";
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "图示设计：Gemini"));
+  }
 
   /* Structural comparison directly from knowledge/full/t7.json["t7q4"]:
      Cascaded (ASR -> text -> LLM -> text -> TTS) vs Native S2S (audio tokens -> audio tokens)
@@ -101,6 +111,7 @@ window.QCUSTOM["t7q4"] = function (k) {
     svg = k.svgBox("级联式 vs 原生 S2S：文本中间态决定可控性与韵律取舍");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("role", "group");
+    svg.setAttribute("data-author", "gemini");
     svg.setAttribute("aria-label",
       "语音架构对比：级联式有 3 段与 2 处文本中间态，可挂审计、安全与工具但丢韵律；原生 S2S 单段端到端保留韵律但无文本边界；混合路线保留 1 处文本瓶颈。");
 

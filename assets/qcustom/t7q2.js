@@ -1,7 +1,17 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: 6-stage Voice Pipeline Latency Budget (200+50+100+300+100+50 = 800 ms)
+ *   grounded strictly in knowledge/full/t7.json["t7q2"].
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t7q2"] = function (k) {
   "use strict";
   k.ctrls.innerHTML = "";
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "图示设计：Gemini"));
+  }
 
   /* 6 sequential stages directly from knowledge/full/t7.json["t7q2"]:
      200 + 50 + 100 + 300 + 100 + 50 = 800 ms (single-direction network, excluding p95/weak net).
@@ -109,6 +119,7 @@ window.QCUSTOM["t7q2"] = function (k) {
     svg = k.svgBox("实时语音 800 ms 延迟预算：LLM 首 token + TTS 首包占 50%");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("role", "group");
+    svg.setAttribute("data-author", "gemini");
     svg.setAttribute("aria-label",
       "实时语音 800 ms 延迟预算瀑布图：6 段串行共 800 ms，其中 LLM 首 token 300 ms 加 TTS 首包 100 ms 共 400 ms 占 50%。点选或用方向键切换阶段。");
 
