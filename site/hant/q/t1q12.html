@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>先確認是“真的變慢”還是“測量變了”，再按層排查：流量結構（prompt 變長、併發上升、快取命中下降）→ 部署配置（batch/ max_num_seqs、chunked prefill、量化開關）→ 基礎設施（GPU 降頻、鄰居干擾、網路、NCCL）→ 上游（閘道器、重試風暴、tokenizer/模板改動）。</p></div></details>
 
-<section class="qviz" data-kind="serving_latency" data-q="t1q12" aria-label="互動演示：一次沒有改模型的釋出之後,p99 延遲翻倍了。請講講你的排查思路。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t1q12" aria-label="互動演示：一次沒有改模型的釋出之後,p99 延遲翻倍了。請講講你的排查思路。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t1q12" class="iv-label">互動演示</h2>
@@ -98,7 +98,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
 <script src="../assets/site.js?v=71aeba89e4" defer></script>

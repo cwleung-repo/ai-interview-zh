@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>標準 RAG 是“一次檢索 → 一次生成”；Agentic RAG 讓模型自己決定何時檢索、檢索什麼、是否要再查、是否呼叫其他工具，可以多輪迭代。它在多跳問題、需要跨源核對、或問題本身需要澄清時值得引入；代價是延遲、成本和不可控性大幅上升。</p></div></details>
 
-<section class="qviz" data-kind="retrieval" data-q="t2q5" aria-label="互動演示：Agentic RAG 與標準 RAG 有何不同?什麼時候值得引入這份額外複雜度?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t2q5" aria-label="互動演示：Agentic RAG 與標準 RAG 有何不同?什麼時候值得引入這份額外複雜度?">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t2q5" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -99,7 +99,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
 <script src="../assets/site.js?v=71aeba89e4" defer></script>

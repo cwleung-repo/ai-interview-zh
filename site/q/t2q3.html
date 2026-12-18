@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>检索和生成必须分开评：检索看 recall@k、nDCG、MRR（有没有把正确片段找回来），生成看忠实度（答案是否被检索内容支持）、相关性、完整性和引用正确率。端到端分数只能告诉你“坏了”，分开评才知道该修哪一段。</p></div></details>
 
-<section class="qviz" data-kind="retrieval" data-q="t2q3" aria-label="交互演示：你会如何评估 RAG 流水线的质量:分别评估检索和生成?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t2q3" aria-label="交互演示：你会如何评估 RAG 流水线的质量:分别评估检索和生成?">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t2q3" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改 top-k 与混合检索，看 recall@k 的上界。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -99,7 +99,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
 
 <script src="../assets/site.js?v=71aeba89e4" defer></script>

@@ -73,3 +73,8 @@ This file is the taste. If a proposed visual breaks one line here, it is not rea
 | t4q5 | 全量 / LoRA / Prefix / Prompt 的參數位置 | rebuilt; 390/1280 clean; awaiting owner approval |
 | t8q0 | 兩條管道：入庫寫 ACL；查詢先過閘門 | rebuilt; 390/1280 clean; awaiting owner approval |
 | t8q9 | 請求 / CDN 靜態支線 / SSE 回程 / WS 雙工 | rebuilt; 390/1280 clean; awaiting owner approval |
+
+## 119 build progress (2026-12-17)
+
+- Wave 1: `t0q7, t0q11, t1q0, t1q1, t1q3, t1q5, t1q7, t1q8, t1q9` integrated and 390/1280 audited; 0 sliders, 0 text overlap/overflow.
+- Wave 2: `t1q12, t1q14, t2q1, t2q3, t2q5, t3q1, t3q4, t3q9, t3q10` integrated; 390/1280 audited; fixed t2q1 header collision.

@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>把工具调用当成不可靠的远程依赖：每个工具定义超时、重试（指数退避 + 抖动）、幂等键；错误分类处理——可重试（429/5xx/超时）、不可重试（400/参数错）、需要人工（权限/业务拒绝）；把结构化错误返回给模型，让它决定改写参数还是换工具，并设总步数与预算上限。</p></div></details>
 
-<section class="qviz" data-kind="agent" data-q="t3q1" aria-label="交互演示：在 agent 循环中,你如何处理工具调用错误、超时和重试?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t3q1" aria-label="交互演示：在 agent 循环中,你如何处理工具调用错误、超时和重试?">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t3q1" class="iv-label">交互演示</h2>
-<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -99,7 +99,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面试题库 · 中文版 · 按公司分类 · 题目整理自公开面经，答案链接指向原文；答题要点为本站整理，非官方标准答案。</p>
-<p>构建于 2026-12-17 · 静态站点，无追踪脚本。</p>
+<p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
 
 <script src="../assets/site.js?v=71aeba89e4" defer></script>

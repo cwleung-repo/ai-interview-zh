@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>把工具呼叫當成不可靠的遠端依賴：每個工具定義超時、重試（指數退避 + 抖動）、冪等鍵；錯誤分類處理——可重試（429/5xx/超時）、不可重試（400/引數錯）、需要人工（權限/業務拒絕）；把結構化錯誤返回給模型，讓它決定改寫引數還是換工具，並設總步數與預算上限。</p></div></details>
 
-<section class="qviz" data-kind="agent" data-q="t3q1" aria-label="互動演示：在 agent 迴圈中,你如何處理工具呼叫錯誤、超時和重試?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t3q1" aria-label="互動演示：在 agent 迴圈中,你如何處理工具呼叫錯誤、超時和重試?">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t3q1" class="iv-label">互動演示</h2>
-<p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
@@ -99,7 +99,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
 <script src="../assets/site.js?v=71aeba89e4" defer></script>

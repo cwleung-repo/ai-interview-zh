@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>P/D 分離把 prefill 和 decode 放到不同 GPU 池：prefill 池吃算力、decode 池吃頻寬，KV 透過 NVLink/IB 傳輸。它在兩類階段資源需求差異大、且流量規模足夠大時才划算；短 prompt 或小叢集下，傳輸開銷會吃掉收益。</p></div></details>
 
-<section class="qviz" data-kind="serving_latency" data-q="t1q14" aria-label="互動演示：解釋預填充/解碼分離(prefill/decode disaggregation)式服務,以及它何時才划算。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t1q14" aria-label="互動演示：解釋預填充/解碼分離(prefill/decode disaggregation)式服務,以及它何時才划算。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t1q14" class="iv-label">互動演示</h2>
@@ -99,7 +99,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise" target="_blank" rel="noopener">英文原版</a>
 </nav>
 <p>AI 工程面試題庫 · 中文版 · 按公司分類 · 題目整理自公開面經，答案連結指向原文；答題要點為本站整理，非官方標準答案。</p>
-<p>構建於 2026-12-17 · 靜態站點，無追蹤指令碼。</p>
+<p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
 <script src="../assets/site.js?v=71aeba89e4" defer></script>
