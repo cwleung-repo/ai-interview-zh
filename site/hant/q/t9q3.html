@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>訓練：統計相鄰符號對頻次，重複合併最高頻對並記錄 merge 規則，直到詞表達標。編碼：把文字拆成初始符號，按 merge 的先後順序反覆應用（用 rank 表貪心合併相鄰對）。</p></div></details>
 
-<section class="qviz" data-kind="tokenizer" data-q="t9q3" aria-label="互動演示：從零實現 BPE 的訓練與編碼。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t9q3" aria-label="互動演示：從零實現 BPE 的訓練與編碼。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t9q3" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 merge 次數，看詞表大小與壓縮率。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

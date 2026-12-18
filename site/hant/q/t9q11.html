@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>最小 agent 迴圈 = 訊息歷史 + 工具表 + while 迴圈：調模型 → 若返回 tool_calls 則逐個執行、把結果以 tool 訊息追加 → 否則輸出最終答案；同時維護步數預算、超時、錯誤處理與終止條件。</p></div></details>
 
-<section class="qviz" data-kind="agent" data-q="t9q11" aria-label="互動演示：實現一個最小 agent 迴圈,包含工具分發、錯誤處理和步數預算。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t9q11" aria-label="互動演示：實現一個最小 agent 迴圈,包含工具分發、錯誤處理和步數預算。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t9q11" class="iv-label">互動演示</h2>
-<p class="qviz-sub">關掉檢索、工具或校驗，看成功率和延遲怎麼塌。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

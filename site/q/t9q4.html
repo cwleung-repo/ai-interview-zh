@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>温度先缩放 logits（T→0 趋近 argmax），top-k 保留前 k 个，top-p 按概率降序累加到 p 后截断，最后重新归一化并采样。顺序是：温度 → top-k → top-p → softmax 采样。</p></div></details>
 
-<section class="qviz" data-kind="sampling" data-q="t9q4" aria-label="交互演示：在 logits 向量上实现 top-k、top-p 与温度采样。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t9q4" aria-label="交互演示：在 logits 向量上实现 top-k、top-p 与温度采样。">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t9q4" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改温度与 top-p，看概率质量怎样被截断。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

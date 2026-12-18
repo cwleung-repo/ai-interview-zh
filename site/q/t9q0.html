@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>核心是四步：QKᵀ / √d → 加因果 mask（上三角 -inf）→ 按最后一维 softmax → 乘 V。用 PyTorch 的 masked_fill + softmax 即可，注意 dtype 与 mask 的广播形状。</p></div></details>
 
-<section class="qviz" data-kind="attention" data-q="t9q0" aria-label="交互演示：用 NumPy 或 PyTorch 从零实现带因果掩码的缩放点积注意力。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t9q0" aria-label="交互演示：用 NumPy 或 PyTorch 从零实现带因果掩码的缩放点积注意力。">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t9q0" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改 d_k、温度与掩码，点任意一行看该行的权重分布。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

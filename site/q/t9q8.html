@@ -50,7 +50,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>SSE 解析要维护一个缓冲区：每次 read 追加到 buffer，按 \n\n 切出完整事件，剩下的半截留在 buffer；每行按 <code>field: value</code> 解析，data 行拼接后用 \n 连接，遇到空行派发事件。不要假设一次 read 就是一个事件。</p></div></details>
 
-<section class="qviz" data-kind="stream" data-q="t9q8" aria-label="交互演示：写一个流式 SSE/JSON 解析器,能处理任意分块边界。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t9q8" aria-label="交互演示：写一个流式 SSE/JSON 解析器,能处理任意分块边界。">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t9q8" class="iv-label">交互演示</h2>
