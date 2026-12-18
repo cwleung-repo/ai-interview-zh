@@ -1,67 +1,298 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: Evaluation Dataset Construction composition bar comparing 4 sampling & governance strategies
+ *   (Raw log random sampling, Same-model self-grading trap, Stratified + Oversampled rare high-risk + Negatives,
+ *    Active learning boundary selection + Frozen version + Private blind holdout), grounded in knowledge/full/t5.json["t5q1"].
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no range sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t5q1"] = function (k) {
+  "use strict";
   k.ctrls.innerHTML = "";
-  var seeds = 50, expand = 3, pass = 60;
-  var s = k.slider("专家种子条数", 10, 200, 50, 10, function (v) { return v; });
-  var x = k.slider("扩写倍率", 0, 5, 3, 0.5, function (v) { return "×" + v; });
-  var p = k.slider("审核通过率", 40, 90, 60, 5, function (v) { return v + "%"; });
-  var sub = k.host.querySelector(".qviz-sub");
-  if (sub) sub.textContent = "拖动种子数或扩写倍率，看评估集扩大时每桶样本与 95% 区间怎样缩小；每桶不足 30 条时分层结论不稳。";
+  k.host.setAttribute("data-author", "gemini");
 
-  function draw() {
-    seeds = s.value; expand = x.value; pass = p.value;
-    var gen = Math.round(seeds * expand * pass / 100);
-    var n = seeds + gen;
-    var half = 1.96 * Math.sqrt(0.25 / n) * 100;
-    var per = Math.round(n / 6);
-    var maxN = 1200;
-    var seedPct = seeds / maxN * 100, genPct = gen / maxN * 100;
-    var W = 600, H = 300, x0 = 64, x1 = 540, cy = 74, cw = x1 - x0;
-    var title = n + " 条评估集：每桶 " + per + " 条，95% CI ±" + half.toFixed(1) + " pp";
-    var svg = k.svgBox(title);
-    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-    svg.appendChild(k.text(8, 24, title, { "font-size": 14, "font-weight": 700, fill: "var(--ink)" }));
-    svg.appendChild(k.text(8, 42, "专家种子 + 扩写采纳 = 评估集；按 6 个意图/语言桶分层", { "font-size": 11, fill: "var(--ink-mute)" }));
-
-    var totalScale = Math.max(1200, n);
-    [0, 500, 1000, 1200].forEach(function (t) {
-      if (t > totalScale) return;
-      var x = x0 + t / totalScale * cw;
-      svg.appendChild(k.S("line", { x1: x, y1: cy - 6, x2: x, y2: cy + 26, stroke: "var(--rule-soft)", "stroke-width": 1 }));
-      svg.appendChild(k.text(x, cy + 42, String(t), { "text-anchor": "middle", "font-size": 10, fill: "var(--ink-mute)" }));
-    });
-    var sw = seeds / totalScale * cw, gw = gen / totalScale * cw;
-    svg.appendChild(k.S("rect", { x: x0, y: cy, width: Math.max(2, sw), height: 22, fill: "var(--blueprint)" }));
-    svg.appendChild(k.S("rect", { x: x0 + sw, y: cy, width: Math.max(2, gw), height: 22, fill: "var(--lab-brown-1)" }));
-    svg.appendChild(k.text(x0 + 6, cy + 15, "种子 " + seeds, { "font-size": 10, "font-weight": 700, fill: "#fff" }));
-    if (gw > 60) svg.appendChild(k.text(x0 + sw + 6, cy + 15, "扩写 " + gen, { "font-size": 10, "font-weight": 700, fill: "#fff" }));
-    svg.appendChild(k.S("line", { x1: x0, y1: cy + 22, x2: x1, y2: cy + 22, stroke: "var(--ink)", "stroke-width": 1.2 }));
-    svg.appendChild(k.text(8, cy + 66, "样本数", { "font-size": 10, fill: "var(--ink-mute)" }));
-
-    var by0 = 176, by1 = 238, bmax = 220, bstep = (x1 - x0) / 6;
-    [0, 30, 100, 200].forEach(function (t) {
-      var y = by1 - t / bmax * (by1 - by0);
-      svg.appendChild(k.S("line", { x1: x0, y1: y, x2: x1, y2: y, stroke: t === 30 ? "var(--lab-brown-1)" : "var(--rule-soft)", "stroke-width": t === 30 ? 1.3 : 1, "stroke-dasharray": t === 30 ? "4 3" : "none" }));
-      svg.appendChild(k.text(x0 - 8, y + 4, String(t), { "text-anchor": "end", "font-size": 9, fill: t === 30 ? "var(--lab-brown-1)" : "var(--ink-mute)" }));
-    });
-    svg.appendChild(k.S("line", { x1: x0, y1: by1, x2: x1, y2: by1, stroke: "var(--ink)", "stroke-width": 1.2 }));
-    for (var i = 0; i < 6; i++) {
-      var bh = Math.min(bmax, per) / bmax * (by1 - by0);
-      svg.appendChild(k.S("rect", { x: x0 + i * bstep + 8, y: by1 - bh, width: Math.max(4, bstep - 16), height: Math.max(2, bh), fill: per < 30 ? "var(--wrong,#b0344d)" : "var(--blueprint)", opacity: 0.85 }));
-      svg.appendChild(k.text(x0 + (i + 0.5) * bstep, by1 + 16, "桶 " + (i + 1), { "text-anchor": "middle", "font-size": 10, fill: "var(--ink-mute)" }));
+  // Schematic 400-sample evaluation suite composition across 4 strata
+  var TOTAL = 400;
+  var STRATEGIES = [
+    {
+      id: "raw",
+      shortM: "随机抽日志",
+      shortD: "直接随机抽线上日志（无分层）",
+      counts: [348, 36, 16, 0], // head, longtail, highrisk/refusal, private holdout
+      labeler: "无专家种子标准",
+      blindOk: false,
+      warn: true,
+      verdict: "头部淹没长尾，高危与拒答测不到",
+      descD: "随机抽样近 87% 是头部高频意图，长尾与高危/应当拒答样本太少，总体分数完全掩盖致命盲区。",
+      descM1: "随机抽日志近九成是头部高频意图，",
+      descM2: "长尾与“应当拒答”负样本被淹没测不到。"
+    },
+    {
+      id: "self",
+      shortM: "同模型自标",
+      shortD: "生成模型自己扩写+自己打分",
+      counts: [260, 100, 40, 0],
+      labeler: "同模型自洽（无专家仲裁）",
+      blindOk: false,
+      warn: true,
+      verdict: "用同一份偏差验证同一份偏差",
+      descD: "把候选生成模型的自评当真值，一致率高只说明它自洽；主观题必须多人独立标注并把分歧进仲裁写进指南。",
+      descM1: "同模型自生成再自打分只是在验证自身偏差，",
+      descM2: "且缺少专家种子标准与多人分歧仲裁。"
+    },
+    {
+      id: "strat",
+      shortM: "种子+分层过采",
+      shortD: "专家种子 + 分层抽样 + 高危过采样",
+      counts: [160, 120, 120, 0],
+      labeler: "专家种子 + 多人标注仲裁",
+      blindOk: false,
+      warn: false,
+      verdict: "覆盖扎实，但反复调 prompt 会过拟合",
+      descD: "专家种子定标准、按意图/语言/长度/租户分层，并对稀有高危与“应拒答”过采样单报指标；但还缺私有盲测集。",
+      descM1: "专家种子定标准并按流量分层、过采样高危类，",
+      descM2: "但若反复拿同一份集调 prompt 会变成训练集。"
+    },
+    {
+      id: "full",
+      shortM: "主动学习+盲测",
+      shortD: "分层 + 主动学习补边界 + 私有盲测",
+      counts: [120, 100, 100, 80],
+      labeler: "专家仲裁 + 版本冻结 + 重叠检测",
+      blindOk: true,
+      warn: false,
+      verdict: "高信息量 + 防泄露 + 跨版可追溯",
+      descD: "优先补标评委分歧大与决策边界样本省预算，同时冻结版本、与训练语料查重，并留 20% 私有盲测 holdout 防教会。",
+      descM1: "主动学习聚焦边界样本省标注预算，",
+      descM2: "配版本冻结、训练查重与私有盲测防过拟合。"
     }
-    svg.appendChild(k.text(8, by0 - 8, "每桶条数", { "font-size": 10, fill: "var(--ink-mute)" }));
-    svg.appendChild(k.text(x1 - 4, by1 - 30 / bmax * (by1 - by0) - 5, "30 条下限", { "text-anchor": "end", "font-size": 10, fill: "var(--lab-brown-1)" }));
-    svg.appendChild(k.text(8, 286, per < 30 ? "每桶不足 30 条：分层结论不稳，先补样本。" : "每桶 ≥30 条：可以开始看分层差异。", { "font-size": 10, fill: per < 30 ? "var(--wrong,#b0344d)" : "var(--ink-mute)" }));
+  ];
+
+  var STRATA = [
+    { name: "头部高频意图", fill: "rgba(100,116,139,0.45)", textCol: "var(--ink)" },
+    { name: "长尾多意图/边界", fill: "rgba(29,78,216,0.55)", textCol: "#fff" },
+    { name: "高危+应拒答负样本", fill: "rgba(138,90,43,0.75)", textCol: "#fff" },
+    { name: "私有盲测 Holdout", fill: "var(--blueprint)", textCol: "#fff" }
+  ];
+
+  var INK = "var(--ink)", MUTE = "var(--ink-mute)", RULE = "var(--rule-soft)",
+      BP = "var(--blueprint)", BROWN = "var(--lab-brown-1, #8a5a2b)";
+
+  var sel = 3;
+  var svg, btnEls = [];
+
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "点击 4 种评估集构建策略（或 Tab + 方向键）：对比样本配比、长尾/负样本覆盖与防过拟合隔离机制。";
+
+  function addCredit() {
+    var cr = k.host.querySelector(".qviz-credit");
+    if (!cr) {
+      cr = k.E("p", "qviz-credit", "图示设计：Gemini");
+      cr.setAttribute("data-author", "gemini");
+      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
+      k.host.appendChild(cr);
+    }
+  }
+
+  function T(x, y, s, size, extra) {
+    var t = k.text(x, y, s, extra || {});
+    t.style.setProperty("font-size", size + "px", "important");
+    t.style.pointerEvents = "none";
+    svg.appendChild(t);
+    return t;
+  }
+
+  function S(tag, attrs) {
+    var el = k.S(tag, attrs || {});
+    svg.appendChild(el);
+    return el;
+  }
+
+  function draw(focusIdx) {
+    var mob = window.innerWidth <= 640;
+    var W = mob ? 360 : 720;
+    var H = mob ? 520 : 450;
+
+    svg = k.svgBox("评估集构建：种子定标准、分层抽样、主动学习与私有盲测");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("role", "group");
+    svg.setAttribute("data-author", "gemini");
+    svg.setAttribute("aria-label", "评估集样本构成与治理策略交互图：对比随机日志、自标、分层过采样与主动学习加私有盲测");
+
+    var cur = STRATEGIES[sel];
+    var mainCol = cur.warn ? BROWN : BP;
+    var nonHead = cur.counts[1] + cur.counts[2] + cur.counts[3];
+    var nonHeadPct = Math.round((nonHead / TOTAL) * 100);
+    var holdoutPct = Math.round((cur.counts[3] / TOTAL) * 100);
+    btnEls = [];
+
+    T(16, 24, mob ? "评估集构建：配比决定你能测出什么" : "评估集构建：种子定标准 × 分层过采样 × 主动学习与盲测隔离（示意 400 条）", mob ? 14 : 15, {
+      fill: INK, "font-weight": "700"
+    });
+    T(16, 42, mob ? "点 4 种策略（示意总量 400 条样本配比）" : "点下方 4 种构建策略，对比 4 类样本占比、标注真值机制与防过拟合隔离", 11.5, {
+      fill: MUTE
+    });
+
+    var btnY = 54, btnH = mob ? 30 : 32, btnGap = 6;
+    if (mob) {
+      var bwM = (W - 32 - btnGap) / 2;
+      STRATEGIES.forEach(function (st, idx) {
+        var col = idx % 2, row = Math.floor(idx / 2);
+        var bx = 16 + col * (bwM + btnGap), by = btnY + row * (btnH + 6);
+        var on = idx === sel;
+        var stCol = on ? (st.warn ? BROWN : BP) : RULE;
+        var g = k.S("g", {
+          role: "button", tabindex: "0", "data-strat": st.id,
+          "aria-label": st.shortD, "aria-pressed": on ? "true" : "false", style: "cursor:pointer"
+        });
+        g.appendChild(k.S("rect", {
+          x: bx, y: by, width: bwM, height: btnH, rx: 4,
+          fill: on ? (st.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          stroke: stCol, "stroke-width": on ? 1.8 : 1
+        }));
+        var lbl = k.text(bx + bwM / 2, by + 19, st.shortM, {
+          "text-anchor": "middle", fill: on ? stCol : INK, "font-weight": on ? "700" : "500"
+        });
+        lbl.style.setProperty("font-size", "12px", "important");
+        lbl.style.pointerEvents = "none";
+        g.appendChild(lbl);
+        g.addEventListener("click", function () { sel = idx; draw(idx); });
+        g.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sel = idx; draw(idx); }
+          else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); sel = (idx + 1) % STRATEGIES.length; draw(sel); }
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); sel = (idx + STRATEGIES.length - 1) % STRATEGIES.length; draw(sel); }
+        });
+        svg.appendChild(g);
+        btnEls.push(g);
+      });
+    } else {
+      var bwD = (W - 32 - btnGap * 3) / 4;
+      STRATEGIES.forEach(function (st, idx) {
+        var bx = 16 + idx * (bwD + btnGap);
+        var on = idx === sel;
+        var stCol = on ? (st.warn ? BROWN : BP) : RULE;
+        var g = k.S("g", {
+          role: "button", tabindex: "0", "data-strat": st.id,
+          "aria-label": st.shortD, "aria-pressed": on ? "true" : "false", style: "cursor:pointer"
+        });
+        g.appendChild(k.S("rect", {
+          x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
+          fill: on ? (st.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          stroke: stCol, "stroke-width": on ? 1.8 : 1
+        }));
+        var lbl = k.text(bx + bwD / 2, btnY + 20, st.shortM, {
+          "text-anchor": "middle", fill: on ? stCol : INK, "font-weight": on ? "700" : "500"
+        });
+        lbl.style.setProperty("font-size", "11.5px", "important");
+        lbl.style.pointerEvents = "none";
+        g.appendChild(lbl);
+        g.addEventListener("click", function () { sel = idx; draw(idx); });
+        g.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sel = idx; draw(idx); }
+          else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); sel = (idx + 1) % STRATEGIES.length; draw(sel); }
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); sel = (idx + STRATEGIES.length - 1) % STRATEGIES.length; draw(sel); }
+        });
+        svg.appendChild(g);
+        btnEls.push(g);
+      });
+    }
+
+    // Stacked Composition Bar + Breakdown Cards
+    var pY = mob ? 126 : 104;
+    var pH = mob ? 256 : 218;
+    S("rect", { x: 16, y: pY, width: W - 32, height: pH, rx: 6, fill: "var(--bg)", stroke: RULE, "stroke-width": 1.2 });
+    T(28, pY + 23, "样本构成（示意总量 " + TOTAL + " 条，保留原始上下文）", 12, { fill: INK, "font-weight": "700" });
+
+    var barX = 28, barY = pY + 38, barW = W - 56, barH = 34;
+    var accX = barX;
+    cur.counts.forEach(function (cnt, si) {
+      if (cnt <= 0) return;
+      var segW = (cnt / TOTAL) * barW;
+      S("rect", { x: accX, y: barY, width: Math.max(2, segW - 1), height: barH, rx: 2, fill: STRATA[si].fill });
+      if (segW >= 46) {
+        T(accX + segW / 2, barY + 21, Math.round((cnt / TOTAL) * 100) + "%", 11.5, {
+          "text-anchor": "middle", fill: STRATA[si].textCol, "font-weight": "700"
+        });
+      }
+      accX += segW;
+    });
+
+    // 4-item breakdown list
+    if (!mob) {
+      var cw = (W - 56 - 18) / 4;
+      STRATA.forEach(function (st, si) {
+        var cx = 28 + si * (cw + 6), cy = pY + 90;
+        var cnt = cur.counts[si];
+        var pct = Math.round((cnt / TOTAL) * 100);
+        var zeroWarn = cnt === 0;
+        S("rect", {
+          x: cx, y: cy, width: cw, height: 74, rx: 4,
+          fill: zeroWarn ? "rgba(138,90,43,0.08)" : "rgba(100,116,139,0.06)",
+          stroke: zeroWarn ? BROWN : RULE, "stroke-width": zeroWarn ? 1.2 : 1,
+          "stroke-dasharray": zeroWarn ? "4 3" : "none"
+        });
+        S("rect", { x: cx + 10, y: cy + 14, width: 10, height: 10, rx: 2, fill: st.fill });
+        T(cx + 26, cy + 23, st.name, 11.5, { fill: INK, "font-weight": "600" });
+        T(cx + 10, cy + 54, cnt + " 条（" + pct + "%）", 13, {
+          fill: zeroWarn ? BROWN : (si >= 2 ? mainCol : INK), "font-weight": "700"
+        });
+      });
+
+      T(28, pY + 194, "真值来源：" + cur.labeler + "   ｜   盲测防泄露：" + (cur.blindOk ? "已保留独立私有 Holdout" : "缺失（调 prompt 易过拟合）"), 11.5, {
+        fill: mainCol, "font-weight": "700"
+      });
+    } else {
+      STRATA.forEach(function (st, si) {
+        var ly = pY + 86 + si * 34;
+        var cnt = cur.counts[si];
+        var pct = Math.round((cnt / TOTAL) * 100);
+        S("rect", { x: 28, y: ly + 4, width: 12, height: 12, rx: 2, fill: st.fill });
+        T(46, ly + 14, st.name, 11.5, { fill: INK, "font-weight": "600" });
+        T(W - 28, ly + 14, cnt + " 条（" + pct + "%）", 11.5, {
+          "text-anchor": "end", fill: cnt === 0 ? BROWN : INK, "font-weight": "700"
+        });
+      });
+      T(28, pY + 238, "标注机制：" + cur.labeler, 11.5, { fill: mainCol, "font-weight": "700" });
+    }
+
+    // Bottom readout
+    var rY = mob ? 398 : 342;
+    var rH = mob ? 108 : 88;
+    S("rect", {
+      x: 16, y: rY, width: W - 32, height: rH, rx: 5,
+      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      stroke: mainCol, "stroke-width": 1.2
+    });
+    if (!mob) {
+      T(28, rY + 23, "诊断：" + cur.verdict, 12.5, { fill: mainCol, "font-weight": "700" });
+      T(28, rY + 47, cur.descD, 12, { fill: INK });
+      T(28, rY + 70, "治理铁律：评估集改题必须走评审并记录 diff，且与训练数据做重叠检测，防被下一代模型吸收。", 11.5, { fill: MUTE });
+    } else {
+      T(26, rY + 22, "诊断：" + cur.verdict, 11.5, { fill: mainCol, "font-weight": "700" });
+      T(26, rY + 46, cur.descM1, 11.5, { fill: INK });
+      T(26, rY + 67, cur.descM2, 11.5, { fill: INK });
+      T(26, rY + 90, "换题须评审留 diff，并与训练语料做重叠检测。", 11.5, { fill: MUTE });
+    }
 
     k.show(svg);
+    addCredit();
 
     k.clearStats();
-    k.addStat("评估集", n + " 条");
-    k.addStat("每桶", per + " 条");
-    k.addStat("95% CI 半宽", "±" + half.toFixed(1) + " pp");
-    k.addStat("专家占比", (seeds / n * 100).toFixed(0) + "%");
-    k.note.textContent = "95% 区间用 1.96·sqrt(p(1-p)/n)，取 p=0.5 最保守；种子少时区间很宽，别拿几十条宣布模型变好。评估集要版本化并保留「应当拒答」负样本。";
+    k.addStat("长尾+高危+盲测占比（示意）", nonHeadPct + "%（" + nonHead + "/" + TOTAL + " 条）");
+    k.addStat("独立私有盲测 Holdout", holdoutPct + "%（" + cur.counts[3] + " 条）");
+    k.addStat("真值与仲裁机制", cur.labeler);
+
+    if (typeof focusIdx === "number" && btnEls[focusIdx]) {
+      btnEls[focusIdx].focus();
+    }
   }
-  s.on(draw); x.on(draw); p.on(draw); draw();
+
+  k.note.textContent = "评估集不是越大越好：先由专家种子定清标准，再按流量分层并过采样高危与应拒答负样本，配主动学习补边界与独立私有盲测集防过拟合。";
+  draw();
+
+  var rt;
+  window.addEventListener("resize", function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { draw(); }, 120);
+  });
 };
