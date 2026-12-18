@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>災難性遺忘是微調把引數推離預訓練分佈，導致通用能力（推理、寫作、其他語言）下降。緩解：小學習率 + 少 epoch、LoRA 等引數高效方法、混入 5–20% 通用資料回放、KL 正則約束偏離、以及按能力分層的評估集。</p></div></details>
 
-<section class="qviz" data-kind="forget" data-q="t4q6" aria-label="互動演示：什麼是災難性遺忘?微調時如何緩解?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t4q6" aria-label="互動演示：什麼是災難性遺忘?微調時如何緩解?">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t4q6" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改微調步數，看舊任務保留率。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

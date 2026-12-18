@@ -1,58 +1,237 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: MHA vs GQA vs MQA head-sharing fan-in + exact KV cache byte/bandwidth bar
+ *   grounded strictly in knowledge/full/t0.json["t0q2"] (差别只在 KV 头数 / 省的是带宽不是算力).
+ * - Exact formula: KV bytes/token/layer = 2 * H_kv * d_head * 2 B (fp16), H=32, d=128, L=32.
+ *   Compression ratio = H / H_kv; 32k context KV = L * 32768 * bytes_per_tok_layer / 1e9 GB.
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t0q2"] = function (k) {
+  "use strict";
   k.ctrls.innerHTML = "";
-  var G = 8;
-  var gl = k.E("label");
-  gl.appendChild(k.E("span", "", "KV 头数 G"));
-  var gb = k.E("div", "qviz-seg");
-  [1, 8, 32].forEach(function (v) {
-    var b = k.E("button", "", v === 1 ? "1（MQA）" : v === 32 ? "32（MHA）" : "8（GQA）");
-    b.type = "button"; b.setAttribute("aria-pressed", v === G ? "true" : "false");
-    b.addEventListener("click", function () {
-      G = v;
-      gb.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
-      b.setAttribute("aria-pressed", "true"); draw();
-    });
-    gb.appendChild(b);
-  });
-  gl.appendChild(gb); k.ctrls.appendChild(gl);
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "图示设计：Gemini"));
+  }
+
+  var INK = "var(--ink)";
+  var MUTE = "var(--ink-mute)";
+  var RULE = "var(--rule-soft)";
+  var BP = "var(--blueprint)";
+  var BROWN = "var(--lab-brown-1, #8a5a2b)";
+  var BG = "var(--bg)";
+
+  var H_Q = 32, D_HEAD = 128, LAYERS = 32, CTX = 32768;
+  var MODES = [
+    {
+      name: "MHA", shortM: "MHA (32)", hkv: 32,
+      tag: "每 Q 头独享 1 组 KV",
+      descD: "32 个 Q 头各自读写独立 KV，长上下文大 batch 下 decode 带宽最快撞墙。",
+      descM: ["32 个 Q 头各配独立 KV；", "长上下文 decode 最先吃满带宽。"]
+    },
+    {
+      name: "GQA-8", shortM: "GQA-8", hkv: 8,
+      tag: "每 4 个 Q 头共享 1 组 KV",
+      descD: "KV 缓存与 decode 读带宽立降 4×，Q 头算力不变；现代大模型主流折中。",
+      descM: ["4 个 Q 头共享 1 组 KV，缓存降 4×；", "Q 计算量不变，吞吐与质量折中最佳。"]
+    },
+    {
+      name: "GQA-4", shortM: "GQA-4", hkv: 4,
+      tag: "每 8 个 Q 头共享 1 组 KV",
+      descD: "KV 再减半至 1/8；适合超长上下文高并发，需回归长程回忆与代码切片。",
+      descM: ["8 个 Q 头共享 1 组 KV，缓存降 8×；", "转换后需回归长文回忆与小语种。"]
+    },
+    {
+      name: "MQA", shortM: "MQA (1)", hkv: 1,
+      tag: "全部 32 个 Q 头共享 1 组 KV",
+      descD: "KV 压至 1/32，显存与读带宽最省；表达力受限，需注意多卡 TP 切分对齐。",
+      descM: ["32 个 Q 头共用 1 组 KV，压缩 32×；", "表达力更紧，TP 切分与 kernel 需同步。"]
+    }
+  ];
+
+  var cur = 1; // default GQA-8
   var sub = k.host.querySelector(".qviz-sub");
-  if (sub) sub.textContent = "点 G=1 / 8 / 32，看 KV 头数从 MQA 到 GQA 再到 MHA 时每 token 缓存怎样线性增长。";
-  function draw() {
-    var H = 32, D = 128, L = 32;
-    var kv = 2 * G * D * 2; // bytes/token/layer fp16
-    var mha = 2 * H * D * 2;
-    var W = 600, Hh = 300, x0 = 132, x1 = 540, y0 = 84, rowH = 46;
-    var title = (G === 1 ? "MQA" : G === 32 ? "MHA" : "GQA") + ": " + G + " 个 KV 头，每 token/层 " + (kv / 1024).toFixed(1) + " KB";
-    var svg = k.svgBox(title);
-    svg.setAttribute("viewBox", "0 0 " + W + " " + Hh);
-    svg.appendChild(k.text(8, 24, title, { "font-size": 14, "font-weight": 700, fill: "var(--ink)" }));
-    svg.appendChild(k.text(8, 42, "32 个 query 头，d_head=128，fp16；G=1 时所有 query 共用一组 KV", { "font-size": 11, fill: "var(--ink-mute)" }));
-    var max = Math.max(mha, kv, 1);
-    [0, 0.5, 1].forEach(function (t) {
-      var x = x0 + t * (x1 - x0);
-      svg.appendChild(k.S("line", { x1: x, y1: y0 - 10, x2: x, y2: y0 + rowH * 2 + 18, stroke: "var(--rule-soft)", "stroke-width": 1 }));
-      svg.appendChild(k.S("line", { x1: x, y1: y0 + rowH * 2 + 18, x2: x, y2: y0 + rowH * 2 + 23, stroke: "var(--ink)", "stroke-width": 1 }));
-      svg.appendChild(k.text(x, y0 + rowH * 2 + 38, (t * 100).toFixed(0) + "%", { "text-anchor": "middle", "font-size": 10, fill: "var(--ink-mute)" }));
+  if (sub) sub.textContent = "点选 MHA / GQA / MQA，对比 Q→KV 共享拓扑与 32 层 fp16 缓存字节。";
+
+  function kvBytesTokLayer(hkv) { return 2 * hkv * D_HEAD * 2; } // K+V * hkv * d * fp16(2B)
+  function kvKBAllLayers(hkv) { return (kvBytesTokLayer(hkv) * LAYERS) / 1024; }
+  function kvGB32k(hkv) { return (kvBytesTokLayer(hkv) * LAYERS * CTX) / 1e9; }
+
+  function draw(restoreFocus) {
+    var mob = window.innerWidth <= 640;
+    var W = mob ? 360 : 720;
+    var H = mob ? 520 : 448;
+    var m = MODES[cur];
+    var ratio = H_Q / m.hkv;
+    var kbTok = kvKBAllLayers(m.hkv);
+    var gb32k = kvGB32k(m.hkv);
+    var mhaGB = kvGB32k(H_Q);
+
+    var svg = k.svgBox("MHA / GQA / MQA：KV 头数与解码带宽账");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("role", "group");
+    svg.setAttribute("data-author", "gemini");
+    svg.setAttribute("aria-label", "MHA、GQA 与 MQA 共享拓扑及 32 层 KV 缓存交互对比");
+
+    function T(x, y, s, size, extra) {
+      var o = extra || {};
+      var t = k.text(x, y, s, o);
+      t.style.setProperty("font-size", size + "px", "important");
+      t.style.pointerEvents = "none";
+      return t;
+    }
+
+    // Header
+    svg.appendChild(T(mob ? 12 : 24, 24, mob ? "KV 头数决定带宽：压缩比 = H / H_kv" : "差别只在 KV 头数：压缩比 = H / H_kv（省的是 decode 带宽，非算力）", mob ? 13 : 15, { "font-weight": 700, fill: INK }));
+    svg.appendChild(T(mob ? 12 : 24, 43, mob ? "固定 H=32、d=128、32 层、fp16" : "固定 H_q = 32、d_head = 128、L = 32 层、fp16；Q 头数与注意力 FLOPs 不变", 11.5, { fill: MUTE }));
+
+    // Selector buttons (4 items)
+    var btnY = 56, btnH = 34, padX = mob ? 12 : 24, gap = 8;
+    var btnW = (W - padX * 2 - gap * 3) / 4;
+    MODES.forEach(function (item, idx) {
+      var bx = padX + idx * (btnW + gap);
+      var active = idx === cur;
+      svg.appendChild(k.S("rect", {
+        x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
+        fill: active ? BP : BG,
+        stroke: active ? BP : RULE,
+        "stroke-width": active ? 1.8 : 1.2
+      }));
+      svg.appendChild(T(bx + btnW / 2, btnY + 21, mob ? item.shortM : item.name + "（H_kv=" + item.hkv + "）", 12, {
+        "text-anchor": "middle", "font-weight": active ? 700 : 500,
+        fill: active ? "#fff" : INK
+      }));
+      var hit = k.S("rect", {
+        x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
+        fill: "transparent", tabindex: "0", role: "button",
+        "data-idx": String(idx),
+        "aria-pressed": active ? "true" : "false",
+        "aria-label": item.name + "，KV 头数 " + item.hkv + "，压缩比 " + (H_Q / item.hkv) + " 倍"
+      });
+      hit.style.cursor = "pointer";
+      hit.addEventListener("click", function () { cur = idx; draw(true); });
+      hit.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cur = idx; draw(true); }
+        else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); cur = (idx + 1) % MODES.length; draw(true); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); cur = (idx + MODES.length - 1) % MODES.length; draw(true); }
+      });
+      svg.appendChild(hit);
     });
-    svg.appendChild(k.S("line", { x1: x0, y1: y0 + rowH * 2 + 18, x2: x1, y2: y0 + rowH * 2 + 18, stroke: "var(--ink)", "stroke-width": 1.2 }));
-    svg.appendChild(k.text(8, y0 + rowH * 2 + 54, "相对 MHA 的 KV 缓存", { "font-size": 10, fill: "var(--ink-mute)" }));
-    var rows = [["当前 G=" + G, kv, "var(--blueprint)"], ["MHA G=32", mha, "var(--lab-brown-1)"]];
-    rows.forEach(function (r, i) {
-      var y = y0 + i * rowH, w = Math.max(2, r[1] / max * (x1 - x0));
-      svg.appendChild(k.text(8, y + 17, r[0], { "font-size": 11, fill: "var(--ink)" }));
-      svg.appendChild(k.S("rect", { x: x0, y: y + 3, width: w, height: 22, fill: r[2], opacity: i ? 0.55 : 0.9 }));
-      svg.appendChild(k.text(Math.min(x1 - 4, x0 + w + 6), y + 17, (r[1] / 1024).toFixed(1) + " KB", { "text-anchor": x0 + w > x1 - 55 ? "end" : "start", "font-size": 10, "font-weight": 700, fill: "var(--ink)" }));
+
+    // Top panel: Q heads -> KV heads wiring diagram (schematic 8 Q-slots representing 32 Q heads)
+    var topY = 104, topH = mob ? 150 : 138;
+    svg.appendChild(k.S("rect", { x: padX, y: topY, width: W - padX * 2, height: topH, rx: 8, fill: "rgba(38,93,140,0.04)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(T(padX + 12, topY + 20, mob ? "头共享拓扑（示意：每格 = 4 个 Q 头）" : "头共享拓扑（示意：8 格代表 32 个 Q 头 → 映射到 " + m.hkv + " 组 KV 头）", 11.5, { "font-weight": 600, fill: INK }));
+
+    var qN = 8;
+    var kvVis = m.hkv === 32 ? 8 : (m.hkv === 8 ? 4 : (m.hkv === 4 ? 2 : 1));
+    var innerL = padX + 18, innerR = W - padX - 18, innerW = innerR - innerL;
+    var qY = topY + 34, qH = 24, qGap = mob ? 4 : 8;
+    var qBoxW = (innerW - qGap * (qN - 1)) / qN;
+    var kvY = topY + (mob ? 104 : 94), kvH = 26;
+    var kvGap = mob ? 8 : 14;
+    var kvBoxW = Math.min(mob ? 68 : 110, (innerW - kvGap * (kvVis - 1)) / kvVis);
+    var kvTotalW = kvVis * kvBoxW + (kvVis - 1) * kvGap;
+    var kvStartX = innerL + (innerW - kvTotalW) / 2;
+
+    // Fan-in lines first
+    for (var qi = 0; qi < qN; qi++) {
+      var qcx = innerL + qi * (qBoxW + qGap) + qBoxW / 2;
+      var kvi = Math.floor(qi * kvVis / qN);
+      var kvcx = kvStartX + kvi * (kvBoxW + kvGap) + kvBoxW / 2;
+      svg.appendChild(k.S("line", {
+        x1: qcx, y1: qY + qH, x2: kvcx, y2: kvY,
+        stroke: BP, "stroke-width": mob ? 1.2 : 1.5, "stroke-opacity": 0.65
+      }));
+    }
+    // Q boxes
+    for (var qi2 = 0; qi2 < qN; qi2++) {
+      var qx = innerL + qi2 * (qBoxW + qGap);
+      svg.appendChild(k.S("rect", { x: qx, y: qY, width: qBoxW, height: qH, rx: 4, fill: BG, stroke: RULE, "stroke-width": 1.1 }));
+      svg.appendChild(T(qx + qBoxW / 2, qY + 16, mob ? "Q" + (qi2 + 1) : "Q" + (qi2 * 4 + 1) + "-" + ((qi2 + 1) * 4), 11.5, { "text-anchor": "middle", fill: INK }));
+    }
+    // KV boxes
+    for (var ki = 0; ki < kvVis; ki++) {
+      var kx = kvStartX + ki * (kvBoxW + kvGap);
+      svg.appendChild(k.S("rect", { x: kx, y: kvY, width: kvBoxW, height: kvH, rx: 5, fill: BG }));
+      svg.appendChild(k.S("rect", { x: kx, y: kvY, width: kvBoxW, height: kvH, rx: 5, fill: "rgba(38,93,140,0.14)", stroke: BP, "stroke-width": 1.6 }));
+      var kvLab = m.hkv === 1 ? "共享 KV×1" : (m.hkv === 32 ? (mob ? "KV" : "4×KV") : (mob ? "KV" : (m.hkv / kvVis) + "×KV"));
+      svg.appendChild(T(kx + kvBoxW / 2, kvY + 17, kvLab, 11.5, { "text-anchor": "middle", "font-weight": 700, fill: BP }));
+    }
+    if (mob) {
+      svg.appendChild(T(W / 2, topY + topH - 8, m.tag, 11.5, { "text-anchor": "middle", fill: BROWN, "font-weight": 600 }));
+    } else {
+      svg.appendChild(T(innerR, topY + 20, m.tag, 12, { "text-anchor": "end", fill: BROWN, "font-weight": 600 }));
+    }
+
+    // Bottom panel: Real proportional bar chart (0 -> 17.2 GB for 32k context, 32 layers)
+    var barTop = topY + topH + 14;
+    var barPanelH = mob ? 176 : 138;
+    svg.appendChild(k.S("rect", { x: padX, y: barTop, width: W - padX * 2, height: barPanelH, rx: 8, fill: BG, stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(T(padX + 12, barTop + 21, mob ? "32k 上下文单请求 KV 显存（GB）" : "32k 上下文单请求 KV 显存对比（32 层 fp16，横轴真实比例 0–18 GB）", 12, { "font-weight": 700, fill: INK }));
+
+    var axL = padX + (mob ? 62 : 96), axR = W - padX - (mob ? 16 : 26);
+    var axW = axR - axL;
+    var maxGB = 18;
+    var rowY0 = barTop + 34, rowStep = mob ? 28 : 22, barH = mob ? 17 : 15;
+    var axisY = rowY0 + MODES.length * rowStep + 2;
+
+    // Grid & ticks
+    [0, 6, 12, 18].forEach(function (v) {
+      var gx = axL + (v / maxGB) * axW;
+      svg.appendChild(k.S("line", { x1: gx, y1: rowY0 - 4, x2: gx, y2: axisY, stroke: RULE, "stroke-width": 1, "stroke-dasharray": v === 0 ? "" : "3,3" }));
+      svg.appendChild(T(gx, axisY + 14, v + " GB", 11.5, { "text-anchor": v === 0 ? "start" : (v === 18 ? "end" : "middle"), fill: MUTE }));
     });
-    var cut = (1 - kv / mha) * 100;
-    svg.appendChild(k.text(8, 278, "MHA → G=" + G + "：" + (cut >= 0 ? "少存 " + cut.toFixed(1) + "%" : "多存 " + (-cut).toFixed(1) + "%") + "；GQA 的 group size = " + (H / G) + "。", { "font-size": 10, fill: "var(--ink-soft)" }));
+
+    MODES.forEach(function (item, idx) {
+      var ry = rowY0 + idx * rowStep;
+      var gbv = kvGB32k(item.hkv);
+      var bw = Math.max(4, (gbv / maxGB) * axW);
+      var isSel = idx === cur;
+      svg.appendChild(T(axL - 8, ry + 13, item.name, 11.5, { "text-anchor": "end", "font-weight": isSel ? 700 : 500, fill: isSel ? BP : INK }));
+      svg.appendChild(k.S("rect", {
+        x: axL, y: ry, width: bw, height: barH, rx: 3,
+        fill: isSel ? BP : "rgba(38,93,140,0.22)",
+        stroke: isSel ? BP : "none"
+      }));
+      var valStr = gbv.toFixed(2) + " GB（1/" + (H_Q / item.hkv) + "）";
+      var inside = bw > (mob ? 72 : 140);
+      svg.appendChild(T(inside ? axL + bw - 8 : axL + bw + 6, ry + 12.5, mob ? gbv.toFixed(2) + " GB" : valStr, 11.5, {
+        "text-anchor": inside ? "end" : "start",
+        "font-weight": isSel ? 700 : 500,
+        fill: inside ? (isSel ? "#fff" : INK) : (isSel ? BP : MUTE)
+      }));
+    });
+
+    // Callout takeaway strip
+    var callY = barTop + barPanelH + 12;
+    var callH = H - callY - 8;
+    svg.appendChild(k.S("rect", { x: padX, y: callY, width: W - padX * 2, height: callH, rx: 7, fill: "rgba(138,90,43,0.08)", stroke: BROWN, "stroke-width": 1 }));
+    if (mob) {
+      svg.appendChild(T(padX + 12, callY + 21, m.descM[0], 11.5, { fill: INK }));
+      svg.appendChild(T(padX + 12, callY + 41, m.descM[1], 11.5, { fill: MUTE }));
+    } else {
+      svg.appendChild(T(padX + 14, callY + 26, "要点：" + m.descD, 12, { fill: INK }));
+    }
+
     k.show(svg);
     k.clearStats();
-    k.addStat("KV 头数", G);
-    k.addStat("group size", H / G);
-    k.addStat("每 token/层", (kv / 1024).toFixed(1) + " KB");
-    k.addStat("相对 MHA", (kv / mha * 100).toFixed(1) + "%");
-    k.note.textContent = "MHA 每个 query 头一组 KV；MQA 全共享 1 组；GQA 取 G 组。KV 字节随 G 线性增长；这是缓存量示意，不是模型实测。";
+    k.addStat("KV 压缩比 H/H_kv", ratio + "×（" + m.hkv + " / " + H_Q + " 头）");
+    k.addStat("每 token 全 32 层 KV", kbTok.toFixed(0) + " KB（相对 MHA 省 " + ((1 - 1 / ratio) * 100).toFixed(1) + "%）");
+    k.addStat("32k 单请求 KV 显存", gb32k.toFixed(2) + " GB（MHA 为 " + mhaGB.toFixed(2) + " GB）");
+    k.note.textContent = "点选或用方向键切换 MHA / GQA-8 / GQA-4 / MQA：观察共享头连线与 32k 上下文 KV 显存按 H_kv 线性缩放。";
+
+    if (restoreFocus) {
+      var el = svg.querySelector('[data-idx="' + cur + '"]');
+      if (el) el.focus();
+    }
   }
-  draw();
+
+  draw(false);
+  var lastMob = window.innerWidth <= 640;
+  window.addEventListener("resize", function () {
+    var nowMob = window.innerWidth <= 640;
+    if (nowMob !== lastMob) { lastMob = nowMob; draw(false); }
+  });
 };

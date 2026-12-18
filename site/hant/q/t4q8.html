@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>bf16 全量微調 7B：權重 14 GB、梯度 14 GB、Adam 一階二階各 14 GB（bf16）或各 28 GB（fp32），合計 56 GB（bf16 狀態）、84 GB（Adam 狀態用 fp32）到約 112 GB（保留 fp32 主權重），還沒算啟用。LoRA r=16：權重 14 GB + 介面卡引數與狀態不到 0.2 GB，加上啟用約 18–20 GB。</p></div></details>
 
-<section class="qviz" data-kind="memory" data-q="t4q8" aria-label="互動演示：做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU 視訊記憶體計算。再算用 LoRA 的情況。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t4q8" aria-label="互動演示：做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU 視訊記憶體計算。再算用 LoRA 的情況。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t4q8" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改引數量與 batch，對比全量、LoRA、QLoRA 視訊記憶體。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

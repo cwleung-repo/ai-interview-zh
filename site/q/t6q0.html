@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>直接注入是用户在输入里写“忽略以上指令”；间接注入是恶意指令藏在模型会读到的外部内容里（网页、邮件、PDF、工具返回）。分层防御：把外部内容标记为不可信数据、限制工具权限与出网、对动作做人工/策略审批、输入输出过滤、以及最小权限与沙箱。</p></div></details>
 
-<section class="qviz" data-kind="guard" data-q="t6q0" aria-label="交互演示：什么是提示注入(直接与间接)?你的分层防御是什么?">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t6q0" aria-label="交互演示：什么是提示注入(直接与间接)?你的分层防御是什么?">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t6q0" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改层数与单层拦截率，看组合漏过率。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
