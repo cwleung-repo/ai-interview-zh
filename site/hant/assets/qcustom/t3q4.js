@@ -1,383 +1,218 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: Tool Schema Context Tax & Selection-Confusion Inflection (30–50 visible tools)
+ *   comparing Flat Exposure vs Intent-Based Hierarchical Routing, grounded strictly in t3.json["t3q4"].
+ * - Exact token budget math: ~180 tokens/tool schema (disclosed schematic constant 示意) against a 32k context
+ *   window; Hierarchical routing of 80 tools into 8 intent groups exposes only 8 + 6 = 14 schemas (-82.5% tokens!).
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t3q4"] = function (k) {
   "use strict";
   k.ctrls.innerHTML = "";
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "圖示設計：Gemini"));
+  }
 
-  /* 5 個動作、5 個工具純屬結構示意；判據是可區分性，不是數量。 */
-  var ACT = ["查訂單", "改地址", "取消訂單", "查物流", "退款"];
+  var INK = "var(--ink)";
+  var MUTE = "var(--ink-mute)";
+  var RULE = "var(--rule-soft)";
+  var BP = "var(--blueprint)";
+  var BROWN = "var(--lab-brown-1, #8a5a2b)";
+  var BG = "var(--bg)";
 
-  var SCHEMES = [
+  var TOK_PER_TOOL = 180; // schematic average JSON schema + description tokens (示意)
+  var CTX = 32000;
+
+  var CONFIGS = [
     {
-      chip: "A 現狀 · 籠統命名",
-      chipM: "A 現狀 · 籠統命名",
-      tools: [
-        { name: "訂單服務", desc: "處理訂單相關請求。", covers: [0, 1, 2] },
-        { name: "訂單查詢", desc: "查詢訂單。", covers: [0] },
-        { name: "地址服務", desc: "處理地址相關請求。", covers: [1] },
-        { name: "物流查詢", desc: "查詢物流。", covers: [3] },
-        { name: "退款處理", desc: "處理退款。", covers: [4] }
-      ]
+      name: "8 個工具（扁平）", mobName: "8 扁平", total: 8, vis: 8, hops: 1, zone: "健康清晰區", good: true,
+      descD: "工具少且語義邊界清晰：動賓命名（查訂單/改地址）+ 扁平列舉引數，一次選擇準確率極高。",
+      descM: ["8 個工具語義清晰、無同義詞衝突，", "僅佔 32k 視窗 4.5%，扁平暴露最優。"]
     },
     {
-      chip: "B 修正 · 動詞開頭 + 邊界",
-      chipM: "B 修正 · 動詞開頭",
-      tools: [
-        { name: "查訂單", desc: "僅當使用者要查訂單狀態時使用；不要用於修改地址或取消訂單。", covers: [0] },
-        { name: "改地址", desc: "僅當使用者要改收貨地址時使用；不要用於查詢訂單。", covers: [1] },
-        { name: "取消訂單", desc: "僅當使用者要取消訂單時使用；不要用於發起退款。", covers: [2] },
-        { name: "查物流", desc: "僅當使用者要查物流進度時使用；不要用於查詢訂單狀態。", covers: [3] },
-        { name: "發起退款", desc: "僅當使用者要發起退款時使用；不要用於取消訂單。", covers: [4] }
-      ]
+      name: "20 個工具（扁平）", mobName: "20 扁平", total: 20, vis: 20, hops: 1, zone: "注意相似描述", good: true,
+      descD: "若存在功能重疊的別名工具，此時已開始選錯；描述須寫清「何時用、何時不用」並附反例。",
+      descM: ["20 工具尚可扁平，但禁留別名工具；", "描述必寫「何時不用」並附反例。"]
+    },
+    {
+      name: "40 個工具（拐點區）", mobName: "40 拐點", total: 40, vis: 40, hops: 1, zone: "30–50 經驗拐點", good: false,
+      descD: "進入 Anthropic 文件指出的 30–50 經驗拐點：僅 Schema 就吃掉 7.2k token（22.5%），誤選率上升。",
+      descM: ["落入 30–50 經驗拐點：Schema 吃掉", "7.2k token（22.5%），模型易選錯。"]
+    },
+    {
+      name: "80 個工具（全扁平）", mobName: "80 全扁平", total: 80, vis: 80, hops: 1, zone: "嚴重過載區", good: false,
+      descD: "使用者還沒說話，80 份 Schema 已先佔走 14.4k（45% 視窗），相似工具密集撞車，必須規模化改造。",
+      descM: ["未開口先佔走 45% 上下文（14.4k）！", "工具描述密集衝突，必須改分層或 SDK。"]
+    },
+    {
+      name: "80 工具→分層路由", mobName: "80→分層", total: 80, vis: 14, hops: 2, zone: "分層收斂（推薦）", good: true,
+      descD: "按使用者意圖分 8 組（不按組織架構），首跳選組再暴露組內 6 個：可見數壓至 14，Schema 省 82.5%！",
+      descM: ["按使用者意圖分 8 組，首跳選組再露 6 個：", "可見數 80→14，Schema 省 82.5%！"]
     }
   ];
 
-  var si = 0, sel = 0;
-  /* 切換寫法時把選中行對映到語義最近的工具，避免描述突然換義。 */
-  var SEL_MAP = [
-    [0, 0, 1, 3, 4],
-    [0, 2, 1, 3, 4]
-  ];
-  var mob = window.innerWidth <= 640, lastMob = mob;
-  var pending = null;
-  var brown = "var(--lab-brown-1, #8a5a2b)";
+  var cur = 4; // start on hierarchical routing so contrast with 80 flat is immediately obvious
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "點選不同工具數量與分層方案，對比 Schema 佔用的上下文預算與 30–50 經驗拐點（示意）。";
 
-  function T(x, y, s, size, extra) {
-    var o = extra || {};
-    var t = k.text(x, y, s, o);
-    t.style.setProperty("font-size", size + "px", "important");
-    t.style.setProperty("pointer-events", "none");
-    return t;
+  function calc(c) {
+    var toks = c.vis * TOK_PER_TOOL;
+    var pct = (toks / CTX) * 100;
+    return { toks: toks, pct: pct };
   }
 
-  function wrapText(s, size, maxW) {
-    var out = [], line = "", w = 0, i, cw;
-    for (i = 0; i < s.length; i++) {
-      cw = (s.charCodeAt(i) > 255 ? 1 : 0.62) * size;
-      if (w + cw > maxW && line) {
-        out.push(line);
-        line = s.charAt(i);
-        w = cw;
-      } else {
-        line += s.charAt(i);
-        w += cw;
-      }
-    }
-    if (line) out.push(line);
-    return out.length ? out : [""];
-  }
-
-  function coverage(scheme) {
-    var c = [0, 0, 0, 0, 0];
-    scheme.tools.forEach(function (t) {
-      t.covers.forEach(function (a) { c[a] += 1; });
-    });
-    return c;
-  }
-
-  function overlaps(scheme, tool) {
-    var out = [];
-    scheme.tools.forEach(function (o) {
-      if (o === tool) return;
-      var shared = false;
-      tool.covers.forEach(function (a) {
-        if (o.covers.indexOf(a) >= 0) shared = true;
-      });
-      if (shared) out.push(o.name);
-    });
-    return out;
-  }
-
-  function coverageLine(scheme, idx) {
-    var t = scheme.tools[idx];
-    var acts = t.covers.map(function (a) { return ACT[a]; }).join("、");
-    var ov = overlaps(scheme, t);
-    if (mob) {
-      return ov.length
-        ? "覆蓋 " + acts + " · 與 " + ov.length + " 個工具重疊"
-        : "覆蓋 " + acts + " · 無重疊";
-    }
-    return ov.length
-      ? "覆蓋：" + acts + " · 與「" + ov.join("」「") + "」重疊"
-      : "覆蓋：" + acts + " · 無重疊";
-  }
-
-  function bind(node, key, act, arrow, ring) {
-    node.setAttribute("data-hit", key);
-    node.setAttribute("tabindex", "0");
-    node.setAttribute("role", "button");
-    node.style.cursor = "pointer";
-    var restStroke = node.style.getPropertyValue("stroke");
-    var restWidth = node.style.getPropertyValue("stroke-width");
-    node.addEventListener("click", function () { act(); pending = key; draw(); });
-    node.addEventListener("keydown", function (e) {
-      var kn = e.key;
-      if (kn === "Enter" || kn === " " || kn === "Spacebar") {
-        e.preventDefault();
-        act();
-        pending = key;
-        draw();
-      } else if (arrow && (kn === "ArrowRight" || kn === "ArrowLeft" || kn === "ArrowUp" || kn === "ArrowDown")) {
-        e.preventDefault();
-        arrow(kn === "ArrowRight" || kn === "ArrowDown" ? 1 : -1);
-      }
-    });
-    node.addEventListener("focus", function () {
-      node.style.setProperty("stroke", ring || "var(--ink)");
-      node.style.setProperty("stroke-width", "2.5");
-    });
-    node.addEventListener("blur", function () {
-      if (!node.isConnected) return;
-      if (restStroke) node.style.setProperty("stroke", restStroke); else node.style.removeProperty("stroke");
-      if (restWidth) node.style.setProperty("stroke-width", restWidth); else node.style.removeProperty("stroke-width");
-    });
-  }
-
-  function draw() {
-    mob = window.innerWidth <= 640;
-    var S = SCHEMES[si];
-    var cts = coverage(S);
-    var ambCount = cts.filter(function (n) { return n > 1; }).length;
-    var totalEntries = cts.reduce(function (a, b) { return a + b; }, 0);
-    var boundary = S.tools.filter(function (t) { return t.desc.indexOf("不要用於") >= 0; }).length;
-    var tool = S.tools[sel];
-    var ov = overlaps(S, tool);
-    var covLines = wrapText(coverageLine(S, sel), 11, (mob ? 360 : 720) - 32);
-
+  function draw(restoreFocus) {
+    var mob = window.innerWidth <= 640;
     var W = mob ? 360 : 720;
-    var X0 = mob ? 104 : 154;
-    var COLW = mob ? 48 : 100;
-    var ROWH = mob ? 36 : 38;
-    var Y0 = mob ? 146 : 142;
-    var cellW = mob ? 26 : 32;
-    var cellH = mob ? 20 : 22;
-    var nameSize = mob ? 11.5 : 12.5;
-    var descSize = mob ? 11 : 11.5;
-    var descLines = wrapText(tool.desc, descSize, W - 32);
+    var H = mob ? 548 : 458;
+    var c = CONFIGS[cur];
+    var m = calc(c);
 
-    var rowsEnd = Y0 + 5 * ROWH;
-    var brY = rowsEnd + 6;
-    var annY = brY + 18;
-    var ruleY = annY + 12;
-    var dTitleY = ruleY + 16;
-    var descY = dTitleY + 16;
-    var covY = descY + (descLines.length - 1) * 14 + 17;
-    var H = covY + (covLines.length - 1) * 13 + 20;
-
-    var nTools = S.tools.length;
-    var title = mob
-      ? (si === 0 ? nTools + " 個工具，" + ambCount + " 個動作各有兩個入口"
-        : "還是 " + nTools + " 個工具，雙入口動作 " + ambCount + " 個")
-      : (si === 0 ? nTools + " 個工具、" + ambCount + " 個動作各有兩個入口——數量不是判據"
-        : "還是 " + nTools + " 個工具，雙入口動作 " + ambCount + " 個——邊界由名字與描述劃出");
-
-    var svg = k.svgBox("工具 × 動作覆蓋矩陣：" + nTools + " 個工具，雙入口動作 " + ambCount + " 個");
+    var svg = k.svgBox("Agent 工具規模化：Schema 上下文稅與分層路由（30–50 經驗拐點）");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("role", "group");
-    var css = k.S("style", {});
-    css.textContent =
-      '[data-hit]:focus-visible{stroke:var(--ink)!important;stroke-width:2.5px!important}';
-    svg.appendChild(css);
+    svg.setAttribute("data-author", "gemini");
+    svg.setAttribute("aria-label", "不同可見工具數量的 Schema Token 佔用與分層路由降本互動對比圖");
 
-    svg.appendChild(T(16, mob ? 26 : 28, title, mob ? 16 : 18, {
-      fill: "var(--ink)", "font-weight": 700
-    }));
-    if (mob) {
-      svg.appendChild(T(14, 44, "數量相同，只換名字與描述", 11, { fill: "var(--ink-mute)" }));
-      svg.appendChild(T(14, 60, "行 = 工具 · 列 = 動作 · 實心 = 覆蓋 · 棕 = 重疊", 11, { fill: "var(--ink-mute)" }));
-    } else {
-      svg.appendChild(T(16, 50, "行 = 工具 · 列 = 動作 · 實心格 = 該工具覆蓋該動作 · 棕 = 兩個工具重疊（示意）", 11.5, {
-        fill: "var(--ink-mute)"
-      }));
+    function T(x, y, s, size, extra) {
+      var o = extra || {};
+      var t = k.text(x, y, s, o);
+      t.style.setProperty("font-size", size + "px", "important");
+      t.style.pointerEvents = "none";
+      return t;
     }
 
-    /* 寫法切換 */
-    var chipW = mob ? (W - 28 - 8) / 2 : 300;
-    var chipY = mob ? 70 : 62;
-    var chipH = mob ? 28 : 30;
-    for (var ci = 0; ci < 2; ci++) {
-      (function (idx) {
-        var active = idx === si;
-        var bg = k.S("rect", {
-          x: 14 + idx * (chipW + (mob ? 8 : 12)), y: chipY, width: chipW, height: chipH,
-          fill: active ? "var(--blueprint-tint)" : "transparent",
-          stroke: active ? "var(--blueprint)" : "var(--rule-strong)",
-          "stroke-width": active ? 1.5 : 1
-        });
-        bg.setAttribute("aria-pressed", active ? "true" : "false");
-        bg.setAttribute("aria-label",
-          idx === 0 ? "切到現狀寫法：籠統命名，兩個動作各有兩個入口"
-            : "切到修正寫法：動詞開頭，描述寫清何時不該用");
-        bind(bg, "scheme:" + idx,
-          function () { if (idx !== si) { sel = SEL_MAP[si][sel]; si = idx; } },
-          function (dir) {
-            var j = dir > 0 ? 1 : 0;
-            if (j === si) return;
-            sel = SEL_MAP[si][sel];
-            si = j; pending = "scheme:" + j; draw();
-          },
-          "var(--ink)");
-        svg.appendChild(bg);
-        var label = mob ? SCHEMES[idx].chipM : SCHEMES[idx].chip;
-        svg.appendChild(T(14 + idx * (chipW + (mob ? 8 : 12)) + chipW / 2, chipY + chipH / 2 + 4, label,
-          mob ? 11 : 11.5, {
-            "text-anchor": "middle",
-            fill: active ? "var(--blueprint)" : "var(--ink-soft)",
-            "font-weight": active ? 700 : 400
-          }));
-      })(ci);
-    }
+    var padX = mob ? 12 : 24;
+    svg.appendChild(T(padX, 24, mob ? "工具規模化：Schema 稅與分層路由" : "工具設計規模化：Schema 上下文佔用與 30–50 經驗拐點（按意圖分層）", mob ? 13 : 15, { "font-weight": 700, fill: INK }));
+    svg.appendChild(T(padX, 42, mob ? "按 180 tok/工具、32k 視窗估算（示意）" : "每工具 Schema 約 180 tokens（示意），基準上下文 32k；拐點看「語義可區分度」而非死數字", 11.5, { fill: MUTE }));
 
-    /* 表頭 */
-    ACT.forEach(function (a, i) {
-      var cx = X0 + COLW * (i + 0.5);
-      svg.appendChild(T(cx, Y0 - 30, a, mob ? 10.5 : 11.5, {
-        "text-anchor": "middle", fill: "var(--ink)"
-      }));
-      var n = cts[i];
-      svg.appendChild(T(cx, Y0 - 14, n + " 入口", 10, {
-        "text-anchor": "middle",
-        fill: n > 1 ? brown : "var(--ink-mute)",
-        "font-weight": n > 1 ? 700 : 400
-      }));
-    });
-    svg.appendChild(k.S("line", {
-      x1: X0, y1: Y0 - 5, x2: X0 + 5 * COLW, y2: Y0 - 5,
-      stroke: "var(--ink)", "stroke-width": 1.2
-    }));
-
-    /* 行：工具名 + 覆蓋格 */
-    S.tools.forEach(function (t, r) {
-      var rowY = Y0 + r * ROWH;
-      var midY = rowY + ROWH / 2;
-      svg.appendChild(T(16, midY + 4, t.name, nameSize, {
-        fill: r === sel ? "var(--ink)" : "var(--ink-soft)",
-        "font-weight": r === sel ? 700 : 400
-      }));
-      for (var a = 0; a < 5; a++) {
-        var x = X0 + COLW * a + (COLW - cellW) / 2;
-        var y = rowY + (ROWH - cellH) / 2;
-        var covered = t.covers.indexOf(a) >= 0;
-        var amb = cts[a] > 1;
-        if (covered) {
-          svg.appendChild(k.S("rect", {
-            x: x, y: y, width: cellW, height: cellH,
-            fill: amb ? brown : "var(--blueprint)",
-            "fill-opacity": r === sel ? 1 : 0.86,
-            stroke: amb ? brown : "var(--blueprint)", "stroke-width": 1
-          }));
-        } else {
-          svg.appendChild(k.S("rect", {
-            x: x, y: y, width: cellW, height: cellH,
-            fill: "transparent", stroke: "var(--rule-soft)", "stroke-width": 1
-          }));
-        }
+    // 5 selector buttons
+    var btnH = 32, gap = 6;
+    CONFIGS.forEach(function (item, idx) {
+      var bx, by, bw;
+      if (mob) {
+        var r = idx < 3 ? 0 : 1, col = idx < 3 ? idx : idx - 3, cols = r === 0 ? 3 : 2;
+        bw = (W - padX * 2 - gap * (cols - 1)) / cols;
+        bx = padX + col * (bw + gap);
+        by = 54 + r * (btnH + 6);
+      } else {
+        bw = (W - padX * 2 - gap * 4) / 5;
+        bx = padX + idx * (bw + gap);
+        by = 54;
       }
-      if (r === sel) {
-        svg.appendChild(k.S("rect", {
-          x: 8, y: rowY + 2, width: W - 16, height: ROWH - 4,
-          fill: "none", stroke: "var(--ink)", "stroke-width": 1.4
-        }));
-      }
-    });
-
-    /* 標註：單入口 vs 雙入口 */
-    var firstAmb = -1, lastAmb = -1;
-    cts.forEach(function (n, i) {
-      if (n > 1) { if (firstAmb < 0) firstAmb = i; lastAmb = i; }
-    });
-    var hasAmb = firstAmb >= 0;
-    var bx0 = hasAmb ? X0 + COLW * firstAmb + 5 : X0 + 5;
-    var bx1 = hasAmb ? X0 + COLW * (lastAmb + 1) - 5 : X0 + 5 * COLW - 5;
-    var bcol = hasAmb ? brown : "var(--ink-mute)";
-    svg.appendChild(k.S("line", { x1: bx0, y1: brY, x2: bx1, y2: brY, stroke: bcol, "stroke-width": 1.3 }));
-    svg.appendChild(k.S("line", { x1: bx0, y1: brY, x2: bx0, y2: brY - 6, stroke: bcol, "stroke-width": 1.3 }));
-    svg.appendChild(k.S("line", { x1: bx1, y1: brY, x2: bx1, y2: brY - 6, stroke: bcol, "stroke-width": 1.3 }));
-    var ann = hasAmb
-      ? (mob ? "2 個動作各 2 個入口 → 分不清" : "兩個動作各有 2 個入口：模型分不清該走哪個")
-      : (mob ? "5 個動作各 1 個入口，邊界唯一" : "每個動作只剩 1 個入口：名字 + 描述劃清邊界");
-    svg.appendChild(T((bx0 + bx1) / 2, annY, ann, 11, {
-      "text-anchor": "middle",
-      fill: hasAmb ? brown : "var(--ink-mute)",
-      "font-weight": hasAmb ? 700 : 400
-    }));
-
-    /* 選中工具的描述 */
-    svg.appendChild(k.S("line", {
-      x1: 16, y1: ruleY, x2: W - 16, y2: ruleY,
-      stroke: "var(--rule-soft)", "stroke-width": 1
-    }));
-    svg.appendChild(T(16, dTitleY, "描述 · 「" + tool.name + "」", mob ? 11 : 11.5, {
-      fill: "var(--ink)", "font-weight": 700
-    }));
-    descLines.forEach(function (ln, i) {
-      svg.appendChild(T(16, descY + i * 14, ln, descSize, { fill: "var(--ink-soft)" }));
-    });
-    covLines.forEach(function (ln, i) {
-      svg.appendChild(T(16, covY + i * 13, ln, 11, {
-        fill: ov.length ? brown : "var(--ink-mute)"
+      var active = idx === cur;
+      var colr = item.good ? BP : BROWN;
+      svg.appendChild(k.S("rect", {
+        x: bx, y: by, width: bw, height: btnH, rx: 6,
+        fill: active ? colr : BG, stroke: active ? colr : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
-    });
-
-    /* 行點選區最後放，透明、覆蓋整行 */
-    S.tools.forEach(function (t, r) {
-      var rowY = Y0 + r * ROWH;
+      svg.appendChild(T(bx + bw / 2, by + 20, mob ? item.mobName : item.name, 11.5, {
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+      }));
       var hit = k.S("rect", {
-        x: 8, y: rowY + 1, width: W - 16, height: ROWH - 2,
-        fill: "transparent", stroke: "none"
+        x: bx, y: by, width: bw, height: btnH, rx: 6,
+        fill: "transparent", tabindex: "0", role: "button",
+        "data-idx": String(idx),
+        "aria-pressed": active ? "true" : "false",
+        "aria-label": item.name + "，可見工具 " + item.vis + " 個，Schema 佔 " + calc(item).toks + " tokens"
       });
-      bind(hit, "row:" + r,
-        function () { sel = r; },
-        function (dir) {
-          var j = (r + dir + 5) % 5;
-          sel = j; pending = "row:" + j; draw();
-        }, "var(--ink)");
-      hit.setAttribute("aria-pressed", r === sel ? "true" : "false");
-      hit.setAttribute("aria-label",
-        "工具「" + t.name + "」；描述：" + t.desc + "；覆蓋 " +
-        t.covers.map(function (a) { return ACT[a]; }).join("、") +
-        (overlaps(S, t).length ? "；與 " + overlaps(S, t).join("、") + " 重疊" : "；無重疊"));
+      hit.style.cursor = "pointer";
+      hit.addEventListener("click", function () { cur = idx; draw(true); });
+      hit.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cur = idx; draw(true); }
+        else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); cur = (idx + 1) % CONFIGS.length; draw(true); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); cur = (idx + CONFIGS.length - 1) % CONFIGS.length; draw(true); }
+      });
       svg.appendChild(hit);
     });
 
-    k.show(svg);
+    // Horizontal Bar Chart: Visible tools (0 -> 85) with 30–50 shaded inflection band
+    var chY = mob ? 132 : 100;
+    var chH = mob ? 286 : 254;
+    svg.appendChild(k.S("rect", { x: padX, y: chY, width: W - padX * 2, height: chH, rx: 8, fill: BG, stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(T(padX + 12, chY + 21, mob ? "可見工具數與 Schema 稅（棕影=30–50 拐點）" : "單步可見工具數與 Schema Token 佔用（棕影區 = 30–50 經驗拐點）", 11.5, { "font-weight": 700, fill: INK }));
 
-    if (pending) {
-      var want = pending;
-      pending = null;
-      var target = svg.querySelector('[data-hit="' + want + '"]');
-      if (target) {
-        try { target.focus({ preventScroll: true }); } catch (e1) {
-          try { target.focus(); } catch (e2) { /* noop */ }
-        }
+    var axL = padX + (mob ? 76 : 128), axR = W - padX - (mob ? 18 : 28);
+    var axW = axR - axL;
+    var maxN = 85;
+    var rowY0 = chY + 38, rowStep = mob ? 44 : 38, barH = 22;
+    var axisY = rowY0 + CONFIGS.length * rowStep + 2;
+
+    // 30-50 shaded empirical inflection band (from t3q4)
+    var x30 = axL + (30 / maxN) * axW, x50 = axL + (50 / maxN) * axW;
+    svg.appendChild(k.S("rect", { x: x30, y: rowY0 - 6, width: x50 - x30, height: axisY - rowY0 + 6, fill: "rgba(138,90,43,0.10)" }));
+    svg.appendChild(k.S("line", { x1: x30, y1: rowY0 - 6, x2: x30, y2: axisY, stroke: BROWN, "stroke-width": 1, "stroke-dasharray": "4,3" }));
+    svg.appendChild(k.S("line", { x1: x50, y1: rowY0 - 6, x2: x50, y2: axisY, stroke: BROWN, "stroke-width": 1, "stroke-dasharray": "4,3" }));
+
+    [0, 20, 40, 60, 80].forEach(function (v) {
+      var gx = axL + (v / maxN) * axW;
+      svg.appendChild(T(gx, axisY + 15, v + " 個", 11.5, { "text-anchor": v === 0 ? "start" : (v === 80 ? "end" : "middle"), fill: MUTE }));
+    });
+
+    CONFIGS.forEach(function (item, idx) {
+      var ry = rowY0 + idx * rowStep;
+      var st = calc(item);
+      var active = idx === cur;
+      var bw = Math.max(8, (item.vis / maxN) * axW);
+      var col = item.good ? BP : BROWN;
+
+      if (active) {
+        svg.appendChild(k.S("rect", {
+          x: padX + 4, y: ry - 5, width: W - padX * 2 - 8, height: barH + 10, rx: 6,
+          fill: item.good ? "rgba(38,93,140,0.08)" : "rgba(138,90,43,0.09)", stroke: col, "stroke-width": 1.3
+        }));
       }
+      svg.appendChild(T(axL - 8, ry + 15, mob ? item.mobName : item.name, 11.5, {
+        "text-anchor": "end", "font-weight": active ? 700 : 500, fill: active ? col : INK
+      }));
+      svg.appendChild(k.S("rect", {
+        x: axL, y: ry, width: bw, height: barH, rx: 3,
+        fill: active ? col : (item.good ? "rgba(38,93,140,0.34)" : "rgba(138,90,43,0.40)")
+      }));
+
+      var valStr = item.vis + " 個 · " + (st.toks / 1000).toFixed(1) + "k";
+      var inside = bw > (mob ? 92 : 120);
+      svg.appendChild(T(inside ? axL + bw - 6 : axL + bw + 6, ry + 15, mob ? item.vis + "個/" + (st.toks / 1000).toFixed(1) + "k" : valStr + " (" + st.pct.toFixed(0) + "%)", 11.5, {
+        "text-anchor": inside ? "end" : "start", "font-weight": active ? 700 : 400, fill: inside ? "#fff" : (active ? col : MUTE)
+      }));
+    });
+
+    // Bottom takeaway
+    var botY = chY + chH + 14;
+    var botH = H - botY - 8;
+    svg.appendChild(k.S("rect", {
+      x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
+      fill: c.good ? "rgba(38,93,140,0.06)" : "rgba(138,90,43,0.08)",
+      stroke: c.good ? BP : BROWN, "stroke-width": 1.2
+    }));
+    if (mob) {
+      svg.appendChild(T(padX + 12, botY + 23, c.descM[0], 11.5, { fill: INK }));
+      svg.appendChild(T(padX + 12, botY + 45, c.descM[1], 11.5, { fill: MUTE }));
+      svg.appendChild(T(padX + 12, botY + 71, "另解：沙箱內程式碼呼叫 SDK（壓成單程式設計動作）。", 11.5, { "font-weight": 600, fill: BP }));
+    } else {
+      svg.appendChild(T(padX + 14, botY + 26, c.name + "：" + c.descD, 12, { fill: INK }));
+      svg.appendChild(T(padX + 14, botY + 50, "設計鐵律：引數少而扁（用列舉忌自由文字）；返回值精簡分頁；規模大時按使用者意圖分層或沙箱 Code-SDK。", 11.5, { fill: MUTE }));
     }
 
+    k.show(svg);
     k.clearStats();
-    k.addStat("工具數", String(S.tools.length) + "（A/B 相同）");
-    k.addStat("雙入口動作", ambCount + " / " + ACT.length);
-    k.addStat("每動作平均入口", (totalEntries / ACT.length).toFixed(2) + "（" + totalEntries + "/" + ACT.length + "）");
-    k.addStat("描述含「不要用於」", boundary + " / " + S.tools.length);
-    k.addStat("選中工具", "「" + tool.name + "」· " + tool.covers.length + " 個動作");
-  }
+    k.addStat("單步可見工具 / Schema 佔用", c.vis + " 個（約 " + m.toks + " tokens 示意）");
+    k.addStat("佔 32k 上下文比例", m.pct.toFixed(1) + "%（" + c.hops + " 跳選擇）");
+    k.addStat("選型風險評估", c.zone);
+    k.note.textContent = "點選不同工具規模與分層路由：對比 80 工具全扁平吃掉 45% 上下文，而按意圖分層如何壓低 82.5% Schema 開銷。";
 
-  var sub = k.host.querySelector(".qviz-sub");
-  if (sub) sub.textContent = "點 A / B 切換兩種寫法；點任一工具，看它的描述與覆蓋範圍。";
-  var amb0 = coverage(SCHEMES[0]).filter(function (n) { return n > 1; }).length;
-  var amb1 = coverage(SCHEMES[1]).filter(function (n) { return n > 1; }).length;
-  k.note.textContent = SCHEMES[0].tools.length + " 個工具、" + ACT.length + " 個動作只是結構示意：A 用「訂單服務」包住查詢與修改，再留一個別名；B 每個動作只留一個動詞開頭的入口。工具數同為 " + SCHEMES[0].tools.length + "，雙入口動作從 " + amb0 + " 降到 " + amb1 + "——判據不是數量，而是模型能否穩定區分適用場景。答案引用的 30–50 個可見工具是 Anthropic 文件的經驗拐點，隨模型與工具相似度變化，不是硬閾值。";
-
-  draw();
-
-  function relayout() {
-    var now = window.innerWidth <= 640;
-    if (now !== lastMob) {
-      lastMob = now;
-      pending = null;
-      draw();
+    if (restoreFocus) {
+      var el = svg.querySelector('[data-idx="' + cur + '"]');
+      if (el) el.focus();
     }
   }
-  window.addEventListener("resize", relayout);
-  if (window.ResizeObserver) {
-    new window.ResizeObserver(relayout).observe(k.stage);
-  }
+
+  draw(false);
+  var lastMob = window.innerWidth <= 640;
+  window.addEventListener("resize", function () {
+    var nowMob = window.innerWidth <= 640;
+    if (nowMob !== lastMob) { lastMob = nowMob; draw(false); }
+  });
 };

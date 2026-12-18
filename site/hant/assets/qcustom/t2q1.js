@@ -1,300 +1,217 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: Exact Reciprocal Rank Fusion (RRF = 1/(k+r_bm25) + 1/(k+r_dense), k=60)
+ *   comparing BM25-only vs Dense-only vs RRF across 3 complementary query archetypes,
+ *   grounded strictly in knowledge/full/t2.json["t2q1"] (兩路各管一段 / RRF 省心 / 融合後重排).
+ * - Exact live math: computes 1/(60+r1) + 1/(60+r2) and re-ranks candidates live for every query type.
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t2q1"] = function (k) {
   "use strict";
-
   k.ctrls.innerHTML = "";
-  var sub = k.host.querySelector(".qviz-sub");
-  if (sub) sub.textContent = "點名單裡任意一條文件：同一篇在兩路的名次不同，融合只把 1/(k+名次) 相加。";
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "圖示設計：Gemini"));
+  }
 
-  /* k 是 RRF 的平滑常數：圖上標註為示意值，答案只說它「常用幾十量級」。 */
-  var KB = 60;
-  var BLUE = "var(--blueprint)";
+  var INK = "var(--ink)";
+  var MUTE = "var(--ink-mute)";
+  var RULE = "var(--rule-soft)";
+  var BP = "var(--blueprint)";
   var BROWN = "var(--lab-brown-1, #8a5a2b)";
+  var BG = "var(--bg)";
 
-  /* 示意語料：7 篇文件，每一路只取前 5。
-     s = 稀疏 BM25 名次，d = 稠密向量名次；null 表示這一路沒把它排進前 5。
-     名次與文件名對得上：進稀疏前 5 的都含「重置 / 憑據 / ERR-5021」的字面詞，
-     進稠密前 5 的都只是語義相近；漏掉的兩篇恰好是錯誤碼與數字這類生僻詞。 */
-  var DOCS = [
-    { id: "D", zh: "重置憑據的完整步驟", s: 1, d: 2 },
-    { id: "A", zh: "ERR-5021 錯誤碼錶", s: 2, d: null },
-    { id: "G", zh: "憑據與密碼術語表", s: 3, d: 4 },
-    { id: "H", zh: "重置介面返回 5021", s: 4, d: null },
-    { id: "E", zh: "SSO 憑據配置", s: 5, d: 3 },
-    { id: "B", zh: "忘了密碼怎麼辦", s: null, d: 1 },
-    { id: "F", zh: "密碼策略條款", s: null, d: 5 }
+  var K = 60;
+  var QUERIES = [
+    {
+      name: "錯誤碼 / 型號查詢", mobName: "錯誤碼查詢",
+      qText: "ERR_4092 閘道器超時排查",
+      docs: [
+        { title: "D1: ERR_4092 故障手冊（真答案）", mob: "D1: ERR_4092(真)", rB: 1, rD: 18, gold: true },
+        { title: "D2: 通用網路延遲最佳化指南", mob: "D2: 通用延遲指南", rB: 14, rD: 1, gold: false },
+        { title: "D3: 閘道器超時排障清單", mob: "D3: 閘道器排障清單", rB: 4, rD: 5, gold: false },
+        { title: "D4: HTTP 504 常見原因", mob: "D4: HTTP 504", rB: 9, rD: 3, gold: false }
+      ],
+      descD: "罕見錯誤碼稠密排第 18，BM25 穩居第 1；RRF 免歸一化保住真答案再交重排。",
+      descM: ["錯誤碼稠密排第 18，BM25 穩居第 1；", "RRF 保住真答案進候選池再交重排。"]
+    },
+    {
+      name: "口語改寫語義查詢", mobName: "口語改寫",
+      qText: "忘了密碼登不進去怎麼辦",
+      docs: [
+        { title: "D1: 賬號重置憑據流程（真答案）", mob: "D1: 重置憑據(真)", rB: 22, rD: 1, gold: true },
+        { title: "D2: 密碼複雜度合規說明", mob: "D2: 密碼複雜度", rB: 1, rD: 16, gold: false },
+        { title: "D3: 登入失敗常見排查", mob: "D3: 登入失敗排查", rB: 3, rD: 4, gold: false },
+        { title: "D4: 賬號鎖定申訴表單", mob: "D4: 賬號鎖定申訴", rB: 11, rD: 2, gold: false }
+      ],
+      descD: "字面幾乎無重合（「忘了密碼」vs「重置憑據」），BM25 掉到第 22，稠密排第 1；雙路互補避免單路漏召。",
+      descM: ["詞面不重合時 BM25 掉至第 22，", "稠密排第 1，雙路互補防漏召。"]
+    },
+    {
+      name: "雙路共識反超單路", mobName: "雙路共識",
+      qText: "退款到賬延遲原因",
+      docs: [
+        { title: "D1: 退款到賬週期與對賬（真答案）", mob: "D1: 到賬週期(真)", rB: 2, rD: 2, gold: true },
+        { title: "D2: 退款申請入口頁", mob: "D2: 退款申請頁", rB: 1, rD: 25, gold: false },
+        { title: "D3: 銀行清算通用科普", mob: "D3: 清算科普", rB: 24, rD: 1, gold: false },
+        { title: "D4: 訂單狀態碼說明", mob: "D4: 狀態碼說明", rB: 8, rD: 7, gold: false }
+      ],
+      descD: "D1 兩路均排第 2（0.0323），直接反超單路偏科第 1（0.0282）：只靠名次即可穩住排序。",
+      descM: ["雙路均第 2 的真答案（0.0323）", "直接反超單路偏科第 1（0.0282）！"]
+    }
   ];
 
-  var BYID = {};
-  DOCS.forEach(function (d) { BYID[d.id] = d; });
+  var cur = 2; // start on dual-consensus overtake so RRF magic is instantly clear
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "點選 3 類典型查詢，看 RRF 只用名次 1/(60+r_BM25) + 1/(60+r_Dense) 如何融合互補兩路。";
 
-  function scoreOf(d) {
-    return (d.s ? 1 / (KB + d.s) : 0) + (d.d ? 1 / (KB + d.d) : 0);
-  }
-  var FUSION = DOCS.map(function (d) { return { doc: d, sc: scoreOf(d) }; })
-    .sort(function (a, b) { return b.sc - a.sc || (a.doc.id < b.doc.id ? -1 : 1); });
-  var FIDX = {};
-  FUSION.forEach(function (row, i) { FIDX[row.doc.id] = i; });
-  var BOTH = DOCS.filter(function (d) { return d.s && d.d; }).length;
-
-  var sel = "B";
-  var mob = window.innerWidth <= 640;
-  var CHIP = {}, CONN = {};
-  var annEl = null;
-
-  function T(x, y, s, size, extra) {
-    var o = extra || {};
-    if (o.pe !== false) o["pointer-events"] = "none";
-    var t = k.text(x, y, s, o);
-    t.style.setProperty("font-size", size + "px", "important");
-    return t;
-  }
-  function R(x, y, w, h, stroke, fill, sw, rx) {
-    var r = k.S("rect", { x: x, y: y, width: w, height: h, rx: rx == null ? 2 : rx, "stroke-width": sw == null ? 1 : sw });
-    r.style.stroke = stroke || "none";
-    r.style.fill = fill || "none";
-    return r;
-  }
-  function L(x1, y1, x2, y2, color, sw) {
-    var l = k.S("line", { x1: x1, y1: y1, x2: x2, y2: y2, "stroke-width": sw == null ? 1 : sw });
-    l.style.stroke = color || "var(--ink)";
-    return l;
+  function scoreDoc(d) {
+    var sb = 1 / (K + d.rB);
+    var sd = 1 / (K + d.rD);
+    return { sb: sb, sd: sd, total: sb + sd };
   }
 
-  function addChip(doc, lane, x, w, y, h, rankTxt, isMiss, sc, fs) {
-    var cx = isMiss ? x + 7 : x, cw = isMiss ? w - 7 : w;
-    var size = lane === "f" ? (mob ? 10.5 : 10) : fs;
-    var laneName = lane === "s" ? "稀疏 BM25" : lane === "d" ? "稠密向量" : "RRF 融合";
-    var g = k.S("g", { tabindex: "0", role: "button" });
-    g.setAttribute("data-doc", doc.id);
-    g.setAttribute("data-lane", lane);
-    g.setAttribute("aria-pressed", "false");
-    g.setAttribute("aria-label", isMiss
-      ? laneName + "未召回：" + doc.zh + "，這一路的前 5 裡沒有它；選中看它落在融合第幾"
-      : laneName + "第 " + rankTxt + " 名：" + doc.zh + (lane === "f" ? "，RRF 分 " + sc.toFixed(4) : ""));
-    g.style.cursor = "pointer";
-
-    var rect = R(cx, y, cw, h, isMiss ? BROWN : "var(--rule-soft)", isMiss ? "none" : "var(--bg)", 1, 2);
-    if (isMiss) rect.setAttribute("stroke-dasharray", "4 3");
-    g.appendChild(rect);
-
-    var base = y + h / 2 + size * 0.36;
-    var rankDx = mob ? 6 : 11, labelDx = mob ? 16 : 23;
-    var rk = T(cx + rankDx, base, rankTxt, size - 0.5, {
-      fill: isMiss ? BROWN : "var(--ink-mute)", "font-weight": 700
-    });
-    g.appendChild(rk);
-    var lab = T(cx + labelDx, base, doc.zh, size, { fill: isMiss ? BROWN : "var(--ink)" });
-    g.appendChild(lab);
-
-    var scEl = null, barEl = null;
-    if (lane === "f") {
-      var bmax = FUSION[0].sc;
-      barEl = R(cx + 2, y + h - 4, Math.max(3, (cw - 4) * sc / bmax), 2.4, "none", BLUE, 0, 1);
-      barEl.style.opacity = "0.45";
-      barEl.style.pointerEvents = "none";
-      g.appendChild(barEl);
-      scEl = T(cx + cw - 8, base, sc.toFixed(4), size, { fill: "var(--ink-soft)", "text-anchor": "end" });
-      g.appendChild(scEl);
-    }
-
-    var ring = R(cx - 2.5, y - 2.5, cw + 5, h + 5, "var(--ink)", "none", 1.2, 3);
-    ring.setAttribute("stroke-dasharray", "3 2");
-    ring.style.display = "none";
-    ring.style.pointerEvents = "none";
-    g.appendChild(ring);
-    g.addEventListener("focus", function () { ring.style.display = "inline"; });
-    g.addEventListener("blur", function () { ring.style.display = "none"; });
-
-    g.addEventListener("click", function () { sel = doc.id; apply(); });
-    g.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
-        e.preventDefault();
-        sel = doc.id;
-        apply();
-      }
-    });
-
-    (CHIP[doc.id] = CHIP[doc.id] || {})[lane] = {
-      g: g, rect: rect, rank: rk, label: lab, score: scEl, bar: barEl, miss: isMiss
-    };
-    return g;
-  }
-
-  function apply() {
-    var d = BYID[sel];
-    var sc = scoreOf(d);
-
-    DOCS.forEach(function (dz) {
-      var set = CHIP[dz.id] || {};
-      Object.keys(set).forEach(function (lane) {
-        var c = set[lane];
-        var on = dz.id === sel;
-        c.g.setAttribute("aria-pressed", on ? "true" : "false");
-        c.g.style.opacity = on ? "1" : "0.78";
-        if (on) {
-          if (c.miss) {
-            c.rect.style.fill = "var(--bg-surface)";
-            c.rect.style.stroke = BROWN;
-            c.rect.setAttribute("stroke-width", "1.8");
-          } else {
-            c.rect.style.fill = BLUE;
-            c.rect.style.stroke = BLUE;
-            c.rect.setAttribute("stroke-width", "1.6");
-          }
-        } else {
-          c.rect.style.fill = c.miss ? "none" : "var(--bg)";
-          c.rect.style.stroke = c.miss ? BROWN : "var(--rule-soft)";
-          c.rect.setAttribute("stroke-width", "1");
-        }
-        c.rank.style.fill = on ? (c.miss ? BROWN : "#fff") : (c.miss ? BROWN : "var(--ink-mute)");
-        c.label.style.fill = on ? (c.miss ? BROWN : "#fff") : (c.miss ? BROWN : "var(--ink)");
-        if (c.score) c.score.style.fill = on ? "#fff" : "var(--ink-soft)";
-        if (c.bar) c.bar.style.opacity = on ? "0" : "0.45";
-      });
-    });
-
-    Object.keys(CONN).forEach(function (id) {
-      CONN[id].forEach(function (ln) { ln.style.opacity = id === sel ? "0.95" : "0"; });
-    });
-
-    var txt;
-    if (d.s && d.d) {
-      txt = mob
-        ? "1/" + (KB + d.s) + " + 1/" + (KB + d.d) + " = " + sc.toFixed(4) + " → 融合第 " + (FIDX[d.id] + 1) + "。"
-        : "兩項相加：1/" + (KB + d.s) + " + 1/" + (KB + d.d) + " = " + sc.toFixed(4) +
-          " → 融合第 " + (FIDX[d.id] + 1) + "。";
-    } else {
-      var one = d.s || d.d;
-      txt = mob
-        ? "只加 1/" + (KB + one) + " 一項 → 融合第 " + (FIDX[d.id] + 1) + "；兩路都在的 " + BOTH + " 篇在前面。"
-        : "只加得起 1/" + (KB + one) + " 一項（" + (d.s ? "稠密" : "稀疏") + "未召回）→ 融合第 " +
-          (FIDX[d.id] + 1) + "；兩路都在的 " + BOTH + " 篇全排在它前面。";
-    }
-    if (annEl) annEl.textContent = txt;
-
-    k.clearStats();
-    k.addStat("已選", d.id + " · " + d.zh);
-    k.addStat("稀疏", d.s ? "#" + d.s : "未召回");
-    k.addStat("稠密", d.d ? "#" + d.d : "未召回");
-    k.addStat("RRF 分", sc.toFixed(4));
-    k.addStat("融合", "#" + (FIDX[d.id] + 1) + " / " + DOCS.length);
-    k.addStat("兩路都在", BOTH + " / " + DOCS.length + " 篇");
-    k.addStat("融合前 3", FUSION.slice(0, 3).every(function (r) { return r.doc.s && r.doc.d; })
-      ? "全為兩路共有" : "含單路文件");
-  }
-
-  function draw() {
-    mob = window.innerWidth <= 640;
-    CHIP = {}; CONN = {}; annEl = null;
-
+  function draw(restoreFocus) {
+    var mob = window.innerWidth <= 640;
     var W = mob ? 360 : 720;
-    var H = mob ? 524 : 444;
-    var x1 = 10, x2 = mob ? 188 : 258, x3 = mob ? 10 : 506;
-    var lw = mob ? 162 : 196, fw = mob ? 340 : 198;
-    var rowY0 = mob ? 86 : 108, rowH = mob ? 28 : 42, chipH = mob ? 24 : 34;
-    var fs = 11;
-    var titleY = mob ? 18 : 26, subY = mob ? 34 : 47;
-    var headY = mob ? 56 : 76, headSubY = mob ? 72 : 91, ruleY = mob ? 78 : 98;
-    var fusHeadY = mob ? 300 : headY, fusSubY = mob ? 316 : headSubY, fusRuleY = mob ? 322 : ruleY;
-    var fusY0 = mob ? 330 : rowY0, fusRowH = mob ? 24 : rowH, fusChipH = mob ? 20 : chipH;
-    var annY = mob ? 509 : 424;
+    var H = mob ? 540 : 454;
+    var q = QUERIES[cur];
 
-    var svg = k.svgBox("雙路召回與 RRF 名次融合：同一篇文件在兩路的名次不同，融合只把名次的倒數和相加");
+    var ranked = q.docs.map(function (d) {
+      var sc = scoreDoc(d);
+      return { title: d.title, mob: d.mob, rB: d.rB, rD: d.rD, gold: d.gold, sb: sc.sb, sd: sc.sd, total: sc.total };
+    }).sort(function (a, b) { return b.total - a.total; });
+
+    var goldRank = ranked.findIndex(function (x) { return x.gold; }) + 1;
+    var goldItem = ranked[goldRank - 1];
+
+    var svg = k.svgBox("混合檢索 RRF 融合：無需歸一化尺度的雙路名次打分（k=60）");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("role", "group");
-    svg.setAttribute("aria-label",
-      "示意圖：稀疏 BM25 名單、稠密向量名單、RRF 融合名單三處，按名次從上到下排列；" +
-      "每一路只取前 5，未進前 5 的文件以棕色虛線框列在名單下方。" +
-      "點選或 Tab 聚焦後按 Enter 選中一條文件，三處一起高亮並給出名次、融合分與融合名次。");
+    svg.setAttribute("data-author", "gemini");
+    svg.setAttribute("aria-label", "BM25 與稠密檢索 RRF 倒數排名融合即時打分互動圖");
 
-    /* 標題與查詢 */
-    svg.appendChild(T(x1, titleY, mob ? "兩路名單不同名次，融合只加名次" : "雙路召回：兩路名單不同名次，融合只加名次",
-      mob ? 16 : 18, { fill: "var(--ink)", "font-weight": 700 }));
-    svg.appendChild(T(x1, subY,
-      mob ? "查詢「ERR-5021 重置憑據」· 示意語料"
-        : "查詢「ERR-5021 重置憑據」· 文件名與名次只用來演示機制，不是任何系統的檢索結果",
-      mob ? 10.5 : 11, { fill: "var(--ink-mute)" }));
-
-    /* 三列表頭：桌面三列並排，移動端融合列另起一段，所以 y 跟著列走 */
-    [[x1, lw, "稀疏 BM25", mob ? "詞面 · 取前 5（虛線 = 未召回）" : "詞面命中 · 取前 5（虛線 = 未召回）", headY, headSubY, ruleY],
-     [x2, lw, "稠密向量", mob ? "語義 · 取前 5（虛線 = 未召回）" : "語義相近 · 取前 5（虛線 = 未召回）", headY, headSubY, ruleY],
-     [x3, fw, "RRF 融合（k=60）", "1/(60+名次) 相加 · 7 篇全排", fusHeadY, fusSubY, fusRuleY]
-    ].forEach(function (c) {
-      svg.appendChild(T(c[0], c[4], c[2], mob ? 11.5 : 12, { fill: "var(--ink)", "font-weight": 700 }));
-      svg.appendChild(T(c[0], c[5], c[3], mob ? 10 : 10, { fill: "var(--ink-mute)" }));
-      svg.appendChild(L(c[0], c[6], c[0] + c[1], c[6], "var(--ink)", 1.1));
-    });
-
-    /* 兩條召回路：前 5 有名次，其餘以虛線框列在下面 */
-    var laneS = DOCS.filter(function (d) { return d.s; }).sort(function (a, b) { return a.s - b.s; });
-    var missS = DOCS.filter(function (d) { return !d.s; });
-    var laneD = DOCS.filter(function (d) { return d.d; }).sort(function (a, b) { return a.d - b.d; });
-    var missD = DOCS.filter(function (d) { return !d.d; });
-
-    laneS.forEach(function (d, i) {
-      svg.appendChild(addChip(d, "s", x1, lw, rowY0 + i * rowH, chipH, String(i + 1), false, 0, fs));
-    });
-    missS.forEach(function (d, i) {
-      svg.appendChild(addChip(d, "s", x1, lw, rowY0 + (laneS.length + i) * rowH, chipH, "—", true, 0, fs));
-    });
-    laneD.forEach(function (d, i) {
-      svg.appendChild(addChip(d, "d", x2, lw, rowY0 + i * rowH, chipH, String(i + 1), false, 0, fs));
-    });
-    missD.forEach(function (d, i) {
-      svg.appendChild(addChip(d, "d", x2, lw, rowY0 + (laneD.length + i) * rowH, chipH, "—", true, 0, fs));
-    });
-    FUSION.forEach(function (row, i) {
-      svg.appendChild(addChip(row.doc, "f", x3, fw, fusY0 + i * fusRowH, fusChipH, String(i + 1), false, row.sc, fs));
-    });
-
-    /* 桌面：從兩路名單拉一條折線到融合列，選中的文件才亮 */
-    if (!mob) {
-      ["s", "d"].forEach(function (lane) {
-        DOCS.forEach(function (d) {
-          var rank = lane === "s" ? d.s : d.d;
-          if (!rank) return;
-          var sx = lane === "s" ? x1 + lw : x2 + lw;
-          var sy = rowY0 + (rank - 1) * rowH + chipH / 2;
-          var fy = fusY0 + FIDX[d.id] * fusRowH + fusChipH / 2;
-          var vx = lane === "s" ? 228 : 470;
-          var busY = lane === "s" ? 406 : 398;
-          var dropX = lane === "s" ? 488 : 496;
-          var pl = k.S("polyline", {
-            points: sx + "," + sy + " " + vx + "," + sy + " " + vx + "," + busY + " " +
-              dropX + "," + busY + " " + dropX + "," + fy + " " + (x3 - 3) + "," + fy,
-            fill: "none", "stroke-width": 1.3, "stroke-linejoin": "round", "pointer-events": "none"
-          });
-          pl.style.stroke = BLUE;
-          pl.style.opacity = "0";
-          svg.appendChild(pl);
-          (CONN[d.id] = CONN[d.id] || []).push(pl);
-        });
-      });
+    function T(x, y, s, size, extra) {
+      var o = extra || {};
+      var t = k.text(x, y, s, o);
+      t.style.setProperty("font-size", size + "px", "important");
+      t.style.pointerEvents = "none";
+      return t;
     }
 
-    /* 一句隨選中項重算的註解 */
-    annEl = T(x1, annY, "", mob ? 10.5 : 11, { fill: "var(--ink)" });
+    var padX = mob ? 12 : 24;
+    svg.appendChild(T(padX, 24, mob ? "RRF 融合：1/(60+r₁) + 1/(60+r₂)" : "混合檢索與 RRF：兩路各管一段，只用名次融合免分數歸一化", mob ? 13 : 15, { "font-weight": 700, fill: INK }));
+    svg.appendChild(T(padX, 42, mob ? "藍=BM25 貢獻，棕=稠密貢獻（k=60 實算）" : "查詢：「" + q.qText + "」｜藍段 = BM25 名次貢獻，棕段 = 稠密名次貢獻（k = 60 實算排序）", 11.5, { fill: MUTE }));
 
-    svg.appendChild(annEl);
+    // 3 query archetype buttons
+    var btnY = 54, btnH = 32, gap = 8;
+    var btnW = (W - padX * 2 - gap * 2) / 3;
+    QUERIES.forEach(function (item, idx) {
+      var bx = padX + idx * (btnW + gap);
+      var active = idx === cur;
+      svg.appendChild(k.S("rect", {
+        x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
+        fill: active ? BP : BG, stroke: active ? BP : RULE, "stroke-width": active ? 1.8 : 1.1
+      }));
+      svg.appendChild(T(bx + btnW / 2, btnY + 20, mob ? item.mobName : item.name, 11.5, {
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+      }));
+      var hit = k.S("rect", {
+        x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
+        fill: "transparent", tabindex: "0", role: "button",
+        "data-idx": String(idx),
+        "aria-pressed": active ? "true" : "false",
+        "aria-label": item.name + "：" + item.qText
+      });
+      hit.style.cursor = "pointer";
+      hit.addEventListener("click", function () { cur = idx; draw(true); });
+      hit.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cur = idx; draw(true); }
+        else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); cur = (idx + 1) % QUERIES.length; draw(true); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); cur = (idx + QUERIES.length - 1) % QUERIES.length; draw(true); }
+      });
+      svg.appendChild(hit);
+    });
+
+    // Ranked stacked horizontal bar chart (0 -> 0.036 RRF score)
+    var chY = 100, chH = mob ? 286 : 254;
+    svg.appendChild(k.S("rect", { x: padX, y: chY, width: W - padX * 2, height: chH, rx: 8, fill: BG, stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(T(padX + 12, chY + 21, mob ? "按 RRF 總分降序（融合別漏，再交重排）" : "按 RRF 總分降序排列（融合目標=別漏，後續交 Cross-Encoder 排準）", 11.5, { "font-weight": 700, fill: INK }));
+
+    var axL = padX + (mob ? 124 : 228), axR = W - padX - (mob ? 16 : 28);
+    var axW = axR - axL;
+    var maxScore = 0.036;
+    var rowY0 = chY + 38, rowStep = mob ? 52 : 46, barH = 22;
+    var axisY = rowY0 + ranked.length * rowStep + 2;
+
+    [0, 0.012, 0.024, 0.036].forEach(function (v) {
+      var gx = axL + (v / maxScore) * axW;
+      svg.appendChild(k.S("line", { x1: gx, y1: rowY0 - 6, x2: gx, y2: axisY, stroke: RULE, "stroke-width": 1, "stroke-dasharray": v === 0 ? "" : "3,3" }));
+      svg.appendChild(T(gx, axisY + 15, v.toFixed(3), 11.5, { "text-anchor": v === 0 ? "start" : (v === 0.036 ? "end" : "middle"), fill: MUTE }));
+    });
+
+    ranked.forEach(function (doc, idx) {
+      var ry = rowY0 + idx * rowStep;
+      var wB = (doc.sb / maxScore) * axW;
+      var wD = (doc.sd / maxScore) * axW;
+
+      if (doc.gold) {
+        svg.appendChild(k.S("rect", {
+          x: padX + 4, y: ry - 6, width: W - padX * 2 - 8, height: barH + 20, rx: 6,
+          fill: "rgba(38,93,140,0.08)", stroke: BP, "stroke-width": 1.3
+        }));
+      }
+
+      svg.appendChild(T(axL - 8, ry + 11, "#" + (idx + 1) + " " + (mob ? doc.mob : doc.title), 11.5, {
+        "text-anchor": "end", "font-weight": doc.gold ? 700 : 500, fill: doc.gold ? BP : INK
+      }));
+      svg.appendChild(T(axL - 8, ry + 26, "BM25 #" + doc.rB + " · Dense #" + doc.rD, 11.5, {
+        "text-anchor": "end", fill: MUTE
+      }));
+
+      // BM25 segment (blue) + Dense segment (brown)
+      svg.appendChild(k.S("rect", { x: axL, y: ry + 2, width: wB, height: barH, fill: BP }));
+      svg.appendChild(k.S("rect", { x: axL + wB, y: ry + 2, width: wD, height: barH, fill: BROWN, "fill-opacity": 0.85 }));
+
+      var totX = axL + wB + wD;
+      var inside = (wB + wD) > (mob ? 120 : 180) && totX > axR - 50;
+      svg.appendChild(T(inside ? totX - 6 : totX + 6, ry + 17, doc.total.toFixed(4), 11.5, {
+        "text-anchor": inside ? "end" : "start", "font-weight": doc.gold ? 700 : 500,
+        fill: inside ? "#fff" : (doc.gold ? BP : MUTE)
+      }));
+    });
+
+    // Bottom takeaway
+    var botY = chY + chH + 14;
+    var botH = H - botY - 8;
+    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "rgba(38,93,140,0.05)", stroke: RULE, "stroke-width": 1 }));
+    if (mob) {
+      svg.appendChild(T(padX + 12, botY + 23, q.descM[0], 11.5, { fill: INK }));
+      svg.appendChild(T(padX + 12, botY + 45, q.descM[1], 11.5, { fill: MUTE }));
+      svg.appendChild(T(padX + 12, botY + 69, "評估：按 query 型別分桶比單路與雙路差值。", 11.5, { "font-weight": 600, fill: BP }));
+    } else {
+      svg.appendChild(T(padX + 14, botY + 26, q.name + "：" + q.descD, 12, { fill: INK }));
+      svg.appendChild(T(padX + 14, botY + 50, "中文分詞避坑：主詞典分詞 + 字元 n-gram 兜底（編號/型號按字元切），按 query 型別分桶評估雙路淨增益。", 11.5, { fill: MUTE }));
+    }
+
     k.show(svg);
-    k.note.textContent = "示意語料：7 篇文件、每一路只取前 5，文件名與名次只用來演示機制，不是任何系統的檢索結果。" +
-      "融合分 = 1/(60+稀疏名次) + 1/(60+稠密名次)，未召回的一路記 0；k=60 是圖上標註的示意常數，答案只說它「常用幾十量級」。" +
-      "分數只由名次決定，不必把 BM25 分和餘弦相似度歸一化到同一尺度；代價是表達不了「某一路更重要」。" +
-      "融合只負責別漏，排準留給後面的交叉編碼器重排。";
-    apply();
+    k.clearStats();
+    k.addStat("真答案 RRF 排名與得分", "第 " + goldRank + " 名（" + goldItem.total.toFixed(4) + "）");
+    k.addStat("單路名次對比", "BM25 #" + goldItem.rB + " ｜ Dense #" + goldItem.rD);
+    k.addStat("下一步流水線職責", "融合保召回（別漏）→ Cross-Encoder 重排（排準）");
+    k.note.textContent = "點選 3 類典型查詢：看 RRF 如何在錯誤碼、口語改寫與雙路共識場景下免歸一化保住真答案。";
+
+    if (restoreFocus) {
+      var el = svg.querySelector('[data-idx="' + cur + '"]');
+      if (el) el.focus();
+    }
   }
 
-  draw();
-  var lastMob = mob;
-  function syncBranch() {
-    var m = window.innerWidth <= 640;
-    if (m !== lastMob) { lastMob = m; draw(); }
-  }
-  window.addEventListener("resize", syncBranch);
-  if (window.matchMedia) {
-    var mq = window.matchMedia("(max-width: 640px)");
-    if (mq.addEventListener) mq.addEventListener("change", syncBranch);
-    else if (mq.addListener) mq.addListener(syncBranch);
-  }
+  draw(false);
+  var lastMob = window.innerWidth <= 640;
+  window.addEventListener("resize", function () {
+    var nowMob = window.innerWidth <= 640;
+    if (nowMob !== lastMob) { lastMob = nowMob; draw(false); }
+  });
 };

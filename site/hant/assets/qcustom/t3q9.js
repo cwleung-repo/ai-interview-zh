@@ -1,409 +1,246 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: 4-Tier Action Reversibility Ladder + Two-Phase Prepare->Commit Execution Gate & 7-Field Audit
+ *   grounded strictly in knowledge/full/t3.json["t3q9"] (可逆性分類 / 兩階段執行 / 撤銷設計 / 審計追到模型).
+ * - Interactive risk-tier selector highlighting mandatory execution stages, undo strategy, and required audit fields.
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t3q9"] = function (k) {
   "use strict";
   k.ctrls.innerHTML = "";
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "圖示設計：Gemini"));
+  }
 
-  var BLUE = "var(--blueprint)";
-  var BRWN = "var(--lab-brown-1, #8a5a2b)";
   var INK = "var(--ink)";
-  var SOFT = "var(--ink-soft)";
   var MUTE = "var(--ink-mute)";
   var RULE = "var(--rule-soft)";
-  var EDGE = "var(--rule-strong)";
-  var TINT = "var(--blueprint-tint, rgba(53,83,255,.08))";
+  var BP = "var(--blueprint)";
+  var BROWN = "var(--lab-brown-1, #8a5a2b)";
+  var BG = "var(--bg)";
 
-  /* 審計欄位：答案給的 9 項；直行呼叫不產生 diff 與批准人 */
-  var FIELDS = [
-    { n: "trace", d: 1, h: 1 },
-    { n: "發起人", d: 1, h: 1 },
-    { n: "模型+提示版本", d: 1, h: 1 },
-    { n: "工具", d: 1, h: 1 },
-    { n: "引數", d: 1, h: 1 },
-    { n: "影響物件", d: 1, h: 1 },
-    { n: "diff", d: 0, h: 1 },
-    { n: "批准人", d: 0, h: 1 },
-    { n: "結果", d: 1, h: 1 }
-  ];
-  var NFD = 0, NFH = 0;
-  FIELDS.forEach(function (f) { NFD += f.d; NFH += f.h; });
+  // 7 mandatory audit fields explicitly listed in t3q9 [審計要能追到模型]
+  var AUDIT_FIELDS = ["Trace", "發起人", "模型/提示版本", "工具+引數", "影響物件/Diff", "批准人", "業務實態"];
 
-  /* 8 個示意呼叫：同一工具、不同引數會走不同路線 */
-  var CALLS = [
+  var TIERS = [
     {
-      chip: "讀", tool: "get_order", cls: "只讀", held: 0, key: -1,
-      params: [["order", "A-1042"], ["fields", "status · total"]],
-      basis: "判據：只讀，不改任何狀態",
-      undo: "無副作用"
+      lvl: "L0 只讀查詢", mobLvl: "L0 只讀",
+      ex: "查訂單 / 搜文件（無副作用）",
+      stages: [true, false, false, false, true], // Exec, Prepare, Approve, Commit+Idemp, Audit
+      undo: "無狀態變更，無需撤銷",
+      ttl: "無需兩階段",
+      auditMask: [0, 1, 2, 3, 6],
+      high: false,
+      descD: "只讀與預演可自由執行；注意同一工具不同引數風險不同（如改備註 vs 改金額），不能只按工具名一刀切。",
+      descM: ["只讀/預演自由放行；", "分級要細到引數級，不能只按工具名。"]
     },
     {
-      chip: "草稿", tool: "save_draft", cls: "草稿", held: 0, key: -1,
-      params: [["thread", "reply-1"], ["state", "草稿，未傳送"]],
-      basis: "判據：只寫草稿箱，隨時可刪",
-      undo: "刪草稿"
+      lvl: "L1 草稿 / 影子預演", mobLvl: "L1 草稿",
+      ex: "生成郵件草稿 / 調影子預演介面",
+      stages: [true, true, false, false, true],
+      undo: "直接丟棄草稿，零外部影響",
+      ttl: "草稿帶版本時間戳",
+      auditMask: [0, 1, 2, 3, 4, 6],
+      high: false,
+      descD: "Prepare 階段必須真調預演介面算真實 Diff，而不是讓模型口頭描述「我覺得會發生什麼」。",
+      descM: ["真調預演介面產出真實 Diff，", "絕不輕信模型口頭描述的後果。"]
     },
     {
-      chip: "預演", tool: "quote_preview", cls: "預演", held: 0, key: -1,
-      params: [["order", "A-1042"], ["env", "影子 / 校驗介面"]],
-      basis: "判據：真跑預演，不落業務狀態",
-      undo: "無副作用"
+      lvl: "L2 軟刪 / 可補償寫", mobLvl: "L2 可補償",
+      ex: "軟刪除記錄 / 建立可衝正工單",
+      stages: [false, true, true, true, true],
+      undo: "軟刪留寬限期 + 補償事務狀態機",
+      ttl: "批准帶超時失效（防舊計劃）",
+      auditMask: [0, 1, 2, 3, 4, 5, 6],
+      high: true,
+      descD: "不指望外部系統支援事務：靠軟刪寬限期、補償狀態機與人工兜底，且批准後必須帶超時與冪等鍵。",
+      descM: ["靠軟刪寬限期與補償狀態機兜底；", "批准帶超時失效 + 執行帶冪等鍵。"]
     },
     {
-      chip: "寫入·備註", tool: "update_order", cls: "寫入", held: 1, key: 1,
-      params: [["order", "A-1042"], ["note", "「加急」"], ["amount", "——"]],
-      basis: "判據：寫入 note 欄位 → 策略批准",
-      appr: "策略自動",
-      undo: "寫回原備註（補償）"
-    },
-    {
-      chip: "寫入·金額", tool: "update_order", cls: "寫入", held: 1, key: 2,
-      params: [["order", "A-1042"], ["note", "——"], ["amount", "1200"]],
-      basis: "判據：同工具，改的是 amount → 人工批准",
-      appr: "人工",
-      undo: "反向調整金額（補償）",
-      wrongName: 1
-    },
-    {
-      chip: "支付", tool: "order_refund", cls: "支付", held: 1, key: 1,
-      params: [["order", "A-1042"], ["amount", "1200"]],
-      basis: "判據：退款出了錢，收回要補償",
-      appr: "人工",
-      undo: "反向入賬 / 取消（補償）"
-    },
-    {
-      chip: "刪除", tool: "delete_order", cls: "刪除", held: 1, key: 1,
-      params: [["order", "A-1042"], ["scope", "整單"]],
-      basis: "判據：刪除，先軟刪進寬限期",
-      appr: "人工",
-      undo: "軟刪 + 寬限期內恢復"
-    },
-    {
-      chip: "外發", tool: "send_email", cls: "外發", held: 1, key: -1,
-      params: [["to", "customer"], ["template", "refund-notice"]],
-      basis: "判據：對外傳送，發出即收不回",
-      appr: "人工",
-      undo: "無法補償（已發出）"
+      lvl: "L3 不可逆支付 / 外發", mobLvl: "L3 不可逆",
+      ex: "打款支付 / 物理刪除 / 對外群發",
+      stages: [false, true, true, true, true],
+      undo: "不可逆！必須事前兩階段硬攔截",
+      ttl: "短 TTL 過期作廢 + 強制人工籤批",
+      auditMask: [0, 1, 2, 3, 4, 5, 6],
+      high: true,
+      descD: "不可逆動作強制 Prepare → 審批 → Commit：由獨立執行狀態機核驗批准記錄，不信模型自述。",
+      descM: ["不可逆動作必須 Prepare→審批→Commit，", "獨立狀態機核驗批准記錄，防模型假稱獲批。"]
     }
   ];
-  var NHELD = 0;
-  CALLS.forEach(function (c) { NHELD += c.held; });
-  var NDIR = CALLS.length - NHELD;
 
-  var sel = 4, pending = null;
-  var mob = window.innerWidth <= 640, lastMob = mob;
+  var STAGE_NAMES = ["自由執行", "Prepare 預演", "策略/人批+TTL", "Commit+冪等", "防篡改審計"];
+  var STAGE_MOB = ["放行", "預演", "審批", "提交", "審計"];
 
-  function T(x, y, s, size, extra) {
-    var o = extra || {};
-    var t = k.text(x, y, s, o);
-    t.style.setProperty("font-size", size + "px", "important");
-    t.style.setProperty("pointer-events", "none");
-    return t;
-  }
+  var cur = 3; // start on L3 irreversible so two-phase Prepare->Commit is immediately shown
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "點選 4 檔動作可逆性分級，看哪些動作可自由執行、哪些必須走 Prepare→審批→Commit 與 7 項審計。";
 
-  function lane2Lines(i, c, mo) {
-    if (i === 0) {
-      return mo
-        ? ["① prepare", "計劃 / 影響面 / diff", "依據 / 真預演 / 影子", "不是模型口述"]
-        : ["① prepare", "計劃 / 影響面 / diff / 依據", "真調預演 / 影子環境", "不是模型口述"];
-    }
-    if (i === 1) {
-      return ["② 批准", "策略 或 人", c.held ? ("本例：" + c.appr + "批准") : "直行不經此", "批准人寫進記錄"];
-    }
-    return ["③ commit", "執行這次呼叫", "並寫結果記錄", "審計 " + NFH + "/9 欄位"];
-  }
-
-  function ariaFor(c, i) {
-    return "第 " + (i + 1) + " 個呼叫：" + c.tool + "（" + c.cls + "），" +
-      (c.held ? "需 prepare 與批准，走不可逆路線" : "可直接執行，走可逆路線");
-  }
-
-  function draw() {
-    mob = window.innerWidth <= 640;
+  function draw(restoreFocus) {
+    var mob = window.innerWidth <= 640;
     var W = mob ? 360 : 720;
-    var H = mob ? 526 : 440;
-    var MX = mob ? 12 : 16;
-    var X1 = mob ? 348 : 704;
-    var c = CALLS[sel];
-    var held = c.held === 1;
+    var H = mob ? 548 : 458;
+    var t = TIERS[cur];
+    var colAccent = t.high ? BROWN : BP;
 
-    var chipCols = mob ? 4 : 8;
-    var chipY = mob ? 58 : 60;
-    var chipH = mob ? 26 : 28;
-    var chipGap = 6;
-    var chipW = (X1 - MX - (chipCols - 1) * chipGap) / chipCols;
-
-    var panY = mob ? 124 : 104;
-    var panH = mob ? 98 : 126;
-    var panW = X1 - MX;
-
-    var gx = mob ? 20 : 286;
-    var lane1Top = mob ? 242 : 126;
-    var lane1H = mob ? 46 : 52;
-    var lane2Top = mob ? 296 : 236;
-    var lane2H = mob ? 76 : 78;
-    var nodeGap = mob ? 4 : 10;
-
-    var svg = k.svgBox("可逆性閘門：8 個呼叫按引數分到直行與兩段執行");
+    var svg = k.svgBox("不可逆操作護欄：可逆性分級與 Prepare → Commit 兩階段執行");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("role", "group");
-    svg.setAttribute("aria-label", "可逆性閘門：點選 8 個呼叫，看它走直行還是 prepare 與 commit");
+    svg.setAttribute("data-author", "gemini");
+    svg.setAttribute("aria-label", "Agent 操作可逆性四檔分級與兩階段 Prepare-Commit 門禁審計互動圖");
 
-    var css = k.S("style", {});
-    css.textContent = "[data-hit]{outline:none}[data-hit]:focus{stroke:var(--ink)!important;stroke-width:2.4px!important}";
-    svg.appendChild(css);
-
-    /* ---------------------------------------------------------- 標題 */
-    svg.appendChild(T(MX, mob ? 27 : 28,
-      mob ? "可逆性閘門：引數決定路線" : "可逆性閘門：同一次呼叫，引數決定走哪條路",
-      mob ? 16 : 18, { fill: INK, "font-weight": 700 }));
-    svg.appendChild(T(MX, mob ? 45 : 47,
-      mob ? "棕色 = 判定依據 · 兩條路線常顯" : "棕色 = 閘門所依據的引數或類別；兩條路線常顯，當前呼叫高亮",
-      mob ? 10.2 : 11, { fill: MUTE }));
-
-    /* ---------------------------------------------------------- 呼叫選擇 */
-    CALLS.forEach(function (cc, i) {
-      var col = i % chipCols, row = Math.floor(i / chipCols);
-      var x = MX + col * (chipW + chipGap);
-      var y = chipY + row * (chipH + chipGap);
-      var on = i === sel;
-      var r = k.S("rect", {
-        x: x, y: y, width: chipW, height: chipH, rx: 3,
-        fill: on ? BLUE : "transparent",
-        stroke: on ? BLUE : EDGE,
-        "stroke-width": 1
-      });
-      r.setAttribute("data-hit", "call:" + i);
-      r.setAttribute("tabindex", "0");
-      r.setAttribute("role", "button");
-      r.setAttribute("aria-pressed", on ? "true" : "false");
-      r.setAttribute("aria-label", ariaFor(cc, i));
-      if (on) r.setAttribute("data-on", "1");
-      r.style.cursor = "pointer";
-      r.addEventListener("focus", function () {
-        r.style.setProperty("stroke", INK);
-        r.style.setProperty("stroke-width", "2.4");
-      });
-      r.addEventListener("blur", function () {
-        r.style.setProperty("stroke", on ? BLUE : EDGE);
-        r.style.setProperty("stroke-width", "1");
-      });
-      r.addEventListener("click", function () {
-        sel = i; pending = "call:" + i; draw();
-      });
-      r.addEventListener("keydown", function (e) {
-        var kn = e.key;
-        if (kn === "Enter" || kn === " " || kn === "Spacebar") {
-          e.preventDefault(); sel = i; pending = "call:" + i; draw();
-        } else if (kn === "ArrowRight" || kn === "ArrowDown" || kn === "ArrowLeft" || kn === "ArrowUp") {
-          e.preventDefault();
-          var dir = (kn === "ArrowRight" || kn === "ArrowDown") ? 1 : -1;
-          sel = (i + dir + CALLS.length) % CALLS.length;
-          pending = "call:" + sel; draw();
-        }
-      });
-      svg.appendChild(r);
-      svg.appendChild(T(x + chipW / 2, y + chipH / 2 + 4, cc.chip, mob ? 10.6 : 10.8, {
-        "text-anchor": "middle",
-        fill: on ? "var(--bg)" : SOFT,
-        "font-weight": on ? 700 : 400
-      }));
-    });
-
-    /* ---------------------------------------------------------- 本次呼叫 */
-    svg.appendChild(k.S("rect", { x: MX, y: panY, width: panW, height: panH, fill: TINT, stroke: "none" }));
-    svg.appendChild(k.S("rect", { x: MX, y: panY, width: 3, height: panH, fill: BLUE, stroke: "none" }));
-
-    if (!mob) {
-      svg.appendChild(T(MX + 12, panY + 15, "本次呼叫", 8.8, { fill: MUTE, "letter-spacing": "0.08em" }));
+    function T(x, y, s, size, extra) {
+      var o = extra || {};
+      var tx = k.text(x, y, s, o);
+      tx.style.setProperty("font-size", size + "px", "important");
+      tx.style.pointerEvents = "none";
+      return tx;
     }
-    var toolY = panY + (mob ? 17 : 34);
-    svg.appendChild(T(MX + 12, toolY, c.tool, mob ? 12.6 : 13.4, { fill: INK, "font-weight": 700 }));
-    svg.appendChild(T(MX + panW - 12, toolY, c.cls, 9.4, {
-      fill: c.key < 0 ? BRWN : SOFT,
-      "font-weight": c.key < 0 ? 700 : 400,
-      "text-anchor": "end"
-    }));
 
-    var pY = panY + (mob ? 34 : 54);
-    var pStep = mob ? 14 : 16;
-    var pKeySize = mob ? 9.1 : 9.3;
-    var pValSize = mob ? 9.6 : 10.3;
-    c.params.forEach(function (p, i) {
-      var y = pY + i * pStep;
-      var hot = i === c.key;
-      if (hot) {
-        svg.appendChild(k.S("rect", { x: MX + 6, y: y - pKeySize + 1, width: 2.2, height: pKeySize + 3, fill: BRWN, stroke: "none" }));
+    var padX = mob ? 12 : 24;
+    svg.appendChild(T(padX, 24, mob ? "可逆性分級與兩階段執行門禁" : "不可逆動作治理：按引數級可逆性分層，高危必走 Prepare → Commit", mob ? 13 : 15, { "font-weight": 700, fill: INK }));
+    svg.appendChild(T(padX, 42, mob ? "點選 L0–L3 看攔截門禁與 7 項審計" : "先問哪一步不可逆再決定在哪加門禁；以獨立執行狀態機和業務實態為準，不信模型自述", 11.5, { fill: MUTE }));
+
+    // 4 Tier selector buttons
+    var btnH = 32, gap = 8;
+    TIERS.forEach(function (item, idx) {
+      var bx, by, bw;
+      if (mob) {
+        var r = Math.floor(idx / 2), col = idx % 2;
+        bw = (W - padX * 2 - gap) / 2;
+        bx = padX + col * (bw + gap);
+        by = 54 + r * (btnH + 6);
+      } else {
+        bw = (W - padX * 2 - gap * 3) / 4;
+        bx = padX + idx * (bw + gap);
+        by = 54;
       }
-      svg.appendChild(T(MX + 14, y, p[0], pKeySize, { fill: hot ? BRWN : MUTE }));
-      svg.appendChild(T(MX + (mob ? 62 : 70), y, p[1], pValSize, {
-        fill: hot ? BRWN : INK,
-        "font-weight": hot ? 700 : 400
+      var active = idx === cur;
+      var colr = item.high ? BROWN : BP;
+      svg.appendChild(k.S("rect", {
+        x: bx, y: by, width: bw, height: btnH, rx: 6,
+        fill: active ? colr : BG, stroke: active ? colr : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
+      svg.appendChild(T(bx + bw / 2, by + 20, mob ? item.mobLvl : item.lvl, 11.5, {
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+      }));
+      var hit = k.S("rect", {
+        x: bx, y: by, width: bw, height: btnH, rx: 6,
+        fill: "transparent", tabindex: "0", role: "button",
+        "data-idx": String(idx),
+        "aria-pressed": active ? "true" : "false",
+        "aria-label": item.lvl + "（" + item.ex + "）：" + item.undo
+      });
+      hit.style.cursor = "pointer";
+      hit.addEventListener("click", function () { cur = idx; draw(true); });
+      hit.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cur = idx; draw(true); }
+        else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); cur = (idx + 1) % TIERS.length; draw(true); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); cur = (idx + TIERS.length - 1) % TIERS.length; draw(true); }
+      });
+      svg.appendChild(hit);
     });
 
-    var bY = panY + (mob ? 77 : 106);
-    svg.appendChild(T(MX + 12, bY, c.basis, mob ? 9.5 : 10.3, { fill: BRWN }));
-    if (c.wrongName) {
-      svg.appendChild(T(MX + 12, bY + 16,
-        "按工具名 update_order 放行 → 漏掉這次", mob ? 9.3 : 9.4, {
-          fill: SOFT, "text-decoration": "line-through"
-        }));
-    }
+    // Stage 1 Panel: Two-Phase Gate Pipeline (5 nodes)
+    var pY = mob ? 132 : 102;
+    var pH = mob ? 124 : 114;
+    svg.appendChild(k.S("rect", { x: padX, y: pY, width: W - padX * 2, height: pH, rx: 8, fill: BG, stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(T(padX + 12, pY + 21, "① 執行門禁鏈：" + t.ex, 11.5, { "font-weight": 700, fill: colAccent }));
 
-    /* ---------------------------------------------------------- 閘門 */
-    var gateTop = lane1Top - 8, gateBot = lane2Top + lane2H;
-    svg.appendChild(k.S("line", {
-      x1: gx, y1: gateTop, x2: gx, y2: gateBot,
-      stroke: EDGE, "stroke-width": 1, "stroke-dasharray": "2 3"
-    }));
-    svg.appendChild(T(gx + 6, mob ? gateTop + 2 : gateTop - 8, "閘門 · 按本次引數判：可逆直行 / 不可逆停留", mob ? 9.4 : 10.2, {
-      fill: INK, "font-weight": 700
-    }));
-    [[lane1Top + lane1H / 2, !held], [lane2Top + lane2H / 2, held]].forEach(function (d) {
-      var x = gx, y = d[0], a = d[1];
-      svg.appendChild(k.S("path", {
-        d: "M" + x + "," + (y - 4.5) + " L" + (x + 4.5) + "," + y + " L" + x + "," + (y + 4.5) + " L" + (x - 4.5) + "," + y + " Z",
-        fill: a ? BLUE : "none",
-        stroke: a ? BLUE : EDGE,
-        "stroke-width": 1
+    var innerL = padX + 12, innerW = W - padX * 2 - 24;
+    var nGap = mob ? 6 : 12;
+    var nW = (innerW - nGap * 4) / 5;
+    var nY = pY + 36, nH = 44;
+    // Connector line behind boxes
+    svg.appendChild(k.S("line", { x1: innerL + nW / 2, y1: nY + nH / 2, x2: innerL + innerW - nW / 2, y2: nY + nH / 2, stroke: RULE, "stroke-width": 2 }));
+
+    STAGE_NAMES.forEach(function (sn, si) {
+      var nx = innerL + si * (nW + nGap);
+      var on = t.stages[si];
+      svg.appendChild(k.S("rect", { x: nx, y: nY, width: nW, height: nH, rx: 6, fill: BG }));
+      svg.appendChild(k.S("rect", {
+        x: nx, y: nY, width: nW, height: nH, rx: 6,
+        fill: on ? (t.high && si >= 1 && si <= 3 ? BROWN : BP) : "rgba(0,0,0,0.03)",
+        stroke: on ? (t.high && si >= 1 && si <= 3 ? BROWN : BP) : RULE,
+        "stroke-width": on ? 1.5 : 1, "stroke-dasharray": on ? "" : "3,2"
+      }));
+      svg.appendChild(T(nx + nW / 2, nY + 19, mob ? STAGE_MOB[si] : sn, 11.5, {
+        "text-anchor": "middle", "font-weight": on ? 700 : 400, fill: on ? "#fff" : MUTE
+      }));
+      svg.appendChild(T(nx + nW / 2, nY + 36, on ? "必需" : "跳過", 11.5, {
+        "text-anchor": "middle", fill: on ? "rgba(255,255,255,0.9)" : MUTE
       }));
     });
+    svg.appendChild(T(innerL, pY + pH - 11, "撤銷與超時：" + t.undo + (mob ? "" : "  ｜  " + t.ttl), 11.5, { "font-weight": 600, fill: INK }));
 
-    /* ---------------------------------------------------------- 可逆 → 直行 */
-    var lane1Fill = held ? "none" : TINT;
-    var lane1Stroke = held ? RULE : BLUE;
-    var l1 = { x: gx, y: lane1Top, width: X1 - gx, height: lane1H, fill: lane1Fill, stroke: lane1Stroke, "stroke-width": held ? 1 : 1.4 };
-    if (held) l1["stroke-dasharray"] = "3 3";
-    svg.appendChild(k.S("rect", l1));
-    svg.appendChild(T(gx + 12, lane1Top + (mob ? 17 : 18), "可逆 → 直接執行", mob ? 10.8 : 11.4, {
-      fill: held ? MUTE : INK, "font-weight": 700
-    }));
-    svg.appendChild(T(gx + 12, lane1Top + (mob ? 33 : 36), "讀 / 草稿 / 預演：只寫結果記錄，不等待批准", mob ? 9.2 : 9.8, {
-      fill: held ? MUTE : SOFT
-    }));
-    svg.appendChild(T(X1 - 12, lane1Top + (mob ? 33 : 36), "記錄 " + NFD + "/9 欄位", mob ? 9.2 : 9.6, {
-      fill: held ? MUTE : BLUE, "text-anchor": "end"
-    }));
+    // Stage 2 Panel: 7 Mandatory Audit Fields (traceable to model & prompt version!)
+    var aY = pY + pH + 12;
+    var aH = mob ? 148 : 112;
+    svg.appendChild(k.S("rect", { x: padX, y: aY, width: W - padX * 2, height: aH, rx: 8, fill: "rgba(38,93,140,0.04)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(T(padX + 12, aY + 21, mob ? "② 必記審計欄位（" + t.auditMask.length + "/7，含模型/提示版本）" : "② 防篡改審計必記欄位（已啟用 " + t.auditMask.length + " / 7 項，可追責至模型與提示版本）", 11.5, { "font-weight": 700, fill: BP }));
 
-    /* ---------------------------------------------------------- 不可逆 → 兩段 */
-    var laneW = X1 - gx;
-    var nw = (laneW - 2 * nodeGap) / 3;
-    var pCx = gx + nw / 2;
-    var kCx = gx + 2 * (nw + nodeGap) + nw / 2;
-
-    for (var i = 0; i < 3; i++) {
-      var nx = gx + i * (nw + nodeGap);
-      var n = { x: nx, y: lane2Top, width: nw, height: lane2H, fill: held ? TINT : "none", stroke: held ? BLUE : RULE, "stroke-width": held ? 1.3 : 1 };
-      if (!held) n["stroke-dasharray"] = "3 3";
-      svg.appendChild(k.S("rect", n));
-      var lines = lane2Lines(i, c, mob);
-      for (var j = 0; j < lines.length; j++) {
-        svg.appendChild(T(nx + 9, lane2Top + (mob ? 14 : 16) + j * (mob ? 13.5 : 14.5), lines[j],
-          j === 0 ? (mob ? 10.2 : 10.8) : (mob ? 9.5 : 9.4), {
-            fill: j === 0 ? (held ? INK : SOFT) : (held ? SOFT : MUTE),
-            "font-weight": j === 0 ? 700 : 400
-          }));
+    AUDIT_FIELDS.forEach(function (fld, fi) {
+      var active = t.auditMask.indexOf(fi) >= 0;
+      var fx, fy, fw;
+      if (mob) {
+        var row = fi < 4 ? 0 : 1, col = fi < 4 ? fi : fi - 4, cols = row === 0 ? 4 : 3;
+        fw = (innerW - (cols - 1) * 5) / cols;
+        fx = innerL + col * (fw + 5);
+        fy = aY + 34 + row * 40;
+      } else {
+        var rowD = fi < 4 ? 0 : 1, colD = fi < 4 ? fi : fi - 4, colsD = rowD === 0 ? 4 : 3;
+        fw = (innerW - (colsD - 1) * 8) / colsD;
+        fx = innerL + colD * (fw + 8);
+        fy = aY + 34 + rowD * 36;
       }
+      svg.appendChild(k.S("rect", {
+        x: fx, y: fy, width: fw, height: 28, rx: 5,
+        fill: active ? BP : BG, stroke: active ? BP : RULE, "stroke-width": 1.1
+      }));
+      svg.appendChild(T(fx + fw / 2, fy + 18, mob && fld.length > 5 ? fld.slice(0, 5) : fld, 11.5, {
+        "text-anchor": "middle", "font-weight": active ? 700 : 400, fill: active ? "#fff" : MUTE
+      }));
+    });
+    if (mob) {
+      svg.appendChild(T(innerL, aY + aH - 10, "無模型/提示版本則事後無法復現迴歸根因。", 11.5, { fill: MUTE }));
     }
 
-    if (!mob) {
-      var upY = lane2Top - 10;
-      svg.appendChild(k.S("path", {
-        d: "M" + kCx + "," + lane2Top + " L" + kCx + "," + upY + " L" + pCx + "," + upY + " L" + pCx + "," + (lane2Top - 4),
-        fill: "none", stroke: BLUE, "stroke-width": 1.2, "stroke-dasharray": "4 3"
-      }));
-      svg.appendChild(k.S("polygon", {
-        points: (pCx - 3.4) + "," + (lane2Top - 5) + " " + (pCx + 3.4) + "," + (lane2Top - 5) + " " + pCx + "," + lane2Top,
-        fill: BLUE, stroke: "none"
-      }));
-      svg.appendChild(T((pCx + kCx) / 2, upY - 4, "超時 / 物件已變 → 計劃失效，重做 prepare", 9.8, {
-        fill: BLUE, "text-anchor": "middle"
-      }));
-    } else {
-      svg.appendChild(T(gx, lane2Top + lane2H + 14, "↺ 超時 / 物件已變 → prepare 計劃失效，重做", 9.4, { fill: BLUE }));
-    }
-
-    /* ---------------------------------------------------------- 撤銷 */
-    var uY = mob ? 398 : 330;
-    var uH = mob ? 38 : 48;
+    // Bottom takeaway
+    var botY = aY + aH + 12;
+    var botH = H - botY - 8;
     svg.appendChild(k.S("rect", {
-      x: gx, y: uY, width: X1 - gx, height: uH,
-      fill: BRWN, "fill-opacity": 0.05, stroke: BRWN, "stroke-width": 1, "stroke-dasharray": "4 3"
+      x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
+      fill: t.high ? "rgba(138,90,43,0.08)" : "rgba(38,93,140,0.06)",
+      stroke: colAccent, "stroke-width": 1.2
     }));
-    svg.appendChild(T(gx + 10, uY + (mob ? 14 : 20), "撤銷：本例 " + c.undo, mob ? 9.4 : 10, {
-      fill: BRWN, "font-weight": 700
-    }));
-    svg.appendChild(T(gx + 10, uY + (mob ? 29 : 38),
-      mob ? "機制 = 補償 / 軟刪寬限 / 回滾；失敗 → 狀態懸空 → 人工兜底"
-        : "機制 = 補償事務 / 軟刪寬限期 / 版本回滾；補償失敗 → 狀態懸空 → 人工兜底",
-      mob ? 9.2 : 9.4, { fill: BRWN }));
-
-    svg.appendChild(k.S("line", { x1: kCx, y1: lane2Top + lane2H, x2: kCx, y2: uY - 5, stroke: BRWN, "stroke-width": 1.2 }));
-    svg.appendChild(k.S("polygon", {
-      points: (kCx - 3.4) + "," + (uY - 5) + " " + (kCx + 3.4) + "," + (uY - 5) + " " + kCx + "," + uY,
-      fill: BRWN, stroke: "none"
-    }));
-
-    /* ---------------------------------------------------------- 審計欄位 */
-    svg.appendChild(T(MX, mob ? 452 : 398,
-      "審計欄位（至少 9 項）· 直行記 " + NFD + " / 兩段記 " + NFH, mob ? 9.3 : 9.8, { fill: SOFT }));
-
-    var cols = mob ? 3 : 9;
-    var cGap = mob ? 4 : 5;
-    var cw = (X1 - MX - (cols - 1) * cGap) / cols;
-    var chH = mob ? 17 : 22;
-    var cTop = mob ? 460 : 406;
-    FIELDS.forEach(function (f, i) {
-      var col = i % cols, row = Math.floor(i / cols);
-      var x = MX + col * (cw + cGap);
-      var y = cTop + row * (chH + (mob ? 2 : 0));
-      var on = held ? f.h : f.d;
-      var rr = { x: x, y: y, width: cw, height: chH, fill: on ? TINT : "none", stroke: on ? BLUE : RULE, "stroke-width": 1 };
-      if (!on) rr["stroke-dasharray"] = "2 2";
-      svg.appendChild(k.S("rect", rr));
-      svg.appendChild(T(x + cw / 2, y + chH / 2 + (mob ? 3.2 : 3.6), f.n, mob ? 9.3 : 9.6, {
-        "text-anchor": "middle",
-        fill: on ? BLUE : MUTE
-      }));
-    });
+    if (mob) {
+      svg.appendChild(T(padX + 12, botY + 23, t.descM[0], 11.5, { fill: INK }));
+      svg.appendChild(T(padX + 12, botY + 45, t.descM[1], 11.5, { fill: MUTE }));
+      svg.appendChild(T(padX + 12, botY + 71, "嚴防：冪等鍵複用靜默吞請求、補償失敗懸空。", 11.5, { "font-weight": 600, fill: BROWN }));
+    } else {
+      svg.appendChild(T(padX + 14, botY + 26, t.lvl + "：" + t.descD, 12, { fill: INK }));
+      svg.appendChild(T(padX + 14, botY + 50, "典型失敗：補償失敗後狀態懸空、冪等鍵誤複用致二次操作被吞、模型自稱已批准卻無真實審批記錄。", 11.5, { fill: MUTE }));
+    }
 
     k.show(svg);
-
-    if (pending) {
-      var want = pending;
-      pending = null;
-      var target = svg.querySelector('[data-hit="' + want + '"]');
-      if (target) {
-        try { target.focus({ preventScroll: true }); } catch (e1) {
-          try { target.focus(); } catch (e2) { /* noop */ }
-        }
-      }
-    }
-
     k.clearStats();
-    k.addStat("路線", held ? "prepare → 批准 → commit" : "直行，1 跳");
-    k.addStat("批准", held ? c.appr : "不需要");
-    k.addStat("審計欄位", (held ? NFH : NFD) + "/9" + (held ? "" : "（無 diff、批准人）"));
-    k.addStat("撤銷", c.undo);
-    k.addStat("本組 " + CALLS.length + " 個呼叫", "直行 " + NDIR + " · 停留 " + NHELD);
-  }
+    k.addStat("執行門禁模式", t.high ? "強制兩階段 Prepare → Commit" : "直接放行 / 影子預演");
+    k.addStat("撤銷與兜底策略", t.undo);
+    k.addStat("必記審計欄位", t.auditMask.length + " / 7 項（含模型與提示版本）");
+    k.note.textContent = "點選 4 檔可逆性級別：對比只讀放行與不可逆動作的 Prepare 預演、審批 TTL、冪等 Commit 及 7 項防篡改審計。";
 
-  var sub = k.host.querySelector(".qviz-sub");
-  if (sub) sub.textContent = "點下方任一呼叫，看它被放行還是被攔下；棕色標出閘門判斷所依據的那一項。";
-
-  k.note.textContent = "8 個呼叫、引數值與批准方式均為示意。閘門按這次呼叫的引數判，不按工具名：update_order 改備註與改金額都是寫入，本例讓改金額走人工批准；按工具名整體放行就會漏掉後者。prepare 要真調預演介面或影子環境，產出計劃、影響面、diff 與依據（意圖記錄），而不是讓模型口述；prepare 與 commit 之間超時或物件變化，計劃就失效、要重做。撤銷靠補償事務、軟刪寬限期和版本回滾，補償本身也會失敗，要有狀態機與人工兜底，並事先寫明哪些動作補償不了——對外傳送就在其中；刪除留寬限期，寬限期內還要有人確認狀態。審計至少記 9 項：trace、發起人、模型與提示版本、工具、引數、影響物件、diff、批准人、結果；直行路線不經過 prepare，沒有 diff 與批准人，所以按 7/9 計。日誌還要防篡改、可按時間檢索，並與業務系統對賬；不能只看模型自述的“已批准”，要以業務系統的實際狀態為準。";
-
-  draw();
-
-  function relayout() {
-    var now = window.innerWidth <= 640;
-    if (now !== lastMob) {
-      lastMob = now;
-      pending = null;
-      draw();
+    if (restoreFocus) {
+      var el = svg.querySelector('[data-idx="' + cur + '"]');
+      if (el) el.focus();
     }
   }
-  window.addEventListener("resize", relayout);
-  if (window.ResizeObserver) {
-    new window.ResizeObserver(relayout).observe(k.stage);
-  }
+
+  draw(false);
+  var lastMob = window.innerWidth <= 640;
+  window.addEventListener("resize", function () {
+    var nowMob = window.innerWidth <= 640;
+    if (nowMob !== lastMob) { lastMob = nowMob; draw(false); }
+  });
 };
