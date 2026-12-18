@@ -1,155 +1,290 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: Recursive Token-Aware Document Chunker comparing Fixed-char slicing vs
+ *   Hierarchy-first (structure > sentence > char) splitting, header-path metadata + bounded overlap,
+ *   and short-chunk merge + unpunctuated fallback, grounded in knowledge/full/t9.json["t9q9"].
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no range sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t9q9"] = function (k) {
+  "use strict";
   k.ctrls.innerHTML = "";
-  var limit = 160, ov = 24, smart = true, merge = true;
+  k.host.setAttribute("data-author", "gemini");
 
-  var l = k.slider("块上限 tokens", 64, 512, 160, 32, function (v) { return v + ""; });
-  var o = k.slider("重叠 tokens", 0, 64, 24, 8, function (v) { return v + ""; });
-  var sm = k.check("按结构/句子边界切", true);
-  var mg = k.check("过短块向上合并", true);
+  var MODES = [
+    {
+      id: "fixed",
+      shortM: "固定字符硬切",
+      shortD: "误区：按固定字符数硬切（切断代码与表格）",
+      chunks: [
+        { lbl: "块1：标题+半句", tok: 240, broken: true },
+        { lbl: "块2：半段+半代码!", tok: 260, broken: true },
+        { lbl: "块3：残代码+无表头!", tok: 270, broken: true },
+        { lbl: "块4：孤立表尾", tok: 90, broken: true }
+      ],
+      unit: "按字符计（中文 token 严重超限）",
+      intact: "0 / 2 结构单元完整（代码/表均被斩断）",
+      warn: true,
+      descD: "按固定字符数硬切会把代码块与表格从中间腰斩，且中英文字符/token 比悬殊，中文严重超限而片段既不可读也没法引用。",
+      descM1: "固定字符硬切腰斩代码块与表格，且中文 token 超限，",
+      descM2: "召回的片段残缺不可读，模型只能靠猜。"
+    },
+    {
+      id: "recur",
+      shortM: "递归边界按Token",
+      shortD: "结构 > 句 > 字符递归切分（按 Token 计）",
+      chunks: [
+        { lbl: "块1：标题+正文段", tok: 210, broken: false },
+        { lbl: "块2：完整代码块", tok: 240, broken: false },
+        { lbl: "块3：完整表(含表头)", tok: 220, broken: false }
+      ],
+      unit: "按 Token 计（空行→句号/问号→硬切兜底）",
+      intact: "2 / 2 结构单元完整保留",
+      warn: false,
+      descD: "优先级为结构单元 > 句子 > 字符：宁可在结构边界留小块也不斩断代码与表格；超长无标点日志才走硬切兜底防死循环。",
+      descM1: "优先级：结构单元 > 句子 > 字符，全按 token 计数；",
+      descM2: "宁留小块也不斩断代码块与表格，无标点才硬切。"
+    },
+    {
+      id: "meta",
+      shortM: "标题路径+小重叠",
+      shortD: "拼入标题路径 + 仅邻块小重叠（不跨节）",
+      chunks: [
+        { lbl: "块1：[§2 鉴权] 正文", tok: 230, broken: false },
+        { lbl: "块2：[§2 鉴权] +尾重叠", tok: 250, broken: false },
+        { lbl: "块3：[§2 鉴权] 完整表", tok: 235, broken: false }
+      ],
+      unit: "标题路径写入文本 + 页码/更新时间元数据",
+      intact: "不跨结构边界重叠（防两节语义污染）",
+      warn: false,
+      descD: "将 Markdown 标题路径拼进块文本提供语境，重叠只加在同节相邻块且比例要小（检索后须去重，防 Top-K 被同段占满）。",
+      descM1: "把标题路径拼进块文本补齐上下文，引用直达小节；",
+      descM2: "小比例重叠不跨节，检索后须去重防占满 Top-K。"
+    },
+    {
+      id: "merge",
+      shortM: "短块合并+调优",
+      shortD: "过短块向上合并重算 Token + 真实题扫参",
+      chunks: [
+        { lbl: "块1：短标题并入正文", tok: 255, broken: false },
+        { lbl: "块2：完整代码(重算)", tok: 240, broken: false },
+        { lbl: "块3：按行切表+复表头", tok: 220, broken: false }
+      ],
+      unit: "合并后必须重新计算 Token 数",
+      intact: "用真实问题扫 recall@k 与答案完整率定块大小",
+      warn: false,
+      descD: "单句或孤立标题嵌入没信息量须向上合并并重算 token；块大小不靠拍脑袋，用真实题测 recall@k 并盯“引用答不上”比例。",
+      descM1: "孤立短块向上合并并重算 token，大表按行切复表头；",
+      descM2: "用真实题扫 recall@k 与完整率定最佳块大小。"
+    }
+  ];
+
+  var INK = "var(--ink)", MUTE = "var(--ink-mute)", RULE = "var(--rule-soft)",
+      BP = "var(--blueprint)", BROWN = "var(--lab-brown-1, #8a5a2b)";
+
+  var sel = 1; // start on recursive token-aware chunking
+  var svg, btnEls = [];
+
   var sub = k.host.querySelector(".qviz-sub");
-  if (sub) sub.textContent = "拖动块上限或重叠，看每块的起止怎样移动；把重叠拉到 64，再看相邻块咬合变深。";
+  if (sub) sub.textContent = "点击 4 种分块策略（或 Tab + 方向键）：观察同一篇含“标题+正文+代码块+表格”文档的切块边界与结构完整度。";
 
-  // 示意文档：结构单元固定，语义单元边界在 unit 内
-  var DOC = [];
-  function add(type, size, sentences) {
-    var s = sentences || 1, part = size / s;
-    for (var i = 0; i < s; i++) DOC.push({ type: type, len: part, unitStart: i === 0, unitEnd: i === s - 1 });
+  function addCredit() {
+    var cr = k.host.querySelector(".qviz-credit");
+    if (!cr) {
+      cr = k.E("p", "qviz-credit", "图示设计：Gemini");
+      cr.setAttribute("data-author", "gemini");
+      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
+      k.host.appendChild(cr);
+    }
   }
-  add("标题", 8, 1);
-  add("段落", 180, 4);
-  add("列表", 96, 3);
-  add("代码块", 144, 1);
-  add("段落", 260, 5);
-  add("表格", 72, 1);
-  add("段落", 40, 1);
-  var TOTAL = DOC.reduce(function (a, d) { return a + d.len; }, 0);
 
-  function draw() {
-    limit = l.value; ov = o.value; smart = sm.value; merge = mg.value;
+  function T(x, y, s, size, extra) {
+    var t = k.text(x, y, s, extra || {});
+    t.style.setProperty("font-size", size + "px", "important");
+    t.style.pointerEvents = "none";
+    svg.appendChild(t);
+    return t;
+  }
 
-    var chunks = [], cur = null, curLen = 0, cuts = 0;
-    function flush() { if (cur) { chunks.push(cur); cur = null; curLen = 0; } }
-    function start(from) {
-      var prev = chunks[chunks.length - 1];
-      var carry = (prev && ov > 0 && from > 0) ? Math.min(ov, prev.len) : 0;
-      cur = { start: Math.max(0, from - carry), len: carry, items: [] };
-      curLen = carry;
-    }
+  function S(tag, attrs) {
+    var el = k.S(tag, attrs || {});
+    svg.appendChild(el);
+    return el;
+  }
 
-    var pos = 0;
-    start(0);
-    DOC.forEach(function (d, di) {
-      if (!smart) { // 硬切字符：完全无视边界
-        var remain = d.len;
-        while (remain > 0) {
-          if (!cur) start(pos);
-          var take = Math.min(limit - curLen, remain);
-          cur.len += take; curLen += take; remain -= take; pos += take;
-          if (curLen >= limit) {
-            flush();
-            if (remain > 0 || di < DOC.length - 1) cuts++;
-          }
-        }
-        return;
-      }
-      var len = d.len;
-      if (!cur) start(pos);
-      if (curLen + len <= limit) { cur.len += len; curLen += len; pos += len; return; }
-      if (cur && curLen > 0) flush();
-      if (len <= limit) { start(pos); cur.len += len; curLen += len; pos += len; }
-      else { // 句子级再切；代码块/表格整体保留
-        if (d.type === "代码块" || d.type === "表格") { start(pos); cur.len += len; pos += len; cuts += 0; return; }
-        var left = len, st = pos;
-        while (left > 0) {
-          if (!cur) start(st);
-          var take2 = Math.min(limit - curLen, left);
-          cur.len += take2; curLen += take2; left -= take2; st += take2;
-          if (curLen >= limit && left > 0) { flush(); cuts++; }
-        }
-        pos = st;
-      }
-    });
-    flush();
+  function draw(focusIdx) {
+    var mob = window.innerWidth <= 640;
+    var W = mob ? 360 : 720;
+    var H = mob ? 520 : 448;
 
-    if (merge) {
-      for (var i = chunks.length - 1; i > 0; i--) {
-        if (chunks[i].len < limit * 0.35 && chunks[i].len + chunks[i - 1].len <= limit * 1.15) {
-          chunks[i - 1].len += chunks[i].len;
-          chunks.splice(i, 1);
-        }
-      }
-    }
-
-    var overN = chunks.filter(function (c) { return c.len > limit * 1.02; }).length;
-    var title = !smart
-      ? "硬切字符：" + chunks.length + " 块里有 " + cuts + " 处句子断开"
-      : overN
-        ? (ov ? "重叠 " + ov + " token 让 " : "整块保留让 ") + overN + " 块超限：" + chunks.length + " 块，句子" + (cuts ? "仍断 " + cuts + " 处" : "零切断")
-        : cuts
-          ? "上限 " + limit + " 偏小：" + cuts + " 处句子被切断"
-          : "上限 " + limit + " token：" + chunks.length + " 块全不超限，句子零切断";
-
-    var W = 600;
-    var x0 = 96, x1 = 560;
-    var rowH = 21, bh = 13, y0 = 58;
-    var axisY = y0 + chunks.length * rowH + 6;
-    var H = axisY + 44;
-    var xt = function (t) { return x0 + Math.max(0, Math.min(TOTAL, t)) / TOTAL * (x1 - x0); };
-    var svg = k.svgBox(title + "（总 " + Math.round(TOTAL) + " token）");
+    svg = k.svgBox("文档递归分块器：结构优先级、按 Token 计数与标题路径");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-    svg.appendChild(k.text(8, 22, title, { "font-size": 15, "font-weight": 700, fill: "var(--ink)" }));
-    svg.appendChild(k.text(8, 40, "块在文档中的位置：横轴 0–800 token，每行一块", { "font-size": 10, fill: "var(--ink-mute)" }));
+    svg.setAttribute("role", "group");
+    svg.setAttribute("data-author", "gemini");
+    svg.setAttribute("aria-label", "递归文档分块策略与代码块表格结构保真对比交互图");
 
-    // 重叠标注：取第一处相邻块的真实咬合，浅色带横跨两行
-    var ai = -1, aov = 0, aEnd = 0;
-    for (var j = 1; j < chunks.length; j++) {
-      var e = Math.min(TOTAL, chunks[j - 1].start + chunks[j - 1].len);
-      if (e > chunks[j].start) { ai = j; aov = e - chunks[j].start; aEnd = e; break; }
-    }
-    if (ai > 0) {
-      var ax = xt(chunks[ai].start), aw = Math.max(1, xt(aEnd) - ax);
-      var ay = y0 + (ai - 1) * rowH, ah = rowH + bh;
-      svg.appendChild(k.S("rect", { x: ax, y: ay, width: aw, height: ah, fill: "var(--blueprint)", opacity: 0.12 }));
-      svg.appendChild(k.S("line", { x1: ax, y1: ay - 6, x2: ax, y2: ay + ah, stroke: "var(--blueprint)", "stroke-width": 1, "stroke-dasharray": "3 3" }));
-      svg.appendChild(k.text(ax + 4, y0 - 8, "重叠 " + Math.round(aov) + " token", { "font-size": 10, "font-weight": 700, fill: "var(--blueprint)" }));
-    } else if (chunks.length > 1) {
-      var nx = xt(chunks[1].start);
-      svg.appendChild(k.S("line", { x1: nx, y1: y0 + bh + 2, x2: nx, y2: y0 + rowH, stroke: "var(--rule-soft)", "stroke-width": 1, "stroke-dasharray": "3 3" }));
-      svg.appendChild(k.text(nx + 4, y0 - 8, "无重叠：块首尾相接", { "font-size": 10, fill: "var(--ink-mute)" }));
-    }
+    var cur = MODES[sel];
+    var mainCol = cur.warn ? BROWN : BP;
+    var brokenCnt = cur.chunks.filter(function (c) { return c.broken; }).length;
+    btnEls = [];
 
-    chunks.forEach(function (c, i) {
-      var y = y0 + i * rowH;
-      var xa = xt(c.start), xb = xt(c.start + c.len);
-      var big = c.len > limit * 1.02 || !smart;
-      svg.appendChild(k.text(x0 - 10, y + bh - 2, "#" + (i + 1), { "text-anchor": "end", "font-size": 10, fill: "var(--ink-mute)" }));
-      svg.appendChild(k.S("rect", { x: xa, y: y, width: Math.max(1.5, xb - xa), height: bh, fill: big ? "var(--lab-brown-1, #8a5a2b)" : "var(--blueprint)", opacity: big ? 0.95 : 0.85 }));
-      svg.appendChild(k.text(Math.min(xb + 6, 566), y + bh - 2, Math.round(c.len), { "font-size": 10, fill: big ? "var(--lab-brown-1, #8a5a2b)" : "var(--ink)" }));
+    T(16, 24, mob ? "文档分块：结构优先 + 按 Token 计" : "文档递归分块器：结构单元 > 句子 > 字符 × Token 计数与标题路径（示意）", mob ? 14 : 15, {
+      fill: INK, "font-weight": "700"
+    });
+    T(16, 42, mob ? "点 4 种策略，看代码块与表格是否被斩断" : "点下方 4 种策略，对比同一文档（标题 + 正文 + 代码块 + 表格）切块后的结构完整性", 11.5, {
+      fill: MUTE
     });
 
-    [0, 200, 400, 800].forEach(function (t) {
-      var x = xt(t);
-      svg.appendChild(k.S("line", { x1: x, y1: y0 - 6, x2: x, y2: axisY, stroke: "var(--rule-soft)", "stroke-width": 1 }));
-      svg.appendChild(k.S("line", { x1: x, y1: axisY, x2: x, y2: axisY + 5, stroke: "var(--ink)", "stroke-width": 1 }));
-      svg.appendChild(k.text(x, axisY + 18, t, { "text-anchor": t === 0 ? "start" : (t === TOTAL ? "end" : "middle"), "font-size": 10 }));
+    var btnY = 54, btnH = mob ? 30 : 32, btnGap = 6;
+    if (mob) {
+      var bwM = (W - 32 - btnGap) / 2;
+      MODES.forEach(function (m, idx) {
+        var col = idx % 2, row = Math.floor(idx / 2);
+        var bx = 16 + col * (bwM + btnGap), by = btnY + row * (btnH + 6);
+        var on = idx === sel;
+        var stCol = on ? (m.warn ? BROWN : BP) : RULE;
+        var g = k.S("g", {
+          role: "button", tabindex: "0", "data-mode": m.id,
+          "aria-label": m.shortD, "aria-pressed": on ? "true" : "false", style: "cursor:pointer"
+        });
+        g.appendChild(k.S("rect", {
+          x: bx, y: by, width: bwM, height: btnH, rx: 4,
+          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          stroke: stCol, "stroke-width": on ? 1.8 : 1
+        }));
+        var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
+          "text-anchor": "middle", fill: on ? stCol : INK, "font-weight": on ? "700" : "500"
+        });
+        lbl.style.setProperty("font-size", "12px", "important");
+        lbl.style.pointerEvents = "none";
+        g.appendChild(lbl);
+        g.addEventListener("click", function () { sel = idx; draw(idx); });
+        g.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sel = idx; draw(idx); }
+          else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); sel = (idx + 1) % MODES.length; draw(sel); }
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); sel = (idx + MODES.length - 1) % MODES.length; draw(sel); }
+        });
+        svg.appendChild(g);
+        btnEls.push(g);
+      });
+    } else {
+      var bwD = (W - 32 - btnGap * 3) / 4;
+      MODES.forEach(function (m, idx) {
+        var bx = 16 + idx * (bwD + btnGap);
+        var on = idx === sel;
+        var stCol = on ? (m.warn ? BROWN : BP) : RULE;
+        var g = k.S("g", {
+          role: "button", tabindex: "0", "data-mode": m.id,
+          "aria-label": m.shortD, "aria-pressed": on ? "true" : "false", style: "cursor:pointer"
+        });
+        g.appendChild(k.S("rect", {
+          x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
+          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          stroke: stCol, "stroke-width": on ? 1.8 : 1
+        }));
+        var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM, {
+          "text-anchor": "middle", fill: on ? stCol : INK, "font-weight": on ? "700" : "500"
+        });
+        lbl.style.setProperty("font-size", "11.5px", "important");
+        lbl.style.pointerEvents = "none";
+        g.appendChild(lbl);
+        g.addEventListener("click", function () { sel = idx; draw(idx); });
+        g.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sel = idx; draw(idx); }
+          else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); sel = (idx + 1) % MODES.length; draw(sel); }
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); sel = (idx + MODES.length - 1) % MODES.length; draw(sel); }
+        });
+        svg.appendChild(g);
+        btnEls.push(g);
+      });
+    }
+
+    var pY = mob ? 126 : 104;
+    var pH = mob ? 256 : 216;
+    S("rect", { x: 16, y: pY, width: W - 32, height: pH, rx: 6, fill: "var(--bg)", stroke: RULE, "stroke-width": 1.2 });
+
+    // Source Document Strip (4 natural units)
+    var docUnits = ["§2 标题+正文", "Python 代码块", "配置参数表（含表头）"];
+    if (!mob) {
+      T(28, pY + 22, "原始文档自然结构单元：", 11.5, { fill: MUTE, "font-weight": "600" });
+      var ux = 166, uw = (W - 28 - ux - 16) / 3;
+      docUnits.forEach(function (u, ui) {
+        S("rect", { x: ux + ui * (uw + 8), y: pY + 8, width: uw, height: 24, rx: 3, fill: "rgba(100,116,139,0.10)", stroke: RULE });
+        T(ux + ui * (uw + 8) + uw / 2, pY + 24, u, 11.5, { "text-anchor": "middle", fill: INK, "font-weight": "600" });
+      });
+
+      // Output Chunks visual
+      T(28, pY + 56, "切分产出块（共 " + cur.chunks.length + " 块；蓝=结构完整，棕=被斩断/残缺）：", 12, { fill: INK, "font-weight": "700" });
+      var chGap = 10;
+      var chW = (W - 56 - chGap * (cur.chunks.length - 1)) / cur.chunks.length;
+      cur.chunks.forEach(function (ch, ci) {
+        var cx = 28 + ci * (chW + chGap), cy = pY + 68;
+        var col = ch.broken ? BROWN : BP;
+        S("rect", {
+          x: cx, y: cy, width: chW, height: 74, rx: 5,
+          fill: ch.broken ? "rgba(138,90,43,0.14)" : "rgba(29,78,216,0.10)",
+          stroke: col, "stroke-width": 1.4, "stroke-dasharray": ch.broken ? "4 3" : "none"
+        });
+        T(cx + chW / 2, cy + 28, ch.lbl, 11.5, { "text-anchor": "middle", fill: col, "font-weight": "700" });
+        T(cx + chW / 2, cy + 54, "≈ " + ch.tok + " tok " + (ch.broken ? "✗" : "✓"), 11.5, { "text-anchor": "middle", fill: INK });
+      });
+
+      S("rect", { x: 28, y: pY + 158, width: W - 56, height: 42, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: mainCol, "stroke-width": 1 });
+      T(38, pY + 183, "计量/规则：" + cur.unit + "   ｜   " + cur.intact, 11.5, { fill: mainCol, "font-weight": "700" });
+    } else {
+      T(26, pY + 21, "切分产出（共 " + cur.chunks.length + " 块，棕=斩断结构）", 12, { fill: INK, "font-weight": "700" });
+      cur.chunks.forEach(function (ch, ci) {
+        var cy = pY + 32 + ci * 40;
+        var col = ch.broken ? BROWN : BP;
+        S("rect", {
+          x: 26, y: cy, width: W - 52, height: 32, rx: 4,
+          fill: ch.broken ? "rgba(138,90,43,0.14)" : "rgba(29,78,216,0.10)",
+          stroke: col, "stroke-width": 1.2, "stroke-dasharray": ch.broken ? "4 3" : "none"
+        });
+        T(34, cy + 20, ch.lbl, 11.5, { fill: col, "font-weight": "700" });
+        T(W - 34, cy + 20, ch.tok + " tok " + (ch.broken ? "✗" : "✓"), 11.5, { "text-anchor": "end", fill: INK });
+      });
+      T(26, pY + 214, "计量：" + cur.unit.slice(0, 22), 11.5, { fill: mainCol, "font-weight": "700" });
+      T(26, pY + 238, "状态：" + cur.intact.slice(0, 22), 11.5, { fill: MUTE });
+    }
+
+    var rY = mob ? 398 : 340;
+    var rH = mob ? 108 : 88;
+    S("rect", {
+      x: 16, y: rY, width: W - 32, height: rH, rx: 5,
+      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      stroke: mainCol, "stroke-width": 1.2
     });
-    svg.appendChild(k.S("line", { x1: x0, y1: axisY, x2: x1, y2: axisY, stroke: "var(--ink)", "stroke-width": 1.2 }));
-    svg.appendChild(k.text(x0, H - 8, "文档位置（token）；条长即块大小", { "font-size": 10, fill: "var(--ink-mute)" }));
-    svg.appendChild(k.text(x1, H - 8, "棕 = 超限 / 硬切", { "text-anchor": "end", "font-size": 10, fill: "var(--lab-brown-1, #8a5a2b)" }));
+    if (!mob) {
+      T(28, rY + 23, "当前策略：" + cur.shortD + "（残缺块：" + brokenCnt + "/" + cur.chunks.length + "）", 12, { fill: mainCol, "font-weight": "700" });
+      T(28, rY + 47, cur.descD, 12, { fill: INK });
+      T(28, rY + 70, "上线监控：盯“引用片段答不上问题”的比例与块 token 长尾分布，它往往直接指向切分漏洞而非模型能力。", 11.5, { fill: MUTE });
+    } else {
+      T(26, rY + 22, "残缺块：" + brokenCnt + "/" + cur.chunks.length + " ｜ " + cur.shortM, 11.5, { fill: mainCol, "font-weight": "700" });
+      T(26, rY + 46, cur.descM1, 11.5, { fill: INK });
+      T(26, rY + 67, cur.descM2, 11.5, { fill: INK });
+      T(26, rY + 90, "块太小会丢失条件，用真实题扫参定块大小。", 11.5, { fill: MUTE });
+    }
 
     k.show(svg);
+    addCredit();
+
     k.clearStats();
-    var avg = chunks.reduce(function (a, c) { return a + c.len; }, 0) / chunks.length;
-    k.addStat("块数", chunks.length);
-    k.addStat("平均块", avg.toFixed(0) + " tok");
-    var overlapTotal = chunks.reduce(function (a, c, i) { return a + (i ? Math.min(ov, c.len) : 0); }, 0);
-    k.addStat("重叠 token 占比", (overlapTotal / Math.max(1, TOTAL) * 100).toFixed(1) + "%");
-    k.addStat("切断语义单元", cuts + " 处");
-    k.addStat("超限块", overN);
-    k.note.textContent = "按 token 计块大小，边界优先级：结构单元 > 句子 > 字符；代码块与表格不切开。" +
-      (smart ? (cuts ? " 超长段落落到句子级仍有 " + cuts + " 处句子被切断，说明上限对这段文本偏小。" : " 没有句子被从中间切开。") : " 硬切字符会把句子、代码块和表格拦腰截断，检索片段不可引用。") +
-      " 重叠只加在相邻块之间，块内同时带标题路径。" + (merge ? " 过短块已向上合并。" : " 过短块未合并，嵌入没有信息量。");
+    k.addStat("产出块数与完整度", cur.chunks.length + " 块（残缺 " + brokenCnt + " 块）");
+    k.addStat("计量与边界规则", cur.unit);
+    k.addStat("结构保真与验证", cur.intact);
+
+    if (typeof focusIdx === "number" && btnEls[focusIdx]) {
+      btnEls[focusIdx].focus();
+    }
   }
-  l.on(draw); o.on(draw); sm.on(draw); mg.on(draw); draw();
+
+  k.note.textContent = "递归分块按“结构单元 > 句子 > 字符”并按 token 计数，把标题路径拼入块文本、小比例不跨节重叠，合并过短块后重算 token，并用真实问题扫 recall@k 定档位。";
+  draw();
+
+  var rt;
+  window.addEventListener("resize", function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { draw(); }, 120);
+  });
 };
