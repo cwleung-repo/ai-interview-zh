@@ -703,7 +703,7 @@ def qviz_block(q: Question) -> str:
         src = f'<div class="qfig-source" hidden>{src_html}</div>'
     return f"""<section class="{cls}" data-kind="{kind}" data-q="{q.id}" aria-label="交互演示：{esc(q.text)}">
 {src}
-<p class="qviz-kicker">Interactive figure · 交互演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-{q.id}" class="iv-label">交互演示</h2>
 <p class="qviz-sub">{esc(sub)}</p>
 <div class="qviz-controls"></div>
@@ -754,6 +754,8 @@ def build_question(q: Question):
     root = "../"
     t = next(x for x in TOPICS if x["id"] == q.topic_id)
     idx = t["questions"].index(q)
+    total_q = len(t["questions"])
+    pct = round(((idx + 1) / max(1, total_q)) * 100)
     k = q.know or {}
     long = " q-long" if len(q.text) > 34 else ""
 
@@ -763,18 +765,19 @@ def build_question(q: Question):
         for a in q.answers
     )
     if answer_links:
-        answers_section = f"""<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
+        answers_section = f"""<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
 <ul class="iv-answers-list">{answer_links}</ul>
-<p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>"""
+<p class="iv-ref-note">链接指向公开来源，非本站内容。</p></div>"""
     else:
-        answers_section = """<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
-<p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>"""
+        answers_section = """<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
+<p class="iv-empty">源仓库未附原文链接，可先用上方要点自查，再顺着主题页补齐相关知识点。</p></div>"""
 
     wrong_block = ""
     if k.get("wrong"):
         items = "".join(f'<li><p class="iv-wrong-a">{inline(w)}</p></li>' for w in k["wrong"])
-        wrong_block = f"""<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<details class="iv-answer"><summary>展开 {len(k["wrong"])} 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong">{items}</ul></div></details></section>"""
+        wrong_block = f"""<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法</h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展开 {len(k["wrong"])} 条常见误区</summary><div class="iv-answer-body"><ul class="iv-wrong">{items}</ul></div></details></section>"""
 
     points_html = "".join(f"<li>{inline(p)}</li>" for p in k.get("points", []))
     formula_html = f"<pre><code>{esc(k['formula'])}</code></pre>" if k.get("formula") else ""
@@ -783,18 +786,20 @@ def build_question(q: Question):
     full_html = ""
     if k.get("full"):
         secs = "".join(f"<h3>{inline(s['h'])}</h3><p>{inline(s['p'])}</p>" for s in k["full"])
-        full_html = (f'<details class="iv-answer"><summary>展开完整回答（{len(k["full"])} 节）</summary>'
+        full_html = (f'<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer">'
+                     f'<summary>展开完整回答<span class="iv-sum-meta">{len(k["full"])} 节详解</span></summary>'
                      f'<div class="iv-answer-body iv-prose">{secs}</div></details>')
 
     follow_html = ""
     if k.get("followups"):
         items = "".join(
             f'<li><p class="iv-follow-q"><strong>{inline(f["q"])}</strong></p>'
-            f'<details class="iv-answer iv-answer-small"><summary>展开参考答案</summary>'
+            f'<details class="iv-answer iv-answer-small"><summary>展开参考回答</summary>'
             f'<div class="iv-answer-body"><p class="iv-follow-a">{inline(f["a"])}</p></div></details></li>'
             for f in k["followups"]
         )
-        follow_html = (f'<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2>'
+        follow_html = (f'<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h">'
+                       f'<h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">{len(k["followups"])} 题</span></h2>'
                        f'<ol class="iv-follow">{items}</ol></section>')
 
     lab_ids = LAB_LINKS.get(q.id, [])
@@ -806,54 +811,101 @@ def build_question(q: Question):
         visual = f'动手推导时配合 {lab_links}；全部实验见 <a href="{root}labs.html">交互实验</a>'
     else:
         visual = f'想动手推导时，打开 <a href="{root}labs.html">交互实验</a>'
-    taught_html = (f'<section class="iv-taught"><h2 class="iv-label">系统学习</h2>'
-                   f'<p>回到 <a href="{root}topics/{t["id"]}.html">{esc(t["name"])}</a> 主题页刷同类题；{visual}。</p></section>')
+    taught_html = (f'<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3>'
+                   f'<p>回到 <a href="{root}topics/{t["id"]}.html">{esc(t["name"])}</a> 主题页刷同类题；{visual}。</p></div>')
 
     related = "".join(
-        f'<li><a href="{root}q/{r.id}.html">{inline(clip(r.text, 34))}</a></li>'
+        f'<li><a href="{root}q/{r.id}.html"><span class="iv-rel-txt">{inline(clip(r.text, 34))}</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li>'
         for r in t["questions"][max(0, idx - 3): idx] + t["questions"][idx + 1: idx + 4]
     )
     prev_q = t["questions"][idx - 1] if idx > 0 else None
-    next_q = t["questions"][idx + 1] if idx + 1 < len(t["questions"]) else None
+    next_q = t["questions"][idx + 1] if idx + 1 < total_q else None
     prev_html = (
-        f'<a href="{root}q/{prev_q.id}.html" rel="prev"><span>上一题</span>{inline(clip(prev_q.text, 34))}</a>'
+        f'<a href="{root}q/{prev_q.id}.html" rel="prev"><span>← 上一题</span>{inline(clip(prev_q.text, 34))}</a>'
         if prev_q else '<span class="iv-pager-empty" aria-hidden="true"></span>'
     )
     next_html = (
-        f'<a href="{root}q/{next_q.id}.html" rel="next"><span>下一题</span>{inline(clip(next_q.text, 34))}</a>'
+        f'<a href="{root}q/{next_q.id}.html" rel="next"><span>下一题 →</span>{inline(clip(next_q.text, 34))}</a>'
         if next_q else '<span class="iv-pager-empty" aria-hidden="true"></span>'
     )
-    pager = f"""<nav class="iv-pager" aria-label="同主题翻页">
+    pager = f"""<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
 {prev_html}
-<a class="iv-pager-up" href="{root}topics/{t['id']}.html"><span>主题</span>{esc(t['name'])}</a>
+<a class="iv-pager-up" href="{root}topics/{t['id']}.html"><span>↑ 返回主题</span>{esc(t['name'])}</a>
 {next_html}
 </nav>"""
 
-    body = f"""<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question{' has-probe' if viz_kind(q) == 'probe' else ''}" style="--group:{t['color']}">
+    # On-page TOC entries for the sticky desktop study rail
+    toc_items = [
+        ("#answer", "简短答案"),
+        (f"#qviz-{q.id}", "交互演示"),
+    ]
+    if k.get("full"):
+        toc_items.append(("#full-answer", f"完整回答（{len(k['full'])} 节）"))
+    toc_items.append(("#key-points", "要点清单" + (" + 公式" if k.get("formula") else "")))
+    if k.get("followups"):
+        toc_items.append(("#followups", f"追问（{len(k['followups'])}）"))
+    if k.get("wrong"):
+        toc_items.append(("#pitfalls", f"常见误区（{len(k['wrong'])}）"))
+    toc_items.append(("#references", "公司与原文"))
+    toc_html = "".join(f'<li><a href="{href}">{label}</a></li>' for href, label in toc_items)
+
+    rail_nav = ""
+    if prev_q or next_q:
+        p_mini = f'<a href="{root}q/{prev_q.id}.html" rel="prev" title="{esc(prev_q.text)}">← 上一题</a>' if prev_q else '<span class="iv-rail-dis">← 已是首题</span>'
+        n_mini = f'<a href="{root}q/{next_q.id}.html" rel="next" title="{esc(next_q.text)}">下一题 →</a>' if next_q else '<span class="iv-rail-dis">已是末题 →</span>'
+        rail_nav = f'<div class="iv-rail-pager">{p_mini}{n_mini}</div>'
+
+    rail_html = f"""<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="{root}topics/{t['id']}.html">{esc(t['name'])}</a>
+      <span class="iv-rail-step">{idx + 1} / {total_q}</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:{pct}%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol>{toc_html}</ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  {rail_nav}
+</div>
+</aside>"""
+
+    body = f"""<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:{t['color']}">
+<article class="iv-article iv-question{' has-probe' if viz_kind(q) == 'probe' else ''}">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="{root}index.html">目录</a></li>
 <li><a href="{root}topics/{t['id']}.html">{esc(t['name'])}</a></li>
-<li aria-current="page">本题</li></ol></nav>
+<li aria-current="page">第 {idx + 1} / {total_q} 题</li></ol></nav>
 <h1 class="q-title{long}">{inline(q.text)}</h1>
-<p class="iv-meta">
-<span class="iv-kind">{'有答题要点' if q.know else '仅有原文链接'}</span>
-<span class="iv-min">{f"出现于 {len(q.companies)} 家公司" if q.companies else "未标注公司"}</span>
-<span class="iv-min">{len(q.answers)} 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="{root}topics/{t['id']}.html">{esc(t['name'])}</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="{root}topics/{t['id']}.html">{esc(t['name'])}</a>
+  <span class="iv-min">{f"出现于 {len(q.companies)} 家公司" if q.companies else "跨公司通用"}</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">{len(q.answers)} 条原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">复制链接</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>{short_html}</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">先口述一遍，再展开深挖</span></summary><div class="iv-answer-body"><p>{short_html}</p></div></details>
 
 {qviz_block(q)}
 
 {full_html}
-<details class="iv-answer"><summary>展开要点清单{ ' + 公式' if k.get('formula') else '' }</summary>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展开要点清单{ ' + 公式' if k.get('formula') else '' }<span class="iv-sum-meta">{len(k.get('points', []))} 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul>{points_html}</ul>{formula_html}</div></details>
 </section>
 
@@ -861,18 +913,18 @@ def build_question(q: Question):
 
 {wrong_block}
 
-{taught_html}
-
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta">{company_chips}</p>
-<p class="iv-try" style="border-top:0;margin-top:10px">{'公司页里有这家公司的岗位、流程与专属题。' if q.companies else '源仓库没有标注具体公司，可按主题浏览相近的题。'}</p></section>
-
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">参考与延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row">{company_chips}</p></div>
 {answers_section}
+{taught_html}
+</section>
 
-<section class="iv-related"><h2>同主题的其他题</h2><ul>{related}</ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul>{related}</ul></section>
 {pager}
+</article>
+{rail_html}
+</div>
 </main>"""
     ld = {
         "@context": "https://schema.org",

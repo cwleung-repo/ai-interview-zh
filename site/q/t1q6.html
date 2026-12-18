@@ -8,9 +8,9 @@
 <meta name="description" content="比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？", "acceptedAnswer": {"@type": "Answer", "text": "张量并行切矩阵、走 NVLink，适合节点内；流水线并行切层、跨节点，有气泡；数据并行复制模型、同步梯度，最外层；序列并行切序列维，配合长上下文；专家并行切 MoE 专家，靠 all-to-all。真实训练是 TP×PP×DP（×EP）的组合。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t1)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t1)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t1.html">推理服务与 GPU 性能</a></li>
-<li aria-current="page">本题</li></ol></nav>
+<li aria-current="page">第 7 / 15 题</li></ol></nav>
 <h1 class="q-title q-long">比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">出现于 4 家公司</span>
-<span class="iv-min">0 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服务与 GPU 性能</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t1.html">推理服务与 GPU 性能</a>
+  <span class="iv-min">出现于 4 家公司</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">0 条原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">复制链接</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>张量并行切矩阵、走 NVLink，适合节点内；流水线并行切层、跨节点，有气泡；数据并行复制模型、同步梯度，最外层；序列并行切序列维，配合长上下文；专家并行切 MoE 专家，靠 all-to-all。真实训练是 TP×PP×DP（×EP）的组合。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">先口述一遍，再展开深挖</span></summary><div class="iv-answer-body"><p>张量并行切矩阵、走 NVLink，适合节点内；流水线并行切层、跨节点，有气泡；数据并行复制模型、同步梯度，最外层；序列并行切序列维，配合长上下文；专家并行切 MoE 专家，靠 all-to-all。真实训练是 TP×PP×DP（×EP）的组合。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t1q6" aria-label="交互演示：比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用?">
 
-<p class="qviz-kicker">Interactive figure · 交互演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t1q6" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
@@ -61,33 +65,54 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>四种并行切什么</h3><p>TP 切每层的矩阵，PP 切层、按阶段流水，DP 复制模型、切数据，EP 切 MoE 专家；序列并行（SP）切 LayerNorm/dropout 的序列维激活，主要省激活显存，长上下文要靠上下文并行（CP）/Ring Attention 切整段序列与注意力。每种并行对应不同的通信原语，也就对应不同的拓扑约束。</p><h3>通信量决定拓扑</h3><p>TP 每层要做两次 all-reduce，通信量与激活大小成正比，所以必须留在 NVLink 域内，通常不超过单机 8 卡；PP 只在阶段边界传激活，跨节点可接受，代价是气泡；DP 的梯度 all-reduce 可用 ZeRO 分片降低。通信量决定了哪种并行能跨机。</p><h3>气泡怎么压</h3><p>PP 的气泡来自流水填充与排空，微批越多气泡占比越小；1F1B 让前向与反向交错，interleaved 1F1B 再把每个 rank 的层切成多段，气泡进一步下降，但通信次数上升。微批数太少时，PP 的利用率会非常难看，甚至不如单卡。所以 interleaved 是用通信换气泡。</p><h3>组合顺序与边界</h3><p>常见做法是节点内 TP、节点间 PP、最外层 DP：先让单层放得下，再让层数铺开，最后用数据并行扩吞吐。长上下文再加序列或上下文并行，MoE 再加专家并行；每加一种并行，都要重新算通信预算，否则某一段会成为瓶颈。拓扑规划错了，加卡也不会变快。</p><h3>失败模式</h3><p>TP 跨节点走以太网，all-reduce 直接吃掉大部分时间；PP 微批数太少，气泡比计算还长；DP 规模超过临界点后梯度同步时间超过前向；ZeRO-3 与 PP 组合时参数调度与激活峰值错配，出现 OOM。并行度不是越大越好，超过临界点后吞吐会下降。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展开完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>四种并行切什么</h3><p>TP 切每层的矩阵，PP 切层、按阶段流水，DP 复制模型、切数据，EP 切 MoE 专家；序列并行（SP）切 LayerNorm/dropout 的序列维激活，主要省激活显存，长上下文要靠上下文并行（CP）/Ring Attention 切整段序列与注意力。每种并行对应不同的通信原语，也就对应不同的拓扑约束。</p><h3>通信量决定拓扑</h3><p>TP 每层要做两次 all-reduce，通信量与激活大小成正比，所以必须留在 NVLink 域内，通常不超过单机 8 卡；PP 只在阶段边界传激活，跨节点可接受，代价是气泡；DP 的梯度 all-reduce 可用 ZeRO 分片降低。通信量决定了哪种并行能跨机。</p><h3>气泡怎么压</h3><p>PP 的气泡来自流水填充与排空，微批越多气泡占比越小；1F1B 让前向与反向交错，interleaved 1F1B 再把每个 rank 的层切成多段，气泡进一步下降，但通信次数上升。微批数太少时，PP 的利用率会非常难看，甚至不如单卡。所以 interleaved 是用通信换气泡。</p><h3>组合顺序与边界</h3><p>常见做法是节点内 TP、节点间 PP、最外层 DP：先让单层放得下，再让层数铺开，最后用数据并行扩吞吐。长上下文再加序列或上下文并行，MoE 再加专家并行；每加一种并行，都要重新算通信预算，否则某一段会成为瓶颈。拓扑规划错了，加卡也不会变快。</p><h3>失败模式</h3><p>TP 跨节点走以太网，all-reduce 直接吃掉大部分时间；PP 微批数太少，气泡比计算还长；DP 规模超过临界点后梯度同步时间超过前向；ZeRO-3 与 PP 组合时参数调度与激活峰值错配，出现 OOM。并行度不是越大越好，超过临界点后吞吐会下降。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展开要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>TP 通信量最大，一般 ≤8（单机 NVLink 域）；PP 通信少但有 bubble，用 interleaved/1F1B 缓解；DP 通信是梯度 all-reduce，可用 ZeRO/FSDP 分片。</li><li>选择顺序：先让单层放得下（TP），再让模型层数铺开（PP），最后用 DP 扩吞吐。</li><li>序列/上下文并行（SP/CP，含 Ring Attention）在长上下文时把序列切到多卡，避免单卡激活爆炸。</li><li>EP 用于 MoE，专家放不同卡，需要高速 all-to-all；通信规划不好会成为瓶颈。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 TP 一般不跨机？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">TP 每层都要 all-reduce，通信频繁且量大，只有 NVLink 这种高带宽低延迟互联才撑得住；跨机后通信时间会超过计算时间。</p></div></details></li><li><p class="iv-follow-q"><strong>PP 的气泡为什么随微批增多而变小？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">气泡来自流水线填充和排空，微批越多，填充排空占比越小；但微批太多会增加调度开销和激活显存，需要在两者之间取平衡，通常按实测扫。</p></div></details></li><li><p class="iv-follow-q"><strong>ZeRO 各阶段分什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">阶段 1 切优化器状态，阶段 2 再切梯度，阶段 3 再切参数；切得越深显存越省，但只有 ZeRO-3 每次前向要 all-gather 分片参数，ZeRO-1/2 参数仍复制、不产生每层 all-gather。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 TP 一般不跨机？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">TP 每层都要 all-reduce，通信频繁且量大，只有 NVLink 这种高带宽低延迟互联才撑得住；跨机后通信时间会超过计算时间。</p></div></details></li><li><p class="iv-follow-q"><strong>PP 的气泡为什么随微批增多而变小？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">气泡来自流水线填充和排空，微批越多，填充排空占比越小；但微批太多会增加调度开销和激活显存，需要在两者之间取平衡，通常按实测扫。</p></div></details></li><li><p class="iv-follow-q"><strong>ZeRO 各阶段分什么？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">阶段 1 切优化器状态，阶段 2 再切梯度，阶段 3 再切参数；切得越深显存越省，但只有 ZeRO-3 每次前向要 all-gather 分片参数，ZeRO-1/2 参数仍复制、不产生每层 all-gather。</p></div></details></li></ol></section>
 
-<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">张量并行可以随便跨节点部署，只要跨机网络带宽足够高，通信延迟就不会成为训练瓶颈。</p></li><li><p class="iv-wrong-a">数据并行会让每张卡多存一份完整模型，所以并行规模越大，单卡显存就越紧张，越难训。</p></li></ul></div></details></section>
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法</h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展开 2 条常见误区</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">张量并行可以随便跨节点部署，只要跨机网络带宽足够高，通信延迟就不会成为训练瓶颈。</p></li><li><p class="iv-wrong-a">数据并行会让每张卡多存一份完整模型，所以并行规模越大，单卡显存就越紧张，越难训。</p></li></ul></div></details></section>
 
-<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t1.html">推理服务与 GPU 性能</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></section>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">参考与延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
+<p class="iv-empty">源仓库未附原文链接，可先用上方要点自查，再顺着主题页补齐相关知识点。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t1.html">推理服务与 GPU 性能</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
-<p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t1q3.html">什么是投机解码(speculative decoding)…</a></li><li><a href="../q/t1q4.html">解释前缀缓存 / 提示缓存(prompt caching)。…</a></li><li><a href="../q/t1q5.html">在推理服务中比较 FP16、BF16、FP8、INT8…</a></li><li><a href="../q/t1q7.html">估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存…</a></li><li><a href="../q/t1q8.html">什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？</a></li><li><a href="../q/t1q9.html">做一下 roofline 计算：一张 H100 在 batch si…</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
-<a href="../q/t1q5.html" rel="prev"><span>上一题</span>在推理服务中比较 FP16、BF16、FP8、INT8…</a>
-<a class="iv-pager-up" href="../topics/t1.html"><span>主题</span>推理服务与 GPU 性能</a>
-<a href="../q/t1q7.html" rel="next"><span>下一题</span>估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存…</a>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t1q3.html"><span class="iv-rel-txt">什么是投机解码(speculative decoding)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q4.html"><span class="iv-rel-txt">解释前缀缓存 / 提示缓存(prompt caching)。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q5.html"><span class="iv-rel-txt">在推理服务中比较 FP16、BF16、FP8、INT8…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q7.html"><span class="iv-rel-txt">估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q8.html"><span class="iv-rel-txt">什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q9.html"><span class="iv-rel-txt">做一下 roofline 计算：一张 H100 在 batch si…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
+<a href="../q/t1q5.html" rel="prev"><span>← 上一题</span>在推理服务中比较 FP16、BF16、FP8、INT8…</a>
+<a class="iv-pager-up" href="../topics/t1.html"><span>↑ 返回主题</span>推理服务与 GPU 性能</a>
+<a href="../q/t1q7.html" rel="next"><span>下一题 →</span>估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存…</a>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t1.html">推理服务与 GPU 性能</a>
+      <span class="iv-rail-step">7 / 15</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:47%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t1q6">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">追问（3）</a></li><li><a href="#pitfalls">常见误区（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t1q5.html" rel="prev" title="在推理服务中比较 FP16、BF16、FP8、INT8、INT4 与 FP4。每往下降一档会坏在哪里?">← 上一题</a><a href="../q/t1q7.html" rel="next" title="估算服务一个 70B 模型所需的 GPU 显存:权重、KV 缓存、激活值、碎片。">下一题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -101,7 +126,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>

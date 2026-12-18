@@ -8,9 +8,9 @@
 <meta name="description" content="比較 LoRA、prefix tuning、prompt tuning 與全量微調。分別何時選用？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "比較 LoRA、prefix tuning、prompt tuning 與全量微調。分別何時選用？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "比較 LoRA、prefix tuning、prompt tuning 與全量微調。分別何時選用？", "acceptedAnswer": {"@type": "Answer", "text": "全量微調改所有引數，效果上限最高、視訊記憶體最貴；LoRA 加低秩旁路，價效比最高、可多介面卡切換；prefix tuning 在每層前加可訓練字首向量，引數極少但佔上下文、效果不穩；prompt tuning 只學輸入端的軟提示，最省但能力最弱。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t4)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t4)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t4.html">微調後訓練與對齊</a></li>
-<li aria-current="page">本題</li></ol></nav>
+<li aria-current="page">第 6 / 12 題</li></ol></nav>
 <h1 class="q-title q-long">比較 LoRA、prefix tuning、prompt tuning 與全量微調。分別何時選用？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答題要點</span>
-<span class="iv-min">出現於 2 家公司</span>
-<span class="iv-min">2 條原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微調後訓練與對齊</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t4.html">微調後訓練與對齊</a>
+  <span class="iv-min">出現於 2 家公司</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">2 條原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>全量微調改所有引數，效果上限最高、視訊記憶體最貴；LoRA 加低秩旁路，價效比最高、可多介面卡切換；prefix tuning 在每層前加可訓練字首向量，引數極少但佔上下文、效果不穩；prompt tuning 只學輸入端的軟提示，最省但能力最弱。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>全量微調改所有引數，效果上限最高、視訊記憶體最貴；LoRA 加低秩旁路，價效比最高、可多介面卡切換；prefix tuning 在每層前加可訓練字首向量，引數極少但佔上下文、效果不穩；prompt tuning 只學輸入端的軟提示，最省但能力最弱。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t4q5" aria-label="互動演示：比較 LoRA、prefix tuning、prompt tuning 與全量微調。分別何時選用?">
 
-<p class="qviz-kicker">Interactive figure · 互動演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t4q5" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
@@ -61,34 +65,55 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>四類方法的注入位置</h3><p>全量微調直接更新全部 W，沒有旁路，容量最大、成本也最高；LoRA 在權重旁加低秩增量；prefix tuning 在每層注意力的 K/V 前拼可訓練向量；prompt tuning 只在輸入嵌入前學一段軟提示。adapter 是另一類做法：在每個注意力/FFN 子層後插瓶頸前饋模組。位置決定影響力：越靠內部，改動能力越強。引數再少，只要注入位置靠外，也只能改條件分佈而不改表示。</p><h3>引數量與效果</h3><p>同等引數預算下 LoRA 通常最好，因為它直接改表示變換；prefix 與 prompt tuning 引數更少，但對初始化敏感、收斂慢，生成任務常明顯落後。引數量不是唯一變數，注入位置的資訊頻寬更關鍵。分類任務對這類方法更寬容，因為標籤空間小。如果評估只看一個任務，LoRA 的優勢會被高估，多工下差距更明顯。</p><h3>推理代價</h3><p>LoRA 可合併、零延遲；prefix 會佔 KV cache，且訓練與推理的字首長度必須一致；prompt tuning 需要推理框架支援軟提示，否則要退化成硬 prompt。部署側支援程度常比效果差異更影響選型。多租戶路由框架對 LoRA 的支援最成熟。選型時先確認推理棧支援哪種，再回頭比較效果，順序反了會白做。</p><h3>多工與路由</h3><p>多租戶場景用共享基座加每任務一個 LoRA，按請求路由，切換成本只是一次權重載入；但同一 batch 混多個 LoRA 會降低 kernel 效率。prefix 與 adapter 更難批處理，適合單租戶獨立部署。租戶上千後，介面卡儲存與冷啟動也會變成問題。介面卡數量上升後，註冊、版本與權限管理本身就成了一個系統。</p><h3>選型判斷</h3><p>資料少於一萬條、單任務、要快速迭代，用 LoRA r=8–16；要極致效果且有多卡，上全量；只做風格或分類，prompt 與 prefix 夠用。別為了省引數選一個連訓練都收斂不了的方法，調參成本往往比省下的視訊記憶體更貴。選型前先量清訓練資料量與視訊記憶體上限，這兩個約束基本就決定了答案。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>四類方法的注入位置</h3><p>全量微調直接更新全部 W，沒有旁路，容量最大、成本也最高；LoRA 在權重旁加低秩增量；prefix tuning 在每層注意力的 K/V 前拼可訓練向量；prompt tuning 只在輸入嵌入前學一段軟提示。adapter 是另一類做法：在每個注意力/FFN 子層後插瓶頸前饋模組。位置決定影響力：越靠內部，改動能力越強。引數再少，只要注入位置靠外，也只能改條件分佈而不改表示。</p><h3>引數量與效果</h3><p>同等引數預算下 LoRA 通常最好，因為它直接改表示變換；prefix 與 prompt tuning 引數更少，但對初始化敏感、收斂慢，生成任務常明顯落後。引數量不是唯一變數，注入位置的資訊頻寬更關鍵。分類任務對這類方法更寬容，因為標籤空間小。如果評估只看一個任務，LoRA 的優勢會被高估，多工下差距更明顯。</p><h3>推理代價</h3><p>LoRA 可合併、零延遲；prefix 會佔 KV cache，且訓練與推理的字首長度必須一致；prompt tuning 需要推理框架支援軟提示，否則要退化成硬 prompt。部署側支援程度常比效果差異更影響選型。多租戶路由框架對 LoRA 的支援最成熟。選型時先確認推理棧支援哪種，再回頭比較效果，順序反了會白做。</p><h3>多工與路由</h3><p>多租戶場景用共享基座加每任務一個 LoRA，按請求路由，切換成本只是一次權重載入；但同一 batch 混多個 LoRA 會降低 kernel 效率。prefix 與 adapter 更難批處理，適合單租戶獨立部署。租戶上千後，介面卡儲存與冷啟動也會變成問題。介面卡數量上升後，註冊、版本與權限管理本身就成了一個系統。</p><h3>選型判斷</h3><p>資料少於一萬條、單任務、要快速迭代，用 LoRA r=8–16；要極致效果且有多卡，上全量；只做風格或分類，prompt 與 prefix 夠用。別為了省引數選一個連訓練都收斂不了的方法，調參成本往往比省下的視訊記憶體更貴。選型前先量清訓練資料量與視訊記憶體上限，這兩個約束基本就決定了答案。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>資料量 &lt;1 萬條、單任務：LoRA r=8–16 足夠；要極致效果且有多卡：全量。</li><li>多租戶/多工：每個任務一個 LoRA，基座共享，切換成本低。</li><li>Prefix/prompt tuning 適合分類、風格控制等輕量任務，生成品質通常不如 LoRA。</li><li>選擇還要看推理：LoRA 可合併，prefix 會佔 KV/上下文，prompt tuning 需要模型支援軟提示。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 prefix tuning 效果常不如 LoRA？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">字首只透過注意力的 K/V 施加影響，容量受限且要佔上下文位置；訓練時字首長度固定，推理換長度就失配，穩定性天然差一截。</p></div></details></li><li><p class="iv-follow-q"><strong>多個 LoRA 能同時載入嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">可以，框架支援按請求選介面卡或加權合併多個；但同一 batch 內混用會打斷融合 kernel、吞吐下降，高併發下常按租戶分組批處理。</p></div></details></li><li><p class="iv-follow-q"><strong>全量微調和 LoRA 差距有多大？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在指令微調規模的資料上差距很小，LoRA 用大 r 加全層注入常能追平；差距明顯的是需要注入新知識或改 tokenizer 的場景，那裡低秩容量不夠。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 prefix tuning 效果常不如 LoRA？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">字首只透過注意力的 K/V 施加影響，容量受限且要佔上下文位置；訓練時字首長度固定，推理換長度就失配，穩定性天然差一截。</p></div></details></li><li><p class="iv-follow-q"><strong>多個 LoRA 能同時載入嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">可以，框架支援按請求選介面卡或加權合併多個；但同一 batch 內混用會打斷融合 kernel、吞吐下降，高併發下常按租戶分組批處理。</p></div></details></li><li><p class="iv-follow-q"><strong>全量微調和 LoRA 差距有多大？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">在指令微調規模的資料上差距很小，LoRA 用大 r 加全層注入常能追平；差距明顯的是需要注入新知識或改 tokenizer 的場景，那裡低秩容量不夠。</p></div></details></li></ol></section>
 
-<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 prompt tuning 引數最少就價效比最高，實際它在生成任務上常明顯落後於 LoRA。</p></li><li><p class="iv-wrong-a">把 prefix tuning 和 prompt tuning 當成同一種方法，只是叫法不同。</p></li></ul></div></details></section>
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為 prompt tuning 引數最少就價效比最高，實際它在生成任務上常明顯落後於 LoRA。</p></li><li><p class="iv-wrong-a">把 prefix tuning 和 prompt tuning 當成同一種方法，只是叫法不同。</p></li></ul></div></details></section>
 
-<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t4.html">微調後訓練與對齊</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/apple.html">Apple</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/sarvam.html">Sarvam AI</a><a class="iv-tag" href="../companies/apple.html">Apple</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-does-fine-tuning-work" target="_blank" rel="noopener">微調是如何工作的？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/how-does-prefix-tuning-work" target="_blank" rel="noopener">Prefix Tuning 是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
-<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+<p class="iv-ref-note">連結指向公開來源，非本站內容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t4.html">微調後訓練與對齊</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
 
-<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t4q2.html">解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。</a></li><li><a href="../q/t4q3.html">從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？</a></li><li><a href="../q/t4q4.html">QLoRA 是如何實現視訊記憶體降低的？它的量化權衡是什麼？</a></li><li><a href="../q/t4q6.html">什麼是災難性遺忘？微調時如何緩解？</a></li><li><a href="../q/t4q7.html">提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。</a></li><li><a href="../q/t4q8.html">做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU…</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">複製本頁連結</button>
-</article>
-<nav class="iv-pager" aria-label="同主題翻頁">
-<a href="../q/t4q4.html" rel="prev"><span>上一題</span>QLoRA 是如何實現視訊記憶體降低的？它的量化權衡是什麼？</a>
-<a class="iv-pager-up" href="../topics/t4.html"><span>主題</span>微調後訓練與對齊</a>
-<a href="../q/t4q6.html" rel="next"><span>下一題</span>什麼是災難性遺忘？微調時如何緩解？</a>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t4q2.html"><span class="iv-rel-txt">解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q3.html"><span class="iv-rel-txt">從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q4.html"><span class="iv-rel-txt">QLoRA 是如何實現視訊記憶體降低的？它的量化權衡是什麼？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q6.html"><span class="iv-rel-txt">什麼是災難性遺忘？微調時如何緩解？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q7.html"><span class="iv-rel-txt">提示、RAG 還是微調：請給出你的決策框架，並附上成本與延遲。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q8.html"><span class="iv-rel-txt">做一下用 Adam 以 bf16 全量微調一個 7B 模型的 GPU…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t4q4.html" rel="prev"><span>← 上一題</span>QLoRA 是如何實現視訊記憶體降低的？它的量化權衡是什麼？</a>
+<a class="iv-pager-up" href="../topics/t4.html"><span>↑ 返回主題</span>微調後訓練與對齊</a>
+<a href="../q/t4q6.html" rel="next"><span>下一題 →</span>什麼是災難性遺忘？微調時如何緩解？</a>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t4.html">微調後訓練與對齊</a>
+      <span class="iv-rail-step">6 / 12</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:50%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t4q5">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t4q4.html" rel="prev" title="QLoRA 是如何實現視訊記憶體降低的?它的量化權衡是什麼?">← 上一題</a><a href="../q/t4q6.html" rel="next" title="什麼是災難性遺忘?微調時如何緩解?">下一題 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="頁尾">
 <a href="../index.html">目錄</a>
@@ -102,7 +127,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>

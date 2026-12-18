@@ -8,9 +8,9 @@
 <meta name="description" content="设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系统设计", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。", "acceptedAnswer": {"@type": "Answer", "text": "分层：文档接入（解析/分块/ACL 同步）→ 索引（向量 + 关键词 + 元数据）→ 检索（pre-filter + hybrid + rerank）→ 生成（引用 + 拒答）→ 服务（缓存、限流、trace）。每用户权限在检索前用 metadata filter 强制，10M 文档按租户/密级分片，索引增量更新。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t8)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t8)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t8.html">AI 系统设计</a></li>
-<li aria-current="page">本题</li></ol></nav>
+<li aria-current="page">第 1 / 10 题</li></ol></nav>
 <h1 class="q-title">设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">出现于 7 家公司</span>
-<span class="iv-min">0 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t8.html">AI 系统设计</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t8.html">AI 系统设计</a>
+  <span class="iv-min">出现于 7 家公司</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">0 条原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">复制链接</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>分层：文档接入（解析/分块/ACL 同步）→ 索引（向量 + 关键词 + 元数据）→ 检索（pre-filter + hybrid + rerank）→ 生成（引用 + 拒答）→ 服务（缓存、限流、trace）。每用户权限在检索前用 metadata filter 强制，10M 文档按租户/密级分片，索引增量更新。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">先口述一遍，再展开深挖</span></summary><div class="iv-answer-body"><p>分层：文档接入（解析/分块/ACL 同步）→ 索引（向量 + 关键词 + 元数据）→ 检索（pre-filter + hybrid + rerank）→ 生成（引用 + 拒答）→ 服务（缓存、限流、trace）。每用户权限在检索前用 metadata filter 强制，10M 文档按租户/密级分片，索引增量更新。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t8q0" aria-label="交互演示：设计一个面向 1000 万文档、带每用户权限的企业级 RAG 助手。">
 
-<p class="qviz-kicker">Interactive figure · 交互演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t8q0" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
@@ -61,32 +65,52 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先框定约束</h3><p>1000 万文档、逐用户权限、企业级，三个条件同时成立才难：检索不能越权、答案必须可引用、索引要跟得上源系统。先问清文档类型与更新频率、租户数量、单租户最大文档量、p95 延迟与并发，它们决定分片粒度和缓存策略；答不上来说明需求还没到能设计的程度。</p><h3>接入与 ACL 建模</h3><p>连接器拉文档时同步拉权限：文档继承目录 ACL，再叠加个人例外，落成 tenant_id、group_ids、classification、updated_at 四个可过滤字段。解析按结构分块，表格与代码不切断。全量建库后走 CDC 增量，按内容哈希去重；删除必须软删并传播到向量库、答案缓存与引用快照，否则用户还能看到已撤权的旧答案。</p><h3>索引与分片</h3><p>按租户或密级分索引，而不是一个全局索引靠 filter 兜底：HNSW 这类图索引在过滤率高时连通性变差，召回会掉，分片后每次查询只在自己分片里搜。向量与关键词分开建，元数据字段建倒排供 hard filter。嵌入只重算内容变化的块，冷租户放对象存储按需加载，不为长尾付常驻内存。按每篇 5 页、每页 500 token、每块 500 token 估，10M 文档约 50M 块；1200 维 fp32 向量约 4.8 KB/块，原始向量约 240 GB，加 HNSW 图约两成、两副本约 600 GB，这决定分片与冷热分层。</p><h3>检索与重排</h3><p>查询先改写（同义、实体、时间范围），再 hybrid 召回 BM25 与向量各取几十条，在召回阶段用 ACL pre-filter 剪掉无权文档，最后 cross-encoder 重排取 top 8。过滤太激进会误杀、太松又浪费算力；ACL 过滤要与召回在同一次查询里下推（filter-aware ANN / 分区索引），不要先宽召回再事后过滤，后者会漏候选并把无权内容带进重排。片段带来源、页码、更新时间，供生成层引用。</p><h3>生成与验收</h3><p>prompt 里给片段编号，要求逐句引用，证据不足时明确说未找到并给下一步，而不是自由发挥。服务层做答案缓存、前缀缓存、每租户限流与全链路 trace。验收分三层：检索看 recall@k 与 ACL 违规率（应为 0），生成看引用准确率与忠实度，系统看 p95、缓存命中与删除传播时延，并常备一组应当拒答的负样本。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展开完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>先框定约束</h3><p>1000 万文档、逐用户权限、企业级，三个条件同时成立才难：检索不能越权、答案必须可引用、索引要跟得上源系统。先问清文档类型与更新频率、租户数量、单租户最大文档量、p95 延迟与并发，它们决定分片粒度和缓存策略；答不上来说明需求还没到能设计的程度。</p><h3>接入与 ACL 建模</h3><p>连接器拉文档时同步拉权限：文档继承目录 ACL，再叠加个人例外，落成 tenant_id、group_ids、classification、updated_at 四个可过滤字段。解析按结构分块，表格与代码不切断。全量建库后走 CDC 增量，按内容哈希去重；删除必须软删并传播到向量库、答案缓存与引用快照，否则用户还能看到已撤权的旧答案。</p><h3>索引与分片</h3><p>按租户或密级分索引，而不是一个全局索引靠 filter 兜底：HNSW 这类图索引在过滤率高时连通性变差，召回会掉，分片后每次查询只在自己分片里搜。向量与关键词分开建，元数据字段建倒排供 hard filter。嵌入只重算内容变化的块，冷租户放对象存储按需加载，不为长尾付常驻内存。按每篇 5 页、每页 500 token、每块 500 token 估，10M 文档约 50M 块；1200 维 fp32 向量约 4.8 KB/块，原始向量约 240 GB，加 HNSW 图约两成、两副本约 600 GB，这决定分片与冷热分层。</p><h3>检索与重排</h3><p>查询先改写（同义、实体、时间范围），再 hybrid 召回 BM25 与向量各取几十条，在召回阶段用 ACL pre-filter 剪掉无权文档，最后 cross-encoder 重排取 top 8。过滤太激进会误杀、太松又浪费算力；ACL 过滤要与召回在同一次查询里下推（filter-aware ANN / 分区索引），不要先宽召回再事后过滤，后者会漏候选并把无权内容带进重排。片段带来源、页码、更新时间，供生成层引用。</p><h3>生成与验收</h3><p>prompt 里给片段编号，要求逐句引用，证据不足时明确说未找到并给下一步，而不是自由发挥。服务层做答案缓存、前缀缓存、每租户限流与全链路 trace。验收分三层：检索看 recall@k 与 ACL 违规率（应为 0），生成看引用准确率与忠实度，系统看 p95、缓存命中与删除传播时延，并常备一组应当拒答的负样本。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展开要点清单<span class="iv-sum-meta">5 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>接入：连接器拉取文档与权限，解析成块，写入 ACL 字段（tenant_id、group_ids、classification），变更走 CDC。</li><li>索引：向量库按 tenant 分区；ACL 用可过滤的字段；为高频过滤字段建倒排。</li><li>检索：query 改写 → hybrid 召回 → ACL filter → rerank → 取 top 8，附带来源与更新时间。</li><li>生成：要求逐句引用，证据不足时明确说“未找到”，并给出可点击的来源。</li><li>非功能：p95 延迟、每租户 QPS、缓存（答案 + 前缀）、审计日志、删除传播。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>ACL 在源系统里变了，索引怎么跟上？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">优先订阅权限变更事件，把 ACL 当独立字段做增量更新；没有事件源就定期全量 diff，查询时再按用户身份校验一次，用双层防线容忍索引滞后。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么不在生成后再过滤无权内容？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">内容一旦进上下文就可能被改写、摘要或跨句泄露，事后过滤只能删可见文本，收不回模型已经看到的信息；权限必须在召回前生效。生成层只做第二道校验，不能当成唯一防线。</p></div></details></li><li><p class="iv-follow-q"><strong>10M 文档怎么控成本？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按租户与热度分层：热数据常驻内存索引，冷数据按需加载；只对变化块重算嵌入；缓存优先给命中率高的租户，其余走更小的重排模型。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>ACL 在源系统里变了，索引怎么跟上？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">优先订阅权限变更事件，把 ACL 当独立字段做增量更新；没有事件源就定期全量 diff，查询时再按用户身份校验一次，用双层防线容忍索引滞后。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么不在生成后再过滤无权内容？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">内容一旦进上下文就可能被改写、摘要或跨句泄露，事后过滤只能删可见文本，收不回模型已经看到的信息；权限必须在召回前生效。生成层只做第二道校验，不能当成唯一防线。</p></div></details></li><li><p class="iv-follow-q"><strong>10M 文档怎么控成本？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按租户与热度分层：热数据常驻内存索引，冷数据按需加载；只对变化块重算嵌入；缓存优先给命中率高的租户，其余走更小的重排模型。</p></div></details></li></ol></section>
 
 
 
-<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t8.html">AI 系统设计</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></section>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">参考与延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里云)</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
+<p class="iv-empty">源仓库未附原文链接，可先用上方要点自查，再顺着主题页补齐相关知识点。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t8.html">AI 系统设计</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里云)</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
-<p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t8q1.html">设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。</a></li><li><a href="../q/t8q2.html">设计一个能执行真实动作、并可升级到人工的客服 agent。</a></li><li><a href="../q/t8q3.html">为大型商品目录设计语义搜索。</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t8q1.html"><span class="iv-rel-txt">设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t8q2.html"><span class="iv-rel-txt">设计一个能执行真实动作、并可升级到人工的客服 agent。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t8q3.html"><span class="iv-rel-txt">为大型商品目录设计语义搜索。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
 <span class="iv-pager-empty" aria-hidden="true"></span>
-<a class="iv-pager-up" href="../topics/t8.html"><span>主题</span>AI 系统设计</a>
-<a href="../q/t8q1.html" rel="next"><span>下一题</span>设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。</a>
+<a class="iv-pager-up" href="../topics/t8.html"><span>↑ 返回主题</span>AI 系统设计</a>
+<a href="../q/t8q1.html" rel="next"><span>下一题 →</span>设计一个代码助手：仓库索引、上下文组装、编辑应用、评估。</a>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t8.html">AI 系统设计</a>
+      <span class="iv-rail-step">1 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:10%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t8q0">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">追问（3）</a></li><li><a href="#references">公司与原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><span class="iv-rail-dis">← 已是首题</span><a href="../q/t8q1.html" rel="next" title="设计一个代码助手:仓库索引、上下文组装、编辑应用、评估。">下一题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -100,7 +124,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>

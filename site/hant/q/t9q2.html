@@ -8,9 +8,9 @@
 <meta name="description" content="實現一個 KV 快取和單步解碼。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現一個 KV 快取和單步解碼。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現一個 KV 快取和單步解碼。", "acceptedAnswer": {"@type": "Answer", "text": "KV 快取就是一個按層儲存的 K/V 張量，decode 時把新 token 的 K/V 追加進去，Q 只有當前 token，注意力對全部歷史 K/V 計算。關鍵是位置索引與快取長度要對齊。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t9)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t9)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t9.html">編碼與資料結構</a></li>
-<li aria-current="page">本題</li></ol></nav>
+<li aria-current="page">第 3 / 12 題</li></ol></nav>
 <h1 class="q-title">實現一個 KV 快取和單步解碼。</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答題要點</span>
-<span class="iv-min">出現於 1 家公司</span>
-<span class="iv-min">1 條原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">編碼與資料結構</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t9.html">編碼與資料結構</a>
+  <span class="iv-min">出現於 1 家公司</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">1 條原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>KV 快取就是一個按層儲存的 K/V 張量，decode 時把新 token 的 K/V 追加進去，Q 只有當前 token，注意力對全部歷史 K/V 計算。關鍵是位置索引與快取長度要對齊。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>KV 快取就是一個按層儲存的 K/V 張量，decode 時把新 token 的 K/V 追加進去，Q 只有當前 token，注意力對全部歷史 K/V 計算。關鍵是位置索引與快取長度要對齊。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t9q2" aria-label="互動演示：實現一個 KV 快取和單步解碼。">
 
-<p class="qviz-kicker">Interactive figure · 互動演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t9q2" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
@@ -61,8 +65,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>快取佈局</h3><p>每層存 K 與 V 兩份張量，形狀 <code>[B, H_kv, L_max, dh]</code>，另用一個 length 指標記錄已寫入位置，而不是靠張量 shape 推斷。prefill 一次寫入 T 個位置並算完整段 logits，decode 每次寫第 length 位、只取最後一位的 logits 取樣。</p><h3>單步解碼</h3><p>decode 輸入只有新 token，<code>x[:, -1:]</code>，Q 長度為 1，注意力對快取裡的全部歷史 K/V 計算，causal mask 退化成全部可見。位置編碼必須用絕對位置 length，不能從 0 重新開始，否則 RoPE 會把新 token 當成句首，輸出立刻跑偏。</p><h3>為什麼必須快取</h3><p>不快取的話每生成一個 token 都要重算整段字首的 K/V，單步複雜度從 O(T) 變成 O(T²)，整段生成到 O(T³)。快取複用歷史 K/V，代價是視訊記憶體：<code>2 · L · H_kv · dh · B · 層數</code> 個元素，長上下文時比模型權重還大。</p><h3>批處理與分頁</h3><p>一個 batch 內序列長度不同：要麼 padding 加 attention mask，要麼用 PagedAttention 把快取切成固定 block 按需分配。變長批次要顯式傳每個序列的位置索引，別讓 kernel 自己從 shape 猜，這是最常見的 off-by-one 來源。</p><h3>邊界情況</h3><p>beam search 要按 beam 複製快取；批次生成結束要釋放 block，否則視訊記憶體碎片化，長跑之後吞吐會莫名下降。快取可量化到 fp8 或 int8 省頻寬：K 對量化更敏感（誤差進入 attention logit 會被放大），V 相對耐受；生產上常見 K/V 都 FP8 加校準 scale，或 K8/V4，優先保 K 精度。同一 system prompt 可用字首快取共享，需要引用計數管理共享塊。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單 + 公式</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>快取佈局</h3><p>每層存 K 與 V 兩份張量，形狀 <code>[B, H_kv, L_max, dh]</code>，另用一個 length 指標記錄已寫入位置，而不是靠張量 shape 推斷。prefill 一次寫入 T 個位置並算完整段 logits，decode 每次寫第 length 位、只取最後一位的 logits 取樣。</p><h3>單步解碼</h3><p>decode 輸入只有新 token，<code>x[:, -1:]</code>，Q 長度為 1，注意力對快取裡的全部歷史 K/V 計算，causal mask 退化成全部可見。位置編碼必須用絕對位置 length，不能從 0 重新開始，否則 RoPE 會把新 token 當成句首，輸出立刻跑偏。</p><h3>為什麼必須快取</h3><p>不快取的話每生成一個 token 都要重算整段字首的 K/V，單步複雜度從 O(T) 變成 O(T²)，整段生成到 O(T³)。快取複用歷史 K/V，代價是視訊記憶體：<code>2 · L · H_kv · dh · B · 層數</code> 個元素，長上下文時比模型權重還大。</p><h3>批處理與分頁</h3><p>一個 batch 內序列長度不同：要麼 padding 加 attention mask，要麼用 PagedAttention 把快取切成固定 block 按需分配。變長批次要顯式傳每個序列的位置索引，別讓 kernel 自己從 shape 猜，這是最常見的 off-by-one 來源。</p><h3>邊界情況</h3><p>beam search 要按 beam 複製快取；批次生成結束要釋放 block，否則視訊記憶體碎片化，長跑之後吞吐會莫名下降。快取可量化到 fp8 或 int8 省頻寬：K 對量化更敏感（誤差進入 attention logit 會被放大），V 相對耐受；生產上常見 K/V 都 FP8 加校準 scale，或 K8/V4，優先保 K 精度。同一 system prompt 可用字首快取共享，需要引用計數管理共享塊。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單 + 公式<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>prefill：一次寫入 T 個位置的 K/V；decode：寫入第 T 個位置並只取最後一位輸出。</li><li>快取形狀 [B, H_kv, max_len, dh]，用 length 指標記錄有效長度。</li><li>取樣後把新 token 再喂回去，形成自迴歸迴圈。</li><li>真實實現要處理 block 分配（PagedAttention）、批次內不同長度與搶佔。</li></ul><pre><code>for step in range(max_new):
     logits = model(x[:, -1:], kv_cache, pos=cur_len)
     nxt = sample(logits[:, -1])
@@ -70,29 +74,50 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
     cur_len += 1</code></pre></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼只快取 K/V 不快取 Q？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">Q 只用於當前 token 查詢，用完即棄；K/V 會被之後每個 token 反覆讀取，快取它們才真正省掉重複計算。字首越長，快取帶來的節省越明顯。</p></div></details></li><li><p class="iv-follow-q"><strong>batch 內長度不同怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">padding 加 attention mask 最直觀但浪費；PagedAttention 按 block 分配並維護每序列的邏輯塊表，碎片很少。</p></div></details></li><li><p class="iv-follow-q"><strong>快取量化有什麼風險？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">K/V 量化誤差會隨每個 decode 步累積，長生成更明顯；通常只量化 V 或用 per-channel scale，並單獨做品質回歸。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼只快取 K/V 不快取 Q？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">Q 只用於當前 token 查詢，用完即棄；K/V 會被之後每個 token 反覆讀取，快取它們才真正省掉重複計算。字首越長，快取帶來的節省越明顯。</p></div></details></li><li><p class="iv-follow-q"><strong>batch 內長度不同怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">padding 加 attention mask 最直觀但浪費；PagedAttention 按 block 分配並維護每序列的邏輯塊表，碎片很少。</p></div></details></li><li><p class="iv-follow-q"><strong>快取量化有什麼風險？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">K/V 量化誤差會隨每個 decode 步累積，長生成更明顯；通常只量化 V 或用 per-channel scale，並單獨做品質回歸。</p></div></details></li></ol></section>
 
-<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 KV 快取理解成快取每層的 hidden state，實際只存 attention 的 K 與 V 投影。</p></li><li><p class="iv-wrong-a">從快取張量的 shape 推斷當前長度，padding 或預分配會把長度算錯，位置編碼隨之錯位。</p></li></ul></div></details></section>
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 KV 快取理解成快取每層的 hidden state，實際只存 attention 的 K 與 V 投影。</p></li><li><p class="iv-wrong-a">從快取張量的 shape 推斷當前長度，padding 或預分配會把長度算錯，位置編碼隨之錯位。</p></li></ul></div></details></section>
 
-<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t9.html">編碼與資料結構</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什麼是 LLM 中的 KV Cache？</a><span class="iv-src">Outcome School</span></li></ul>
-<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+<p class="iv-ref-note">連結指向公開來源，非本站內容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t9.html">編碼與資料結構</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
 
-<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t9q0.html">用 NumPy 或 PyTorch 從零實現帶因果掩碼的縮放點積注意…</a></li><li><a href="../q/t9q1.html">實現多頭注意力，然後把它改造成分組查詢注意力。</a></li><li><a href="../q/t9q3.html">從零實現 BPE 的訓練與編碼。</a></li><li><a href="../q/t9q4.html">在 logits 向量上實現 top-k、top-p 與溫度取樣。</a></li><li><a href="../q/t9q5.html">實現 O(1) get/put 的 LRU 快取，然後加上 TTL。</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">複製本頁連結</button>
-</article>
-<nav class="iv-pager" aria-label="同主題翻頁">
-<a href="../q/t9q1.html" rel="prev"><span>上一題</span>實現多頭注意力，然後把它改造成分組查詢注意力。</a>
-<a class="iv-pager-up" href="../topics/t9.html"><span>主題</span>編碼與資料結構</a>
-<a href="../q/t9q3.html" rel="next"><span>下一題</span>從零實現 BPE 的訓練與編碼。</a>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t9q0.html"><span class="iv-rel-txt">用 NumPy 或 PyTorch 從零實現帶因果掩碼的縮放點積注意…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t9q1.html"><span class="iv-rel-txt">實現多頭注意力，然後把它改造成分組查詢注意力。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t9q3.html"><span class="iv-rel-txt">從零實現 BPE 的訓練與編碼。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t9q4.html"><span class="iv-rel-txt">在 logits 向量上實現 top-k、top-p 與溫度取樣。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t9q5.html"><span class="iv-rel-txt">實現 O(1) get/put 的 LRU 快取，然後加上 TTL。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t9q1.html" rel="prev"><span>← 上一題</span>實現多頭注意力，然後把它改造成分組查詢注意力。</a>
+<a class="iv-pager-up" href="../topics/t9.html"><span>↑ 返回主題</span>編碼與資料結構</a>
+<a href="../q/t9q3.html" rel="next"><span>下一題 →</span>從零實現 BPE 的訓練與編碼。</a>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t9.html">編碼與資料結構</a>
+      <span class="iv-rail-step">3 / 12</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:25%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t9q2">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單 + 公式</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t9q1.html" rel="prev" title="實現多頭注意力,然後把它改造成分組查詢注意力。">← 上一題</a><a href="../q/t9q3.html" rel="next" title="從零實現 BPE 的訓練與編碼。">下一題 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="頁尾">
 <a href="../index.html">目錄</a>
@@ -106,7 +131,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>

@@ -82,13 +82,22 @@
   apply();
 
   /* ---- expand / collapse all answers ---- */
-  var openBtn = document.getElementById("expandAll");
-  var closeBtn = document.getElementById("collapseAll");
   var answers = function () {
     return Array.prototype.slice.call(document.querySelectorAll("details.iv-answer, details.q-answer"));
   };
-  if (openBtn) openBtn.onclick = function () { answers().forEach(function (d) { d.open = true; }); };
-  if (closeBtn) closeBtn.onclick = function () { answers().forEach(function (d) { d.open = false; }); };
+  function bindAll(sel, fn) {
+    Array.prototype.slice.call(document.querySelectorAll(sel)).forEach(function (el) {
+      el.addEventListener("click", function () { fn(el); });
+    });
+  }
+  bindAll('#expandAll, [data-action="expand-all"]', function () {
+    answers().forEach(function (d) { d.open = true; });
+  });
+  bindAll('#collapseAll, [data-action="collapse-all"]', function () {
+    answers().forEach(function (d) {
+      if (!d.classList.contains("iv-answer-lead")) d.open = false;
+    });
+  });
 
   /* ---- print: 展开所有答案，打印后恢复 ---- */
   var openedForPrint = [];
@@ -102,19 +111,57 @@
   });
 
   /* ---- copy page link ---- */
-  var copyBtn = document.getElementById("copyLink");
-  if (copyBtn) {
-    copyBtn.onclick = function () {
-      var url = window.location.href;
-      function done() {
-        copyBtn.textContent = "已复制链接";
-        setTimeout(function () { copyBtn.textContent = "复制本页链接"; }, 1600);
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(done, function () { window.prompt("复制链接", url); });
-      } else {
-        window.prompt("复制链接", url);
-      }
-    };
+  bindAll('#copyLink, [data-action="copy-link"]', function (btn) {
+    var url = window.location.href;
+    var orig = btn.textContent;
+    function done() {
+      btn.textContent = "已复制链接";
+      setTimeout(function () { btn.textContent = orig; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { window.prompt("复制链接", url); });
+    } else {
+      window.prompt("复制链接", url);
+    }
+  });
+
+  /* ---- question page TOC: auto-expand target details & scroll-spy ---- */
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".iv-rail-toc a[href^='#']"));
+  if (tocLinks.length) {
+    var tocPairs = tocLinks.map(function (a) {
+      var id = a.getAttribute("href").slice(1);
+      var target = document.getElementById(id);
+      a.addEventListener("click", function () {
+        if (!target) return;
+        if (target.tagName === "DETAILS") {
+          target.open = true;
+        } else {
+          var inner = target.querySelector("details[data-toc-target]");
+          if (inner) inner.open = true;
+        }
+      });
+      return { link: a, target: target };
+    }).filter(function (p) { return p.target; });
+
+    function setActive(id) {
+      tocPairs.forEach(function (p) {
+        p.link.classList.toggle("is-active", p.target.id === id);
+      });
+    }
+    if (tocPairs.length) setActive(tocPairs[0].target.id);
+
+    if ("IntersectionObserver" in window && tocPairs.length) {
+      var visible = {};
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { visible[en.target.id] = en.isIntersecting; });
+        for (var i = 0; i < tocPairs.length; i++) {
+          if (visible[tocPairs[i].target.id]) {
+            setActive(tocPairs[i].target.id);
+            return;
+          }
+        }
+      }, { rootMargin: "-18% 0px -65% 0px", threshold: 0 });
+      tocPairs.forEach(function (p) { obs.observe(p.target); });
+    }
   }
 })();

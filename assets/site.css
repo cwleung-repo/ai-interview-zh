@@ -1794,3 +1794,698 @@ main h2.iv-label { font-size: 1.1875rem; font-weight: 700; }
 @media (max-width: 640px) {
   .q-tags .iv-tag, .iv-meta .iv-tag, a.iv-tag { min-height: 44px; display: inline-flex; align-items: center; }
 }
+
+/* ==========================================================================
+   Question Page Editorial UI/UX Layout (scoped strictly to .iv-q-page)
+   Preserves 760px desktop / 358px mobile .qviz-stage contract across 119 qids
+   ========================================================================== */
+.iv-q-page {
+  --q-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans TC", sans-serif;
+}
+
+.iv-q-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 760px) 224px;
+  gap: 44px;
+  align-items: start;
+  max-width: 1028px;
+  margin: 0 auto;
+}
+
+.iv-q-layout > .iv-article.iv-question {
+  width: 100%;
+  max-width: 760px;
+  margin: 0;
+  min-width: 0;
+}
+
+/* ---- Question Header: crisp editorial serif instead of blocky pixel display ---- */
+.iv-question .iv-q-head {
+  border-left: 4px solid var(--group, var(--blueprint));
+  padding: 2px 0 6px 20px;
+  margin-bottom: 28px;
+}
+
+.iv-question .iv-crumbs ol {
+  font-family: var(--q-sans);
+  font-size: .8125rem;
+  line-height: 1.4;
+  gap: 6px;
+  margin: 0 0 12px;
+  align-items: center;
+}
+
+.iv-question .iv-crumbs a {
+  color: var(--ink-mute);
+  transition: color var(--motion-feedback) var(--ease-out);
+}
+.iv-question .iv-crumbs a:hover { color: var(--blueprint); }
+
+.iv-question .iv-q-head h1,
+.iv-question .iv-q-head h1.q-long {
+  font-family: var(--font-body);
+  font-size: clamp(1.625rem, 2.2vw, 2.0625rem);
+  line-height: 1.32;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+
+.iv-q-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  font-family: var(--q-sans);
+  font-size: .8125rem;
+  line-height: 1.4;
+  color: var(--ink-mute);
+}
+
+.iv-q-topic-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--group, var(--blueprint)) 38%, transparent);
+  background: color-mix(in srgb, var(--group, var(--blueprint)) 10%, transparent);
+  color: var(--group, var(--blueprint));
+  font-weight: 600;
+  font-size: .78rem;
+  text-decoration: none;
+  transition: background-color var(--motion-feedback) var(--ease-out);
+}
+.iv-q-topic-pill:hover {
+  background: color-mix(in srgb, var(--group, var(--blueprint)) 18%, transparent);
+  color: var(--group, var(--blueprint));
+}
+
+.iv-meta-dot { color: var(--rule-strong); }
+
+.iv-q-mobile-bar {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.iv-mini-btn {
+  appearance: none;
+  font-family: var(--q-sans);
+  font-size: .8rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 8px 12px;
+  min-height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--rule-soft);
+  background: var(--bg-surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: border-color var(--motion-feedback) var(--ease-out), color var(--motion-feedback) var(--ease-out), background-color var(--motion-feedback) var(--ease-out);
+}
+.iv-mini-btn:hover { border-color: var(--blueprint); color: var(--blueprint); background: var(--bg); }
+
+/* ---- Short Answer Editorial Lead Callout ---- */
+.iv-question .iv-answer {
+  border: 1px solid var(--rule-soft);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  margin: 0 0 14px;
+  overflow: hidden;
+  transition: border-color var(--motion-feedback) var(--ease-out), background-color var(--motion-feedback) var(--ease-out);
+}
+
+.iv-question .iv-answer:hover { border-color: var(--rule-strong); }
+.iv-question .iv-answer[open] { background: var(--bg); border-color: var(--rule-strong); }
+
+.iv-question .iv-answer > summary {
+  font-family: var(--q-sans);
+  font-size: .9rem;
+  font-weight: 600;
+  padding: 13px 18px;
+  gap: 10px;
+  color: var(--ink);
+  transition: background-color var(--motion-feedback) var(--ease-out), color var(--motion-feedback) var(--ease-out);
+}
+.iv-question .iv-answer[open] > summary {
+  background: color-mix(in srgb, var(--bg-surface) 75%, transparent);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.iv-question .iv-answer > summary::before {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--rule-strong);
+  font-family: var(--font-mono);
+  font-size: .85rem;
+  color: var(--ink-soft);
+}
+.iv-question .iv-answer[open] > summary::before {
+  background: var(--blueprint);
+  border-color: var(--blueprint);
+  color: #fff;
+}
+
+.iv-sum-meta,
+.iv-sum-hint {
+  margin-left: auto;
+  font-size: .78rem;
+  font-weight: 400;
+  color: var(--ink-mute);
+}
+
+.iv-question .iv-answer-lead {
+  border-left: 3.5px solid var(--blueprint);
+  background: color-mix(in srgb, var(--blueprint) 4%, var(--bg));
+  border-color: color-mix(in srgb, var(--blueprint) 28%, var(--rule-soft));
+  margin-bottom: 8px;
+}
+.iv-question .iv-answer-lead[open] {
+  background: color-mix(in srgb, var(--blueprint) 3.5%, var(--bg));
+  border-color: color-mix(in srgb, var(--blueprint) 32%, var(--rule-soft));
+}
+.iv-question .iv-answer-lead > summary {
+  background: transparent;
+  padding: 11px 18px;
+}
+.iv-question .iv-answer-lead[open] > summary {
+  background: transparent;
+  border-bottom: 1px dashed var(--rule-soft);
+}
+.iv-lead-tag {
+  font-family: var(--q-sans);
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--blueprint);
+}
+.iv-question .iv-answer-lead .iv-answer-body {
+  padding: 14px 20px 16px;
+  font-size: 1.05rem;
+  line-height: 1.72;
+  color: var(--ink);
+}
+.iv-question .iv-answer-lead .iv-answer-body p:last-child { margin-bottom: 0; }
+
+/* ---- Full Answer Prose: numbered sections & clean reading measure ---- */
+.iv-question .iv-answer-body {
+  padding: 14px 22px 20px;
+  line-height: 1.74;
+}
+
+.iv-question .iv-prose {
+  counter-reset: qsec;
+}
+
+.iv-question .iv-prose h3 {
+  counter-increment: qsec;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--q-sans);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  margin: 1.65em 0 .55em;
+  padding-top: 1em;
+  border-top: 1px dashed var(--rule-soft);
+}
+.iv-question .iv-prose h3:first-child {
+  margin-top: .25em;
+  padding-top: 0;
+  border-top: 0;
+}
+.iv-question .iv-prose h3::before {
+  content: counter(qsec, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--blueprint);
+  background: var(--blueprint-tint);
+  padding: 1px 6px;
+  border-radius: 4px;
+  flex: none;
+}
+
+.iv-question .iv-prose p {
+  color: var(--ink);
+  margin: 0 0 .9em;
+}
+.iv-question .iv-prose p:last-child { margin-bottom: 0; }
+
+.iv-question .iv-prose ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.iv-question .iv-prose ul li {
+  position: relative;
+  padding-left: 18px;
+  margin: 0 0 .65em;
+}
+.iv-question .iv-prose ul li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .68em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blueprint);
+}
+.iv-question .iv-prose ul li:last-child { margin-bottom: 0; }
+
+.iv-question .iv-prose pre {
+  border: 1px solid var(--rule-soft);
+  border-left: 3px solid var(--blueprint);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin: 1em 0 0;
+  font-size: .84rem;
+  line-height: 1.6;
+}
+
+/* ---- Interactive Figure Spacing Rhythm inside Question Page ---- */
+.iv-question .qviz {
+  margin: 1.8rem 0 2rem;
+  padding: 20px 0 4px;
+  border-top: 1px solid var(--rule-soft);
+  border-bottom: 1px solid var(--rule-soft);
+  padding-bottom: 18px;
+}
+
+/* ---- Sections: Follow-ups & Common Pitfalls ---- */
+.iv-q-section {
+  margin: 2.2rem 0 0;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.iv-q-section > h2.iv-label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--q-sans);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+
+.iv-label-count {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  font-weight: 500;
+  color: var(--ink-mute);
+}
+
+.iv-question .iv-follow {
+  counter-reset: fq;
+  display: grid;
+  gap: 12px;
+}
+
+.iv-question .iv-follow li {
+  counter-increment: fq;
+  border: 1px solid var(--rule-soft);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 14px 16px;
+  margin: 0;
+}
+
+.iv-question .iv-follow-q {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 0 0 8px;
+  font-size: .98rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.iv-question .iv-follow-q::before {
+  content: "Q" counter(fq);
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--blueprint);
+  background: var(--blueprint-tint);
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex: none;
+}
+
+.iv-question .iv-answer-small {
+  margin: 6px 0 0;
+  border: 1px dashed var(--rule-soft);
+  border-radius: 6px;
+  background: var(--bg-surface);
+}
+.iv-question .iv-answer-small > summary {
+  padding: 8px 12px;
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.iv-question .iv-answer-small .iv-answer-body {
+  padding: 10px 14px 12px;
+  font-size: .94rem;
+  line-height: 1.68;
+}
+
+.iv-question .iv-answer-wrong {
+  border-left: 3.5px solid var(--wrong);
+}
+.iv-question .iv-wrong li {
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--rule-soft);
+}
+.iv-question .iv-wrong li:last-child { border-bottom: 0; padding-bottom: 0; }
+.iv-question .iv-wrong-a {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--ink);
+  line-height: 1.65;
+}
+.iv-question .iv-wrong-a::before {
+  content: "✕";
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: .82rem;
+  color: var(--wrong);
+  flex: none;
+}
+
+/* ---- Unified Bottom References & Related Questions Grid ---- */
+.iv-q-refs {
+  margin: 2.2rem 0 0;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule-soft);
+}
+.iv-q-refs > h2.iv-label {
+  font-family: var(--q-sans);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+
+.iv-ref-block {
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--rule-soft);
+}
+.iv-ref-block:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.iv-ref-head {
+  font-family: var(--q-sans);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--ink-mute);
+  margin: 0 0 8px;
+}
+.iv-ref-note {
+  margin: 8px 0 0;
+  font-family: var(--q-sans);
+  font-size: .78rem;
+  color: var(--ink-mute);
+}
+.iv-taught-inline p { margin: 0; font-size: .95rem; line-height: 1.65; }
+
+.iv-company-row { gap: 6px; }
+.iv-company-row .iv-tag {
+  border: 1px solid var(--rule-soft);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-family: var(--q-sans);
+  font-size: .8rem;
+  background: var(--bg-surface);
+  transition: border-color var(--motion-feedback) var(--ease-out), color var(--motion-feedback) var(--ease-out);
+}
+.iv-company-row a.iv-tag:hover {
+  border-color: var(--blueprint);
+  color: var(--blueprint);
+  background: var(--bg);
+}
+
+.iv-q-related {
+  margin: 2rem 0 0;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule-soft);
+}
+.iv-q-related h2 {
+  font-family: var(--q-sans);
+  font-size: .88rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: none;
+  color: var(--ink-mute);
+  margin: 0 0 12px;
+}
+.iv-q-related ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.iv-q-related li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--rule-soft);
+  border-radius: 7px;
+  background: var(--bg);
+  font-family: var(--q-sans);
+  font-size: .88rem;
+  line-height: 1.45;
+  color: var(--ink);
+  transition: border-color var(--motion-feedback) var(--ease-out), transform var(--motion-feedback) var(--ease-out), color var(--motion-feedback) var(--ease-out);
+}
+.iv-q-related li a:hover {
+  border-color: var(--blueprint);
+  color: var(--blueprint);
+  transform: translateY(-1px);
+}
+.iv-rel-arr {
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  color: var(--ink-mute);
+  flex: none;
+}
+.iv-q-related li a:hover .iv-rel-arr { color: var(--blueprint); }
+
+/* ---- Sticky Desktop Right Study Rail ---- */
+.iv-q-rail {
+  position: sticky;
+  top: calc(var(--header-offset) + 12px);
+  font-family: var(--q-sans);
+  min-width: 0;
+}
+
+.iv-rail-card {
+  border: 1px solid var(--rule-soft);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 92%, var(--bg-surface));
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+}
+
+.iv-rail-prog-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.iv-rail-topic {
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--group, var(--blueprint));
+  text-decoration: none;
+  line-height: 1.35;
+}
+.iv-rail-topic:hover { text-decoration: underline; }
+.iv-rail-step {
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  color: var(--ink-mute);
+  white-space: nowrap;
+}
+.iv-rail-bar {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--rule-soft);
+  overflow: hidden;
+}
+.iv-rail-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--group, var(--blueprint));
+}
+
+.iv-rail-title {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin: 0 0 6px;
+}
+
+.iv-rail-toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-left: 1px solid var(--rule-soft);
+}
+.iv-rail-toc li a {
+  display: block;
+  padding: 5px 0 5px 12px;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  font-size: .8125rem;
+  line-height: 1.4;
+  color: var(--ink-mute);
+  text-decoration: none;
+  transition: color var(--motion-feedback) var(--ease-out), border-color var(--motion-feedback) var(--ease-out);
+}
+.iv-rail-toc li a:hover { color: var(--ink); border-left-color: var(--rule-strong); }
+.iv-rail-toc li a.is-active {
+  color: var(--blueprint);
+  font-weight: 600;
+  border-left-color: var(--blueprint);
+}
+
+.iv-rail-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule-soft);
+}
+.iv-rail-btn {
+  appearance: none;
+  font-family: var(--q-sans);
+  font-size: .78rem;
+  font-weight: 500;
+  padding: 7px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--rule-soft);
+  background: var(--bg-surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color var(--motion-feedback) var(--ease-out), color var(--motion-feedback) var(--ease-out), background-color var(--motion-feedback) var(--ease-out);
+}
+.iv-rail-btn:hover { border-color: var(--blueprint); color: var(--blueprint); background: var(--bg); }
+.iv-rail-btn-full { grid-column: 1 / -1; }
+
+.iv-rail-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  font-size: .78rem;
+}
+.iv-rail-pager a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-weight: 500;
+}
+.iv-rail-pager a:hover { color: var(--blueprint); }
+.iv-rail-dis { color: var(--ink-mute); opacity: .65; }
+
+/* ---- Tactile Question Pager ---- */
+.iv-q-pager {
+  max-width: 760px;
+  margin: 28px 0 0;
+  border-top: 1px solid var(--rule-soft);
+  padding-top: 20px;
+  gap: 12px;
+}
+.iv-q-pager a {
+  border: 1px solid var(--rule-soft);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 12px 14px;
+  font-family: var(--q-sans);
+  font-size: .88rem;
+  line-height: 1.45;
+  transition: border-color var(--motion-feedback) var(--ease-out), transform var(--motion-feedback) var(--ease-out), color var(--motion-feedback) var(--ease-out);
+}
+.iv-q-pager a:hover {
+  border-color: var(--blueprint);
+  transform: translateY(-1px);
+}
+.iv-q-pager a > span {
+  font-family: var(--q-sans);
+  font-size: .74rem;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+/* ---- Responsive Collapse (<1160px tablet & <=640px mobile) ---- */
+@media (max-width: 1159px) {
+  .iv-q-layout {
+    display: block;
+    max-width: 760px;
+  }
+  .iv-q-rail { display: none; }
+  .iv-q-mobile-bar { display: flex; }
+  .iv-q-pager { max-width: 760px; }
+}
+
+@media (max-width: 640px) {
+  .iv-question .iv-q-head {
+    border-left-width: 3.5px;
+    padding: 0 0 4px 14px;
+    margin-bottom: 20px;
+  }
+  .iv-question .iv-crumbs ol {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: .76rem;
+    margin-bottom: 10px;
+  }
+  .iv-question .iv-crumbs li:nth-child(2) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .iv-question .iv-crumbs a { min-height: 32px; }
+  .iv-question .iv-q-head h1,
+  .iv-question .iv-q-head h1.q-long {
+    font-size: 1.4rem;
+    line-height: 1.34;
+    margin-bottom: 12px;
+  }
+  .iv-q-meta-bar { font-size: .78rem; gap: 6px 8px; }
+  .iv-q-topic-pill { min-height: 30px; }
+  .iv-mini-btn { min-height: 40px; padding: 8px 12px; }
+  .iv-question .iv-answer > summary { padding: 12px 14px; font-size: .88rem; }
+  .iv-sum-hint { display: none; }
+  .iv-question .iv-answer-body { padding: 12px 15px 16px; }
+  .iv-question .iv-answer-lead .iv-answer-body { padding: 12px 15px 14px; font-size: 1rem; }
+  .iv-q-related ul { grid-template-columns: 1fr; }
+  .iv-q-pager { grid-template-columns: 1fr; }
+  .iv-q-pager .iv-pager-up,
+  .iv-q-pager a[rel="next"] { text-align: left; }
+}
+
+@media print {
+  .iv-q-rail, .iv-q-mobile-bar { display: none !important; }
+  .iv-q-layout { display: block; max-width: none; }
+}

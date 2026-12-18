@@ -213,3 +213,12 @@
 .qviz .qviz-seg button { font: 600 .78rem/1 var(--font-mono); padding: 6px 9px; border: 1px solid var(--rule-soft); background: var(--bg); color: var(--ink); cursor: pointer; }
 .qviz .qviz-seg button[aria-pressed="true"] { border-color: var(--blueprint); color: var(--blueprint); background: rgba(53,83,255,.06); }
 .qviz.qviz-custom .qviz-stage { max-width: 760px; }
+.qviz .qviz-credit {
+  margin: 8px 0 0;
+  font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif;
+  font-size: .75rem;
+  line-height: 1.4;
+  letter-spacing: .02em;
+  color: var(--ink-mute);
+  text-align: right;
+}

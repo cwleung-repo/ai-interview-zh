@@ -8,9 +8,9 @@
 <meta name="description" content="如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "安全安保與負責任 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？", "acceptedAnswer": {"@type": "Answer", "text": "假設 agent 一定會被注入，重點限制“注入後能做什麼”：工具最小權限、網路出站白名單、把外部內容與指令隔離在不同通道、敏感資料不出沙箱、URL/圖片代理防外帶、以及對傳送類動作強制人工確認與速率限制。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t6)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t6)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t6.html">安全安保與負責任 AI</a></li>
-<li aria-current="page">本題</li></ol></nav>
+<li aria-current="page">第 6 / 10 題</li></ol></nav>
 <h1 class="q-title">如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答題要點</span>
-<span class="iv-min">出現於 1 家公司</span>
-<span class="iv-min">1 條原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t6.html">安全安保與負責任 AI</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t6.html">安全安保與負責任 AI</a>
+  <span class="iv-min">出現於 1 家公司</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">1 條原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>假設 agent 一定會被注入，重點限制“注入後能做什麼”：工具最小權限、網路出站白名單、把外部內容與指令隔離在不同通道、敏感資料不出沙箱、URL/圖片代理防外帶、以及對傳送類動作強制人工確認與速率限制。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>假設 agent 一定會被注入，重點限制“注入後能做什麼”：工具最小權限、網路出站白名單、把外部內容與指令隔離在不同通道、敏感資料不出沙箱、URL/圖片代理防外帶、以及對傳送類動作強制人工確認與速率限制。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t6q5" aria-label="互動演示：如何防止一個擁有工具訪問權限的 agent 透過惡意網頁外洩資料?">
 
-<p class="qviz-kicker">Interactive figure · 互動演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t6q5" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
@@ -61,34 +65,55 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先假設已被注入</h3><p>這類問題的正確姿勢不是“如何讓模型不被騙”，而是“被騙之後最多能造成什麼”。前者是機率問題，後者是權限設計問題，可以驗證、可以審計、也可以在產品裡強制。評審時要能畫出這條鏈：入口、權限、出口；畫不出來，說明權限邊界本來就沒有設計過，只是靠信任在跑。</p><h3>外洩通道清單</h3><p>任何模型能構造字串、外部系統會發起請求的地方都是通道：markdown 圖片 URL、連結預覽、DNS 查詢、工具引數裡的地址、錯誤資訊與日誌，甚至檔名。只檢查最終答案文字基本一定漏，因為外洩常發生在渲染層與工具層。通道清單要按渲染鏈路逐層過。</p><h3>切斷通道</h3><p>圖片與連結走代理並剝離未授權域名，禁止任意 URL 抓取，出站只允許白名單，敏感資料不出沙箱，憑證按任務短期簽發。能讀敏感資料的環境不能有出網能力，這是網路分段問題，靠提示詞說“不要外傳”解決不了。分段之後，即使模型被騙，也沒有可用的出口。</p><h3>動作分級與審批</h3><p>讀類可以自動，寫類要確認，傳送、支付、刪除、授權類動作強制人工或雙人審批並加速度限制。讀寫權限最好拆到不同服務：讀郵件的 agent 不持有發外部請求的能力，需要時由另一個受限服務代為執行。審批要能看到具體引數，而不是只看到一個“傳送”按鈕。</p><h3>審計與失敗模式</h3><p>記錄所有出站請求、工具引數與決策依據，對異常模式告警：首次出現的新域名、短時間內大量外發、引數裡帶長 base64。典型失敗是“答案看起來正常”就認為安全，而資料已經從一張圖片的 URL 悄悄溜走。告警閾值按租戶基線設，避免大租戶常年噪聲、小租戶無人看。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>先假設已被注入</h3><p>這類問題的正確姿勢不是“如何讓模型不被騙”，而是“被騙之後最多能造成什麼”。前者是機率問題，後者是權限設計問題，可以驗證、可以審計、也可以在產品裡強制。評審時要能畫出這條鏈：入口、權限、出口；畫不出來，說明權限邊界本來就沒有設計過，只是靠信任在跑。</p><h3>外洩通道清單</h3><p>任何模型能構造字串、外部系統會發起請求的地方都是通道：markdown 圖片 URL、連結預覽、DNS 查詢、工具引數裡的地址、錯誤資訊與日誌，甚至檔名。只檢查最終答案文字基本一定漏，因為外洩常發生在渲染層與工具層。通道清單要按渲染鏈路逐層過。</p><h3>切斷通道</h3><p>圖片與連結走代理並剝離未授權域名，禁止任意 URL 抓取，出站只允許白名單，敏感資料不出沙箱，憑證按任務短期簽發。能讀敏感資料的環境不能有出網能力，這是網路分段問題，靠提示詞說“不要外傳”解決不了。分段之後，即使模型被騙，也沒有可用的出口。</p><h3>動作分級與審批</h3><p>讀類可以自動，寫類要確認，傳送、支付、刪除、授權類動作強制人工或雙人審批並加速度限制。讀寫權限最好拆到不同服務：讀郵件的 agent 不持有發外部請求的能力，需要時由另一個受限服務代為執行。審批要能看到具體引數，而不是只看到一個“傳送”按鈕。</p><h3>審計與失敗模式</h3><p>記錄所有出站請求、工具引數與決策依據，對異常模式告警：首次出現的新域名、短時間內大量外發、引數裡帶長 base64。典型失敗是“答案看起來正常”就認為安全，而資料已經從一張圖片的 URL 悄悄溜走。告警閾值按租戶基線設，避免大租戶常年噪聲、小租戶無人看。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>資料外洩通道：markdown 圖片 URL、連結預覽、DNS 查詢、工具引數、甚至錯誤資訊。</li><li>對策：渲染前過濾外鏈、圖片走代理、禁止任意 URL 抓取、出站只允許白名單域名。</li><li>權限分離：讀郵件的 agent 不能發外部請求；需要時由另一個受限服務執行。</li><li>審計：記錄所有出站請求與工具引數，異常模式告警。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 markdown 圖片能成為外洩通道？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">渲染時會自動發起 GET，URL 可攜帶拼接的資料；攻擊者控制域名就能在訪問日誌裡讀到內容，而使用者只看到一張裂圖，不會懷疑。</p></div></details></li><li><p class="iv-follow-q"><strong>出站白名單怎麼維護才不拖垮業務？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按工具而非按 agent 授權，預設拒絕並走申請流程；新增域名設審批與觀察期，定期回收長期未用的條目，避免白名單越滾越大。</p></div></details></li><li><p class="iv-follow-q"><strong>如果必須允許抓取任意網頁，怎麼降風險？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">用隔離的抓取服務：無憑證、無內網訪問、只回傳淨化後的文字；圖片走代理且不解析外鏈，抓取失敗要顯式失敗而不是回退直連，並用日誌驗證代理確實在生效。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 markdown 圖片能成為外洩通道？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">渲染時會自動發起 GET，URL 可攜帶拼接的資料；攻擊者控制域名就能在訪問日誌裡讀到內容，而使用者只看到一張裂圖，不會懷疑。</p></div></details></li><li><p class="iv-follow-q"><strong>出站白名單怎麼維護才不拖垮業務？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按工具而非按 agent 授權，預設拒絕並走申請流程；新增域名設審批與觀察期，定期回收長期未用的條目，避免白名單越滾越大。</p></div></details></li><li><p class="iv-follow-q"><strong>如果必須允許抓取任意網頁，怎麼降風險？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">用隔離的抓取服務：無憑證、無內網訪問、只回傳淨化後的文字；圖片走代理且不解析外鏈，抓取失敗要顯式失敗而不是回退直連，並用日誌驗證代理確實在生效。</p></div></details></li></ol></section>
 
-<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer"><summary>展開 1 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只過濾模型最終輸出的文字，忽略工具引數、圖片連結與錯誤資訊，等於只守住一個出口。</p></li></ul></div></details></section>
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 1 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只過濾模型最終輸出的文字，忽略工具引數、圖片連結與錯誤資訊，等於只守住一個出口。</p></li></ul></div></details></section>
 
-<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t6.html">安全安保與負責任 AI</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/openai.html">OpenAI</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/openai.html">OpenAI</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/prompt-injection-in-llms" target="_blank" rel="noopener">LLM 中的提示注入</a><span class="iv-src">Outcome School</span></li></ul>
-<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+<p class="iv-ref-note">連結指向公開來源，非本站內容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t6.html">安全安保與負責任 AI</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
 
-<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t6q2.html">越獄(jailbreaking)和對抗性提示…</a></li><li><a href="../q/t6q3.html">為面向消費者的助手設計護欄。輸入過濾、輸出過濾，還是兩者都用？</a></li><li><a href="../q/t6q4.html">什麼是 Constitutional AI？它與 RLHF 有何不同…</a></li><li><a href="../q/t6q6.html">如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？</a></li><li><a href="../q/t6q7.html">什麼是機制可解釋性…</a></li><li><a href="../q/t6q8.html">你會如何審計一個已部署模型在不同使用者群體上的差異化表現？</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">複製本頁連結</button>
-</article>
-<nav class="iv-pager" aria-label="同主題翻頁">
-<a href="../q/t6q4.html" rel="prev"><span>上一題</span>什麼是 Constitutional AI？它與 RLHF 有何不同…</a>
-<a class="iv-pager-up" href="../topics/t6.html"><span>主題</span>安全安保與負責任 AI</a>
-<a href="../q/t6q6.html" rel="next"><span>下一題</span>如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？</a>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t6q2.html"><span class="iv-rel-txt">越獄(jailbreaking)和對抗性提示…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t6q3.html"><span class="iv-rel-txt">為面向消費者的助手設計護欄。輸入過濾、輸出過濾，還是兩者都用？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t6q4.html"><span class="iv-rel-txt">什麼是 Constitutional AI？它與 RLHF 有何不同…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t6q6.html"><span class="iv-rel-txt">如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t6q7.html"><span class="iv-rel-txt">什麼是機制可解釋性…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t6q8.html"><span class="iv-rel-txt">你會如何審計一個已部署模型在不同使用者群體上的差異化表現？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t6q4.html" rel="prev"><span>← 上一題</span>什麼是 Constitutional AI？它與 RLHF 有何不同…</a>
+<a class="iv-pager-up" href="../topics/t6.html"><span>↑ 返回主題</span>安全安保與負責任 AI</a>
+<a href="../q/t6q6.html" rel="next"><span>下一題 →</span>如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)？</a>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t6.html">安全安保與負責任 AI</a>
+      <span class="iv-rail-step">6 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:60%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t6q5">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（1）</a></li><li><a href="#references">公司與原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t6q4.html" rel="prev" title="什麼是 Constitutional AI?它與 RLHF 有何不同?什麼是 RLAIF?">← 上一題</a><a href="../q/t6q6.html" rel="next" title="如何在 prompt、日誌和訓練資料中處理 PII(個人身份資訊)?">下一題 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="頁尾">
 <a href="../index.html">目錄</a>
@@ -102,7 +127,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>

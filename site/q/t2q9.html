@@ -8,9 +8,9 @@
 <meta name="description" content="如何在检索流水线中处理表格、图和多栏 PDF？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何在检索流水线中处理表格、图和多栏 PDF？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何在检索流水线中处理表格、图和多栏 PDF？", "acceptedAnswer": {"@type": "Answer", "text": "表格、图和多栏 PDF 不能当纯文本切：先做版面分析（检测栏、表、图、标题），按阅读顺序重排；表格转成 Markdown/HTML 并保留表头，图用多模态模型生成描述或直接走视觉检索；多栏要按栏切分再拼接，避免左右栏串行。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t2)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t2)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t2.html">RAG 与检索</a></li>
-<li aria-current="page">本题</li></ol></nav>
+<li aria-current="page">第 10 / 12 题</li></ol></nav>
 <h1 class="q-title">如何在检索流水线中处理表格、图和多栏 PDF？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">未标注公司</span>
-<span class="iv-min">0 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 与检索</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t2.html">RAG 与检索</a>
+  <span class="iv-min">跨公司通用</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">0 条原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">复制链接</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>表格、图和多栏 PDF 不能当纯文本切：先做版面分析（检测栏、表、图、标题），按阅读顺序重排；表格转成 Markdown/HTML 并保留表头，图用多模态模型生成描述或直接走视觉检索；多栏要按栏切分再拼接，避免左右栏串行。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">先口述一遍，再展开深挖</span></summary><div class="iv-answer-body"><p>表格、图和多栏 PDF 不能当纯文本切：先做版面分析（检测栏、表、图、标题），按阅读顺序重排；表格转成 Markdown/HTML 并保留表头，图用多模态模型生成描述或直接走视觉检索；多栏要按栏切分再拼接，避免左右栏串行。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t2q9" aria-label="交互演示：如何在检索流水线中处理表格、图和多栏 PDF?">
 
-<p class="qviz-kicker">Interactive figure · 交互演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t2q9" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
@@ -61,33 +65,54 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>先版面再文本</h3><p>多栏 PDF、报表和幻灯片不能按字符流抽：先做版面分析，检测栏、表、图、标题的包围框，再按阅读顺序重新串接。多栏如果不先分栏，左右两栏会被交错读成一句话，语义完全错乱。分块边界要对齐版面边界，而不是页码或字符数，否则再好的嵌入也救不回来，因为语义单元已经被打散。</p><h3>表格怎么入库</h3><p>表格转成 Markdown 或 HTML 并保留表头，让表头和数据行在同一块里；行数太多就按行分组，每组重复表头。另一种做法是把每行转成一句自然语言描述，便于语义检索。单元格要保留行列坐标，追问某季度数值时才能定位。没有表头的续页是典型陷阱，数字看起来完整其实列含义已经丢了。</p><h3>图片与图表</h3><p>插图、流程图、截图要靠多模态模型生成描述，并把图注和周围正文一起写入索引，单靠图注常常太短、检索命中率很低。查询时可以同时检索文本嵌入与图像嵌入，命中后把原图放进上下文。图表读数不可靠，能取到底层数据表就不要靠模型看图，视觉模型对坐标轴和刻度的误读非常常见。</p><h3>聚合问题不是 RAG</h3><p>求和、比较、排名这类问题需要看全表而不是几个片段，检索式 RAG 天然做不到。这类查询应走 Text-to-SQL 或代码执行，让模型生成查询再计算。把整张表硬塞进上下文既超预算又容易算错，还会让模型编出数字。区分问题类型是设计检索层时就要做的事，而不是等答错了再补。</p><h3>常见故障</h3><p>扫描件 OCR 错字会让专有名词和数字失真，跨页表格断成两半后第二页没有表头，页眉页脚被当成正文混进块里。图片里的数值被语言模型读出来时最容易出错，看起来精确，实际全是猜的。这些错误往往不影响答案流畅度，所以只能靠结构化校验和抽样人工核对发现。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展开完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>先版面再文本</h3><p>多栏 PDF、报表和幻灯片不能按字符流抽：先做版面分析，检测栏、表、图、标题的包围框，再按阅读顺序重新串接。多栏如果不先分栏，左右两栏会被交错读成一句话，语义完全错乱。分块边界要对齐版面边界，而不是页码或字符数，否则再好的嵌入也救不回来，因为语义单元已经被打散。</p><h3>表格怎么入库</h3><p>表格转成 Markdown 或 HTML 并保留表头，让表头和数据行在同一块里；行数太多就按行分组，每组重复表头。另一种做法是把每行转成一句自然语言描述，便于语义检索。单元格要保留行列坐标，追问某季度数值时才能定位。没有表头的续页是典型陷阱，数字看起来完整其实列含义已经丢了。</p><h3>图片与图表</h3><p>插图、流程图、截图要靠多模态模型生成描述，并把图注和周围正文一起写入索引，单靠图注常常太短、检索命中率很低。查询时可以同时检索文本嵌入与图像嵌入，命中后把原图放进上下文。图表读数不可靠，能取到底层数据表就不要靠模型看图，视觉模型对坐标轴和刻度的误读非常常见。</p><h3>聚合问题不是 RAG</h3><p>求和、比较、排名这类问题需要看全表而不是几个片段，检索式 RAG 天然做不到。这类查询应走 Text-to-SQL 或代码执行，让模型生成查询再计算。把整张表硬塞进上下文既超预算又容易算错，还会让模型编出数字。区分问题类型是设计检索层时就要做的事，而不是等答错了再补。</p><h3>常见故障</h3><p>扫描件 OCR 错字会让专有名词和数字失真，跨页表格断成两半后第二页没有表头，页眉页脚被当成正文混进块里。图片里的数值被语言模型读出来时最容易出错，看起来精确，实际全是猜的。这些错误往往不影响答案流畅度，所以只能靠结构化校验和抽样人工核对发现。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展开要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>工具：PyMuPDF/pdfplumber 取文字与坐标，LayoutLM/版面模型判区域，Camelot 抽表格，OCR 兜底扫描件。</li><li>表格检索：保留表头 + 行上下文，或把每行转成一句自然语言；聚合类问题需要 Text-to-SQL 而非 RAG。</li><li>图：生成 caption + 周围文字一起索引，查询时同时检索文本与图像嵌入。</li><li>面试加分：说明“分块边界要跟版面边界对齐”，否则再好的嵌入也救不回来。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>跨页表格怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按表头加续页标记合并成一张逻辑表，保留页码锚点。无法合并时每段都重复表头，避免第二段失去列语义，检索到的片段才可能被正确解读。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么聚合问题不该走 RAG？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">检索只返回局部片段，求和与比较需要全表扫描和计算。应交给 SQL 或代码执行，而不是让模型在片段上心算，那样数字几乎必错。</p></div></details></li><li><p class="iv-follow-q"><strong>图表里的数字怎么保证可靠？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">优先取底层数据表或结构化导出。只能读图时要求模型输出数值并标注不确定，再用规则或人工核对，不要直接把视觉读数写进最终答案。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>跨页表格怎么处理？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按表头加续页标记合并成一张逻辑表，保留页码锚点。无法合并时每段都重复表头，避免第二段失去列语义，检索到的片段才可能被正确解读。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么聚合问题不该走 RAG？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">检索只返回局部片段，求和与比较需要全表扫描和计算。应交给 SQL 或代码执行，而不是让模型在片段上心算，那样数字几乎必错。</p></div></details></li><li><p class="iv-follow-q"><strong>图表里的数字怎么保证可靠？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">优先取底层数据表或结构化导出。只能读图时要求模型输出数值并标注不确定，再用规则或人工核对，不要直接把视觉读数写进最终答案。</p></div></details></li></ol></section>
 
-<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">PDF 抽出文本后按段落切块就行，版面信息对检索没有影响，反正嵌入模型能理解，缺失的版面信息它会自己补全。</p></li><li><p class="iv-wrong-a">多栏 PDF 直接按字符流的顺序读就行，反正文字都在文件里，切块时也不会丢内容。</p></li></ul></div></details></section>
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法</h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展开 2 条常见误区</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">PDF 抽出文本后按段落切块就行，版面信息对检索没有影响，反正嵌入模型能理解，缺失的版面信息它会自己补全。</p></li><li><p class="iv-wrong-a">多栏 PDF 直接按字符流的顺序读就行，反正文字都在文件里，切块时也不会丢内容。</p></li></ul></div></details></section>
 
-<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></section>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">参考与延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><span class="iv-tag">未标注公司</span></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
+<p class="iv-empty">源仓库未附原文链接，可先用上方要点自查，再顺着主题页补齐相关知识点。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
-<p class="iv-empty">这道题在源仓库中没有附答案链接，可先用上面的要点自查，再顺着主题页补齐相关知识点。</p></section>
-
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q6.html">嵌入检索中的语义漂移(semantic drift)…</a></li><li><a href="../q/t2q7.html">设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。</a></li><li><a href="../q/t2q8.html">比较 HNSW、IVF-PQ 与扁平(flat)索引。…</a></li><li><a href="../q/t2q10.html">当底层语料持续变化时，如何保持索引新鲜？</a></li><li><a href="../q/t2q11.html">如何把生成答案中的每一项主张都归因到具体的检索片段？</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
-<a href="../q/t2q8.html" rel="prev"><span>上一题</span>比较 HNSW、IVF-PQ 与扁平(flat)索引。…</a>
-<a class="iv-pager-up" href="../topics/t2.html"><span>主题</span>RAG 与检索</a>
-<a href="../q/t2q10.html" rel="next"><span>下一题</span>当底层语料持续变化时，如何保持索引新鲜？</a>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q6.html"><span class="iv-rel-txt">嵌入检索中的语义漂移(semantic drift)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t2q7.html"><span class="iv-rel-txt">设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t2q8.html"><span class="iv-rel-txt">比较 HNSW、IVF-PQ 与扁平(flat)索引。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t2q10.html"><span class="iv-rel-txt">当底层语料持续变化时，如何保持索引新鲜？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t2q11.html"><span class="iv-rel-txt">如何把生成答案中的每一项主张都归因到具体的检索片段？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
+<a href="../q/t2q8.html" rel="prev"><span>← 上一题</span>比较 HNSW、IVF-PQ 与扁平(flat)索引。…</a>
+<a class="iv-pager-up" href="../topics/t2.html"><span>↑ 返回主题</span>RAG 与检索</a>
+<a href="../q/t2q10.html" rel="next"><span>下一题 →</span>当底层语料持续变化时，如何保持索引新鲜？</a>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t2.html">RAG 与检索</a>
+      <span class="iv-rail-step">10 / 12</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:83%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t2q9">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">追问（3）</a></li><li><a href="#pitfalls">常见误区（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t2q8.html" rel="prev" title="比较 HNSW、IVF-PQ 与扁平(flat)索引。如何选择?recall@k 会带来多少延迟代价?">← 上一题</a><a href="../q/t2q10.html" rel="next" title="当底层语料持续变化时,如何保持索引新鲜?">下一题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -101,7 +126,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>

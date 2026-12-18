@@ -8,9 +8,9 @@
 <meta name="description" content="設計一個面向 1000 萬文件、帶每使用者權限的企業級 RAG 助手。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個面向 1000 萬文件、帶每使用者權限的企業級 RAG 助手。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個面向 1000 萬文件、帶每使用者權限的企業級 RAG 助手。", "acceptedAnswer": {"@type": "Answer", "text": "分層：文件接入（解析/分塊/ACL 同步）→ 索引（向量 + 關鍵詞 + 後設資料）→ 檢索（pre-filter + hybrid + rerank）→ 生成（引用 + 拒答）→ 服務（快取、限流、trace）。每使用者權限在檢索前用 metadata filter 強制，10M 文件按租戶/密級分片，索引增量更新。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t8)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t8)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t8.html">AI 系統設計</a></li>
-<li aria-current="page">本題</li></ol></nav>
+<li aria-current="page">第 1 / 10 題</li></ol></nav>
 <h1 class="q-title">設計一個面向 1000 萬文件、帶每使用者權限的企業級 RAG 助手。</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答題要點</span>
-<span class="iv-min">出現於 7 家公司</span>
-<span class="iv-min">0 條原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t8.html">AI 系統設計</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t8.html">AI 系統設計</a>
+  <span class="iv-min">出現於 7 家公司</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">0 條原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>分層：文件接入（解析/分塊/ACL 同步）→ 索引（向量 + 關鍵詞 + 後設資料）→ 檢索（pre-filter + hybrid + rerank）→ 生成（引用 + 拒答）→ 服務（快取、限流、trace）。每使用者權限在檢索前用 metadata filter 強制，10M 文件按租戶/密級分片，索引增量更新。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>分層：文件接入（解析/分塊/ACL 同步）→ 索引（向量 + 關鍵詞 + 後設資料）→ 檢索（pre-filter + hybrid + rerank）→ 生成（引用 + 拒答）→ 服務（快取、限流、trace）。每使用者權限在檢索前用 metadata filter 強制，10M 文件按租戶/密級分片，索引增量更新。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t8q0" aria-label="互動演示：設計一個面向 1000 萬文件、帶每使用者權限的企業級 RAG 助手。">
 
-<p class="qviz-kicker">Interactive figure · 互動演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t8q0" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
@@ -61,32 +65,52 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先框定約束</h3><p>1000 萬文件、逐使用者權限、企業級，三個條件同時成立才難：檢索不能越權、答案必須可引用、索引要跟得上源系統。先問清文件型別與更新頻率、租戶數量、單租戶最大文件量、p95 延遲與併發，它們決定分片粒度和快取策略；答不上來說明需求還沒到能設計的程度。</p><h3>接入與 ACL 建模</h3><p>連接器拉文件時同步拉權限：文件繼承目錄 ACL，再疊加個人例外，落成 tenant_id、group_ids、classification、updated_at 四個可過濾欄位。解析按結構分塊，表格與程式碼不切斷。全量建庫後走 CDC 增量，按內容雜湊去重；刪除必須軟刪並傳播到向量庫、答案快取與引用快照，否則使用者還能看到已撤權的舊答案。</p><h3>索引與分片</h3><p>按租戶或密級分索引，而不是一個全域性索引靠 filter 兜底：HNSW 這類圖索引在過濾率高時連通性變差，召回會掉，分片後每次查詢只在自己分片裡搜。向量與關鍵詞分開建，後設資料欄位建倒排供 hard filter。嵌入只重算內容變化的塊，冷租戶放物件儲存按需載入，不為長尾付常駐記憶體。按每篇 5 頁、每頁 500 token、每塊 500 token 估，10M 文件約 50M 塊；1200 維 fp32 向量約 4.8 KB/塊，原始向量約 240 GB，加 HNSW 圖約兩成、兩副本約 600 GB，這決定分片與冷熱分層。</p><h3>檢索與重排</h3><p>查詢先改寫（同義、實體、時間範圍），再 hybrid 召回 BM25 與向量各取幾十條，在召回階段用 ACL pre-filter 剪掉無權文件，最後 cross-encoder 重排取 top 8。過濾太激進會誤殺、太鬆又浪費算力；ACL 過濾要與召回在同一次查詢裡下推（filter-aware ANN / 分割槽索引），不要先寬召回再事後過濾，後者會漏候選並把無權內容帶進重排。片段帶來源、頁碼、更新時間，供生成層引用。</p><h3>生成與驗收</h3><p>prompt 裡給片段編號，要求逐句引用，證據不足時明確說未找到並給下一步，而不是自由發揮。服務層做答案快取、字首快取、每租戶限流與全鏈路 trace。驗收分三層：檢索看 recall@k 與 ACL 違規率（應為 0），生成看引用準確率與忠實度，系統看 p95、快取命中與刪除傳播時延，並常備一組應當拒答的負樣本。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>先框定約束</h3><p>1000 萬文件、逐使用者權限、企業級，三個條件同時成立才難：檢索不能越權、答案必須可引用、索引要跟得上源系統。先問清文件型別與更新頻率、租戶數量、單租戶最大文件量、p95 延遲與併發，它們決定分片粒度和快取策略；答不上來說明需求還沒到能設計的程度。</p><h3>接入與 ACL 建模</h3><p>連接器拉文件時同步拉權限：文件繼承目錄 ACL，再疊加個人例外，落成 tenant_id、group_ids、classification、updated_at 四個可過濾欄位。解析按結構分塊，表格與程式碼不切斷。全量建庫後走 CDC 增量，按內容雜湊去重；刪除必須軟刪並傳播到向量庫、答案快取與引用快照，否則使用者還能看到已撤權的舊答案。</p><h3>索引與分片</h3><p>按租戶或密級分索引，而不是一個全域性索引靠 filter 兜底：HNSW 這類圖索引在過濾率高時連通性變差，召回會掉，分片後每次查詢只在自己分片裡搜。向量與關鍵詞分開建，後設資料欄位建倒排供 hard filter。嵌入只重算內容變化的塊，冷租戶放物件儲存按需載入，不為長尾付常駐記憶體。按每篇 5 頁、每頁 500 token、每塊 500 token 估，10M 文件約 50M 塊；1200 維 fp32 向量約 4.8 KB/塊，原始向量約 240 GB，加 HNSW 圖約兩成、兩副本約 600 GB，這決定分片與冷熱分層。</p><h3>檢索與重排</h3><p>查詢先改寫（同義、實體、時間範圍），再 hybrid 召回 BM25 與向量各取幾十條，在召回階段用 ACL pre-filter 剪掉無權文件，最後 cross-encoder 重排取 top 8。過濾太激進會誤殺、太鬆又浪費算力；ACL 過濾要與召回在同一次查詢裡下推（filter-aware ANN / 分割槽索引），不要先寬召回再事後過濾，後者會漏候選並把無權內容帶進重排。片段帶來源、頁碼、更新時間，供生成層引用。</p><h3>生成與驗收</h3><p>prompt 裡給片段編號，要求逐句引用，證據不足時明確說未找到並給下一步，而不是自由發揮。服務層做答案快取、字首快取、每租戶限流與全鏈路 trace。驗收分三層：檢索看 recall@k 與 ACL 違規率（應為 0），生成看引用準確率與忠實度，系統看 p95、快取命中與刪除傳播時延，並常備一組應當拒答的負樣本。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">5 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>接入：連接器拉取文件與權限，解析成塊，寫入 ACL 欄位（tenant_id、group_ids、classification），變更走 CDC。</li><li>索引：向量庫按 tenant 分割槽；ACL 用可過濾的欄位；為高頻過濾欄位建倒排。</li><li>檢索：query 改寫 → hybrid 召回 → ACL filter → rerank → 取 top 8，附帶來源與更新時間。</li><li>生成：要求逐句引用，證據不足時明確說“未找到”，並給出可點選的來源。</li><li>非功能：p95 延遲、每租戶 QPS、快取（答案 + 字首）、審計日誌、刪除傳播。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>ACL 在源系統裡變了，索引怎麼跟上？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">優先訂閱權限變更事件，把 ACL 當獨立欄位做增量更新；沒有事件源就定期全量 diff，查詢時再按使用者身份校驗一次，用雙層防線容忍索引滯後。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼不在生成後再過濾無權內容？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">內容一旦進上下文就可能被改寫、摘要或跨句洩露，事後過濾只能刪可見文字，收不回模型已經看到的資訊；權限必須在召回前生效。生成層只做第二道校驗，不能當成唯一防線。</p></div></details></li><li><p class="iv-follow-q"><strong>10M 文件怎麼控成本？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按租戶與熱度分層：熱資料常駐記憶體索引，冷資料按需載入；只對變化塊重算嵌入；快取優先給命中率高的租戶，其餘走更小的重排模型。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>ACL 在源系統裡變了，索引怎麼跟上？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">優先訂閱權限變更事件，把 ACL 當獨立欄位做增量更新；沒有事件源就定期全量 diff，查詢時再按使用者身份校驗一次，用雙層防線容忍索引滯後。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼不在生成後再過濾無權內容？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">內容一旦進上下文就可能被改寫、摘要或跨句洩露，事後過濾只能刪可見文字，收不回模型已經看到的資訊；權限必須在召回前生效。生成層只做第二道校驗，不能當成唯一防線。</p></div></details></li><li><p class="iv-follow-q"><strong>10M 文件怎麼控成本？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按租戶與熱度分層：熱資料常駐記憶體索引，冷資料按需載入；只對變化塊重算嵌入；快取優先給命中率高的租戶，其餘走更小的重排模型。</p></div></details></li></ol></section>
 
 
 
-<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t8.html">AI 系統設計</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></section>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
+<p class="iv-empty">源倉庫未附原文連結，可先用上方要點自查，再順著主題頁補齊相關知識點。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t8.html">AI 系統設計</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
 
-<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/microsoft.html">Microsoft</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
-<p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
-<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t8q1.html">設計一個程式碼助手：倉庫索引、上下文組裝、編輯應用、評估。</a></li><li><a href="../q/t8q2.html">設計一個能執行真實動作、並可升級到人工的客服 agent。</a></li><li><a href="../q/t8q3.html">為大型商品目錄設計語義搜尋。</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">複製本頁連結</button>
-</article>
-<nav class="iv-pager" aria-label="同主題翻頁">
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t8q1.html"><span class="iv-rel-txt">設計一個程式碼助手：倉庫索引、上下文組裝、編輯應用、評估。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t8q2.html"><span class="iv-rel-txt">設計一個能執行真實動作、並可升級到人工的客服 agent。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t8q3.html"><span class="iv-rel-txt">為大型商品目錄設計語義搜尋。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
 <span class="iv-pager-empty" aria-hidden="true"></span>
-<a class="iv-pager-up" href="../topics/t8.html"><span>主題</span>AI 系統設計</a>
-<a href="../q/t8q1.html" rel="next"><span>下一題</span>設計一個程式碼助手：倉庫索引、上下文組裝、編輯應用、評估。</a>
+<a class="iv-pager-up" href="../topics/t8.html"><span>↑ 返回主題</span>AI 系統設計</a>
+<a href="../q/t8q1.html" rel="next"><span>下一題 →</span>設計一個程式碼助手：倉庫索引、上下文組裝、編輯應用、評估。</a>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t8.html">AI 系統設計</a>
+      <span class="iv-rail-step">1 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:10%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t8q0">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#references">公司與原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><span class="iv-rail-dis">← 已是首題</span><a href="../q/t8q1.html" rel="next" title="設計一個程式碼助手:倉庫索引、上下文組裝、編輯應用、評估。">下一題 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="頁尾">
 <a href="../index.html">目錄</a>
@@ -100,7 +124,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>

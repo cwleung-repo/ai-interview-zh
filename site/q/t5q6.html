@@ -8,9 +8,9 @@
 <meta name="description" content="生产级 LLM 系统需要哪些可观测性：traces、spans、成本、反馈？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "生产级 LLM 系统需要哪些可观测性：traces、spans、成本、反馈？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "评估与可观测性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "生产级 LLM 系统需要哪些可观测性：traces、spans、成本、反馈？", "acceptedAnswer": {"@type": "Answer", "text": "生产可观测性要覆盖：请求级 trace（每一步的 prompt、检索片段、工具调用、token 数、耗时、成本）、会话级上下文、质量信号（用户反馈、引用点击、重试）、以及系统指标（QPS、错误率、GPU 利用率、缓存命中）。核心是能把“一次坏回答”完整回放。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t5)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t5)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t5.html">评估与可观测性</a></li>
-<li aria-current="page">本题</li></ol></nav>
+<li aria-current="page">第 7 / 10 题</li></ol></nav>
 <h1 class="q-title q-long">生产级 LLM 系统需要哪些可观测性：traces、spans、成本、反馈？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">未标注公司</span>
-<span class="iv-min">1 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t5.html">评估与可观测性</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t5.html">评估与可观测性</a>
+  <span class="iv-min">跨公司通用</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">1 条原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">复制链接</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>生产可观测性要覆盖：请求级 trace（每一步的 prompt、检索片段、工具调用、token 数、耗时、成本）、会话级上下文、质量信号（用户反馈、引用点击、重试）、以及系统指标（QPS、错误率、GPU 利用率、缓存命中）。核心是能把“一次坏回答”完整回放。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">先口述一遍，再展开深挖</span></summary><div class="iv-answer-body"><p>生产可观测性要覆盖：请求级 trace（每一步的 prompt、检索片段、工具调用、token 数、耗时、成本）、会话级上下文、质量信号（用户反馈、引用点击、重试）、以及系统指标（QPS、错误率、GPU 利用率、缓存命中）。核心是能把“一次坏回答”完整回放。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t5q6" aria-label="交互演示：生产级 LLM 系统需要哪些可观测性:traces、spans、成本、反馈?">
 
-<p class="qviz-kicker">Interactive figure · 交互演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t5q6" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
@@ -61,34 +65,55 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>请求级 trace</h3><p>一次请求要能拆成 span：gateway → 检索 → 重排 → LLM → 后处理，每段独立记录输入、耗时、token、成本与错误。只有最终输出的话，无法判断是召回错了还是生成跑偏。span 要带父子关系，否则并行的检索调用会乱成一团。每段还要能单独重放，才能做消融。</p><h3>回放所需字段</h3><p>回放要固定模型版本、prompt 版本、解码参数、检索快照与工具返回。少任何一项都复现不出同样的坏回答；这也是 prompt 与索引必须版本化的原因。回放能力要在设计时就留，事后补数据是补不回来的。抽样回放要常态化，别等到事故才第一次用；同时给回放加一个可分享的链接，排查时不必每个人自己拼参数。</p><h3>采样与隐私</h3><p>元数据全量保留，正文只按比例采样并在入库前脱敏，PII 一律先打码，保留期限按合规要求分级。存得太多是负债，存得不够则无法定位问题。含敏感字段的记录要能按租户策略整段丢弃。脱敏要保留结构，把实体替换成语义等价的占位符；脱敏规则也要按字段类型分档，手机号与邮箱不能用同一种打码方式。</p><h3>质量信号</h3><p>用户反馈、引用点击、改写与追问、评委抽样分，都是弱信号，需要聚合与基线对比才能看出漂移。单条差评不是问题，某切片差评率上升才是。弱信号要按会话聚合，单条请求上的反馈几乎不可解释。同时要防刷：同一账号的高频点踩要先剔除；同时记录反馈来源的渠道，不同入口的点击率天然不可比。</p><h3>成本与告警</h3><p>成本要按租户、功能、模型拆分归因，否则无法回答「谁在烧钱」。告警看错误率、p99、无答案率、缓存命中与评委分下滑，并对每个告警配一条可执行的排查路径。没有排查路径的告警只会被静音。告警阈值要随流量自适应，固定阈值在低峰期会误报；同时给每个告警标注负责人，否则它会一直停在「待确认」。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展开完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>请求级 trace</h3><p>一次请求要能拆成 span：gateway → 检索 → 重排 → LLM → 后处理，每段独立记录输入、耗时、token、成本与错误。只有最终输出的话，无法判断是召回错了还是生成跑偏。span 要带父子关系，否则并行的检索调用会乱成一团。每段还要能单独重放，才能做消融。</p><h3>回放所需字段</h3><p>回放要固定模型版本、prompt 版本、解码参数、检索快照与工具返回。少任何一项都复现不出同样的坏回答；这也是 prompt 与索引必须版本化的原因。回放能力要在设计时就留，事后补数据是补不回来的。抽样回放要常态化，别等到事故才第一次用；同时给回放加一个可分享的链接，排查时不必每个人自己拼参数。</p><h3>采样与隐私</h3><p>元数据全量保留，正文只按比例采样并在入库前脱敏，PII 一律先打码，保留期限按合规要求分级。存得太多是负债，存得不够则无法定位问题。含敏感字段的记录要能按租户策略整段丢弃。脱敏要保留结构，把实体替换成语义等价的占位符；脱敏规则也要按字段类型分档，手机号与邮箱不能用同一种打码方式。</p><h3>质量信号</h3><p>用户反馈、引用点击、改写与追问、评委抽样分，都是弱信号，需要聚合与基线对比才能看出漂移。单条差评不是问题，某切片差评率上升才是。弱信号要按会话聚合，单条请求上的反馈几乎不可解释。同时要防刷：同一账号的高频点踩要先剔除；同时记录反馈来源的渠道，不同入口的点击率天然不可比。</p><h3>成本与告警</h3><p>成本要按租户、功能、模型拆分归因，否则无法回答「谁在烧钱」。告警看错误率、p99、无答案率、缓存命中与评委分下滑，并对每个告警配一条可执行的排查路径。没有排查路径的告警只会被静音。告警阈值要随流量自适应，固定阈值在低峰期会误报；同时给每个告警标注负责人，否则它会一直停在「待确认」。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展开要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>trace/span 模型：gateway → retrieval → rerank → LLM → postprocess，每段独立计时与计费。</li><li>采样：全量存元数据，正文按比例采样或脱敏后存储。</li><li>成本要按租户/功能拆分，否则无法定位“谁在烧钱”。</li><li>告警：错误率、p99、无答案率、judge 分数下滑、缓存命中骤降。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么必须记录检索结果？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">因为多数错误回答源于召回缺失或召回了错误文档；只存 prompt 与输出无法区分是模型幻觉还是证据不足，也无法复现同一上下文。</p></div></details></li><li><p class="iv-follow-q"><strong>全量存正文有什么问题？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">存储成本随流量线性增长，正文还含 PII 与商业机密，合规风险高；通常做法是元数据全量、正文采样加密存储、按保留期自动清理。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么看一条回答是贵还是便宜？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">按 span 累加 token 与单价，拆出检索、重排、生成、评委各自占比；再按租户与功能聚合，才能定位是长上下文还是重试导致的成本。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么必须记录检索结果？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">因为多数错误回答源于召回缺失或召回了错误文档；只存 prompt 与输出无法区分是模型幻觉还是证据不足，也无法复现同一上下文。</p></div></details></li><li><p class="iv-follow-q"><strong>全量存正文有什么问题？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">存储成本随流量线性增长，正文还含 PII 与商业机密，合规风险高；通常做法是元数据全量、正文采样加密存储、按保留期自动清理。</p></div></details></li><li><p class="iv-follow-q"><strong>怎么看一条回答是贵还是便宜？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按 span 累加 token 与单价，拆出检索、重排、生成、评委各自占比；再按租户与功能聚合，才能定位是长上下文还是重试导致的成本。</p></div></details></li></ol></section>
 
-<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只记录最终回答与总耗时，出问题时无法区分是检索缺失、prompt 变更还是生成幻觉。</p></li><li><p class="iv-wrong-a">把用户点踩率当成唯一质量指标，不做切片与基线对比，指标漂移了也发现不了原因。而且沉默的大多数不会点踩。</p></li></ul></div></details></section>
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法</h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展开 2 条常见误区</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只记录最终回答与总耗时，出问题时无法区分是检索缺失、prompt 变更还是生成幻觉。</p></li><li><p class="iv-wrong-a">把用户点踩率当成唯一质量指标，不做切片与基线对比，指标漂移了也发现不了原因。而且沉默的大多数不会点踩。</p></li></ul></div></details></section>
 
-<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t5.html">评估与可观测性</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">参考与延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><span class="iv-tag">未标注公司</span></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/ai-agent-observability" target="_blank" rel="noopener">AI Agent 可观测性</a><span class="iv-src">Outcome School</span></li></ul>
-<p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
+<p class="iv-ref-note">链接指向公开来源，非本站内容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t5.html">评估与可观测性</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t5q3.html">设计一个回归门禁，用来决定 prompt 或模型改动能否上线。</a></li><li><a href="../q/t5q4.html">为什么基准分数提升了，用户却说系统变差了？请列举原因。</a></li><li><a href="../q/t5q5.html">什么是基准污染(benchmark contamination)…</a></li><li><a href="../q/t5q7.html">在生产中如何管理 prompt 版本和回滚？</a></li><li><a href="../q/t5q8.html">设计在线评估：你会记录什么、采样什么、对什么做 A/B？</a></li><li><a href="../q/t5q9.html">如何评估一个 agent(相对于单次模型回答)？</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
-<a href="../q/t5q5.html" rel="prev"><span>上一题</span>什么是基准污染(benchmark contamination)…</a>
-<a class="iv-pager-up" href="../topics/t5.html"><span>主题</span>评估与可观测性</a>
-<a href="../q/t5q7.html" rel="next"><span>下一题</span>在生产中如何管理 prompt 版本和回滚？</a>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t5q3.html"><span class="iv-rel-txt">设计一个回归门禁，用来决定 prompt 或模型改动能否上线。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q4.html"><span class="iv-rel-txt">为什么基准分数提升了，用户却说系统变差了？请列举原因。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q5.html"><span class="iv-rel-txt">什么是基准污染(benchmark contamination)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q7.html"><span class="iv-rel-txt">在生产中如何管理 prompt 版本和回滚？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q8.html"><span class="iv-rel-txt">设计在线评估：你会记录什么、采样什么、对什么做 A/B？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q9.html"><span class="iv-rel-txt">如何评估一个 agent(相对于单次模型回答)？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
+<a href="../q/t5q5.html" rel="prev"><span>← 上一题</span>什么是基准污染(benchmark contamination)…</a>
+<a class="iv-pager-up" href="../topics/t5.html"><span>↑ 返回主题</span>评估与可观测性</a>
+<a href="../q/t5q7.html" rel="next"><span>下一题 →</span>在生产中如何管理 prompt 版本和回滚？</a>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t5.html">评估与可观测性</a>
+      <span class="iv-rail-step">7 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:70%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t5q6">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">追问（3）</a></li><li><a href="#pitfalls">常见误区（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t5q5.html" rel="prev" title="什么是基准污染(benchmark contamination)?如何防范?">← 上一题</a><a href="../q/t5q7.html" rel="next" title="在生产中如何管理 prompt 版本和回滚?">下一题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -102,7 +127,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>

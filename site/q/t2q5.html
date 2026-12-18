@@ -8,9 +8,9 @@
 <meta name="description" content="Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "RAG 与检索", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？", "acceptedAnswer": {"@type": "Answer", "text": "标准 RAG 是“一次检索 → 一次生成”；Agentic RAG 让模型自己决定何时检索、检索什么、是否要再查、是否调用其他工具，可以多轮迭代。它在多跳问题、需要跨源核对、或问题本身需要澄清时值得引入；代价是延迟、成本和不可控性大幅上升。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t2)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t2)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t2.html">RAG 与检索</a></li>
-<li aria-current="page">本题</li></ol></nav>
+<li aria-current="page">第 6 / 12 题</li></ol></nav>
 <h1 class="q-title q-long">Agentic RAG 与标准 RAG 有何不同？什么时候值得引入这份额外复杂度？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">未标注公司</span>
-<span class="iv-min">1 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t2.html">RAG 与检索</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t2.html">RAG 与检索</a>
+  <span class="iv-min">跨公司通用</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">1 条原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">复制链接</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>标准 RAG 是“一次检索 → 一次生成”；Agentic RAG 让模型自己决定何时检索、检索什么、是否要再查、是否调用其他工具，可以多轮迭代。它在多跳问题、需要跨源核对、或问题本身需要澄清时值得引入；代价是延迟、成本和不可控性大幅上升。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">先口述一遍，再展开深挖</span></summary><div class="iv-answer-body"><p>标准 RAG 是“一次检索 → 一次生成”；Agentic RAG 让模型自己决定何时检索、检索什么、是否要再查、是否调用其他工具，可以多轮迭代。它在多跳问题、需要跨源核对、或问题本身需要澄清时值得引入；代价是延迟、成本和不可控性大幅上升。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t2q5" aria-label="交互演示：Agentic RAG 与标准 RAG 有何不同?什么时候值得引入这份额外复杂度?">
 
-<p class="qviz-kicker">Interactive figure · 交互演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t2q5" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
@@ -61,34 +65,55 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>控制权交给模型</h3><p>标准 RAG 的流程是固定的：改写、检索一次、生成。Agentic RAG 把检索变成一个可选动作，由模型判断是否需要查、查什么、结果够不够、要不要再查或换工具。它本质上是在检索外面套了一层 plan-act-observe 循环，控制流从代码转移到了模型。</p><h3>什么时候值得</h3><p>值得引入的信号是问题本身需要多跳：第一跳的答案决定第二跳查什么，或者需要跨文档、跨系统核对。问题含糊到需要先澄清、答案需要调用数据库或 API 时也一样。反之，答案在单篇文档里的 FAQ，加循环只会更慢更贵，而且更容易因为多轮改写把原问题弄丢。</p><h3>成本按轮数乘</h3><p>每一轮都要重新读入累积的上下文并调用一次模型，所以延迟大致是轮数乘以单轮成本，p95 抖动远大于标准 RAG。成本还随上下文变长而超线性上升，因为每轮都在重复处理前面的 observation。预算必须按会话设上限，否则一次多跳查询能把整天的配额吃掉。</p><h3>工程上要有刹车</h3><p>必须显式定义证据充分性判据、最大轮数、单轮工具配额和降级路径，否则模型会反复检索同一件事。中间结论要写到外部状态而不是只留在上下文里，否则轮数一多原始目标就被挤出去。子查询分解也要落成结构化列表，便于核对哪一条还没答、哪一条已经重复查过，这些字段本身也是复盘依据。</p><h3>典型失败</h3><p>常见的是循环检索：换个措辞查同一个问题，结果一样却继续查，白烧预算。另一种是过早收敛，第一轮拿到边缘证据就下结论。还有上下文污染：多轮返回的长文档把关键约束淹没，模型开始基于错误摘要推理，越查越偏且越自信。这三种都要靠外部状态记录和步数预算兜住，不能指望模型自省。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展开完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>控制权交给模型</h3><p>标准 RAG 的流程是固定的：改写、检索一次、生成。Agentic RAG 把检索变成一个可选动作，由模型判断是否需要查、查什么、结果够不够、要不要再查或换工具。它本质上是在检索外面套了一层 plan-act-observe 循环，控制流从代码转移到了模型。</p><h3>什么时候值得</h3><p>值得引入的信号是问题本身需要多跳：第一跳的答案决定第二跳查什么，或者需要跨文档、跨系统核对。问题含糊到需要先澄清、答案需要调用数据库或 API 时也一样。反之，答案在单篇文档里的 FAQ，加循环只会更慢更贵，而且更容易因为多轮改写把原问题弄丢。</p><h3>成本按轮数乘</h3><p>每一轮都要重新读入累积的上下文并调用一次模型，所以延迟大致是轮数乘以单轮成本，p95 抖动远大于标准 RAG。成本还随上下文变长而超线性上升，因为每轮都在重复处理前面的 observation。预算必须按会话设上限，否则一次多跳查询能把整天的配额吃掉。</p><h3>工程上要有刹车</h3><p>必须显式定义证据充分性判据、最大轮数、单轮工具配额和降级路径，否则模型会反复检索同一件事。中间结论要写到外部状态而不是只留在上下文里，否则轮数一多原始目标就被挤出去。子查询分解也要落成结构化列表，便于核对哪一条还没答、哪一条已经重复查过，这些字段本身也是复盘依据。</p><h3>典型失败</h3><p>常见的是循环检索：换个措辞查同一个问题，结果一样却继续查，白烧预算。另一种是过早收敛，第一轮拿到边缘证据就下结论。还有上下文污染：多轮返回的长文档把关键约束淹没，模型开始基于错误摘要推理，越查越偏且越自信。这三种都要靠外部状态记录和步数预算兜住，不能指望模型自省。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展开要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>典型形态：query 改写 → 检索 → 判断证据是否足够 → 不足则再检索/换工具 → 生成并引用。</li><li>适合：研究型问答、合规审查、跨文档对比、需要调用数据库/API 的场景。</li><li>不适合：高频低延迟的 FAQ、答案在单篇文档里的简单查询——直接 RAG 更便宜更稳。</li><li>工程上要设步数上限、证据充分性判据和降级路径，否则会陷入无限检索。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎么判断证据已经够了？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先把问题拆成待答子问题，再逐条映射到检索片段。有子问题没有任何片段支持就继续查，全覆盖才进入生成，映射表本身也是可检查的日志。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么它的延迟抖动特别大？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">轮数不固定，每轮上下文长度也不同。一次多跳查询可能三轮也可能十轮，p95 由长尾决定，平均延迟几乎没有参考价值，容量规划要按长尾算。</p></div></details></li><li><p class="iv-follow-q"><strong>多跳问题怎么分解？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先抽实体和关系，拆成有依赖的子查询；前一跳的答案作为下一跳的检索条件，而不是一次并行发出去，否则第二跳会缺关键约束，查到的都是泛泛资料。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>怎么判断证据已经够了？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">先把问题拆成待答子问题，再逐条映射到检索片段。有子问题没有任何片段支持就继续查，全覆盖才进入生成，映射表本身也是可检查的日志。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么它的延迟抖动特别大？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">轮数不固定，每轮上下文长度也不同。一次多跳查询可能三轮也可能十轮，p95 由长尾决定，平均延迟几乎没有参考价值，容量规划要按长尾算。</p></div></details></li><li><p class="iv-follow-q"><strong>多跳问题怎么分解？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">先抽实体和关系，拆成有依赖的子查询；前一跳的答案作为下一跳的检索条件，而不是一次并行发出去，否则第二跳会缺关键约束，查到的都是泛泛资料。</p></div></details></li></ol></section>
 
-<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Agentic RAG 效果更好，所以所有问答场景都应该默认使用，标准 RAG 已经过时，延迟高一点也值得。</p></li><li><p class="iv-wrong-a">让模型自己决定检索几次，不需要设步数上限，它总会自然收敛到答案，多花点预算换质量。</p></li></ul></div></details></section>
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法</h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展开 2 条常见误区</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">Agentic RAG 效果更好，所以所有问答场景都应该默认使用，标准 RAG 已经过时，延迟高一点也值得。</p></li><li><p class="iv-wrong-a">让模型自己决定检索几次，不需要设步数上限，它总会自然收敛到答案，多花点预算换质量。</p></li></ul></div></details></section>
 
-<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><span class="iv-tag">未标注公司</span></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">源仓库没有标注具体公司，可按主题浏览相近的题。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">参考与延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><span class="iv-tag">未标注公司</span></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/agentic-rag" target="_blank" rel="noopener">Agentic RAG</a><span class="iv-src">Outcome School</span></li></ul>
-<p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
+<p class="iv-ref-note">链接指向公开来源，非本站内容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t2.html">RAG 与检索</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q2.html">什么是重排序器(reranker)？何时该用它？交叉编码器…</a></li><li><a href="../q/t2q3.html">你会如何评估 RAG 流水线的质量：分别评估检索和生成？</a></li><li><a href="../q/t2q4.html">什么是 HyDE(假设文档嵌入)？它在什么时候优于标准的稠密检索？</a></li><li><a href="../q/t2q6.html">嵌入检索中的语义漂移(semantic drift)…</a></li><li><a href="../q/t2q7.html">设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。</a></li><li><a href="../q/t2q8.html">比较 HNSW、IVF-PQ 与扁平(flat)索引。…</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
-<a href="../q/t2q4.html" rel="prev"><span>上一题</span>什么是 HyDE(假设文档嵌入)？它在什么时候优于标准的稠密检索？</a>
-<a class="iv-pager-up" href="../topics/t2.html"><span>主题</span>RAG 与检索</a>
-<a href="../q/t2q6.html" rel="next"><span>下一题</span>嵌入检索中的语义漂移(semantic drift)…</a>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t2q2.html"><span class="iv-rel-txt">什么是重排序器(reranker)？何时该用它？交叉编码器…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t2q3.html"><span class="iv-rel-txt">你会如何评估 RAG 流水线的质量：分别评估检索和生成？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t2q4.html"><span class="iv-rel-txt">什么是 HyDE(假设文档嵌入)？它在什么时候优于标准的稠密检索？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t2q6.html"><span class="iv-rel-txt">嵌入检索中的语义漂移(semantic drift)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t2q7.html"><span class="iv-rel-txt">设计一个权限感知的检索：用户绝不能看到其在源系统中无权访问的内容。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t2q8.html"><span class="iv-rel-txt">比较 HNSW、IVF-PQ 与扁平(flat)索引。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
+<a href="../q/t2q4.html" rel="prev"><span>← 上一题</span>什么是 HyDE(假设文档嵌入)？它在什么时候优于标准的稠密检索？</a>
+<a class="iv-pager-up" href="../topics/t2.html"><span>↑ 返回主题</span>RAG 与检索</a>
+<a href="../q/t2q6.html" rel="next"><span>下一题 →</span>嵌入检索中的语义漂移(semantic drift)…</a>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t2.html">RAG 与检索</a>
+      <span class="iv-rail-step">6 / 12</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:50%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t2q5">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">追问（3）</a></li><li><a href="#pitfalls">常见误区（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t2q4.html" rel="prev" title="什么是 HyDE(假设文档嵌入)?它在什么时候优于标准的稠密检索?">← 上一题</a><a href="../q/t2q6.html" rel="next" title="嵌入检索中的语义漂移(semantic drift)由什么引起?如何检测?">下一题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -102,7 +127,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>

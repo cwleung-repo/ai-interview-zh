@@ -8,9 +8,9 @@
 <meta name="description" content="為面向數億使用者的消費級聊天助手設計服務棧。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為面向數億使用者的消費級聊天助手設計服務棧。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "AI 系統設計", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為面向數億使用者的消費級聊天助手設計服務棧。", "acceptedAnswer": {"@type": "Answer", "text": "消費級聊天棧分五層：接入（CDN/閘道器/WebSocket- SSE）→ 會話與鑑權 → 編排（路由、記憶、安全、工具）→ 推理（多模型池、連續批處理、KV/字首快取、P/D 分離）→ 資料（會話儲存、向量記憶、分析）。目標是 p99 首 token 與穩定流式。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t8)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t8)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t8.html">AI 系統設計</a></li>
-<li aria-current="page">本題</li></ol></nav>
+<li aria-current="page">第 10 / 10 題</li></ol></nav>
 <h1 class="q-title">為面向數億使用者的消費級聊天助手設計服務棧。</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答題要點</span>
-<span class="iv-min">出現於 7 家公司</span>
-<span class="iv-min">2 條原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t8.html">AI 系統設計</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t8.html">AI 系統設計</a>
+  <span class="iv-min">出現於 7 家公司</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">2 條原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>消費級聊天棧分五層：接入（CDN/閘道器/WebSocket- SSE）→ 會話與鑑權 → 編排（路由、記憶、安全、工具）→ 推理（多模型池、連續批處理、KV/字首快取、P/D 分離）→ 資料（會話儲存、向量記憶、分析）。目標是 p99 首 token 與穩定流式。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>消費級聊天棧分五層：接入（CDN/閘道器/WebSocket- SSE）→ 會話與鑑權 → 編排（路由、記憶、安全、工具）→ 推理（多模型池、連續批處理、KV/字首快取、P/D 分離）→ 資料（會話儲存、向量記憶、分析）。目標是 p99 首 token 與穩定流式。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t8q9" aria-label="互動演示：為面向數億使用者的消費級聊天助手設計服務棧。">
 
-<p class="qviz-kicker">Interactive figure · 互動演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t8q9" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
@@ -61,34 +65,55 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>接入與流式</h3><p>入口是 CDN 加無狀態閘道器，流式用 SSE 走單向文字，需要上行、打斷或語音時再換 WebSocket。首 token 延遲是體驗的核心指標，閘道器不能等整段生成完再轉發，必須邊收邊推並處理背壓，否則使用者看到的是轉圈而不是逐字出現。流式還要處理客戶端斷開後的取消，否則推理還在跑，成本照燒。</p><h3>會話與狀態</h3><p>會話是有狀態資料，放按 user_id 分片的儲存，KV 加文件庫，閘道器本身無狀態以便水平擴充套件和故障遷移。要保證讀己之寫：剛發的訊息立刻能在歷史裡看到，多副本用主從或單寫多讀；訊息表按會話分割槽，長曆史分頁載入而不是整段拉回。訊息體單獨存來支援引用與編輯，不要只存拼好的 prompt 快照。</p><h3>編排層</h3><p>編排負責模型路由、記憶檢索、安全過濾、工具呼叫與配額，是唯一知道這個使用者能做什麼的地方。它不該承擔推理，也不該成為唯一狀態源，否則擴容、灰度與故障遷移都會卡在這一層，改一個安全規則要發一次全量版本。編排層的提示詞與工具配置要能按使用者分桶釋出，出問題單獨回滾。</p><h3>推理池</h3><p>推理按模型分池獨立擴縮容：連續批處理提高吞吐，字首快取複用系統提示，P/D 分離讓長 prompt 的 prefill 不阻塞 decode。熱門模型預熱常駐，冷門模型按需拉起並留冷啟動排隊預算，否則一次模型切換會讓長尾請求集體超時。冷啟動排隊要能降級到備用模型，別讓使用者等一個正在載入的池。</p><h3>容量與降級</h3><p>按區域部署，佇列長度與排隊時間對使用者可見，顯示位置或預估等待。容量估算先給假設：1 億 DAU、人均 10 次/天，平均 QPS ≈ 1e8×10/86400 ≈ 1.16 萬，峰值按 4× ≈ 4.6 萬；每會話 1 MB 歷史、10 副本 ≈ 10 TB；按每卡 1000 token/s、峰值 5 萬 token/s 估約 50 卡，再留 2× 冗餘。超出容量時降級為小模型、縮短上下文或限制併發，而不是直接報錯。成本按會話與功能拆分，配合濫用檢測，多賬號與指令碼化請求是單位經濟被打穿的主要原因。降級要有開關和指標驅動，不能靠值班的人臨場判斷該切哪個模型。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>接入與流式</h3><p>入口是 CDN 加無狀態閘道器，流式用 SSE 走單向文字，需要上行、打斷或語音時再換 WebSocket。首 token 延遲是體驗的核心指標，閘道器不能等整段生成完再轉發，必須邊收邊推並處理背壓，否則使用者看到的是轉圈而不是逐字出現。流式還要處理客戶端斷開後的取消，否則推理還在跑，成本照燒。</p><h3>會話與狀態</h3><p>會話是有狀態資料，放按 user_id 分片的儲存，KV 加文件庫，閘道器本身無狀態以便水平擴充套件和故障遷移。要保證讀己之寫：剛發的訊息立刻能在歷史裡看到，多副本用主從或單寫多讀；訊息表按會話分割槽，長曆史分頁載入而不是整段拉回。訊息體單獨存來支援引用與編輯，不要只存拼好的 prompt 快照。</p><h3>編排層</h3><p>編排負責模型路由、記憶檢索、安全過濾、工具呼叫與配額，是唯一知道這個使用者能做什麼的地方。它不該承擔推理，也不該成為唯一狀態源，否則擴容、灰度與故障遷移都會卡在這一層，改一個安全規則要發一次全量版本。編排層的提示詞與工具配置要能按使用者分桶釋出，出問題單獨回滾。</p><h3>推理池</h3><p>推理按模型分池獨立擴縮容：連續批處理提高吞吐，字首快取複用系統提示，P/D 分離讓長 prompt 的 prefill 不阻塞 decode。熱門模型預熱常駐，冷門模型按需拉起並留冷啟動排隊預算，否則一次模型切換會讓長尾請求集體超時。冷啟動排隊要能降級到備用模型，別讓使用者等一個正在載入的池。</p><h3>容量與降級</h3><p>按區域部署，佇列長度與排隊時間對使用者可見，顯示位置或預估等待。容量估算先給假設：1 億 DAU、人均 10 次/天，平均 QPS ≈ 1e8×10/86400 ≈ 1.16 萬，峰值按 4× ≈ 4.6 萬；每會話 1 MB 歷史、10 副本 ≈ 10 TB；按每卡 1000 token/s、峰值 5 萬 token/s 估約 50 卡，再留 2× 冗餘。超出容量時降級為小模型、縮短上下文或限制併發，而不是直接報錯。成本按會話與功能拆分，配合濫用檢測，多賬號與指令碼化請求是單位經濟被打穿的主要原因。降級要有開關和指標驅動，不能靠值班的人臨場判斷該切哪個模型。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>無狀態閘道器 + 有狀態會話儲存，便於水平擴充套件與故障遷移。</li><li>推理池按模型分叢集，獨立擴縮容；熱門模型做字首快取與預熱。</li><li>降級：模型過載時切小模型/排隊/限制長度，而不是直接 500。</li><li>成本：按會話與功能拆分，設定每使用者配額與濫用檢測。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼用 SSE 而不是 WebSocket？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">文字流是單向的，SSE 走普通 HTTP 更容易過代理與 CDN，也好做限流與快取；需要上行、打斷或語音時才值得上 WebSocket。</p></div></details></li><li><p class="iv-follow-q"><strong>會話狀態放閘道器記憶體有什麼問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">實例一被回收或有狀態就無法水平擴充套件，故障時會話直接丟失；外接到按 user_id 分片的儲存，閘道器才能無狀態滾動升級與多副本分攤。</p></div></details></li><li><p class="iv-follow-q"><strong>數億使用者下怎麼控推理成本？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">分層：免費使用者走小模型與更短上下文，付費使用者走大模型；快取高頻問答，並按功能拆預算，盯住單會話成本的長尾而不是均值，均值會掩蓋極端使用者。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼用 SSE 而不是 WebSocket？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">文字流是單向的，SSE 走普通 HTTP 更容易過代理與 CDN，也好做限流與快取；需要上行、打斷或語音時才值得上 WebSocket。</p></div></details></li><li><p class="iv-follow-q"><strong>會話狀態放閘道器記憶體有什麼問題？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">實例一被回收或有狀態就無法水平擴充套件，故障時會話直接丟失；外接到按 user_id 分片的儲存，閘道器才能無狀態滾動升級與多副本分攤。</p></div></details></li><li><p class="iv-follow-q"><strong>數億使用者下怎麼控推理成本？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">分層：免費使用者走小模型與更短上下文，付費使用者走大模型；快取高頻問答，並按功能拆預算，盯住單會話成本的長尾而不是均值，均值會掩蓋極端使用者。</p></div></details></li></ol></section>
 
-<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">等模型把整段回答生成完再一次性返回，首 token 延遲變成總延遲，長回答的體驗直接崩掉。</p></li><li><p class="iv-wrong-a">把會話歷史存在閘道器程序記憶體裡，實例重啟或擴容後使用者就丟上下文，也沒法多副本分攤流量。</p></li></ul></div></details></section>
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">等模型把整段回答生成完再一次性返回，首 token 延遲變成總延遲，長回答的體驗直接崩掉。</p></li><li><p class="iv-wrong-a">把會話歷史存在閘道器程序記憶體裡，實例重啟或擴容後使用者就丟上下文，也沒法多副本分攤流量。</p></li></ul></div></details></section>
 
-<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t8.html">AI 系統設計</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/google-deepmind.html">Google DeepMind</a><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.substack.com/p/inside-chatgpt-what-happens-after" target="_blank" rel="noopener">深入 ChatGPT：按下回車之後會發生什麼</a><span class="iv-src">Substack</span></li><li><a href="https://outcomeschool.com/blog/llm-inference-optimization" target="_blank" rel="noopener">LLM 推理最佳化</a><span class="iv-src">Outcome School</span></li></ul>
-<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+<p class="iv-ref-note">連結指向公開來源，非本站內容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t8.html">AI 系統設計</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
 
-<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t8q6.html">為擁有數千張表的數倉設計一個 Text-to-SQL 系統。</a></li><li><a href="../q/t8q7.html">設計一個會議助手：錄音、說話人分離、摘要、待辦事項、整合。</a></li><li><a href="../q/t8q8.html">設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">複製本頁連結</button>
-</article>
-<nav class="iv-pager" aria-label="同主題翻頁">
-<a href="../q/t8q8.html" rel="prev"><span>上一題</span>設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。</a>
-<a class="iv-pager-up" href="../topics/t8.html"><span>主題</span>AI 系統設計</a>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t8q6.html"><span class="iv-rel-txt">為擁有數千張表的數倉設計一個 Text-to-SQL 系統。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t8q7.html"><span class="iv-rel-txt">設計一個會議助手：錄音、說話人分離、摘要、待辦事項、整合。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t8q8.html"><span class="iv-rel-txt">設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t8q8.html" rel="prev"><span>← 上一題</span>設計一個 LLM 閘道器：跨供應商路由、故障轉移、快取、預算與限流。</a>
+<a class="iv-pager-up" href="../topics/t8.html"><span>↑ 返回主題</span>AI 系統設計</a>
 <span class="iv-pager-empty" aria-hidden="true"></span>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t8.html">AI 系統設計</a>
+      <span class="iv-rail-step">10 / 10</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:100%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t8q9">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t8q8.html" rel="prev" title="設計一個 LLM 閘道器:跨供應商路由、故障轉移、快取、預算與限流。">← 上一題</a><span class="iv-rail-dis">已是末題 →</span></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="頁尾">
 <a href="../index.html">目錄</a>
@@ -102,7 +127,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>

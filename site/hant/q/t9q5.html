@@ -8,9 +8,9 @@
 <meta name="description" content="實現 O(1) get/put 的 LRU 快取，然後加上 TTL。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "實現 O(1) get/put 的 LRU 快取，然後加上 TTL。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "編碼與資料結構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "實現 O(1) get/put 的 LRU 快取，然後加上 TTL。", "acceptedAnswer": {"@type": "Answer", "text": "LRU 用雜湊表 + 雙向連結串列：雜湊表 O(1) 定位節點，連結串列頭是最新、尾是最舊，get/put 都把節點移到頭部，超容量刪尾部。加 TTL 就在節點裡存過期時間，讀取時惰性刪除，並定期清理。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t9)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t9)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t9.html">編碼與資料結構</a></li>
-<li aria-current="page">本題</li></ol></nav>
+<li aria-current="page">第 6 / 12 題</li></ol></nav>
 <h1 class="q-title">實現 O(1) get/put 的 LRU 快取，然後加上 TTL。</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答題要點</span>
-<span class="iv-min">出現於 3 家公司</span>
-<span class="iv-min">0 條原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t9.html">編碼與資料結構</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t9.html">編碼與資料結構</a>
+  <span class="iv-min">出現於 3 家公司</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">0 條原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>LRU 用雜湊表 + 雙向連結串列：雜湊表 O(1) 定位節點，連結串列頭是最新、尾是最舊，get/put 都把節點移到頭部，超容量刪尾部。加 TTL 就在節點裡存過期時間，讀取時惰性刪除，並定期清理。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>LRU 用雜湊表 + 雙向連結串列：雜湊表 O(1) 定位節點，連結串列頭是最新、尾是最舊，get/put 都把節點移到頭部，超容量刪尾部。加 TTL 就在節點裡存過期時間，讀取時惰性刪除，並定期清理。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t9q5" aria-label="互動演示：實現 O(1) get/put 的 LRU 快取,然後加上 TTL。">
 
-<p class="qviz-kicker">Interactive figure · 互動演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t9q5" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
@@ -61,8 +65,8 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>結構</h3><p>雜湊表存 key 到節點指標，雙向連結串列按訪問順序排列：頭是最新、尾是最舊。get 命中就把節點摘下來插到頭部，put 新建或更新後同樣前置，超容量就刪尾節點並同步刪雜湊表項。節點裡存 key，淘汰尾部時才知道該刪雜湊表裡的哪一項；連結串列頭尾放哨兵，插入與刪除都不用判空。</p><h3>O(1) 的理由</h3><p>雜湊表定位 O(1)，連結串列摘除與插入在已拿到節點指標時也是 O(1)，所以 get/put 都是常數時間；前提是節點裡存了前後指標，刪除時兩邊都更新。Python 直接用 <code>OrderedDict</code> 的 <code>move_to_end</code> 與 <code>popitem(last=False)</code> 就能拿到同樣語義。</p><h3>加 TTL</h3><p>節點裡存 <code>expire_at</code>，get 時先比較時間，過期就刪除並返回 miss；這只是惰性刪除，長期不訪問的 key 會一直佔記憶體，所以要加定期抽樣清掃，別做全量掃描。TTL 是多久算過期，LRU 是滿了淘汰誰，兩者獨立，不能互相替代。</p><h3>併發</h3><p>單鎖最簡單，但所有請求序列化；高併發按 key 雜湊分片到多個 LRU，各自加鎖，命中率略降但吞吐線性上升。還要防快取擊穿：同一個 key 失效瞬間大量請求回源，用 single-flight 只放一個請求去載入，其餘等結果。分片數與核數對齊，減少鎖競爭與跨核快取同步開銷。</p><h3>邊界</h3><p><code>cap=0</code> 要直接拒絕寫入；更新已存在的 key 不能改變容量計數；時間用單調時鐘，避免回撥導致某些項永不過期。如果要按位元組而非條數限制記憶體，淘汰時得累計 value 大小，複雜度比純 LRU 高一檔。容量估算要給未清理的過期項留出餘量，否則記憶體峰值會超標。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單 + 公式</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>結構</h3><p>雜湊表存 key 到節點指標，雙向連結串列按訪問順序排列：頭是最新、尾是最舊。get 命中就把節點摘下來插到頭部，put 新建或更新後同樣前置，超容量就刪尾節點並同步刪雜湊表項。節點裡存 key，淘汰尾部時才知道該刪雜湊表裡的哪一項；連結串列頭尾放哨兵，插入與刪除都不用判空。</p><h3>O(1) 的理由</h3><p>雜湊表定位 O(1)，連結串列摘除與插入在已拿到節點指標時也是 O(1)，所以 get/put 都是常數時間；前提是節點裡存了前後指標，刪除時兩邊都更新。Python 直接用 <code>OrderedDict</code> 的 <code>move_to_end</code> 與 <code>popitem(last=False)</code> 就能拿到同樣語義。</p><h3>加 TTL</h3><p>節點裡存 <code>expire_at</code>，get 時先比較時間，過期就刪除並返回 miss；這只是惰性刪除，長期不訪問的 key 會一直佔記憶體，所以要加定期抽樣清掃，別做全量掃描。TTL 是多久算過期，LRU 是滿了淘汰誰，兩者獨立，不能互相替代。</p><h3>併發</h3><p>單鎖最簡單，但所有請求序列化；高併發按 key 雜湊分片到多個 LRU，各自加鎖，命中率略降但吞吐線性上升。還要防快取擊穿：同一個 key 失效瞬間大量請求回源，用 single-flight 只放一個請求去載入，其餘等結果。分片數與核數對齊，減少鎖競爭與跨核快取同步開銷。</p><h3>邊界</h3><p><code>cap=0</code> 要直接拒絕寫入；更新已存在的 key 不能改變容量計數；時間用單調時鐘，避免回撥導致某些項永不過期。如果要按位元組而非條數限制記憶體，淘汰時得累計 value 大小，複雜度比純 LRU 高一檔。容量估算要給未清理的過期項留出餘量，否則記憶體峰值會超標。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單 + 公式<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>Python 可以直接用 OrderedDict + move_to_end，但要自己處理 TTL。</li><li>併發：單鎖最簡單，高併發要分片（按 key hash 到多個 LRU）。</li><li>TTL 過期不等於淘汰：過期項在被訪問或清理執行緒掃到時刪除。</li><li>面試追問：如何做 LRU-K、LFU、或帶權重的淘汰。</li></ul><pre><code>class LRU:
     def __init__(self, cap, ttl):
         self.cap, self.ttl, self.d = cap, ttl, OrderedDict()
@@ -78,28 +82,49 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
         if len(self.d) &gt; self.cap: self.d.popitem(last=False)</code></pre></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不用一個 dict 加時間戳就完事？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">那樣無法在 O(1) 內找到最久未使用的 key，淘汰時得掃描全部條目，get/put 退化成 O(n)。大快取下這等於每次淘汰都做一次全表掃描，完全不可接受。</p></div></details></li><li><p class="iv-follow-q"><strong>TTL 過期和 LRU 淘汰會衝突嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不衝突但互相影響：大量 key 同時過期會讓快取瞬間空掉、回源壓力飆升，通常給 TTL 加隨機抖動把過期打散，避免雪崩式回源。</p></div></details></li><li><p class="iv-follow-q"><strong>分散式快取裡怎麼做 LRU？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">單機 LRU 只管本機記憶體，跨節點一致淘汰代價很高；常見做法是本地 LRU 加一致性雜湊分片，接受少量重複快取，換取可預測的延遲與更簡單的實現。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不用一個 dict 加時間戳就完事？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">那樣無法在 O(1) 內找到最久未使用的 key，淘汰時得掃描全部條目，get/put 退化成 O(n)。大快取下這等於每次淘汰都做一次全表掃描，完全不可接受。</p></div></details></li><li><p class="iv-follow-q"><strong>TTL 過期和 LRU 淘汰會衝突嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">不衝突但互相影響：大量 key 同時過期會讓快取瞬間空掉、回源壓力飆升，通常給 TTL 加隨機抖動把過期打散，避免雪崩式回源。</p></div></details></li><li><p class="iv-follow-q"><strong>分散式快取裡怎麼做 LRU？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">單機 LRU 只管本機記憶體，跨節點一致淘汰代價很高；常見做法是本地 LRU 加一致性雜湊分片，接受少量重複快取，換取可預測的延遲與更簡單的實現。</p></div></details></li></ol></section>
 
-<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用 dict 存時間戳，淘汰時全表掃描找最舊項，get/put 就不再是 O(1)。</p></li><li><p class="iv-wrong-a">以為 TTL 到期 key 會自動消失，實際要惰性刪除或定期清掃，否則記憶體只增不減。</p></li></ul></div></details></section>
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">用 dict 存時間戳，淘汰時全表掃描找最舊項，get/put 就不再是 O(1)。</p></li><li><p class="iv-wrong-a">以為 TTL 到期 key 會自動消失，實際要惰性刪除或定期清掃，否則記憶體只增不減。</p></li></ul></div></details></section>
 
-<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t9.html">編碼與資料結構</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></section>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
+<p class="iv-empty">源倉庫未附原文連結，可先用上方要點自查，再順著主題頁補齊相關知識點。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t9.html">編碼與資料結構</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
 
-<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
-<p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
-<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t9q2.html">實現一個 KV 快取和單步解碼。</a></li><li><a href="../q/t9q3.html">從零實現 BPE 的訓練與編碼。</a></li><li><a href="../q/t9q4.html">在 logits 向量上實現 top-k、top-p 與溫度取樣。</a></li><li><a href="../q/t9q6.html">實現一個令牌桶限流器，然後讓它分散式化。</a></li><li><a href="../q/t9q7.html">寫一個針對 API 的非同步批處理器，支援併發限制…</a></li><li><a href="../q/t9q8.html">寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">複製本頁連結</button>
-</article>
-<nav class="iv-pager" aria-label="同主題翻頁">
-<a href="../q/t9q4.html" rel="prev"><span>上一題</span>在 logits 向量上實現 top-k、top-p 與溫度取樣。</a>
-<a class="iv-pager-up" href="../topics/t9.html"><span>主題</span>編碼與資料結構</a>
-<a href="../q/t9q6.html" rel="next"><span>下一題</span>實現一個令牌桶限流器，然後讓它分散式化。</a>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t9q2.html"><span class="iv-rel-txt">實現一個 KV 快取和單步解碼。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t9q3.html"><span class="iv-rel-txt">從零實現 BPE 的訓練與編碼。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t9q4.html"><span class="iv-rel-txt">在 logits 向量上實現 top-k、top-p 與溫度取樣。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t9q6.html"><span class="iv-rel-txt">實現一個令牌桶限流器，然後讓它分散式化。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t9q7.html"><span class="iv-rel-txt">寫一個針對 API 的非同步批處理器，支援併發限制…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t9q8.html"><span class="iv-rel-txt">寫一個流式 SSE/JSON 解析器，能處理任意分塊邊界。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t9q4.html" rel="prev"><span>← 上一題</span>在 logits 向量上實現 top-k、top-p 與溫度取樣。</a>
+<a class="iv-pager-up" href="../topics/t9.html"><span>↑ 返回主題</span>編碼與資料結構</a>
+<a href="../q/t9q6.html" rel="next"><span>下一題 →</span>實現一個令牌桶限流器，然後讓它分散式化。</a>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t9.html">編碼與資料結構</a>
+      <span class="iv-rail-step">6 / 12</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:50%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t9q5">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單 + 公式</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t9q4.html" rel="prev" title="在 logits 向量上實現 top-k、top-p 與溫度取樣。">← 上一題</a><a href="../q/t9q6.html" rel="next" title="實現一個令牌桶限流器,然後讓它分散式化。">下一題 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="頁尾">
 <a href="../index.html">目錄</a>
@@ -113,7 +138,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>

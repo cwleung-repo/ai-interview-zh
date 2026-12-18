@@ -8,9 +8,9 @@
 <meta name="description" content="長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)問題是什麼？如何緩解？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "長上下文中的\"中間遺忘\"(lost-in-the-middle)問題是什麼？如何緩解？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "長上下文中的\"中間遺忘\"(lost-in-the-middle)問題是什麼？如何緩解？", "acceptedAnswer": {"@type": "Answer", "text": "長上下文模型對開頭和結尾的資訊召回好，對中間段落明顯變差，呈 U 形曲線，這就是 lost-in-the-middle。緩解靠把關鍵資訊放在首尾、先檢索重排再截斷、以及針對長上下文做訓練和位置魯棒性評估。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t0)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t0)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
-<li aria-current="page">本題</li></ol></nav>
+<li aria-current="page">第 13 / 16 題</li></ol></nav>
 <h1 class="q-title q-long">長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)問題是什麼？如何緩解？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答題要點</span>
-<span class="iv-min">出現於 1 家公司</span>
-<span class="iv-min">1 條原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t0.html">LLM 內部機制與架構</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t0.html">LLM 內部機制與架構</a>
+  <span class="iv-min">出現於 1 家公司</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">1 條原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>長上下文模型對開頭和結尾的資訊召回好，對中間段落明顯變差，呈 U 形曲線，這就是 lost-in-the-middle。緩解靠把關鍵資訊放在首尾、先檢索重排再截斷、以及針對長上下文做訓練和位置魯棒性評估。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>長上下文模型對開頭和結尾的資訊召回好，對中間段落明顯變差，呈 U 形曲線，這就是 lost-in-the-middle。緩解靠把關鍵資訊放在首尾、先檢索重排再截斷、以及針對長上下文做訓練和位置魯棒性評估。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t0q12" aria-label="互動演示：長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)問題是什麼?如何緩解?">
 
-<p class="qviz-kicker">Interactive figure · 互動演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t0q12" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
@@ -61,34 +65,55 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>現象怎麼測出來</h3><p>把同一份關鍵文件放在長上下文的不同相對位置，測模型能否召回，得到的曲線是兩頭高、中間低的 U 形。單針檢索會高估能力，因為它只要求找到一句話；多文件問答、多跳和帶干擾項的設定下，中間位置的資訊損失更明顯。想讓曲線可信，必須固定干擾項數量和位置分佈。</p><h3>為什麼會發生</h3><p>訓練資料裡關鍵資訊常出現在開頭（標題、摘要）或結尾（問題、結論），中間多是背景敘述，模型學到的是位置先驗而不是均勻利用。更主要的是訓練分佈裡的位置先驗：模型在首尾位置見過更多關鍵資訊；softmax 歸一化本身只是把權重分給所有 token，不是 U 形曲線的主因。位置編碼在長距離上的解析度下降會進一步放大這個問題。</p><h3>工程上的緩解</h3><p>最有效的是減少無關上下文：先檢索重排，只放最相關的幾篇，再截斷到預算內；把問題和指令放在最後，利用近因效應；給片段編號並要求引用，強迫模型逐段使用。分段摘要適合超長文件，但會丟失跨段細節，需要再用原始片段核對關鍵結論，否則摘要會退化成另一層資訊丟失。</p><h3>評估要按位置分桶</h3><p>報告平均分沒有意義，要按文件位置、上下文長度、干擾項數量分桶畫曲線；同時測“應當拒答”的負樣本，避免模型在資訊缺失時編造。只測 128k 的 needle 透過率，不能說明模型在真實長文任務上的可用性。評估集要覆蓋不同長度，否則一條曲線會被單點拉平。</p><h3>失敗模式</h3><p>產品側最常見的錯誤是把檢索到的十幾篇文件按時間順序堆進 prompt，最相關的那篇恰好在中間；另一個是把系統指令放在最前面，長對話後被徹底稀釋。長上下文模型宣稱支援的長度和穩定可用的長度往往不是一回事，容量規劃要按後者算。上線後按實際上下文長度做 SLO，比按標稱視窗做更安全。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>現象怎麼測出來</h3><p>把同一份關鍵文件放在長上下文的不同相對位置，測模型能否召回，得到的曲線是兩頭高、中間低的 U 形。單針檢索會高估能力，因為它只要求找到一句話；多文件問答、多跳和帶干擾項的設定下，中間位置的資訊損失更明顯。想讓曲線可信，必須固定干擾項數量和位置分佈。</p><h3>為什麼會發生</h3><p>訓練資料裡關鍵資訊常出現在開頭（標題、摘要）或結尾（問題、結論），中間多是背景敘述，模型學到的是位置先驗而不是均勻利用。更主要的是訓練分佈裡的位置先驗：模型在首尾位置見過更多關鍵資訊；softmax 歸一化本身只是把權重分給所有 token，不是 U 形曲線的主因。位置編碼在長距離上的解析度下降會進一步放大這個問題。</p><h3>工程上的緩解</h3><p>最有效的是減少無關上下文：先檢索重排，只放最相關的幾篇，再截斷到預算內；把問題和指令放在最後，利用近因效應；給片段編號並要求引用，強迫模型逐段使用。分段摘要適合超長文件，但會丟失跨段細節，需要再用原始片段核對關鍵結論，否則摘要會退化成另一層資訊丟失。</p><h3>評估要按位置分桶</h3><p>報告平均分沒有意義，要按文件位置、上下文長度、干擾項數量分桶畫曲線；同時測“應當拒答”的負樣本，避免模型在資訊缺失時編造。只測 128k 的 needle 透過率，不能說明模型在真實長文任務上的可用性。評估集要覆蓋不同長度，否則一條曲線會被單點拉平。</p><h3>失敗模式</h3><p>產品側最常見的錯誤是把檢索到的十幾篇文件按時間順序堆進 prompt，最相關的那篇恰好在中間；另一個是把系統指令放在最前面，長對話後被徹底稀釋。長上下文模型宣稱支援的長度和穩定可用的長度往往不是一回事，容量規劃要按後者算。上線後按實際上下文長度做 SLO，比按標稱視窗做更安全。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>成因與訓練資料的位置分佈、注意力衰減、以及位置編碼在長距離上的解析度下降都有關。</li><li>產品側最有效：把問題與關鍵文件放在 prompt 末尾，檢索結果按相關性排序而不是按時間堆疊。</li><li>評估要用“大海撈針”之外的多人稱、多跳任務，單針檢索會高估長上下文能力。</li><li>結構化提示（先給提綱再給細節）、顯式引用編號，也能顯著降低中間資訊丟失。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>把關鍵文件放最後為什麼有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模型對末尾內容有近因偏好，且末尾離生成位置最近，注意力與位置編碼的路程都最短；但指令也容易被最後的長文件淹沒，需要分段或重複指令。</p></div></details></li><li><p class="iv-follow-q"><strong>RAG 裡怎麼避免中間丟失？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">先重排再截斷，只保留 top 幾篇；按相關性而非時間排序；給每段編號並要求引用；必要時分段摘要再彙總，而不是把全部原文塞進去。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 needle 測試不足以說明長上下文能力？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它只要求定位一句顯式事實，不涉及多文件整合、指代消解和干擾項排除；模型可以靠區域性匹配透過，卻在需要跨段推理時失敗，真實任務恰恰需要後者。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>把關鍵文件放最後為什麼有效？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">模型對末尾內容有近因偏好，且末尾離生成位置最近，注意力與位置編碼的路程都最短；但指令也容易被最後的長文件淹沒，需要分段或重複指令。</p></div></details></li><li><p class="iv-follow-q"><strong>RAG 裡怎麼避免中間丟失？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">先重排再截斷，只保留 top 幾篇；按相關性而非時間排序；給每段編號並要求引用；必要時分段摘要再彙總，而不是把全部原文塞進去。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 needle 測試不足以說明長上下文能力？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">它只要求定位一句顯式事實，不涉及多文件整合、指代消解和干擾項排除；模型可以靠區域性匹配透過，卻在需要跨段推理時失敗，真實任務恰恰需要後者。</p></div></details></li></ol></section>
 
-<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只要上下文視窗夠大，模型就能均勻利用其中的全部內容，中間段落和首尾一樣可靠、一樣重要。</p></li><li><p class="iv-wrong-a">把所有文件塞進 prompt 一定優於檢索，因為模型能看到的資訊更多、更不容易漏。</p></li></ul></div></details></section>
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只要上下文視窗夠大，模型就能均勻利用其中的全部內容，中間段落和首尾一樣可靠、一樣重要。</p></li><li><p class="iv-wrong-a">把所有文件塞進 prompt 一定優於檢索，因為模型能看到的資訊更多、更不容易漏。</p></li></ul></div></details></section>
 
-<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t0.html">LLM 內部機制與架構</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms" target="_blank" rel="noopener">LLM 中的中間遺忘問題</a><span class="iv-src">Outcome School</span></li></ul>
-<p class="iv-try" style="border-top:0;margin-top:10px">連結指向 Outcome School 等公開來源，非本站內容。</p></section>
+<p class="iv-ref-note">連結指向公開來源，非本站內容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t0.html">LLM 內部機制與架構</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
 
-<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q9.html">什麼是混合專家(mixture-of-experts)…</a></li><li><a href="../q/t0q10.html">解釋預訓練、監督微調與偏好最佳化之間的區別。</a></li><li><a href="../q/t0q11.html">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</a></li><li><a href="../q/t0q13.html">為什麼現代 Transformer 把 LayerNorm 放在每個…</a></li><li><a href="../q/t0q14.html">解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模…</a></li><li><a href="../q/t0q15.html">請逐張量地講一遍僅解碼器(decoder-only)…</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">複製本頁連結</button>
-</article>
-<nav class="iv-pager" aria-label="同主題翻頁">
-<a href="../q/t0q11.html" rel="prev"><span>上一題</span>比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</a>
-<a class="iv-pager-up" href="../topics/t0.html"><span>主題</span>LLM 內部機制與架構</a>
-<a href="../q/t0q13.html" rel="next"><span>下一題</span>為什麼現代 Transformer 把 LayerNorm 放在每個…</a>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q9.html"><span class="iv-rel-txt">什麼是混合專家(mixture-of-experts)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q10.html"><span class="iv-rel-txt">解釋預訓練、監督微調與偏好最佳化之間的區別。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q11.html"><span class="iv-rel-txt">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q13.html"><span class="iv-rel-txt">為什麼現代 Transformer 把 LayerNorm 放在每個…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q14.html"><span class="iv-rel-txt">解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q15.html"><span class="iv-rel-txt">請逐張量地講一遍僅解碼器(decoder-only)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t0q11.html" rel="prev"><span>← 上一題</span>比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</a>
+<a class="iv-pager-up" href="../topics/t0.html"><span>↑ 返回主題</span>LLM 內部機制與架構</a>
+<a href="../q/t0q13.html" rel="next"><span>下一題 →</span>為什麼現代 Transformer 把 LayerNorm 放在每個…</a>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t0.html">LLM 內部機制與架構</a>
+      <span class="iv-rail-step">13 / 16</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:81%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t0q12">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t0q11.html" rel="prev" title="比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。各自在什麼情況下會失效?">← 上一題</a><a href="../q/t0q13.html" rel="next" title="為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前?什麼是 RMSNorm?">下一題 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="頁尾">
 <a href="../index.html">目錄</a>
@@ -102,7 +127,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>

@@ -8,9 +8,9 @@
 <meta name="description" content="什么是灾难性遗忘？微调时如何缓解？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是灾难性遗忘？微调时如何缓解？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是灾难性遗忘？微调时如何缓解？", "acceptedAnswer": {"@type": "Answer", "text": "灾难性遗忘是微调把参数推离预训练分布，导致通用能力（推理、写作、其他语言）下降。缓解：小学习率 + 少 epoch、LoRA 等参数高效方法、混入 5–20% 通用数据回放、KL 正则约束偏离、以及按能力分层的评估集。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t4)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t4)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="面包屑"><ol>
 <li><a href="../index.html">目录</a></li>
 <li><a href="../topics/t4.html">微调后训练与对齐</a></li>
-<li aria-current="page">本题</li></ol></nav>
+<li aria-current="page">第 7 / 12 题</li></ol></nav>
 <h1 class="q-title">什么是灾难性遗忘？微调时如何缓解？</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答题要点</span>
-<span class="iv-min">出现于 1 家公司</span>
-<span class="iv-min">1 条原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t4.html">微调后训练与对齐</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展开对照。面试里能讲清取舍，比背结论重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t4.html">微调后训练与对齐</a>
+  <span class="iv-min">出现于 1 家公司</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">1 条原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">复制链接</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>灾难性遗忘是微调把参数推离预训练分布，导致通用能力（推理、写作、其他语言）下降。缓解：小学习率 + 少 epoch、LoRA 等参数高效方法、混入 5–20% 通用数据回放、KL 正则约束偏离、以及按能力分层的评估集。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">先口述一遍，再展开深挖</span></summary><div class="iv-answer-body"><p>灾难性遗忘是微调把参数推离预训练分布，导致通用能力（推理、写作、其他语言）下降。缓解：小学习率 + 少 epoch、LoRA 等参数高效方法、混入 5–20% 通用数据回放、KL 正则约束偏离、以及按能力分层的评估集。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t4q6" aria-label="交互演示：什么是灾难性遗忘?微调时如何缓解?">
 
-<p class="qviz-kicker">Interactive figure · 交互演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t4q6" class="iv-label">交互演示</h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
@@ -61,34 +65,55 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<details class="iv-answer"><summary>展开完整回答（5 节）</summary><div class="iv-answer-body iv-prose"><h3>遗忘的机制</h3><p>微调把参数推离预训练最优点，那些没在微调数据里出现的输入模式，其表示被顺带改写，表现为通用能力下降。学习率越大、步数越多、数据越单一，漂移越远；这不是比喻，而是分布外表示被系统性破坏。小数据上尤其明显，因为梯度几乎只由少数样本决定。表征漂移可以用微调前后在同一批通用输入上的输出差异来度量，而不必看参数范数。</p><h3>数据配比的作用</h3><p>混入通用指令数据，等于在微调分布里保留预训练的回放锚点：常见做法是领域数据为主、通用数据占一成上下，具体看领域偏离程度。纯领域数据训得越久，格式与语种崩塌越明显。回放比例过高又会稀释领域效果，需要用两组探针同时盯。回放数据最好与领域数据同步打散，而不是训完再补，否则锚点作用很有限。</p><h3>正则与参数高效</h3><p>对参考模型加 KL 正则能显式限制偏离，LoRA 的低秩约束则隐式限制可漂移的子空间，两者都比裸全量微调更抗遗忘。但 LoRA 不是免疫：r 大、步数多时同样会忘，只是程度轻。真正决定遗忘的是有效学习率与总更新量，而非方法名称。把学习率压到明显低于全量微调的水平，往往比换方法更有效地减少遗忘。</p><h3>评估怎么做</h3><p>按能力分层建探针：通用问答、长文写作、多语言、代码、数学各留一小批，每次微调前后都跑，且要用生成式任务而不是只测困惑度，后者对退化不敏感。只看目标任务涨点是最常见的疏漏，上线后才发现模型变笨却无法归因。探针集要小而固定，否则每次比较都引入噪声；每次只改一个变量，才能把退化落到具体原因上。</p><h3>忘了怎么补</h3><p>已经遗忘可用少量预训练或通用数据做恢复性微调，或把微调权重与基座做任务算术与融合，找回部分通用能力。恢复性微调只需很少的步数，训久了又会把领域能力冲掉，要按插值系数搜索而不是固定比例。根本办法仍是回到数据配比与训练预算；若遗忘严重到格式崩塌，回滚到上一个 checkpoint 比修复更快。</p></div></details>
-<details class="iv-answer"><summary>展开要点清单</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展开完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>遗忘的机制</h3><p>微调把参数推离预训练最优点，那些没在微调数据里出现的输入模式，其表示被顺带改写，表现为通用能力下降。学习率越大、步数越多、数据越单一，漂移越远；这不是比喻，而是分布外表示被系统性破坏。小数据上尤其明显，因为梯度几乎只由少数样本决定。表征漂移可以用微调前后在同一批通用输入上的输出差异来度量，而不必看参数范数。</p><h3>数据配比的作用</h3><p>混入通用指令数据，等于在微调分布里保留预训练的回放锚点：常见做法是领域数据为主、通用数据占一成上下，具体看领域偏离程度。纯领域数据训得越久，格式与语种崩塌越明显。回放比例过高又会稀释领域效果，需要用两组探针同时盯。回放数据最好与领域数据同步打散，而不是训完再补，否则锚点作用很有限。</p><h3>正则与参数高效</h3><p>对参考模型加 KL 正则能显式限制偏离，LoRA 的低秩约束则隐式限制可漂移的子空间，两者都比裸全量微调更抗遗忘。但 LoRA 不是免疫：r 大、步数多时同样会忘，只是程度轻。真正决定遗忘的是有效学习率与总更新量，而非方法名称。把学习率压到明显低于全量微调的水平，往往比换方法更有效地减少遗忘。</p><h3>评估怎么做</h3><p>按能力分层建探针：通用问答、长文写作、多语言、代码、数学各留一小批，每次微调前后都跑，且要用生成式任务而不是只测困惑度，后者对退化不敏感。只看目标任务涨点是最常见的疏漏，上线后才发现模型变笨却无法归因。探针集要小而固定，否则每次比较都引入噪声；每次只改一个变量，才能把退化落到具体原因上。</p><h3>忘了怎么补</h3><p>已经遗忘可用少量预训练或通用数据做恢复性微调，或把微调权重与基座做任务算术与融合，找回部分通用能力。恢复性微调只需很少的步数，训久了又会把领域能力冲掉，要按插值系数搜索而不是固定比例。根本办法仍是回到数据配比与训练预算；若遗忘严重到格式崩塌，回滚到上一个 checkpoint 比修复更快。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展开要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>最容易被忽略的是评估：只看目标任务涨点，没测通用能力，上线后才发现变笨。</li><li>数据配比：领域数据 + 通用指令数据混合，比纯领域数据更稳。</li><li>LoRA 的低秩约束天然起到正则作用，遗忘通常小于全量微调。</li><li>已经遗忘可以用模型融合（task arithmetic）或回放部分预训练数据恢复。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追问</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>LoRA 是不是就不会遗忘？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。低秩约束只减少可漂移的方向，步数多、学习率大、数据单一照样会忘；只是同等预算下通常比全量微调轻，仍需分层探针验证。</p></div></details></li><li><p class="iv-follow-q"><strong>混多少通用数据合适？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">没有固定值，取决于领域偏离程度：领域语料与通用分布差得越远，通用数据占比要越高，常见从一成起调，以通用探针不掉点为约束。</p></div></details></li><li><p class="iv-follow-q"><strong>模型融合真能恢复能力吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">在权重空间接近、任务不冲突时有效，任务算术能加回通用能力的方向；但融合会稀释目标任务收益，需要用验证集搜索插值系数，而不是固定比例。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>LoRA 是不是就不会遗忘？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。低秩约束只减少可漂移的方向，步数多、学习率大、数据单一照样会忘；只是同等预算下通常比全量微调轻，仍需分层探针验证。</p></div></details></li><li><p class="iv-follow-q"><strong>混多少通用数据合适？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">没有固定值，取决于领域偏离程度：领域语料与通用分布差得越远，通用数据占比要越高，常见从一成起调，以通用探针不掉点为约束。</p></div></details></li><li><p class="iv-follow-q"><strong>模型融合真能恢复能力吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">在权重空间接近、任务不冲突时有效，任务算术能加回通用能力的方向；但融合会稀释目标任务收益，需要用验证集搜索插值系数，而不是固定比例。</p></div></details></li></ol></section>
 
-<section class="iv-section"><h2 class="iv-label">常见错误说法</h2>
-<details class="iv-answer"><summary>展开 2 条错误说法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把微调后通用能力下降当成评估噪声，实际是参数漂移造成的系统性遗忘，需要分层探针确认。</p></li><li><p class="iv-wrong-a">以为 LoRA 冻结基座所以完全不会灾难性遗忘，忽略了低秩约束只是减缓漂移。</p></li></ul></div></details></section>
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常见错误说法</h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展开 2 条常见误区</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把微调后通用能力下降当成评估噪声，实际是参数漂移造成的系统性遗忘，需要分层探针确认。</p></li><li><p class="iv-wrong-a">以为 LoRA 冻结基座所以完全不会灾难性遗忘，忽略了低秩约束只是减缓漂移。</p></li></ul></div></details></section>
 
-<section class="iv-taught"><h2 class="iv-label">系统学习</h2><p>回到 <a href="../topics/t4.html">微调后训练与对齐</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">出现于</h2><p class="iv-meta"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司页里有这家公司的岗位、流程与专属题。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案链接</h2>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">参考与延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/continual-learning-in-llms" target="_blank" rel="noopener">LLM 中的持续学习</a><span class="iv-src">Outcome School</span></li></ul>
-<p class="iv-try" style="border-top:0;margin-top:10px">链接指向 Outcome School 等公开来源，非本站内容。</p></section>
+<p class="iv-ref-note">链接指向公开来源，非本站内容。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t4.html">微调后训练与对齐</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
+</section>
 
-<section class="iv-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t4q3.html">从数学上解释 LoRA 的分解。它为什么有效？如何选择秩 r？</a></li><li><a href="../q/t4q4.html">QLoRA 是如何实现显存降低的？它的量化权衡是什么？</a></li><li><a href="../q/t4q5.html">比较 LoRA、prefix tuning…</a></li><li><a href="../q/t4q7.html">提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。</a></li><li><a href="../q/t4q8.html">做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU…</a></li><li><a href="../q/t4q9.html">什么是 RLVR(可验证奖励的 RL)？它在哪些方面优于学习式奖励模…</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">复制本页链接</button>
-</article>
-<nav class="iv-pager" aria-label="同主题翻页">
-<a href="../q/t4q5.html" rel="prev"><span>上一题</span>比较 LoRA、prefix tuning…</a>
-<a class="iv-pager-up" href="../topics/t4.html"><span>主题</span>微调后训练与对齐</a>
-<a href="../q/t4q7.html" rel="next"><span>下一题</span>提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。</a>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t4q3.html"><span class="iv-rel-txt">从数学上解释 LoRA 的分解。它为什么有效？如何选择秩 r？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q4.html"><span class="iv-rel-txt">QLoRA 是如何实现显存降低的？它的量化权衡是什么？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q5.html"><span class="iv-rel-txt">比较 LoRA、prefix tuning…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q7.html"><span class="iv-rel-txt">提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q8.html"><span class="iv-rel-txt">做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q9.html"><span class="iv-rel-txt">什么是 RLVR(可验证奖励的 RL)？它在哪些方面优于学习式奖励模…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
+<a href="../q/t4q5.html" rel="prev"><span>← 上一题</span>比较 LoRA、prefix tuning…</a>
+<a class="iv-pager-up" href="../topics/t4.html"><span>↑ 返回主题</span>微调后训练与对齐</a>
+<a href="../q/t4q7.html" rel="next"><span>下一题 →</span>提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。</a>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本页导览与学习工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t4.html">微调后训练与对齐</a>
+      <span class="iv-rail-step">7 / 12</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:58%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本页目录">
+    <p class="iv-rail-title">本页目录</p>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t4q6">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">追问（3）</a></li><li><a href="#pitfalls">常见误区（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t4q5.html" rel="prev" title="比较 LoRA、prefix tuning、prompt tuning 与全量微调。分别何时选用?">← 上一题</a><a href="../q/t4q7.html" rel="next" title="提示、RAG 还是微调:请给出你的决策框架,并附上成本与延迟。">下一题 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="页脚">
 <a href="../index.html">目录</a>
@@ -102,7 +127,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>

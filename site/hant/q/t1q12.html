@@ -8,9 +8,9 @@
 <meta name="description" content="一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qfig.css?v=71aeba89e4">
-<link rel="stylesheet" href="../assets/qviz.css?v=71aeba89e4">
+<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。", "acceptedAnswer": {"@type": "Answer", "text": "先確認是“真的變慢”還是“測量變了”，再按層排查：流量結構（prompt 變長、併發上升、快取命中下降）→ 部署配置（batch/ max_num_seqs、chunked prefill、量化開關）→ 基礎設施（GPU 降頻、鄰居干擾、網路、NCCL）→ 上游（閘道器、重試風暴、tokenizer/模板改動）。"}}]}</script></head>
@@ -29,30 +29,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <button class="theme-toggle" id="themeToggle" aria-label="切換主題" type="button"><span id="themeIcon">☾</span></button>
 </nav></div></header>
 
-<main id="main" class="iv-page" tabindex="-1">
-<article class="iv-article iv-question" style="--group:var(--t1)">
+<main id="main" class="iv-page iv-q-page" tabindex="-1">
+<div class="iv-q-layout" style="--group:var(--t1)">
+<article class="iv-article iv-question">
 <header class="iv-q-head">
 <nav class="iv-crumbs" aria-label="麵包屑"><ol>
 <li><a href="../index.html">目錄</a></li>
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
-<li aria-current="page">本題</li></ol></nav>
+<li aria-current="page">第 13 / 15 題</li></ol></nav>
 <h1 class="q-title">一次沒有改模型的釋出之後，p99 延遲翻倍了。請講講你的排查思路。</h1>
-<p class="iv-meta">
-<span class="iv-kind">有答題要點</span>
-<span class="iv-min">出現於 4 家公司</span>
-<span class="iv-min">0 條原文答案</span>
-</p>
-<p class="iv-meta" style="margin-top:10px"><a class="iv-tag" href="../topics/t1.html">推理服務與 GPU 效能</a></p>
-<p class="iv-try" style="border-top:0;margin-top:12px">先自己口述一遍答案，再展開對照。面試裡能講清取捨，比背結論重要。</p>
+<div class="iv-q-meta-bar">
+  <a class="iv-q-topic-pill" href="../topics/t1.html">推理服務與 GPU 效能</a>
+  <span class="iv-min">出現於 4 家公司</span>
+  <span class="iv-meta-dot" aria-hidden="true">·</span>
+  <span class="iv-min">0 條原文答案</span>
+</div>
+<div class="iv-q-mobile-bar" aria-label="快捷操作">
+  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
+</div>
 </header>
 
 <section class="iv-answers" aria-labelledby="answer">
-<h2 id="answer" class="iv-label">答案</h2>
-<details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>先確認是“真的變慢”還是“測量變了”，再按層排查：流量結構（prompt 變長、併發上升、快取命中下降）→ 部署配置（batch/ max_num_seqs、chunked prefill、量化開關）→ 基礎設施（GPU 降頻、鄰居干擾、網路、NCCL）→ 上游（閘道器、重試風暴、tokenizer/模板改動）。</p></div></details>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>先確認是“真的變慢”還是“測量變了”，再按層排查：流量結構（prompt 變長、併發上升、快取命中下降）→ 部署配置（batch/ max_num_seqs、chunked prefill、量化開關）→ 基礎設施（GPU 降頻、鄰居干擾、網路、NCCL）→ 上游（閘道器、重試風暴、tokenizer/模板改動）。</p></div></details>
 
 <section class="qviz qviz-custom" data-kind="custom" data-q="t1q12" aria-label="互動演示：一次沒有改模型的釋出之後,p99 延遲翻倍了。請講講你的排查思路。">
 
-<p class="qviz-kicker">Interactive figure · 互動演示</p>
+<p class="qviz-kicker">Interactive figure</p>
 <h2 id="qviz-t1q12" class="iv-label">互動演示</h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
@@ -61,33 +65,54 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer"><summary>展開完整回答（5 節）</summary><div class="iv-answer-body iv-prose"><h3>先分清變慢還是測錯</h3><p>先確認指標口徑有沒有變：監控取樣、客戶端重試、統計範圍、SLO 定義。很多效能迴歸其實是重試放大 QPS 或快取命中統計口徑改了，直接排查引擎會白忙一場。先花十分鐘核對口徑，往往能省掉一天的 GPU 排查，也能避免把一次統計調整當成事故。口徑對齊應該排在所有最佳化之前。</p><h3>按維度切分</h3><p>把延遲按租戶、模型、prompt 長度桶、是否命中快取、是否流式拆開，通常能立刻看到是某一類請求變慢，而不是全域性。全域性變慢再看基礎設施，區域性變慢先查流量結構和模板變更。切分維度要覆蓋你懷疑的所有變數，否則會漏掉真正的相關項，切分粒度要到能解釋差異為止。</p><h3>分層 trace</h3><p>把一次請求拆成閘道器排隊、排程等待、prefill、decode、流式回傳，逐段對比釋出前後，能定位到底哪一段變長。常見元兇是新 prompt 模板讓字首快取全失效，TTFT 整體抬升，但 GPU 指標看起來正常。沒有分段 trace，就只能靠猜，而猜錯方向會浪費更多時間。</p><h3>二分與重放</h3><p>回滾是最快的二分：回滾後恢復就鎖定釋出內容，再逐項灰度。固定請求集重放比線上觀察更快，能把變數控制住；對比時要保證輸入、併發和快取狀態一致，否則結論不可信。灰度時一次只動一個變數，否則恢復也說不清是誰的功勞，灰度就只是換個地方猜；灰度前先寫好判定標準。</p><h3>失敗模式</h3><p>一上來懷疑 GPU 降頻或硬體故障，實際是模板改動；只盯平均延遲錯過 p99；回滾沒恢復就繼續加機器，把根因掩蓋成容量問題；以及壓測環境和線上差太多，復現不出來。排查記錄要寫明每步排除了什麼，否則換人接手會重走一遍，記錄本身就是下次的起點。</p></div></details>
-<details class="iv-answer"><summary>展開要點清單</summary>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>先分清變慢還是測錯</h3><p>先確認指標口徑有沒有變：監控取樣、客戶端重試、統計範圍、SLO 定義。很多效能迴歸其實是重試放大 QPS 或快取命中統計口徑改了，直接排查引擎會白忙一場。先花十分鐘核對口徑，往往能省掉一天的 GPU 排查，也能避免把一次統計調整當成事故。口徑對齊應該排在所有最佳化之前。</p><h3>按維度切分</h3><p>把延遲按租戶、模型、prompt 長度桶、是否命中快取、是否流式拆開，通常能立刻看到是某一類請求變慢，而不是全域性。全域性變慢再看基礎設施，區域性變慢先查流量結構和模板變更。切分維度要覆蓋你懷疑的所有變數，否則會漏掉真正的相關項，切分粒度要到能解釋差異為止。</p><h3>分層 trace</h3><p>把一次請求拆成閘道器排隊、排程等待、prefill、decode、流式回傳，逐段對比釋出前後，能定位到底哪一段變長。常見元兇是新 prompt 模板讓字首快取全失效，TTFT 整體抬升，但 GPU 指標看起來正常。沒有分段 trace，就只能靠猜，而猜錯方向會浪費更多時間。</p><h3>二分與重放</h3><p>回滾是最快的二分：回滾後恢復就鎖定釋出內容，再逐項灰度。固定請求集重放比線上觀察更快，能把變數控制住；對比時要保證輸入、併發和快取狀態一致，否則結論不可信。灰度時一次只動一個變數，否則恢復也說不清是誰的功勞，灰度就只是換個地方猜；灰度前先寫好判定標準。</p><h3>失敗模式</h3><p>一上來懷疑 GPU 降頻或硬體故障，實際是模板改動；只盯平均延遲錯過 p99；回滾沒恢復就繼續加機器，把根因掩蓋成容量問題；以及壓測環境和線上差太多，復現不出來。排查記錄要寫明每步排除了什麼，否則換人接手會重走一遍，記錄本身就是下次的起點。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>對比釋出前後的 p50/p99、TTFT/TPOT、輸入輸出 token 分佈、快取命中率，先定位是排隊、prefill 還是 decode。</li><li>常見元兇：新 prompt 模板讓字首快取全失效；max_num_seqs 調小；某租戶流量暴漲；KV 碎片導致頻繁搶佔。</li><li>用 trace 把一次請求拆成閘道器 → 排隊 → prefill → decode → 流式回傳，逐段對比。</li><li>回滾驗證是最快的二分：回滾後 p99 恢復即鎖定釋出內容，再逐項灰度。</li></ul></div></details>
 </section>
 
-<section class="iv-section" aria-labelledby="followups"><h2 id="followups" class="iv-label">追問</h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>新 prompt 模板為什麼讓 TTFT 變差？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">模板改動通常發生在開頭，導致字首快取整段失效，每次請求都要重新 prefill；GPU 利用率沒變，但首字延遲和成本同時上升。</p></div></details></li><li><p class="iv-follow-q"><strong>回滾驗證為什麼最快？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">它把變數一次性收回到已知良好狀態，能立刻判斷問題是否由本次釋出引入；恢復了就鎖定範圍，不恢復就轉向基礎設施和流量側，避免把範圍越查越大。</p></div></details></li><li><p class="iv-follow-q"><strong>重放要注意什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考答案</summary><div class="iv-answer-body"><p class="iv-follow-a">輸入、併發、快取狀態和模型版本都要與線上一致，否則復現的是另一套負載；最好按真實長度分佈取樣，而不是固定幾條請求，否則重放結果不可比。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>新 prompt 模板為什麼讓 TTFT 變差？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">模板改動通常發生在開頭，導致字首快取整段失效，每次請求都要重新 prefill；GPU 利用率沒變，但首字延遲和成本同時上升。</p></div></details></li><li><p class="iv-follow-q"><strong>回滾驗證為什麼最快？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">它把變數一次性收回到已知良好狀態，能立刻判斷問題是否由本次釋出引入；恢復了就鎖定範圍，不恢復就轉向基礎設施和流量側，避免把範圍越查越大。</p></div></details></li><li><p class="iv-follow-q"><strong>重放要注意什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">輸入、併發、快取狀態和模型版本都要與線上一致，否則復現的是另一套負載；最好按真實長度分佈取樣，而不是固定幾條請求，否則重放結果不可比。</p></div></details></li></ol></section>
 
-<section class="iv-section"><h2 class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer"><summary>展開 2 條錯誤說法</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">推理變慢基本都是 GPU 硬體問題，換卡或加機器就能解決，不需要檢查上游的任何變更。</p></li><li><p class="iv-wrong-a">平均延遲恢復就代表故障已經解決，不必再看 p99 和分租戶的具體指標情況，反正使用者只看平均。</p></li></ul></div></details></section>
+<section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">推理變慢基本都是 GPU 硬體問題，換卡或加機器就能解決，不需要檢查上游的任何變更。</p></li><li><p class="iv-wrong-a">平均延遲恢復就代表故障已經解決，不必再看 p99 和分租戶的具體指標情況，反正使用者只看平均。</p></li></ul></div></details></section>
 
-<section class="iv-taught"><h2 class="iv-label">系統學習</h2><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></section>
+<section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
+<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a></p></div>
+<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
+<p class="iv-empty">源倉庫未附原文連結，可先用上方要點自查，再順著主題頁補齊相關知識點。</p></div>
+<div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
+</section>
 
-<section class="iv-section"><h2 class="iv-label">出現於</h2><p class="iv-meta"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/databricks.html">Databricks</a><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a></p>
-<p class="iv-try" style="border-top:0;margin-top:10px">公司頁裡有這家公司的崗位、流程與專屬題。</p></section>
-
-<section class="iv-section"><h2 class="iv-label">原文答案連結</h2>
-<p class="iv-empty">這道題在源倉庫中沒有附答案連結，可先用上面的要點自查，再順著主題頁補齊相關知識點。</p></section>
-
-<section class="iv-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q9.html">做一下 roofline 計算：一張 H100 在 batch si…</a></li><li><a href="../q/t1q10.html">什麼情況下你會選擇 vLLM、SGLang…</a></li><li><a href="../q/t1q11.html">你如何把 LLM 服務成本降低 10 倍？請列舉所有可用的手段並排序…</a></li><li><a href="../q/t1q13.html">什麼是分塊預填充(chunked prefill)…</a></li><li><a href="../q/t1q14.html">解釋預填充/解碼分離…</a></li></ul></section>
-
-<button class="btn" id="copyLink" type="button">複製本頁連結</button>
-</article>
-<nav class="iv-pager" aria-label="同主題翻頁">
-<a href="../q/t1q11.html" rel="prev"><span>上一題</span>你如何把 LLM 服務成本降低 10 倍？請列舉所有可用的手段並排序…</a>
-<a class="iv-pager-up" href="../topics/t1.html"><span>主題</span>推理服務與 GPU 效能</a>
-<a href="../q/t1q13.html" rel="next"><span>下一題</span>什麼是分塊預填充(chunked prefill)…</a>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q9.html"><span class="iv-rel-txt">做一下 roofline 計算：一張 H100 在 batch si…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q10.html"><span class="iv-rel-txt">什麼情況下你會選擇 vLLM、SGLang…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q11.html"><span class="iv-rel-txt">你如何把 LLM 服務成本降低 10 倍？請列舉所有可用的手段並排序…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q13.html"><span class="iv-rel-txt">什麼是分塊預填充(chunked prefill)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q14.html"><span class="iv-rel-txt">解釋預填充/解碼分離…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
+<a href="../q/t1q11.html" rel="prev"><span>← 上一題</span>你如何把 LLM 服務成本降低 10 倍？請列舉所有可用的手段並排序…</a>
+<a class="iv-pager-up" href="../topics/t1.html"><span>↑ 返回主題</span>推理服務與 GPU 效能</a>
+<a href="../q/t1q13.html" rel="next"><span>下一題 →</span>什麼是分塊預填充(chunked prefill)…</a>
 </nav>
+</article>
+<aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
+<div class="iv-rail-card">
+  <div class="iv-rail-prog">
+    <div class="iv-rail-prog-top">
+      <a class="iv-rail-topic" href="../topics/t1.html">推理服務與 GPU 效能</a>
+      <span class="iv-rail-step">13 / 15</span>
+    </div>
+    <div class="iv-rail-bar" aria-hidden="true"><span style="width:87%"></span></div>
+  </div>
+  <nav class="iv-rail-toc" aria-label="本頁目錄">
+    <p class="iv-rail-title">本頁目錄</p>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t1q12">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+  </nav>
+  <div class="iv-rail-actions">
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
+  </div>
+  <div class="iv-rail-pager"><a href="../q/t1q11.html" rel="prev" title="你如何把 LLM 服務成本降低 10 倍?請列舉所有可用的手段並排序。">← 上一題</a><a href="../q/t1q13.html" rel="next" title="什麼是分塊預填充(chunked prefill)?為什麼它能改善混合流量下的尾延遲?">下一題 →</a></div>
+</div>
+</aside>
+</div>
 </main><footer class="iv-site-foot">
 <nav class="footer-links" aria-label="頁尾">
 <a href="../index.html">目錄</a>
@@ -101,7 +126,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=71aeba89e4" defer></script>
-<script src="../assets/qviz.js?v=71aeba89e4" defer></script>
+<script src="../assets/site.js?v=ae00ac0be6" defer></script>
+<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
 </body>
 </html>
