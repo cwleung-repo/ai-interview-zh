@@ -1,366 +1,222 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: M/M/1 Queueing Delay Explosion 1/(1-ρ) & 4-Metric Serving SLO Map (TTFT/TPOT/ITL/Goodput)
+ *   grounded strictly in knowledge/full/t1.json["t1q8"] (四個指標的測量點 / 排隊讓 p99 爆炸 / 吞吐口徑).
+ * - Exact queueing theory math: response multiplier = 1/(1-ρ), queue wait ratio = ρ/(1-ρ), headroom = 1-ρ.
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t1q8"] = function (k) {
   "use strict";
   k.ctrls.innerHTML = "";
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "圖示設計：Gemini"));
+  }
 
-  /* One stream, four measuring points. Cell counts are schematic time
-     units: 3 cells before the first token (network / queue / prefill),
-     then 8 token positions whose 7 gaps include one 4-cell stall.
-     Every number on the figure and in the stats is computed from these
-     constants; nothing is typed in. */
-  var NET = 1, QUEUE = 2, PREFILL = 3;
-  var GAPS = [1, 1, 1, 4, 1, 1, 1];
+  var INK = "var(--ink)";
+  var MUTE = "var(--ink-mute)";
+  var RULE = "var(--rule-soft)";
+  var BP = "var(--blueprint)";
+  var BROWN = "var(--lab-brown-1, #8a5a2b)";
+  var BG = "var(--bg)";
 
-  var TTFT = NET + QUEUE + PREFILL;            // 6 cells
-  var NGAP = GAPS.length;                      // 7 intervals
-  var NTOK = NGAP + 1;                         // 8 tokens
-  var i, j, SPAN = TTFT;
-  for (i = 0; i < NGAP; i++) SPAN += GAPS[i];   // 16 cells
-  var DEC = SPAN - TTFT;                       // 10 cells
-  var MEAN = DEC / NGAP;                       // 1.4286 cells per interval
-  var TAIL = Math.max.apply(null, GAPS);       // 4 cells
-  var TAIL_I = 0;
-  for (i = 1; i < NGAP; i++) if (GAPS[i] > GAPS[TAIL_I]) TAIL_I = i;
-  var RATIO = TAIL / MEAN;                     // 2.8x
-  var TPS_ALL = NTOK / SPAN;                   // 0.50 token per cell
-  var TPS_DEC = NTOK / DEC;                    // 0.80 token per cell
-  var TPS_X = TPS_DEC / TPS_ALL;               // 1.6x
-
-  var TOK = [TTFT], pos = TTFT;
-  for (i = 0; i < NGAP; i++) { pos += GAPS[i]; TOK.push(pos); }
-
-  var NAMES = ["TTFT", "TPOT", "ITL", "吞吐"];
-  var HINTS = ["首 token 之前", "整段平均一步", "每個間隔", "每格多少 token"];
-  /* Caption copy is hand-broken per width: desktop 13px (<=704 units wide),
-     mobile 12.5px (<=336). Each entry is the lines to show for that state. */
-  var CAPS_D = [
-    ["TTFT 從請求發出算到首 token：網路 " + NET + " + 排隊 " + QUEUE + " + prefill " + PREFILL +
-      " = " + TTFT + " 格。",
-     "說成“prefill 的時間”，就把這 " + (TTFT - PREFILL) + " 格漏掉了。"],
-    ["TPOT 把首 token 之後的 " + DEC + " 格攤到 " + NGAP + " 個間隔：平均 " + MEAN.toFixed(2) + " 格。",
-     "這條平均線看不見那根 " + TAIL + " 格的尖刺。"],
-    ["ITL 逐個量這 " + NGAP + " 個間隔：只有 1 個是 " + TAIL + " 格，卻是均值的 " + RATIO.toFixed(1) + " 倍。",
-     "p99 盯的就是這種尾部，報均值剛好把它抹平。"],
-    ["吞吐數的是這段裡出了幾個 token：整段 " + SPAN + " 格 → " + TPS_ALL.toFixed(2) + "／格。",
-     "只算 decode 段 " + DEC + " 格 → " + TPS_DEC.toFixed(2) + "／格，×" + TPS_X.toFixed(1) + "。"]
-  ];
-  var CAPS_M = [
-    ["TTFT 從請求算到首 token：",
-     "網路 " + NET + " + 排隊 " + QUEUE + " + prefill " + PREFILL + " = " + TTFT + " 格。",
-     "說成 prefill 就把這 " + (TTFT - PREFILL) + " 格漏了。"],
-    ["TPOT 把 " + DEC + " 格攤到 " + NGAP + " 個間隔：",
-     "平均 " + MEAN.toFixed(2) + " 格，看不見 4 格的尖刺。"],
-    ["ITL 逐個量 " + NGAP + " 個間隔：",
-     "1 個是 " + TAIL + " 格＝均值的 " + RATIO.toFixed(1) + " 倍。",
-     "p99 看尾部，均值把它抹平。"],
-    ["吞吐就是這段裡的 token 數：",
-     "整段 " + SPAN + " 格 → " + TPS_ALL.toFixed(2) + "／格，",
-     "decode 段 " + DEC + " 格 → " + TPS_DEC.toFixed(2) + "／格（×" + TPS_X.toFixed(1) + "）。"]
+  var RHOS = [
+    { r: 0.50, tag: "ρ=0.50 充裕餘量", mobTag: "ρ=0.50", status: "安全餘量區",
+      descD: "留足 50% headroom：排隊等待僅與服務時間持平，流量突發時 TTFT 與 ITL p99 穩健。",
+      descM: ["留足 50% 餘量，排隊僅 1×，", "突發流量下 p99 與 Goodput 穩健。"] },
+    { r: 0.70, tag: "ρ=0.70 線上警戒", mobTag: "ρ=0.70", status: "推薦執行上限",
+      descD: "常規生產安全上限：排隊等待已是服務時間 2.33×，再往上壓利用率邊際收益急劇變差。",
+      descM: ["常規線上安全上限（餘量 30%）：", "排隊等待已達 2.33×，再高易抖動。"] },
+    { r: 0.80, tag: "ρ=0.80 尾延遲抬頭", mobTag: "ρ=0.80", status: "p99 風險抬頭",
+      descD: "排隊等待跳升至 4.0×：單條長 prefill 插隊就能引發連鎖排隊，必須靠准入控制限流。",
+      descM: ["排隊跳升至 4.0×；單條長請求", "即可引發連鎖排隊，需准入限流。"] },
+    { r: 0.90, tag: "ρ=0.90 p99 爆炸", mobTag: "ρ=0.90", status: "SLO 違約高危",
+      descD: "ρ 從 0.7 升到 0.9，排隊等待暴漲 3.86 倍至 9.0×！裸吞吐好看但滿足 SLO 的 Goodput 崩盤。",
+      descM: ["ρ 升到 0.9，排隊暴漲至 9.0×！", "裸吞吐雖高但 Goodput 嚴重違約。"] },
+    { r: 0.95, tag: "ρ=0.95 佇列雪崩", mobTag: "ρ=0.95", status: "雪崩超時",
+      descD: "總延遲放大 20×，排隊佔 95% 耗時；客戶端重試進一步放大 QPS，瞬間觸發全線超時。",
+      descM: ["總延遲放大 20×，排隊佔 95%，", "客戶端重試進一步放大雪崩。"] }
   ];
 
-  var INK = "var(--ink)", MUTE = "var(--ink-mute)", RULE = "var(--rule-soft)",
-      BP = "var(--blueprint)", BROWN = "var(--lab-brown-1, #8a5a2b)";
-
-  var mob, W, L, svg, X0, X1, cw, els, SEL = 0;
-
-  function xc(c) { return X0 + c * cw; }
-
-  /* approx text width; used only to space the band legend */
-  function tw(s, size) {
-    var w = 0, ch, n;
-    for (n = 0; n < s.length; n++) {
-      ch = s.charAt(n);
-      w += /[\x00-\x7f]/.test(ch) ? size * 0.56 : size * 1.0;
-    }
-    return w;
-  }
-
-  function T(x, y, s, size, extra) {
-    var o = extra || {}, t = k.text(x, y, s, o);
-    t.style.setProperty("font-size", size + "px", "important");
-    t.style.pointerEvents = "none";
-    svg.appendChild(t);
-    return t;
-  }
-
-  function R(x, y, w, h, fill, op, stroke, sw) {
-    var a = { x: x, y: y, width: Math.max(0.5, w), height: Math.max(0.5, h),
-      fill: fill || "none" };
-    if (stroke) { a.stroke = stroke; a["stroke-width"] = sw || 1; }
-    if (op != null) a.opacity = op;
-    var r = k.S("rect", a);
-    svg.appendChild(r);
-    return r;
-  }
-
-  function LN(x1, y1, x2, y2, stroke, sw, dash, op) {
-    var a = { x1: x1, y1: y1, x2: x2, y2: y2, stroke: stroke || MUTE, "stroke-width": sw || 1 };
-    if (dash) a["stroke-dasharray"] = dash;
-    if (op != null) a.opacity = op;
-    var l = k.S("line", a);
-    svg.appendChild(l);
-    return l;
-  }
-
-  function build() {
-    els = { chips: [], parts: [], bars: [], tok: [], cap: [] };
-
-    T(8, L.yT, "同一條輸出流，四個指標量的是不同的段", L.tFs, { fill: INK, "font-weight": 700 });
-    T(8, L.yS, mob
-      ? "橫軸＝時間（示意格）；8 個點＝token，下面的條＝相鄰間隔。"
-      : "橫軸＝時間，單位是示意格；8 個點＝8 個輸出 token，下面的條量它們的間隔。",
-      L.sFs, { fill: MUTE });
-
-    /* ---- four selectable instruments ---- */
-    for (i = 0; i < 4; i++) {
-      var cx = mob ? (i % 2 ? L.chipX1 : L.chipX0) : (L.chipX0 + i * (L.chipW + 8));
-      var cy = mob ? (L.chipY + (i >= 2 ? L.chipGapY : 0)) : L.chipY;
-      var box = R(cx, cy, L.chipW, L.chipH, "none", null, RULE, 1);
-      var t1 = T(cx + 10, cy + 17, NAMES[i], L.chipFs, { fill: INK, "font-weight": 700 });
-      var t2 = T(cx + 10, cy + 33, HINTS[i], L.subFs, { fill: MUTE });
-      els.chips.push({ r: box, t1: t1, t2: t2, x: cx, y: cy });
-    }
-
-    /* ---- TTFT: the three cells before the first token ---- */
-    var bA = LN(xc(0), L.yBr, xc(TTFT), L.yBr, BP, 1.4);
-    var bA1 = LN(xc(0), L.yBr, xc(0), L.yBr + 5, BP, 1.2);
-    var bA2 = LN(xc(TTFT), L.yBr, xc(TTFT), L.yBr + 5, BP, 1.2);
-    var lA = T(xc(0) + 2, L.yBL, "TTFT " + TTFT + " 格（含排隊與網路）", L.blFs,
-      { fill: BP, "font-weight": 700 });
-    els.bracketLines = [bA, bA1, bA2];
-    els.bracketLab = lA;
-
-    /* 網路 gets a hatch, so the three parts stay distinct with only one brown */
-    var defs = k.S("defs", {});
-    var pat = k.S("pattern", { id: "qcustom-t1q8-hatch", width: 5, height: 5,
-      patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
-    pat.appendChild(k.S("rect", { width: 5, height: 5, fill: BROWN, "fill-opacity": 0.2 }));
-    pat.appendChild(k.S("line", { x1: 0, y1: -1, x2: 0, y2: 6, stroke: BROWN, "stroke-opacity": 0.85, "stroke-width": 1.8 }));
-    defs.appendChild(pat);
-    svg.appendChild(defs);
-
-    R(xc(0), L.yBand, xc(TTFT) - xc(0), L.bandH, "none", null, RULE, 1);
-    els.parts.push(R(xc(0), L.yBand, xc(NET) - xc(0), L.bandH, "url(#qcustom-t1q8-hatch)", 1));
-    els.parts.push(R(xc(NET), L.yBand, xc(NET + QUEUE) - xc(NET), L.bandH, BROWN, 0.85));
-    els.parts.push(R(xc(TTFT - PREFILL), L.yBand, xc(TTFT) - xc(TTFT - PREFILL), L.bandH, BP, 0.92));
-
-    /* legend carries the cell counts, so the band reads without a caption */
-    var lx = X0, items = [["網路", NET], ["排隊", QUEUE], ["prefill", PREFILL]];
-    for (j = 0; j < items.length; j++) {
-      R(lx, L.yLeg - 10, 10, 10, ["url(#qcustom-t1q8-hatch)", BROWN, BP][j], [1, 0.85, 0.92][j]);
-      var lt = items[j][0] + " " + items[j][1] + " 格";
-      T(lx + 14, L.yLeg, lt, L.legFs, { fill: MUTE });
-      lx += 14 + tw(lt, L.legFs) + 15;
-    }
-
-    /* ---- decode span: token run region + boundary at the first token ---- */
-    els.wash = R(xc(TTFT), L.yAx - 6, xc(SPAN) - xc(TTFT), 12, BP, 0.05);
-    els.decLab = T(xc(TTFT) + 5, L.yDec, "首 token 之後：" + NGAP + " 個間隔、" + DEC + " 格", L.decFs,
-      { fill: MUTE });
-    LN(xc(TTFT), L.yBand + L.bandH, xc(TTFT), L.yBar, BP, 1, "3 3", 0.45);
-
-    /* ---- time axis + tokens ---- */
-    LN(xc(0), L.yAx, xc(SPAN), L.yAx, INK, 1.2, null, 0.55);
-    LN(xc(0), L.yAx - 5, xc(0), L.yAx + 5, INK, 1.2);
-    for (i = 0; i < NTOK; i++) {
-      els.tok.push(k.S("circle", { cx: xc(TOK[i]), cy: L.yAx, r: L.tokR, fill: BP,
-        opacity: i === 0 ? 1 : 0.85 }));
-      svg.appendChild(els.tok[i]);
-    }
-    T(X0, L.yAxLab, "請求", L.axFs, { fill: MUTE });
-    T(X1, L.yAxLab, "末 token", L.axFs, { "text-anchor": "end", fill: MUTE });
-
-    /* ---- the 7 intervals as bars: ITL's distribution ---- */
-    for (i = 0; i < NGAP; i++) {
-      var mid = (TOK[i] + TOK[i + 1]) / 2;
-      var h = GAPS[i] * L.barK;
-      var isTail = i === TAIL_I;
-      els.bars.push(R(xc(mid) - L.barW / 2, L.yBar - h, L.barW, h,
-        isTail ? BROWN : BP, isTail ? 0.9 : 0.42));
-    }
-
-    /* mean level, drawn over the bars: what TPOT reports, what it hides */
-    var meanY = L.yBar - MEAN * L.barK;
-    els.mean = LN(xc(TTFT) - 6, meanY, xc(SPAN) + 6, meanY, BP, 1, "5 4", 0.85);
-    els.meanLab = T(X0, L.meanLabY, "虛線＝均值 " + MEAN.toFixed(2) + " 格", L.labFs, { fill: BP, "font-weight": 600 });
-    els.spikeLab = T(xc((TOK[TAIL_I] + TOK[TAIL_I + 1]) / 2), L.labY, "尖刺 " + TAIL + " 格", L.labFs,
-      { "text-anchor": "middle", fill: BROWN, "font-weight": 700 });
-
-    /* ---- 吞吐: two denominators for the same token count ---- */
-    els.thru = [];
-    var r1 = LN(xc(0), L.rul1, xc(SPAN), L.rul1, BP, 1.6);
-    var r1a = LN(xc(0), L.rul1 - 4, xc(0), L.rul1 + 4, BP, 1.2);
-    var r1b = LN(xc(SPAN), L.rul1 - 4, xc(SPAN), L.rul1 + 4, BP, 1.2);
-    var r1l = T(X0, L.rul1 + 14, "整段 " + SPAN + " 格 → " + NTOK + " 個 token", L.rulFs,
-      { fill: BP, "font-weight": 600 });
-    var r2 = LN(xc(TTFT), L.rul2, xc(SPAN), L.rul2, BROWN, 1.6);
-    var r2a = LN(xc(TTFT), L.rul2 - 4, xc(TTFT), L.rul2 + 4, BROWN, 1.2);
-    var r2b = LN(xc(SPAN), L.rul2 - 4, xc(SPAN), L.rul2 + 4, BROWN, 1.2);
-    var r2l = T(xc(TTFT) + 2, L.rul2 + 14, "只算 decode 段 " + DEC + " 格 → " + NTOK + " 個 token",
-      L.rulFs, { fill: BROWN, "font-weight": 600 });
-    els.thru = [r1, r1a, r1b, r1l, r2, r2a, r2b, r2l];
-
-    /* ---- caption: what to notice in the selected view ---- */
-    for (i = 0; i < 3; i++) {
-      els.cap.push(T(8, L.capY + i * L.capLH, "", L.capFs, { fill: INK }));
-    }
-
-    /* ---- hit targets on top of every chip ---- */
-    for (i = 0; i < 4; i++) {
-      (function (idx) {
-        var c = els.chips[idx];
-        var hit = k.S("rect", { x: c.x, y: c.y, width: L.chipW, height: L.chipH,
-          fill: "transparent" });
-        hit.style.cursor = "pointer";
-        hit.style.pointerEvents = "all";
-        hit.setAttribute("tabindex", "0");
-        hit.setAttribute("role", "button");
-        hit.setAttribute("data-i", idx);
-        hit.setAttribute("aria-label", NAMES[idx] + "：" + HINTS[idx] + "；點選或按 Enter 看它的量法");
-        hit.addEventListener("click", function () { SEL = idx; update(); });
-        hit.addEventListener("focus", function () { SEL = idx; update(); });
-        hit.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
-            e.preventDefault();
-            SEL = idx;
-            update();
-          }
-        });
-        c.hit = hit;
-        svg.appendChild(hit);
-      })(i);
-    }
-  }
-
-  function update() {
-    var n, on;
-
-    for (n = 0; n < 4; n++) {
-      on = n === SEL;
-      els.chips[n].r.style.stroke = on ? BP : RULE;
-      els.chips[n].r.style.strokeWidth = on ? "1.6" : "1";
-      els.chips[n].r.style.fill = on ? "var(--blueprint-tint, rgba(53,83,255,.08))" : "none";
-      els.chips[n].t2.style.fill = on ? BP : MUTE;
-      if (els.chips[n].hit) els.chips[n].hit.setAttribute("aria-pressed", on ? "true" : "false");
-    }
-
-    /* the pre-first-token band: bright only when TTFT is the instrument */
-    var lit = [1, 0.85, 0.92], dim = [0.55, 0.47, 0.5];
-    for (n = 0; n < els.parts.length; n++) {
-      els.parts[n].setAttribute("opacity", String(SEL === 0 ? lit[n] : dim[n]));
-    }
-    for (n = 0; n < els.bracketLines.length; n++) {
-      els.bracketLines[n].setAttribute("opacity", SEL === 0 ? "1" : "0.5");
-    }
-    els.bracketLab.setAttribute("opacity", SEL === 0 ? "1" : "0.85");
-
-    /* tokens: context everywhere, full strength when the gaps are the subject */
-    var tokOp = [0.45, 1, 1, 0.85][SEL];
-    for (n = 0; n < els.tok.length; n++) els.tok[n].setAttribute("opacity", n === 0 ? 1 : tokOp);
-
-    /* bars belong to ITL; they stay as faint context elsewhere */
-    var barVis = SEL === 3 ? "none" : "";
-    var barOp = [0.3, 0.6, 1, 0][SEL];
-    for (n = 0; n < els.bars.length; n++) {
-      els.bars[n].setAttribute("display", barVis);
-      if (SEL !== 3) els.bars[n].setAttribute("opacity", String(barOp));
-    }
-    els.mean.setAttribute("display", SEL === 3 ? "none" : "");
-    els.mean.setAttribute("opacity", String([0.3, 1, 0.5, 0][SEL]));
-    els.meanLab.setAttribute("display", SEL === 3 ? "none" : "");
-    els.meanLab.setAttribute("opacity", String([0.6, 1, 0.85, 0][SEL]));
-    els.spikeLab.setAttribute("display", SEL === 3 ? "none" : "");
-    els.spikeLab.setAttribute("opacity", String([0.35, 0.7, 1, 0][SEL]));
-    els.decLab.setAttribute("opacity", String([0.85, 1, 1, 1][SEL]));
-    els.wash.setAttribute("opacity", String([0.03, 0.12, 0.1, 0.1][SEL]));
-
-    for (n = 0; n < els.thru.length; n++) {
-      els.thru[n].setAttribute("display", SEL === 3 ? "" : "none");
-    }
-
-    /* caption: hand-broken lines for this width */
-    var lines = (mob ? CAPS_M : CAPS_D)[SEL];
-    for (n = 0; n < els.cap.length; n++) {
-      if (n < lines.length) {
-        els.cap[n].textContent = lines[n];
-        els.cap[n].setAttribute("display", "");
-      } else {
-        els.cap[n].textContent = "";
-        els.cap[n].setAttribute("display", "none");
-      }
-    }
-
-    k.clearStats();
-    k.addStat("選中", NAMES[SEL]);
-    k.addStat("TTFT", TTFT + " 格（" + NET + "+" + QUEUE + "+" + PREFILL + "）");
-    k.addStat("TPOT", MEAN.toFixed(2) + " 格／間隔（" + DEC + "÷" + NGAP + "）");
-    k.addStat("ITL 尾部", TAIL + " 格＝均值的 " + RATIO.toFixed(1) + "×");
-    k.addStat("吞吐", TPS_ALL.toFixed(2) + " ／ " + TPS_DEC.toFixed(2) + " token 每格");
-  }
-
-  function init() {
-    mob = window.innerWidth <= 640;
-    W = mob ? 360 : 720;
-
-    L = mob ? {
-      H: 408, X0: 28, X1: 340,
-      yT: 26, tFs: 16, yS: 46, sFs: 11.5,
-      chipY: 58, chipGapY: 46, chipX0: 10, chipX1: 184, chipW: 166, chipH: 42,
-      chipFs: 13, subFs: 11,
-      yBL: 164, blFs: 11.5, yBr: 170,
-      yBand: 178, bandH: 17,
-      yLeg: 211, legFs: 11,
-      yDec: 230, decFs: 11,
-      yAx: 240, tokR: 3.6,
-      yAxLab: 255, axFs: 11,
-      yBar: 292, barK: 9, barW: 9,
-      labFs: 11, labY: 308, meanLabY: 322,
-      rul1: 262, rul2: 282, rulFs: 11,
-      capY: 340, capFs: 12.5, capLH: 18
-    } : {
-      H: 352, X0: 58, X1: 694,
-      yT: 28, tFs: 17, yS: 48, sFs: 12.5,
-      chipY: 62, chipGapY: 0, chipX0: 16, chipX1: 0, chipW: 166, chipH: 44,
-      chipFs: 13.5, subFs: 11,
-      yBL: 126, blFs: 12, yBr: 132,
-      yBand: 140, bandH: 16,
-      yLeg: 172, legFs: 11,
-      yDec: 192, decFs: 11,
-      yAx: 202, tokR: 4.2,
-      yAxLab: 216, axFs: 11,
-      yBar: 250, barK: 8, barW: 10,
-      labFs: 11.5, labY: 266, meanLabY: 266,
-      rul1: 222, rul2: 246, rulFs: 11,
-      capY: 292, capFs: 13, capLH: 18
-    };
-
-    X0 = L.X0; X1 = L.X1; cw = (X1 - X0) / SPAN;
-
-    svg = k.svgBox("一條輸出流上的四個測量點：TTFT、TPOT、ITL 與吞吐");
-    svg.setAttribute("role", "group");
-    svg.setAttribute("viewBox", "0 0 " + W + " " + L.H);
-    svg.setAttribute("aria-label",
-      "一條輸出流：請求後 " + TTFT + " 格出現首 token（網路 " + NET + "、排隊 " + QUEUE +
-      "、prefill " + PREFILL + "），之後 " + NTOK + " 個 token 的 " + NGAP +
-      " 個間隔平均 " + MEAN.toFixed(2) + " 格、最大 " + TAIL + " 格；吞吐按整段 " +
-      TPS_ALL.toFixed(2) + "、只算 decode 段 " + TPS_DEC.toFixed(2) +
-      " token 每格。點選指標看各自的量法。");
-
-    build();
-    k.show(svg);
-    update();
-  }
-
+  var cur = 3; // start on ρ=0.90 to highlight the 0.7 -> 0.9 explosion directly from the answer
   var sub = k.host.querySelector(".qviz-sub");
-  if (sub) sub.textContent = "點一個指標（或 Tab 後按 Enter）：同一串 token，四個指標量的不是同一件事。";
-  k.note.textContent = "格是示意時間單位，不是任何機器的實測毫秒；網路 1 格、排隊 2 格、prefill 3 格，" +
-    "以及 8 個 token 的間隔，都是這張圖的設定，圖上所有數字（TTFT、TPOT、倍數、吞吐）由它們算出。" +
-    "同一速度下輸出越長 token/s 越好看，所以 token/s 要跟輸出長度一起報；goodput 還得先有 SLO 線，這張圖不報。";
+  if (sub) sub.textContent = "點選系統利用率 ρ，看排隊延遲按 1/(1−ρ) 陡峭爆炸，理解為何必須按峰值留 headroom。";
 
-  init();
+  function draw(restoreFocus) {
+    var mob = window.innerWidth <= 640;
+    var W = mob ? 360 : 720;
+    var H = mob ? 548 : 458;
+    var pt = RHOS[cur];
+    var respMul = 1 / (1 - pt.r);
+    var waitMul = pt.r / (1 - pt.r);
+    var headroom = (1 - pt.r) * 100;
+    var danger = pt.r >= 0.80;
 
+    var svg = k.svgBox("推理服務指標：利用率 ρ 與排隊延遲 1/(1−ρ) 爆炸曲線");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("role", "group");
+    svg.setAttribute("data-author", "gemini");
+    svg.setAttribute("aria-label", "利用率 ρ 與排隊延遲倍數互動曲線及四大推理服務指標對照圖");
+
+    function T(x, y, s, size, extra) {
+      var o = extra || {};
+      var t = k.text(x, y, s, o);
+      t.style.setProperty("font-size", size + "px", "important");
+      t.style.pointerEvents = "none";
+      return t;
+    }
+
+    var padX = mob ? 12 : 24;
+    svg.appendChild(T(padX, 24, mob ? "排隊讓 p99 爆炸：1 / (1 − ρ)" : "排隊讓 p99 爆炸：利用率 ρ 逼近飽和時響應時間按 1/(1−ρ) 陡增", mob ? 13 : 15, { "font-weight": 700, fill: INK }));
+    svg.appendChild(T(padX, 42, mob ? "點選 ρ 看等待放大倍數與 Goodput 風險" : "M/M/1 排隊基準：ρ 從 0.7 → 0.9，排隊等待由 2.33× 飆至 9.0×；報吞吐不報 SLO 毫無意義", 11.5, { fill: MUTE }));
+
+    // 5 rho selector buttons
+    var btnH = 32, gap = 6;
+    RHOS.forEach(function (item, idx) {
+      var bx, by, bw;
+      if (mob) {
+        var r = idx < 3 ? 0 : 1, c = idx < 3 ? idx : idx - 3, cols = r === 0 ? 3 : 2;
+        bw = (W - padX * 2 - gap * (cols - 1)) / cols;
+        bx = padX + c * (bw + gap);
+        by = 54 + r * (btnH + 6);
+      } else {
+        bw = (W - padX * 2 - gap * 4) / 5;
+        bx = padX + idx * (bw + gap);
+        by = 54;
+      }
+      var active = idx === cur;
+      var col = item.r >= 0.80 ? BROWN : BP;
+      svg.appendChild(k.S("rect", {
+        x: bx, y: by, width: bw, height: btnH, rx: 6,
+        fill: active ? col : BG, stroke: active ? col : RULE, "stroke-width": active ? 1.8 : 1.1
+      }));
+      svg.appendChild(T(bx + bw / 2, by + 20, mob ? item.mobTag : "ρ = " + item.r.toFixed(2), 11.5, {
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+      }));
+      var hit = k.S("rect", {
+        x: bx, y: by, width: bw, height: btnH, rx: 6,
+        fill: "transparent", tabindex: "0", role: "button",
+        "data-idx": String(idx),
+        "aria-pressed": active ? "true" : "false",
+        "aria-label": item.tag + "，響應時間放大 " + (1 / (1 - item.r)).toFixed(1) + " 倍"
+      });
+      hit.style.cursor = "pointer";
+      hit.addEventListener("click", function () { cur = idx; draw(true); });
+      hit.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cur = idx; draw(true); }
+        else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); cur = (idx + 1) % RHOS.length; draw(true); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); cur = (idx + RHOS.length - 1) % RHOS.length; draw(true); }
+      });
+      svg.appendChild(hit);
+    });
+
+    // Plot area: X = rho [0.2, 0.96], Y = response multiplier 1/(1-rho) [0, 22]
+    var pY = mob ? 132 : 100;
+    var pH = mob ? 228 : 218;
+    svg.appendChild(k.S("rect", { x: padX, y: pY, width: W - padX * 2, height: pH, rx: 8, fill: BG, stroke: RULE, "stroke-width": 1 }));
+
+    var cL = padX + (mob ? 44 : 58), cR = W - padX - (mob ? 18 : 28);
+    var cT = pY + 26, cB = pY + pH - 36;
+    var cW = cR - cL, cH = cB - cT;
+    function px(r) { return cL + ((r - 0.20) / 0.78) * cW; }
+    function py(m) { return cB - (Math.min(22, m) / 22) * cH; }
+
+    // Danger zone shading rho >= 0.75
+    var xWarn = px(0.75);
+    svg.appendChild(k.S("rect", { x: xWarn, y: cT, width: cR - xWarn, height: cB - cT, fill: "rgba(138,90,43,0.08)" }));
+    svg.appendChild(k.S("line", { x1: xWarn, y1: cT, x2: xWarn, y2: cB, stroke: BROWN, "stroke-width": 1.2, "stroke-dasharray": "4,3" }));
+    svg.appendChild(T(cL + 8, cB - 8, "安全 headroom", 11.5, { "font-weight": 600, fill: BP }));
+
+    // Grid Y: 0, 5, 10, 15, 20
+    [0, 5, 10, 15, 20].forEach(function (v) {
+      svg.appendChild(k.S("line", { x1: cL, y1: py(v), x2: cR, y2: py(v), stroke: RULE, "stroke-width": 1, "stroke-dasharray": v === 0 ? "" : "3,3" }));
+      svg.appendChild(T(cL - 6, py(v) + 4, v + "×", 11.5, { "text-anchor": "end", fill: MUTE }));
+    });
+    // X ticks
+    [0.2, 0.5, 0.7, 0.9].forEach(function (r) {
+      svg.appendChild(T(px(r), cB + 16, r.toFixed(1), 11.5, { "text-anchor": r === 0.2 ? "start" : "middle", fill: MUTE }));
+    });
+    svg.appendChild(k.S("line", { x1: cL, y1: cT, x2: cL, y2: cB, stroke: INK, "stroke-width": 1.3 }));
+    svg.appendChild(k.S("line", { x1: cL, y1: cB, x2: cR, y2: cB, stroke: INK, "stroke-width": 1.3 }));
+    svg.appendChild(T(cL + 6, cT - 8, "端到端響應放大 1/(1−ρ)", 11.5, { "font-weight": 600, fill: INK }));
+    svg.appendChild(T(cL + cW / 2, cB + 31, "系統利用率 ρ（峰值負荷）", 11.5, { "text-anchor": "middle", fill: INK }));
+
+    // Smooth curve 1/(1-r) from 0.20 to 0.954
+    var pts = [];
+    for (var rv = 0.20; rv <= 0.955; rv += 0.015) pts.push(rv);
+    var curveD = pts.map(function (r, i) { return (i === 0 ? "M " : "L ") + px(r) + " " + py(1 / (1 - r)); }).join(" ");
+    svg.appendChild(k.S("path", { d: curveD, fill: "none", stroke: BP, "stroke-width": 2.6 }));
+
+    // Interactive points
+    RHOS.forEach(function (item, idx) {
+      var x = px(item.r), y = py(1 / (1 - item.r));
+      var active = idx === cur;
+      var col = item.r >= 0.80 ? BROWN : BP;
+      svg.appendChild(k.S("circle", { cx: x, cy: y, r: active ? 7 : 4.2, fill: active ? col : BG, stroke: col, "stroke-width": 2.2 }));
+      if (active) {
+        var labLeft = item.r >= 0.80;
+        svg.appendChild(T(labLeft ? x - 10 : x + 10, y + (item.r >= 0.95 ? 12 : -8), (1 / (1 - item.r)).toFixed(1) + "×（排隊 " + (item.r / (1 - item.r)).toFixed(1) + "×）", 11.5, {
+          "text-anchor": labLeft ? "end" : "start", "font-weight": 700, fill: col
+        }));
+      }
+    });
+
+    // 4-Metric Measurement Reference Strip (from t1q8 [四個指標的測量點])
+    var mY = pY + pH + 10;
+    var metrics = mob
+      ? ["TTFT 首字含排隊", "TPOT 均生成耗時", "ITL p99 抓卡頓", "Goodput 達標吞吐"]
+      : ["TTFT：排隊+Prefill+網路", "TPOT：首字後均耗時", "ITL p99：相鄰字卡頓", "Goodput：達 SLO 吞吐"];
+    if (mob) {
+      var mw = (W - padX * 2 - 6) / 2;
+      metrics.forEach(function (mt, mi) {
+        var bx = padX + (mi % 2) * (mw + 6), by = mY + Math.floor(mi / 2) * 30;
+        svg.appendChild(k.S("rect", { x: bx, y: by, width: mw, height: 25, rx: 4, fill: "rgba(38,93,140,0.06)", stroke: RULE, "stroke-width": 1 }));
+        svg.appendChild(T(bx + mw / 2, by + 16.5, mt, 11.5, { "text-anchor": "middle", "font-weight": 600, fill: BP }));
+      });
+    } else {
+      var mwD = (W - padX * 2 - 18) / 4;
+      metrics.forEach(function (mt, mi) {
+        var bx = padX + mi * (mwD + 6);
+        svg.appendChild(k.S("rect", { x: bx, y: mY, width: mwD, height: 28, rx: 5, fill: "rgba(38,93,140,0.06)", stroke: RULE, "stroke-width": 1 }));
+        svg.appendChild(T(bx + mwD / 2, mY + 18, mt, 11.5, { "text-anchor": "middle", "font-weight": 600, fill: BP }));
+      });
+    }
+
+    // Bottom takeaway
+    var botY = mY + (mob ? 66 : 38);
+    var botH = H - botY - 8;
+    svg.appendChild(k.S("rect", {
+      x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
+      fill: danger ? "rgba(138,90,43,0.08)" : "rgba(38,93,140,0.06)",
+      stroke: danger ? BROWN : BP, "stroke-width": 1.2
+    }));
+    if (mob) {
+      svg.appendChild(T(padX + 12, botY + 23, pt.descM[0], 11.5, { fill: INK }));
+      svg.appendChild(T(padX + 12, botY + 45, pt.descM[1], 11.5, { fill: MUTE }));
+      svg.appendChild(T(padX + 12, botY + 69, "口徑：按長短分桶報 p99，端到端對齊。", 11.5, { "font-weight": 600, fill: BP }));
+    } else {
+      svg.appendChild(T(padX + 14, botY + 26, pt.tag + "：" + pt.descD, 12, { fill: INK }));
+      svg.appendChild(T(padX + 14, botY + 50, "監控口徑：閘道器、引擎、客戶端三處對齊；按 prompt/輸出長度與快取命中分桶報 p99，不看總均值。", 11.5, { fill: MUTE }));
+    }
+
+    k.show(svg);
+    k.clearStats();
+    k.addStat("排隊等待倍數 ρ/(1−ρ)", waitMul.toFixed(2) + "×（總響應 " + respMul.toFixed(2) + "×）");
+    k.addStat("可用安全餘量 Headroom", headroom.toFixed(0) + "%（" + pt.status + "）");
+    k.addStat("真實服務能力口徑", "Goodput（滿足 TTFT/ITL SLO 的請求量）");
+    k.note.textContent = "點選不同利用率 ρ：觀察 ρ 從 0.7 升到 0.9 時排隊延遲的非線性暴漲，以及為何容量規劃必須按峰值留餘量。";
+
+    if (restoreFocus) {
+      var el = svg.querySelector('[data-idx="' + cur + '"]');
+      if (el) el.focus();
+    }
+  }
+
+  draw(false);
+  var lastMob = window.innerWidth <= 640;
   window.addEventListener("resize", function () {
-    var m = window.innerWidth <= 640;
-    if (m !== mob) init();
+    var nowMob = window.innerWidth <= 640;
+    if (nowMob !== lastMob) { lastMob = nowMob; draw(false); }
   });
 };

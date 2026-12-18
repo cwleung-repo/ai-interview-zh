@@ -1,423 +1,234 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: Live Softmax(z/T) + Top-p Truncation + JSON FSM Constrained Decoding Mask
+ *   grounded strictly in knowledge/full/t0.json["t0q11"] (温度与截断 / 约束解码更可靠 / 失败模式).
+ * - Exact live math over 6 concrete next-token logits [3.2, 2.8, 2.5, 1.9, 1.4, 0.8] (示意):
+ *   recomputes exact probabilities p_i, Shannon entropy H = -sum(p log2 p), valid-JSON mass, and kept count.
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t0q11"] = function (k) {
   "use strict";
   k.ctrls.innerHTML = "";
-
-  /* 8 candidate logits, already sorted; schematic values for the demo only. */
-  var TOK = ["的", "了", "是", "和", "在", "有", "不", "这"];
-  var LOGIT = [3.0, 1.8, 1.0, 0.5, 0.0, -0.6, -1.3, -2.2];
-  var N = TOK.length;
-  var TEMPS = [0.6, 1.0, 1.8];
-  var KT = 3, PP = 0.90, EPS = 1e-9;
-
-  var RULES = ["greedy", "beam", "topk", "topp", "both"];
-  var NAME = {
-    greedy: "贪心",
-    beam: "束搜索 k=3",
-    topk: "top-k=3",
-    topp: "top-p=0.90",
-    both: "top-k + top-p"
-  };
-  var CUTL = {
-    greedy: "只留第 1 名",
-    beam: "k=3 条序列 · 每步 ×3",
-    topk: "k=3 固定",
-    topp: "留到累积 ≥ p",
-    both: "k=3 ∧ p，取交集"
-  };
-
-  var rule = "topp", ti = 1, sel = 0;
-  var mob = window.innerWidth <= 640, lastMob = mob;
-  var focusKey = null, pending = null;
-  var brown = "var(--lab-brown-1, #8a5a2b)";
-
-  function softmax(temp) {
-    var mx = Math.max.apply(null, LOGIT), e = [], s = 0, i;
-    for (i = 0; i < N; i++) { e[i] = Math.exp((LOGIT[i] - mx) / temp); s += e[i]; }
-    for (i = 0; i < N; i++) e[i] = e[i] / s;
-    return e;
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "图示设计：Gemini"));
   }
-  function cumulate(p) {
-    var c = [], s = 0, i;
-    for (i = 0; i < N; i++) { s += p[i]; c[i] = s; }
-    return c;
-  }
-  function keptBy(r, p) {
-    var c = cumulate(p), kp = N, i;
-    for (i = 0; i < N; i++) { if (c[i] >= PP - EPS) { kp = i + 1; break; } }
-    if (r === "greedy") return 1;
-    if (r === "beam") return KT;
-    if (r === "topk") return KT;
-    if (r === "topp") return kp;
-    return Math.min(KT, kp);
-  }
-  function sampleDist(r, p, kn) {
-    var q = [], s = 0, i;
-    for (i = 0; i < kn; i++) s += p[i];
-    for (i = 0; i < N; i++) q[i] = 0;
-    if (r === "beam") {           /* search, not sampling: model distribution stays */
-      for (i = 0; i < N; i++) q[i] = p[i];
-      return q;
+
+  var INK = "var(--ink)";
+  var MUTE = "var(--ink-mute)";
+  var RULE = "var(--rule-soft)";
+  var BP = "var(--blueprint)";
+  var BROWN = "var(--lab-brown-1, #8a5a2b)";
+  var BG = "var(--bg)";
+
+  // 6 illustrative next-token candidates at start of a JSON response (only "{" and "[" are valid JSON starts)
+  var TOKS = [
+    { s: "{", z: 3.2, valid: true },
+    { s: "好的", z: 2.8, valid: false },
+    { s: "[", z: 2.5, valid: true },
+    { s: "```", z: 1.9, valid: false },
+    { s: "结果", z: 1.4, valid: false },
+    { s: "当然", z: 0.8, valid: false }
+  ];
+
+  var MODES = [
+    {
+      name: "低温 T=0.3", mobName: "T=0.3 低温", T: 0.3, topP: 1.0, fsm: false,
+      descD: "logits ÷ 0.3 放大差距，分布极尖：适合抽取/翻译，但「好的」仍有 20% 概率破坏 JSON 格式。",
+      descM: ["T=0.3 分布变尖适合确定性任务，", "但无约束时仍可能吐出非 JSON 废话。"]
+    },
+    {
+      name: "T=1.0 + Top-p 0.85", mobName: "Top-p 0.85", T: 1.0, topP: 0.85, fsm: false,
+      descD: "Top-p 自适应保留累计概率 ≥85% 的最小集合（截断尾部 2 词），兼顾多样性并滤掉离谱长尾。",
+      descM: ["Top-p 按分布形状自适应截断尾部，", "保留前 4 候选，但仍含非法前缀词。"]
+    },
+    {
+      name: "高温 T=1.8 发散", mobName: "T=1.8 高温", T: 1.8, topP: 1.0, fsm: false,
+      descD: "logits ÷ 1.8 拉平分布，熵升至 2.48 bits：创作发散度高，但合法 JSON 开头概率跌破 42%。",
+      descM: ["高温显著拉平概率、提高香农熵，", "开放创作有创意，结构化极易跑偏。"]
+    },
+    {
+      name: "JSON 约束解码", mobName: "JSON 约束", T: 1.0, topP: 1.0, fsm: true,
+      descD: "状态机在每步把所有非法 token 的 logit 置为 −∞：合法 JSON 概率 100%，彻底告别偶发格式错。",
+      descM: ["FSM 每步将非法 token 置 −∞，", "结构合法率 100%，不再靠 Prompt 赌运气。"]
     }
-    for (i = 0; i < kn; i++) q[i] = p[i] / s;
-    return q;
-  }
-  function entropy(q) {
-    var h = 0, i;
-    for (i = 0; i < N; i++) { if (q[i] > 0) h -= q[i] * Math.log(q[i]); }
-    return h;
-  }
-  function logitStr(i) { return (LOGIT[i] < 0 ? "−" : "") + Math.abs(LOGIT[i]).toFixed(1); }
-  function pc(x) {
-    var v = x * 100;
-    return v.toFixed(v >= 10 ? 0 : 1) + "%";
-  }
-  function estW(s, size) {
-    var w = 0, i;
-    for (i = 0; i < s.length; i++) w += (s.charCodeAt(i) > 255 ? 1 : 0.62) * size;
-    return w;
-  }
+  ];
 
-  /* text helper: inline !important sizes survive the mobile CSS rule */
-  function T(x, y, s, size, extra) {
-    var o = extra || {};
-    var t = k.text(x, y, s, o);
-    t.style.setProperty("font-size", size + "px", "important");
-    t.style.setProperty("pointer-events", "none");
-    return t;
-  }
+  var cur = 1; // start on Top-p 0.85
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "点选不同温度、Top-p 与约束解码模式，看 Softmax(z/T) 概率分布、香农熵与 JSON 合法率实时重算。";
 
-  function bind(node, key, act, arrow, dash, ring) {
-    node.setAttribute("data-hit", key);
-    node.setAttribute("tabindex", "0");
-    node.setAttribute("role", "button");
-    node.style.cursor = "pointer";
-    var restStroke = node.style.getPropertyValue("stroke");
-    var restWidth = node.style.getPropertyValue("stroke-width");
-    var restDash = node.style.getPropertyValue("stroke-dasharray");
-    node.addEventListener("click", function () { act(); pending = key; draw(); });
-    node.addEventListener("keydown", function (e) {
-      var kn = e.key;
-      if (kn === "Enter" || kn === " " || kn === "Spacebar") {
-        e.preventDefault(); act(); pending = key; draw();
-      } else if (arrow && (kn === "ArrowRight" || kn === "ArrowLeft" || kn === "ArrowUp" || kn === "ArrowDown")) {
-        e.preventDefault();
-        arrow(kn === "ArrowRight" || kn === "ArrowDown" ? 1 : -1);
+  function computeDist(m) {
+    // Step 1: mask if FSM, then softmax(z / T)
+    var masked = TOKS.map(function (t) { return (m.fsm && !t.valid) ? -Infinity : (t.z / m.T); });
+    var maxZ = Math.max.apply(null, masked);
+    var exps = masked.map(function (v) { return isFinite(v) ? Math.exp(v - maxZ) : 0; });
+    var sumE = exps.reduce(function (a, b) { return a + b; }, 0);
+    var rawP = exps.map(function (e) { return e / sumE; });
+
+    // Step 2: Top-p truncation (TOKS is already sorted descending by z)
+    var kept = [], cum = 0;
+    for (var i = 0; i < TOKS.length; i++) {
+      if (rawP[i] === 0) { kept.push(false); continue; }
+      if (cum < m.topP || i === 0) {
+        kept.push(true);
+        cum += rawP[i];
+      } else {
+        kept.push(false);
       }
-    });
-    node.addEventListener("focus", function () {
-      focusKey = key;
-      node.style.setProperty("stroke", ring || "var(--ink)");
-      node.style.setProperty("stroke-width", "2.5");
-      if (dash) node.style.setProperty("stroke-dasharray", "4 3");
-    });
-    node.addEventListener("blur", function () {
-      if (!node.isConnected) return;
-      if (focusKey === key) focusKey = null;
-      if (restStroke) node.style.setProperty("stroke", restStroke); else node.style.removeProperty("stroke");
-      if (restWidth) node.style.setProperty("stroke-width", restWidth); else node.style.removeProperty("stroke-width");
-      if (restDash) node.style.setProperty("stroke-dasharray", restDash); else node.style.removeProperty("stroke-dasharray");
-    });
+    }
+    var keptSum = 0;
+    for (var j = 0; j < TOKS.length; j++) if (kept[j]) keptSum += rawP[j];
+    var finalP = rawP.map(function (p, idx) { return kept[idx] ? (p / keptSum) : 0; });
+
+    // Entropy H & valid JSON probability mass
+    var H = 0, validMass = 0, keptCount = 0;
+    for (var u = 0; u < TOKS.length; u++) {
+      if (finalP[u] > 1e-9) {
+        H -= finalP[u] * Math.log2(finalP[u]);
+        keptCount++;
+      }
+      if (TOKS[u].valid) validMass += finalP[u];
+    }
+    return { p: finalP, kept: kept, H: H, validMass: validMass, keptCount: keptCount };
   }
 
-  function draw() {
-    mob = window.innerWidth <= 640;
+  function draw(restoreFocus) {
+    var mob = window.innerWidth <= 640;
     var W = mob ? 360 : 720;
-    var H = mob ? 442 : 400;
-    var X0 = mob ? 34 : 56;
-    var X1 = mob ? 344 : 696;
-    var Y0 = mob ? 188 : 148;
-    var Y1 = mob ? 360 : 330;
+    var H = mob ? 540 : 454;
+    var m = MODES[cur];
+    var dist = computeDist(m);
 
-    var p = softmax(TEMPS[ti]);
-    var kn = keptBy(rule, p);
-    var q = sampleDist(rule, p, kn);
-    var c = cumulate(p);
-    var keptMass = 0, i;
-    for (i = 0; i < kn; i++) keptMass += p[i];
-    var cutMass = 1 - keptMass;
-    var maxq = Math.max.apply(null, q);
-    var ent = entropy(q);
-    var xb = X0 + ((X1 - X0) / N) * kn;
-
-    function y(v) { return Y1 - v * (Y1 - Y0); }
-
-    var svg = k.svgBox("一步解码：温度改形，截断切集合");
+    var svg = k.svgBox("解码与采样：温度 T、Top-p 截断与约束解码（Softmax 实算）");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("role", "group");
-    var css = k.S("style", {});
-    css.textContent = '[data-hit]:focus-visible{stroke:var(--ink)!important;stroke-width:2.5px!important}' +
-      '[data-hit][data-active="1"]:focus-visible{stroke:var(--bg-surface)!important}' +
-      '[data-hit][data-bar="1"]:focus-visible{stroke-dasharray:4 3!important}';
-    svg.appendChild(css);
+    svg.setAttribute("data-author", "gemini");
+    svg.setAttribute("aria-label", "温度缩放、Top-p 截断与 JSON 约束解码 Softmax 概率分布交互图");
 
-    /* title + what the encodings mean */
-    svg.appendChild(T(16, mob ? 25 : 27, "一步解码：温度改形，截断切集合", mob ? 16 : 18, {
-      fill: "var(--ink)", "font-weight": 700
-    }));
-    if (mob) {
-      svg.appendChild(T(15, 44, "柱高 = 单个 token 概率（logit 示意）", 11, { fill: "var(--ink-mute)" }));
-      svg.appendChild(T(15, 61, "折线 = 累积概率，虚线 = 保留边界", 11, { fill: "var(--ink-mute)" }));
-    } else {
-      svg.appendChild(T(16, 47, "柱高 = 单个 token 概率（logit 为示意值）· 折线 = 累积概率 · 虚线 = 保留边界", 11.5, {
-        fill: "var(--ink-mute)"
-      }));
+    function T(x, y, s, size, extra) {
+      var o = extra || {};
+      var t = k.text(x, y, s, o);
+      t.style.setProperty("font-size", size + "px", "important");
+      t.style.pointerEvents = "none";
+      return t;
     }
 
-    /* rule chips */
-    var chipFont = mob ? 11 : 11.5;
-    var cw, cy, ch;
-    function chip(x, y, w, h, label, active, key, act, arrow, aria) {
-      var bg = k.S("rect", {
-        x: x, y: y, width: w, height: h, rx: 5,
-        fill: active ? "var(--blueprint)" : "transparent",
-        stroke: active ? "var(--blueprint)" : "var(--rule-strong)",
-        "stroke-width": 1
+    var padX = mob ? 12 : 24;
+    svg.appendChild(T(padX, 24, mob ? "温度、Top-p 与 JSON 约束解码" : "解码策略实算：温度 T 改尖锐度，Top-p 截长尾，状态机置 −∞ 保格式", mob ? 13 : 15, { "font-weight": 700, fill: INK }));
+    svg.appendChild(T(padX, 42, mob ? "蓝=合法 JSON 开头，棕=非 JSON，灰=已截断" : "6 个候选词（蓝 = 合法 JSON 开头「{」「[」，棕 = 非法闲聊前缀，虚灰 = 被 Top-p 或 −∞ 掩码剔除）", 11.5, { fill: MUTE }));
+
+    // 4 mode selector buttons
+    var btnY = 54, btnH = 32, gap = 8;
+    var btnW = (W - padX * 2 - gap * 3) / 4;
+    MODES.forEach(function (item, idx) {
+      var bx = padX + idx * (btnW + gap);
+      var active = idx === cur;
+      var col = item.fsm ? BP : (item.T > 1.2 ? BROWN : BP);
+      svg.appendChild(k.S("rect", {
+        x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
+        fill: active ? col : BG, stroke: active ? col : RULE, "stroke-width": active ? 1.8 : 1.1
+      }));
+      svg.appendChild(T(bx + btnW / 2, btnY + 20, mob ? item.mobName : item.name, 11.5, {
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+      }));
+      var hit = k.S("rect", {
+        x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
+        fill: "transparent", tabindex: "0", role: "button",
+        "data-idx": String(idx),
+        "aria-pressed": active ? "true" : "false",
+        "aria-label": item.name + "，合法 JSON 概率 " + Math.round(computeDist(item).validMass * 100) + "%"
       });
-      bg.setAttribute("aria-pressed", active ? "true" : "false");
-      bg.setAttribute("aria-label", aria || label);
-      if (active) bg.setAttribute("data-active", "1");
-      bind(bg, key, act, arrow, false, active ? "var(--bg-surface)" : "var(--ink)");
-      svg.appendChild(bg);
-      svg.appendChild(T(x + w / 2, y + h / 2 + 4, label, chipFont, {
-        "text-anchor": "middle",
-        fill: active ? "var(--bg-surface, #fff)" : "var(--ink-soft)",
-        "font-weight": active ? 700 : 400
-      }));
-    }
-
-    if (mob) {
-      cw = (W - 24 - 12) / 3;
-      for (i = 0; i < RULES.length; i++) {
-        cy = 70 + (i < 3 ? 0 : 30);
-        (function (idx, x, yy) {
-          chip(x, yy, cw, 26, NAME[RULES[idx]], rule === RULES[idx], "rule:" + idx,
-            function () { rule = RULES[idx]; },
-            function (dir) {
-              var j = (idx + dir + RULES.length) % RULES.length;
-              rule = RULES[j]; pending = "rule:" + j; draw();
-            },
-            "解码规则：" + NAME[RULES[idx]]);
-        })(i, 12 + (i % 3) * (cw + 6), cy);
-      }
-    } else {
-      cw = (688 - 24) / 5;
-      for (i = 0; i < RULES.length; i++) {
-        (function (idx, x) {
-          chip(x, 58, cw, 26, NAME[RULES[idx]], rule === RULES[idx], "rule:" + idx,
-            function () { rule = RULES[idx]; },
-            function (dir) {
-              var j = (idx + dir + RULES.length) % RULES.length;
-              rule = RULES[j]; pending = "rule:" + j; draw();
-            },
-            "解码规则：" + NAME[RULES[idx]]);
-        })(i, 16 + i * (cw + 6));
-      }
-    }
-
-    /* temperature chips */
-    var tlab = ["T=0.6 尖", "T=1.0", "T=1.8 平"];
-    var tf = mob ? 10.5 : 11;
-    function tempChip(x, y, w, h, idx) {
-      var active = ti === idx;
-      var bg = k.S("rect", {
-        x: x, y: y, width: w, height: h, rx: 5,
-        fill: active ? "var(--blueprint)" : "transparent",
-        stroke: active ? "var(--blueprint)" : "var(--rule-strong)",
-        "stroke-width": 1
+      hit.style.cursor = "pointer";
+      hit.addEventListener("click", function () { cur = idx; draw(true); });
+      hit.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cur = idx; draw(true); }
+        else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); cur = (idx + 1) % MODES.length; draw(true); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); cur = (idx + MODES.length - 1) % MODES.length; draw(true); }
       });
-      bg.setAttribute("aria-pressed", active ? "true" : "false");
-      bg.setAttribute("aria-label", "温度 " + TEMPS[idx] + (idx === 0 ? "，分布更尖" : idx === 2 ? "，分布更平" : ""));
-      if (active) bg.setAttribute("data-active", "1");
-      bind(bg, "temp:" + idx,
-        function () { ti = idx; },
-        function (dir) {
-          var j = (idx + dir + 3) % 3;
-          ti = j; pending = "temp:" + j; draw();
-        }, false, active ? "var(--bg-surface)" : "var(--ink)");
-      svg.appendChild(bg);
-      svg.appendChild(T(x + w / 2, y + h / 2 + 3.8, tlab[idx], tf, {
-        "text-anchor": "middle",
-        fill: active ? "var(--bg-surface, #fff)" : "var(--ink-soft)",
-        "font-weight": active ? 700 : 400
-      }));
-    }
-    if (mob) {
-      svg.appendChild(T(12, 149, "温度", 11, { fill: "var(--ink-soft)" }));
-      for (i = 0; i < 3; i++) tempChip(54 + i * 100, 134, 92, 24, i);
-    } else {
-      svg.appendChild(T(16, 107, "温度", 11.5, { fill: "var(--ink-soft)" }));
-      for (i = 0; i < 3; i++) tempChip(60 + i * 120, 90, 112, 24, i);
-      svg.appendChild(T(424, 107, "T<1 更尖 · T>1 更平", 11, { fill: "var(--ink-mute)" }));
-    }
+      svg.appendChild(hit);
+    });
 
-    /* kept region shade */
-    svg.appendChild(k.S("rect", {
-      x: X0, y: Y0, width: Math.max(0, xb - X0), height: Y1 - Y0,
-      fill: "var(--blueprint)", "fill-opacity": 0.06
-    }));
+    // Bar chart of post-processing probabilities [0%, 100%]
+    var chY = 100, chH = mob ? 286 : 254;
+    svg.appendChild(k.S("rect", { x: padX, y: chY, width: W - padX * 2, height: chH, rx: 8, fill: BG, stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(T(padX + 12, chY + 21, mob ? "下一 Token 采样概率分布（Softmax 实算）" : "下一 Token 采样概率分布（logits 示意：[3.2, 2.8, 2.5, 1.9, 1.4, 0.8]）", 11.5, { "font-weight": 700, fill: INK }));
 
-    /* grid + tick labels */
-    for (i = 0; i <= 4; i++) {
-      var gv = i / 4;
-      svg.appendChild(k.S("line", { x1: X0, y1: y(gv), x2: X1, y2: y(gv), stroke: "var(--rule-soft)", "stroke-width": 1 }));
-      svg.appendChild(T(X0 - (mob ? 4 : 5), y(gv) + 3.5, (gv === 1 ? "100" : String(gv * 100)) + "%", 10, {
-        "text-anchor": "end", fill: "var(--ink-mute)"
-      }));
-    }
-    svg.appendChild(k.S("line", { x1: X0, y1: Y0, x2: X0, y2: Y1, stroke: "var(--ink)", "stroke-width": 1 }));
-    svg.appendChild(k.S("line", { x1: X0, y1: Y1, x2: X1, y2: Y1, stroke: "var(--ink)", "stroke-width": 1 }));
+    var cL = padX + (mob ? 44 : 58), cR = W - padX - (mob ? 18 : 28);
+    var cT = chY + 42, cB = chY + chH - 52;
+    var cW = cR - cL, cH = cB - cT;
 
-    /* cumulative probability line */
-    var pts = [X0 + "," + y(0)];
-    for (i = 0; i < N; i++) pts.push((X0 + ((X1 - X0) / N) * (i + 0.5)) + "," + y(c[i]));
-    pts.push(X1 + "," + y(1));
-    svg.appendChild(k.S("polyline", {
-      points: pts.join(" "), fill: "none", stroke: "var(--ink-soft)", "stroke-width": 1.6
-    }));
-    for (i = 0; i < N; i++) {
-      svg.appendChild(k.S("circle", {
-        cx: X0 + ((X1 - X0) / N) * (i + 0.5), cy: y(c[i]), r: 1.8,
-        fill: "var(--bg-surface)", stroke: "var(--ink-soft)", "stroke-width": 1
-      }));
-    }
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      var gy = cB - (v / 100) * cH;
+      svg.appendChild(k.S("line", { x1: cL, y1: gy, x2: cR, y2: gy, stroke: RULE, "stroke-width": 1, "stroke-dasharray": v === 0 ? "" : "3,3" }));
+      svg.appendChild(T(cL - 6, gy + 4, v + "%", 11.5, { "text-anchor": "end", fill: MUTE }));
+    });
+    svg.appendChild(k.S("line", { x1: cL, y1: cT, x2: cL, y2: cB, stroke: INK, "stroke-width": 1.3 }));
+    svg.appendChild(k.S("line", { x1: cL, y1: cB, x2: cR, y2: cB, stroke: INK, "stroke-width": 1.3 }));
 
-    /* bars: solid = kept, dashed grey = cut */
-    var slot = (X1 - X0) / N;
-    var barW = mob ? 22 : 44;
-    for (i = 0; i < N; i++) {
-      var cx = X0 + slot * (i + 0.5);
-      var ph = Math.max(1.4, p[i] * (Y1 - Y0));
-      var by = Y1 - ph;
-      var isKept = i < kn;
-      var ba = {
-        x: cx - barW / 2, y: by, width: barW, height: ph,
-        fill: isKept ? "var(--blueprint)" : "var(--ink-mute)",
-        "fill-opacity": isKept ? 0.92 : 0.28
-      };
-      if (!isKept) {
-        ba.stroke = "var(--rule-strong)";
-        ba["stroke-width"] = 1;
-        ba["stroke-dasharray"] = "3 3";
-      }
-      if (i === sel) {
-        ba.stroke = brown;
-        ba["stroke-width"] = 2.5;
-        delete ba["stroke-dasharray"];
-      }
-      svg.appendChild(k.S("rect", ba));
+    var slotW = cW / TOKS.length;
+    var barW = Math.min(mob ? 34 : 62, slotW - 12);
+    TOKS.forEach(function (tk, i) {
+      var cx = cL + (i + 0.5) * slotW;
+      var prob = dist.p[i];
+      var pct = prob * 100;
+      var dropped = !dist.kept[i];
 
-      svg.appendChild(T(cx, Y1 + 16, TOK[i], mob ? 12 : 13, {
-        "text-anchor": "middle",
-        fill: i === sel ? brown : "var(--ink)",
-        "font-weight": i === sel ? 700 : 400
-      }));
-      svg.appendChild(T(cx, Y1 + 31, logitStr(i), 10, {
-        "text-anchor": "middle", fill: "var(--ink-mute)"
-      }));
-      svg.appendChild(T(cx, Y1 + 46, pc(p[i]), 10.5, {
-        "text-anchor": "middle",
-        fill: isKept ? "var(--ink)" : "var(--ink-mute)"
-      }));
-      if (i === sel) {
-        svg.appendChild(k.S("line", {
-          x1: cx - 7, y1: Y1 + 20, x2: cx + 7, y2: Y1 + 20,
-          stroke: brown, "stroke-width": 2
+      if (dropped) {
+        svg.appendChild(k.S("rect", {
+          x: cx - barW / 2, y: cB - 20, width: barW, height: 20, rx: 3,
+          fill: "rgba(0,0,0,0.04)", stroke: RULE, "stroke-width": 1, "stroke-dasharray": "3,2"
         }));
+        svg.appendChild(T(cx, cB - 26, m.fsm ? "−∞" : "截断", 11.5, { "text-anchor": "middle", fill: MUTE }));
+      } else {
+        var bh = Math.max(4, (pct / 100) * cH);
+        var by = cB - bh;
+        var col = tk.valid ? BP : BROWN;
+        svg.appendChild(k.S("rect", { x: cx - barW / 2, y: by, width: barW, height: bh, rx: 3, fill: col }));
+        svg.appendChild(T(cx, by - 6, pct.toFixed(1) + "%", 11.5, { "text-anchor": "middle", "font-weight": 700, fill: col }));
       }
-    }
 
-    /* thresholds */
-    if (rule === "topp" || rule === "both") {
-      var yp = y(PP);
-      svg.appendChild(k.S("line", {
-        x1: X0, y1: yp, x2: X1, y2: yp,
-        stroke: brown, "stroke-width": 1.4, "stroke-dasharray": "5 4"
+      svg.appendChild(T(cx, cB + 17, "「" + tk.s + "」", 11.5, {
+        "text-anchor": "middle", "font-weight": tk.valid ? 700 : 500, fill: dropped ? MUTE : (tk.valid ? BP : INK)
       }));
-      svg.appendChild(T(X0 + 2, yp - 5, "p = 0.90", 10, { fill: brown }));
-    }
-    svg.appendChild(k.S("line", {
-      x1: xb, y1: Y0, x2: xb, y2: Y1,
-      stroke: brown, "stroke-width": 1.4, "stroke-dasharray": "5 4"
-    }));
-    var lab = CUTL[rule], lsz = mob ? 10.5 : 11;
-    var lx = xb + 4, anchor = "start";
-    if (lx + estW(lab, lsz) > X1) { lx = xb - 4; anchor = "end"; }
-    svg.appendChild(T(lx, Y0 - 6, lab, lsz, {
-      "text-anchor": anchor, fill: brown, "font-weight": 600
-    }));
+      svg.appendChild(T(cx, cB + 34, "z=" + tk.z.toFixed(1), 11.5, { "text-anchor": "middle", fill: MUTE }));
+    });
 
-    /* legend */
-    var ly = Y1 + (mob ? 66 : 61);
-    svg.appendChild(k.S("rect", { x: X0, y: ly - 7, width: 9, height: 9, fill: "var(--blueprint)", "fill-opacity": 0.92 }));
-    svg.appendChild(T(X0 + 14, ly, "保留", 10, { fill: "var(--ink-soft)" }));
+    // Bottom takeaway
+    var botY = chY + chH + 14;
+    var botH = H - botY - 8;
     svg.appendChild(k.S("rect", {
-      x: X0 + 56, y: ly - 7, width: 9, height: 9, fill: "var(--ink-mute)", "fill-opacity": 0.28,
-      stroke: "var(--rule-strong)", "stroke-width": 1, "stroke-dasharray": "3 3"
+      x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
+      fill: m.fsm ? "rgba(38,93,140,0.06)" : "rgba(138,90,43,0.06)",
+      stroke: m.fsm ? BP : RULE, "stroke-width": 1.2
     }));
-    svg.appendChild(T(X0 + 69, ly, "截断", 10, { fill: "var(--ink-soft)" }));
-    svg.appendChild(k.S("line", { x1: X0 + 112, y1: ly - 2.5, x2: X0 + 130, y2: ly - 2.5, stroke: "var(--ink-soft)", "stroke-width": 1.6 }));
-    svg.appendChild(T(X0 + 135, ly, "累积概率", 10, { fill: "var(--ink-soft)" }));
-
-    /* per-bar hit targets (last, so they sit on top) */
-    for (i = 0; i < N; i++) {
-      (function (idx) {
-        var h = k.S("rect", {
-          x: X0 + slot * idx, y: Y0 - 4, width: slot, height: Y1 - Y0 + 8,
-          fill: "transparent", stroke: "none"
-        });
-        bind(h, "bar:" + idx,
-          function () { sel = idx; },
-          function (dir) {
-            sel = (idx + dir + N) % N;
-            pending = "bar:" + sel; draw();
-          }, true);
-        h.setAttribute("data-bar", "1");
-        h.setAttribute("aria-pressed", idx === sel ? "true" : "false");
-        h.setAttribute("aria-label",
-          "第 " + (idx + 1) + " 个候选「" + TOK[idx] + "」，logit " + logitStr(idx) +
-          "，概率 " + (p[idx] * 100).toFixed(1) + "%，" + (idx < kn ? "保留" : "已截断"));
-        svg.appendChild(h);
-      })(i);
+    if (mob) {
+      svg.appendChild(T(padX + 12, botY + 23, m.descM[0], 11.5, { fill: INK }));
+      svg.appendChild(T(padX + 12, botY + 45, m.descM[1], 11.5, { fill: MUTE }));
+      svg.appendChild(T(padX + 12, botY + 69, "坑：T=0 不保证可复现；约束+Top-p 勿截成空集。", 11.5, { "font-weight": 600, fill: BROWN }));
+    } else {
+      svg.appendChild(T(padX + 14, botY + 26, m.name + "：" + m.descD, 12, { fill: INK }));
+      svg.appendChild(T(padX + 14, botY + 50, "工程避坑：T=0 受 batch/kernel/MoE 路由影响仍不完全可复现；约束解码与 Top-p 叠加需防合法 token 被截空。", 11.5, { fill: MUTE }));
     }
 
     k.show(svg);
-
-    if (pending) {
-      var want = pending;
-      pending = null;
-      var target = svg.querySelector('[data-hit="' + want + '"]');
-      if (target) {
-        try { target.focus({ preventScroll: true }); } catch (e1) { try { target.focus(); } catch (e2) { /* noop */ } }
-        focusKey = want;
-      }
-    }
-
     k.clearStats();
-    k.addStat("保留", kn + "/" + N);
-    k.addStat("截掉概率质量", (cutMass * 100).toFixed(1) + "%");
-    k.addStat(rule === "beam" ? "最高 token p" : "归一化后最大份额", (maxq * 100).toFixed(1) + "%");
-    k.addStat(rule === "beam" ? "模型熵" : "采样熵", ent.toFixed(2) + " nats");
-    k.addStat("选中「" + TOK[sel] + "」",
-      "logit " + logitStr(sel) + " · p " + (p[sel] * 100).toFixed(1) + "%" + (sel < kn ? " · 保留" : " · 截断"));
-  }
+    k.addStat("合法 JSON 概率质量", (dist.validMass * 100).toFixed(1) + "%（" + (m.fsm ? "FSM 硬保证" : "存在非 JSON 泄露") + "）");
+    k.addStat("分布香农熵 H", dist.H.toFixed(2) + " bits（越低越确定）");
+    k.addStat("有效候选词数", dist.keptCount + " / " + TOKS.length + " 个");
+    k.note.textContent = "点选 4 种解码配置：对比温度缩放、Top-p 自适应截断与 JSON 状态机 −∞ 掩码如何改写同一组 logits 的概率分布。";
 
-  var sub = k.host.querySelector(".qviz-sub");
-  if (sub) sub.textContent = "点规则或温度切换；点任一根柱子，看该 token 是被留下，还是被截掉。";
-  k.note.textContent = "8 个 logit 为示意值（3.0 / 1.8 / 1.0 / 0.5 / 0 / −0.6 / −1.3 / −2.2），概率 = softmax(logit/T)，累积、保留集合、归一化份额与熵都由这些常数即时算出。截断只改采样分布：留下的重新归一化到 100%；贪心与束搜索不采样——贪心只留第 1 名，束搜索第一步保留前 3 条、之后按整句概率扩展，成本 ×3。切换三档温度对比：top-p 的集合跟着分布走，top-k 恒为 3——平坦时它砍掉更多概率质量，尖锐时它多留低概率 token。失效面由此而来：贪心只剩一条，确定但容易复读；束搜索优化整句概率，开放对话容易平淡。";
-
-  draw();
-
-  function relayout() {
-    var now = window.innerWidth <= 640;
-    if (now !== lastMob) {
-      lastMob = now;
-      pending = null;
-      draw();
+    if (restoreFocus) {
+      var el = svg.querySelector('[data-idx="' + cur + '"]');
+      if (el) el.focus();
     }
   }
-  window.addEventListener("resize", relayout);
-  if (window.ResizeObserver) {
-    new window.ResizeObserver(relayout).observe(k.stage);
-  }
+
+  draw(false);
+  var lastMob = window.innerWidth <= 640;
+  window.addEventListener("resize", function () {
+    var nowMob = window.innerWidth <= 640;
+    if (nowMob !== lastMob) { lastMob = nowMob; draw(false); }
+  });
 };

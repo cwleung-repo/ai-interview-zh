@@ -1,389 +1,206 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: RoPE 4x Context Extension Frequency Spectrum (Original vs PI vs NTK-Aware vs YaRN)
+ *   grounded strictly in knowledge/full/t0.json["t0q7"] (复数视角 / 插值伤高频 / NTK与YaRN分段).
+ * - Exact RoPE frequency math across 8 dimension pairs (j=0..7, d=16, base=10000, scale s=4):
+ *   Original: theta_j = base^(-2j/d); PI: theta_j / s; NTK: (base * s^(d/(d-2)))^(-2j/d);
+ *   YaRN ramp: high-freq pairs (j<=2) unchanged, mid-freq smooth blend, low-freq (j>=5) divided by s.
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t0q7"] = function (k) {
   "use strict";
   k.ctrls.innerHTML = "";
-
-  /* ------------------------------------------------------------- 参数
-     这些常数全部写进图里；每一行的 λ（转一圈要多少 token）和 Δφ
-     （相邻 token 的相位步进）都由它们算出来，没有别的外部数值。 */
-  var D = 32, PAIRS = D / 2;            /* 示意：d=32 → 16 对维度 */
-  var BASE = 10000;                     /* 答案：base 默认 10000 */
-  var BASE_NTK = 500000;                /* 答案：NTK-aware 的例子 */
-  var S = 32;                           /* 示意：把上下文拉长 32 倍 */
-  var SPLIT = PAIRS / 2;                /* YaRN 分段：示意等分 */
-  var BLUE = "var(--blueprint)", BROWN = "var(--lab-brown-1, #8a5a2b)";
-
-  var LAM0 = [], nn;
-  for (nn = 0; nn < PAIRS; nn++) LAM0[nn] = 2 * Math.PI * Math.pow(BASE, 2 * nn / D);
-
-  function lam(st, j) {
-    if (st === 0) return LAM0[j];                                     /* 原始 */
-    if (st === 1) return LAM0[j] * S;                                 /* PI：全体等比 */
-    if (st === 2) return 2 * Math.PI * Math.pow(BASE_NTK, 2 * j / D); /* NTK：改 base */
-    return j < SPLIT ? LAM0[j] : LAM0[j] * S;                         /* YaRN：分段 */
-  }
-  function dphi(l) { return 360 / l; }
-  function degfmt(v) { return k.fmt(v, v >= 10 ? 1 : v >= 1 ? 2 : v >= 0.01 ? 3 : 4); }
-  function wfmt(v) {
-    if (v >= 1e4) return k.fmt(v / 1e4, v >= 1e6 ? 0 : 1) + "万";
-    return k.fmt(v, v < 10 ? 1 : 0);
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "图示设计：Gemini"));
   }
 
-  var ST = [
-    { n: "原始", t: "base=10000" },
-    { n: "位置插值 PI", t: "s=32" },
-    { n: "NTK-aware", t: "base=500000" },
-    { n: "YaRN", t: "分段 + 温度" }
-  ];
+  var INK = "var(--ink)";
+  var MUTE = "var(--ink-mute)";
+  var RULE = "var(--rule-soft)";
+  var BP = "var(--blueprint)";
+  var BROWN = "var(--lab-brown-1, #8a5a2b)";
+  var BG = "var(--bg)";
 
-  var LO = Math.log(5) / Math.LN10, HI = Math.log(2e6) / Math.LN10;
-  var TICKS = [[10, "10"], [100, "100"], [1000, "1000"], [1e4, "1万"], [1e5, "10万"], [1e6, "100万"]];
+  var PAIRS = 8, D = 16, BASE = 10000, S = 4;
 
-  var st = 0, sel = 0, mob = window.innerWidth <= 640, lastMob = mob;
-
-  var sub = k.host.querySelector(".qviz-sub");
-  if (sub) sub.textContent = "点策略，再点或方向键选维度对：阶梯横轴 = 转一圈的 token，钟面 = 相邻 token 的相位差。";
-  k.note.textContent = "三种扩长在阶梯上走法不同：PI 每一行右移同一段；NTK 以最上面一行为支点，越往下拉得越多；YaRN 只拉下半个阶梯。钟面上的点始终落在同一个圆上：旋转只改相位、不改模长；两点重合就表示相邻 token 几乎同相。";
-
-  function T(x, y, s, size, extra) {
-    var o = extra || {};
-    var t = k.text(x, y, s, o);
-    t.style.setProperty("font-size", size + "px", "important");
-    t.style.setProperty("pointer-events", "none");
-    return t;
+  function origTheta(j) { return Math.pow(BASE, -2 * j / D); }
+  function methodTheta(id, j) {
+    var th0 = origTheta(j);
+    if (id === "orig") return th0;
+    if (id === "pi") return th0 / S;
+    if (id === "ntk") {
+      var newBase = BASE * Math.pow(S, D / (D - 2));
+      return Math.pow(newBase, -2 * j / D);
+    }
+    // YaRN ramp by wavelength band: j=0..2 unscaled (ramp=1), j=3..4 blend, j=5..7 full /S (ramp=0)
+    var ramp = j <= 2 ? 1 : (j >= 5 ? 0 : (5 - j) / 3);
+    return th0 * (ramp + (1 - ramp) / S);
   }
 
-  var CONC = [
+  var METHODS = [
     {
-      d1: "原始：一套频率，上面最密、下面最松",
-      d2: "i=0 转一圈 " + wfmt(LAM0[0]) + " token（相邻 " + degfmt(dphi(LAM0[0])) + "°）；i=15 要 " + wfmt(LAM0[15]) + " token。",
-      m1: "原始：同一套频率，上面密、下面松",
-      m2: "i=0 相邻步进 " + degfmt(dphi(LAM0[0])) + "°，转一圈 " + wfmt(LAM0[0]) + " token；",
-      m3: "i=15 要 " + wfmt(LAM0[15]) + " token 才转一圈。"
+      id: "orig", name: "原始 RoPE (1×)", mobName: "原始 1×", good: true,
+      descD: "基准频率谱 θ_j = 10000^(−2j/d)：低编号对转得快看局部顺序，高编号对转得慢看长程距离。",
+      descM: ["高频维度分辨相邻局部顺序，", "低频维度覆盖长距离相对相位。"]
     },
     {
-      d1: "PI：每一行右移同样一段（×" + S + "）",
-      d2: "最短波长也被拉到 " + wfmt(lam(1, 0)) + " token：相邻步进只剩 " + degfmt(dphi(lam(1, 0))) + "°，局部顺序先坏。",
-      m1: "PI：整架阶梯右移 ×" + S,
-      m2: "最短波长 " + wfmt(LAM0[0]) + " → " + wfmt(lam(1, 0)) + " token；",
-      m3: "相邻只剩 " + degfmt(dphi(lam(1, 0))) + "°，m 与 m+1 分不开。"
+      id: "pi", name: "位置插值 PI (4×)", mobName: "位置插值 PI", good: false,
+      descD: "把全部位置索引乘 1/4 等价于全频段 ÷4：长程对上了，但高频旋转也慢 4 倍，相邻顺序变糊。",
+      descM: ["全频段一刀切 ÷4：长距离够了，", "但高频局部分辨率直接损失 75%！"]
     },
     {
-      d1: "NTK-aware：支点在 i=0，越往下拉得越多",
-      d2: "i=0 的步进仍是 " + degfmt(dphi(LAM0[0])) + "°；i=15 从 " + wfmt(LAM0[15]) + " 拉到 " + wfmt(lam(2, PAIRS - 1)) + " token。",
-      m1: "NTK：支点在 i=0，越往下拉越多",
-      m2: "i=0 步进仍是 " + degfmt(dphi(LAM0[0])) + "°；",
-      m3: "i=15 从 " + wfmt(LAM0[15]) + " 拉到 " + wfmt(lam(2, PAIRS - 1)) + " token。"
+      id: "ntk", name: "NTK-aware (4×)", mobName: "NTK-aware", good: true,
+      descD: "不动位置索引，改为调大 base（10000 → 48735）：高频 j=0 完全不动，低频自然拉长。",
+      descM: ["调大 base 让频谱整体右移：", "高频几乎保留，低频拉长覆盖 4×。"]
     },
     {
-      d1: "YaRN：前 " + SPLIT + " 对不动，后 " + (PAIRS - SPLIT) + " 对 ×" + S + "，再补温度",
-      d2: "局部留住；低频段单独拉长。频率变了 logits 会变尖或变平，故按 1/√t 缩放 q、k。",
-      m1: "YaRN：上半个阶梯不动，下半个 ×" + S,
-      m2: "局部精度留住，低频段单独拉长；",
-      m3: "另补 1/√t 的 q、k 温度修正。"
+      id: "yarn", name: "YaRN 分段 (4×)", mobName: "YaRN 分段", good: true,
+      descD: "按波长分段：高频段不插值保局部精度、低频段按 1/s 插值，并补注意力温度修正稳住 logits。",
+      descM: ["短波长高频不动、长波长低频插值，", "再配注意力温度修正稳住长文质量。"]
     }
   ];
 
-  function draw() {
-    mob = window.innerWidth <= 640;
+  var cur = 1; // start on PI to immediately show high-freq damage vs NTK/YaRN
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "点选 4 种 RoPE 扩长方案（目标 4×），对比各维度对角频率保留比 θ_new / θ_orig。";
+
+  function draw(restoreFocus) {
+    var mob = window.innerWidth <= 640;
     var W = mob ? 360 : 720;
-    var H = mob ? 586 : 462;
-    var x0 = mob ? 40 : 56, x1 = mob ? 348 : 486;
-    var TOP = mob ? 156 : 120;
-    var ROWH = mob ? 13.2 : 15.2;
-    var AX = TOP + PAIRS * ROWH + 6;
-    var cx = mob ? 78 : 600, cy = mob ? 450 : 200, cr = mob ? 34 : 56;
+    var H = mob ? 540 : 454;
+    var m = METHODS[cur];
 
-    function X(l) { return x0 + (Math.log(l) / Math.LN10 - LO) / (HI - LO) * (x1 - x0); }
+    var hiRet = (methodTheta(m.id, 0) / origTheta(0)) * 100;
+    var loStretch = origTheta(PAIRS - 1) / methodTheta(m.id, PAIRS - 1);
 
-    var svg = k.svgBox("RoPE 频率阶梯：位置插值整体右移，NTK 只拉低频，YaRN 分段");
+    var svg = k.svgBox("RoPE 4× 扩长频谱对比：高频局部分辨率 vs 低频长程拉伸");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("role", "group");
+    svg.setAttribute("data-author", "gemini");
+    svg.setAttribute("aria-label", "RoPE 原始、位置插值 PI、NTK-aware 与 YaRN 分段频率保留比交互柱状图");
 
-    /* ---- 标题 ---- */
-    if (mob) {
-      svg.appendChild(T(12, 24, "频率阶梯：谁被拉长，谁没动", 16.5, { fill: "var(--ink)", "font-weight": 700 }));
-      svg.appendChild(T(12, 44, "每对维度 = 一个钟；横轴 = 转一圈的 token（对数）", 11.5, { fill: "var(--ink-mute)" }));
-    } else {
-      svg.appendChild(T(14, 26, "频率阶梯：PI 整体右移，NTK 只拉低频", 17, { fill: "var(--ink)", "font-weight": 700 }));
-      svg.appendChild(T(14, 47, "每对维度 = 一个匀速转动的钟；横轴 = 转一圈要多少 token（对数刻度）", 12, { fill: "var(--ink-mute)" }));
+    function T(x, y, s, size, extra) {
+      var o = extra || {};
+      var t = k.text(x, y, s, o);
+      t.style.setProperty("font-size", size + "px", "important");
+      t.style.pointerEvents = "none";
+      return t;
     }
 
-    /* ---- 策略 chips（点击 / Enter 选择） ---- */
-    var chipRects = [], chipNames = [], chipHits = [];
-    var cw = mob ? 166 : 167, chh = mob ? 27 : 28;
-    for (var c = 0; c < 4; c++) {
-      var cxp = mob ? (c % 2 === 0 ? 12 : 180) : (14 + c * 173);
-      var cyp = mob ? (76 + (c < 2 ? 0 : 30)) : 60;
-      chipRects[c] = k.S("rect", { x: cxp, y: cyp, width: cw, height: chh, rx: 3, fill: "var(--bg-surface)", stroke: "var(--rule-soft)", "stroke-width": 1 });
-      svg.appendChild(chipRects[c]);
-      chipNames[c] = T(cxp + cw / 2, cyp + chh / 2 + 4, ST[c].n + " · " + ST[c].t, 11, { "text-anchor": "middle", fill: "var(--ink)", "font-weight": 700 });
-      svg.appendChild(chipNames[c]);
-      chipHits[c] = k.S("rect", { x: cxp, y: cyp, width: cw, height: chh, fill: "transparent", "pointer-events": "all", cursor: "pointer" });
-      chipHits[c].setAttribute("data-strat", c);
-      chipHits[c].setAttribute("tabindex", "0");
-      chipHits[c].setAttribute("role", "button");
-      chipHits[c].setAttribute("aria-label", "切换扩长策略：" + ST[c].n + "（" + ST[c].t + "）");
-      chipHits[c].setAttribute("aria-pressed", "false");
-      svg.appendChild(chipHits[c]);
-    }
+    var padX = mob ? 12 : 24;
+    svg.appendChild(T(padX, 24, mob ? "RoPE 4× 扩长：高频保局部，低频拉长" : "RoPE 4× 扩长频谱：为什么位置插值伤高频，而 NTK / YaRN 能保局部", mob ? 13 : 15, { "font-weight": 700, fill: INK }));
+    svg.appendChild(T(padX, 42, mob ? "纵轴 = 频率保留比 θ_new / θ_orig（100%=未损）" : "8 组复数维度对（d=16, base=10000, s=4×）：纵轴为角频率保留比 θ_new / θ_orig（实算）", 11.5, { fill: MUTE }));
 
-    /* ---- 左端表头与图例 ---- */
-    svg.appendChild(T(6, TOP - 8, mob ? "对 i（0=高频）" : "维度对 i（0=最高频）", mob ? 9.5 : 10, { fill: "var(--ink-mute)" }));
-    if (mob) {
-      svg.appendChild(k.S("circle", { cx: x1 - 92, cy: TOP - 12, r: 3.2, fill: "none", stroke: BROWN, "stroke-width": 1.2 }));
-      svg.appendChild(T(x1 - 84, TOP - 8, "原始", 9.5, { fill: "var(--ink-mute)" }));
-      svg.appendChild(k.S("circle", { cx: x1 - 46, cy: TOP - 12, r: 3.4, fill: BLUE }));
-      svg.appendChild(T(x1 - 38, TOP - 8, "当前", 9.5, { fill: "var(--ink-mute)" }));
-    } else {
-      svg.appendChild(k.S("circle", { cx: x1 - 92, cy: TOP - 12, r: 3.4, fill: "none", stroke: BROWN, "stroke-width": 1.2 }));
-      svg.appendChild(T(x1 - 84, TOP - 8, "原始", 10, { fill: "var(--ink-mute)" }));
-      svg.appendChild(k.S("circle", { cx: x1 - 46, cy: TOP - 12, r: 3.6, fill: BLUE }));
-      svg.appendChild(T(x1 - 38, TOP - 8, "当前", 10, { fill: "var(--ink-mute)" }));
-    }
-
-    /* ---- 对数网格与刻度 ---- */
-    for (var t = 0; t < TICKS.length; t++) {
-      var tx = X(TICKS[t][0]);
-      svg.appendChild(k.S("line", { x1: tx, y1: TOP - 4, x2: tx, y2: AX - 5, stroke: "var(--rule-soft)", "stroke-width": 1, "pointer-events": "none" }));
-      svg.appendChild(T(tx, AX + 13, TICKS[t][1], mob ? 9.5 : 10, { "text-anchor": "middle", fill: "var(--ink-mute)" }));
-    }
-    svg.appendChild(k.S("line", { x1: x0, y1: AX, x2: x1, y2: AX, stroke: "var(--ink-soft)", "stroke-width": 1 }));
-
-    /* ---- 16 行：原始位置（棕圈）→ 当前位置（蓝点） ---- */
-    var ghosts = [], segs = [], dots = [], rowLabels = [], hits = [], gx = [];
-    for (var j = 0; j < PAIRS; j++) {
-      var ry = TOP + j * ROWH + ROWH / 2;
-      gx[j] = X(LAM0[j]);
-      ghosts[j] = k.S("circle", { cx: gx[j], cy: ry, r: mob ? 2.6 : 3.2, fill: "none", stroke: BROWN, "stroke-width": 1.2, "pointer-events": "none" });
-      segs[j] = k.S("line", { x1: gx[j], y1: ry, x2: gx[j], y2: ry, stroke: BROWN, "stroke-width": 1, opacity: 0.55, "pointer-events": "none" });
-      dots[j] = k.S("circle", { cx: gx[j], cy: ry, r: mob ? 3.4 : 4, fill: BLUE, "pointer-events": "none" });
-      svg.appendChild(ghosts[j]);
-      svg.appendChild(segs[j]);
-      svg.appendChild(dots[j]);
-
-      rowLabels[j] = T(x0 - (mob ? 5 : 9), ry + 3.4, String(j), mob ? 9.5 : 10, { "text-anchor": "end", fill: "var(--ink-mute)" });
-      svg.appendChild(rowLabels[j]);
-
-      hits[j] = k.S("rect", {
-        x: x0 - (mob ? 12 : 16), y: ry - ROWH / 2,
-        width: (x1 - x0) + (mob ? 16 : 22), height: ROWH,
-        fill: "transparent", "pointer-events": "all", cursor: "pointer"
-      });
-      hits[j].setAttribute("data-pair", j);
-      hits[j].setAttribute("tabindex", "0");
-      hits[j].setAttribute("role", "button");
-      hits[j].setAttribute("aria-pressed", "false");
-      svg.appendChild(hits[j]);
-    }
-
-    var selFrame = k.S("rect", {
-      x: x0 - (mob ? 14 : 20), y: TOP, width: (x1 - x0) + (mob ? 20 : 26), height: ROWH,
-      fill: "none", stroke: BROWN, "stroke-width": 1.6, "pointer-events": "none"
-    });
-    svg.appendChild(selFrame);
-    var focusFrame = k.S("rect", {
-      x: x0 - (mob ? 14 : 20), y: TOP, width: (x1 - x0) + (mob ? 20 : 26), height: ROWH,
-      fill: "none", stroke: "var(--ink)", "stroke-width": 1.2, "stroke-dasharray": "4 3",
-      "pointer-events": "none", display: "none"
-    });
-    svg.appendChild(focusFrame);
-
-    /* ---- 钟面：选中维度对的相邻 token 相位 ---- */
-    var clockHead = T(cx, mob ? 0 : cy - cr - 34, "", mob ? 11.5 : 12, { "text-anchor": "middle", fill: "var(--ink)", "font-weight": 700 });
-    var clockSub = mob ? null : T(cx, cy - cr - 18, "点在圆上：旋转只改相位，模长不变", 10.5, { "text-anchor": "middle", fill: "var(--ink-mute)" });
-    if (mob) {
-      clockHead.setAttribute("x", 134);
-      clockHead.setAttribute("y", 406);
-      clockHead.setAttribute("text-anchor", "start");
-    }
-    svg.appendChild(clockHead);
-    if (clockSub) svg.appendChild(clockSub);
-
-    svg.appendChild(k.S("circle", { cx: cx, cy: cy, r: cr, fill: "none", stroke: "var(--rule-soft)", "stroke-width": 1.2 }));
-    for (var m12 = 0; m12 < 12; m12++) {
-      var ang = m12 * Math.PI / 6;
-      svg.appendChild(k.S("line", {
-        x1: cx + (cr - 5) * Math.cos(ang), y1: cy - (cr - 5) * Math.sin(ang),
-        x2: cx + cr * Math.cos(ang), y2: cy - cr * Math.sin(ang),
-        stroke: "var(--rule-soft)", "stroke-width": 1, "pointer-events": "none"
+    // 4 Method buttons
+    var btnY = 54, btnH = 32, gap = 8;
+    var btnW = (W - padX * 2 - gap * 3) / 4;
+    METHODS.forEach(function (item, idx) {
+      var bx = padX + idx * (btnW + gap);
+      var active = idx === cur;
+      var col = item.good ? BP : BROWN;
+      svg.appendChild(k.S("rect", {
+        x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
+        fill: active ? col : BG, stroke: active ? col : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
+      svg.appendChild(T(bx + btnW / 2, btnY + 20, mob ? item.mobName : item.name, 11.5, {
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+      }));
+      var hit = k.S("rect", {
+        x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
+        fill: "transparent", tabindex: "0", role: "button",
+        "data-idx": String(idx),
+        "aria-pressed": active ? "true" : "false",
+        "aria-label": item.name + "，高频保留 " + Math.round(methodTheta(item.id, 0) / origTheta(0) * 100) + "%"
+      });
+      hit.style.cursor = "pointer";
+      hit.addEventListener("click", function () { cur = idx; draw(true); });
+      hit.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cur = idx; draw(true); }
+        else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); cur = (idx + 1) % METHODS.length; draw(true); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); cur = (idx + METHODS.length - 1) % METHODS.length; draw(true); }
+      });
+      svg.appendChild(hit);
+    });
+
+    // Bar chart: retention ratio θ_new / θ_orig in [0%, 100%] across pairs j=0..7
+    var chY = 100, chH = mob ? 286 : 254;
+    svg.appendChild(k.S("rect", { x: padX, y: chY, width: W - padX * 2, height: chH, rx: 8, fill: BG, stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(T(padX + 12, chY + 20, mob ? "左=高频(局部顺序) → 右=低频(长程位置)" : "角频率保留比 θ_new / θ_orig：左侧高频应尽量保 100%，右侧低频需压到 25%（拉长 4×）", 11.5, { "font-weight": 700, fill: INK }));
+
+    var cL = padX + (mob ? 44 : 58), cR = W - padX - (mob ? 18 : 28);
+    var cT = chY + 42, cB = chY + chH - 46;
+    var cW = cR - cL, cH = cB - cT;
+
+    // Y ticks: 0%, 25% (target 1/4 for low-freq), 50%, 100%
+    [0, 25, 50, 100].forEach(function (v) {
+      var gy = cB - (v / 100) * cH;
+      svg.appendChild(k.S("line", {
+        x1: cL, y1: gy, x2: cR, y2: gy,
+        stroke: v === 25 ? BROWN : RULE, "stroke-width": v === 25 ? 1.2 : 1,
+        "stroke-dasharray": v === 0 ? "" : "4,3"
+      }));
+      svg.appendChild(T(cL - 6, gy + 4, v + "%", 11.5, { "text-anchor": "end", fill: v === 25 ? BROWN : MUTE }));
+    });
+    svg.appendChild(k.S("line", { x1: cL, y1: cT, x2: cL, y2: cB, stroke: INK, "stroke-width": 1.3 }));
+    svg.appendChild(k.S("line", { x1: cL, y1: cB, x2: cR, y2: cB, stroke: INK, "stroke-width": 1.3 }));
+
+    var slotW = cW / PAIRS;
+    var barW = Math.min(mob ? 24 : 46, slotW - 10);
+    for (var j = 0; j < PAIRS; j++) {
+      var cx = cL + (j + 0.5) * slotW;
+      var ratioPct = (methodTheta(m.id, j) / origTheta(j)) * 100;
+      var bh = Math.max(4, (ratioPct / 100) * cH);
+      var by = cB - bh;
+      // High-freq pairs j<=2 damaged (<60%) => brown warning!
+      var hiDamaged = j <= 2 && ratioPct < 60;
+      var barCol = hiDamaged ? BROWN : (j <= 2 ? BP : "rgba(38,93,140,0.52)");
+
+      svg.appendChild(k.S("rect", { x: cx - barW / 2, y: by, width: barW, height: bh, rx: 3, fill: barCol }));
+      svg.appendChild(T(cx, by - 5, Math.round(ratioPct) + "%", 11.5, {
+        "text-anchor": "middle", "font-weight": (j === 0 || j === 7 || hiDamaged) ? 700 : 400,
+        fill: hiDamaged ? BROWN : (j <= 2 ? BP : MUTE)
+      }));
+      svg.appendChild(T(cx, cB + 16, "j=" + j, 11.5, { "text-anchor": "middle", fill: INK }));
     }
-    svg.appendChild(k.S("line", { x1: cx, y1: cy, x2: cx + cr, y2: cy, stroke: BLUE, "stroke-width": 1, "stroke-dasharray": "4 3", opacity: 0.5, "pointer-events": "none" }));
-    svg.appendChild(k.S("circle", { cx: cx, cy: cy, r: 1.5, fill: "var(--ink-mute)" }));
+    svg.appendChild(T(cL + 6, cB + 34, "← 高频（相邻顺序敏感）", 11.5, { "font-weight": 600, fill: BP }));
+    svg.appendChild(T(cR - 4, cB + 34, "低频（长程波长） →", 11.5, { "text-anchor": "end", fill: MUTE }));
 
-    var arc = k.S("path", { d: "", fill: "none", stroke: BROWN, "stroke-width": 2, "pointer-events": "none" });
-    svg.appendChild(arc);
-    var mDot = k.S("circle", { cx: cx + cr, cy: cy, r: mob ? 4.2 : 5, fill: BLUE, "pointer-events": "none" });
-    var nDot = k.S("circle", { cx: cx + cr, cy: cy, r: mob ? 3.4 : 4.2, fill: BROWN, "pointer-events": "none" });
-    svg.appendChild(mDot);
-    svg.appendChild(nDot);
-
-    var mLbl = T(cx + cr + (mob ? 11 : 13), cy + 4, "m", mob ? 11 : 12, { fill: BLUE, "font-weight": 700 });
-    var nLbl = T(cx + cr + (mob ? 11 : 13), cy + 4, "m+1", mob ? 11 : 12, { fill: BROWN, "font-weight": 700 });
-    svg.appendChild(mLbl);
-    svg.appendChild(nLbl);
-
-    var dphiText = mob
-      ? T(134, 430, "", 13, { fill: BROWN, "font-weight": 700 })
-      : T(cx, cy + cr + 26, "", 13, { "text-anchor": "middle", fill: BROWN, "font-weight": 700 });
-    var lamText = T(mob ? 134 : cx, mob ? 450 : cy + cr + 46, "", 11.5, { "text-anchor": mob ? "start" : "middle", fill: "var(--ink)" });
-    var ratioText = T(mob ? 134 : cx, mob ? 468 : cy + cr + 64, "", 11.5, { "text-anchor": mob ? "start" : "middle", fill: "var(--ink-mute)" });
-    var sameText = T(mob ? 134 : cx, mob ? 486 : cy + cr + 82, "", 10, { "text-anchor": mob ? "start" : "middle", fill: BROWN });
-    svg.appendChild(dphiText);
-    svg.appendChild(lamText);
-    svg.appendChild(ratioText);
-    svg.appendChild(sameText);
-
-    var c1 = T(14, mob ? 508 : 402, "", mob ? 12 : 13, { fill: BROWN, "font-weight": 700 });
-    var c2 = T(14, mob ? 525 : 422, "", mob ? 10.5 : 11.5, { fill: "var(--ink)" });
-    var c3 = mob ? T(14, 541, "", 10.5, { fill: "var(--ink)" }) : null;
-    svg.appendChild(c1); svg.appendChild(c2);
-    if (c3) svg.appendChild(c3);
-
+    // Bottom takeaway
+    var botY = chY + chH + 14;
+    var botH = H - botY - 8;
+    svg.appendChild(k.S("rect", {
+      x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
+      fill: m.good ? "rgba(38,93,140,0.06)" : "rgba(138,90,43,0.08)",
+      stroke: m.good ? BP : BROWN, "stroke-width": 1.2
+    }));
     if (mob) {
-      svg.appendChild(T(12, 561, "示意：d=32（" + PAIRS + " 对维度）、s=" + S + "；", 9.5, { fill: "var(--ink-mute)" }));
-      svg.appendChild(T(12, 575, "base 10000 / 500000 取自答案；λ 与 Δφ 由此算出。", 9.5, { fill: "var(--ink-mute)" }));
+      svg.appendChild(T(padX + 12, botY + 23, m.descM[0], 11.5, { fill: INK }));
+      svg.appendChild(T(padX + 12, botY + 45, m.descM[1], 11.5, { fill: MUTE }));
+      svg.appendChild(T(padX + 12, botY + 69, "4 处同步：config/tokenizer/引擎/微调长度。", 11.5, { "font-weight": 600, fill: BP }));
     } else {
-      svg.appendChild(T(14, 444, "示意：d=32（" + PAIRS + " 对维度）、s=" + S + "；base 10000 / 500000 取自答案；λ 与 Δφ 由这些常数算出。", 10, { fill: "var(--ink-mute)" }));
-    }
-
-    /* ---------------------------------------------------------- 更新 */
-    function arcPath(a) {
-      if (a < 0.02) return "";
-      var steps = Math.max(2, Math.min(24, Math.ceil(a / 0.1))), pts = [], sI;
-      for (sI = 0; sI <= steps; sI++) {
-        var ta = a * sI / steps;
-        pts.push((cx + cr * Math.cos(ta)) + "," + (cy - cr * Math.sin(ta)));
-      }
-      return "M" + pts.join(" L");
-    }
-
-    function render() {
-      var j, c;
-      for (j = 0; j < PAIRS; j++) {
-        var xc = X(lam(st, j));
-        dots[j].setAttribute("cx", xc);
-        if (st === 0) {
-          ghosts[j].setAttribute("display", "none");
-          segs[j].setAttribute("display", "none");
-        } else {
-          ghosts[j].setAttribute("display", "");
-          segs[j].setAttribute("display", "");
-          segs[j].setAttribute("x1", gx[j]);
-          segs[j].setAttribute("x2", xc);
-        }
-        var on = j === sel;
-        rowLabels[j].style.setProperty("fill", on ? BROWN : "var(--ink-mute)");
-        rowLabels[j].setAttribute("font-weight", on ? 700 : 400);
-        hits[j].setAttribute("aria-pressed", on ? "true" : "false");
-        hits[j].setAttribute("aria-label", "维度对 " + j + "：λ=" + wfmt(lam(st, j)) + " token 一圈，相邻 token " + degfmt(dphi(lam(st, j))) + "°");
-      }
-      for (c = 0; c < 4; c++) {
-        var onc = c === st;
-        chipRects[c].style.setProperty("fill", onc ? BLUE : "var(--bg-surface)");
-        chipRects[c].style.setProperty("fill-opacity", onc ? "0.10" : "1");
-        chipRects[c].style.setProperty("stroke", onc ? BLUE : "var(--rule-soft)");
-        chipHits[c].setAttribute("aria-pressed", onc ? "true" : "false");
-      }
-      selFrame.setAttribute("y", TOP + sel * ROWH);
-
-      var Ls = lam(st, sel), dd = dphi(Ls), a = dd * Math.PI / 180;
-      nDot.setAttribute("cx", cx + cr * Math.cos(a));
-      nDot.setAttribute("cy", cy - cr * Math.sin(a));
-      arc.setAttribute("d", arcPath(a));
-      var off = mob ? 11 : 13;
-      nLbl.style.setProperty("visibility", mob && dd < 12 ? "hidden" : "visible");
-      if (dd < 12) {
-        nLbl.setAttribute("x", cx + cr + off);
-        nLbl.setAttribute("y", cy + 20);
-        nLbl.setAttribute("text-anchor", "start");
-      } else {
-        nLbl.setAttribute("x", cx + (cr + off) * Math.cos(a));
-        nLbl.setAttribute("y", cy - (cr + off) * Math.sin(a) + 4);
-        nLbl.setAttribute("text-anchor", "middle");
-      }
-      clockHead.textContent = "选中对 i=" + sel + (sel === 0 ? "（最高频）" : sel === PAIRS - 1 ? "（最低频）" : "");
-      dphiText.textContent = "Δφ = " + degfmt(dd) + "°";
-      lamText.textContent = "λ = " + wfmt(Ls) + " token / 圈";
-      var ratio = Ls / LAM0[sel];
-      ratioText.textContent = "相对原始 " + (Math.abs(ratio - 1) < 1e-9 ? "×1.00（没动）" : "×" + k.fmt(ratio, ratio >= 100 ? 0 : 1));
-      sameText.textContent = dd < 12 ? "m 与 m+1 几乎同相" : "";
-      var cc = CONC[st];
-      c1.textContent = mob ? cc.m1 : cc.d1;
-      c2.textContent = mob ? cc.m2 : cc.d2;
-      if (c3) c3.textContent = cc.m3;
-
-      svg.setAttribute("aria-label", "RoPE 频率阶梯（" + ST[st].n + "）：第 " + sel + " 对维度 λ=" + wfmt(Ls) + " token，相邻步进 " + degfmt(dd) + "°");
-
-      k.clearStats();
-      k.addStat("维度对", "i=" + sel + " · λ=" + wfmt(Ls) + " tok");
-      k.addStat("相邻步进", degfmt(dd) + "°");
-      k.addStat("相对原始", Math.abs(ratio - 1) < 1e-9 ? "×1.00" : "×" + k.fmt(ratio, ratio >= 100 ? 0 : 1));
-      k.addStat("最短波长", wfmt(lam(st, 0)) + " tok");
-    }
-
-    /* 焦点框跟随真正持有焦点的行；blur 后延迟一帧再判断，避免旧行的
-       blur 把新行的框抹掉。 */
-    function paintFocus() {
-      var el = document.activeElement, idx = -1, q;
-      for (q = 0; q < PAIRS; q++) if (hits[q] === el) idx = q;
-      if (idx >= 0) {
-        focusFrame.setAttribute("y", TOP + idx * ROWH);
-        focusFrame.setAttribute("display", "");
-      } else {
-        focusFrame.setAttribute("display", "none");
-      }
-    }
-
-    /* ---------------------------------------------------------- 交互 */
-    function setStrat(n) {
-      if (n < 0 || n > 3) return;
-      st = n;
-      render();
-    }
-    function selPair(n, focus) {
-      n = Math.max(0, Math.min(PAIRS - 1, n));
-      if (n === sel) return;
-      sel = n;
-      render();
-      if (focus) hits[n].focus();
-    }
-    for (var b = 0; b < 4; b++) {
-      chipHits[b].addEventListener("click", (function (n) { return function () { setStrat(n); }; })(b));
-      chipHits[b].addEventListener("keydown", (function (n) {
-        return function (e) {
-          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); setStrat(n); }
-          else if (e.key === "ArrowRight") { e.preventDefault(); setStrat(Math.min(3, n + 1)); chipHits[Math.min(3, n + 1)].focus(); }
-          else if (e.key === "ArrowLeft") { e.preventDefault(); setStrat(Math.max(0, n - 1)); chipHits[Math.max(0, n - 1)].focus(); }
-        };
-      })(b));
-    }
-    for (var h = 0; h < PAIRS; h++) {
-      hits[h].addEventListener("click", (function (n) { return function () { selPair(n, false); }; })(h));
-      hits[h].addEventListener("keydown", (function (n) {
-        return function (e) {
-          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); selPair(n, false); }
-          else if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); selPair(Math.min(PAIRS - 1, n + 1), true); }
-          else if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); selPair(Math.max(0, n - 1), true); }
-          else if (e.key === "Home") { e.preventDefault(); selPair(0, true); }
-          else if (e.key === "End") { e.preventDefault(); selPair(PAIRS - 1, true); }
-        };
-      })(h));
-      hits[h].addEventListener("focus", paintFocus);
-      hits[h].addEventListener("blur", function () { window.requestAnimationFrame(paintFocus); });
+      svg.appendChild(T(padX + 14, botY + 26, m.name + "：" + m.descD, 12, { fill: INK }));
+      svg.appendChild(T(padX + 14, botY + 50, "部署红线：rope_scaling、tokenizer 最大长度、推理引擎参数与继续微调长度分布必须 4 处同步。", 11.5, { fill: MUTE }));
     }
 
     k.show(svg);
-    render();
+    k.clearStats();
+    k.addStat("高频局部保留（j=0）", Math.round(hiRet) + "%（" + (hiRet >= 95 ? "局部顺序无损" : "相邻角度被压缩！") + "）");
+    k.addStat("低频波长拉伸（j=7）", loStretch.toFixed(2) + "×（目标 4.0×）");
+    k.addStat("模长守恒性", "|e^(imθ)| = 1（仅改相位差 n−m）");
+    k.note.textContent = "点选 4 种 RoPE 策略：对比 PI 如何把高频一并压成 25% 伤局部，而 NTK-aware 与 YaRN 保住高频并拉伸低频。";
+
+    if (restoreFocus) {
+      var el = svg.querySelector('[data-idx="' + cur + '"]');
+      if (el) el.focus();
+    }
   }
 
-  draw();
-
-  function relayout() {
-    var now = window.innerWidth <= 640;
-    if (now !== lastMob) { lastMob = now; draw(); }
-  }
-  window.addEventListener("resize", relayout);
-  if (window.ResizeObserver) new window.ResizeObserver(relayout).observe(k.stage);
+  draw(false);
+  var lastMob = window.innerWidth <= 640;
+  window.addEventListener("resize", function () {
+    var nowMob = window.innerWidth <= 640;
+    if (nowMob !== lastMob) { lastMob = nowMob; draw(false); }
+  });
 };

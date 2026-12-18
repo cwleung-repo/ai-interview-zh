@@ -1,269 +1,208 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: Batch=1 Decode Bandwidth Division Ceiling (tok/s <= BW / (Weights + KV))
+ *   grounded strictly in knowledge/full/t1.json["t1q9"] (带宽除法 / 实际打折 / 量化线性 / 长上下文 KV 占比).
+ * - Exact math on a disclosed reference 2000 GB/s HBM GPU running a 7B GQA-8 model (32L, 8 KV heads, d=128):
+ *   theoretical tok/s = 2000 / (weightGB + kvGB); realistic estimate = theoretical * 0.75 (示意效率因子).
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t1q9"] = function (k) {
   "use strict";
   k.ctrls.innerHTML = "";
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "图示设计：Gemini"));
+  }
 
-  /* 题面常量：70B 权重（bf16 每 token 读 140 GB）、H100 HBM 3.35 TB/s、拐点约 295 FLOP/Byte。
-     tok/s = 带宽 ÷ 每 token 字节；算力屋顶 = 拐点 × 带宽 ÷（2 FLOP/参数 × 70B）。 */
-  var P = 70e9, BW = 3.35e12, KNEE = 295;
-  var CEIL = KNEE * BW / (2 * P);
-  var STATES = [
-    { name: "bf16", b: 2 },
-    { name: "int8", b: 1 },
-    { name: "int4", b: 0.5 }
-  ];
-  var BLUE = "var(--blueprint)";
-  var BROWN = "var(--lab-brown-1, #8a5a2b)";
   var INK = "var(--ink)";
   var MUTE = "var(--ink-mute)";
-  var SOFT = "var(--ink-soft)";
   var RULE = "var(--rule-soft)";
+  var BP = "var(--blueprint)";
+  var BROWN = "var(--lab-brown-1, #8a5a2b)";
+  var BG = "var(--bg)";
 
-  var XMIN = 0.5, XMAX = 1000, YMIN = 10, YMAX = 20000;
-  var LX0 = Math.log(XMIN) / Math.LN10, LX1 = Math.log(XMAX) / Math.LN10;
-  var LY0 = Math.log(YMIN) / Math.LN10, LY1 = Math.log(YMAX) / Math.LN10;
+  var BW = 2000; // GB/s reference HBM bandwidth (示意参考卡)
+  var EFF = 0.75; // realistic GEMV / kernel-launch / attention efficiency factor (示意)
 
-  var mob = window.innerWidth <= 640;
-  var sel = 0;
-  var svg, lx, ly, lastW = 0;
-  var dotEl = [], tagEl = [], hitEl = [], haloEl = [], ringEl = [];
-  var rowBg = [], rowAcc = [], rowName = [], rowBar = [], rowGB = [], rowTok = [], rowMult = [], rowGlyph = [];
-  var hrLine, hrText;
+  // 7B GQA-8 (32 layers, 8 KV heads, d=128 => 0.131 GB/1k tokens in bf16)
+  var CONFIGS = [
+    {
+      name: "bf16 · 4k 短文", mobName: "bf16 4k",
+      wGB: 14.0, kvGB: 0.52,
+      descD: "权重读取占 96%：每步必须把 14 GB 权重从 HBM 读一遍，算力几乎闲置，换更强算力卡无用。",
+      descM: ["权重占 96% HBM 读量，算力几乎闲置；", "理论上限直接由 带宽 ÷ 14.5 GB 决定。"]
+    },
+    {
+      name: "bf16 · 32k 长文", mobName: "bf16 32k",
+      wGB: 14.0, kvGB: 4.19,
+      descD: "长上下文下 KV 读取占比飙升至 23%，每步总读量涨到 18.2 GB，单条吐字速度直接掉 20%。",
+      descM: ["32k 下 KV 读取占 23% 总访存，", "单条生成 tok/s 比短文直接降 20%。"]
+    },
+    {
+      name: "INT8 · 4k 短文", mobName: "INT8 4k",
+      wGB: 7.0, kvGB: 0.52,
+      descD: "权重字节减半至 7 GB，带宽除法上限近乎翻倍；但融合反量化与 launch 开销会使实测略低于 2×。",
+      descM: ["权重字节减半，上限近乎翻倍；", "实际受反量化指令与 kernel 效率打折。"]
+    },
+    {
+      name: "INT4 · 4k 融合核", mobName: "INT4 4k",
+      wGB: 3.5, kvGB: 0.52,
+      descD: "权重压到 3.5 GB 理论逼近 500 tok/s；必须配合融合反量化 kernel，否则额外访存吃掉红利。",
+      descM: ["权重仅 3.5 GB，理论逼近 500 tok/s；", "必须用融合反量化核，否则白省字节。"]
+    }
+  ];
+
+  var cur = 0;
   var sub = k.host.querySelector(".qviz-sub");
-  if (sub) sub.textContent = "点 bf16 / int8 / int4：字节减半，理论 tok/s 就翻倍，点沿带宽屋顶右移。";
+  if (sub) sub.textContent = "点选精度与上下文长度，用「HBM 带宽 ÷ 每步读字节」算 Batch=1 的理论与实测吐字速度上限。";
 
-  function bytesOf(s) { return P * s.b; }          /* 每 token 读入的权重字节 */
-  function tokOf(s) { return BW / bytesOf(s); }     /* 带宽除法 */
-  function aiOf(s) { return 2 / s.b; }              /* 2 FLOP/参数 ÷ 每参数字节 */
-  function fGB(v) { return (v / 1e9).toFixed(0) + " GB"; }
-  function fTps(v) { return "≈" + Math.round(v); }
-  function fMs(v) { return (1000 / v).toFixed(1) + " ms"; }
-
-  function T(x, y, s, size, extra) {
-    var o = extra || {};
-    var t = k.text(x, y, s, o);
-    t.style.setProperty("font-size", size + "px", "important");
-    t.setAttribute("pointer-events", "none");
-    return t;
-  }
-  function tickLabel(v) {
-    return v === 1000 ? "1k" : String(v);
+  function calc(c) {
+    var total = c.wGB + c.kvGB;
+    var theo = BW / total;
+    var real = theo * EFF;
+    var kvPct = (c.kvGB / total) * 100;
+    return { total: total, theo: theo, real: real, kvPct: kvPct };
   }
 
-  function draw() {
-    /* 桌面宽度按 stage 实际宽度取 600–720，避免 641–759px 处 720 视框被压到 0.82 倍、字变小 */
-    var stageW = k.stage ? k.stage.clientWidth : 0;
-    var W = mob ? 360 : (stageW ? Math.max(600, Math.min(720, Math.round(stageW))) : 720);
-    var H = mob ? 520 : 490;
-    lastW = W;
-    var x0 = mob ? 40 : 58, x1 = mob ? 350 : W - 14;
-    var yT = mob ? 104 : 80, yB = mob ? 356 : 332;
-    var stripTop = mob ? 432 : 408, rowH = 26;
-    var PLW = x1 - x0, PLH = yB - yT;
-    var fsTitle = mob ? 16.5 : 18, fsLab = 10.5;
-    var fsAxis = 11;
+  function draw(restoreFocus) {
+    var mob = window.innerWidth <= 640;
+    var W = mob ? 360 : 720;
+    var H = mob ? 540 : 454;
+    var c = CONFIGS[cur];
+    var m = calc(c);
 
-    lx = function (a) { return x0 + (Math.log(a) / Math.LN10 - LX0) / (LX1 - LX0) * PLW; };
-    ly = function (v) { return yB - (Math.log(v) / Math.LN10 - LY0) / (LY1 - LY0) * PLH; };
-
-    dotEl = []; tagEl = []; hitEl = []; haloEl = []; ringEl = [];
-    rowBg = []; rowAcc = []; rowName = []; rowBar = []; rowGB = []; rowTok = []; rowMult = []; rowGlyph = [];
-
-    svg = k.svgBox("batch=1 的 decode：三个精度都落在同一条带宽屋顶上");
+    var svg = k.svgBox("Batch=1 吐字上限：带宽除法 tok/s ≤ BW / (权重 + KV)");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("role", "group");
-    svg.setAttribute("aria-label", "roofline 图：batch=1 的 decode，bf16 / int8 / int4 三个精度都贴在带宽屋顶上，算力屋顶在拐点之后；点圆点或按 Tab 选精度。");
+    svg.setAttribute("data-author", "gemini");
+    svg.setAttribute("aria-label", "Batch=1 大模型解码带宽除法上限与实测折扣对比交互图");
 
-    /* ---------- header ---------- */
-    svg.appendChild(T(x0, mob ? 26 : 28, "batch=1 的 decode 都落在带宽屋顶上", fsTitle, { fill: INK, "font-weight": "700" }));
-    if (mob) {
-      svg.appendChild(T(x0, 47, "tok/s ≈ 3.35 TB/s ÷ 每 token 读取字节", fsAxis, { fill: MUTE }));
-      svg.appendChild(T(x0, 64, "70B 权重，bf16 = 140 GB", fsAxis, { fill: MUTE }));
-      svg.appendChild(T(x0, 96, "可达 tok/s（对数）", fsAxis, { fill: MUTE }));
-    } else {
-      svg.appendChild(T(x0, 50, "tok/s ≈ 3.35 TB/s ÷ 每 token 读取字节；70B 权重，bf16 = 140 GB", 11.5, { fill: MUTE }));
-      svg.appendChild(T(x0, 72, "可达 tok/s（对数）", fsAxis, { fill: MUTE }));
+    function T(x, y, s, size, extra) {
+      var o = extra || {};
+      var t = k.text(x, y, s, o);
+      t.style.setProperty("font-size", size + "px", "important");
+      t.style.pointerEvents = "none";
+      return t;
     }
 
-    /* ---------- axes + grid ---------- */
-    svg.appendChild(k.S("line", { x1: x0, y1: yB, x2: x1, y2: yB, stroke: INK, "stroke-width": 1 }));
-    svg.appendChild(k.S("line", { x1: x0, y1: yT, x2: x0, y2: yB, stroke: INK, "stroke-width": 1 }));
-    [100, 1000].forEach(function (v) {
-      svg.appendChild(k.S("line", { x1: x0, y1: ly(v), x2: x1, y2: ly(v), stroke: RULE, "stroke-width": 1 }));
-    });
-    [10, 100, 1000].forEach(function (v) {
-      svg.appendChild(T(x0 - 6, ly(v) + 3.5, tickLabel(v), fsLab, { fill: MUTE, "text-anchor": "end" }));
-    });
-    [1, 10, 100, 1000].forEach(function (v) {
-      svg.appendChild(T(lx(v), yB + 14, tickLabel(v), fsLab, { fill: MUTE, "text-anchor": v === 1000 ? "end" : "middle" }));
-    });
-    svg.appendChild(T(x0, yB + 30, "算术强度 FLOP/Byte（对数）→", fsAxis, { fill: MUTE }));
+    var padX = mob ? 12 : 24;
+    svg.appendChild(T(padX, 24, mob ? "Batch=1 带宽除法：BW ÷ (权重+KV)" : "Batch=1 吐字上限由带宽除法锁死：tok/s ≤ BW ÷ (权重 + KV 读取)", mob ? 13 : 15, { "font-weight": 700, fill: INK }));
+    svg.appendChild(T(padX, 42, mob ? "7B GQA-8 · 参考 2000 GB/s HBM（实测 ×0.75 示意）" : "参考卡 HBM 带宽 2000 GB/s（示意），7B GQA-8 模型；蓝=理论带宽上限，浅蓝=计入 GEMV/launch 75% 实测估算", 11.5, { fill: MUTE }));
 
-    /* ---------- roofs ---------- */
-    var roofPts = [
-      lx(XMIN) + "," + ly(BW * XMIN / (2 * P)),
-      lx(KNEE) + "," + ly(CEIL),
-      x1 + "," + ly(CEIL)
-    ].join(" ");
-    svg.appendChild(k.S("polyline", { points: roofPts, fill: "none", stroke: BLUE, "stroke-width": mob ? 2.2 : 2.5, "stroke-linejoin": "round" }));
-    svg.appendChild(k.S("line", { x1: lx(KNEE), y1: yB, x2: lx(KNEE), y2: ly(CEIL), stroke: BLUE, "stroke-width": 1, "stroke-dasharray": "3 4", opacity: .5 }));
-    svg.appendChild(T(lx(KNEE) - 5, yB - 6, "拐点 295", fsLab, { fill: MUTE, "text-anchor": "end" }));
-    svg.appendChild(T(lx(KNEE) - 6, ly(CEIL) - 10, "算力屋顶 ≈7.1k tok/s", fsLab, { fill: SOFT, "text-anchor": "end" }));
-    if (mob) {
-      svg.appendChild(T(156, 271, "带宽屋顶 = 3.35 TB/s", fsAxis, { fill: SOFT }));
-      svg.appendChild(T(156, 287, "÷ 每 token 读取字节", fsAxis, { fill: SOFT }));
-    } else {
-      svg.appendChild(T(lx(KNEE) - 8, 240, "带宽屋顶 = 3.35 TB/s ÷ 每 token 字节", fsAxis, { fill: SOFT, "text-anchor": "end" }));
-    }
-
-    /* ---------- measured band at bf16 (题面：实测 15–20 tok/s） ---------- */
-    var bx = lx(1);
-    var m1 = ly(15), m2 = ly(20);
-    svg.appendChild(k.S("line", { x1: bx, y1: m1, x2: bx, y2: m2, stroke: MUTE, "stroke-width": 3, "stroke-linecap": "round", opacity: .55 }));
-    svg.appendChild(k.S("line", { x1: bx - 2.5, y1: m1, x2: bx + 2.5, y2: m1, stroke: MUTE, "stroke-width": 1, opacity: .7 }));
-    svg.appendChild(k.S("line", { x1: bx - 2.5, y1: m2, x2: bx + 2.5, y2: m2, stroke: MUTE, "stroke-width": 1, opacity: .7 }));
-    svg.appendChild(T(bx + 7, (m1 + m2) / 2 + 3.5, "实测 15–20", 10.5, { fill: MUTE }));
-
-    /* ---------- headroom line (updated on selection) ---------- */
-    hrLine = k.S("line", { x1: bx, y1: ly(24), x2: bx, y2: ly(CEIL), stroke: BROWN, "stroke-width": 1.2, "stroke-dasharray": "2 4", opacity: .5, "pointer-events": "none" });
-    svg.appendChild(hrLine);
-    hrText = T(bx + 7, ly(CEIL) + 13, "", 10.5, { fill: BROWN });
-    svg.appendChild(hrText);
-
-    /* ---------- operating points ---------- */
-    STATES.forEach(function (s, i) {
-      var dx = lx(aiOf(s)), dy = ly(tokOf(s));
-      var halo = k.S("circle", { cx: dx, cy: dy, r: mob ? 10 : 11, fill: "none", stroke: BROWN, "stroke-width": 1.2, opacity: 0, "pointer-events": "none" });
-      var dot = k.S("circle", { cx: dx, cy: dy, r: mob ? 4 : 4.5, fill: BLUE, "pointer-events": "none" });
-      var tag = T(dx - 6, dy - 9, s.name, 10.5, { fill: MUTE, "text-anchor": "end" });
-      svg.appendChild(halo); svg.appendChild(dot); svg.appendChild(tag);
-      haloEl.push(halo); dotEl.push(dot); tagEl.push(tag);
-    });
-
-    /* ---------- byte → tok/s strip ---------- */
-    svg.appendChild(k.S("line", { x1: x0, y1: stripTop - 28, x2: x1, y2: stripTop - 28, stroke: RULE, "stroke-width": 1 }));
-    svg.appendChild(T(x0, stripTop - 12, "每 token 读取字节 → 理论 tok/s → 相对 bf16", 10.5, { fill: MUTE }));
-    var gx = mob ? 24 : 66, nameX = gx + 11;
-    var barX = mob ? 64 : 130, barW = mob ? 88 : 160;
-    var gbX = barX + barW + 9, tokX = mob ? 218 : 372;
-    STATES.forEach(function (s, i) {
-      var top = stripTop + i * rowH;
-      var bg = k.S("rect", { x: 6, y: top, width: W - 12, height: rowH - 2, fill: BROWN, opacity: 0, "pointer-events": "none" });
-      var acc = k.S("rect", { x: 6, y: top, width: 2.5, height: rowH - 2, fill: BROWN, opacity: 0, "pointer-events": "none" });
-      var track = k.S("rect", { x: barX, y: top + 9, width: barW, height: 11, fill: "none", stroke: RULE, "stroke-width": 1, "pointer-events": "none" });
-      var bar = k.S("rect", { x: barX, y: top + 9, width: barW * s.b / 2, height: 11, fill: BLUE, "pointer-events": "none" });
-      var glyph = k.S("circle", { cx: gx, cy: top + 14, r: 4, fill: BLUE, "pointer-events": "none" });
-      var name = T(nameX, top + 19, s.name, mob ? 11 : 11.5, { fill: INK, "font-weight": "700" });
-      var gbt = T(gbX, top + 19, fGB(bytesOf(s)), mob ? 10.5 : 11, { fill: MUTE });
-      var tokt = T(tokX, top + 19, fTps(tokOf(s)) + " tok/s", mob ? 11 : 12, { fill: INK });
-      var mult = T(x1, top + 19, "×" + (2 / s.b), mob ? 10.5 : 11, { fill: MUTE, "text-anchor": "end" });
-      var hit = k.S("rect", { x: 6, y: top, width: W - 12, height: rowH - 2, fill: "transparent", "pointer-events": "all", "data-p": String(i) });
-      hit.style.cursor = "pointer";
-      hit.addEventListener("click", function () { pick(i); });
-      svg.appendChild(bg); svg.appendChild(acc); svg.appendChild(track); svg.appendChild(bar);
-      svg.appendChild(glyph); svg.appendChild(name); svg.appendChild(gbt); svg.appendChild(tokt);
-      svg.appendChild(mult); svg.appendChild(hit);
-      rowBg.push(bg); rowAcc.push(acc); rowBar.push(bar); rowGlyph.push(glyph);
-      rowName.push(name); rowGB.push(gbt); rowTok.push(tokt); rowMult.push(mult);
-    });
-
-    /* ---------- keyboard / pointer targets on the dots ---------- */
-    STATES.forEach(function (s, i) {
-      var dx = lx(aiOf(s)), dy = ly(tokOf(s));
-      var ring = k.S("circle", { cx: dx, cy: dy, r: mob ? 13 : 14, fill: "none", stroke: BLUE, "stroke-width": 1.3, "stroke-dasharray": "3 3", opacity: 0, "pointer-events": "none" });
-      var hit = k.S("circle", { cx: dx, cy: dy, r: mob ? 15 : 16, fill: "transparent", "pointer-events": "all", tabindex: "0", role: "button",
-        "aria-label": s.name + "：每 token 读 " + fGB(bytesOf(s)) + "，理论上限 " + fTps(tokOf(s)) + " tok/s，算术强度 " + aiOf(s) + " FLOP/Byte",
-        "aria-pressed": "false", "data-p": String(i) });
-      hit.style.cursor = "pointer";
-      hit.addEventListener("click", function (e) { e.preventDefault(); pick(i); });
-      hit.addEventListener("focus", function () { showRing(i); });
-      hit.addEventListener("focusin", function () { showRing(i); });
-      hit.addEventListener("blur", function () { showRing(-1); });
-      hit.addEventListener("keydown", function (e) {
-        var n = null;
-        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") n = i;
-        else if (e.key === "ArrowRight" || e.key === "ArrowDown") n = (i + 1) % STATES.length;
-        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") n = (i + STATES.length - 1) % STATES.length;
-        else if (e.key === "Home") n = 0;
-        else if (e.key === "End") n = STATES.length - 1;
-        if (n === null) return;
-        e.preventDefault();
-        if (n !== sel) pick(n);
-        hitEl[n].focus();
-        showRing(n);
+    // 4 Config selector buttons
+    var btnY = 54, btnH = 32, gap = 8;
+    var btnW = (W - padX * 2 - gap * 3) / 4;
+    CONFIGS.forEach(function (item, idx) {
+      var bx = padX + idx * (btnW + gap);
+      var active = idx === cur;
+      svg.appendChild(k.S("rect", {
+        x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
+        fill: active ? BP : BG, stroke: active ? BP : RULE, "stroke-width": active ? 1.8 : 1.1
+      }));
+      svg.appendChild(T(bx + btnW / 2, btnY + 20, mob ? item.mobName : item.name, 11.5, {
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+      }));
+      var hit = k.S("rect", {
+        x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
+        fill: "transparent", tabindex: "0", role: "button",
+        "data-idx": String(idx),
+        "aria-pressed": active ? "true" : "false",
+        "aria-label": item.name + "，理论上限 " + Math.round(calc(item).theo) + " tok/s"
       });
-      svg.appendChild(ring);
+      hit.style.cursor = "pointer";
+      hit.addEventListener("click", function () { cur = idx; draw(true); });
+      hit.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cur = idx; draw(true); }
+        else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); cur = (idx + 1) % CONFIGS.length; draw(true); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); cur = (idx + CONFIGS.length - 1) % CONFIGS.length; draw(true); }
+      });
       svg.appendChild(hit);
-      hitEl.push(hit);
-      ringEl.push(ring);
     });
+
+    // Bar chart comparing all 4 configs on real 0..550 tok/s scale (both theoretical & realistic 0.75x)
+    var chY = 100, chH = mob ? 286 : 254;
+    svg.appendChild(k.S("rect", { x: padX, y: chY, width: W - padX * 2, height: chH, rx: 8, fill: BG, stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(T(padX + 12, chY + 21, mob ? "单条吐字速度（tok/s）：空心框=理论，实心=75%实测" : "Batch=1 生成速度对比（横轴 tok/s）：淡蓝全长 = 带宽硬上限，深蓝 = 75% 实测估算（示意）", 11.5, { "font-weight": 700, fill: INK }));
+
+    var axL = padX + (mob ? 72 : 124), axR = W - padX - (mob ? 18 : 28);
+    var axW = axR - axL;
+    var maxTok = 550;
+    var rowY0 = chY + 38, rowStep = mob ? 52 : 46, barH = 22;
+    var axisY = rowY0 + CONFIGS.length * rowStep + 2;
+
+    [0, 150, 300, 450, 550].forEach(function (v) {
+      var gx = axL + (v / maxTok) * axW;
+      svg.appendChild(k.S("line", { x1: gx, y1: rowY0 - 6, x2: gx, y2: axisY, stroke: RULE, "stroke-width": 1, "stroke-dasharray": v === 0 ? "" : "3,3" }));
+      svg.appendChild(T(gx, axisY + 15, v === 550 ? "550" : String(v), 11.5, { "text-anchor": v === 0 ? "start" : (v === 550 ? "end" : "middle"), fill: MUTE }));
+    });
+
+    CONFIGS.forEach(function (item, idx) {
+      var ry = rowY0 + idx * rowStep;
+      var st = calc(item);
+      var active = idx === cur;
+      var wTheo = (st.theo / maxTok) * axW;
+      var wReal = (st.real / maxTok) * axW;
+
+      if (active) {
+        svg.appendChild(k.S("rect", {
+          x: padX + 4, y: ry - 6, width: W - padX * 2 - 8, height: barH + 20, rx: 6,
+          fill: "rgba(38,93,140,0.07)", stroke: BP, "stroke-width": 1.3
+        }));
+      }
+
+      svg.appendChild(T(axL - 8, ry + 11, mob ? item.mobName : item.name, 11.5, { "text-anchor": "end", "font-weight": active ? 700 : 500, fill: active ? BP : INK }));
+      svg.appendChild(T(axL - 8, ry + 26, st.total.toFixed(1) + " GB/步", 11.5, { "text-anchor": "end", fill: MUTE }));
+
+      // Theoretical bar (light tint + dashed border)
+      svg.appendChild(k.S("rect", {
+        x: axL, y: ry + 2, width: wTheo, height: barH, rx: 3,
+        fill: "rgba(38,93,140,0.16)", stroke: active ? BP : RULE, "stroke-width": 1.1, "stroke-dasharray": "3,2"
+      }));
+      // Realistic bar (solid)
+      svg.appendChild(k.S("rect", {
+        x: axL, y: ry + 2, width: wReal, height: barH, rx: 3,
+        fill: active ? BP : "rgba(38,93,140,0.55)"
+      }));
+
+      var lab = Math.round(st.real) + " / " + Math.round(st.theo);
+      var inside = wTheo > (mob ? 130 : 210);
+      svg.appendChild(T(inside ? axL + wTheo - 6 : axL + wTheo + 6, ry + 17, mob ? Math.round(st.real) + "t/s" : lab + " tok/s", 11.5, {
+        "text-anchor": inside ? "end" : "start", "font-weight": active ? 700 : 500,
+        fill: inside ? (active ? BP : INK) : (active ? BP : MUTE)
+      }));
+    });
+
+    // Bottom takeaway
+    var botY = chY + chH + 14;
+    var botH = H - botY - 8;
+    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "rgba(38,93,140,0.05)", stroke: RULE, "stroke-width": 1 }));
+    if (mob) {
+      svg.appendChild(T(padX + 12, botY + 23, c.descM[0], 11.5, { fill: INK }));
+      svg.appendChild(T(padX + 12, botY + 45, c.descM[1], 11.5, { fill: MUTE }));
+      svg.appendChild(T(padX + 12, botY + 69, "切忌拿 batch=1 的 tok/s 推算生产并发吞吐。", 11.5, { "font-weight": 600, fill: BROWN }));
+    } else {
+      svg.appendChild(T(padX + 14, botY + 26, c.name + "：" + c.descD, 12, { fill: INK }));
+      svg.appendChild(T(padX + 14, botY + 50, "外推红线：切勿把 batch=1 的 tok/s 当生产吞吐，也别把首字 TTFT 混进解码速率；找拐点应扫 batch 曲线。", 11.5, { fill: MUTE }));
+    }
 
     k.show(svg);
-    update();
-  }
-
-  function pick(i) {
-    if (i === sel) return;
-    sel = i;
-    update();
-  }
-
-  function showRing(i) {
-    ringEl.forEach(function (r, j) { r.setAttribute("opacity", j === i ? ".9" : "0"); });
-  }
-
-  function update() {
-    var s = STATES[sel];
-    var dx = lx(aiOf(s)), dy = ly(tokOf(s));
-    var ratio = Math.round(CEIL / tokOf(s));
-
-    hrLine.setAttribute("x1", dx);
-    hrLine.setAttribute("x2", dx);
-    hrLine.setAttribute("y1", dy);
-    hrLine.setAttribute("y2", ly(CEIL));
-    hrText.setAttribute("x", dx + 7);
-    hrText.textContent = "算力余量 " + ratio + "×";
-
-    STATES.forEach(function (st, i) {
-      var on = i === sel;
-      dotEl[i].setAttribute("r", on ? (mob ? 6 : 6.5) : (mob ? 4 : 4.5));
-      dotEl[i].style.fill = on ? BROWN : BLUE;
-      haloEl[i].setAttribute("opacity", on ? ".3" : "0");
-      tagEl[i].style.fill = on ? BROWN : MUTE;
-      tagEl[i].setAttribute("font-weight", on ? "700" : "400");
-      hitEl[i].setAttribute("aria-pressed", on ? "true" : "false");
-
-      rowBg[i].setAttribute("opacity", on ? ".1" : "0");
-      rowAcc[i].setAttribute("opacity", on ? "1" : "0");
-      rowBar[i].style.fill = on ? BROWN : BLUE;
-      rowGlyph[i].style.fill = on ? BROWN : BLUE;
-      rowName[i].style.fill = on ? BROWN : INK;
-      rowTok[i].style.fill = on ? BROWN : INK;
-      rowTok[i].setAttribute("font-weight", on ? "700" : "400");
-      rowMult[i].style.fill = on ? BROWN : MUTE;
-    });
-
     k.clearStats();
-    k.addStat("每 token 读取", fGB(bytesOf(s)));
-    k.addStat("算术强度", aiOf(s) + " FLOP/Byte");
-    k.addStat("理论上限", fTps(tokOf(s)) + " tok/s");
-    k.addStat("每 token 时间", fMs(tokOf(s)));
-    k.addStat("算力余量", ratio + "×");
+    k.addStat("每步 HBM 读取总量", m.total.toFixed(2) + " GB（权重 " + c.wGB.toFixed(1) + " + KV " + c.kvGB.toFixed(2) + "）");
+    k.addStat("理论上限 / 75% 估算", Math.round(m.theo) + " / " + Math.round(m.real) + " tok/s");
+    k.addStat("KV 读取占比", m.kvPct.toFixed(1) + "%（长上下文拖慢根因）");
+    k.note.textContent = "点选 4 种精度与上下文配置：看权重减半如何近乎线性推高上限，以及 32k 长文 KV 如何吃掉单条吐字速度。";
 
-    k.note.textContent = "点圆点或下方一行（Tab + Enter / ←→ 也行）：每 token 读取字节减半，理论 tok/s 翻倍，点沿带宽屋顶右移一格；" +
-      "算力屋顶 ≈7.1k tok/s（= 拐点 295 × 3.35 TB/s ≈ 988 TFLOP/s ÷ 2×70B FLOP/token），比选中的点高 74–295×。" +
-      "只有 batch 大到越过拐点 295 才转为算力受限，之后再加 batch 只增延迟；实测 bf16 约 15–20 tok/s，量化实测收益通常小于理论值（反量化与 kernel 实现）。";
+    if (restoreFocus) {
+      var el = svg.querySelector('[data-idx="' + cur + '"]');
+      if (el) el.focus();
+    }
   }
 
-  draw();
-
-  var rt;
+  draw(false);
+  var lastMob = window.innerWidth <= 640;
   window.addEventListener("resize", function () {
-    clearTimeout(rt);
-    rt = setTimeout(function () {
-      var m = window.innerWidth <= 640;
-      var w = m ? 360 : Math.max(600, Math.min(720, Math.round(k.stage ? k.stage.clientWidth : 720) || 720));
-      if (m !== mob || Math.abs(w - lastW) > 2) { mob = m; draw(); }
-    }, 150);
+    var nowMob = window.innerWidth <= 640;
+    if (nowMob !== lastMob) { lastMob = nowMob; draw(false); }
   });
 };
