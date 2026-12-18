@@ -1,45 +1,325 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: Same-sentence ASR WER vs Entity Error Rate vs Downstream Task Success contrast +
+ *   normalization manipulation & end-to-end voice evaluation, grounded in knowledge/full/t7.json["t7q5"].
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no range sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t7q5"] = function (k) {
+  "use strict";
   k.ctrls.innerHTML = "";
-  var wer = k.slider("整体 WER", 0, 25, 6, 0.5, function (v) { return v.toFixed(1) + "%"; });
-  var entity = k.slider("实体/数字错误率", 0, 30, 12, 1, function (v) { return v + "%"; });
-  var normalize = k.check("归一化（去标点/数字转写）", false);
-  var byEntity = k.check("按实体类型分层统计", true);
-  wer.on(draw); entity.on(draw); normalize.on(draw); byEntity.on(draw);
+  k.host.setAttribute("data-author", "gemini");
 
-  function draw() {
-    var trueWer = wer.value;
-    var shownWer = normalize.value ? trueWer * 0.82 : trueWer;
-    var ent = entity.value;
-    var shownSuccess = Math.max(0, 100 - shownWer * 0.85 - (byEntity.value ? ent * 1.35 : 0));
-    var realSuccess = Math.max(0, 100 - trueWer * 0.85 - ent * 1.35);
-    var ok = realSuccess >= 85 && ent <= 10;
+  // 10-token reference utterance (2 critical entities: "阿司匹林" & "500元")
+  var REF = ["请", "帮", "我", "把", "阿司匹林", "的", "退款", "改成", "500元", "吧"];
+  var IS_ENT = [false, false, false, false, true, false, false, false, true, false];
 
-    var svg = k.svgBox("ASR/TTS 评估：报告 WER、实体错误率与下游任务成功率");
-    var x0 = 128, bw = k.W - x0 - 56;
-    function row(y, label, val, max, color, text, hatched) {
-      svg.appendChild(k.text(16, y + 19, label, { "font-size": 11 }));
-      svg.appendChild(k.S("rect", { x: x0, y: y, width: bw, height: 26, fill: "var(--bg-surface)", stroke: "var(--rule-soft)" }));
-      if (!hatched) svg.appendChild(k.S("rect", { x: x0, y: y, width: Math.max(2, bw * Math.min(1, val / max)), height: 26, fill: color }));
-      else svg.appendChild(k.S("rect", { x: x0, y: y, width: bw, height: 26, fill: "var(--wrong, #b0344d)", opacity: 0.10 }));
-      svg.appendChild(k.text(k.W - 18, y + 18, text, { "text-anchor": "end", "font-size": 12, "font-weight": "700" }));
+  var CASES = [
+    {
+      id: "func",
+      shortM: "虚词错3处",
+      shortD: "场景 A：虚词错 3 处（WER 高但可用）",
+      hyp: ["亲", "帮", "我", "把", "阿司匹林", "得", "退款", "改成", "500元", "啊"],
+      normNote: "未做文本归一化",
+      taskOk: true,
+      taskLabel: "下游任务成功（实体全对）",
+      warn: false,
+      descD: "WER 高达 30%，但错的都是“请/的/吧”虚词，核心药名与金额完全正确，用户几乎无感。",
+      descM1: "WER=30% 看似很差，但全错在虚词，",
+      descM2: "药名与金额零失误，下游任务正常完成。"
+    },
+    {
+      id: "entity",
+      shortM: "实体错1处",
+      shortD: "场景 B：金额错 1 处（WER 低却致命）",
+      hyp: ["请", "帮", "我", "把", "阿司匹林", "的", "退款", "改成", "50元", "吧"],
+      normNote: "未做文本归一化",
+      taskOk: false,
+      taskLabel: "下游任务失败（金额少一位）",
+      warn: true,
+      descD: "WER 仅 10% 看似漂亮，却把“500元”错成“50元”——金额、药名、人名错一个就彻底不可用。",
+      descM1: "WER 仅 10% 看似优秀，却把 500元 错成 50元，",
+      descM2: "实体错一个的业务代价远超虚词错三个。"
+    },
+    {
+      id: "norm",
+      shortM: "归一化操纵",
+      shortD: "场景 C：换归一化脚本“洗低”WER",
+      hyp: ["请", "帮", "我", "把", "阿司匹林", "的", "退款", "改成", "五百元", "吧"],
+      normNote: "数字转写归一化后判为 0 错（隐瞒格式差异）",
+      normZero: true,
+      taskOk: true,
+      taskLabel: "同一系统换脚本可差几个点",
+      warn: true,
+      descD: "去标点、数字转写、繁简统一能让 WER 账面骤降；报告 WER 时必须写清文本预处理规则。",
+      descM1: "换一套数字/标点归一化脚本 WER 能差好几个点，",
+      descM2: "不写明预处理口径，跨系统 WER 毫无可比性。"
+    },
+    {
+      id: "e2e",
+      shortM: "端到端语音评",
+      shortD: "场景 D：语音进/出（含打断与 TTS）",
+      hyp: ["请", "帮", "我", "把", "阿斯匹林", "的", "退款", "改成", "500元", "吧"],
+      normNote: "ASR 仅差 1 音近字，但 TTS 念数字断句怪+打断接不上",
+      taskOk: false,
+      taskLabel: "分段分高，端到端任务失败",
+      warn: true,
+      descD: "自动指标（UTMOS/SECS）仅用于筛选；验收须用人工成对 CMOS + 含打断/噪声/弱网的端到端任务成功率。",
+      descM1: "UTMOS/SECS 仅作筛选，验收靠人工 CMOS，",
+      descM2: "须整条链路实测打断、插话、噪声与弱网。"
     }
-    row(42, "报告 WER", shownWer, 30, "var(--blueprint)", shownWer.toFixed(1) + "%", false);
-    row(100, "实体错误率", byEntity.value ? ent : 0, 30, "var(--lab-brown-1, #8a5a2b)", byEntity.value ? ent + "%" : "未统计", !byEntity.value);
-    row(158, "下游成功率", shownSuccess, 100, shownSuccess >= 85 ? "var(--blueprint)" : "var(--wrong, #b0344d)", shownSuccess.toFixed(0) + "%", false);
+  ];
 
-    svg.appendChild(k.text(20, 218, normalize.value ? "归一化把报告 WER 压低，但真实错误没变" : "WER 未经归一化操控", { "font-size": 11 }));
-    svg.appendChild(k.text(20, 242, "实际下游成功率 " + realSuccess.toFixed(0) + "% · 实体错误 " + ent + "%", { "font-size": 12, fill: "var(--ink)" }));
-    svg.appendChild(k.text(20, 266, ok ? "判定：可用（实体错误与端到端成功率都过线）" : "判定：不可用（平均 WER 掩盖了实体错误）", { "font-size": 12, "font-weight": "700", fill: ok ? "var(--blueprint)" : "var(--wrong, #b0344d)" }));
+  var INK = "var(--ink)", MUTE = "var(--ink-mute)", RULE = "var(--rule-soft)",
+      BP = "var(--blueprint)", BROWN = "var(--lab-brown-1, #8a5a2b)";
+
+  var sel = 1; // start on fatal low-WER entity error
+  var svg, btnEls = [];
+
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "点击 4 个评测场景（或 Tab + 方向键）：对比同一句 10 词参考文本下，WER 平均值、实体错误率与端到端任务成功率的背离。";
+
+  function addCredit() {
+    var cr = k.host.querySelector(".qviz-credit");
+    if (!cr) {
+      cr = k.E("p", "qviz-credit", "图示设计：Gemini");
+      cr.setAttribute("data-author", "gemini");
+      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
+      k.host.appendChild(cr);
+    }
+  }
+
+  function T(x, y, s, size, extra) {
+    var t = k.text(x, y, s, extra || {});
+    t.style.setProperty("font-size", size + "px", "important");
+    t.style.pointerEvents = "none";
+    svg.appendChild(t);
+    return t;
+  }
+
+  function S(tag, attrs) {
+    var el = k.S(tag, attrs || {});
+    svg.appendChild(el);
+    return el;
+  }
+
+  function draw(focusIdx) {
+    var mob = window.innerWidth <= 640;
+    var W = mob ? 360 : 720;
+    var H = mob ? 520 : 448;
+
+    svg = k.svgBox("ASR 与 TTS 评估：为什么平均 WER 不够用");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("role", "group");
+    svg.setAttribute("data-author", "gemini");
+    svg.setAttribute("aria-label", "ASR 与 TTS 评估对比图：展示平均 WER、实体错误率、归一化口径与端到端任务成功率的背离");
+
+    var cur = CASES[sel];
+    var mainCol = cur.warn ? BROWN : BP;
+    btnEls = [];
+
+    // Live calculation from REF vs cur.hyp
+    var errs = 0, entErrs = 0, entTotal = 0;
+    for (var i = 0; i < REF.length; i++) {
+      if (IS_ENT[i]) entTotal++;
+      if (REF[i] !== cur.hyp[i]) {
+        errs++;
+        if (IS_ENT[i]) entErrs++;
+      }
+    }
+    var rawWer = Math.round((errs / REF.length) * 100);
+    var dispWer = cur.normZero ? 0 : rawWer;
+    var entRate = Math.round((entErrs / entTotal) * 100);
+
+    T(16, 24, mob ? "语音评估：为什么只看 WER 会失真" : "ASR / TTS 评估：同句对比 WER 平均值、实体错误率与端到端成败（示意）", mob ? 14 : 15, {
+      fill: INK, "font-weight": "700"
+    });
+    T(16, 42, mob ? "点 4 种场景（共 10 词，含 2 个关键实体）" : "点下方 4 种场景（10 词参考句，含 2 个关键实体“阿司匹林”“500元”），看指标如何背离体验", 11.5, {
+      fill: MUTE
+    });
+
+    var btnY = 54, btnH = mob ? 30 : 32, btnGap = 6;
+    if (mob) {
+      var bwM = (W - 32 - btnGap) / 2;
+      CASES.forEach(function (m, idx) {
+        var col = idx % 2, row = Math.floor(idx / 2);
+        var bx = 16 + col * (bwM + btnGap), by = btnY + row * (btnH + 6);
+        var on = idx === sel;
+        var stCol = on ? (m.warn ? BROWN : BP) : RULE;
+        var g = k.S("g", {
+          role: "button", tabindex: "0", "data-case": m.id,
+          "aria-label": m.shortD, "aria-pressed": on ? "true" : "false", style: "cursor:pointer"
+        });
+        g.appendChild(k.S("rect", {
+          x: bx, y: by, width: bwM, height: btnH, rx: 4,
+          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          stroke: stCol, "stroke-width": on ? 1.8 : 1
+        }));
+        var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
+          "text-anchor": "middle", fill: on ? stCol : INK, "font-weight": on ? "700" : "500"
+        });
+        lbl.style.setProperty("font-size", "12px", "important");
+        lbl.style.pointerEvents = "none";
+        g.appendChild(lbl);
+        g.addEventListener("click", function () { sel = idx; draw(idx); });
+        g.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sel = idx; draw(idx); }
+          else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); sel = (idx + 1) % CASES.length; draw(sel); }
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); sel = (idx + CASES.length - 1) % CASES.length; draw(sel); }
+        });
+        svg.appendChild(g);
+        btnEls.push(g);
+      });
+    } else {
+      var bwD = (W - 32 - btnGap * 3) / 4;
+      CASES.forEach(function (m, idx) {
+        var bx = 16 + idx * (bwD + btnGap);
+        var on = idx === sel;
+        var stCol = on ? (m.warn ? BROWN : BP) : RULE;
+        var g = k.S("g", {
+          role: "button", tabindex: "0", "data-case": m.id,
+          "aria-label": m.shortD, "aria-pressed": on ? "true" : "false", style: "cursor:pointer"
+        });
+        g.appendChild(k.S("rect", {
+          x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
+          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          stroke: stCol, "stroke-width": on ? 1.8 : 1
+        }));
+        var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM + (idx === 0 ? " (30%)" : idx === 1 ? " (10%)" : ""), {
+          "text-anchor": "middle", fill: on ? stCol : INK, "font-weight": on ? "700" : "500"
+        });
+        lbl.style.setProperty("font-size", "11.5px", "important");
+        lbl.style.pointerEvents = "none";
+        g.appendChild(lbl);
+        g.addEventListener("click", function () { sel = idx; draw(idx); });
+        g.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sel = idx; draw(idx); }
+          else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); sel = (idx + 1) % CASES.length; draw(sel); }
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); sel = (idx + CASES.length - 1) % CASES.length; draw(sel); }
+        });
+        svg.appendChild(g);
+        btnEls.push(g);
+      });
+    }
+
+    if (!mob) {
+      // Desktop: Top token diff strip (10 tokens) + Bottom 3-metric comparison bar chart
+      var stripY = 102;
+      S("rect", { x: 16, y: stripY, width: W - 32, height: 100, rx: 6, fill: "var(--bg)", stroke: RULE, "stroke-width": 1.2 });
+      T(28, stripY + 22, "参考句 vs 识别结果（蓝框 = 关键业务实体；棕框 = 识别错误）", 12, { fill: INK, "font-weight": "700" });
+
+      var tx = 28;
+      var tokWidths = [46, 46, 46, 46, 94, 46, 62, 62, 86, 46];
+      for (var ti = 0; ti < REF.length; ti++) {
+        var tw = tokWidths[ti];
+        var diff = REF[ti] !== cur.hyp[ti];
+        var ent = IS_ENT[ti];
+        var fillCol = diff ? "rgba(138,90,43,0.16)" : (ent ? "rgba(29,78,216,0.10)" : "rgba(100,116,139,0.06)");
+        var strokeCol = diff ? BROWN : (ent ? BP : RULE);
+        S("rect", { x: tx, y: stripY + 34, width: tw - 6, height: 52, rx: 4, fill: fillCol, stroke: strokeCol, "stroke-width": (diff || ent) ? 1.4 : 0.9 });
+        T(tx + (tw - 6) / 2, stripY + 54, REF[ti], 11.5, { "text-anchor": "middle", fill: MUTE });
+        T(tx + (tw - 6) / 2, stripY + 76, cur.hyp[ti], 12, {
+          "text-anchor": "middle", fill: diff ? BROWN : (ent ? BP : INK), "font-weight": (diff || ent) ? "700" : "500"
+        });
+        tx += tw;
+      }
+
+      // Metric comparison panel
+      var mY = 216;
+      S("rect", { x: 16, y: mY, width: W - 32, height: 112, rx: 6, fill: "var(--bg)", stroke: mainCol, "stroke-width": 1.3 });
+      T(28, mY + 22, "指标对照（账面 WER vs 实体错误率 vs 业务结果）", 12, { fill: INK, "font-weight": "700" });
+      T(W - 28, mY + 22, cur.normNote, 11.5, { "text-anchor": "end", fill: MUTE });
+
+      var bL = 148, bW = 290;
+      // Bar 1: Reported WER
+      T(28, mY + 54, "账面 WER", 12, { fill: INK, "font-weight": "600" });
+      S("rect", { x: bL, y: mY + 41, width: bW, height: 18, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      if (dispWer > 0) S("rect", { x: bL, y: mY + 41, width: Math.max(8, bW * (dispWer / 100)), height: 18, rx: 3, fill: BP, opacity: "0.8" });
+      T(bL + bW + 10, mY + 55, dispWer + "% (" + (cur.normZero ? "0/10 经归一化" : errs + "/10 词") + ")", 11.5, { fill: BP, "font-weight": "700" });
+
+      // Bar 2: Entity Error Rate
+      T(28, mY + 88, "关键实体错误率", 12, { fill: INK, "font-weight": "600" });
+      S("rect", { x: bL, y: mY + 75, width: bW, height: 18, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      if (entRate > 0) S("rect", { x: bL, y: mY + 75, width: Math.max(8, bW * (entRate / 100)), height: 18, rx: 3, fill: BROWN, opacity: "0.85" });
+      T(bL + bW + 10, mY + 89, entRate + "% (" + entErrs + "/" + entTotal + " 实体)", 11.5, { fill: entRate > 0 ? BROWN : BP, "font-weight": "700" });
+
+      // Bottom readout
+      var rY = 344;
+      S("rect", {
+        x: 16, y: rY, width: W - 32, height: 86, rx: 5,
+        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        stroke: mainCol, "stroke-width": 1.2
+      });
+      T(28, rY + 23, "端到端判定：" + cur.taskLabel, 12.5, { fill: mainCol, "font-weight": "700" });
+      T(28, rY + 47, cur.descD, 12, { fill: INK });
+      T(28, rY + 69, "TTS 验收：UTMOS/SECS 仅用于筛选；上线须靠固定设备人工成对 CMOS + 数字/专名/长句难例。", 11.5, { fill: MUTE });
+    } else {
+      // Mobile stacked layout
+      var y1 = 126;
+      S("rect", { x: 16, y: y1, width: W - 32, height: 136, rx: 6, fill: "var(--bg)", stroke: RULE, "stroke-width": 1.2 });
+      T(26, y1 + 20, "参考 vs 识别（2行×5词，棕=错）", 12, { fill: INK, "font-weight": "700" });
+
+      var mw = (W - 52) / 5;
+      for (var mi = 0; mi < REF.length; mi++) {
+        var mc = mi % 5, mr = Math.floor(mi / 5);
+        var mx = 26 + mc * mw, my = y1 + 30 + mr * 48;
+        var md = REF[mi] !== cur.hyp[mi];
+        var me = IS_ENT[mi];
+        S("rect", {
+          x: mx + 2, y: my, width: mw - 4, height: 42, rx: 3,
+          fill: md ? "rgba(138,90,43,0.16)" : (me ? "rgba(29,78,216,0.10)" : "rgba(100,116,139,0.06)"),
+          stroke: md ? BROWN : (me ? BP : RULE), "stroke-width": (md || me) ? 1.3 : 0.8
+        });
+        T(mx + mw / 2, my + 16, REF[mi].length > 3 ? REF[mi].slice(0, 3) + "…" : REF[mi], 11.5, { "text-anchor": "middle", fill: MUTE });
+        T(mx + mw / 2, my + 34, cur.hyp[mi].length > 3 ? cur.hyp[mi].slice(0, 3) + "…" : cur.hyp[mi], 11.5, {
+          "text-anchor": "middle", fill: md ? BROWN : (me ? BP : INK), "font-weight": (md || me) ? "700" : "500"
+        });
+      }
+
+      var y2 = 276;
+      S("rect", { x: 16, y: y2, width: W - 32, height: 118, rx: 6, fill: "var(--bg)", stroke: mainCol, "stroke-width": 1.3 });
+      T(26, y2 + 21, "账面 WER vs 实体错误率", 12, { fill: INK, "font-weight": "700" });
+      var mbL = 112, mbW = W - 186;
+      T(26, y2 + 54, "账面 WER", 11.5, { fill: INK, "font-weight": "600" });
+      S("rect", { x: mbL, y: y2 + 42, width: mbW, height: 16, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      if (dispWer > 0) S("rect", { x: mbL, y: y2 + 42, width: Math.max(8, mbW * (dispWer / 100)), height: 16, rx: 3, fill: BP, opacity: "0.85" });
+      T(mbL + mbW + 8, y2 + 55, dispWer + "%", 11.5, { fill: BP, "font-weight": "700" });
+
+      T(26, y2 + 88, "实体错误率", 11.5, { fill: INK, "font-weight": "600" });
+      S("rect", { x: mbL, y: y2 + 76, width: mbW, height: 16, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      if (entRate > 0) S("rect", { x: mbL, y: y2 + 76, width: Math.max(8, mbW * (entRate / 100)), height: 16, rx: 3, fill: BROWN, opacity: "0.85" });
+      T(mbL + mbW + 8, y2 + 89, entRate + "%", 11.5, { fill: entRate > 0 ? BROWN : BP, "font-weight": "700" });
+
+      var rYm = 408;
+      S("rect", {
+        x: 16, y: rYm, width: W - 32, height: 96, rx: 5,
+        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        stroke: mainCol, "stroke-width": 1.2
+      });
+      T(26, rYm + 22, "判定：" + cur.taskLabel, 11.5, { fill: mainCol, "font-weight": "700" });
+      T(26, rYm + 46, cur.descM1, 11.5, { fill: INK });
+      T(26, rYm + 67, cur.descM2, 11.5, { fill: INK });
+    }
+
     k.show(svg);
+    addCredit();
 
     k.clearStats();
-    k.addStat("报告 WER", shownWer.toFixed(1) + "%");
-    k.addStat("实际 WER", trueWer.toFixed(1) + "%");
-    k.addStat("实体错误率", byEntity.value ? ent + "%" : "未统计");
-    k.addStat("下游成功", realSuccess.toFixed(0) + "%");
-    k.addStat("判定", ok ? "可用" : "不可用");
-    k.note.textContent = "下游成功率是示意：实体错一个的代价远高于虚词错几个。归一化能改报告数字、改不了用户听到的结果；自动指标只适合筛选，验收要成对比较加人工评分。";
+    k.addStat("账面 WER", dispWer + "%（" + (cur.normZero ? "归一化口径" : errs + "/10 词") + "）");
+    k.addStat("关键实体错误率", entRate + "%（" + entErrs + "/" + entTotal + " 实体）");
+    k.addStat("端到端任务结果", cur.taskLabel);
+
+    if (typeof focusIdx === "number" && btnEls[focusIdx]) {
+      btnEls[focusIdx].focus();
+    }
   }
+
+  k.note.textContent = "平均 WER 既会被文本归一化脚本操纵，也掩盖了“虚词 vs 金额/专名”的错误落点差异；语音系统验收须报实体错误率与端到端任务成功率。";
   draw();
+
+  var rt;
+  window.addEventListener("resize", function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { draw(); }, 120);
+  });
 };
