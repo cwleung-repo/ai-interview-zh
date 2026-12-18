@@ -84,7 +84,6 @@ window.QCUSTOM["t7q5"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -152,7 +151,7 @@ window.QCUSTOM["t7q5"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -182,7 +181,7 @@ window.QCUSTOM["t7q5"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM + (idx === 0 ? " (30%)" : idx === 1 ? " (10%)" : ""), {
@@ -214,7 +213,7 @@ window.QCUSTOM["t7q5"] = function (k) {
         var tw = tokWidths[ti];
         var diff = REF[ti] !== cur.hyp[ti];
         var ent = IS_ENT[ti];
-        var fillCol = diff ? "rgba(138,90,43,0.16)" : (ent ? "rgba(29,78,216,0.10)" : "rgba(100,116,139,0.06)");
+        var fillCol = diff ? "var(--svg-tint-brown-hi)" : (ent ? "var(--svg-tint-blue)" : "var(--svg-tint-neutral)");
         var strokeCol = diff ? BROWN : (ent ? BP : RULE);
         S("rect", { x: tx, y: stripY + 34, width: tw - 6, height: 52, rx: 4, fill: fillCol, stroke: strokeCol, "stroke-width": (diff || ent) ? 1.4 : 0.9 });
         T(tx + (tw - 6) / 2, stripY + 54, REF[ti], 11.5, { "text-anchor": "middle", fill: MUTE });
@@ -233,13 +232,13 @@ window.QCUSTOM["t7q5"] = function (k) {
       var bL = 148, bW = 290;
       // Bar 1: Reported WER
       T(28, mY + 54, "账面 WER", 12, { fill: INK, "font-weight": "600" });
-      S("rect", { x: bL, y: mY + 41, width: bW, height: 18, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      S("rect", { x: bL, y: mY + 41, width: bW, height: 18, rx: 3, fill: "var(--svg-tint-neutral)" });
       if (dispWer > 0) S("rect", { x: bL, y: mY + 41, width: Math.max(8, bW * (dispWer / 100)), height: 18, rx: 3, fill: BP, opacity: "0.8" });
       T(bL + bW + 10, mY + 55, dispWer + "% (" + (cur.normZero ? "0/10 经归一化" : errs + "/10 词") + ")", 11.5, { fill: BP, "font-weight": "700" });
 
       // Bar 2: Entity Error Rate
       T(28, mY + 88, "关键实体错误率", 12, { fill: INK, "font-weight": "600" });
-      S("rect", { x: bL, y: mY + 75, width: bW, height: 18, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      S("rect", { x: bL, y: mY + 75, width: bW, height: 18, rx: 3, fill: "var(--svg-tint-neutral)" });
       if (entRate > 0) S("rect", { x: bL, y: mY + 75, width: Math.max(8, bW * (entRate / 100)), height: 18, rx: 3, fill: BROWN, opacity: "0.85" });
       T(bL + bW + 10, mY + 89, entRate + "% (" + entErrs + "/" + entTotal + " 实体)", 11.5, { fill: entRate > 0 ? BROWN : BP, "font-weight": "700" });
 
@@ -247,7 +246,7 @@ window.QCUSTOM["t7q5"] = function (k) {
       var rY = 344;
       S("rect", {
         x: 16, y: rY, width: W - 32, height: 86, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(28, rY + 23, "端到端判定：" + cur.taskLabel, 12.5, { fill: mainCol, "font-weight": "700" });
@@ -267,7 +266,7 @@ window.QCUSTOM["t7q5"] = function (k) {
         var me = IS_ENT[mi];
         S("rect", {
           x: mx + 2, y: my, width: mw - 4, height: 42, rx: 3,
-          fill: md ? "rgba(138,90,43,0.16)" : (me ? "rgba(29,78,216,0.10)" : "rgba(100,116,139,0.06)"),
+          fill: md ? "var(--svg-tint-brown-hi)" : (me ? "var(--svg-tint-blue)" : "var(--svg-tint-neutral)"),
           stroke: md ? BROWN : (me ? BP : RULE), "stroke-width": (md || me) ? 1.3 : 0.8
         });
         T(mx + mw / 2, my + 16, REF[mi].length > 3 ? REF[mi].slice(0, 3) + "…" : REF[mi], 11.5, { "text-anchor": "middle", fill: MUTE });
@@ -281,19 +280,19 @@ window.QCUSTOM["t7q5"] = function (k) {
       T(26, y2 + 21, "账面 WER vs 实体错误率", 12, { fill: INK, "font-weight": "700" });
       var mbL = 112, mbW = W - 186;
       T(26, y2 + 54, "账面 WER", 11.5, { fill: INK, "font-weight": "600" });
-      S("rect", { x: mbL, y: y2 + 42, width: mbW, height: 16, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      S("rect", { x: mbL, y: y2 + 42, width: mbW, height: 16, rx: 3, fill: "var(--svg-tint-neutral)" });
       if (dispWer > 0) S("rect", { x: mbL, y: y2 + 42, width: Math.max(8, mbW * (dispWer / 100)), height: 16, rx: 3, fill: BP, opacity: "0.85" });
       T(mbL + mbW + 8, y2 + 55, dispWer + "%", 11.5, { fill: BP, "font-weight": "700" });
 
       T(26, y2 + 88, "实体错误率", 11.5, { fill: INK, "font-weight": "600" });
-      S("rect", { x: mbL, y: y2 + 76, width: mbW, height: 16, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      S("rect", { x: mbL, y: y2 + 76, width: mbW, height: 16, rx: 3, fill: "var(--svg-tint-neutral)" });
       if (entRate > 0) S("rect", { x: mbL, y: y2 + 76, width: Math.max(8, mbW * (entRate / 100)), height: 16, rx: 3, fill: BROWN, opacity: "0.85" });
       T(mbL + mbW + 8, y2 + 89, entRate + "%", 11.5, { fill: entRate > 0 ? BROWN : BP, "font-weight": "700" });
 
       var rYm = 408;
       S("rect", {
         x: 16, y: rYm, width: W - 32, height: 96, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(26, rYm + 22, "判定：" + cur.taskLabel, 11.5, { fill: mainCol, "font-weight": "700" });

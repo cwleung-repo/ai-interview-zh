@@ -85,7 +85,6 @@ window.QCUSTOM["t2q4"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -141,7 +140,7 @@ window.QCUSTOM["t2q4"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (c.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (c.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, c.shortM, {
@@ -171,7 +170,7 @@ window.QCUSTOM["t2q4"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (c.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (c.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, c.shortM, {
@@ -200,7 +199,7 @@ window.QCUSTOM["t2q4"] = function (k) {
       T(28, pY + 23, "① 輸入問句：" + cur.query, 12, { fill: INK, "font-weight": "700" });
       S("rect", {
         x: 28, y: pY + 36, width: W - 56, height: 38, rx: 4,
-        fill: cur.warn ? "rgba(138,90,43,0.09)" : "rgba(29,78,216,0.08)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.1
       });
       T(38, pY + 59, "② HyDE 假想輸出（僅用於定位，生成前丟棄）：" + cur.hydeDoc, 11.5, { fill: mainCol, "font-weight": "600" });
@@ -208,12 +207,12 @@ window.QCUSTOM["t2q4"] = function (k) {
       // Similarity comparison bars (0 to 1.0 schematic)
       var bL = 176, bW = 360;
       T(28, pY + 114, "直接查原 Query", 12, { fill: INK, "font-weight": "600" });
-      S("rect", { x: bL, y: pY + 100, width: bW, height: 20, rx: 3, fill: "rgba(100,116,139,0.12)" });
-      S("rect", { x: bL, y: pY + 100, width: bW * cur.qSim, height: 20, rx: 3, fill: "rgba(100,116,139,0.55)" });
+      S("rect", { x: bL, y: pY + 100, width: bW, height: 20, rx: 3, fill: "var(--svg-tint-neutral)" });
+      S("rect", { x: bL, y: pY + 100, width: bW * cur.qSim, height: 20, rx: 3, fill: "var(--svg-bar-muted)" });
       T(bL + bW + 12, pY + 115, Math.round(cur.qSim * 100) + "%（相對匹配示意）", 11.5, { fill: MUTE, "font-weight": "600" });
 
       T(28, pY + 158, "單次 HyDE 檢索", 12, { fill: mainCol, "font-weight": "700" });
-      S("rect", { x: bL, y: pY + 144, width: bW, height: 20, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      S("rect", { x: bL, y: pY + 144, width: bW, height: 20, rx: 3, fill: "var(--svg-tint-neutral)" });
       S("rect", { x: bL, y: pY + 144, width: bW * cur.hSim, height: 20, rx: 3, fill: mainCol, opacity: "0.85" });
       T(bL + bW + 12, pY + 159, Math.round(cur.hSim * 100) + "%（" + (gainPp >= 0 ? "+" : "") + gainPp + " pp）", 11.5, {
         fill: mainCol, "font-weight": "700"
@@ -224,7 +223,7 @@ window.QCUSTOM["t2q4"] = function (k) {
       T(26, pY + 21, "問句：" + cur.query.slice(0, 18), 11.5, { fill: INK, "font-weight": "700" });
       S("rect", {
         x: 26, y: pY + 32, width: W - 52, height: 48, rx: 4,
-        fill: cur.warn ? "rgba(138,90,43,0.09)" : "rgba(29,78,216,0.08)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1
       });
       T(34, pY + 50, "HyDE 假想稿（僅定位，隨後丟棄）：", 11.5, { fill: MUTE });
@@ -232,12 +231,12 @@ window.QCUSTOM["t2q4"] = function (k) {
 
       var mbL = 108, mbW = W - 186;
       T(26, pY + 116, "原 Query", 11.5, { fill: INK, "font-weight": "600" });
-      S("rect", { x: mbL, y: pY + 104, width: mbW, height: 16, rx: 3, fill: "rgba(100,116,139,0.12)" });
-      S("rect", { x: mbL, y: pY + 104, width: mbW * cur.qSim, height: 16, rx: 3, fill: "rgba(100,116,139,0.55)" });
+      S("rect", { x: mbL, y: pY + 104, width: mbW, height: 16, rx: 3, fill: "var(--svg-tint-neutral)" });
+      S("rect", { x: mbL, y: pY + 104, width: mbW * cur.qSim, height: 16, rx: 3, fill: "var(--svg-bar-muted)" });
       T(mbL + mbW + 8, pY + 117, Math.round(cur.qSim * 100) + "%", 11.5, { fill: MUTE, "font-weight": "600" });
 
       T(26, pY + 152, "HyDE 檢索", 11.5, { fill: mainCol, "font-weight": "700" });
-      S("rect", { x: mbL, y: pY + 140, width: mbW, height: 16, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      S("rect", { x: mbL, y: pY + 140, width: mbW, height: 16, rx: 3, fill: "var(--svg-tint-neutral)" });
       S("rect", { x: mbL, y: pY + 140, width: mbW * cur.hSim, height: 16, rx: 3, fill: mainCol, opacity: "0.85" });
       T(mbL + mbW + 8, pY + 153, Math.round(cur.hSim * 100) + "%", 11.5, { fill: mainCol, "font-weight": "700" });
 
@@ -250,7 +249,7 @@ window.QCUSTOM["t2q4"] = function (k) {
     var rH = mob ? 106 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

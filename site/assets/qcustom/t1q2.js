@@ -86,7 +86,6 @@ window.QCUSTOM["t1q2"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -219,7 +218,7 @@ window.QCUSTOM["t1q2"] = function (k) {
       var col = on ? (i === 0 ? RED : (i === 2 ? BROWN : BP)) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 0 ? "rgba(176,52,77,.08)" : (i === 2 ? "rgba(138,90,43,.09)" : "rgba(53,83,255,.08)")) : "none";
+      c.box.style.fill = on ? (i === 0 ? "var(--svg-tint-red)" : (i === 2 ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)")) : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -282,10 +281,10 @@ window.QCUSTOM["t1q2"] = function (k) {
       var bx = x0 + ci * (cellW + gap), by = topY + ri * (cellH + gap);
       var st = pool[b];
       var fill = "none", stroke = RULE, dash = "3 2", txtCol = MUTE;
-      if (st.kind === "used")   { fill = "rgba(53,83,255,.15)"; stroke = BP; dash = "none"; txtCol = BP; }
-      if (st.kind === "tail")   { fill = "rgba(53,83,255,.08)"; stroke = BP; dash = "none"; txtCol = INK; }
-      if (st.kind === "shared") { fill = "rgba(138,90,43,.18)"; stroke = BROWN; dash = "none"; txtCol = BROWN; }
-      if (st.kind === "waste")  { fill = "rgba(176,52,77,.10)"; stroke = RED; dash = "none"; txtCol = RED; }
+      if (st.kind === "used")   { fill = "var(--svg-tint-blue-hi)"; stroke = BP; dash = "none"; txtCol = BP; }
+      if (st.kind === "tail")   { fill = "var(--svg-tint-blue)"; stroke = BP; dash = "none"; txtCol = INK; }
+      if (st.kind === "shared") { fill = "var(--svg-tint-brown-hi)"; stroke = BROWN; dash = "none"; txtCol = BROWN; }
+      if (st.kind === "waste")  { fill = "var(--svg-tint-red)"; stroke = RED; dash = "none"; txtCol = RED; }
       dg.appendChild(k.S("rect", {
         x: bx, y: by, width: cellW, height: cellH, rx: 3,
         fill: fill, stroke: stroke, "stroke-width": st.kind === "free" ? 1 : 1.3,

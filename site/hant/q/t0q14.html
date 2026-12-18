@@ -8,9 +8,9 @@
 <meta name="description" content="解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。", "acceptedAnswer": {"@type": "Answer", "text": "SwiGLU 是帶門控的前饋層：FFN(x) = (Swish(W₁x) ⊙ W₃x) W₂，一條支路做非線性啟用當門，去乘另一條線性支路。相比 ReLU/GELU，同等引數量下困惑度更低，已經成為 LLaMA、PaLM 等模型的標準配置。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
 <li aria-current="page">第 15 / 16 題</li></ol></nav>
 <h1 class="q-title q-long">解釋 SwiGLU，以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t0.html">LLM 內部機制與架構</a>
-  <span class="iv-min">出現於 1 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">1 條原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t0.html">LLM 內部機制與架構</a><span class="iv-min">出現於 1 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 條原文答案</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>SwiGLU 是帶門控的前饋層：FFN(x) = (Swish(W₁x) ⊙ W₃x) W₂，一條支路做非線性啟用當門，去乘另一條線性支路。相比 ReLU/GELU，同等引數量下困惑度更低，已經成為 LLaMA、PaLM 等模型的標準配置。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t0q14">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單 + 公式</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t0q13.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t0q15.html" rel="next" aria-label="下一題">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t0q14" aria-label="互動演示：解釋 SwiGLU,以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>SwiGLU 是帶門控的前饋層：FFN(x) = (Swish(W₁x) ⊙ W₃x) W₂，一條支路做非線性啟用當門，去乘另一條線性支路。相比 ReLU/GELU，同等引數量下困惑度更低，已經成為 LLaMA、PaLM 等模型的標準配置。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t0q14" class="iv-label">互動演示</h2>
+<section class="qviz qviz-custom" id="qviz-t0q14" data-kind="custom" data-q="t0q14" aria-label="互動演示：解釋 SwiGLU,以及為什麼門控啟用在現代 LLM 的 MLP 模組中取代了 ReLU/GELU。">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,20 +62,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>門控在做什麼</h3><p>SwiGLU 有兩條升維支路：一條過 Swish 當門，一條保持線性，兩者逐元素相乘後再降維。門控讓網路能按輸入內容開關通道，相當於做了一次輸入相關的線性變換，比單純逐元素啟用表達力更強，這也是 GLU 家族普遍優於 ReLU/GELU 的原因。</p><h3>引數賬與維度取整</h3><p>多了一個投影矩陣，若 FFN 維仍取 4d，引數量會變成 1.5 倍，所以通常把維度降到 8/3·d 左右以保持總參不變。實際實現還會取整到硬體友好的倍數，比如為對齊 kernel tile 而略偏離 8/3d，這個細節會直接影響視訊記憶體和速度。</p><h3>為什麼訓練更順</h3><p>Swish 在負半軸仍有非零梯度，不會像 ReLU 那樣出現整片神經元死亡；乘法門控又讓梯度可以沿兩條支路回傳，單條支路的飽和不至於完全阻斷學習。代價是低精度下乘法會放大離群值，需要 per-tensor 或 per-channel 的縮放。</p><h3>kernel 決定實際收益</h3><p>三個矩陣乘如果不融合，中間結果要多次寫入 HBM，頻寬開銷會吃掉一部分收益；主流推理框架都提供 fused SwiGLU，把啟用與逐元素乘合併進同一個 kernel。自研或匯出到不支援融合的後端時，速度可能反而不如 GELU 的兩層 MLP。</p><h3>失敗模式</h3><p>換了門控卻沿用 4d 的 FFN 維，引數和視訊記憶體同時上漲，還容易訓練不穩。只把 ReLU 換成 Swish 而不加門控，收益很小；低精度量化時把門控支路和線性支路用同一個 scale，乘完後動態範圍翻倍導致溢位。這類錯誤在匯出到新後端時最常見。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單 + 公式<span class="iv-sum-meta">4 條要點</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>門控在做什麼</h3><p>SwiGLU 有兩條升維支路：一條過 Swish 當門，一條保持線性，兩者逐元素相乘後再降維。門控讓網路能按輸入內容開關通道，相當於做了一次輸入相關的線性變換，比單純逐元素啟用表達力更強，這也是 GLU 家族普遍優於 ReLU/GELU 的原因。</p><h3>引數賬與維度取整</h3><p>多了一個投影矩陣，若 FFN 維仍取 4d，引數量會變成 1.5 倍，所以通常把維度降到 8/3·d 左右以保持總參不變。實際實現還會取整到硬體友好的倍數，比如為對齊 kernel tile 而略偏離 8/3d，這個細節會直接影響視訊記憶體和速度。</p><h3>為什麼訓練更順</h3><p>Swish 在負半軸仍有非零梯度，不會像 ReLU 那樣出現整片神經元死亡；乘法門控又讓梯度可以沿兩條支路回傳，單條支路的飽和不至於完全阻斷學習。代價是低精度下乘法會放大離群值，需要 per-tensor 或 per-channel 的縮放。</p><h3>kernel 決定實際收益</h3><p>三個矩陣乘如果不融合，中間結果要多次寫入 HBM，頻寬開銷會吃掉一部分收益；主流推理框架都提供 fused SwiGLU，把啟用與逐元素乘合併進同一個 kernel。自研或匯出到不支援融合的後端時，速度可能反而不如 GELU 的兩層 MLP。</p><h3>失敗模式</h3><p>換了門控卻沿用 4d 的 FFN 維，引數和視訊記憶體同時上漲，還容易訓練不穩。只把 ReLU 換成 Swish 而不加門控，收益很小；低精度量化時把門控支路和線性支路用同一個 scale，乘完後動態範圍翻倍導致溢位。這類錯誤在匯出到新後端時最常見。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單 + 公式<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>門控讓網路可以學著“按輸入內容開關通道”，比逐元素啟用表達力更強。</li><li>代價是多一個投影矩陣，通常把隱藏維從 4d 降到 8/3·d，保持總引數量不變。</li><li>PaLM 論文的消融顯示同引數預算下 SwiGLU 最好；但 kernel 更復雜，低精度下要注意數值範圍。</li><li>相關變體：GeGLU、ReGLU，結論類似——門控比啟用函式本身更重要。</li></ul><pre><code>SwiGLU(x) = (Swish(xW₁) ⊙ xW₃) W₂
 Swish(z) = z · sigmoid(βz)</code></pre></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼要用 Swish 而不是 Sigmoid 當門？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">Sigmoid 在負半軸飽和、梯度接近 0，深層容易堵；Swish 負半軸仍有梯度且更平滑，實踐中收斂更好，代價是多一次乘法。</p></div></details></li><li><p class="iv-follow-q"><strong>8/3d 是怎麼來的？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">為了讓兩個升維矩陣加一個降維矩陣的總引數與原來 4d 的兩層 MLP 相當：3 × d × d_ff ≈ 2 × d × 4d，解得 d_ff ≈ 8/3d。</p></div></details></li><li><p class="iv-follow-q"><strong>SwiGLU 對推理速度有什麼影響？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">FLOPs 與同引數量的 GELU MLP 接近，但多一個矩陣乘和逐元素乘，融合不好就多訪存；decode 頻寬受限時權重位元組數才是主因，差別不大。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼要用 Swish 而不是 Sigmoid 當門？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">Sigmoid 在負半軸飽和、梯度接近 0，深層容易堵；Swish 負半軸仍有梯度且更平滑，實踐中收斂更好，代價是多一次乘法。</p></div></details></li><li><p class="iv-follow-q"><strong>8/3d 是怎麼來的？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">為了讓兩個升維矩陣加一個降維矩陣的總引數與原來 4d 的兩層 MLP 相當：3 × d × d_ff ≈ 2 × d × 4d，解得 d_ff ≈ 8/3d。</p></div></details></li><li><p class="iv-follow-q"><strong>SwiGLU 對推理速度有什麼影響？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">FLOPs 與同引數量的 GELU MLP 接近，但多一個矩陣乘和逐元素乘，融合不好就多訪存；decode 頻寬受限時權重位元組數才是主因，差別不大。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">SwiGLU 只是把 ReLU 換成 Swish，結構沒有變化，引數量也保持不變。</p></li><li><p class="iv-wrong-a">加門控不必調整 FFN 維度，引數量不會增加，收益是免費的，可以直接替換原有 MLP。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">SwiGLU 只是把 ReLU 換成 Swish，結構沒有變化，引數量也保持不變。</p></li><li><p class="iv-wrong-a">加門控不必調整 FFN 維度，引數量不會增加，收益是免費的，可以直接替換原有 MLP。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<h2 id="refs-h" class="iv-label">公司與原文</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/meta.html">Meta</a></p></div>
 <div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/feed-forward-networks-in-llms" target="_blank" rel="noopener">LLM 中的前饋網路</a><span class="iv-src">Outcome School</span></li></ul>
@@ -86,12 +86,11 @@ Swish(z) = z · sigmoid(βz)</code></pre></div></details>
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t0.html">LLM 內部機制與架構</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q11.html"><span class="iv-rel-txt">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q12.html"><span class="iv-rel-txt">長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q13.html"><span class="iv-rel-txt">為什麼現代 Transformer 把 LayerNorm 放在每個…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q15.html"><span class="iv-rel-txt">請逐張量地講一遍僅解碼器(decoder-only)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q12.html"><span class="iv-rel-txt">長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q11.html"><span class="iv-rel-txt">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q10.html"><span class="iv-rel-txt">解釋預訓練、監督微調與偏好最佳化之間的區別。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q9.html"><span class="iv-rel-txt">什麼是混合專家(mixture-of-experts)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
-<a href="../q/t0q13.html" rel="prev"><span>← 上一題</span>為什麼現代 Transformer 把 LayerNorm 放在每個…</a>
-<a class="iv-pager-up" href="../topics/t0.html"><span>↑ 返回主題</span>LLM 內部機制與架構</a>
-<a href="../q/t0q15.html" rel="next"><span>下一題 →</span>請逐張量地講一遍僅解碼器(decoder-only)…</a>
+<a href="../q/t0q13.html" rel="prev"><span>← 上一題</span>為什麼現代 Transformer 把 LayerNorm 放在每個…</a><a class="iv-pager-up" href="../topics/t0.html"><span>↑ 返回主題</span>LLM 內部機制與架構</a><a href="../q/t0q15.html" rel="next"><span>下一題 →</span>請逐張量地講一遍僅解碼器(decoder-only)…</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
 <div class="iv-rail-card">
@@ -104,14 +103,14 @@ Swish(z) = z · sigmoid(βz)</code></pre></div></details>
   </div>
   <nav class="iv-rail-toc" aria-label="本頁目錄">
     <p class="iv-rail-title">本頁目錄</p>
-    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t0q14">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單 + 公式</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t0q14">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單 + 公式</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t0q13.html" rel="prev" title="為什麼現代 Transformer 把 LayerNorm 放在每個 block 之前?什麼是 RMSNorm?">← 上一題</a><a href="../q/t0q15.html" rel="next" title="請逐張量地講一遍僅解碼器(decoder-only)Transformer 的一次前向傳播都發生了什麼。">下一題 →</a></div>
+  <div class="iv-rail-pager"><a href="../q/t0q13.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t0q15.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
 </div>
 </aside>
 </div>
@@ -128,7 +127,7 @@ Swish(z) = z · sigmoid(βz)</code></pre></div></details>
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

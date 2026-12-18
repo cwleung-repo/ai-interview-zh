@@ -93,7 +93,6 @@ window.QCUSTOM["t5q7"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -149,7 +148,7 @@ window.QCUSTOM["t5q7"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -179,7 +178,7 @@ window.QCUSTOM["t5q7"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM, {
@@ -212,7 +211,7 @@ window.QCUSTOM["t5q7"] = function (k) {
       var bw = (bl.tok / TOTAL_TOK) * seqW;
       var cached = accTok + bl.tok <= cur.cachedTok;
       var isEdited = bi === cur.editIdx;
-      var fillC = cached ? "rgba(29,78,216,0.16)" : "rgba(138,90,43,0.14)";
+      var fillC = cached ? "var(--svg-tint-blue-hi)" : "var(--svg-tint-brown-hi)";
       var strC = cached ? BP : BROWN;
       S("rect", {
         x: accX + 1, y: seqY, width: bw - 2, height: seqH, rx: 4,
@@ -241,7 +240,7 @@ window.QCUSTOM["t5q7"] = function (k) {
         var cx = 28 + ci * (cw + 8), cy = pY + 118;
         S("rect", {
           x: cx, y: cy, width: cw, height: 78, rx: 4,
-          fill: cd.ok ? "rgba(29,78,216,0.06)" : "rgba(138,90,43,0.09)",
+          fill: cd.ok ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
           stroke: cd.ok ? BP : BROWN, "stroke-width": 1.1
         });
         T(cx + 12, cy + 23, cd.title, 11.5, { fill: MUTE, "font-weight": "600" });
@@ -263,7 +262,7 @@ window.QCUSTOM["t5q7"] = function (k) {
         var my = pY + 106 + mi * 35;
         S("rect", {
           x: 26, y: my, width: W - 52, height: 28, rx: 4,
-          fill: mr.ok ? "rgba(29,78,216,0.06)" : "rgba(138,90,43,0.09)",
+          fill: mr.ok ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
           stroke: mr.ok ? RULE : BROWN, "stroke-width": 1
         });
         T(34, my + 18, mr.k, 11.5, { fill: MUTE, "font-weight": "600" });
@@ -276,7 +275,7 @@ window.QCUSTOM["t5q7"] = function (k) {
     var rH = mob ? 106 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

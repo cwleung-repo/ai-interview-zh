@@ -71,7 +71,6 @@ window.QCUSTOM["t8q7"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -205,7 +204,7 @@ window.QCUSTOM["t8q7"] = function (k) {
       var col = on ? (i === 0 ? BP : (i === 1 ? RED : BROWN)) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 0 ? "rgba(53,83,255,.08)" : (i === 1 ? "rgba(176,52,77,.08)" : "rgba(138,90,43,.09)")) : "none";
+      c.box.style.fill = on ? (i === 0 ? "var(--svg-tint-blue)" : (i === 1 ? "var(--svg-tint-red)" : "var(--svg-tint-brown)")) : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -245,7 +244,7 @@ window.QCUSTOM["t8q7"] = function (k) {
       var sCol = ok ? BP : MUTE;
       dg.appendChild(k.S("rect", {
         x: sx, y: sY, width: sW, height: sH, rx: 4,
-        fill: ok ? "rgba(53,83,255,.09)" : "none",
+        fill: ok ? "var(--svg-tint-blue)" : "none",
         stroke: sCol, "stroke-width": ok ? 1.5 : 1,
         "stroke-dasharray": ok ? "none" : "4 3"
       }));
@@ -262,7 +261,7 @@ window.QCUSTOM["t8q7"] = function (k) {
     var oH = mob ? 118 : 82;
     dg.appendChild(k.S("rect", {
       x: x0, y: oY, width: wTot, height: oH, rx: 4,
-      fill: vc === 1 ? "rgba(176,52,77,.07)" : "rgba(53,83,255,.06)",
+      fill: vc === 1 ? "var(--svg-tint-red)" : "var(--svg-tint-blue)",
       stroke: colMain, "stroke-width": 1.4
     }));
     dt(x0 + 10, oY + 21, "待辦判定（" + vc + "/3 訊號投票）→ " + (vc >= 2 ? "生成待辦草稿" : "阻斷自動派單"), 12, {

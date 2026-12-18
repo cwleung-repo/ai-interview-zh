@@ -294,7 +294,7 @@ window.QCUSTOM["t7q7"] = function (k) {
       var col = on ? (sI.underrunCount > 0 ? RED : BP) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (sI.underrunCount > 0 ? "rgba(176,52,77,.07)" : "rgba(53,83,255,.08)") : "none";
+      c.box.style.fill = on ? (sI.underrunCount > 0 ? "var(--svg-tint-red)" : "var(--svg-tint-blue)") : "none";
       c.t1.style.fill = on ? (sI.underrunCount > 0 ? RED : BP) : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");

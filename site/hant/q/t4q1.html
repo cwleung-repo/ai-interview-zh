@@ -8,9 +8,9 @@
 <meta name="description" content="什麼是 DPO？為什麼它在許多實驗室取代了基於 PPO 的 RLHF？什麼時候線上 RL 仍然更好？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是 DPO？為什麼它在許多實驗室取代了基於 PPO 的 RLHF？什麼時候線上 RL 仍然更好？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微調後訓練與對齊", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是 DPO？為什麼它在許多實驗室取代了基於 PPO 的 RLHF？什麼時候線上 RL 仍然更好？", "acceptedAnswer": {"@type": "Answer", "text": "DPO 把 RLHF 的約束最優解解析出來，直接用偏好對做分類損失：增大 chosen 相對參考模型的 log 機率、壓低 rejected。它不需要獎勵模型和線上取樣，訓練穩定、成本低，因此在多數場景取代了 PPO。線上 RL 仍更好的情況：需要探索、獎勵可驗證且稀疏、或要最佳化多輪/工具使用的軌跡。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t4.html">微調後訓練與對齊</a></li>
 <li aria-current="page">第 2 / 12 題</li></ol></nav>
 <h1 class="q-title q-long">什麼是 DPO？為什麼它在許多實驗室取代了基於 PPO 的 RLHF？什麼時候線上 RL 仍然更好？</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t4.html">微調後訓練與對齊</a>
-  <span class="iv-min">出現於 5 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">1 條原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t4.html">微調後訓練與對齊</a><span class="iv-min">出現於 5 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 條原文答案</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>DPO 把 RLHF 的約束最優解解析出來，直接用偏好對做分類損失：增大 chosen 相對參考模型的 log 機率、壓低 rejected。它不需要獎勵模型和線上取樣，訓練穩定、成本低，因此在多數場景取代了 PPO。線上 RL 仍更好的情況：需要探索、獎勵可驗證且稀疏、或要最佳化多輪/工具使用的軌跡。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t4q1">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t4q0.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t4q2.html" rel="next" aria-label="下一題">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t4q1" aria-label="互動演示：什麼是 DPO?為什麼它在許多實驗室取代了基於 PPO 的 RLHF?什麼時候線上 RL 仍然更好?">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>DPO 把 RLHF 的約束最優解解析出來，直接用偏好對做分類損失：增大 chosen 相對參考模型的 log 機率、壓低 rejected。它不需要獎勵模型和線上取樣，訓練穩定、成本低，因此在多數場景取代了 PPO。線上 RL 仍更好的情況：需要探索、獎勵可驗證且稀疏、或要最佳化多輪/工具使用的軌跡。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t4q1" class="iv-label">互動演示</h2>
+<section class="qviz qviz-custom" id="qviz-t4q1" data-kind="custom" data-q="t4q1" aria-label="互動演示：什麼是 DPO?為什麼它在許多實驗室取代了基於 PPO 的 RLHF?什麼時候線上 RL 仍然更好?">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,19 +62,22 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>隱含獎勵的形式</h3><p>DPO 把帶 KL 約束的最優策略解出閉式：最優策略滿足 log(π*/π_ref) = (r − β·logZ)/β，即 r = β·log(π*/π_ref) + β·logZ；偏好機率是 σ(β·[chosen 與 rejected 的 log-ratio 之差])，β=1 時才退化成裸 log-ratio。這樣就不需要顯式 RM，也不需要線上取樣，一步監督式分類即可。代價是它只擬合資料裡出現過的對比，對策略自己會生成的錯誤沒有任何約束。</p><h3>β 在控制什麼</h3><p>β 決定允許策略偏離參考模型多遠：β 大，更新保守、接近 SFT；β 小，模型更敢動，但容易擬合偏好對裡的噪聲與表面風格。β 與學習率、資料量強相關，換基座或換資料量都要重新掃。經驗上先固定 β 再掃學習率，比兩者一起調更容易看清訊號。β 太小時模型甚至會利用偏好對裡的長度差異，把「更長」當成「更好」學進去。</p><h3>梯度權重</h3><p>損失對每個樣本的梯度帶一個 σ(錯誤 margin) 權重：模型已把 chosen 排對且 margin 很大時權重趨零，難例權重高。這相當於自動聚焦難樣本，也意味著標註噪聲大時，錯標樣本會持續拉高權重。所以資料清洗對 DPO 的收益往往大於調 β。反過來，若資料裡難例極少，σ 權重會讓大部分樣本幾乎不產生梯度，訓練明顯變慢。</p><h3>已知失效模式</h3><p>最典型的是 likelihood displacement：chosen 的機率也一起下降，只是比 rejected 降得少，模型並沒變強而是整體變鈍。緩解是混入 SFT loss、限制 β、過濾低品質對，並監控 chosen 的絕對 logprob。另一個訊號是回答長度驟降，通常說明模型在壓縮輸出以換取 margin。</p><h3>何時還要線上 RL</h3><p>DPO 只用離線資料，學不到策略自己新犯的錯；需要探索、獎勵可驗證、或要最佳化多輪工具軌跡時，線上取樣仍明顯更強。常見配方是 SFT → DPO 打行為底子，再在可驗證任務上上 GRPO。反過來說，若偏好資料覆蓋足夠廣，DPO 的價效比幾乎沒有對手。判斷依據不是方法新舊，而是獎勵能否可靠判定、以及是否需要多輪探索。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>隱含獎勵的形式</h3><p>DPO 把帶 KL 約束的最優策略解出閉式：最優策略滿足 log(π*/π_ref) = (r − β·logZ)/β，即 r = β·log(π*/π_ref) + β·logZ；偏好機率是 σ(β·[chosen 與 rejected 的 log-ratio 之差])，β=1 時才退化成裸 log-ratio。這樣就不需要顯式 RM，也不需要線上取樣，一步監督式分類即可。代價是它只擬合資料裡出現過的對比，對策略自己會生成的錯誤沒有任何約束。</p><h3>β 在控制什麼</h3><p>β 決定允許策略偏離參考模型多遠：β 大，更新保守、接近 SFT；β 小，模型更敢動，但容易擬合偏好對裡的噪聲與表面風格。β 與學習率、資料量強相關，換基座或換資料量都要重新掃。經驗上先固定 β 再掃學習率，比兩者一起調更容易看清訊號。β 太小時模型甚至會利用偏好對裡的長度差異，把「更長」當成「更好」學進去。</p><h3>梯度權重</h3><p>損失對每個樣本的梯度帶一個 σ(錯誤 margin) 權重：模型已把 chosen 排對且 margin 很大時權重趨零，難例權重高。這相當於自動聚焦難樣本，也意味著標註噪聲大時，錯標樣本會持續拉高權重。所以資料清洗對 DPO 的收益往往大於調 β。反過來，若資料裡難例極少，σ 權重會讓大部分樣本幾乎不產生梯度，訓練明顯變慢。</p><h3>已知失效模式</h3><p>最典型的是 likelihood displacement：chosen 的機率也一起下降，只是比 rejected 降得少，模型並沒變強而是整體變鈍。緩解是混入 SFT loss、限制 β、過濾低品質對，並監控 chosen 的絕對 logprob。另一個訊號是回答長度驟降，通常說明模型在壓縮輸出以換取 margin。</p><h3>何時還要線上 RL</h3><p>DPO 只用離線資料，學不到策略自己新犯的錯；需要探索、獎勵可驗證、或要最佳化多輪工具軌跡時，線上取樣仍明顯更強。常見配方是 SFT → DPO 打行為底子，再在可驗證任務上上 GRPO。反過來說，若偏好資料覆蓋足夠廣，DPO 的價效比幾乎沒有對手。判斷依據不是方法新舊，而是獎勵能否可靠判定、以及是否需要多輪探索。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>損失：-log σ(β[log π(y_w)/π_ref(y_w) - log π(y_l)/π_ref(y_l)])，β 控制偏離參考的強度。</li><li>DPO 是離線方法：資料分佈固定，無法發現策略自己生成的新錯誤（沒有 on-policy 探索）。</li><li>PPO/GRPO 線上取樣可以最佳化“模型自己會犯的錯”，在數學、程式碼等可驗證任務上更強。</li><li>實踐：SFT → DPO 是價效比最高的對齊配方；要進一步提升推理能力再上 RLVR/GRPO。</li></ul></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>DPO 的參考模型必須和 SFT 起點一致嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">應該一致：參考模型就是 SFT 結束時的快照，用它定義「不偏離」的基線。換成別的模型等於把約束中心挪走，β 的含義也隨之改變，損失曲線不可比。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 DPO 之後還要再做 SFT？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">DPO 會壓低 chosen 的絕對機率，長期訓下去輸出變短變鈍。在 DPO 後補一小段高品質 SFT 或混入 SFT loss，可以恢復流暢度與長度分佈。</p></div></details></li><li><p class="iv-follow-q"><strong>KTO、ORPO 這些變體解決什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">KTO 只要「好/壞」的單點回饋而非成對比較，適合線上點贊資料；ORPO 把 SFT 與偏好合成一個損失、省掉參考模型，視訊記憶體開銷更低。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>DPO 的參考模型必須和 SFT 起點一致嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">應該一致：參考模型就是 SFT 結束時的快照，用它定義「不偏離」的基線。換成別的模型等於把約束中心挪走，β 的含義也隨之改變，損失曲線不可比。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 DPO 之後還要再做 SFT？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">DPO 會壓低 chosen 的絕對機率，長期訓下去輸出變短變鈍。在 DPO 後補一小段高品質 SFT 或混入 SFT loss，可以恢復流暢度與長度分佈。</p></div></details></li><li><p class="iv-follow-q"><strong>KTO、ORPO 這些變體解決什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">KTO 只要「好/壞」的單點回饋而非成對比較，適合線上點贊資料；ORPO 把 SFT 與偏好合成一個損失、省掉參考模型，視訊記憶體開銷更低。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 DPO 與 PPO 等價、也能線上探索發現新錯誤，實際它只是離線擬合固定偏好集。</p></li><li><p class="iv-wrong-a">把 β 當成固定超參直接照搬論文值，不隨資料量、基座與學習率重掃。換了基座或資料量後原值往往不再適用。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">認為 DPO 與 PPO 等價、也能線上探索發現新錯誤，實際它只是離線擬合固定偏好集。</p></li><li><p class="iv-wrong-a">把 β 當成固定超參直接照搬論文值，不隨資料量、基座與學習率重掃。換了基座或資料量後原值往往不再適用。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<h2 id="refs-h" class="iv-label">公司與原文</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a><a class="iv-tag" href="../companies/scale.html">Scale AI</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a><a class="iv-tag" href="../companies/meituan.html">美團</a></p></div>
 <div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/direct-preference-optimization-dpo" target="_blank" rel="noopener">直接偏好最佳化(DPO)</a><span class="iv-src">Outcome School</span></li></ul>
@@ -85,12 +85,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t4.html">微調後訓練與對齊</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t4q0.html"><span class="iv-rel-txt">完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q2.html"><span class="iv-rel-txt">解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q3.html"><span class="iv-rel-txt">從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q4.html"><span class="iv-rel-txt">QLoRA 是如何實現視訊記憶體降低的？它的量化權衡是什麼？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t4q3.html"><span class="iv-rel-txt">從數學上解釋 LoRA 的分解。它為什麼有效？如何選擇秩 r？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q4.html"><span class="iv-rel-txt">QLoRA 是如何實現視訊記憶體降低的？它的量化權衡是什麼？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q5.html"><span class="iv-rel-txt">比較 LoRA、prefix tuning…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q6.html"><span class="iv-rel-txt">什麼是災難性遺忘？微調時如何緩解？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
-<a href="../q/t4q0.html" rel="prev"><span>← 上一題</span>完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。</a>
-<a class="iv-pager-up" href="../topics/t4.html"><span>↑ 返回主題</span>微調後訓練與對齊</a>
-<a href="../q/t4q2.html" rel="next"><span>下一題 →</span>解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。</a>
+<a href="../q/t4q0.html" rel="prev"><span>← 上一題</span>完整講一遍 RLHF：獎勵模型、策略最佳化、KL 懲罰。</a><a class="iv-pager-up" href="../topics/t4.html"><span>↑ 返回主題</span>微調後訓練與對齊</a><a href="../q/t4q2.html" rel="next"><span>下一題 →</span>解釋 GRPO，以及為什麼在大規模下去掉價值網路很重要。</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
 <div class="iv-rail-card">
@@ -103,14 +102,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
   </div>
   <nav class="iv-rail-toc" aria-label="本頁目錄">
     <p class="iv-rail-title">本頁目錄</p>
-    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t4q1">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t4q1">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t4q0.html" rel="prev" title="完整講一遍 RLHF:獎勵模型、策略最佳化、KL 懲罰。">← 上一題</a><a href="../q/t4q2.html" rel="next" title="解釋 GRPO,以及為什麼在大規模下去掉價值網路很重要。">下一題 →</a></div>
+  <div class="iv-rail-pager"><a href="../q/t4q0.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t4q2.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
 </div>
 </aside>
 </div>
@@ -127,7 +126,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

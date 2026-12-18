@@ -83,7 +83,6 @@ window.QCUSTOM["t2q2"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -138,7 +137,7 @@ window.QCUSTOM["t2q2"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -168,7 +167,7 @@ window.QCUSTOM["t2q2"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM, {
@@ -194,7 +193,7 @@ window.QCUSTOM["t2q2"] = function (k) {
       var s1x = 16, s1w = 186;
       S("rect", {
         x: s1x, y: topY, width: s1w, height: boxH, rx: 6,
-        fill: cur.inRecall ? "var(--bg)" : "rgba(138,90,43,0.08)",
+        fill: cur.inRecall ? "var(--bg)" : "var(--svg-tint-brown)",
         stroke: cur.inRecall ? RULE : BROWN, "stroke-width": cur.inRecall ? 1.2 : 1.5
       });
       T(s1x + 12, topY + 23, "① 召回阶段（百万→Top-100）", 12, { fill: INK, "font-weight": "700" });
@@ -202,7 +201,7 @@ window.QCUSTOM["t2q2"] = function (k) {
 
       S("rect", {
         x: s1x + 12, y: topY + 62, width: s1w - 24, height: 56, rx: 4,
-        fill: cur.inRecall ? "rgba(29,78,216,0.10)" : "rgba(138,90,43,0.16)",
+        fill: cur.inRecall ? "var(--svg-tint-blue)" : "var(--svg-tint-brown-hi)",
         stroke: cur.inRecall ? BP : BROWN, "stroke-width": 1.2
       });
       T(s1x + s1w / 2, topY + 86, cur.inRecall ? "真答案已进入 Top-100" : "真答案漏在 Top-100 外!", 11.5, {
@@ -232,7 +231,7 @@ window.QCUSTOM["t2q2"] = function (k) {
       ];
       rows2.forEach(function (r, ri) {
         var ry = topY + 42 + ri * 54;
-        S("rect", { x: s2x + 12, y: ry, width: s2w - 24, height: 44, rx: 4, fill: "rgba(100,116,139,0.07)", stroke: RULE });
+        S("rect", { x: s2x + 12, y: ry, width: s2w - 24, height: 44, rx: 4, fill: "var(--svg-tint-neutral)", stroke: RULE });
         T(s2x + 20, ry + 18, r.k, 11.5, { fill: MUTE, "font-weight": "600" });
         T(s2x + 20, ry + 36, r.v, 11.5, { fill: INK, "font-weight": "600" });
       });
@@ -248,7 +247,7 @@ window.QCUSTOM["t2q2"] = function (k) {
 
       S("rect", {
         x: s3x + 12, y: topY + 46, width: s3w - 24, height: 70, rx: 4,
-        fill: cur.warn ? "rgba(138,90,43,0.14)" : "rgba(29,78,216,0.10)",
+        fill: cur.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.3
       });
       T(s3x + s3w / 2, topY + 72, cur.inRecall ? (cur.id === "cross" ? "排至第 1 名 ✓" : "留在 Top-5 内") : "空手而归 ✗", 12, {
@@ -266,7 +265,7 @@ window.QCUSTOM["t2q2"] = function (k) {
       var rY = 340;
       S("rect", {
         x: 16, y: rY, width: W - 32, height: 88, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(28, rY + 23, "结果：" + cur.finalHit, 12.5, { fill: mainCol, "font-weight": "700" });
@@ -283,7 +282,7 @@ window.QCUSTOM["t2q2"] = function (k) {
       ];
       mItems.forEach(function (it, ii) {
         var iy = y1 + 36 + ii * 42;
-        S("rect", { x: 26, y: iy, width: W - 52, height: 34, rx: 4, fill: "rgba(100,116,139,0.07)", stroke: RULE });
+        S("rect", { x: 26, y: iy, width: W - 52, height: 34, rx: 4, fill: "var(--svg-tint-neutral)", stroke: RULE });
         T(34, iy + 14, it.k, 11.5, { fill: MUTE });
         T(34, iy + 29, it.v, 11.5, { fill: INK, "font-weight": "600" });
       });
@@ -291,7 +290,7 @@ window.QCUSTOM["t2q2"] = function (k) {
       var y2 = 308;
       S("rect", {
         x: 16, y: y2, width: W - 32, height: 76, rx: 6,
-        fill: cur.warn ? "rgba(138,90,43,0.10)" : "rgba(29,78,216,0.08)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(26, y2 + 22, "召回与 Top-5 输出状态", 12, { fill: INK, "font-weight": "700" });
@@ -301,7 +300,7 @@ window.QCUSTOM["t2q2"] = function (k) {
       var rYm = 398;
       S("rect", {
         x: 16, y: rYm, width: W - 32, height: 106, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(26, rYm + 22, "核心结论：" + (cur.inRecall ? "按延迟与存储预算选型" : "重排救不了召回漏检"), 11.5, { fill: mainCol, "font-weight": "700" });

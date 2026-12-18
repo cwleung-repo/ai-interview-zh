@@ -8,9 +8,9 @@
 <meta name="description" content="如何在一個索引中對影像、影片和文字構建多模態檢索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "如何在一個索引中對影像、影片和文字構建多模態檢索？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "多模態語音與音訊 AI", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "如何在一個索引中對影像、影片和文字構建多模態檢索？", "acceptedAnswer": {"@type": "Answer", "text": "多模態檢索有兩種路線：共享嵌入空間（CLIP 類）把圖/影片幀/文字對映到同一向量空間，支援跨模態查詢；或者為每種模態建獨立索引 + 統一的結果融合層。影片要抽幀/切片並保留時間戳，檢索結果回到具體片段。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t7.html">多模態語音與音訊 AI</a></li>
 <li aria-current="page">第 10 / 10 題</li></ol></nav>
 <h1 class="q-title">如何在一個索引中對影像、影片和文字構建多模態檢索？</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t7.html">多模態語音與音訊 AI</a>
-  <span class="iv-min">跨公司通用</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">1 條原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t7.html">多模態語音與音訊 AI</a><span class="iv-min">跨公司通用</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 條原文答案</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>多模態檢索有兩種路線：共享嵌入空間（CLIP 類）把圖/影片幀/文字對映到同一向量空間，支援跨模態查詢；或者為每種模態建獨立索引 + 統一的結果融合層。影片要抽幀/切片並保留時間戳，檢索結果回到具體片段。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t7q9">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（1）</a></li><li><a href="#references">原文與延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t7q8.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t8q0.html" rel="next" aria-label="下一主題">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t7q9" aria-label="互動演示：如何在一個索引中對影像、影片和文字構建多模態檢索?">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>多模態檢索有兩種路線：共享嵌入空間（CLIP 類）把圖/影片幀/文字對映到同一向量空間，支援跨模態查詢；或者為每種模態建獨立索引 + 統一的結果融合層。影片要抽幀/切片並保留時間戳，檢索結果回到具體片段。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t7q9" class="iv-label">互動演示</h2>
+<section class="qviz qviz-custom" id="qviz-t7q9" data-kind="custom" data-q="t7q9" aria-label="互動演示：如何在一個索引中對影像、影片和文字構建多模態檢索?">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,32 +62,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>兩條路線</h3><p>共享嵌入空間（CLIP 類）把影像、影片幀與文字對映到同一向量空間，支援用文字查圖；另一種是每種模態建獨立索引，再加統一的結果融合層。前者跨模態查詢方便，後者在模態內精度更高，但要做分數校準，否則融合時一種模態會壓過另一種。兩條路線也可以並存，按查詢型別路由。</p><h3>影片要分層</h3><p>影片不能只做幀級索引：先切片做片段級索引，再對命中片段做幀級定位，保留時間戳。使用者問“哪一段講了部署”，要能回到具體分鐘與秒，而不是隻給一條影片連結，否則還得自己拖進度條找。片段索引最好帶摘要文字，使用者不用點開影片，就能判斷這段值不值得看。</p><h3>混合檢索</h3><p>BM25 負責 OCR 文字與字幕這類精確匹配，向量負責語義相似，後設資料做時間、來源與權限過濾。圖表與截圖類內容尤其依賴 OCR，純視覺嵌入對數字、型號與錯誤碼幾乎無能為力，這部分必須靠文字索引兜住。OCR 品質差，整條檢索鏈路就廢了一半，所以要先修 OCR 再談嵌入。</p><h3>可定位</h3><p>結果要能回到時間碼、影像區域 bbox 或 PDF 頁碼，否則使用者無法驗證也無法引用。定位精度本身就是檢索品質的一部分，很多系統只報 recall 不報定位，實際交付時才發現不可用。在合規場景裡，不能定位的結果就等於沒有證據，審計時無法回溯。</p><h3>評估與失敗模式</h3><p>用跨模態 recall@k 評估，並單獨看罕見實體與細粒度屬性（顏色、數量、型號）。典型失敗是整體 recall 不錯但結果無法定位、OCR 缺失導致數字查不到，以及權限過濾沒做導致越權返回片段。權限過濾要在召回階段做，事後過濾只能算補救。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>兩條路線</h3><p>共享嵌入空間（CLIP 類）把影像、影片幀與文字對映到同一向量空間，支援用文字查圖；另一種是每種模態建獨立索引，再加統一的結果融合層。前者跨模態查詢方便，後者在模態內精度更高，但要做分數校準，否則融合時一種模態會壓過另一種。兩條路線也可以並存，按查詢型別路由。</p><h3>影片要分層</h3><p>影片不能只做幀級索引：先切片做片段級索引，再對命中片段做幀級定位，保留時間戳。使用者問“哪一段講了部署”，要能回到具體分鐘與秒，而不是隻給一條影片連結，否則還得自己拖進度條找。片段索引最好帶摘要文字，使用者不用點開影片，就能判斷這段值不值得看。</p><h3>混合檢索</h3><p>BM25 負責 OCR 文字與字幕這類精確匹配，向量負責語義相似，後設資料做時間、來源與權限過濾。圖表與截圖類內容尤其依賴 OCR，純視覺嵌入對數字、型號與錯誤碼幾乎無能為力，這部分必須靠文字索引兜住。OCR 品質差，整條檢索鏈路就廢了一半，所以要先修 OCR 再談嵌入。</p><h3>可定位</h3><p>結果要能回到時間碼、影像區域 bbox 或 PDF 頁碼，否則使用者無法驗證也無法引用。定位精度本身就是檢索品質的一部分，很多系統只報 recall 不報定位，實際交付時才發現不可用。在合規場景裡，不能定位的結果就等於沒有證據，審計時無法回溯。</p><h3>評估與失敗模式</h3><p>用跨模態 recall@k 評估，並單獨看罕見實體與細粒度屬性（顏色、數量、型號）。典型失敗是整體 recall 不錯但結果無法定位、OCR 缺失導致數字查不到，以及權限過濾沒做導致越權返回片段。權限過濾要在召回階段做，事後過濾只能算補救。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>文字查圖用 CLIP；圖查圖用視覺嵌入；影片用幀級 + 片段級兩層索引。</li><li>混合檢索：BM25（OCR 文字、字幕）+ 向量 + 後設資料過濾。</li><li>結果要能定位：影片時間碼、影像區域（bbox）、PDF 頁碼。</li><li>評估用跨模態 recall@k，並單獨看罕見實體。</li></ul></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>CLIP 類模型為什麼查不了具體型號？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">它學的是整體語義對齊，對細小文字與數字不敏感；型號、錯誤碼這類查詢要靠 OCR 文字索引與 BM25 兜住，而不是調 CLIP。</p></div></details></li><li><p class="iv-follow-q"><strong>影片片段級索引怎麼切？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按場景變化或固定時長切片，每片取代表幀加字幕文字共同嵌入；切片太長會稀釋語義，太短又會丟上下文，通常按內容節奏調，切片長度本身就是超參。</p></div></details></li><li><p class="iv-follow-q"><strong>跨模態檢索怎麼評估才算完整？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">除 recall@k 還要看定位準確率（時間碼或 bbox 是否對）、權限違規率與罕見實體子集；只報平均 recall 會掩蓋定位失敗。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>CLIP 類模型為什麼查不了具體型號？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">它學的是整體語義對齊，對細小文字與數字不敏感；型號、錯誤碼這類查詢要靠 OCR 文字索引與 BM25 兜住，而不是調 CLIP。</p></div></details></li><li><p class="iv-follow-q"><strong>影片片段級索引怎麼切？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按場景變化或固定時長切片，每片取代表幀加字幕文字共同嵌入；切片太長會稀釋語義，太短又會丟上下文，通常按內容節奏調，切片長度本身就是超參。</p></div></details></li><li><p class="iv-follow-q"><strong>跨模態檢索怎麼評估才算完整？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">除 recall@k 還要看定位準確率（時間碼或 bbox 是否對）、權限違規率與罕見實體子集；只報平均 recall 會掩蓋定位失敗。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 1 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只用 CLIP 向量檢索圖片與影片，遇到型號、錯誤碼這類精確詞就查不到，也不做 OCR 索引。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">1 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">1 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只用 CLIP 向量檢索圖片與影片，遇到型號、錯誤碼這類精確詞就查不到，也不做 OCR 索引。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">參考與延伸</h2>
-<div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><span class="iv-tag">未標註公司</span></p></div>
+<h2 id="refs-h" class="iv-label">原文與延伸</h2>
+
 <div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/how-do-image-embeddings-work" target="_blank" rel="noopener">影像嵌入是如何工作的？</a><span class="iv-src">Outcome School</span></li></ul>
 <p class="iv-ref-note">連結指向公開來源，非本站內容。</p></div>
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t7.html">多模態語音與音訊 AI</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t7q6.html"><span class="iv-rel-txt">在生產 ASR 系統中如何處理語碼轉換…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q7.html"><span class="iv-rel-txt">解釋流式 TTS 的分塊與抖動緩衝(jitter buffer)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q8.html"><span class="iv-rel-txt">設計一個說話人分離(diarisation)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t7q7.html"><span class="iv-rel-txt">解釋流式 TTS 的分塊與抖動緩衝(jitter buffer)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q6.html"><span class="iv-rel-txt">在生產 ASR 系統中如何處理語碼轉換…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q5.html"><span class="iv-rel-txt">在沒有唯一正確答案的情況下，如何評估 ASR 品質(超越 WER)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t7q4.html"><span class="iv-rel-txt">級聯式 ASR+LLM+TTS 與原生語音到語音：請為雙方辯護。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
-<a href="../q/t7q8.html" rel="prev"><span>← 上一題</span>設計一個說話人分離(diarisation)…</a>
-<a class="iv-pager-up" href="../topics/t7.html"><span>↑ 返回主題</span>多模態語音與音訊 AI</a>
-<span class="iv-pager-empty" aria-hidden="true"></span>
+<a href="../q/t7q8.html" rel="prev"><span>← 上一題</span>設計一個說話人分離(diarisation)…</a><a class="iv-pager-up" href="../topics/t7.html"><span>↑ 返回主題</span>多模態語音與音訊 AI</a><a href="../q/t8q0.html" rel="next"><span>下一主題 →</span>AI 系統設計</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
 <div class="iv-rail-card">
@@ -103,14 +102,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
   </div>
   <nav class="iv-rail-toc" aria-label="本頁目錄">
     <p class="iv-rail-title">本頁目錄</p>
-    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t7q9">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（1）</a></li><li><a href="#references">公司與原文</a></li></ol>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t7q9">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（1）</a></li><li><a href="#references">原文與延伸</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t7q8.html" rel="prev" title="設計一個說話人分離(diarisation)系統,並解釋如何歸屬角色,而不只是聚類。">← 上一題</a><span class="iv-rail-dis">已是末題 →</span></div>
+  <div class="iv-rail-pager"><a href="../q/t7q8.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t8q0.html" rel="next" title="進入下一主題（快捷鍵 Alt+] ）">下一主題 →</a></div>
 </div>
 </aside>
 </div>
@@ -127,7 +126,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

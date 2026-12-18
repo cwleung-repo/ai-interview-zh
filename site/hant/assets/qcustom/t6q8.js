@@ -93,7 +93,6 @@ window.QCUSTOM["t6q8"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }

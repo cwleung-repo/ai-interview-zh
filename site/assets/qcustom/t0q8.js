@@ -76,7 +76,6 @@ window.QCUSTOM["t0q8"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -134,7 +133,7 @@ window.QCUSTOM["t0q8"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (r.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (r.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, r.shortM, {
@@ -164,7 +163,7 @@ window.QCUSTOM["t0q8"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (r.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (r.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, r.shortM, {
@@ -196,43 +195,43 @@ window.QCUSTOM["t0q8"] = function (k) {
       var bL = 136, bW = 410;
       // Parameter bar
       T(28, pY + 58, "参数量 N", 12, { fill: INK, "font-weight": "600" });
-      S("rect", { x: bL, y: pY + 44, width: bW, height: 20, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      S("rect", { x: bL, y: pY + 44, width: bW, height: 20, rx: 3, fill: "var(--svg-tint-neutral)" });
       S("rect", { x: bL, y: pY + 44, width: Math.max(10, bW * (cur.N_B / maxN)), height: 20, rx: 3, fill: cur.id === "gopher" ? BROWN : BP, opacity: "0.8" });
       T(bL + bW + 10, pY + 59, cur.N_B + "B" + (cur.id === "bounds" ? " (激活)" : ""), 11.5, { fill: INK, "font-weight": "700" });
 
       // Token bar
       T(28, pY + 98, "训练 Token D", 12, { fill: INK, "font-weight": "600" });
-      S("rect", { x: bL, y: pY + 84, width: bW, height: 20, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      S("rect", { x: bL, y: pY + 84, width: bW, height: 20, rx: 3, fill: "var(--svg-tint-neutral)" });
       S("rect", { x: bL, y: pY + 84, width: Math.max(10, bW * (cur.D_T / maxD)), height: 20, rx: 3, fill: mainCol, opacity: "0.85" });
       T(bL + bW + 10, pY + 99, cur.D_T + "T (D/N=" + dnRatio + ")", 11.5, { fill: mainCol, "font-weight": "700" });
 
       // 2 bottom insight boxes inside panel
       var cw = (W - 56 - 12) / 2;
-      S("rect", { x: 28, y: pY + 126, width: cw, height: 74, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: mainCol });
+      S("rect", { x: 28, y: pY + 126, width: cw, height: 74, rx: 4, fill: "var(--svg-tint-neutral)", stroke: mainCol });
       T(38, pY + 148, "优化目标与配比特征", 11.5, { fill: MUTE, "font-weight": "600" });
       T(38, pY + 174, cur.goal, 11.5, { fill: mainCol, "font-weight": "700" });
 
-      S("rect", { x: 28 + cw + 12, y: pY + 126, width: cw, height: 74, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: RULE });
+      S("rect", { x: 28 + cw + 12, y: pY + 126, width: cw, height: 74, rx: 4, fill: "var(--svg-tint-neutral)", stroke: RULE });
       T(38 + cw + 12, pY + 148, "上线推理成本 / 评测规范", 11.5, { fill: MUTE, "font-weight": "600" });
       T(38 + cw + 12, pY + 174, cur.inferCost, 11.5, { fill: INK, "font-weight": "700" });
     } else {
       T(26, pY + 21, "C ≈ 6ND = " + flopsE23 + "×10²³ ｜ D/N = " + dnRatio, 11.5, { fill: mainCol, "font-weight": "700" });
       var mbL = 94, mbW = W - 170;
       T(26, pY + 52, "参数 N", 11.5, { fill: INK, "font-weight": "600" });
-      S("rect", { x: mbL, y: pY + 40, width: mbW, height: 16, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      S("rect", { x: mbL, y: pY + 40, width: mbW, height: 16, rx: 3, fill: "var(--svg-tint-neutral)" });
       S("rect", { x: mbL, y: pY + 40, width: Math.max(8, mbW * (cur.N_B / maxN)), height: 16, rx: 3, fill: cur.id === "gopher" ? BROWN : BP });
       T(mbL + mbW + 8, pY + 53, cur.N_B + "B", 11.5, { fill: INK, "font-weight": "700" });
 
       T(26, pY + 86, "数据 D", 11.5, { fill: INK, "font-weight": "600" });
-      S("rect", { x: mbL, y: pY + 74, width: mbW, height: 16, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      S("rect", { x: mbL, y: pY + 74, width: mbW, height: 16, rx: 3, fill: "var(--svg-tint-neutral)" });
       S("rect", { x: mbL, y: pY + 74, width: Math.max(8, mbW * (cur.D_T / maxD)), height: 16, rx: 3, fill: mainCol });
       T(mbL + mbW + 8, pY + 87, cur.D_T + "T", 11.5, { fill: mainCol, "font-weight": "700" });
 
-      S("rect", { x: 26, y: pY + 112, width: W - 52, height: 56, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: mainCol });
+      S("rect", { x: 26, y: pY + 112, width: W - 52, height: 56, rx: 4, fill: "var(--svg-tint-neutral)", stroke: mainCol });
       T(34, pY + 132, "配比目标：", 11.5, { fill: MUTE, "font-weight": "600" });
       T(34, pY + 154, cur.goal.slice(0, 23), 11.5, { fill: mainCol, "font-weight": "700" });
 
-      S("rect", { x: 26, y: pY + 180, width: W - 52, height: 60, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: RULE });
+      S("rect", { x: 26, y: pY + 180, width: W - 52, height: 60, rx: 4, fill: "var(--svg-tint-neutral)", stroke: RULE });
       T(34, pY + 200, "推理与实验口径：", 11.5, { fill: MUTE, "font-weight": "600" });
       T(34, pY + 224, cur.inferCost.slice(0, 23), 11.5, { fill: INK, "font-weight": "600" });
     }
@@ -241,7 +240,7 @@ window.QCUSTOM["t0q8"] = function (k) {
     var rH = mob ? 108 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

@@ -76,7 +76,6 @@ window.QCUSTOM["t0q13"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -131,7 +130,7 @@ window.QCUSTOM["t0q13"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -161,7 +160,7 @@ window.QCUSTOM["t0q13"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM, {
@@ -203,30 +202,30 @@ window.QCUSTOM["t0q13"] = function (k) {
       if (isPost) {
         // Sublayer on branch, Norm AFTER (+) on highway!
         S("rect", { x: 190, y: subY, width: 200, height: 36, rx: 4, fill: "var(--bg)", stroke: "none" });
-        S("rect", { x: 190, y: subY, width: 200, height: 36, rx: 4, fill: "rgba(100,116,139,0.08)", stroke: RULE });
+        S("rect", { x: 190, y: subY, width: 200, height: 36, rx: 4, fill: "var(--svg-tint-neutral)", stroke: RULE });
         T(290, subY + 22, "Attention / MLP 子層", 11.5, { "text-anchor": "middle", fill: INK, "font-weight": "600" });
         S("circle", { cx: 470, cy: highwayY, r: 12, fill: "var(--bg)", stroke: INK, "stroke-width": 1.4 });
         T(470, highwayY + 4, "+", 13, { "text-anchor": "middle", fill: INK, "font-weight": "700" });
         S("rect", { x: 516, y: highwayY - 18, width: 124, height: 36, rx: 4, fill: "var(--bg)", stroke: "none" });
-        S("rect", { x: 516, y: highwayY - 18, width: 124, height: 36, rx: 4, fill: "rgba(138,90,43,0.16)", stroke: BROWN, "stroke-width": 1.6 });
+        S("rect", { x: 516, y: highwayY - 18, width: 124, height: 36, rx: 4, fill: "var(--svg-tint-brown-hi)", stroke: BROWN, "stroke-width": 1.6 });
         T(578, highwayY + 4, "Post-LN（阻斷）", 11.5, { "text-anchor": "middle", fill: BROWN, "font-weight": "700" });
       } else {
         // Norm BEFORE Sublayer on branch, Highway clean + Final Norm at end
         S("rect", { x: 138, y: subY, width: 128, height: 36, rx: 4, fill: "var(--bg)", stroke: "none" });
-        S("rect", { x: 138, y: subY, width: 128, height: 36, rx: 4, fill: "rgba(29,78,216,0.14)", stroke: BP, "stroke-width": 1.5 });
+        S("rect", { x: 138, y: subY, width: 128, height: 36, rx: 4, fill: "var(--svg-tint-blue-hi)", stroke: BP, "stroke-width": 1.5 });
         T(202, subY + 22, cur.id === "rms" ? "RMSNorm" : "Pre-Norm", 11.5, { "text-anchor": "middle", fill: BP, "font-weight": "700" });
         S("rect", { x: 288, y: subY, width: 158, height: 36, rx: 4, fill: "var(--bg)", stroke: "none" });
-        S("rect", { x: 288, y: subY, width: 158, height: 36, rx: 4, fill: cur.id === "qk" ? "rgba(29,78,216,0.14)" : "rgba(100,116,139,0.08)", stroke: cur.id === "qk" ? BP : RULE });
+        S("rect", { x: 288, y: subY, width: 158, height: 36, rx: 4, fill: cur.id === "qk" ? "var(--svg-tint-blue-hi)" : "var(--svg-tint-neutral)", stroke: cur.id === "qk" ? BP : RULE });
         T(367, subY + 22, cur.id === "qk" ? "Attn + QK-Norm" : "Attention / MLP", 11.5, { "text-anchor": "middle", fill: cur.id === "qk" ? BP : INK, "font-weight": "700" });
         S("circle", { cx: 470, cy: highwayY, r: 12, fill: "var(--bg)", stroke: BP, "stroke-width": 1.5 });
         T(470, highwayY + 4, "+", 13, { "text-anchor": "middle", fill: BP, "font-weight": "700" });
         S("rect", { x: 536, y: highwayY - 16, width: 128, height: 32, rx: 4, fill: "var(--bg)", stroke: "none" });
-        S("rect", { x: 536, y: highwayY - 16, width: 128, height: 32, rx: 4, fill: "rgba(29,78,216,0.08)", stroke: BP, "stroke-dasharray": "4 2" });
+        S("rect", { x: 536, y: highwayY - 16, width: 128, height: 32, rx: 4, fill: "var(--svg-tint-blue)", stroke: BP, "stroke-dasharray": "4 2" });
         T(600, highwayY + 4, "末尾 Final Norm", 11.5, { "text-anchor": "middle", fill: BP, "font-weight": "700" });
       }
 
       // Formula + details
-      S("rect", { x: 28, y: pY + 128, width: W - 56, height: 72, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: mainCol, "stroke-width": 1.1 });
+      S("rect", { x: 28, y: pY + 128, width: W - 56, height: 72, rx: 4, fill: "var(--svg-tint-neutral)", stroke: mainCol, "stroke-width": 1.1 });
       T(38, pY + 149, "核心公式：" + cur.formula, 12, { fill: mainCol, "font-weight": "700" });
       T(38, pY + 171, "梯度/效率：" + cur.gradPath, 11.5, { fill: INK, "font-weight": "600" });
       T(38, pY + 191, "代價/防坑：" + cur.tradeoff, 11.5, { fill: MUTE });
@@ -239,7 +238,7 @@ window.QCUSTOM["t0q13"] = function (k) {
       ];
       mRows.forEach(function (r, ri) {
         var ry = pY + 34 + ri * 70;
-        S("rect", { x: 26, y: ry, width: W - 52, height: 60, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: ri === 0 ? mainCol : RULE });
+        S("rect", { x: 26, y: ry, width: W - 52, height: 60, rx: 4, fill: "var(--svg-tint-neutral)", stroke: ri === 0 ? mainCol : RULE });
         T(34, ry + 20, r.k, 11.5, { fill: MUTE, "font-weight": "600" });
         T(34, ry + 42, r.v.slice(0, 24), 11.5, { fill: ri === 0 ? mainCol : INK, "font-weight": "700" });
       });
@@ -249,7 +248,7 @@ window.QCUSTOM["t0q13"] = function (k) {
     var rH = mob ? 108 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

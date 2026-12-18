@@ -8,9 +8,9 @@
 <meta name="description" content="什么是多查询注意力(MQA)和分组查询注意力(GQA)？它们分别牺牲了什么？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是多查询注意力(MQA)和分组查询注意力(GQA)？它们分别牺牲了什么？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是多查询注意力(MQA)和分组查询注意力(GQA)？它们分别牺牲了什么？", "acceptedAnswer": {"@type": "Answer", "text": "MQA 让所有 query 头共享一组 K/V，GQA 让每 H/G 个 query 头共享一组，共 G 组。两者都按比例压缩 KV 缓存和 decode 时的显存带宽，牺牲的是表达能力和训练稳定性：MQA 最激进，GQA 是质量与成本的折中。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t0.html">LLM 内部机制与架构</a></li>
 <li aria-current="page">第 3 / 16 题</li></ol></nav>
 <h1 class="q-title q-long">什么是多查询注意力(MQA)和分组查询注意力(GQA)？它们分别牺牲了什么？</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t0.html">LLM 内部机制与架构</a>
-  <span class="iv-min">出现于 5 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">1 条原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展开全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">复制链接</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t0.html">LLM 内部机制与架构</a><span class="iv-min">出现于 5 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 条原文答案</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">先口述一遍，再展开深挖</span></summary><div class="iv-answer-body"><p>MQA 让所有 query 头共享一组 K/V，GQA 让每 H/G 个 query 头共享一组，共 G 组。两者都按比例压缩 KV 缓存和 decode 时的显存带宽，牺牲的是表达能力和训练稳定性：MQA 最激进，GQA 是质量与成本的折中。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目录 ▾</summary><ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t0q2">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">公司与原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已复制" aria-label="复制本页链接" type="button">复制</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t0q1.html" rel="prev" aria-label="上一题">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t0q3.html" rel="next" aria-label="下一题">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t0q2" aria-label="交互演示：什么是多查询注意力(MQA)和分组查询注意力(GQA)?它们分别牺牲了什么?">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">参考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">点此收起可自测口述</span></summary><div class="iv-answer-body"><p>MQA 让所有 query 头共享一组 K/V，GQA 让每 H/G 个 query 头共享一组，共 G 组。两者都按比例压缩 KV 缓存和 decode 时的显存带宽，牺牲的是表达能力和训练稳定性：MQA 最激进，GQA 是质量与成本的折中。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t0q2" class="iv-label">交互演示</h2>
+<section class="qviz qviz-custom" id="qviz-t0q2" data-kind="custom" data-q="t0q2" aria-label="交互演示：什么是多查询注意力(MQA)和分组查询注意力(GQA)?它们分别牺牲了什么?">
+
+<h2 class="iv-qviz-head">交互演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,19 +62,22 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展开完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>差别只在 KV 头数</h3><p>MHA 每个 query 头配一组 KV，MQA 全局共享一组，GQA 折中成 G 组。缓存字节数正比于 KV 头数，所以从 MHA 到 GQA 的压缩比就是 H/H_kv；注意变的只是 KV 的宽度与读取量，query 头数和注意力的计算量基本不动。</p><h3>省的是带宽不是算力</h3><p>prefill 阶段 GPU 被矩阵乘填满，KV 大小对速度影响有限；decode 阶段每步要读权重和全部历史 KV，短上下文、batch=1 时权重读取占主导，GQA 的提速有限。长上下文或大 batch 时 KV 读取随 B·L 增长并成为带宽瓶颈，GQA 压缩 KV 才显著提高吞吐与可服务并发；它的主战场是长上下文容量与吞吐，不是单条低延迟。</p><h3>从 MHA 转 GQA 的路径</h3><p>直接把训好的 MHA 权重按头分组平均会掉点，常见做法是保留原模型、用 GQA 结构做少量 uptraining，让模型适应共享 KV。转换本身不贵，但必须做评测回归，尤其是长上下文与需要精确回忆的任务，那里对 KV 的表达能力最敏感；转换后还要重跑小语种与代码评测，掉点往往藏在这些切片上。</p><h3>和并行策略的耦合</h3><p>GQA 改变 KV 头数后，张量并行的切分维度要跟着改：按 KV 头切还是按 query 头切，决定 all-gather/reduce-scatter 的通信量；流水线并行下每层 KV 的归属也要与 stage 对齐。推理框架若仍按 MHA 预分配 KV，换 GQA 后要同步改 block table 与 kernel，否则显存账算不对、速度也不会提升。</p><h3>失败模式</h3><p>最常见的 bug 是把 repeat_kv 的维度顺序弄错：该在头维扩展却扩到了序列维，训练 loss 看起来正常，效果却明显变差。另一个问题是用 GQA 压了缓存但没同步改 kernel，decode 仍按 MHA 读 KV，速度和显存都没有改善。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展开要点清单<span class="iv-sum-meta">4 条要点</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">详细解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>差别只在 KV 头数</h3><p>MHA 每个 query 头配一组 KV，MQA 全局共享一组，GQA 折中成 G 组。缓存字节数正比于 KV 头数，所以从 MHA 到 GQA 的压缩比就是 H/H_kv；注意变的只是 KV 的宽度与读取量，query 头数和注意力的计算量基本不动。</p><h3>省的是带宽不是算力</h3><p>prefill 阶段 GPU 被矩阵乘填满，KV 大小对速度影响有限；decode 阶段每步要读权重和全部历史 KV，短上下文、batch=1 时权重读取占主导，GQA 的提速有限。长上下文或大 batch 时 KV 读取随 B·L 增长并成为带宽瓶颈，GQA 压缩 KV 才显著提高吞吐与可服务并发；它的主战场是长上下文容量与吞吐，不是单条低延迟。</p><h3>从 MHA 转 GQA 的路径</h3><p>直接把训好的 MHA 权重按头分组平均会掉点，常见做法是保留原模型、用 GQA 结构做少量 uptraining，让模型适应共享 KV。转换本身不贵，但必须做评测回归，尤其是长上下文与需要精确回忆的任务，那里对 KV 的表达能力最敏感；转换后还要重跑小语种与代码评测，掉点往往藏在这些切片上。</p><h3>和并行策略的耦合</h3><p>GQA 改变 KV 头数后，张量并行的切分维度要跟着改：按 KV 头切还是按 query 头切，决定 all-gather/reduce-scatter 的通信量；流水线并行下每层 KV 的归属也要与 stage 对齐。推理框架若仍按 MHA 预分配 KV，换 GQA 后要同步改 block table 与 kernel，否则显存账算不对、速度也不会提升。</p><h3>失败模式</h3><p>最常见的 bug 是把 repeat_kv 的维度顺序弄错：该在头维扩展却扩到了序列维，训练 loss 看起来正常，效果却明显变差。另一个问题是用 GQA 压了缓存但没同步改 kernel，decode 仍按 MHA 读 KV，速度和显存都没有改善。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>MHA：H 个 query 头对应 H 组 KV，KV 缓存最大；MQA：1 组 KV，缓存降到 1/H，但质量下降、训练易不稳。</li><li>GQA：H/G 组 KV（Llama 3 70B 用 8 组、64 个 query 头），缓存降到 G/H，质量接近 MHA，是当前主流。</li><li>收益主要来自 decode：decode 是显存带宽受限，KV 越小每步读得越少，batch 才能开大。</li><li>实现上就是把 K、V 投影成 H_kv 组，前向时 repeat_kv 到 H 组；不能简单在 head 维求平均。</li></ul></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>MQA 为什么训练容易不稳？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">所有头共享一组 KV，梯度都压到同一组投影上，容量与方差都更紧张；常见缓解是加 QK-Norm、调小学习率或延长 warmup。</p></div></details></li><li><p class="iv-follow-q"><strong>GQA 的 G 越大越好吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。G 越大质量越接近 MHA，但缓存和带宽也线性上升；G 要按目标并发与上下文长度反推，在质量、显存和 decode 速度之间取平衡。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 GQA 对 prefill 的收益小？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">prefill 是大矩阵乘、算力受限，KV 读写被计算掩盖；只有 decode 这种每步搬一遍权重的阶段，KV 字节数才直接决定速度。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展开全部追问</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>MQA 为什么训练容易不稳？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">所有头共享一组 KV，梯度都压到同一组投影上，容量与方差都更紧张；常见缓解是加 QK-Norm、调小学习率或延长 warmup。</p></div></details></li><li><p class="iv-follow-q"><strong>GQA 的 G 越大越好吗？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">不是。G 越大质量越接近 MHA，但缓存和带宽也线性上升；G 要按目标并发与上下文长度反推，在质量、显存和 decode 速度之间取平衡。</p></div></details></li><li><p class="iv-follow-q"><strong>为什么 GQA 对 prefill 的收益小？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">prefill 是大矩阵乘、算力受限，KV 读写被计算掩盖；只有 decode 这种每步搬一遍权重的阶段，KV 字节数才直接决定速度。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常见错误说法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展开 2 条常见误区</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">GQA 是把多个 query 头的输出求平均来省计算，因此 KV 缓存大小不变。</p></li><li><p class="iv-wrong-a">MQA/GQA 省的是注意力的 FLOPs，对显存和 decode 带宽没有影响。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常见错误说法<span class="iv-label-count">2 条</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常见错误说法清单<span class="iv-sum-meta">2 条误区</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">GQA 是把多个 query 头的输出求平均来省计算，因此 KV 缓存大小不变。</p></li><li><p class="iv-wrong-a">MQA/GQA 省的是注意力的 FLOPs，对显存和 decode 带宽没有影响。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">参考与延伸</h2>
+<h2 id="refs-h" class="iv-label">公司与原文</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/meta.html">Meta</a><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/meituan.html">美团</a><a class="iv-tag" href="../companies/didi.html">滴滴</a></p></div>
 <div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/grouped-query-attention" target="_blank" rel="noopener">分组查询注意力(Grouped Query Attention)</a><span class="iv-src">Outcome School</span></li></ul>
@@ -85,12 +85,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t0.html">LLM 内部机制与架构</a> 主题页刷同类题；动手推导时配合 <a href="../labs/kv.html">KV 缓存计算器</a>；全部实验见 <a href="../labs.html">交互实验</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q0.html"><span class="iv-rel-txt">解释缩放点积注意力…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q1.html"><span class="iv-rel-txt">什么是 KV 缓存？在大规模场景下它对显存有什么影响？请推导公式。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q3.html"><span class="iv-rel-txt">什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q4.html"><span class="iv-rel-txt">解释 FlashAttention。它并没有减少 FLOPs，为什么…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q5.html"><span class="iv-rel-txt">字节对编码(Byte Pair Encoding)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q0.html"><span class="iv-rel-txt">解释缩放点积注意力…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q4.html"><span class="iv-rel-txt">解释 FlashAttention。它并没有减少 FLOPs，为什么…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q5.html"><span class="iv-rel-txt">字节对编码(Byte Pair Encoding)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q6.html"><span class="iv-rel-txt">Transformer 中的位置编码是什么？它是如何演进的…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
-<a href="../q/t0q1.html" rel="prev"><span>← 上一题</span>什么是 KV 缓存？在大规模场景下它对显存有什么影响？请推导公式。</a>
-<a class="iv-pager-up" href="../topics/t0.html"><span>↑ 返回主题</span>LLM 内部机制与架构</a>
-<a href="../q/t0q3.html" rel="next"><span>下一题 →</span>什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？</a>
+<a href="../q/t0q1.html" rel="prev"><span>← 上一题</span>什么是 KV 缓存？在大规模场景下它对显存有什么影响？请推导公式。</a><a class="iv-pager-up" href="../topics/t0.html"><span>↑ 返回主题</span>LLM 内部机制与架构</a><a href="../q/t0q3.html" rel="next"><span>下一题 →</span>什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本页导览与学习工具">
 <div class="iv-rail-card">
@@ -103,14 +102,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
   </div>
   <nav class="iv-rail-toc" aria-label="本页目录">
     <p class="iv-rail-title">本页目录</p>
-    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t0q2">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">追问（3）</a></li><li><a href="#pitfalls">常见误区（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t0q2">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展开全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展开全部答案（快捷键 Alt+E ）">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自测（快捷键 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t0q1.html" rel="prev" title="什么是 KV 缓存?在大规模场景下它对显存有什么影响?请推导公式。">← 上一题</a><a href="../q/t0q3.html" rel="next" title="什么是多头潜在注意力(MLA)?DeepSeek 为什么要引入它?">下一题 →</a></div>
+  <div class="iv-rail-pager"><a href="../q/t0q1.html" rel="prev" title="上一题（快捷键 Alt+[ ）">← 上一题</a><a href="../q/t0q3.html" rel="next" title="下一题（快捷键 Alt+] ）">下一题 →</a></div>
 </div>
 </aside>
 </div>
@@ -127,7 +126,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

@@ -8,9 +8,9 @@
 <meta name="description" content="為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？", "acceptedAnswer": {"@type": "Answer", "text": "記憶分三層：工作記憶（當前上下文視窗）、情節記憶（歷史會話摘要與事件）、語義記憶（抽取的事實/偏好，存向量庫或 KV）。存“對未來決策有用且穩定”的內容，寫入時去重與置信度打分，檢索時按相關性 + 時間衰減召回，並允許使用者檢視/刪除。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t3.html">Agent 與工具呼叫</a></li>
 <li aria-current="page">第 7 / 12 題</li></ol></nav>
 <h1 class="q-title">為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t3.html">Agent 與工具呼叫</a>
-  <span class="iv-min">出現於 3 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">1 條原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t3.html">Agent 與工具呼叫</a><span class="iv-min">出現於 3 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 條原文答案</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>記憶分三層：工作記憶（當前上下文視窗）、情節記憶（歷史會話摘要與事件）、語義記憶（抽取的事實/偏好，存向量庫或 KV）。存“對未來決策有用且穩定”的內容，寫入時去重與置信度打分，檢索時按相關性 + 時間衰減召回，並允許使用者檢視/刪除。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t3q6">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t3q5.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t3q7.html" rel="next" aria-label="下一題">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t3q6" aria-label="互動演示：為長時間執行的 agent 設計記憶:存什麼、存在哪裡、如何檢索?">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>記憶分三層：工作記憶（當前上下文視窗）、情節記憶（歷史會話摘要與事件）、語義記憶（抽取的事實/偏好，存向量庫或 KV）。存“對未來決策有用且穩定”的內容，寫入時去重與置信度打分，檢索時按相關性 + 時間衰減召回，並允許使用者檢視/刪除。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t3q6" class="iv-label">互動演示</h2>
+<section class="qviz qviz-custom" id="qviz-t3q6" data-kind="custom" data-q="t3q6" aria-label="互動演示：為長時間執行的 agent 設計記憶:存什麼、存在哪裡、如何檢索?">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,19 +62,22 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>三層各管什麼</h3><p>工作記憶就是當前上下文視窗，容量有限、隨會話消失；情節記憶是歷史會話的摘要與關鍵事件，用來回答上次我們改了什麼；語義記憶是從互動中抽出的事實與偏好，通常存成鍵值或向量。三層的寫入頻率和生命週期完全不同，混成一個庫會讓短期噪聲汙染長期事實，而且刪除時無法只刪其中一層。</p><h3>寫什麼</h3><p>只寫對未來決策有用且相對穩定的內容：使用者偏好、已確認的約束、任務結論。按事件觸發寫入比每輪都寫乾淨得多，比如任務完成、使用者糾正、明確要求記住。寫入前要去重並與已有記憶比對，衝突時帶時間戳和來源，否則同一件事會存出幾個互相矛盾的版本，後續召回時無法判斷該信哪一條。</p><h3>怎麼取</h3><p>召回要綜合相關性、重要性和時間衰減：舊的偏好可能仍然有效，但舊的任務狀態通常已經過期。注入要有預算上限，只取少量高置信條目，而不是把所有命中都塞進上下文。檢索分數接近時寧可不注入，也不要注入互相矛盾的記憶，因為模型沒有依據判斷該信哪一條，行為會變得不可復現。</p><h3>衝突與遺忘</h3><p>同一事實出現新版本時按時間和來源覆蓋舊值，並保留歷史版本以便回滾。要有 TTL 和顯式遺忘機制，否則錯誤記憶會永久影響行為，而且越用越像真的。使用者必須能檢視、糾正和刪除自己的記憶，這是合規要求也是品質要求，缺了它記憶就是個黑箱，使用者也就不會信任它記住的東西。</p><h3>常見故障</h3><p>最危險的是記憶汙染：一次錯誤的摘要被寫入後，後續每輪都基於錯誤前提，而且看起來很有依據。其次是隱私洩露，跨使用者共享記憶庫、或把敏感欄位寫進可召回條目。還有上下文擠佔，記憶條目太多反而擠掉當前任務資訊，讓回答變泛，使用者會感覺助手在敷衍，然後就不再使用它。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>三層各管什麼</h3><p>工作記憶就是當前上下文視窗，容量有限、隨會話消失；情節記憶是歷史會話的摘要與關鍵事件，用來回答上次我們改了什麼；語義記憶是從互動中抽出的事實與偏好，通常存成鍵值或向量。三層的寫入頻率和生命週期完全不同，混成一個庫會讓短期噪聲汙染長期事實，而且刪除時無法只刪其中一層。</p><h3>寫什麼</h3><p>只寫對未來決策有用且相對穩定的內容：使用者偏好、已確認的約束、任務結論。按事件觸發寫入比每輪都寫乾淨得多，比如任務完成、使用者糾正、明確要求記住。寫入前要去重並與已有記憶比對，衝突時帶時間戳和來源，否則同一件事會存出幾個互相矛盾的版本，後續召回時無法判斷該信哪一條。</p><h3>怎麼取</h3><p>召回要綜合相關性、重要性和時間衰減：舊的偏好可能仍然有效，但舊的任務狀態通常已經過期。注入要有預算上限，只取少量高置信條目，而不是把所有命中都塞進上下文。檢索分數接近時寧可不注入，也不要注入互相矛盾的記憶，因為模型沒有依據判斷該信哪一條，行為會變得不可復現。</p><h3>衝突與遺忘</h3><p>同一事實出現新版本時按時間和來源覆蓋舊值，並保留歷史版本以便回滾。要有 TTL 和顯式遺忘機制，否則錯誤記憶會永久影響行為，而且越用越像真的。使用者必須能檢視、糾正和刪除自己的記憶，這是合規要求也是品質要求，缺了它記憶就是個黑箱，使用者也就不會信任它記住的東西。</p><h3>常見故障</h3><p>最危險的是記憶汙染：一次錯誤的摘要被寫入後，後續每輪都基於錯誤前提，而且看起來很有依據。其次是隱私洩露，跨使用者共享記憶庫、或把敏感欄位寫進可召回條目。還有上下文擠佔，記憶條目太多反而擠掉當前任務資訊，讓回答變泛，使用者會感覺助手在敷衍，然後就不再使用它。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>不要存原始全文：存摘要 + 指標（會話 id、訊息 id），需要時再回讀。</li><li>寫入策略：事件觸發（任務完成、使用者糾正）比每輪都寫更乾淨。</li><li>衝突處理：新事實覆蓋舊事實要帶時間戳與來源，否則記憶會自相矛盾。</li><li>隱私：記憶必須可審計、可刪除，跨使用者絕不共享。</li></ul></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>記憶和 RAG 有什麼不同？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">RAG 讀外部語料，是隻讀的知識源；記憶讀系統自己積累的使用者與任務狀態，有寫入路徑、衝突合併和刪除問題，治理成本比 RAG 高得多。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼不要每輪都寫記憶？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">噪聲和重複太多，成本高，錯誤也會被固化。按事件和顯著性觸發寫入，品質比數量重要，少而準的記憶才敢注入，否則模型會被自己的舊筆記帶偏。</p></div></details></li><li><p class="iv-follow-q"><strong>記憶衝突怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">新事實帶時間與來源覆蓋舊值並保留版本；無法判斷時降權而不是刪除，避免誤刪正確資訊，也讓衝突可回溯，不會悄悄丟掉使用者早期提過的約束。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>記憶和 RAG 有什麼不同？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">RAG 讀外部語料，是隻讀的知識源；記憶讀系統自己積累的使用者與任務狀態，有寫入路徑、衝突合併和刪除問題，治理成本比 RAG 高得多。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼不要每輪都寫記憶？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">噪聲和重複太多，成本高，錯誤也會被固化。按事件和顯著性觸發寫入，品質比數量重要，少而準的記憶才敢注入，否則模型會被自己的舊筆記帶偏。</p></div></details></li><li><p class="iv-follow-q"><strong>記憶衝突怎麼處理？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">新事實帶時間與來源覆蓋舊值並保留版本；無法判斷時降權而不是刪除，避免誤刪正確資訊，也讓衝突可回溯，不會悄悄丟掉使用者早期提過的約束。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把所有對話原文存進向量庫，就等於給 agent 做了長期記憶，不需要再做摘要和抽取。</p></li><li><p class="iv-wrong-a">記憶條目越多越好，反正檢索時會自動挑出最相關的那幾條，不會互相干擾或擠佔上下文。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把所有對話原文存進向量庫，就等於給 agent 做了長期記憶，不需要再做摘要和抽取。</p></li><li><p class="iv-wrong-a">記憶條目越多越好，反正檢索時會自動挑出最相關的那幾條，不會互相干擾或擠佔上下文。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<h2 id="refs-h" class="iv-label">公司與原文</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/anthropic.html">Anthropic</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></p></div>
 <div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/ai-agent-memory" target="_blank" rel="noopener">AI Agent 記憶</a><span class="iv-src">Outcome School</span></li></ul>
@@ -85,12 +85,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t3.html">Agent 與工具呼叫</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t3q3.html"><span class="iv-rel-txt">什麼是 MCP(Model Context Protocol)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q4.html"><span class="iv-rel-txt">工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 sc…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q5.html"><span class="iv-rel-txt">多 agent 編排是如何工作的？它在什麼時候會崩潰？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q7.html"><span class="iv-rel-txt">agent 如何決定是呼叫工具還是用自己的知識回答？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q8.html"><span class="iv-rel-txt">什麼能讓 agent 迴圈正確終止？如何限制成本和步數？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q9.html"><span class="iv-rel-txt">在生產系統中，如何讓 agent 的動作可逆，或至少可審計？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t3q4.html"><span class="iv-rel-txt">工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 sc…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q8.html"><span class="iv-rel-txt">什麼能讓 agent 迴圈正確終止？如何限制成本和步數？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q3.html"><span class="iv-rel-txt">什麼是 MCP(Model Context Protocol)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q9.html"><span class="iv-rel-txt">在生產系統中，如何讓 agent 的動作可逆，或至少可審計？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
-<a href="../q/t3q5.html" rel="prev"><span>← 上一題</span>多 agent 編排是如何工作的？它在什麼時候會崩潰？</a>
-<a class="iv-pager-up" href="../topics/t3.html"><span>↑ 返回主題</span>Agent 與工具呼叫</a>
-<a href="../q/t3q7.html" rel="next"><span>下一題 →</span>agent 如何決定是呼叫工具還是用自己的知識回答？</a>
+<a href="../q/t3q5.html" rel="prev"><span>← 上一題</span>多 agent 編排是如何工作的？它在什麼時候會崩潰？</a><a class="iv-pager-up" href="../topics/t3.html"><span>↑ 返回主題</span>Agent 與工具呼叫</a><a href="../q/t3q7.html" rel="next"><span>下一題 →</span>agent 如何決定是呼叫工具還是用自己的知識回答？</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
 <div class="iv-rail-card">
@@ -103,14 +102,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
   </div>
   <nav class="iv-rail-toc" aria-label="本頁目錄">
     <p class="iv-rail-title">本頁目錄</p>
-    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t3q6">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t3q6">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t3q5.html" rel="prev" title="多 agent 編排是如何工作的?它在什麼時候會崩潰?">← 上一題</a><a href="../q/t3q7.html" rel="next" title="agent 如何決定是呼叫工具還是用自己的知識回答?">下一題 →</a></div>
+  <div class="iv-rail-pager"><a href="../q/t3q5.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t3q7.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
 </div>
 </aside>
 </div>
@@ -127,7 +126,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

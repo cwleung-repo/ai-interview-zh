@@ -88,7 +88,6 @@ window.QCUSTOM["t5q5"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -144,7 +143,7 @@ window.QCUSTOM["t5q5"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (f.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (f.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, f.shortM, {
@@ -174,7 +173,7 @@ window.QCUSTOM["t5q5"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (f.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (f.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, f.shortM, {
@@ -214,7 +213,7 @@ window.QCUSTOM["t5q5"] = function (k) {
         var col = isMissBug ? BROWN : (isHit ? BROWN : BP);
         S("rect", {
           x: c1x + 12, y: dy, width: c1w - 24, height: 42, rx: 4,
-          fill: isHit ? "rgba(138,90,43,0.12)" : (isMissBug ? "rgba(138,90,43,0.06)" : "rgba(29,78,216,0.08)"),
+          fill: isHit ? "var(--svg-tint-brown-hi)" : (isMissBug ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)"),
           stroke: col, "stroke-width": (isHit || isMissBug) ? 1.4 : 1,
           "stroke-dasharray": isMissBug ? "4 3" : "none"
         });
@@ -228,13 +227,13 @@ window.QCUSTOM["t5q5"] = function (k) {
       T(c2x + 12, topY + 23, "背題強訊號：原題 vs 換數字對比", 12, { fill: INK, "font-weight": "700" });
       T(c2x + 12, topY + 41, "狀態：" + cur.shortD, 11.5, { fill: MUTE });
 
-      S("rect", { x: c2x + 12, y: topY + 56, width: c2w - 24, height: 58, rx: 4, fill: "rgba(100,116,139,0.07)", stroke: RULE });
+      S("rect", { x: c2x + 12, y: topY + 56, width: c2w - 24, height: 58, rx: 4, fill: "var(--svg-tint-neutral)", stroke: RULE });
       T(c2x + 22, topY + 77, "原始基準題表現", 11.5, { fill: MUTE });
       T(c2x + 22, topY + 100, cur.origAcc, 12, { fill: INK, "font-weight": "700" });
 
       S("rect", {
         x: c2x + 12, y: topY + 126, width: c2w - 24, height: 64, rx: 4,
-        fill: cur.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.10)",
+        fill: cur.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.3
       });
       T(c2x + 22, topY + 148, "換數字/改情境後表現", 11.5, { fill: MUTE });
@@ -244,7 +243,7 @@ window.QCUSTOM["t5q5"] = function (k) {
       var rY = 342;
       S("rect", {
         x: 16, y: rY, width: W - 32, height: 88, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(28, rY + 23, "判定：" + cur.verdict, 12.5, { fill: mainCol, "font-weight": "700" });
@@ -260,7 +259,7 @@ window.QCUSTOM["t5q5"] = function (k) {
         var col = (d.res.hit || isMissBug) ? BROWN : BP;
         S("rect", {
           x: 26, y: dy, width: W - 52, height: 30, rx: 4,
-          fill: d.res.hit ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.07)",
+          fill: d.res.hit ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)",
           stroke: col, "stroke-width": 1.1, "stroke-dasharray": isMissBug ? "4 3" : "none"
         });
         T(34, dy + 19, d.name, 11.5, { fill: INK, "font-weight": "600" });
@@ -276,7 +275,7 @@ window.QCUSTOM["t5q5"] = function (k) {
       var rYm = 398;
       S("rect", {
         x: 16, y: rYm, width: W - 32, height: 108, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(26, rYm + 22, "結論：" + cur.verdict.slice(0, 20), 11.5, { fill: mainCol, "font-weight": "700" });

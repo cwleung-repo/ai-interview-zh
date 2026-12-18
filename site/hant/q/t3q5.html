@@ -8,9 +8,9 @@
 <meta name="description" content="多 agent 編排是如何工作的？它在什麼時候會崩潰？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "多 agent 編排是如何工作的？它在什麼時候會崩潰？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "Agent 與工具呼叫", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "多 agent 編排是如何工作的？它在什麼時候會崩潰？", "acceptedAnswer": {"@type": "Answer", "text": "多 agent 通常是一個 orchestrator 拆任務、若干 worker 並行/序列執行、再彙總。它在任務可清晰分解、子任務相互獨立、且單 agent 上下文裝不下時有效；在需要緊密共享狀態、強一致性、或子任務高度耦合時會崩——通訊開銷和錯誤傳播會吃掉收益。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t3.html">Agent 與工具呼叫</a></li>
 <li aria-current="page">第 6 / 12 題</li></ol></nav>
 <h1 class="q-title">多 agent 編排是如何工作的？它在什麼時候會崩潰？</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t3.html">Agent 與工具呼叫</a>
-  <span class="iv-min">出現於 5 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">2 條原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t3.html">Agent 與工具呼叫</a><span class="iv-min">出現於 5 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">2 條原文答案</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>多 agent 通常是一個 orchestrator 拆任務、若干 worker 並行/序列執行、再彙總。它在任務可清晰分解、子任務相互獨立、且單 agent 上下文裝不下時有效；在需要緊密共享狀態、強一致性、或子任務高度耦合時會崩——通訊開銷和錯誤傳播會吃掉收益。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t3q5">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t3q4.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t3q6.html" rel="next" aria-label="下一題">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t3q5" aria-label="互動演示：多 agent 編排是如何工作的?它在什麼時候會崩潰?">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>多 agent 通常是一個 orchestrator 拆任務、若干 worker 並行/序列執行、再彙總。它在任務可清晰分解、子任務相互獨立、且單 agent 上下文裝不下時有效；在需要緊密共享狀態、強一致性、或子任務高度耦合時會崩——通訊開銷和錯誤傳播會吃掉收益。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t3q5" class="iv-label">互動演示</h2>
+<section class="qviz qviz-custom" id="qviz-t3q5" data-kind="custom" data-q="t3q5" aria-label="互動演示：多 agent 編排是如何工作的?它在什麼時候會崩潰?">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,19 +62,22 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>成立的條件</h3><p>多 agent 有效的前提是任務能分解成契約清晰的子任務：每個子任務有明確的輸入輸出 schema，彼此不依賴隱式狀態。這樣上下文可以隔離，一個 agent 的長文件不會汙染另一個。任務高度耦合時拆分會反覆搬運狀態，通訊成本蓋過並行收益，最終比單 agent 更慢也更難調。</p><h3>幾種拓撲</h3><p>中心排程由一個 orchestrator 拆任務、分派、彙總，控制清晰但它是單點；handoff 把控制權整體交給下一個 agent，鏈路更難觀測；流水線適合階段明確的流程；多視角辯論適合需要交叉驗證的判斷。拓撲選擇取決於耦合度與可觀測性需求，而不是哪個聽起來更先進。</p><h3>為什麼會崩</h3><p>通訊開銷隨 agent 數上升，每個 agent 都要重讀一遍共享上下文；狀態不同步會導致重複勞動或互相等待；早期錯誤會被下游當成事實層層放大。成本近似線性增長，而 Anthropic 實測品質比單 agent 高約 90.2%，token 約為聊天互動的 15 倍（單 agent 約 4 倍）；收益取決於可分解性與並行度，協調成本是常見失敗原因之一，不是第二個 agent 後收益消失。</p><h3>工程約束</h3><p>要有顯式的任務契約、共享的外部狀態（黑板或檔案）、明確的終止條件和每個 agent 的預算與超時。彙總階段不能只拼文字，要按契約校驗每個子任務的產出是否齊全。沒有終止條件時，agent 會互相等待到超時，表現為任務卡住而不是報錯，排查成本很高。</p><h3>先試單 agent</h3><p>多 agent 是架構選擇，不是預設答案。多數任務用單 agent 加更多工具、或加一個子任務分解步驟就能做，鏈路短、除錯容易、成本低。只有在上下文確實裝不下、或子任務可真正並行時才值得拆。拆之前先用單 agent 跑出基線，否則無法判斷多出來的複雜度換到了什麼。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>成立的條件</h3><p>多 agent 有效的前提是任務能分解成契約清晰的子任務：每個子任務有明確的輸入輸出 schema，彼此不依賴隱式狀態。這樣上下文可以隔離，一個 agent 的長文件不會汙染另一個。任務高度耦合時拆分會反覆搬運狀態，通訊成本蓋過並行收益，最終比單 agent 更慢也更難調。</p><h3>幾種拓撲</h3><p>中心排程由一個 orchestrator 拆任務、分派、彙總，控制清晰但它是單點；handoff 把控制權整體交給下一個 agent，鏈路更難觀測；流水線適合階段明確的流程；多視角辯論適合需要交叉驗證的判斷。拓撲選擇取決於耦合度與可觀測性需求，而不是哪個聽起來更先進。</p><h3>為什麼會崩</h3><p>通訊開銷隨 agent 數上升，每個 agent 都要重讀一遍共享上下文；狀態不同步會導致重複勞動或互相等待；早期錯誤會被下游當成事實層層放大。成本近似線性增長，而 Anthropic 實測品質比單 agent 高約 90.2%，token 約為聊天互動的 15 倍（單 agent 約 4 倍）；收益取決於可分解性與並行度，協調成本是常見失敗原因之一，不是第二個 agent 後收益消失。</p><h3>工程約束</h3><p>要有顯式的任務契約、共享的外部狀態（黑板或檔案）、明確的終止條件和每個 agent 的預算與超時。彙總階段不能只拼文字，要按契約校驗每個子任務的產出是否齊全。沒有終止條件時，agent 會互相等待到超時，表現為任務卡住而不是報錯，排查成本很高。</p><h3>先試單 agent</h3><p>多 agent 是架構選擇，不是預設答案。多數任務用單 agent 加更多工具、或加一個子任務分解步驟就能做，鏈路短、除錯容易、成本低。只有在上下文確實裝不下、或子任務可真正並行時才值得拆。拆之前先用單 agent 跑出基線，否則無法判斷多出來的複雜度換到了什麼。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>常見拓撲：supervisor（中心排程）、handoff（轉交）、debate（多視角）、pipeline（流水線）。</li><li>崩潰點：上下文不同步、重複勞動、互相等待、錯誤被層層放大、成本隨 agent 數線性上升。</li><li>判斷標準：子任務能否用明確契約（輸入/輸出 schema）隔離；不能就別拆。</li><li>工程：共享黑板/檔案系統、明確的終止條件、每個 agent 的預算與超時。</li></ul></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>supervisor 和 handoff 差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">supervisor 保留中心控制並負責彙總，鏈路可觀測；handoff 把控制權整體移交，原 agent 退出，出錯後很難回溯是誰做的決定。</p></div></details></li><li><p class="iv-follow-q"><strong>多 agent 的成本怎麼估？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">近似 agent 數乘單 agent 輪數乘上下文長度，彙總輪還要重讀全部結果。上下文重複是最主要的浪費，也是延遲的主要來源。</p></div></details></li><li><p class="iv-follow-q"><strong>什麼時候單 agent 更合適？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">任務耦合、需要共享隱式狀態、或延遲敏感時。拆分只會增加上下文搬運和同步成本，收益卻要等子任務真正獨立之後才出現，先跑單 agent 基線再判斷。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>supervisor 和 handoff 差在哪？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">supervisor 保留中心控制並負責彙總，鏈路可觀測；handoff 把控制權整體移交，原 agent 退出，出錯後很難回溯是誰做的決定。</p></div></details></li><li><p class="iv-follow-q"><strong>多 agent 的成本怎麼估？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">近似 agent 數乘單 agent 輪數乘上下文長度，彙總輪還要重讀全部結果。上下文重複是最主要的浪費，也是延遲的主要來源。</p></div></details></li><li><p class="iv-follow-q"><strong>什麼時候單 agent 更合適？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">任務耦合、需要共享隱式狀態、或延遲敏感時。拆分只會增加上下文搬運和同步成本，收益卻要等子任務真正獨立之後才出現，先跑單 agent 基線再判斷。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">多 agent 一定比單 agent 強，因為可以並行執行、互相檢查，成本再高也值得。</p></li><li><p class="iv-wrong-a">把任務拆給越多 agent，每個 agent 的上下文越小，整體就越可靠，也更省錢、更好調。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">多 agent 一定比單 agent 強，因為可以並行執行、互相檢查，成本再高也值得。</p></li><li><p class="iv-wrong-a">把任務拆給越多 agent，每個 agent 的上下文越小，整體就越可靠，也更省錢、更好調。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<h2 id="refs-h" class="iv-label">公司與原文</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/cognition.html">Cognition</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/jd.html">京東</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></p></div>
 <div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/multi-agent-systems" target="_blank" rel="noopener">多 Agent 系統</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/ai-orchestration" target="_blank" rel="noopener">AI 編排</a><span class="iv-src">Outcome School</span></li></ul>
@@ -85,12 +85,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t3.html">Agent 與工具呼叫</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t3q2.html"><span class="iv-rel-txt">結構化輸出與函式呼叫(function calling)有什麼區別？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q3.html"><span class="iv-rel-txt">什麼是 MCP(Model Context Protocol)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q4.html"><span class="iv-rel-txt">工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 sc…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q6.html"><span class="iv-rel-txt">為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q7.html"><span class="iv-rel-txt">agent 如何決定是呼叫工具還是用自己的知識回答？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q8.html"><span class="iv-rel-txt">什麼能讓 agent 迴圈正確終止？如何限制成本和步數？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t3q3.html"><span class="iv-rel-txt">什麼是 MCP(Model Context Protocol)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q7.html"><span class="iv-rel-txt">agent 如何決定是呼叫工具還是用自己的知識回答？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q2.html"><span class="iv-rel-txt">結構化輸出與函式呼叫(function calling)有什麼區別？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t3q8.html"><span class="iv-rel-txt">什麼能讓 agent 迴圈正確終止？如何限制成本和步數？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
-<a href="../q/t3q4.html" rel="prev"><span>← 上一題</span>工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 sc…</a>
-<a class="iv-pager-up" href="../topics/t3.html"><span>↑ 返回主題</span>Agent 與工具呼叫</a>
-<a href="../q/t3q6.html" rel="next"><span>下一題 →</span>為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？</a>
+<a href="../q/t3q4.html" rel="prev"><span>← 上一題</span>工具多到什麼程度算太多？如何設計 LLM 真的能正確使用的工具 sc…</a><a class="iv-pager-up" href="../topics/t3.html"><span>↑ 返回主題</span>Agent 與工具呼叫</a><a href="../q/t3q6.html" rel="next"><span>下一題 →</span>為長時間執行的 agent 設計記憶：存什麼、存在哪裡、如何檢索？</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
 <div class="iv-rail-card">
@@ -103,14 +102,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
   </div>
   <nav class="iv-rail-toc" aria-label="本頁目錄">
     <p class="iv-rail-title">本頁目錄</p>
-    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t3q5">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t3q5">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t3q4.html" rel="prev" title="工具多到什麼程度算太多?如何設計 LLM 真的能正確使用的工具 schema?">← 上一題</a><a href="../q/t3q6.html" rel="next" title="為長時間執行的 agent 設計記憶:存什麼、存在哪裡、如何檢索?">下一題 →</a></div>
+  <div class="iv-rail-pager"><a href="../q/t3q4.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t3q6.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
 </div>
 </aside>
 </div>
@@ -127,7 +126,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

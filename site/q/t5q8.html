@@ -8,9 +8,9 @@
 <meta name="description" content="设计在线评估：你会记录什么、采样什么、对什么做 A/B？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "设计在线评估：你会记录什么、采样什么、对什么做 A/B？", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "评估与可观测性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "设计在线评估：你会记录什么、采样什么、对什么做 A/B？", "acceptedAnswer": {"@type": "Answer", "text": "在线评估记录：每次请求的输入、检索结果、输出、引用、延迟、token 成本、用户反馈（点赞/点踩/改写/追问）；按流量分层采样做人工或 LLM 评审；A/B 以会话为单位分流，主指标是任务成功率，护栏指标是延迟、成本、安全违规率。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t5.html">评估与可观测性</a></li>
 <li aria-current="page">第 9 / 10 题</li></ol></nav>
 <h1 class="q-title">设计在线评估：你会记录什么、采样什么、对什么做 A/B？</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t5.html">评估与可观测性</a>
-  <span class="iv-min">出现于 1 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">0 条原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展开全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">复制链接</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t5.html">评估与可观测性</a><span class="iv-min">出现于 1 家公司</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">先口述一遍，再展开深挖</span></summary><div class="iv-answer-body"><p>在线评估记录：每次请求的输入、检索结果、输出、引用、延迟、token 成本、用户反馈（点赞/点踩/改写/追问）；按流量分层采样做人工或 LLM 评审；A/B 以会话为单位分流，主指标是任务成功率，护栏指标是延迟、成本、安全违规率。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目录 ▾</summary><ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t5q8">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">出现公司与延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已复制" aria-label="复制本页链接" type="button">复制</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t5q7.html" rel="prev" aria-label="上一题">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t5q9.html" rel="next" aria-label="下一题">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t5q8" aria-label="交互演示：设计在线评估:你会记录什么、采样什么、对什么做 A/B?">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">参考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">点此收起可自测口述</span></summary><div class="iv-answer-body"><p>在线评估记录：每次请求的输入、检索结果、输出、引用、延迟、token 成本、用户反馈（点赞/点踩/改写/追问）；按流量分层采样做人工或 LLM 评审；A/B 以会话为单位分流，主指标是任务成功率，护栏指标是延迟、成本、安全违规率。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t5q8" class="iv-label">交互演示</h2>
+<section class="qviz qviz-custom" id="qviz-t5q8" data-kind="custom" data-q="t5q8" aria-label="交互演示：设计在线评估:你会记录什么、采样什么、对什么做 A/B?">
+
+<h2 class="iv-qviz-head">交互演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,31 +62,32 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展开完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>分流单位</h3><p>按用户或会话哈希分流，保证同一用户在实验期内固定在一版；按请求随机分流会让同一会话在两版之间跳变，指标被污染。分流还要避开内部账号与爬虫，否则样本里混进非目标流量。分桶比例要事先算好，否则小流量组永远跑不出显著性；同时记录分流日志，事后才能确认样本确实按哈希均匀落桶。</p><h3>主指标与护栏</h3><p>主指标要贴业务：任务成功率、解决率、转化或留存；护栏指标先定好延迟、成本、安全违规率与投诉率。为了效果牺牲护栏的实验，即使主指标涨也不该上。护栏要在实验前写死，事后补一条往往是找理由。主指标最好只有一个，多了等于没有取舍；同时给护栏设硬阈值，触线就停实验，而不是等评审会讨论。</p><h3>样本量与周期</h3><p>上线前先算功效：要检测多小的差异、指标方差多大、每天多少流量，决定跑几天。周期要覆盖周内波动，且不能在期间反复 peek 后提前停，否则假阳性率飙升。样本不够时宁可不发结论，也不要给一个没方向的数字。序贯检验可以提前停，但规则必须先写死；同时在实验登记表里写清假设与预期方向，避免事后编故事。</p><h3>日志与偏差</h3><p>在线日志记录输入、检索、输出、引用、延迟、成本与反馈，但反馈本身有偏：只有强烈不满的用户会点踩。要用抽样人工评审与隐式信号（改写、追问、复制）补足。反馈率极低时，任何比例变化都不该被当成信号。隐式信号也要防刷，重复点击不等于满意；同时把反馈与请求日志对齐时间戳，才能判断是哪个版本引发的。</p><h3>实验后的动作</h3><p>实验结束要把失败样本回流评估集，并把结论写进版本记录；长期要看留存与信任类指标，短期指标涨、长期流失是常见的反向结局。结论要能回答「为什么」，否则下一版还会重复同样的赌注。实验设计本身也要复盘，很多结论错在分流单位而不是模型；同时把实验期间的外部事件记下来，大促或故障会让指标整体偏移。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展开要点清单<span class="iv-sum-meta">4 条要点</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">详细解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>分流单位</h3><p>按用户或会话哈希分流，保证同一用户在实验期内固定在一版；按请求随机分流会让同一会话在两版之间跳变，指标被污染。分流还要避开内部账号与爬虫，否则样本里混进非目标流量。分桶比例要事先算好，否则小流量组永远跑不出显著性；同时记录分流日志，事后才能确认样本确实按哈希均匀落桶。</p><h3>主指标与护栏</h3><p>主指标要贴业务：任务成功率、解决率、转化或留存；护栏指标先定好延迟、成本、安全违规率与投诉率。为了效果牺牲护栏的实验，即使主指标涨也不该上。护栏要在实验前写死，事后补一条往往是找理由。主指标最好只有一个，多了等于没有取舍；同时给护栏设硬阈值，触线就停实验，而不是等评审会讨论。</p><h3>样本量与周期</h3><p>上线前先算功效：要检测多小的差异、指标方差多大、每天多少流量，决定跑几天。周期要覆盖周内波动，且不能在期间反复 peek 后提前停，否则假阳性率飙升。样本不够时宁可不发结论，也不要给一个没方向的数字。序贯检验可以提前停，但规则必须先写死；同时在实验登记表里写清假设与预期方向，避免事后编故事。</p><h3>日志与偏差</h3><p>在线日志记录输入、检索、输出、引用、延迟、成本与反馈，但反馈本身有偏：只有强烈不满的用户会点踩。要用抽样人工评审与隐式信号（改写、追问、复制）补足。反馈率极低时，任何比例变化都不该被当成信号。隐式信号也要防刷，重复点击不等于满意；同时把反馈与请求日志对齐时间戳，才能判断是哪个版本引发的。</p><h3>实验后的动作</h3><p>实验结束要把失败样本回流评估集，并把结论写进版本记录；长期要看留存与信任类指标，短期指标涨、长期流失是常见的反向结局。结论要能回答「为什么」，否则下一版还会重复同样的赌注。实验设计本身也要复盘，很多结论错在分流单位而不是模型；同时把实验期间的外部事件记下来，大促或故障会让指标整体偏移。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要点清单<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>分流要按用户/会话哈希，避免同一用户在两版之间跳变。</li><li>主指标要贴近业务（解决率、转化、留存），而不是 token 相似度。</li><li>护栏指标先定，避免为了效果牺牲延迟/安全。</li><li>实验周期要覆盖周内波动，样本量先算功效。</li></ul></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么不能按请求随机分流？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">同一用户会在两版间反复横跳，体验不一致，会话上下文也被截断；这时指标反映的是混合体验，无法归因到某一版。分流日志要能验证各组比例与用户数是否接近。</p></div></details></li><li><p class="iv-follow-q"><strong>中途看到显著能停吗？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">不能随意停。反复 peek 会大幅提高假阳性率；要么预先固定样本量，要么用序贯检验方法并提前声明停止规则。样本量不够时，显著性只是噪声的形状。</p></div></details></li><li><p class="iv-follow-q"><strong>隐式信号怎么用？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">改写、追问、复制、放弃等行为是弱信号，需要按会话聚合、与基线对比并做因果校正；单独使用容易把「问题难」误判成「回答差」。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展开全部追问</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么不能按请求随机分流？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">同一用户会在两版间反复横跳，体验不一致，会话上下文也被截断；这时指标反映的是混合体验，无法归因到某一版。分流日志要能验证各组比例与用户数是否接近。</p></div></details></li><li><p class="iv-follow-q"><strong>中途看到显著能停吗？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">不能随意停。反复 peek 会大幅提高假阳性率；要么预先固定样本量，要么用序贯检验方法并提前声明停止规则。样本量不够时，显著性只是噪声的形状。</p></div></details></li><li><p class="iv-follow-q"><strong>隐式信号怎么用？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">改写、追问、复制、放弃等行为是弱信号，需要按会话聚合、与基线对比并做因果校正；单独使用容易把「问题难」误判成「回答差」。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常见错误说法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展开 2 条常见误区</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 token 相似度或 BLEU 当成在线实验主指标，与用户是否解决问题无关。</p></li><li><p class="iv-wrong-a">看到指标显著就立刻停止实验并全量上线，这是假阳性最常见、代价也最大的来源。正确做法是先复现一次。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常见错误说法<span class="iv-label-count">2 条</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常见错误说法清单<span class="iv-sum-meta">2 条误区</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 token 相似度或 BLEU 当成在线实验主指标，与用户是否解决问题无关。</p></li><li><p class="iv-wrong-a">看到指标显著就立刻停止实验并全量上线，这是假阳性最常见、代价也最大的来源。正确做法是先复现一次。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">参考与延伸</h2>
+<h2 id="refs-h" class="iv-label">出现公司与延伸</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a></p></div>
-<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
-<p class="iv-empty">源仓库未附原文链接，可先用上方要点自查，再顺着主题页补齐相关知识点。</p></div>
+
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t5.html">评估与可观测性</a> 主题页刷同类题；想动手推导时，打开 <a href="../labs.html">交互实验</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t5q5.html"><span class="iv-rel-txt">什么是基准污染(benchmark contamination)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q6.html"><span class="iv-rel-txt">生产级 LLM 系统需要哪些可观测性：traces、spans…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q7.html"><span class="iv-rel-txt">在生产中如何管理 prompt 版本和回滚？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q9.html"><span class="iv-rel-txt">如何评估一个 agent(相对于单次模型回答)？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t5q6.html"><span class="iv-rel-txt">生产级 LLM 系统需要哪些可观测性：traces、spans…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q5.html"><span class="iv-rel-txt">什么是基准污染(benchmark contamination)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q4.html"><span class="iv-rel-txt">为什么基准分数提升了，用户却说系统变差了？请列举原因。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q3.html"><span class="iv-rel-txt">设计一个回归门禁，用来决定 prompt 或模型改动能否上线。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
-<a href="../q/t5q7.html" rel="prev"><span>← 上一题</span>在生产中如何管理 prompt 版本和回滚？</a>
-<a class="iv-pager-up" href="../topics/t5.html"><span>↑ 返回主题</span>评估与可观测性</a>
-<a href="../q/t5q9.html" rel="next"><span>下一题 →</span>如何评估一个 agent(相对于单次模型回答)？</a>
+<a href="../q/t5q7.html" rel="prev"><span>← 上一题</span>在生产中如何管理 prompt 版本和回滚？</a><a class="iv-pager-up" href="../topics/t5.html"><span>↑ 返回主题</span>评估与可观测性</a><a href="../q/t5q9.html" rel="next"><span>下一题 →</span>如何评估一个 agent(相对于单次模型回答)？</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本页导览与学习工具">
 <div class="iv-rail-card">
@@ -102,14 +100,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
   </div>
   <nav class="iv-rail-toc" aria-label="本页目录">
     <p class="iv-rail-title">本页目录</p>
-    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t5q8">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">追问（3）</a></li><li><a href="#pitfalls">常见误区（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t5q8">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">出现公司与延伸</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展开全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展开全部答案（快捷键 Alt+E ）">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自测（快捷键 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t5q7.html" rel="prev" title="在生产中如何管理 prompt 版本和回滚?">← 上一题</a><a href="../q/t5q9.html" rel="next" title="如何评估一个 agent(相对于单次模型回答)?">下一题 →</a></div>
+  <div class="iv-rail-pager"><a href="../q/t5q7.html" rel="prev" title="上一题（快捷键 Alt+[ ）">← 上一题</a><a href="../q/t5q9.html" rel="next" title="下一题（快捷键 Alt+] ）">下一题 →</a></div>
 </div>
 </aside>
 </div>
@@ -126,7 +124,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

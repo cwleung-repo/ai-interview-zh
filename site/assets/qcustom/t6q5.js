@@ -61,7 +61,6 @@ window.QCUSTOM["t6q5"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -196,7 +195,7 @@ window.QCUSTOM["t6q5"] = function (k) {
       var col = on ? (i === 2 ? BP : (i === 1 ? BROWN : RED)) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 2 ? "rgba(53,83,255,.08)" : (i === 1 ? "rgba(138,90,43,.09)" : "rgba(176,52,77,.08)")) : "none";
+      c.box.style.fill = on ? (i === 2 ? "var(--svg-tint-blue)" : (i === 1 ? "var(--svg-tint-brown)" : "var(--svg-tint-red)")) : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -220,7 +219,7 @@ window.QCUSTOM["t6q5"] = function (k) {
     var topY = mob ? 136 : 126;
     dg.appendChild(k.S("rect", {
       x: x0, y: topY, width: wTot, height: mob ? 42 : 36, rx: 4,
-      fill: "rgba(138,90,43,.08)", stroke: BROWN, "stroke-width": 1.3
+      fill: "var(--svg-tint-brown)", stroke: BROWN, "stroke-width": 1.3
     }));
     dt(x0 + wTot / 2, topY + (mob ? 25 : 22),
       mob ? "入口：恶意网页注入 → 假设 Agent 已被骗！" : "入口前提：恶意网页藏间接注入 → 假设 Agent 已被骗并试图外传敏感数据",
@@ -238,7 +237,7 @@ window.QCUSTOM["t6q5"] = function (k) {
       var eCol = ok ? BP : RED;
       dg.appendChild(k.S("rect", {
         x: x0, y: ey, width: wTot, height: eH, rx: 4,
-        fill: ok ? "rgba(53,83,255,.06)" : "rgba(176,52,77,.08)",
+        fill: ok ? "var(--svg-tint-blue)" : "var(--svg-tint-red)",
         stroke: eCol, "stroke-width": ok ? 1.2 : 1.5
       }));
       if (mob) {

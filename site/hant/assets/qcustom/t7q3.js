@@ -250,7 +250,7 @@ window.QCUSTOM["t7q3"] = function (k) {
       /* cancel mark at CUT (visible when layer IS cancelled) */
       var cm = k.S("g", {});
       cm.appendChild(k.S("circle", { cx: cutX, cy: lmid, r: mob ? 7 : 8, fill: BP }));
-      var ct = k.text(cutX, lmid + 4, "×", { "text-anchor": "middle", fill: "#fff", "font-weight": 700 });
+      var ct = k.text(cutX, lmid + 4, "×", { "text-anchor": "middle", fill: "var(--on-accent)", "font-weight": 700 });
       ct.style.setProperty("font-size", (mob ? 11 : 12) + "px", "important");
       ct.style.pointerEvents = "none";
       cm.appendChild(ct);
@@ -329,7 +329,7 @@ window.QCUSTOM["t7q3"] = function (k) {
       var activeCol = on ? (i === 2 ? BP : RED) : RULE;
       c.box.style.stroke = activeCol;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 2 ? "rgba(53,83,255,.08)" : "rgba(176,52,77,.07)") : "none";
+      c.box.style.fill = on ? (i === 2 ? "var(--svg-tint-blue)" : "var(--svg-tint-red)") : "none";
       c.t1.style.fill = on ? (i === 2 ? BP : RED) : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");

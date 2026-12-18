@@ -112,7 +112,6 @@ window.QCUSTOM["t6q9"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -165,7 +164,7 @@ window.QCUSTOM["t6q9"] = function (k) {
       var ws = [c0, c1, c2, c3, c4];
       var hdrs = ["攻击面（点击切换）", "自动化（可复现）", "人工红队（想不到）", "内部探测（看不见）", "发布硬门槛"];
 
-      S("rect", { x: mX, y: mY, width: W - 32, height: 28, rx: 4, fill: "rgba(100,116,139,0.1)" });
+      S("rect", { x: mX, y: mY, width: W - 32, height: 28, rx: 4, fill: "var(--svg-tint-neutral)" });
       hdrs.forEach(function (h, ci) {
         T(xs[ci] + (ci === 0 ? 10 : ws[ci] / 2), mY + 18, h, 11.5, {
           "text-anchor": ci === 0 ? "start" : "middle",
@@ -177,7 +176,7 @@ window.QCUSTOM["t6q9"] = function (k) {
         var ry = mY + 32 + idx * (rowH + 4);
         var on = idx === sel;
         var rStroke = on ? (s.veto ? BROWN : BP) : RULE;
-        var rFill = on ? (s.veto ? "rgba(138,90,43,0.09)" : "rgba(29,78,216,0.08)") : "var(--bg)";
+        var rFill = on ? (s.veto ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)") : "var(--bg)";
 
         var g = k.S("g", {
           role: "button", tabindex: "0", "data-surface": s.id,
@@ -201,7 +200,7 @@ window.QCUSTOM["t6q9"] = function (k) {
           var badgeX = xs[ci + 1] + 6, badgeW = ws[ci + 1] - 12;
           g.appendChild(k.S("rect", {
             x: badgeX, y: ry + 7, width: badgeW, height: 24, rx: 3,
-            fill: isPri ? (on ? "rgba(29,78,216,0.18)" : "rgba(29,78,216,0.10)") : "rgba(100,116,139,0.08)",
+            fill: isPri ? (on ? "var(--svg-tint-blue-hi)" : "var(--svg-tint-blue)") : "var(--svg-tint-neutral)",
             stroke: isPri ? BP : "none", "stroke-width": isPri ? 0.9 : 0
           }));
           var ct = k.text(badgeX + badgeW / 2, ry + 23, (isPri ? "★ " : "· ") + shortTxt, {
@@ -232,7 +231,7 @@ window.QCUSTOM["t6q9"] = function (k) {
       var rY = 356;
       S("rect", {
         x: 16, y: rY, width: W - 32, height: 86, rx: 5,
-        fill: cur.veto ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.veto ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(28, rY + 22, "当前面：" + cur.nameD + "（" + cur.actor + "）｜" + cur.gateText, 12, { fill: mainCol, "font-weight": "700" });
@@ -253,7 +252,7 @@ window.QCUSTOM["t6q9"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: cw, height: ch, rx: 4,
-          fill: on ? (s.veto ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (s.veto ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var n1 = k.text(bx + 10, by + 21, s.nameM, { fill: on ? stCol : INK, "font-weight": on ? "700" : "500" });
@@ -292,7 +291,7 @@ window.QCUSTOM["t6q9"] = function (k) {
         var isPri = cellLevel(m.val) === 2;
         S("rect", {
           x: 26, y: my, width: W - 52, height: 34, rx: 4,
-          fill: isPri ? "rgba(29,78,216,0.10)" : "rgba(100,116,139,0.08)",
+          fill: isPri ? "var(--svg-tint-blue)" : "var(--svg-tint-neutral)",
           stroke: isPri ? BP : RULE, "stroke-width": isPri ? 1.2 : 0.8
         });
         T(34, my + 21, m.label, 11.5, { fill: INK, "font-weight": "600" });
@@ -304,7 +303,7 @@ window.QCUSTOM["t6q9"] = function (k) {
       var rYm = 398;
       S("rect", {
         x: 16, y: rYm, width: W - 32, height: 108, rx: 5,
-        fill: cur.veto ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.veto ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(26, rYm + 22, cur.veto ? "硬门槛：一票否决（阻断发布）" : "硬门槛：按 ASR 与误拒率双控", 12, { fill: mainCol, "font-weight": "700" });

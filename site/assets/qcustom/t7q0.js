@@ -87,7 +87,6 @@ window.QCUSTOM["t7q0"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -144,7 +143,7 @@ window.QCUSTOM["t7q0"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -174,7 +173,7 @@ window.QCUSTOM["t7q0"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortD, {
@@ -213,7 +212,7 @@ window.QCUSTOM["t7q0"] = function (k) {
           var hit = p === 1;
           S("rect", {
             x: px, y: py, width: pw, height: ph, rx: 3,
-            fill: hit ? "rgba(29,78,216,0.14)" : "rgba(100,116,139,0.08)",
+            fill: hit ? "var(--svg-tint-blue-hi)" : "var(--svg-tint-neutral)",
             stroke: hit ? BP : RULE, "stroke-width": hit ? 1.8 : 1
           });
           T(px + pw / 2, py + ph / 2 + 4, hit ? "精看页" : "缩略图", 11.5, {
@@ -227,7 +226,7 @@ window.QCUSTOM["t7q0"] = function (k) {
             var tx = gx + c * cw, ty = gy + r * ch;
             S("rect", {
               x: tx + 2, y: ty + 2, width: cw - 4, height: ch - 4, rx: 3,
-              fill: cur.ocrOk ? "rgba(29,78,216,0.12)" : "rgba(138,90,43,0.10)",
+              fill: cur.ocrOk ? "var(--svg-tint-blue-hi)" : "var(--svg-tint-brown)",
               stroke: mainCol, "stroke-width": 1.2
             });
             T(tx + cw / 2, ty + ch / 2 + 4, "(" + (r + 1) + "," + (c + 1) + ")", 11.5, {
@@ -248,13 +247,13 @@ window.QCUSTOM["t7q0"] = function (k) {
       T(b2x + 12, y0 + 22, "② 模态投影器（瓶颈）", 12, { fill: INK, "font-weight": "700" });
       T(b2x + 12, y0 + 39, cur.proj, 11.5, { fill: mainCol, "font-weight": "600" });
 
-      S("rect", { x: b2x + 14, y: y0 + 62, width: b2w - 28, height: 52, rx: 4, fill: "rgba(100,116,139,0.08)", stroke: RULE });
+      S("rect", { x: b2x + 14, y: y0 + 62, width: b2w - 28, height: 52, rx: 4, fill: "var(--svg-tint-neutral)", stroke: RULE });
       T(b2x + b2w / 2, y0 + 83, "输入特征：" + rawPatches + " 块向量", 11.5, { "text-anchor": "middle", fill: INK });
       T(b2x + b2w / 2, y0 + 102, "→ 映射至 LLM 词嵌入空间", 11.5, { "text-anchor": "middle", fill: MUTE });
 
       S("rect", {
         x: b2x + 14, y: y0 + 132, width: b2w - 28, height: 56, rx: 4,
-        fill: cur.fixedQ > 0 ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.10)",
+        fill: cur.fixedQ > 0 ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(b2x + b2w / 2, y0 + 155, "输出：" + llmTokens + " 视觉 token", 12, {
@@ -278,7 +277,7 @@ window.QCUSTOM["t7q0"] = function (k) {
       var maxTok = 1536;
       var barX = b3x + 14, barW = b3w - 28;
       T(barX, y0 + 68, "视觉 token 占用（相对 6 块=1536）", 11.5, { fill: INK, "font-weight": "600" });
-      S("rect", { x: barX, y: y0 + 76, width: barW, height: 18, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      S("rect", { x: barX, y: y0 + 76, width: barW, height: 18, rx: 3, fill: "var(--svg-tint-neutral)" });
       S("rect", { x: barX, y: y0 + 76, width: Math.max(10, barW * (llmTokens / maxTok)), height: 18, rx: 3, fill: mainCol, opacity: "0.85" });
       T(barX + barW, y0 + 110, llmTokens + " / " + maxTok + " token（" + Math.round(llmTokens / maxTok * 100) + "%）", 11.5, {
         "text-anchor": "end", fill: mainCol, "font-weight": "700"
@@ -287,7 +286,7 @@ window.QCUSTOM["t7q0"] = function (k) {
       // OCR / Detail box
       S("rect", {
         x: barX, y: y0 + 128, width: barW, height: 68, rx: 4,
-        fill: cur.ocrOk ? "rgba(29,78,216,0.08)" : "rgba(138,90,43,0.10)",
+        fill: cur.ocrOk ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
         stroke: cur.ocrOk ? BP : BROWN, "stroke-width": 1.2
       });
       T(barX + 10, y0 + 150, "OCR / 小字 / 表格表现", 11.5, { fill: MUTE });
@@ -297,7 +296,7 @@ window.QCUSTOM["t7q0"] = function (k) {
       var rY = 342;
       S("rect", {
         x: 16, y: rY, width: W - 32, height: 84, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(28, rY + 23, "核心权衡：不要只换更大 ViT，分辨率切图与位置编码才决定 OCR 上限", 12.5, { fill: mainCol, "font-weight": "700" });
@@ -319,7 +318,7 @@ window.QCUSTOM["t7q0"] = function (k) {
           var mhit = mp === 1;
           S("rect", {
             x: mpx, y: mpy, width: mpw, height: mph, rx: 3,
-            fill: mhit ? "rgba(29,78,216,0.14)" : "rgba(100,116,139,0.08)",
+            fill: mhit ? "var(--svg-tint-blue-hi)" : "var(--svg-tint-neutral)",
             stroke: mhit ? BP : RULE, "stroke-width": mhit ? 1.6 : 1
           });
           T(mpx + mpw / 2, mpy + mph / 2 + 4, mhit ? "命中页高分编码" : "其余页缩略图", 11.5, {
@@ -332,7 +331,7 @@ window.QCUSTOM["t7q0"] = function (k) {
           for (var mc = 0; mc < cur.gridC; mc++) {
             S("rect", {
               x: mgx + mc * mcw + 2, y: mgy + mr * mch + 2, width: mcw - 4, height: mch - 4, rx: 3,
-              fill: cur.ocrOk ? "rgba(29,78,216,0.12)" : "rgba(138,90,43,0.10)",
+              fill: cur.ocrOk ? "var(--svg-tint-blue-hi)" : "var(--svg-tint-brown)",
               stroke: mainCol, "stroke-width": 1.2
             });
             T(mgx + mc * mcw + mcw / 2, mgy + mr * mch + mch / 2 + 4, "(" + (mr + 1) + "," + (mc + 1) + ")", 11.5, {
@@ -346,7 +345,7 @@ window.QCUSTOM["t7q0"] = function (k) {
       S("rect", { x: 16, y: y2, width: W - 32, height: 108, rx: 6, fill: "var(--bg)", stroke: RULE, "stroke-width": 1.2 });
       T(26, y2 + 21, "② 送入 LLM 视觉 token 占用（示意）", 12, { fill: INK, "font-weight": "700" });
       var mbarW = W - 52;
-      S("rect", { x: 26, y: y2 + 32, width: mbarW, height: 16, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      S("rect", { x: 26, y: y2 + 32, width: mbarW, height: 16, rx: 3, fill: "var(--svg-tint-neutral)" });
       S("rect", { x: 26, y: y2 + 32, width: Math.max(10, mbarW * (llmTokens / 1536)), height: 16, rx: 3, fill: mainCol, opacity: "0.85" });
       T(26, y2 + 66, "输出 token：" + llmTokens + "（相对 6 块 " + Math.round(llmTokens / 1536 * 100) + "%）", 11.5, { fill: mainCol, "font-weight": "700" });
       T(26, y2 + 90, "OCR/表格：" + cur.ocrLabel, 11.5, { fill: cur.ocrOk ? BP : BROWN, "font-weight": "600" });
@@ -354,7 +353,7 @@ window.QCUSTOM["t7q0"] = function (k) {
       var rYm = 412;
       S("rect", {
         x: 16, y: rYm, width: W - 32, height: 86, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(26, rYm + 21, "设计边界：分辨率与位置编码优先于换大编码器", 11.5, { fill: mainCol, "font-weight": "700" });

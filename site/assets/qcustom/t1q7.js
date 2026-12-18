@@ -86,7 +86,7 @@ window.QCUSTOM["t1q7"] = function (k) {
         fill: active ? BP : BG, stroke: active ? BP : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + bW / 2, b1Y + 19, mob ? cl.mobLab : cl.label, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: b1Y, width: bW, height: bH, rx: 6,
@@ -115,7 +115,7 @@ window.QCUSTOM["t1q7"] = function (k) {
         fill: active ? BROWN : BG, stroke: active ? BROWN : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + bW / 2, b2Y + 19, mob ? ct.mobLab + " (" + (ct.k * KV_PER_1K).toFixed(1) + "G)" : ct.label + "（单条 " + (ct.k * KV_PER_1K).toFixed(1) + " GB）", 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: b2Y, width: bW, height: bH, rx: 6,
@@ -156,15 +156,15 @@ window.QCUSTOM["t1q7"] = function (k) {
     var kW = (kvBudget / maxScale) * barW;
 
     svg.appendChild(k.S("rect", { x: barL, y: barY, width: wW, height: barH, fill: BP }));
-    svg.appendChild(T(barL + wW / 2, barY + 23, "权重 140G", 11.5, { "text-anchor": "middle", "font-weight": 700, fill: "#fff" }));
+    svg.appendChild(T(barL + wW / 2, barY + 23, "权重 140G", 11.5, { "text-anchor": "middle", "font-weight": 700, fill: "var(--on-accent)" }));
 
     svg.appendChild(k.S("rect", { x: barL + wW, y: barY, width: mW, height: barH, fill: BROWN, "fill-opacity": 0.78 }));
     if (mW > 32) {
-      svg.appendChild(T(barL + wW + mW / 2, barY + 23, marginGB + "G", 11.5, { "text-anchor": "middle", "font-weight": 700, fill: "#fff" }));
+      svg.appendChild(T(barL + wW + mW / 2, barY + 23, marginGB + "G", 11.5, { "text-anchor": "middle", "font-weight": 700, fill: "var(--on-accent)" }));
     }
 
     if (kW > 0) {
-      svg.appendChild(k.S("rect", { x: barL + wW + mW, y: barY, width: kW, height: barH, fill: "rgba(38,93,140,0.18)", stroke: BP, "stroke-width": 1.4 }));
+      svg.appendChild(k.S("rect", { x: barL + wW + mW, y: barY, width: kW, height: barH, fill: "var(--svg-tint-blue-hi)", stroke: BP, "stroke-width": 1.4 }));
       if (kW > (mob ? 44 : 68)) {
         svg.appendChild(T(barL + wW + mW + kW / 2, barY + 23, "KV " + kvBudget + "G", 11.5, { "text-anchor": "middle", "font-weight": 700, fill: BP }));
       }
@@ -181,7 +181,7 @@ window.QCUSTOM["t1q7"] = function (k) {
     var slotsY = slY + 14;
     var showSlots = Math.min(maxConc, mob ? 12 : 24);
     if (maxConc === 0) {
-      svg.appendChild(k.S("rect", { x: barL, y: slotsY, width: barW, height: 34, rx: 6, fill: "rgba(138,90,43,0.12)", stroke: BROWN, "stroke-width": 1.3 }));
+      svg.appendChild(k.S("rect", { x: barL, y: slotsY, width: barW, height: 34, rx: 6, fill: "var(--svg-tint-brown-hi)", stroke: BROWN, "stroke-width": 1.3 }));
       svg.appendChild(T(barL + barW / 2, slotsY + 21, "KV 仅剩 " + kvBudget + " GB < 单条 " + reqKV.toFixed(1) + " GB → 无法承载 1 条 32k！", 11.5, { "text-anchor": "middle", "font-weight": 700, fill: BROWN }));
     } else {
       var perRow = mob ? 6 : 12;
@@ -190,7 +190,7 @@ window.QCUSTOM["t1q7"] = function (k) {
       for (var i = 0; i < showSlots; i++) {
         var r = Math.floor(i / perRow), c = i % perRow;
         var sx = barL + c * (sW + sGap), sy = slotsY + r * 30;
-        svg.appendChild(k.S("rect", { x: sx, y: sy, width: sW, height: 24, rx: 4, fill: "rgba(38,93,140,0.14)", stroke: BP, "stroke-width": 1.1 }));
+        svg.appendChild(k.S("rect", { x: sx, y: sy, width: sW, height: 24, rx: 4, fill: "var(--svg-tint-blue-hi)", stroke: BP, "stroke-width": 1.1 }));
         svg.appendChild(T(sx + sW / 2, sy + 16, "#" + (i + 1), 11.5, { "text-anchor": "middle", "font-weight": 600, fill: BP }));
       }
       if (maxConc > showSlots) {
@@ -203,7 +203,7 @@ window.QCUSTOM["t1q7"] = function (k) {
     var botH = H - botY - 8;
     svg.appendChild(k.S("rect", {
       x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
-      fill: tight ? "rgba(138,90,43,0.08)" : "rgba(38,93,140,0.06)",
+      fill: tight ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: tight ? BROWN : BP, "stroke-width": 1.2
     }));
     var msgD = tight

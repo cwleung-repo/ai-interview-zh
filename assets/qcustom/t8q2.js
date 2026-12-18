@@ -83,7 +83,6 @@ window.QCUSTOM["t8q2"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -216,7 +215,7 @@ window.QCUSTOM["t8q2"] = function (k) {
       var col = on ? (i === 2 ? RED : (i === 1 ? BROWN : BP)) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 2 ? "rgba(176,52,77,.08)" : (i === 1 ? "rgba(138,90,43,.09)" : "rgba(53,83,255,.08)")) : "none";
+      c.box.style.fill = on ? (i === 2 ? "var(--svg-tint-red)" : (i === 1 ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)")) : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -246,7 +245,7 @@ window.QCUSTOM["t8q2"] = function (k) {
       var sx = x0 + si * (stW + gap);
       var isSpecial = (sel === 1 && si === 2) || (sel === 2 && si === 3) || (si === 4 && sc.escalated);
       var sCol = !inPath ? RULE : (isSpecial ? colMain : BP);
-      var sFill = !inPath ? "none" : (isSpecial ? (sel === 2 ? "rgba(176,52,77,.09)" : "rgba(138,90,43,.10)") : "rgba(53,83,255,.08)");
+      var sFill = !inPath ? "none" : (isSpecial ? (sel === 2 ? "var(--svg-tint-red)" : "var(--svg-tint-brown)") : "var(--svg-tint-blue)");
       dg.appendChild(k.S("rect", {
         x: sx, y: stY, width: stW, height: stH, rx: 4,
         fill: sFill, stroke: sCol, "stroke-width": inPath ? 1.5 : 1,
@@ -285,7 +284,7 @@ window.QCUSTOM["t8q2"] = function (k) {
       /* Compact handoff strip */
       dg.appendChild(k.S("rect", {
         x: x0, y: dTop + 144, width: wTot, height: 48, rx: 4,
-        fill: sc.escalated ? "rgba(138,90,43,.08)" : "rgba(53,83,255,.06)",
+        fill: sc.escalated ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: colMain, "stroke-width": 1.3
       }));
       dt(x0 + 8, dTop + 162, sc.escalated ? "人工交接包（4/4 必填，用户免重述）" : "两阶段闭环凭证（4/4 留痕）", 11.5, {
@@ -303,7 +302,7 @@ window.QCUSTOM["t8q2"] = function (k) {
       }
       dg.appendChild(k.S("rect", {
         x: rightX, y: dTop, width: rightW, height: 146, rx: 4,
-        fill: sc.escalated ? "rgba(138,90,43,.07)" : "rgba(53,83,255,.06)",
+        fill: sc.escalated ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: colMain, "stroke-width": 1.4
       }));
       dt(rightX + 12, dTop + 22, sc.escalated ? "转人工交接包（4/4 必带）" : "2PC 审计凭证（4/4 留痕）", 12.5, {

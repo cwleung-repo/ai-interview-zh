@@ -90,7 +90,6 @@ window.QCUSTOM["t9q0"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -301,7 +300,7 @@ window.QCUSTOM["t9q0"] = function (k) {
       var col = on ? (i === 0 ? BP : RED) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 0 ? "rgba(53,83,255,.08)" : "rgba(176,52,77,.08)") : "none";
+      c.box.style.fill = on ? (i === 0 ? "var(--svg-tint-blue)" : "var(--svg-tint-red)") : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -320,13 +319,13 @@ window.QCUSTOM["t9q0"] = function (k) {
           cell.rect.style.fill = RED;
           cell.rect.setAttribute("fill-opacity", (0.12 + v * 0.65).toFixed(2));
           cell.txt.textContent = (v * 100).toFixed(0) + "%";
-          cell.txt.style.fill = v > 0.45 ? "#fff" : RED;
+          cell.txt.style.fill = v > 0.45 ? "var(--on-accent)" : RED;
         } else {
           var tone = (sel === 2 && v > 0.9) ? RED : BP;
           cell.rect.style.fill = tone;
           cell.rect.setAttribute("fill-opacity", (0.06 + v * 0.72).toFixed(2));
           cell.txt.textContent = (v * 100).toFixed(0) + "%";
-          cell.txt.style.fill = v > 0.55 ? "#fff" : INK;
+          cell.txt.style.fill = v > 0.55 ? "var(--on-accent)" : INK;
         }
       }
     }
@@ -346,7 +345,7 @@ window.QCUSTOM["t9q0"] = function (k) {
       els.barVals[bi].textContent = lbl;
       els.barVals[bi].setAttribute("x", inside ? (bg.x0 + bw - 6) : (bg.x0 + bw + 6));
       els.barVals[bi].setAttribute("text-anchor", inside ? "end" : "start");
-      els.barVals[bi].style.fill = inside ? "#fff" : bCol;
+      els.barVals[bi].style.fill = inside ? "var(--on-accent)" : bCol;
     }
 
     if (sel === 0) {

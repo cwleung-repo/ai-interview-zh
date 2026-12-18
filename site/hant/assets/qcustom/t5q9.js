@@ -120,7 +120,7 @@ window.QCUSTOM["t5q9"] = function (k) {
 
       svg.appendChild(k.S("rect", {
         x: padX + 6, y: ry, width: W - padX * 2 - 12, height: rowH, rx: 6,
-        fill: active ? (mismatch ? "rgba(138,90,43,0.13)" : "rgba(38,93,140,0.09)") : (mismatch ? "rgba(138,90,43,0.04)" : "transparent"),
+        fill: active ? (mismatch ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)") : (mismatch ? "var(--svg-tint-brown)" : "transparent"),
         stroke: active ? (mismatch ? BROWN : BP) : "transparent", "stroke-width": 1.4
       }));
 
@@ -163,7 +163,7 @@ window.QCUSTOM["t5q9"] = function (k) {
     var isMismatch = c.judgeOk && !c.envOk;
     svg.appendChild(k.S("rect", {
       x: padX, y: detY, width: W - padX * 2, height: detH, rx: 8,
-      fill: isMismatch ? "rgba(138,90,43,0.08)" : "rgba(38,93,140,0.05)",
+      fill: isMismatch ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: isMismatch ? BROWN : BP, "stroke-width": 1.3
     }));
 

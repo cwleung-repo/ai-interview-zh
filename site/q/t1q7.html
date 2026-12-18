@@ -8,9 +8,9 @@
 <meta name="description" content="估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服务与 GPU 性能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。", "acceptedAnswer": {"@type": "Answer", "text": "70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t1.html">推理服务与 GPU 性能</a></li>
 <li aria-current="page">第 8 / 15 题</li></ol></nav>
 <h1 class="q-title q-long">估算服务一个 70B 模型所需的 GPU 显存：权重、KV 缓存、激活值、碎片。</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t1.html">推理服务与 GPU 性能</a>
-  <span class="iv-min">出现于 2 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">2 条原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展开全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">复制链接</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t1.html">推理服务与 GPU 性能</a><span class="iv-min">出现于 2 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">2 条原文答案</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">先口述一遍，再展开深挖</span></summary><div class="iv-answer-body"><p>70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目录 ▾</summary><ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t1q7">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单 + 公式</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">公司与原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已复制" aria-label="复制本页链接" type="button">复制</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t1q6.html" rel="prev" aria-label="上一题">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t1q8.html" rel="next" aria-label="下一题">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t1q7" aria-label="交互演示：估算服务一个 70B 模型所需的 GPU 显存:权重、KV 缓存、激活值、碎片。">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">参考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">点此收起可自测口述</span></summary><div class="iv-answer-body"><p>70B 模型 bf16 权重约 140 GB；KV 缓存按每 token 约 320 KB 算，32k 上下文单条 10 GB；激活在 decode 时很小、prefill 时随 batch×seq 增长；再加 5–10% 的碎片与 workspace。结论：短上下文、单条请求 2×80 GB 勉强；32k 上下文或要并发就得上 3–4 张 80 GB，或者做 KV 量化。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t1q7" class="iv-label">交互演示</h2>
+<section class="qviz qviz-custom" id="qviz-t1q7" data-kind="custom" data-q="t1q7" aria-label="交互演示：估算服务一个 70B 模型所需的 GPU 显存:权重、KV 缓存、激活值、碎片。">
+
+<h2 class="iv-qviz-head">交互演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,20 +62,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展开完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>先算权重再算 KV</h3><p>权重是固定项，按参数量乘 dtype 字节直接得到；KV 是可变项，等于每 token 字节乘并发乘序列长度。规划时先减掉权重和框架开销，剩下的才是 KV 预算，再用它反推能支持的最大上下文与并发组合。先算 KV 再算卡数，顺序反了就会反复返工。</p><h3>并行会改变每一项</h3><p>TP 把权重按矩阵切到各卡，每卡约 1/TP，但 KV 按头切，KV 头数少于 TP 度时只能复制，显存不会按比例下降。embedding 和 lm_head 在词表大时也是大头，tied embedding 能省一份；核算要按卡而不是按模型总量。忽略复制，就会出现“加了卡反而没多装”的怪现象。</p><h3>余量不是可选项</h3><p>CUDA context、NCCL buffer、kernel workspace、分页块的碎片都要占显存，通常按总量留出固定比例；把 gpu_memory_utilization 设到极限，反而会在长请求到来时 OOM。余量的意义是吸收流量方差，不是浪费，留得太紧会把容量问题推迟到最坏时刻爆发。</p><h3>算例往哪个方向走</h3><p>70B bf16 权重约 140 GB，两张 80 GB 卡只剩二十几 GB 给 KV、激活和余量，短上下文单条能跑，32k 一条就要十 GB，并发几乎没有空间。要支持长上下文或并发，就得三到四张卡，或者把 KV 量化、换更小的模型。这张账要在选卡之前算，而不是上线后再补。</p><h3>失败模式</h3><p>只按权重估容量，上线后被长请求打爆；按平均长度而不是 p99 长度规划；加了 TP 却发现 KV 头被复制，显存没降；忘记激活峰值，prefill 一段长 prompt 时瞬间 OOM。这些错误的共同点是用了平均值，而显存约束由最坏情况决定。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展开要点清单 + 公式<span class="iv-sum-meta">4 条要点</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">详细解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>先算权重再算 KV</h3><p>权重是固定项，按参数量乘 dtype 字节直接得到；KV 是可变项，等于每 token 字节乘并发乘序列长度。规划时先减掉权重和框架开销，剩下的才是 KV 预算，再用它反推能支持的最大上下文与并发组合。先算 KV 再算卡数，顺序反了就会反复返工。</p><h3>并行会改变每一项</h3><p>TP 把权重按矩阵切到各卡，每卡约 1/TP，但 KV 按头切，KV 头数少于 TP 度时只能复制，显存不会按比例下降。embedding 和 lm_head 在词表大时也是大头，tied embedding 能省一份；核算要按卡而不是按模型总量。忽略复制，就会出现“加了卡反而没多装”的怪现象。</p><h3>余量不是可选项</h3><p>CUDA context、NCCL buffer、kernel workspace、分页块的碎片都要占显存，通常按总量留出固定比例；把 gpu_memory_utilization 设到极限，反而会在长请求到来时 OOM。余量的意义是吸收流量方差，不是浪费，留得太紧会把容量问题推迟到最坏时刻爆发。</p><h3>算例往哪个方向走</h3><p>70B bf16 权重约 140 GB，两张 80 GB 卡只剩二十几 GB 给 KV、激活和余量，短上下文单条能跑，32k 一条就要十 GB，并发几乎没有空间。要支持长上下文或并发，就得三到四张卡，或者把 KV 量化、换更小的模型。这张账要在选卡之前算，而不是上线后再补。</p><h3>失败模式</h3><p>只按权重估容量，上线后被长请求打爆；按平均长度而不是 p99 长度规划；加了 TP 却发现 KV 头被复制，显存没降；忘记激活峰值，prefill 一段长 prompt 时瞬间 OOM。这些错误的共同点是用了平均值，而显存约束由最坏情况决定。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要点清单 + 公式<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>权重：70e9 × 2 B = 140 GB；INT8 减半、INT4 约 35 GB。</li><li>KV：2 × 80 层 × 8 KV 头 × 128 × 2 B = 320 KB/token；32k × 32 并发 ≈ 320 GB——通常先卡在 KV 上；单条 32k 的总显存约 170 GB（权重 140 + KV 10 + 激活/余量 20），已经超过 2×80 GB。</li><li>激活：prefill 时约 batch × seq × hidden × 层数 × 几倍，FlashAttention 后大幅下降。</li><li>框架开销：CUDA context、NCCL buffer、碎片，按 5–10% 预留，否则会出现“算着够却 OOM”。</li></ul><pre><code>总显存 ≈ 权重 + KV×并发 + 激活峰值 + 10% 余量
 140 GB + 10 GB×B + ~20 GB</code></pre></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 KV 往往比权重先成为瓶颈？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">权重是常数，KV 随并发和长度线性增长；一旦开始接流量，KV 会持续逼近上限，而权重不会变，所以容量规划的实际约束通常是 KV。</p></div></details></li><li><p class="iv-follow-q"><strong>TP=16 时 8 个 KV 头会怎样？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">头数不够分，多出来的卡只能复制同一份 KV，每卡显存不降，相对收益变差；这时要么减 TP，要么换 KV 头更多的模型，这也是很多部署报告里显存对不上的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>余量留多少合适？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按框架和碎片实测，通常留固定比例并压测最坏长度；余量太小会在长请求上 OOM，太大则会浪费本可服务的并发，宁可保守一点。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展开全部追问</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么 KV 往往比权重先成为瓶颈？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">权重是常数，KV 随并发和长度线性增长；一旦开始接流量，KV 会持续逼近上限，而权重不会变，所以容量规划的实际约束通常是 KV。</p></div></details></li><li><p class="iv-follow-q"><strong>TP=16 时 8 个 KV 头会怎样？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">头数不够分，多出来的卡只能复制同一份 KV，每卡显存不降，相对收益变差；这时要么减 TP，要么换 KV 头更多的模型，这也是很多部署报告里显存对不上的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>余量留多少合适？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按框架和碎片实测，通常留固定比例并压测最坏长度；余量太小会在长请求上 OOM，太大则会浪费本可服务的并发，宁可保守一点。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常见错误说法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展开 2 条常见误区</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只按参数量就能估算推理显存，KV 缓存和激活峰值都可以忽略不计，误差其实很小，基本够用。</p></li><li><p class="iv-wrong-a">加了张量并行，每卡显存一定会按 TP 的比例下降，KV 头不够时也不会有什么例外。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常见错误说法<span class="iv-label-count">2 条</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常见错误说法清单<span class="iv-sum-meta">2 条误区</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只按参数量就能估算推理显存，KV 缓存和激活峰值都可以忽略不计，误差其实很小，基本够用。</p></li><li><p class="iv-wrong-a">加了张量并行，每卡显存一定会按 TP 的比例下降，KV 头不够时也不会有什么例外。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">参考与延伸</h2>
+<h2 id="refs-h" class="iv-label">公司与原文</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a></p></div>
 <div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什么是 LLM 中的 KV Cache？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/paged-attention-in-llms" target="_blank" rel="noopener">LLM 中的 Paged Attention</a><span class="iv-src">Outcome School</span></li></ul>
@@ -86,12 +86,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t1.html">推理服务与 GPU 性能</a> 主题页刷同类题；动手推导时配合 <a href="../labs/kv.html">KV 缓存计算器</a>；全部实验见 <a href="../labs.html">交互实验</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t1q4.html"><span class="iv-rel-txt">解释前缀缓存 / 提示缓存(prompt caching)。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q5.html"><span class="iv-rel-txt">在推理服务中比较 FP16、BF16、FP8、INT8…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q6.html"><span class="iv-rel-txt">比较张量并行、流水线并行、数据并行、序列并行与专家并行。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q8.html"><span class="iv-rel-txt">什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q9.html"><span class="iv-rel-txt">做一下 roofline 计算：一张 H100 在 batch si…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q10.html"><span class="iv-rel-txt">什么情况下你会选择 vLLM、SGLang…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t1q5.html"><span class="iv-rel-txt">在推理服务中比较 FP16、BF16、FP8、INT8…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q9.html"><span class="iv-rel-txt">做一下 roofline 计算：一张 H100 在 batch si…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q4.html"><span class="iv-rel-txt">解释前缀缓存 / 提示缓存(prompt caching)。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q10.html"><span class="iv-rel-txt">什么情况下你会选择 vLLM、SGLang…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
-<a href="../q/t1q6.html" rel="prev"><span>← 上一题</span>比较张量并行、流水线并行、数据并行、序列并行与专家并行。…</a>
-<a class="iv-pager-up" href="../topics/t1.html"><span>↑ 返回主题</span>推理服务与 GPU 性能</a>
-<a href="../q/t1q8.html" rel="next"><span>下一题 →</span>什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？</a>
+<a href="../q/t1q6.html" rel="prev"><span>← 上一题</span>比较张量并行、流水线并行、数据并行、序列并行与专家并行。…</a><a class="iv-pager-up" href="../topics/t1.html"><span>↑ 返回主题</span>推理服务与 GPU 性能</a><a href="../q/t1q8.html" rel="next"><span>下一题 →</span>什么是 TTFT、TPOT、ITL 和吞吐？它们之间如何相互权衡？</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本页导览与学习工具">
 <div class="iv-rail-card">
@@ -104,14 +103,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
   </div>
   <nav class="iv-rail-toc" aria-label="本页目录">
     <p class="iv-rail-title">本页目录</p>
-    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t1q7">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单 + 公式</a></li><li><a href="#followups">追问（3）</a></li><li><a href="#pitfalls">常见误区（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t1q7">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单 + 公式</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展开全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展开全部答案（快捷键 Alt+E ）">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自测（快捷键 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t1q6.html" rel="prev" title="比较张量并行、流水线并行、数据并行、序列并行与专家并行。什么时候要把它们组合使用?">← 上一题</a><a href="../q/t1q8.html" rel="next" title="什么是 TTFT、TPOT、ITL 和吞吐?它们之间如何相互权衡?">下一题 →</a></div>
+  <div class="iv-rail-pager"><a href="../q/t1q6.html" rel="prev" title="上一题（快捷键 Alt+[ ）">← 上一题</a><a href="../q/t1q8.html" rel="next" title="下一题（快捷键 Alt+] ）">下一题 →</a></div>
 </div>
 </aside>
 </div>
@@ -128,7 +127,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

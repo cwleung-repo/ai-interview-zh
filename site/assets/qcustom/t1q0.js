@@ -117,7 +117,7 @@ window.QCUSTOM["t1q0"] = function (k) {
         fill: active ? col : BG, stroke: active ? col : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + bw / 2, by + 20, mob ? item.mobLab : item.label, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: by, width: bw, height: btnH, rx: 6,
@@ -151,8 +151,8 @@ window.QCUSTOM["t1q0"] = function (k) {
 
     // Background zone shading left/right of KNEE
     var xKnee = lx(KNEE);
-    svg.appendChild(k.S("rect", { x: cL, y: cT, width: xKnee - cL, height: cB - cT, fill: "rgba(138,90,43,0.05)" }));
-    svg.appendChild(k.S("rect", { x: xKnee, y: cT, width: cR - xKnee, height: cB - cT, fill: "rgba(38,93,140,0.05)" }));
+    svg.appendChild(k.S("rect", { x: cL, y: cT, width: xKnee - cL, height: cB - cT, fill: "var(--svg-tint-brown)" }));
+    svg.appendChild(k.S("rect", { x: xKnee, y: cT, width: cR - xKnee, height: cB - cT, fill: "var(--svg-tint-blue)" }));
 
     // Grid ticks X: 1, 10, 100, 1000
     [1, 10, 100, 1000].forEach(function (v) {
@@ -173,15 +173,15 @@ window.QCUSTOM["t1q0"] = function (k) {
     svg.appendChild(T(cL + 6, cT - 8, "有效算力 (TFLOPs/s)", 11.5, { "font-weight": 600, fill: INK }));
     svg.appendChild(T(cL + cW / 2, cB + 31, "算术强度 I (FLOPs / Byte，对数轴)", 11.5, { "text-anchor": "middle", fill: INK }));
 
-    // Knee vertical dashed line
-    svg.appendChild(k.S("line", { x1: xKnee, y1: cT, x2: xKnee, y2: cB, stroke: INK, "stroke-width": 1.2, "stroke-dasharray": "4,3", "stroke-opacity": 0.6 }));
+    // Knee vertical dashed line (starts at roofline corner so it never cuts the knee label above)
+    svg.appendChild(k.S("line", { x1: xKnee, y1: ly(PEAK), x2: xKnee, y2: cB, stroke: INK, "stroke-width": 1.2, "stroke-dasharray": "4,3", "stroke-opacity": 0.6 }));
     svg.appendChild(T(xKnee - 6, cB - 8, "带宽受限区", 11.5, { "text-anchor": "end", "font-weight": 700, fill: BROWN }));
     svg.appendChild(T(xKnee + 6, cB - 8, "算力受限区", 11.5, { "font-weight": 700, fill: BP }));
 
     // Roofline ceiling line: (1, 3.2) -> (KNEE, 1000) -> (4096, 1000)
     var roofD = "M " + lx(1) + " " + ly(BW) + " L " + xKnee + " " + ly(PEAK) + " L " + lx(4096) + " " + ly(PEAK);
     svg.appendChild(k.S("path", { d: roofD, fill: "none", stroke: INK, "stroke-width": 2.4 }));
-    svg.appendChild(T(xKnee, ly(PEAK) - 8, "拐点 I*≈313", 11.5, { "text-anchor": "middle", "font-weight": 600, fill: INK }));
+    svg.appendChild(T(xKnee, ly(PEAK) - 12, "拐点 I*≈313", 11.5, { "text-anchor": "middle", "font-weight": 600, fill: INK }));
 
     // Plot all 5 operating points
     POINTS.forEach(function (item, idx) {
@@ -205,7 +205,7 @@ window.QCUSTOM["t1q0"] = function (k) {
     var botH = H - botY - 8;
     svg.appendChild(k.S("rect", {
       x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
-      fill: isMem ? "rgba(138,90,43,0.08)" : "rgba(38,93,140,0.06)",
+      fill: isMem ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: isMem ? BROWN : BP, "stroke-width": 1.2
     }));
     if (mob) {

@@ -93,7 +93,6 @@ window.QCUSTOM["t9q9"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -149,7 +148,7 @@ window.QCUSTOM["t9q9"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -179,7 +178,7 @@ window.QCUSTOM["t9q9"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM, {
@@ -209,7 +208,7 @@ window.QCUSTOM["t9q9"] = function (k) {
       T(28, pY + 22, "原始文件自然結構單元：", 11.5, { fill: MUTE, "font-weight": "600" });
       var ux = 166, uw = (W - 28 - ux - 16) / 3;
       docUnits.forEach(function (u, ui) {
-        S("rect", { x: ux + ui * (uw + 8), y: pY + 8, width: uw, height: 24, rx: 3, fill: "rgba(100,116,139,0.10)", stroke: RULE });
+        S("rect", { x: ux + ui * (uw + 8), y: pY + 8, width: uw, height: 24, rx: 3, fill: "var(--svg-tint-neutral)", stroke: RULE });
         T(ux + ui * (uw + 8) + uw / 2, pY + 24, u, 11.5, { "text-anchor": "middle", fill: INK, "font-weight": "600" });
       });
 
@@ -222,14 +221,14 @@ window.QCUSTOM["t9q9"] = function (k) {
         var col = ch.broken ? BROWN : BP;
         S("rect", {
           x: cx, y: cy, width: chW, height: 74, rx: 5,
-          fill: ch.broken ? "rgba(138,90,43,0.14)" : "rgba(29,78,216,0.10)",
+          fill: ch.broken ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)",
           stroke: col, "stroke-width": 1.4, "stroke-dasharray": ch.broken ? "4 3" : "none"
         });
         T(cx + chW / 2, cy + 28, ch.lbl, 11.5, { "text-anchor": "middle", fill: col, "font-weight": "700" });
         T(cx + chW / 2, cy + 54, "≈ " + ch.tok + " tok " + (ch.broken ? "✗" : "✓"), 11.5, { "text-anchor": "middle", fill: INK });
       });
 
-      S("rect", { x: 28, y: pY + 158, width: W - 56, height: 42, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: mainCol, "stroke-width": 1 });
+      S("rect", { x: 28, y: pY + 158, width: W - 56, height: 42, rx: 4, fill: "var(--svg-tint-neutral)", stroke: mainCol, "stroke-width": 1 });
       T(38, pY + 183, "計量/規則：" + cur.unit + "   ｜   " + cur.intact, 11.5, { fill: mainCol, "font-weight": "700" });
     } else {
       T(26, pY + 21, "切分產出（共 " + cur.chunks.length + " 塊，棕=斬斷結構）", 12, { fill: INK, "font-weight": "700" });
@@ -238,7 +237,7 @@ window.QCUSTOM["t9q9"] = function (k) {
         var col = ch.broken ? BROWN : BP;
         S("rect", {
           x: 26, y: cy, width: W - 52, height: 32, rx: 4,
-          fill: ch.broken ? "rgba(138,90,43,0.14)" : "rgba(29,78,216,0.10)",
+          fill: ch.broken ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)",
           stroke: col, "stroke-width": 1.2, "stroke-dasharray": ch.broken ? "4 3" : "none"
         });
         T(34, cy + 20, ch.lbl, 11.5, { fill: col, "font-weight": "700" });
@@ -252,7 +251,7 @@ window.QCUSTOM["t9q9"] = function (k) {
     var rH = mob ? 108 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

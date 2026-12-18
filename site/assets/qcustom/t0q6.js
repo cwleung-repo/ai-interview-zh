@@ -81,7 +81,6 @@ window.QCUSTOM["t0q6"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -101,7 +100,7 @@ window.QCUSTOM["t0q6"] = function (k) {
   }
 
   function drawDial(cx, cy, r, deg, title, subTxt, col, unseen) {
-    S("circle", { cx: cx, cy: cy, r: r, fill: unseen ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.06)", stroke: col, "stroke-width": 1.4 });
+    S("circle", { cx: cx, cy: cy, r: r, fill: unseen ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)", stroke: col, "stroke-width": 1.4 });
     // Reference 0-deg axis (m=0)
     S("line", { x1: cx, y1: cy, x2: cx + r - 4, y2: cy, stroke: MUTE, "stroke-width": 1, "stroke-dasharray": "3 2" });
     // Rotated vector at deg
@@ -151,7 +150,7 @@ window.QCUSTOM["t0q6"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -181,7 +180,7 @@ window.QCUSTOM["t0q6"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM, {
@@ -222,7 +221,7 @@ window.QCUSTOM["t0q6"] = function (k) {
       ];
       rows.forEach(function (r, ri) {
         var ry = pY + 42 + ri * 54;
-        S("rect", { x: rx, y: ry, width: rw, height: 44, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: ri === 2 ? mainCol : RULE });
+        S("rect", { x: rx, y: ry, width: rw, height: 44, rx: 4, fill: "var(--svg-tint-neutral)", stroke: ri === 2 ? mainCol : RULE });
         T(rx + 10, ry + 17, r.k, 11.5, { fill: MUTE, "font-weight": "600" });
         T(rx + 10, ry + 35, r.v, 11.5, { fill: ri === 2 ? mainCol : INK, "font-weight": "700" });
       });
@@ -231,11 +230,11 @@ window.QCUSTOM["t0q6"] = function (k) {
       drawDial(104, pY + 68, 34, cur.hiAngle, "高频(局部)", "Δθ=" + cur.hiAngle + "°", cur.warn ? BROWN : BP, cur.warn);
       drawDial(256, pY + 68, 34, cur.loAngle, "低频(长距)", "Δθ=" + cur.loAngle + "°", cur.id === "naive" ? BROWN : BP, cur.id === "naive");
 
-      S("rect", { x: 26, y: pY + 138, width: W - 52, height: 46, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: RULE });
+      S("rect", { x: 26, y: pY + 138, width: W - 52, height: 46, rx: 4, fill: "var(--svg-tint-neutral)", stroke: RULE });
       T(34, pY + 156, "高频：" + cur.hiStatus.slice(0, 20), 11.5, { fill: INK, "font-weight": "600" });
       T(34, pY + 176, "低频：" + cur.loStatus.slice(0, 20), 11.5, { fill: MUTE });
 
-      S("rect", { x: 26, y: pY + 194, width: W - 52, height: 48, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: mainCol });
+      S("rect", { x: 26, y: pY + 194, width: W - 52, height: 48, rx: 4, fill: "var(--svg-tint-neutral)", stroke: mainCol });
       T(34, pY + 213, "外推表现：", 11.5, { fill: MUTE, "font-weight": "600" });
       T(34, pY + 233, cur.extrap.slice(0, 23), 11.5, { fill: mainCol, "font-weight": "700" });
     }
@@ -244,7 +243,7 @@ window.QCUSTOM["t0q6"] = function (k) {
     var rH = mob ? 108 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

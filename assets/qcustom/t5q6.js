@@ -119,7 +119,7 @@ window.QCUSTOM["t5q6"] = function (k) {
       if (active) {
         svg.appendChild(k.S("rect", {
           x: padX + 4, y: ry - 5, width: W - padX * 2 - 8, height: barH + 10, rx: 6,
-          fill: "rgba(38,93,140,0.08)", stroke: BP, "stroke-width": 1.4
+          fill: "var(--svg-tint-blue)", stroke: BP, "stroke-width": 1.4
         }));
       }
 
@@ -129,7 +129,7 @@ window.QCUSTOM["t5q6"] = function (k) {
 
       svg.appendChild(k.S("rect", {
         x: sx, y: ry, width: sw, height: barH, rx: 4,
-        fill: active ? BP : "rgba(38,93,140,0.34)"
+        fill: active ? BP : "var(--svg-bar-blue-mid)"
       }));
 
       var inside = sw > 42;
@@ -137,7 +137,7 @@ window.QCUSTOM["t5q6"] = function (k) {
       var tx = inside ? (sx + sw / 2) : (sx + sw + 6 > axR - 22 ? sx - 6 : sx + sw + 6);
       var anc = inside ? "middle" : (sx + sw + 6 > axR - 22 ? "end" : "start");
       svg.appendChild(T(tx, ry + 15, valStr, 11.5, {
-        "text-anchor": anc, "font-weight": 700, fill: inside ? "#fff" : (active ? BP : MUTE)
+        "text-anchor": anc, "font-weight": 700, fill: inside ? (active ? "var(--on-accent)" : INK) : (active ? BP : MUTE)
       }));
 
       var hit = k.S("rect", {
@@ -160,7 +160,7 @@ window.QCUSTOM["t5q6"] = function (k) {
     // Middle panel: 5 Mandatory Replay Fields (highlighted for selected span)
     var rY = chY + chH + 12;
     var rH = mob ? 124 : 84;
-    svg.appendChild(k.S("rect", { x: padX, y: rY, width: W - padX * 2, height: rH, rx: 8, fill: "rgba(138,90,43,0.06)", stroke: BROWN, "stroke-width": 1.1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: rY, width: W - padX * 2, height: rH, rx: 8, fill: "var(--svg-tint-brown)", stroke: BROWN, "stroke-width": 1.1 }));
     svg.appendChild(T(padX + 12, rY + 21, "可复现回放必锁 5 字段（高亮 = 当前 Span 直接写入）", 11.5, { "font-weight": 700, fill: BROWN }));
 
     var innerW = W - padX * 2 - 24;
@@ -184,14 +184,14 @@ window.QCUSTOM["t5q6"] = function (k) {
         fill: pinnedHere ? BP : BG, stroke: pinnedHere ? BP : RULE, "stroke-width": pinnedHere ? 1.5 : 1
       }));
       svg.appendChild(T(fx + fw / 2, fy + 19, (pinnedHere ? "● " : "") + fld, 11.5, {
-        "text-anchor": "middle", "font-weight": pinnedHere ? 700 : 500, fill: pinnedHere ? "#fff" : MUTE
+        "text-anchor": "middle", "font-weight": pinnedHere ? 700 : 500, fill: pinnedHere ? "var(--on-accent)" : MUTE
       }));
     });
 
     // Bottom detail strip
     var botY = rY + rH + 12;
     var botH = H - botY - 8;
-    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "rgba(38,93,140,0.05)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "var(--svg-tint-blue)", stroke: RULE, "stroke-width": 1 }));
     if (mob) {
       svg.appendChild(T(padX + 12, botY + 22, sp.name + "：" + sp.role, 11.5, { "font-weight": 700, fill: BP }));
       svg.appendChild(T(padX + 12, botY + 44, sp.logM[0], 11.5, { fill: INK }));

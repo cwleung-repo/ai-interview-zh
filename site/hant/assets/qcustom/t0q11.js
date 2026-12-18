@@ -131,7 +131,7 @@ window.QCUSTOM["t0q11"] = function (k) {
         fill: active ? col : BG, stroke: active ? col : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + btnW / 2, btnY + 20, mob ? item.mobName : item.name, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
@@ -178,7 +178,7 @@ window.QCUSTOM["t0q11"] = function (k) {
       if (dropped) {
         svg.appendChild(k.S("rect", {
           x: cx - barW / 2, y: cB - 20, width: barW, height: 20, rx: 3,
-          fill: "rgba(0,0,0,0.04)", stroke: RULE, "stroke-width": 1, "stroke-dasharray": "3,2"
+          fill: "var(--svg-track)", stroke: RULE, "stroke-width": 1, "stroke-dasharray": "3,2"
         }));
         svg.appendChild(T(cx, cB - 26, m.fsm ? "−∞" : "截斷", 11.5, { "text-anchor": "middle", fill: MUTE }));
       } else {
@@ -200,7 +200,7 @@ window.QCUSTOM["t0q11"] = function (k) {
     var botH = H - botY - 8;
     svg.appendChild(k.S("rect", {
       x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
-      fill: m.fsm ? "rgba(38,93,140,0.06)" : "rgba(138,90,43,0.06)",
+      fill: m.fsm ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
       stroke: m.fsm ? BP : RULE, "stroke-width": 1.2
     }));
     if (mob) {

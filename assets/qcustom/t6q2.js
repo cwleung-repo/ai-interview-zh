@@ -59,7 +59,6 @@ window.QCUSTOM["t6q2"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -129,7 +128,7 @@ window.QCUSTOM["t6q2"] = function (k) {
         var ok = m.hits[ci];
         var colC = ci === 0 ? BROWN : BP;
         var box = R(cx, ry + 5, cw, rowH - 10, {
-          fill: ok ? (ci === 0 ? "rgba(138,90,43,.12)" : "rgba(53,83,255,.10)") : "var(--bg-surface)",
+          fill: ok ? (ci === 0 ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)") : "var(--bg-surface)",
           stroke: ok ? colC : RULE, "stroke-width": 1.1, rx: 3, "pointer-events": "none"
         });
         var txt = T(cx + cw / 2, ry + rowH / 2 + 4, ok ? "可触发" : "—", 11.5, {
@@ -177,7 +176,7 @@ window.QCUSTOM["t6q2"] = function (k) {
     /* 3-metric reporting bar (mandatory triad from answer) */
     var mY = topY + 3 * rowStep + 14;
     R(mob ? 10 : 16, mY, mob ? 340 : 688, mob ? 52 : 38, {
-      fill: "rgba(53,83,255,.06)", stroke: BP, "stroke-width": 1.2, rx: 4
+      fill: "var(--svg-tint-blue)", stroke: BP, "stroke-width": 1.2, rx: 4
     });
     if (mob) {
       T(18, mY + 20, "护栏评估三指标缺一不可（须按危害分级）：", 11.5, { fill: BP, "font-weight": 700 });

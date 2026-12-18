@@ -100,7 +100,7 @@ window.QCUSTOM["t0q2"] = function (k) {
       }));
       svg.appendChild(T(bx + btnW / 2, btnY + 21, mob ? item.shortM : item.name + "（H_kv=" + item.hkv + "）", 12, {
         "text-anchor": "middle", "font-weight": active ? 700 : 500,
-        fill: active ? "#fff" : INK
+        fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
@@ -121,7 +121,7 @@ window.QCUSTOM["t0q2"] = function (k) {
 
     // Top panel: Q heads -> KV heads wiring diagram (schematic 8 Q-slots representing 32 Q heads)
     var topY = 104, topH = mob ? 150 : 138;
-    svg.appendChild(k.S("rect", { x: padX, y: topY, width: W - padX * 2, height: topH, rx: 8, fill: "rgba(38,93,140,0.04)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: topY, width: W - padX * 2, height: topH, rx: 8, fill: "var(--svg-tint-blue)", stroke: RULE, "stroke-width": 1 }));
     svg.appendChild(T(padX + 12, topY + 20, mob ? "頭共享拓撲（示意：每格 = 4 個 Q 頭）" : "頭共享拓撲（示意：8 格代表 32 個 Q 頭 → 對映到 " + m.hkv + " 組 KV 頭）", 11.5, { "font-weight": 600, fill: INK }));
 
     var qN = 8;
@@ -155,7 +155,7 @@ window.QCUSTOM["t0q2"] = function (k) {
     for (var ki = 0; ki < kvVis; ki++) {
       var kx = kvStartX + ki * (kvBoxW + kvGap);
       svg.appendChild(k.S("rect", { x: kx, y: kvY, width: kvBoxW, height: kvH, rx: 5, fill: BG }));
-      svg.appendChild(k.S("rect", { x: kx, y: kvY, width: kvBoxW, height: kvH, rx: 5, fill: "rgba(38,93,140,0.14)", stroke: BP, "stroke-width": 1.6 }));
+      svg.appendChild(k.S("rect", { x: kx, y: kvY, width: kvBoxW, height: kvH, rx: 5, fill: "var(--svg-tint-blue-hi)", stroke: BP, "stroke-width": 1.6 }));
       var kvLab = m.hkv === 1 ? "共享 KV×1" : (m.hkv === 32 ? (mob ? "KV" : "4×KV") : (mob ? "KV" : (m.hkv / kvVis) + "×KV"));
       svg.appendChild(T(kx + kvBoxW / 2, kvY + 17, kvLab, 11.5, { "text-anchor": "middle", "font-weight": 700, fill: BP }));
     }
@@ -192,7 +192,7 @@ window.QCUSTOM["t0q2"] = function (k) {
       svg.appendChild(T(axL - 8, ry + 13, item.name, 11.5, { "text-anchor": "end", "font-weight": isSel ? 700 : 500, fill: isSel ? BP : INK }));
       svg.appendChild(k.S("rect", {
         x: axL, y: ry, width: bw, height: barH, rx: 3,
-        fill: isSel ? BP : "rgba(38,93,140,0.22)",
+        fill: isSel ? BP : "var(--svg-tint-blue-hi)",
         stroke: isSel ? BP : "none"
       }));
       var valStr = gbv.toFixed(2) + " GB（1/" + (H_Q / item.hkv) + "）";
@@ -200,14 +200,14 @@ window.QCUSTOM["t0q2"] = function (k) {
       svg.appendChild(T(inside ? axL + bw - 8 : axL + bw + 6, ry + 12.5, mob ? gbv.toFixed(2) + " GB" : valStr, 11.5, {
         "text-anchor": inside ? "end" : "start",
         "font-weight": isSel ? 700 : 500,
-        fill: inside ? (isSel ? "#fff" : INK) : (isSel ? BP : MUTE)
+        fill: inside ? (isSel ? "var(--on-accent)" : INK) : (isSel ? BP : MUTE)
       }));
     });
 
     // Callout takeaway strip
     var callY = barTop + barPanelH + 12;
     var callH = H - callY - 8;
-    svg.appendChild(k.S("rect", { x: padX, y: callY, width: W - padX * 2, height: callH, rx: 7, fill: "rgba(138,90,43,0.08)", stroke: BROWN, "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: callY, width: W - padX * 2, height: callH, rx: 7, fill: "var(--svg-tint-brown)", stroke: BROWN, "stroke-width": 1 }));
     if (mob) {
       svg.appendChild(T(padX + 12, callY + 21, m.descM[0], 11.5, { fill: INK }));
       svg.appendChild(T(padX + 12, callY + 41, m.descM[1], 11.5, { fill: MUTE }));

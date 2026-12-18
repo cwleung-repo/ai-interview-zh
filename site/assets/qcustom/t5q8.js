@@ -104,7 +104,7 @@ window.QCUSTOM["t5q8"] = function (k) {
         fill: active ? col : BG, stroke: active ? col : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + bw / 2, by + 20, "k = " + item.k + " 次", 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: by, width: bw, height: btnH, rx: 6,
@@ -175,14 +175,14 @@ window.QCUSTOM["t5q8"] = function (k) {
     var pGap = 6, pillW = (W - padX * 2 - pGap * 2) / 3;
     pills.forEach(function (pl, pi) {
       var bx = padX + pi * (pillW + pGap);
-      svg.appendChild(k.S("rect", { x: bx, y: ruleY, width: pillW, height: 28, rx: 5, fill: "rgba(38,93,140,0.06)", stroke: RULE, "stroke-width": 1 }));
+      svg.appendChild(k.S("rect", { x: bx, y: ruleY, width: pillW, height: 28, rx: 5, fill: "var(--svg-tint-blue)", stroke: RULE, "stroke-width": 1 }));
       svg.appendChild(T(bx + pillW / 2, ruleY + 18, mob ? pillM[pi] : pl, 11.5, { "text-anchor": "middle", "font-weight": 600, fill: BP }));
     });
 
     // Bottom diagnosis
     var botY = ruleY + 38;
     var botH = H - botY - 8;
-    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: safe ? "rgba(38,93,140,0.06)" : "rgba(138,90,43,0.08)", stroke: safe ? BP : BROWN, "stroke-width": 1.1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: safe ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)", stroke: safe ? BP : BROWN, "stroke-width": 1.1 }));
     if (mob) {
       svg.appendChild(T(padX + 12, botY + 23, pt.descM[0], 11.5, { fill: INK }));
       svg.appendChild(T(padX + 12, botY + 45, pt.descM[1], 11.5, { fill: MUTE }));

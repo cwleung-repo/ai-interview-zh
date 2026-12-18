@@ -8,9 +8,9 @@
 <meta name="description" content="什麼是混合專家(mixture-of-experts)架構？它如何在不增加 FLOPs 的前提下擴充套件模型容量？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是混合專家(mixture-of-experts)架構？它如何在不增加 FLOPs 的前提下擴充套件模型容量？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 內部機制與架構", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是混合專家(mixture-of-experts)架構？它如何在不增加 FLOPs 的前提下擴充套件模型容量？", "acceptedAnswer": {"@type": "Answer", "text": "MoE 把每個 block 的 FFN 換成 E 個專家加一個路由器，每個 token 只啟用 top-k 個專家。總引數量隨 E 增長、容量變大，但每 token 的 FLOPs 只按 k 計算，所以能“不加算力地加容量”。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t0.html">LLM 內部機制與架構</a></li>
 <li aria-current="page">第 10 / 16 題</li></ol></nav>
 <h1 class="q-title q-long">什麼是混合專家(mixture-of-experts)架構？它如何在不增加 FLOPs 的前提下擴充套件模型容量？</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t0.html">LLM 內部機制與架構</a>
-  <span class="iv-min">出現於 9 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">1 條原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t0.html">LLM 內部機制與架構</a><span class="iv-min">出現於 9 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 條原文答案</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>MoE 把每個 block 的 FFN 換成 E 個專家加一個路由器，每個 token 只啟用 top-k 個專家。總引數量隨 E 增長、容量變大，但每 token 的 FLOPs 只按 k 計算，所以能“不加算力地加容量”。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t0q9">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t0q8.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t0q10.html" rel="next" aria-label="下一題">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t0q9" aria-label="互動演示：什麼是混合專家(mixture-of-experts)架構?它如何在不增加 FLOPs 的前提下擴充套件模型容量?">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>MoE 把每個 block 的 FFN 換成 E 個專家加一個路由器，每個 token 只啟用 top-k 個專家。總引數量隨 E 增長、容量變大，但每 token 的 FLOPs 只按 k 計算，所以能“不加算力地加容量”。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t0q9" class="iv-label">互動演示</h2>
+<section class="qviz qviz-custom" id="qviz-t0q9" data-kind="custom" data-q="t0q9" aria-label="互動演示：什麼是混合專家(mixture-of-experts)架構?它如何在不增加 FLOPs 的前提下擴充套件模型容量?">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,19 +62,22 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>稀疏啟用的賬</h3><p>稠密模型裡，引數量同時決定視訊記憶體和每 token 的 FLOPs；MoE 把 FFN 拆成多個專家，每個 token 只走 top-k 個，於是總引數決定視訊記憶體，啟用引數決定算力。這讓“更大容量”不再等於“更貴的前向”，代價是視訊記憶體必須裝下所有專家，視訊記憶體成了新的門檻。</p><h3>路由與負載均衡</h3><p>gate 給每個專家打分，取 top-k 後按權重加權求和；如果某些專家持續被選中，其它專家訓練不足，所以需要輔助負載均衡損失，或給每個專家設容量上限。容量滿了之後溢位的 token 會被丟棄或繞過，訓練時這種丟棄是靜默的，必須監控。只報一個總引數字，會誤導容量規劃。</p><h3>all-to-all 才是成本</h3><p>專家放在不同 GPU 上時，token 要跨卡傳送到對應專家再發回來，通訊量與 batch × hidden 成正比，且是 many-to-many 的 all-to-all。專家並行組越大，通訊越貴；decode 小 batch 時通訊固定開銷佔比更高，MoE 反而可能比同啟用量的稠密模型更慢。這是 MoE 推理比訓練更難排程的主要原因。</p><h3>訓練與微調的問題</h3><p>MoE 在同等啟用 FLOPs 下通常品質更好，但路由是離散選擇，梯度只流向被選中的專家，訓練更容易不穩定。微調階段如果資料分佈單一，路由會塌縮到少數專家，有效容量下降；監控路由熵和專家負載分佈，比看總 loss 更能提前發現問題。這兩件事在日誌裡通常沒有現成指標，需要自己埋點。</p><h3>失敗模式</h3><p>宣傳總引數、實際按啟用引數執行，容量和成本被混為一談；推理框架不支援專家並行，單卡裝不下全部專家只能降精度；batch 太小時專家利用率低，吞吐不如稠密模型。還有就是負載均衡損失權重調太大，模型為了均衡犧牲品質，這類品質損失通常要過幾周才在業務指標上顯現。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>稀疏啟用的賬</h3><p>稠密模型裡，引數量同時決定視訊記憶體和每 token 的 FLOPs；MoE 把 FFN 拆成多個專家，每個 token 只走 top-k 個，於是總引數決定視訊記憶體，啟用引數決定算力。這讓“更大容量”不再等於“更貴的前向”，代價是視訊記憶體必須裝下所有專家，視訊記憶體成了新的門檻。</p><h3>路由與負載均衡</h3><p>gate 給每個專家打分，取 top-k 後按權重加權求和；如果某些專家持續被選中，其它專家訓練不足，所以需要輔助負載均衡損失，或給每個專家設容量上限。容量滿了之後溢位的 token 會被丟棄或繞過，訓練時這種丟棄是靜默的，必須監控。只報一個總引數字，會誤導容量規劃。</p><h3>all-to-all 才是成本</h3><p>專家放在不同 GPU 上時，token 要跨卡傳送到對應專家再發回來，通訊量與 batch × hidden 成正比，且是 many-to-many 的 all-to-all。專家並行組越大，通訊越貴；decode 小 batch 時通訊固定開銷佔比更高，MoE 反而可能比同啟用量的稠密模型更慢。這是 MoE 推理比訓練更難排程的主要原因。</p><h3>訓練與微調的問題</h3><p>MoE 在同等啟用 FLOPs 下通常品質更好，但路由是離散選擇，梯度只流向被選中的專家，訓練更容易不穩定。微調階段如果資料分佈單一，路由會塌縮到少數專家，有效容量下降；監控路由熵和專家負載分佈，比看總 loss 更能提前發現問題。這兩件事在日誌裡通常沒有現成指標，需要自己埋點。</p><h3>失敗模式</h3><p>宣傳總引數、實際按啟用引數執行，容量和成本被混為一談；推理框架不支援專家並行，單卡裝不下全部專家只能降精度；batch 太小時專家利用率低，吞吐不如稠密模型。還有就是負載均衡損失權重調太大，模型為了均衡犧牲品質，這類品質損失通常要過幾周才在業務指標上顯現。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>路由：gate 打分 → top-k（常用 k=2）→ 加權求和專家輸出；負載均衡靠 aux loss 或 capacity factor 約束。</li><li>收益：同等 FLOPs 下品質更好（Mixtral 8×7B 總參 47B、啟用 13B）；代價是視訊記憶體要裝下全部專家。</li><li>工程難點：專家並行帶來的 all-to-all 通訊、負載不均導致的熱點專家、batch 小時專家利用不足。</li><li>推理時的 batch 越大越划算，單條低併發場景反而不如稠密模型。</li></ul></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>top-k 裡的 k 一般取多少？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">常見是 2，兼顧品質與通訊量；k 越大啟用算力越高、路由越穩，但 all-to-all 和頻寬壓力也上升，需要按硬體實測。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 MoE 推理時 batch 越大越划算？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">每個 token 只走少數專家，batch 小時被選中的專家各自分不到多少 token，權重讀取攤不薄；batch 大了每個專家的矩陣乘才填得滿。</p></div></details></li><li><p class="iv-follow-q"><strong>輔助損失和容量因子各自解決什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">輔助損失鼓勵路由機率均勻，避免少數專家過載；容量因子限制單專家能接收的 token 數，防止視訊記憶體和算力尖峰。前者管訓練品質，後者管工程穩定。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>top-k 裡的 k 一般取多少？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">常見是 2，兼顧品質與通訊量；k 越大啟用算力越高、路由越穩，但 all-to-all 和頻寬壓力也上升，需要按硬體實測。</p></div></details></li><li><p class="iv-follow-q"><strong>為什麼 MoE 推理時 batch 越大越划算？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">每個 token 只走少數專家，batch 小時被選中的專家各自分不到多少 token，權重讀取攤不薄；batch 大了每個專家的矩陣乘才填得滿。</p></div></details></li><li><p class="iv-follow-q"><strong>輔助損失和容量因子各自解決什麼？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">輔助損失鼓勵路由機率均勻，避免少數專家過載；容量因子限制單專家能接收的 token 數，防止視訊記憶體和算力尖峰。前者管訓練品質，後者管工程穩定。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">MoE 的總引數量就是每 token 的計算量，所以 47B 的模型每步要算 47B。</p></li><li><p class="iv-wrong-a">MoE 在同啟用量下一定比稠密模型推理更快，因為它每步只啟用少數專家，通訊可以忽略。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">MoE 的總引數量就是每 token 的計算量，所以 47B 的模型每步要算 47B。</p></li><li><p class="iv-wrong-a">MoE 在同啟用量下一定比稠密模型推理更快，因為它每步只啟用少數專家，通訊可以忽略。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<h2 id="refs-h" class="iv-label">公司與原文</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/cohere.html">Cohere</a><a class="iv-tag" href="../companies/deepseek.html">DeepSeek</a><a class="iv-tag" href="../companies/moonshot.html">Moonshot AI</a><a class="iv-tag" href="../companies/zhipu.html">Zhipu AI</a><a class="iv-tag" href="../companies/alibaba-qwen.html">Alibaba</a><a class="iv-tag" href="../companies/tencent.html">騰訊</a><a class="iv-tag" href="../companies/meituan.html">美團</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里雲)</a></p></div>
 <div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/mixture-of-experts" target="_blank" rel="noopener">混合專家(Mixture of Experts)詳解</a><span class="iv-src">Outcome School</span></li></ul>
@@ -85,12 +85,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t0.html">LLM 內部機制與架構</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q6.html"><span class="iv-rel-txt">Transformer 中的位置編碼是什麼？它是如何演進的…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q7.html"><span class="iv-rel-txt">解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q8.html"><span class="iv-rel-txt">Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q10.html"><span class="iv-rel-txt">解釋預訓練、監督微調與偏好最佳化之間的區別。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q11.html"><span class="iv-rel-txt">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q12.html"><span class="iv-rel-txt">長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t0q7.html"><span class="iv-rel-txt">解釋 RoPE，以及位置插值 / YaRN 如何把上下文擴充套件到訓練長…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q11.html"><span class="iv-rel-txt">比較貪婪解碼、束搜尋、top-k、top-p 與溫度取樣。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q6.html"><span class="iv-rel-txt">Transformer 中的位置編碼是什麼？它是如何演進的…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q12.html"><span class="iv-rel-txt">長上下文中的&quot;中間遺忘&quot;(lost-in-the-middle)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
-<a href="../q/t0q8.html" rel="prev"><span>← 上一題</span>Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不…</a>
-<a class="iv-pager-up" href="../topics/t0.html"><span>↑ 返回主題</span>LLM 內部機制與架構</a>
-<a href="../q/t0q10.html" rel="next"><span>下一題 →</span>解釋預訓練、監督微調與偏好最佳化之間的區別。</a>
+<a href="../q/t0q8.html" rel="prev"><span>← 上一題</span>Chinchilla 縮放定律講了什麼？它與早期關於縮放的直覺有何不…</a><a class="iv-pager-up" href="../topics/t0.html"><span>↑ 返回主題</span>LLM 內部機制與架構</a><a href="../q/t0q10.html" rel="next"><span>下一題 →</span>解釋預訓練、監督微調與偏好最佳化之間的區別。</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
 <div class="iv-rail-card">
@@ -103,14 +102,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
   </div>
   <nav class="iv-rail-toc" aria-label="本頁目錄">
     <p class="iv-rail-title">本頁目錄</p>
-    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t0q9">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t0q9">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t0q8.html" rel="prev" title="Chinchilla 縮放定律講了什麼?它與早期關於縮放的直覺有何不同?">← 上一題</a><a href="../q/t0q10.html" rel="next" title="解釋預訓練、監督微調與偏好最佳化之間的區別。">下一題 →</a></div>
+  <div class="iv-rail-pager"><a href="../q/t0q8.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t0q10.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
 </div>
 </aside>
 </div>
@@ -127,7 +126,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

@@ -74,7 +74,6 @@ window.QCUSTOM["t8q5"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -208,7 +207,7 @@ window.QCUSTOM["t8q5"] = function (k) {
       var col = on ? (i === 0 ? RED : (i === 2 ? BROWN : BP)) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 0 ? "rgba(176,52,77,.08)" : (i === 2 ? "rgba(138,90,43,.09)" : "rgba(53,83,255,.08)")) : "none";
+      c.box.style.fill = on ? (i === 0 ? "var(--svg-tint-red)" : (i === 2 ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)")) : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -241,7 +240,7 @@ window.QCUSTOM["t8q5"] = function (k) {
       var toRev = pol.review[ci];
       var isEscape = !toRev && cl.err;
       var cCol = isEscape ? RED : (toRev ? BROWN : BP);
-      var cFill = isEscape ? "rgba(176,52,77,.10)" : (toRev ? "rgba(138,90,43,.09)" : "rgba(53,83,255,.07)");
+      var cFill = isEscape ? "var(--svg-tint-red)" : (toRev ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)");
 
       dg.appendChild(k.S("rect", {
         x: cx, y: cy, width: cellW, height: cellH, rx: 4,
@@ -273,7 +272,7 @@ window.QCUSTOM["t8q5"] = function (k) {
     if (wEsc > 0) dg.appendChild(k.S("rect", { x: x0 + wAuto, y: barY, width: wEsc, height: barH, fill: RED, opacity: 0.9 }));
     dg.appendChild(k.S("rect", { x: x0 + wAuto + wEsc, y: barY, width: wRev, height: barH, fill: BROWN, opacity: 0.85 }));
 
-    dt(x0 + 8, barY + 15, "自動正確 " + (ev.auto - ev.escaped) + "%", 11.5, { fill: "#fff", "font-weight": 700 });
+    dt(x0 + 8, barY + 15, "自動正確 " + (ev.auto - ev.escaped) + "%", 11.5, { fill: "var(--on-accent)", "font-weight": 700 });
     dt(x0 + wTot - 6, barY + barH + 17,
       "人審佇列 " + ev.rev + "% · 靜默漏錯 " + ev.escaped + "%",
       11.5, { "text-anchor": "end", fill: colMain, "font-weight": 700 });

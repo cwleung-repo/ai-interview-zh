@@ -90,12 +90,12 @@ window.QCUSTOM["t5q4"] = function (k) {
     // Top summary comparison strip (2 cards: Benchmark Avg vs Prod Weighted)
     var topY = 54, topH = 50, cardGap = 10;
     var cardW = (W - padX * 2 - cardGap) / 2;
-    svg.appendChild(k.S("rect", { x: padX, y: topY, width: cardW, height: topH, rx: 7, fill: "rgba(38,93,140,0.08)", stroke: BP, "stroke-width": 1.2 }));
+    svg.appendChild(k.S("rect", { x: padX, y: topY, width: cardW, height: topH, rx: 7, fill: "var(--svg-tint-blue)", stroke: BP, "stroke-width": 1.2 }));
     svg.appendChild(T(padX + 12, topY + 20, "公開基準加權均值（示意）", 11.5, { fill: MUTE }));
     svg.appendChild(T(padX + 12, topY + 40, "+" + benchNet.toFixed(1) + " pp（學術權重 55%）", mob ? 12 : 13, { "font-weight": 700, fill: BP }));
 
     var cx2 = padX + cardW + cardGap;
-    svg.appendChild(k.S("rect", { x: cx2, y: topY, width: cardW, height: topH, rx: 7, fill: "rgba(138,90,43,0.10)", stroke: BROWN, "stroke-width": 1.2 }));
+    svg.appendChild(k.S("rect", { x: cx2, y: topY, width: cardW, height: topH, rx: 7, fill: "var(--svg-tint-brown)", stroke: BROWN, "stroke-width": 1.2 }));
     svg.appendChild(T(cx2 + 12, topY + 20, "線上流量加權淨變化（示意）", 11.5, { fill: MUTE }));
     svg.appendChild(T(cx2 + 12, topY + 40, prodNet.toFixed(1) + " pp（" + Math.round(hurtShare * 100) + "% 流量受損）", mob ? 12 : 13, { "font-weight": 700, fill: BROWN }));
 
@@ -136,7 +136,7 @@ window.QCUSTOM["t5q4"] = function (k) {
       if (active) {
         svg.appendChild(k.S("rect", {
           x: padX + 4, y: ry - 6, width: W - padX * 2 - 8, height: barH + 22, rx: 6,
-          fill: pos ? "rgba(38,93,140,0.08)" : "rgba(138,90,43,0.09)", stroke: col, "stroke-width": 1.4
+          fill: pos ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)", stroke: col, "stroke-width": 1.4
         }));
       }
 
@@ -157,7 +157,7 @@ window.QCUSTOM["t5q4"] = function (k) {
       var tx = pos ? (inside ? bx + bw - 6 : bx + bw + 6) : (inside ? bx + 6 : bx - 6);
       var anc = pos ? (inside ? "end" : "start") : (inside ? "start" : "end");
       svg.appendChild(T(tx, ry + 17, valStr, 11.5, {
-        "text-anchor": anc, "font-weight": 700, fill: inside ? "#fff" : col
+        "text-anchor": anc, "font-weight": 700, fill: inside ? "var(--on-accent)" : col
       }));
 
       var hit = k.S("rect", {
@@ -180,7 +180,7 @@ window.QCUSTOM["t5q4"] = function (k) {
     // Bottom diagnosis strip
     var botY = chY + chH + 14;
     var botH = H - botY - 8;
-    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "rgba(38,93,140,0.04)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "var(--svg-tint-blue)", stroke: RULE, "stroke-width": 1 }));
     if (mob) {
       svg.appendChild(T(padX + 12, botY + 23, sl.causeM[0], 11.5, { fill: INK }));
       svg.appendChild(T(padX + 12, botY + 45, sl.causeM[1], 11.5, { fill: MUTE }));

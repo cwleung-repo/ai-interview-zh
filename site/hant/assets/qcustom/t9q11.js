@@ -86,7 +86,6 @@ window.QCUSTOM["t9q11"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -246,7 +245,7 @@ window.QCUSTOM["t9q11"] = function (k) {
       var col = on ? (i === 2 ? RED : (i === 1 ? BROWN : BP)) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 2 ? "rgba(176,52,77,.08)" : (i === 1 ? "rgba(138,90,43,.09)" : "rgba(53,83,255,.08)")) : "none";
+      c.box.style.fill = on ? (i === 2 ? "var(--svg-tint-red)" : (i === 1 ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)")) : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -290,8 +289,8 @@ window.QCUSTOM["t9q11"] = function (k) {
         var sp = tr.steps[j];
         var sCol = (sp.kind === "bad" || sp.kind === "cut") ? RED
           : (sp.kind === "dup" || sp.kind === "obs" ? BROWN : BP);
-        var sFill = (sp.kind === "bad" || sp.kind === "cut") ? "rgba(176,52,77,.07)"
-          : (sp.kind === "dup" || sp.kind === "obs" ? "rgba(138,90,43,.09)" : "rgba(53,83,255,.07)");
+        var sFill = (sp.kind === "bad" || sp.kind === "cut") ? "var(--svg-tint-red)"
+          : (sp.kind === "dup" || sp.kind === "obs" ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)");
         dg.appendChild(k.S("rect", {
           x: xL, y: ry, width: wRow, height: rowH, rx: 4,
           fill: sFill, stroke: sCol, "stroke-width": 1.3

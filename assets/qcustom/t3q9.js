@@ -124,7 +124,7 @@ window.QCUSTOM["t3q9"] = function (k) {
         fill: active ? colr : BG, stroke: active ? colr : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + bw / 2, by + 20, mob ? item.mobLvl : item.lvl, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: by, width: bw, height: btnH, rx: 6,
@@ -162,15 +162,15 @@ window.QCUSTOM["t3q9"] = function (k) {
       svg.appendChild(k.S("rect", { x: nx, y: nY, width: nW, height: nH, rx: 6, fill: BG }));
       svg.appendChild(k.S("rect", {
         x: nx, y: nY, width: nW, height: nH, rx: 6,
-        fill: on ? (t.high && si >= 1 && si <= 3 ? BROWN : BP) : "rgba(0,0,0,0.03)",
+        fill: on ? (t.high && si >= 1 && si <= 3 ? BROWN : BP) : "var(--svg-track)",
         stroke: on ? (t.high && si >= 1 && si <= 3 ? BROWN : BP) : RULE,
         "stroke-width": on ? 1.5 : 1, "stroke-dasharray": on ? "" : "3,2"
       }));
       svg.appendChild(T(nx + nW / 2, nY + 19, mob ? STAGE_MOB[si] : sn, 11.5, {
-        "text-anchor": "middle", "font-weight": on ? 700 : 400, fill: on ? "#fff" : MUTE
+        "text-anchor": "middle", "font-weight": on ? 700 : 400, fill: on ? "var(--on-accent)" : MUTE
       }));
       svg.appendChild(T(nx + nW / 2, nY + 36, on ? "必需" : "跳过", 11.5, {
-        "text-anchor": "middle", fill: on ? "rgba(255,255,255,0.9)" : MUTE
+        "text-anchor": "middle", fill: on ? "var(--on-accent-soft)" : MUTE
       }));
     });
     svg.appendChild(T(innerL, pY + pH - 11, "撤销与超时：" + t.undo + (mob ? "" : "  ｜  " + t.ttl), 11.5, { "font-weight": 600, fill: INK }));
@@ -178,7 +178,7 @@ window.QCUSTOM["t3q9"] = function (k) {
     // Stage 2 Panel: 7 Mandatory Audit Fields (traceable to model & prompt version!)
     var aY = pY + pH + 12;
     var aH = mob ? 148 : 112;
-    svg.appendChild(k.S("rect", { x: padX, y: aY, width: W - padX * 2, height: aH, rx: 8, fill: "rgba(38,93,140,0.04)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: aY, width: W - padX * 2, height: aH, rx: 8, fill: "var(--svg-tint-blue)", stroke: RULE, "stroke-width": 1 }));
     svg.appendChild(T(padX + 12, aY + 21, mob ? "② 必记审计字段（" + t.auditMask.length + "/7，含模型/提示版本）" : "② 防篡改审计必记字段（已激活 " + t.auditMask.length + " / 7 项，可追责至模型与提示版本）", 11.5, { "font-weight": 700, fill: BP }));
 
     AUDIT_FIELDS.forEach(function (fld, fi) {
@@ -200,7 +200,7 @@ window.QCUSTOM["t3q9"] = function (k) {
         fill: active ? BP : BG, stroke: active ? BP : RULE, "stroke-width": 1.1
       }));
       svg.appendChild(T(fx + fw / 2, fy + 18, mob && fld.length > 5 ? fld.slice(0, 5) : fld, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 400, fill: active ? "#fff" : MUTE
+        "text-anchor": "middle", "font-weight": active ? 700 : 400, fill: active ? "var(--on-accent)" : MUTE
       }));
     });
     if (mob) {
@@ -212,7 +212,7 @@ window.QCUSTOM["t3q9"] = function (k) {
     var botH = H - botY - 8;
     svg.appendChild(k.S("rect", {
       x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
-      fill: t.high ? "rgba(138,90,43,0.08)" : "rgba(38,93,140,0.06)",
+      fill: t.high ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: colAccent, "stroke-width": 1.2
     }));
     if (mob) {

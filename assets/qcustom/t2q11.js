@@ -90,7 +90,6 @@ window.QCUSTOM["t2q11"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -148,7 +147,7 @@ window.QCUSTOM["t2q11"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (c.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (c.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, c.shortM, {
@@ -178,7 +177,7 @@ window.QCUSTOM["t2q11"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (c.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (c.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, c.shortM, {
@@ -217,7 +216,7 @@ window.QCUSTOM["t2q11"] = function (k) {
         var ok = st.idOk && st.entOk;
         S("rect", {
           x: 28, y: sy, width: W - 56, height: 38, rx: 4,
-          fill: ok ? "rgba(29,78,216,0.06)" : "rgba(138,90,43,0.11)",
+          fill: ok ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
           stroke: ok ? RULE : BROWN, "stroke-width": ok ? 1 : 1.3
         });
         T(c0 + 10, sy + 23, "S" + (si + 1) + " · " + st.txt, 11.5, { fill: INK, "font-weight": "600" });
@@ -232,7 +231,7 @@ window.QCUSTOM["t2q11"] = function (k) {
         var ok = st.idOk && st.entOk;
         S("rect", {
           x: 26, y: sy, width: W - 52, height: 60, rx: 4,
-          fill: ok ? "rgba(29,78,216,0.06)" : "rgba(138,90,43,0.11)",
+          fill: ok ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
           stroke: ok ? RULE : BROWN, "stroke-width": ok ? 1 : 1.3
         });
         T(34, sy + 21, "S" + (si + 1) + " " + st.txt.slice(0, 15) + " " + st.cite, 11.5, { fill: INK, "font-weight": "700" });
@@ -244,7 +243,7 @@ window.QCUSTOM["t2q11"] = function (k) {
     var rH = mob ? 108 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

@@ -172,7 +172,7 @@ window.QCUSTOM["t7q4"] = function (k) {
           for (var s0 = 0; s0 < segs0.length; s0++) {
             var sg = segs0[s0];
             var nr = R(sg.x, ly + 11, sg.w, 32, {
-              fill: sg.cut ? "rgba(138,90,43,.10)" : "var(--bg-surface)",
+              fill: sg.cut ? "var(--svg-tint-brown)" : "var(--bg-surface)",
               stroke: sg.cut ? BROWN : RULE,
               "stroke-width": sg.cut ? 1.4 : 1.1,
               "stroke-dasharray": sg.cut ? "3 2" : "none",
@@ -206,7 +206,7 @@ window.QCUSTOM["t7q4"] = function (k) {
           for (var s2 = 0; s2 < segs2.length; s2++) {
             var sg2 = segs2[s2];
             var nr2 = R(sg2.x, ly + 11, sg2.w, 32, {
-              fill: sg2.cut ? "rgba(138,90,43,.10)" : "var(--bg-surface)",
+              fill: sg2.cut ? "var(--svg-tint-brown)" : "var(--bg-surface)",
               stroke: sg2.cut ? BROWN : RULE,
               "stroke-width": sg2.cut ? 1.4 : 1.1,
               "stroke-dasharray": sg2.cut ? "3 2" : "none",
@@ -357,7 +357,7 @@ window.QCUSTOM["t7q4"] = function (k) {
       var on = i === sel;
       l.bg.style.stroke = on ? BP : RULE;
       l.bg.setAttribute("stroke-width", on ? "1.8" : "1");
-      l.bg.style.fill = on ? "rgba(53,83,255,.06)" : "var(--bg)";
+      l.bg.style.fill = on ? "var(--svg-tint-blue)" : "var(--bg)";
       l.nameT.style.fill = on ? BP : INK;
       l.metaT.style.fill = on ? INK : MUTE;
       if (l.flowT) l.flowT.style.fill = on ? INK : MUTE;
@@ -365,12 +365,12 @@ window.QCUSTOM["t7q4"] = function (k) {
 
       for (var n = 0; n < l.nodes.length; n++) {
         l.nodes[n].r.style.stroke = on ? BP : RULE;
-        l.nodes[n].r.style.fill = on ? "rgba(53,83,255,.11)" : "var(--bg-surface)";
+        l.nodes[n].r.style.fill = on ? "var(--svg-tint-blue)" : "var(--bg-surface)";
         l.nodes[n].t.style.fill = on ? INK : MUTE;
       }
       for (var c = 0; c < l.cuts.length; c++) {
         l.cuts[c].r.style.stroke = on ? BROWN : RULE;
-        l.cuts[c].r.style.fill = on ? "rgba(138,90,43,.14)" : "var(--bg-surface)";
+        l.cuts[c].r.style.fill = on ? "var(--svg-tint-brown-hi)" : "var(--bg-surface)";
         l.cuts[c].t.style.fill = on ? BROWN : MUTE;
       }
     }

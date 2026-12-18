@@ -125,7 +125,7 @@ window.QCUSTOM["t1q5"] = function (k) {
         fill: active ? col : BG, stroke: active ? col : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + btnW / 2, btnY + 20, mob ? item.mobName : item.name, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
@@ -180,7 +180,7 @@ window.QCUSTOM["t1q5"] = function (k) {
         // Outlier callout pill column
         svg.appendChild(k.S("rect", {
           x: cx - barW / 2, y: cT + 18, width: barW, height: cB - cT - 18, rx: 4,
-          fill: m.id === "awq" ? "rgba(38,93,140,0.12)" : "rgba(138,90,43,0.14)",
+          fill: m.id === "awq" ? "var(--svg-tint-blue-hi)" : "var(--svg-tint-brown-hi)",
           stroke: m.id === "awq" ? BP : BROWN, "stroke-width": 1.2, "stroke-dasharray": "4,2"
         }));
         svg.appendChild(T(cx, cT + (cB - cT) / 2, m.id === "awq" ? "保" : "离", 12, { "text-anchor": "middle", "font-weight": 700, fill: m.id === "awq" ? BP : BROWN }));
@@ -210,7 +210,7 @@ window.QCUSTOM["t1q5"] = function (k) {
     var botH = H - botY - 8;
     svg.appendChild(k.S("rect", {
       x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
-      fill: cur === 0 ? "rgba(138,90,43,0.08)" : "rgba(38,93,140,0.06)",
+      fill: cur === 0 ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: cur === 0 ? BROWN : BP, "stroke-width": 1.2
     }));
     if (mob) {

@@ -68,7 +68,6 @@ window.QCUSTOM["t1q6"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -249,7 +248,7 @@ window.QCUSTOM["t1q6"] = function (k) {
       var col = on ? (PARS[i].crossNode ? BP : BROWN) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (PARS[i].crossNode ? "rgba(53,83,255,.08)" : "rgba(138,90,43,.09)") : "none";
+      c.box.style.fill = on ? (PARS[i].crossNode ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)") : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -273,7 +272,7 @@ window.QCUSTOM["t1q6"] = function (k) {
 
     dg.appendChild(k.S("rect", {
       x: xL, y: yBox, width: wBox, height: hBox, rx: 4,
-      fill: pr.crossNode ? "rgba(53,83,255,.06)" : "rgba(138,90,43,.08)",
+      fill: pr.crossNode ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
       stroke: colMain, "stroke-width": 1.4
     }));
     dt(xL + 10, yBox + 20, pr.name + " · " + pr.cuts, 12.5, { fill: colMain, "font-weight": 700 });

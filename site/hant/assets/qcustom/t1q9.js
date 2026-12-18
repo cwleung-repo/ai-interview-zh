@@ -88,7 +88,7 @@ window.QCUSTOM["t1q9"] = function (k) {
 
     var padX = mob ? 12 : 24;
     svg.appendChild(T(padX, 24, mob ? "Batch=1 頻寬除法：BW ÷ (權重+KV)" : "Batch=1 吐字上限由頻寬除法鎖死：tok/s ≤ BW ÷ (權重 + KV 讀取)", mob ? 13 : 15, { "font-weight": 700, fill: INK }));
-    svg.appendChild(T(padX, 42, mob ? "7B GQA-8 · 參考 2000 GB/s HBM（實測 ×0.75 示意）" : "參考卡 HBM 頻寬 2000 GB/s（示意），7B GQA-8 模型；藍=理論頻寬上限，淺藍=計入 GEMV/launch 75% 實測估算", 11.5, { fill: MUTE }));
+    svg.appendChild(T(padX, 42, mob ? "7B GQA-8 · 參考 2000 GB/s HBM（實測 ×0.75 示意）" : "參考卡 HBM 頻寬 2000 GB/s（示意），7B GQA-8 模型；淡藍虛框=理論頻寬硬上限，深藍實條=75% 實測估算", 11.5, { fill: MUTE }));
 
     // 4 Config selector buttons
     var btnY = 54, btnH = 32, gap = 8;
@@ -101,7 +101,7 @@ window.QCUSTOM["t1q9"] = function (k) {
         fill: active ? BP : BG, stroke: active ? BP : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + btnW / 2, btnY + 20, mob ? item.mobName : item.name, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
@@ -125,16 +125,16 @@ window.QCUSTOM["t1q9"] = function (k) {
     svg.appendChild(k.S("rect", { x: padX, y: chY, width: W - padX * 2, height: chH, rx: 8, fill: BG, stroke: RULE, "stroke-width": 1 }));
     svg.appendChild(T(padX + 12, chY + 21, mob ? "單條吐字速度（tok/s）：空心框=理論，實心=75%實測" : "Batch=1 生成速度對比（橫軸 tok/s）：淡藍全長 = 頻寬硬上限，深藍 = 75% 實測估算（示意）", 11.5, { "font-weight": 700, fill: INK }));
 
-    var axL = padX + (mob ? 72 : 124), axR = W - padX - (mob ? 18 : 28);
+    var axL = padX + (mob ? 84 : 124), axR = W - padX - (mob ? 16 : 28);
     var axW = axR - axL;
-    var maxTok = 550;
+    var maxTok = 640;
     var rowY0 = chY + 38, rowStep = mob ? 52 : 46, barH = 22;
     var axisY = rowY0 + CONFIGS.length * rowStep + 2;
 
-    [0, 150, 300, 450, 550].forEach(function (v) {
+    [0, 160, 320, 480, 640].forEach(function (v) {
       var gx = axL + (v / maxTok) * axW;
       svg.appendChild(k.S("line", { x1: gx, y1: rowY0 - 6, x2: gx, y2: axisY, stroke: RULE, "stroke-width": 1, "stroke-dasharray": v === 0 ? "" : "3,3" }));
-      svg.appendChild(T(gx, axisY + 15, v === 550 ? "550" : String(v), 11.5, { "text-anchor": v === 0 ? "start" : (v === 550 ? "end" : "middle"), fill: MUTE }));
+      svg.appendChild(T(gx, axisY + 15, String(v), 11.5, { "text-anchor": v === 0 ? "start" : (v === 640 ? "end" : "middle"), fill: MUTE }));
     });
 
     CONFIGS.forEach(function (item, idx) {
@@ -147,7 +147,7 @@ window.QCUSTOM["t1q9"] = function (k) {
       if (active) {
         svg.appendChild(k.S("rect", {
           x: padX + 4, y: ry - 6, width: W - padX * 2 - 8, height: barH + 20, rx: 6,
-          fill: "rgba(38,93,140,0.07)", stroke: BP, "stroke-width": 1.3
+          fill: "var(--svg-tint-blue)", stroke: BP, "stroke-width": 1.3
         }));
       }
 
@@ -157,26 +157,25 @@ window.QCUSTOM["t1q9"] = function (k) {
       // Theoretical bar (light tint + dashed border)
       svg.appendChild(k.S("rect", {
         x: axL, y: ry + 2, width: wTheo, height: barH, rx: 3,
-        fill: "rgba(38,93,140,0.16)", stroke: active ? BP : RULE, "stroke-width": 1.1, "stroke-dasharray": "3,2"
+        fill: "var(--svg-tint-blue-hi)", stroke: active ? BP : RULE, "stroke-width": 1.1, "stroke-dasharray": "3,2"
       }));
       // Realistic bar (solid)
       svg.appendChild(k.S("rect", {
         x: axL, y: ry + 2, width: wReal, height: barH, rx: 3,
-        fill: active ? BP : "rgba(38,93,140,0.55)"
+        fill: BP, "fill-opacity": active ? 1 : 0.55
       }));
 
       var lab = Math.round(st.real) + " / " + Math.round(st.theo);
-      var inside = wTheo > (mob ? 130 : 210);
-      svg.appendChild(T(inside ? axL + wTheo - 6 : axL + wTheo + 6, ry + 17, mob ? Math.round(st.real) + "t/s" : lab + " tok/s", 11.5, {
-        "text-anchor": inside ? "end" : "start", "font-weight": active ? 700 : 500,
-        fill: inside ? (active ? BP : INK) : (active ? BP : MUTE)
+      svg.appendChild(T(axL + wTheo + 6, ry + 17, mob ? Math.round(st.real) + "t/s" : lab + " tok/s", 11.5, {
+        "text-anchor": "start", "font-weight": active ? 700 : 500,
+        fill: active ? BP : MUTE
       }));
     });
 
     // Bottom takeaway
     var botY = chY + chH + 14;
     var botH = H - botY - 8;
-    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "rgba(38,93,140,0.05)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "var(--svg-tint-blue)", stroke: RULE, "stroke-width": 1 }));
     if (mob) {
       svg.appendChild(T(padX + 12, botY + 23, c.descM[0], 11.5, { fill: INK }));
       svg.appendChild(T(padX + 12, botY + 45, c.descM[1], 11.5, { fill: MUTE }));

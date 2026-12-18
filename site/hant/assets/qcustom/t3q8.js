@@ -79,7 +79,6 @@ window.QCUSTOM["t3q8"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -135,7 +134,7 @@ window.QCUSTOM["t3q8"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (st.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (st.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, st.shortM, {
@@ -165,7 +164,7 @@ window.QCUSTOM["t3q8"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (st.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (st.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, st.shortM, {
@@ -198,7 +197,7 @@ window.QCUSTOM["t3q8"] = function (k) {
         var my = pY + 44 + mi * 38;
         var hit = val >= 100;
         T(28, my + 15, mt, 11.5, { fill: hit ? BROWN : INK, "font-weight": hit ? "700" : "500" });
-        S("rect", { x: bL, y: my, width: bW, height: 20, rx: 3, fill: "rgba(100,116,139,0.12)" });
+        S("rect", { x: bL, y: my, width: bW, height: 20, rx: 3, fill: "var(--svg-tint-neutral)" });
         S("rect", { x: bL, y: my, width: bW * (val / 100), height: 20, rx: 3, fill: hit ? BROWN : BP, opacity: hit ? "0.9" : "0.72" });
         T(bL + bW + 10, my + 15, hit ? "100% 觸線!" : val + "%", 11.5, { fill: hit ? BROWN : MUTE, "font-weight": hit ? "700" : "500" });
       });
@@ -216,7 +215,7 @@ window.QCUSTOM["t3q8"] = function (k) {
       ];
       checks.forEach(function (ck, ci) {
         var cy = pY + 42 + ci * 52;
-        S("rect", { x: rx, y: cy, width: rw, height: 44, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: ci === 2 ? mainCol : RULE });
+        S("rect", { x: rx, y: cy, width: rw, height: 44, rx: 4, fill: "var(--svg-tint-neutral)", stroke: ci === 2 ? mainCol : RULE });
         T(rx + 10, cy + 17, ck.k, 11.5, { fill: MUTE, "font-weight": "600" });
         T(rx + 10, cy + 35, ck.v.trim(), 11.5, { fill: ci === 2 ? mainCol : INK, "font-weight": "700" });
       });
@@ -228,14 +227,14 @@ window.QCUSTOM["t3q8"] = function (k) {
         var my = pY + 34 + mi * 30;
         var hit = val >= 100;
         T(26, my + 14, mt, 11.5, { fill: hit ? BROWN : INK, "font-weight": hit ? "700" : "500" });
-        S("rect", { x: mbL, y: my, width: mbW, height: 18, rx: 3, fill: "rgba(100,116,139,0.12)" });
+        S("rect", { x: mbL, y: my, width: mbW, height: 18, rx: 3, fill: "var(--svg-tint-neutral)" });
         S("rect", { x: mbL, y: my, width: mbW * (val / 100), height: 18, rx: 3, fill: hit ? BROWN : BP, opacity: hit ? "0.9" : "0.75" });
         T(mbL + mbW + 8, my + 14, hit ? "觸線!" : val + "%", 11.5, { fill: hit ? BROWN : MUTE, "font-weight": hit ? "700" : "500" });
       });
 
       S("rect", {
         x: 26, y: pY + 164, width: W - 52, height: 78, rx: 4,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.08)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.1
       });
       T(34, pY + 185, "終止標籤：" + cur.tag, 11.5, { fill: mainCol, "font-weight": "700" });
@@ -247,7 +246,7 @@ window.QCUSTOM["t3q8"] = function (k) {
     var rH = mob ? 108 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

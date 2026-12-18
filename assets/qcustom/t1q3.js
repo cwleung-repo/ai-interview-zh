@@ -87,7 +87,7 @@ window.QCUSTOM["t1q3"] = function (k) {
         fill: on ? md.col : BG, stroke: on ? md.col : RULE, "stroke-width": on ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + mW / 2, mY + 19, md.lab, 11.5, {
-        "text-anchor": "middle", "font-weight": on ? 700 : 500, fill: on ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": on ? 700 : 500, fill: on ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: mY, width: mW, height: mH, rx: 6,
@@ -115,7 +115,7 @@ window.QCUSTOM["t1q3"] = function (k) {
         fill: active ? BP : BG, stroke: active ? BP : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + aW / 2, aY + 19, mob ? item.mobTag : item.tag, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: aY, width: aW, height: aH, rx: 6,
@@ -190,7 +190,7 @@ window.QCUSTOM["t1q3"] = function (k) {
     var botH = H - botY - 8;
     svg.appendChild(k.S("rect", {
       x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
-      fill: gain ? "rgba(38,93,140,0.06)" : "rgba(138,90,43,0.08)",
+      fill: gain ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
       stroke: gain ? BP : BROWN, "stroke-width": 1.2
     }));
     if (mob) {

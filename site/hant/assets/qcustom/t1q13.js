@@ -54,7 +54,6 @@ window.QCUSTOM["t1q13"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -214,7 +213,7 @@ window.QCUSTOM["t1q13"] = function (k) {
       var col = on ? (i === 0 ? RED : (i === 2 ? BROWN : BP)) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 0 ? "rgba(176,52,77,.08)" : (i === 2 ? "rgba(138,90,43,.09)" : "rgba(53,83,255,.08)")) : "none";
+      c.box.style.fill = on ? (i === 0 ? "var(--svg-tint-red)" : (i === 2 ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)")) : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -243,7 +242,7 @@ window.QCUSTOM["t1q13"] = function (k) {
       if (hasDec) {
         dg.appendChild(k.S("rect", {
           x: sx, y: dy, width: sw, height: blkH, rx: 3,
-          fill: "rgba(53,83,255,.16)", stroke: BP, "stroke-width": 1.3
+          fill: "var(--svg-tint-blue-hi)", stroke: BP, "stroke-width": 1.3
         }));
         dt(sx + sw / 2, dy + blkH / 2 + 4, mob ? "D" : "出字", 11.5, {
           "text-anchor": "middle", fill: BP, "font-weight": 700
@@ -251,7 +250,7 @@ window.QCUSTOM["t1q13"] = function (k) {
       } else {
         dg.appendChild(k.S("rect", {
           x: sx, y: dy, width: sw, height: blkH, rx: 3,
-          fill: "rgba(176,52,77,.10)", stroke: RED, "stroke-width": 1.3, "stroke-dasharray": "3 2"
+          fill: "var(--svg-tint-red)", stroke: RED, "stroke-width": 1.3, "stroke-dasharray": "3 2"
         }));
         dt(sx + sw / 2, dy + blkH / 2 + 4, mob ? "卡" : "卡頓", 11.5, {
           "text-anchor": "middle", fill: RED, "font-weight": 700
@@ -268,7 +267,7 @@ window.QCUSTOM["t1q13"] = function (k) {
       var isLast = pIdx === m.pfSteps.length - 1;
       dg.appendChild(k.S("rect", {
         x: px, y: py, width: pw, height: blkH, rx: 3,
-        fill: sel === 0 ? "rgba(176,52,77,.16)" : "rgba(138,90,43,.16)",
+        fill: sel === 0 ? "var(--svg-tint-red)" : "var(--svg-tint-brown-hi)",
         stroke: sel === 0 ? RED : BROWN, "stroke-width": isLast ? 1.8 : 1.2
       }));
       dt(px + pw / 2, py + blkH / 2 + 4, mob ? (isLast ? "首" : "P") : (isLast ? "首字" : "P" + (pIdx + 1)), 11.5, {

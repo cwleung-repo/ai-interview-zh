@@ -118,7 +118,7 @@ window.QCUSTOM["t1q1"] = function (k) {
         fill: active ? col : BG, stroke: active ? col : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + btnW / 2, btnY + 20, mob ? item.mobName : item.name, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
@@ -161,7 +161,7 @@ window.QCUSTOM["t1q1"] = function (k) {
       row.forEach(function (seg) {
         var sx = axL + seg.s * stepW + 1.5;
         var sw = seg.len * stepW - 3;
-        var fillCol = seg.kind === "pad" ? "rgba(0,0,0,0.04)" : (seg.kind === "spike" ? "rgba(138,90,43,0.88)" : (seg.kind === "long" ? "rgba(38,93,140,0.72)" : BP));
+        var fillCol = seg.kind === "pad" ? "var(--svg-track)" : (seg.kind === "spike" ? "var(--svg-bar-brown-strong)" : (seg.kind === "long" ? "var(--svg-bar-blue-strong)" : BP));
         var strokeCol = seg.kind === "pad" ? RULE : (seg.kind === "spike" ? BROWN : BP);
         svg.appendChild(k.S("rect", {
           x: sx, y: ry, width: sw, height: barH, rx: 4,
@@ -171,7 +171,7 @@ window.QCUSTOM["t1q1"] = function (k) {
         if (sw > (mob ? 34 : 46)) {
           svg.appendChild(T(sx + sw / 2, ry + 19, mob && seg.id.length > 5 ? seg.id.slice(0, 4) : seg.id, 11.5, {
             "text-anchor": "middle", "font-weight": seg.kind === "pad" ? 400 : 700,
-            fill: seg.kind === "pad" ? MUTE : "#fff"
+            fill: seg.kind === "pad" ? MUTE : "var(--on-accent)"
           }));
         }
       });
@@ -182,7 +182,7 @@ window.QCUSTOM["t1q1"] = function (k) {
     var botH = H - botY - 8;
     svg.appendChild(k.S("rect", {
       x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
-      fill: isGood ? "rgba(38,93,140,0.06)" : "rgba(138,90,43,0.08)",
+      fill: isGood ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
       stroke: isGood ? BP : BROWN, "stroke-width": 1.2
     }));
     if (mob) {

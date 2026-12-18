@@ -109,7 +109,7 @@ window.QCUSTOM["t3q4"] = function (k) {
         fill: active ? colr : BG, stroke: active ? colr : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + bw / 2, by + 20, mob ? item.mobName : item.name, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: by, width: bw, height: btnH, rx: 6,
@@ -142,7 +142,7 @@ window.QCUSTOM["t3q4"] = function (k) {
 
     // 30-50 shaded empirical inflection band (from t3q4)
     var x30 = axL + (30 / maxN) * axW, x50 = axL + (50 / maxN) * axW;
-    svg.appendChild(k.S("rect", { x: x30, y: rowY0 - 6, width: x50 - x30, height: axisY - rowY0 + 6, fill: "rgba(138,90,43,0.10)" }));
+    svg.appendChild(k.S("rect", { x: x30, y: rowY0 - 6, width: x50 - x30, height: axisY - rowY0 + 6, fill: "var(--svg-tint-brown)" }));
     svg.appendChild(k.S("line", { x1: x30, y1: rowY0 - 6, x2: x30, y2: axisY, stroke: BROWN, "stroke-width": 1, "stroke-dasharray": "4,3" }));
     svg.appendChild(k.S("line", { x1: x50, y1: rowY0 - 6, x2: x50, y2: axisY, stroke: BROWN, "stroke-width": 1, "stroke-dasharray": "4,3" }));
 
@@ -161,7 +161,7 @@ window.QCUSTOM["t3q4"] = function (k) {
       if (active) {
         svg.appendChild(k.S("rect", {
           x: padX + 4, y: ry - 5, width: W - padX * 2 - 8, height: barH + 10, rx: 6,
-          fill: item.good ? "rgba(38,93,140,0.08)" : "rgba(138,90,43,0.09)", stroke: col, "stroke-width": 1.3
+          fill: item.good ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)", stroke: col, "stroke-width": 1.3
         }));
       }
       svg.appendChild(T(axL - 8, ry + 15, mob ? item.mobName : item.name, 11.5, {
@@ -169,13 +169,13 @@ window.QCUSTOM["t3q4"] = function (k) {
       }));
       svg.appendChild(k.S("rect", {
         x: axL, y: ry, width: bw, height: barH, rx: 3,
-        fill: active ? col : (item.good ? "rgba(38,93,140,0.34)" : "rgba(138,90,43,0.40)")
+        fill: active ? col : (item.good ? "var(--svg-bar-blue-mid)" : "var(--svg-bar-brown-mid)")
       }));
 
       var valStr = item.vis + " 個 · " + (st.toks / 1000).toFixed(1) + "k";
       var inside = bw > (mob ? 92 : 120);
       svg.appendChild(T(inside ? axL + bw - 6 : axL + bw + 6, ry + 15, mob ? item.vis + "個/" + (st.toks / 1000).toFixed(1) + "k" : valStr + " (" + st.pct.toFixed(0) + "%)", 11.5, {
-        "text-anchor": inside ? "end" : "start", "font-weight": active ? 700 : 400, fill: inside ? "#fff" : (active ? col : MUTE)
+        "text-anchor": inside ? "end" : "start", "font-weight": active ? 700 : 400, fill: inside ? (active ? "var(--on-accent)" : INK) : (active ? col : MUTE)
       }));
     });
 
@@ -184,7 +184,7 @@ window.QCUSTOM["t3q4"] = function (k) {
     var botH = H - botY - 8;
     svg.appendChild(k.S("rect", {
       x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
-      fill: c.good ? "rgba(38,93,140,0.06)" : "rgba(138,90,43,0.08)",
+      fill: c.good ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
       stroke: c.good ? BP : BROWN, "stroke-width": 1.2
     }));
     if (mob) {

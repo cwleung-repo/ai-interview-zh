@@ -58,7 +58,6 @@ window.QCUSTOM["t8q8"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -197,7 +196,7 @@ window.QCUSTOM["t8q8"] = function (k) {
       var col = on ? (i === 2 ? RED : (i === 1 ? BROWN : BP)) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 2 ? "rgba(176,52,77,.08)" : (i === 1 ? "rgba(138,90,43,.09)" : "rgba(53,83,255,.08)")) : "none";
+      c.box.style.fill = on ? (i === 2 ? "var(--svg-tint-red)" : (i === 1 ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)")) : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -229,7 +228,7 @@ window.QCUSTOM["t8q8"] = function (k) {
       var isHit = ci === sc.failoverIdx;
       var isTrip = (sel === 1 && ci === 0) || (!sc.allowed && ci === 3);
       var cCol = isTrip ? RED : (isHit ? colMain : RULE);
-      var cFill = isTrip ? "rgba(176,52,77,.09)" : (isHit ? (sel === 1 ? "rgba(138,90,43,.11)" : "rgba(53,83,255,.10)") : "var(--bg-surface)");
+      var cFill = isTrip ? "var(--svg-tint-red)" : (isHit ? (sel === 1 ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)") : "var(--bg-surface)");
 
       dg.appendChild(k.S("rect", {
         x: cx, y: chY, width: chW, height: chH, rx: 4,
@@ -266,7 +265,7 @@ window.QCUSTOM["t8q8"] = function (k) {
     /* Already spent 6200 */
     var wSpent = (SPENT_BEFORE / CAP) * (bX1 - bX0);
     dg.appendChild(k.S("rect", { x: bX0, y: bY, width: wSpent, height: bH, rx: 3, fill: MUTE, opacity: 0.48 }));
-    dt(bX0 + wSpent / 2, bY + 17, "已用 6,200", 11.5, { "text-anchor": "middle", fill: "#fff", "font-weight": 700 });
+    dt(bX0 + wSpent / 2, bY + 17, "已用 6,200", 11.5, { "text-anchor": "middle", fill: "var(--on-accent)", "font-weight": 700 });
 
     if (sc.allowed) {
       var wAct = (sc.actualTok / CAP) * (bX1 - bX0);
@@ -283,7 +282,7 @@ window.QCUSTOM["t8q8"] = function (k) {
       var wOver = (bX1 - bX0) - wSpent;
       dg.appendChild(k.S("rect", {
         x: bX0 + wSpent, y: bY, width: wOver, height: bH,
-        fill: "rgba(176,52,77,.18)", stroke: RED, "stroke-width": 1.6, "stroke-dasharray": "4 2"
+        fill: "var(--svg-tint-red)", stroke: RED, "stroke-width": 1.6, "stroke-dasharray": "4 2"
       }));
       dt(bX0 + wSpent + wOver / 2, bY + 17, "需 4,500 > 餘 3,800!", 11.5, {
         "text-anchor": "middle", fill: RED, "font-weight": 700
@@ -305,7 +304,7 @@ window.QCUSTOM["t8q8"] = function (k) {
     var cY = bY + bH + (mob ? 34 : 30);
     dg.appendChild(k.S("rect", {
       x: x0, y: cY, width: wTot, height: mob ? 50 : 32, rx: 4,
-      fill: "rgba(138,90,43,.07)", stroke: BROWN, "stroke-width": 1.2
+      fill: "var(--svg-tint-brown)", stroke: BROWN, "stroke-width": 1.2
     }));
     if (mob) {
       dt(x0 + 8, cY + 19, "快取鍵隔離（4/4 必填防串資料）：", 11.5, { fill: BROWN, "font-weight": 700 });

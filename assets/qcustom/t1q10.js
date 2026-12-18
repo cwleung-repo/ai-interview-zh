@@ -74,7 +74,6 @@ window.QCUSTOM["t1q10"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -143,7 +142,7 @@ window.QCUSTOM["t1q10"] = function (k) {
         var cw = colW - 6;
         var ok = eng.scores[ci];
         var box = R(cx, ry + 5, cw, rowH - 10, {
-          fill: ok ? "rgba(53,83,255,.09)" : "var(--bg-surface)",
+          fill: ok ? "var(--svg-tint-blue)" : "var(--bg-surface)",
           stroke: ok ? BP : RULE, "stroke-width": 1.1, rx: 3, "pointer-events": "none"
         });
         var txt = T(cx + cw / 2, ry + rowH / 2 + 4,
@@ -227,7 +226,7 @@ window.QCUSTOM["t1q10"] = function (k) {
         var ce = r.cells[ci];
         ce.box.setAttribute("stroke-width", on && ce.ok ? "1.6" : "1");
         ce.box.style.stroke = ce.ok ? (i >= 2 ? BROWN : BP) : RULE;
-        ce.box.style.fill = ce.ok ? (i >= 2 ? "rgba(138,90,43,.11)" : "rgba(53,83,255,.10)") : "var(--bg-surface)";
+        ce.box.style.fill = ce.ok ? (i >= 2 ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)") : "var(--bg-surface)";
         ce.txt.style.fill = ce.ok ? (i >= 2 ? BROWN : BP) : MUTE;
       }
     }

@@ -1,77 +1,163 @@
-/* Real per-question mechanism labs: computed charts, not answer steppers. */
+/* Distill-style interactive figures: no card soup, generous whitespace, sans chart labels. */
 .qviz {
-  border: 1px solid var(--ink);
-  border-top: 6px solid var(--lab-blue, var(--blueprint));
-  box-shadow: 3px 3px 0 var(--ink);
-  background: var(--bg);
-  padding: 16px 18px 14px;
-  margin: 0 0 30px;
+  border: 0;
+  border-top: 1px solid var(--rule-soft);
+  box-shadow: none;
+  background: transparent;
+  padding: 20px 0 0;
+  margin: 2rem 0 2.2rem;
+  max-width: 760px;
 }
-.qviz h2 { margin: 0 0 4px; }
-.qviz .qviz-sub {
-  margin: 0 0 12px;
-  font-family: var(--font-mono);
-  font-size: .82rem;
-  line-height: 1.55;
+
+.qviz h2,
+.iv-question .qviz > h2.iv-qviz-head,
+main .qviz > h2.iv-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 10px;
+  margin: 0 0 .35rem;
+  font-family: var(--q-sans, -apple-system, "Segoe UI", "PingFang SC", sans-serif);
+  font-size: 1.08rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.qviz-kicker {
+  margin: 0;
+  font-family: var(--q-sans, -apple-system, "Segoe UI", "PingFang SC", sans-serif);
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
   color: var(--ink-mute);
 }
-.qviz .qviz-stage { max-width: 640px; margin: 0 auto; }
-.qviz svg { display: block; width: 100%; height: auto; font-family: var(--font-mono); }
-.qviz .qviz-controls {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; align-items: center;
-  margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--rule-soft);
-  font-family: var(--font-mono); font-size: .78rem; color: var(--ink-soft);
-}
-.qviz .qviz-controls label { display: flex; justify-content: space-between; gap: 10px; min-height: 38px; min-width: 0; }
-.qviz .qviz-controls label > span { flex: 1 1 auto; min-width: 0; }
-.qviz .qviz-controls output { flex: 0 0 auto; }
-.qviz input[type="range"] { flex: 1 1 auto; width: auto; min-width: 0; accent-color: var(--blueprint); }
-.qviz output { color: var(--blueprint); font-weight: 700; }
-.qviz .qviz-stats {
-  display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 0 0; min-width: 0;
-  font-family: var(--font-mono); font-size: .78rem;
-}
-.qviz .qviz-stats span { min-width: 0; overflow-wrap: anywhere; }
-.qviz .qviz-stats b { color: var(--blueprint); }
-.qviz .qviz-note {
-  margin: 10px 0 0; font-family: var(--font-mono); font-size: .80rem;
-  line-height: 1.55; color: var(--ink-mute);
-}
-.qviz .qviz-stage svg text { font-family: var(--font-mono); }
-.qviz .qviz-controls:empty { display: none; }
-@media (max-width: 640px) {
-  .qviz { padding: 14px 12px 12px; }
-  .qviz input[type="range"] { width: 96px; }
-  .qviz .qviz-stage svg text { font-size: 12px; }
+
+.qviz .qviz-sub {
+  margin: 0 0 14px;
+  font-family: var(--q-sans, -apple-system, "Segoe UI", "PingFang SC", sans-serif);
+  font-size: .88rem;
+  line-height: 1.58;
+  color: var(--ink-soft);
 }
 
-@media (max-width: 640px) {
-  .qviz svg text { font-size: 15px !important; }
+.qviz .qviz-stage {
+  max-width: 760px;
+  margin: 4px auto 0;
 }
-@media (max-width: 640px) {
-  .qviz .qviz-controls label { min-height: 44px; }
-  .qviz .qviz-controls input[type="range"] { height: 44px; }
-}
-
-@media (max-width: 640px) {
-  .qviz .qviz-controls { grid-template-columns: 1fr; gap: 4px 12px; }
-  .qviz .qviz-controls label { min-height: 40px; }
-}
-
-@media (min-width: 641px) {
-  .qviz .qviz-stage svg text { font-size: 14px; }
-}
-.iv-question.has-probe .qfig.qfig-poster { display: none; }
-.qviz.qviz-probe .qviz-stage svg text { font-size: 14.7px !important; }
+.qviz.qviz-custom .qviz-stage { max-width: 760px; }
 .qviz.qviz-probe .qviz-stage { max-width: 420px; }
+.qviz-probe-html .qviz-stage { max-width: 640px; }
+
+.qviz svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--q-sans, -apple-system, "Segoe UI", "PingFang SC", sans-serif);
+}
+.qviz .qviz-stage svg text {
+  font-family: var(--q-sans, -apple-system, "Segoe UI", "PingFang SC", sans-serif);
+}
+
+/* Fallback text scaling strictly for legacy non-custom figures (custom SVGs control their own dual viewBox scale) */
+.qviz.qviz-probe .qviz-stage svg text { font-size: 14.7px !important; }
 @media (min-width: 641px) {
+  .qviz:not(.qviz-custom) .qviz-stage svg text { font-size: 14px; }
   .qviz.qviz-probe .qviz-stage svg text { font-size: 14px !important; }
 }
+
+.qviz .qviz-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px 28px;
+  align-items: start;
+  margin: 0 0 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule-soft);
+  border-bottom: 1px solid var(--rule-soft);
+  font-family: var(--q-sans, -apple-system, "Segoe UI", "PingFang SC", sans-serif);
+  font-size: .8125rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.qviz .qviz-controls:empty { display: none; }
+.qviz .qviz-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; min-width: 0; }
+.qviz .qviz-controls label > span { flex: 0 1 auto; min-width: 0; }
+.qviz .qviz-controls output { flex: 0 0 auto; margin-left: auto; color: var(--blueprint); font-weight: 700; font-variant-numeric: tabular-nums; }
+.qviz input[type="range"] { flex: 0 0 100%; width: 100%; min-width: 0; accent-color: var(--blueprint); }
+.qviz .qviz-controls label:has(input[type="range"]) {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto;
+  align-items: center; gap: 2px 10px; min-height: 0;
+}
+.qviz .qviz-controls label:has(input[type="range"]) > span { grid-column: 1; grid-row: 1; }
+.qviz .qviz-controls label:has(input[type="range"]) > output { grid-column: 2; grid-row: 1; margin-left: 0; }
+.qviz .qviz-controls label:has(input[type="range"]) > input[type="range"] { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 24px; margin: 0; }
+.qviz .qviz-controls label:has(input[type="checkbox"]) { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-height: 32px; }
+.qviz .qviz-controls label:has(input[type="checkbox"]) > span { flex: 1 1 auto; }
+.qviz .qviz-controls select { font: inherit; max-width: 92px; padding: 2px 4px; background: var(--bg); color: var(--ink); border: 1px solid var(--rule-strong); }
+
+.qviz .qviz-controls label.qviz-ctl-seg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 0; }
+.qviz .qviz-controls label.qviz-ctl-seg > span { flex: 0 0 auto; }
+.qviz .qviz-controls label.qviz-ctl-seg > output { margin-left: auto; }
+.qviz .qviz-presets { display: inline-flex; gap: 4px; }
+.qviz .qviz-presets button,
+.qviz .qviz-seg button {
+  font: 600 .78rem/1 var(--font-mono);
+  padding: 6px 9px;
+  border: 1px solid var(--rule-soft);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.qviz .qviz-seg { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+.qviz .qviz-presets button[aria-pressed="true"],
+.qviz .qviz-seg button[aria-pressed="true"] {
+  border-color: var(--blueprint);
+  color: var(--blueprint);
+  background: var(--blueprint-tint);
+}
+
+.qviz .qviz-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin: 0;
+  padding: 12px 0 0;
+  min-width: 0;
+  font-family: var(--q-sans, -apple-system, "Segoe UI", "PingFang SC", sans-serif);
+  font-size: .86rem;
+  line-height: 1.55;
+}
+.qviz .qviz-stats span { min-width: 0; overflow-wrap: anywhere; }
+.qviz .qviz-stats span span { color: var(--ink-mute); }
+.qviz .qviz-stats b { color: var(--blueprint); font-variant-numeric: tabular-nums; }
+.qviz-stat-sep { color: var(--ink-mute); margin: 0 2px; }
+
+.qviz .qviz-note {
+  margin: 10px 0 0;
+  font-family: var(--q-sans, -apple-system, "Segoe UI", "PingFang SC", sans-serif);
+  font-size: .85rem;
+  line-height: 1.6;
+  color: var(--ink-mute);
+}
+.qviz .qviz-note::before { content: "图 · "; color: var(--ink); font-weight: 700; }
+
+.qviz .qviz-credit {
+  margin: 8px 0 0;
+  font-family: var(--q-sans, -apple-system, "Segoe UI", "PingFang SC", sans-serif);
+  font-size: .75rem;
+  line-height: 1.4;
+  letter-spacing: .02em;
+  color: var(--ink-mute);
+  text-align: right;
+}
+
+/* Legacy probe / lora / attention helpers retained for topic/company/lab pages */
+.iv-question.has-probe .qfig.qfig-poster,
 .iv-category.has-probe > .qfig { display: none; }
-.qviz-probe-html .qviz-stage { max-width: 640px; }
 .qviz .qfig-clone { border: 0; box-shadow: none; background: transparent; padding: 0; margin: 0; }
 .qviz .qfig-clone .dg-node.is-focus { outline: 2px solid var(--lab-brown-1, #8a5a2b); outline-offset: 2px; }
-.qviz-stat-sep { color: var(--ink-mute); margin: 0 2px; }
 .qviz-lora { display: block; padding: 4px 0 2px; font-family: var(--font-mono); font-size: .82rem; }
 .qviz-lora-head { display: grid; grid-template-columns: 62px minmax(0, 1fr) 62px; gap: 10px; font-size: .78rem; color: var(--ink-mute); border-bottom: 1px dashed var(--rule-soft); padding-bottom: 4px; }
 .qviz-lora-head span:nth-child(2) { text-align: left; }
@@ -80,21 +166,11 @@
 .qviz-lora-rank { color: var(--ink); font-weight: 700; }
 .qviz-lora-track { height: 18px; background: var(--bg-surface); border: 1px solid var(--rule-soft); overflow: hidden; }
 .qviz-lora-fill { height: 100%; background: var(--blueprint); }
+.qviz-lora-row.is-active { background: var(--bg-surface); box-shadow: inset 3px 0 0 var(--lab-brown-1, #8a5a2b); }
 .qviz-lora-row.is-active .qviz-lora-rank, .qviz-lora-row.is-active .qviz-lora-val { color: var(--lab-brown-1, #8a5a2b); }
 .qviz-lora-row.is-active .qviz-lora-fill { background: var(--lab-brown-1, #8a5a2b); }
 .qviz-lora-val { text-align: right; color: var(--ink-soft); }
-.qviz .qviz-stats > span + span::before { content: "·"; margin: 0 7px; color: var(--ink-mute); }
-.qviz-lora-row.is-active { background: var(--bg-surface); box-shadow: inset 3px 0 0 var(--lab-brown-1, #8a5a2b); }
 .qviz .qviz-controls.qviz-checks { grid-template-columns: 1fr 1fr; }
-@media (max-width: 640px) {
-  .qviz .qviz-stats { gap: 8px 12px; }
-  .qviz .qviz-controls.qviz-checks { grid-template-columns: 1fr 1fr; }
-}
-@media (max-width: 640px) {
-  .qviz .qviz-controls { grid-template-columns: 1fr 1fr; }
-  .qviz .qviz-controls label:has(input[type="range"]) { grid-column: 1 / -1; }
-  .qviz .qviz-controls label:has(input[type="checkbox"]) { min-width: 0; }
-}
 .qviz-lora-matrix { display: flex; align-items: flex-end; gap: 10px; overflow-x: auto; padding: 6px 0 10px; --qviz-cell: 11px; }
 .qviz-mx { flex: 0 0 auto; }
 .qviz-mx-label { font-size: .82rem; font-weight: 700; color: var(--ink); }
@@ -105,120 +181,22 @@
 .qviz-mx-cell.merged { background: var(--lab-brown-1, #8a5a2b); border-color: var(--lab-brown-1, #8a5a2b); }
 .qviz-mx-op { font-family: var(--font-mono); font-size: 1rem; color: var(--ink); padding-bottom: 18px; }
 .qviz-lora-formula { font-family: var(--font-mono); font-size: .82rem; color: var(--ink-soft); }
-@media (max-width: 640px) { .qviz-lora-matrix { --qviz-cell: 9px; gap: 7px; } .qviz-mx-meta { font-size: .68rem; } }
 .qviz-lora-note { margin-top: 4px; font-family: var(--font-mono); font-size: .74rem; color: var(--ink-mute); }
-@media (min-width: 641px) { .qviz-lora-matrix { --qviz-cell: 15px; } }
-.qviz .qviz-controls select { font: inherit; max-width: 92px; padding: 2px 4px; background: var(--bg); color: var(--ink); border: 1px solid var(--rule-strong); }
 .qviz .qviz-att { min-width: 0; }
-.qviz .qviz-att .att-grid { max-width: 520px; }
-.qviz .qviz-att .att-bars { max-width: 520px; }
-.qviz-kicker { margin: 0 0 .35rem; font: 600 .7rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.qviz .qviz-att .att-grid, .qviz .qviz-att .att-bars { max-width: 520px; }
+@media (min-width: 641px) { .qviz-lora-matrix { --qviz-cell: 15px; } }
 
-/* Distill figure overrides (2026-12) */
-/* Distill-style figure: no card, generous whitespace, caption below, sans chart labels. */
-.qviz {
-  border: 0; border-top: 1px solid var(--rule-soft);
-  box-shadow: none; background: transparent;
-  padding: 22px 0 0; margin: 2.2rem 0 2.6rem;
-  max-width: 760px;
-}
-.qviz h2 {
-  margin: 0 0 .35rem;
-  font-family: var(--font-body);
-  font-size: 1.32rem; line-height: 1.3; font-weight: 700;
-}
-.qviz-kicker {
-  margin: 0 0 .35rem;
-  font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif;
-  font-size: .72rem; font-weight: 600; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--ink-mute);
-}
-.qviz .qviz-sub {
-  margin: 0 0 18px;
-  font-family: var(--font-body);
-  font-size: .96rem; line-height: 1.62; color: var(--ink-soft);
-}
-.qviz .qviz-stage { max-width: 760px; margin: 4px auto 0; }
-.qviz svg { display: block; width: 100%; height: auto; font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif; }
-.qviz .qviz-controls {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 14px 28px; align-items: start;
-  margin: 0 0 18px; padding: 14px 0;
-  border-top: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft);
-  font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif;
-  font-size: .8125rem; line-height: 1.45; color: var(--ink-soft);
-}
-.qviz .qviz-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; min-width: 0; }
-.qviz .qviz-controls label > span { flex: 0 1 auto; min-width: 0; }
-.qviz .qviz-controls output { flex: 0 0 auto; margin-left: auto; }
-.qviz input[type="range"] { flex: 0 0 100%; width: 100%; min-width: 0; accent-color: var(--blueprint); }
-.qviz output { color: var(--blueprint); font-weight: 700; font-variant-numeric: tabular-nums; }
-.qviz .qviz-stats {
-  display: flex; flex-wrap: wrap; gap: 4px 26px;
-  margin: 0; padding: 10px 0 0 0; min-width: 0;
-  font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif;
-  font-size: .875rem; line-height: 1.55;
-}
-.qviz .qviz-stats span { min-width: 0; overflow-wrap: anywhere; }
-.qviz .qviz-stats b { color: var(--blueprint); font-variant-numeric: tabular-nums; }
-.qviz .qviz-note {
-  margin: 12px 0 0; font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif;
-  font-size: .875rem; line-height: 1.62; color: var(--ink-mute);
-}
-.qviz .qviz-note::before { content: "图 · "; color: var(--ink); font-weight: 700; }
-.qviz .qviz-stage svg text { font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif; }
-.qviz .qviz-controls:empty { display: none; }
-.qviz .qviz-stats > span + span::before { content: none; }
-.qviz .qviz-stats span span { color: var(--ink-mute); }
 @media (max-width: 640px) {
-  .qviz { padding: 18px 0 0; margin: 1.8rem 0 2.2rem; }
-  .qviz h2 { font-size: 1.18rem; }
-  .qviz .qviz-controls { grid-template-columns: 1fr 1fr; gap: 10px 16px; }
-  .qviz .qviz-controls label:has(input[type="range"]) { grid-column: 1 / -1; }
-  .qviz .qviz-controls label:has(input[type="checkbox"]) { min-width: 0; }
-  .qviz input[type="range"] { height: 40px; }
-  .qviz .qviz-stage svg text { font-size: 13px !important; }
-}
-/* Distill controls: label + value on one line, slider full width beneath. */
-.qviz .qviz-controls label:has(input[type="range"]) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
-  align-items: center;
-  gap: 2px 10px;
-  min-height: 0;
-}
-.qviz .qviz-controls label:has(input[type="range"]) > span { grid-column: 1; grid-row: 1; }
-.qviz .qviz-controls label:has(input[type="range"]) > output { grid-column: 2; grid-row: 1; margin-left: 0; }
-.qviz .qviz-controls label:has(input[type="range"]) > input[type="range"] {
-  grid-column: 1 / -1; grid-row: 2; width: 100%; height: 24px; margin: 0;
-}
-.qviz .qviz-controls label:has(input[type="checkbox"]) {
-  display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
-  min-height: 32px;
-}
-.qviz .qviz-controls label:has(input[type="checkbox"]) > span { flex: 1 1 auto; }
-@media (max-width: 640px) {
+  .qviz { padding: 16px 0 0; margin: 1.5rem 0 1.8rem; }
+  .qviz h2,
+  .iv-question .qviz > h2.iv-qviz-head,
+  main .qviz > h2.iv-label { font-size: 1.04rem; }
   .qviz .qviz-controls { grid-template-columns: 1fr; gap: 8px; }
+  .qviz .qviz-controls.qviz-checks { grid-template-columns: 1fr 1fr; }
   .qviz .qviz-controls label:has(input[type="range"]) { grid-column: 1; }
-}
-.qviz .qviz-presets { display: inline-flex; gap: 4px; }
-.qviz .qviz-presets button { font: 600 .8rem/1 var(--font-mono); padding: 5px 9px; border: 1px solid var(--rule-soft); background: var(--bg); color: var(--ink); cursor: pointer; }
-.qviz .qviz-presets button[aria-pressed="true"] { border-color: var(--blueprint); color: var(--blueprint); }
-/* Click-first taste: continuous ranges become explicit preset buttons. */
-.qviz .qviz-controls label.qviz-ctl-seg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 0; }
-.qviz .qviz-controls label.qviz-ctl-seg > span { flex: 0 0 auto; }
-.qviz .qviz-controls label.qviz-ctl-seg > output { margin-left: auto; }
-.qviz .qviz-seg { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
-.qviz .qviz-seg button { font: 600 .78rem/1 var(--font-mono); padding: 6px 9px; border: 1px solid var(--rule-soft); background: var(--bg); color: var(--ink); cursor: pointer; }
-.qviz .qviz-seg button[aria-pressed="true"] { border-color: var(--blueprint); color: var(--blueprint); background: rgba(53,83,255,.06); }
-.qviz.qviz-custom .qviz-stage { max-width: 760px; }
-.qviz .qviz-credit {
-  margin: 8px 0 0;
-  font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif;
-  font-size: .75rem;
-  line-height: 1.4;
-  letter-spacing: .02em;
-  color: var(--ink-mute);
-  text-align: right;
+  .qviz input[type="range"] { height: 40px; }
+  .qviz .qviz-stats { gap: 6px 14px; }
+  .qviz-lora-matrix { --qviz-cell: 9px; gap: 7px; }
+  .qviz-mx-meta { font-size: .68rem; }
+  .qviz:not(.qviz-custom) .qviz-stage svg text { font-size: 13px !important; }
 }

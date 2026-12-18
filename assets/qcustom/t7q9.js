@@ -88,7 +88,6 @@ window.QCUSTOM["t7q9"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -144,7 +143,7 @@ window.QCUSTOM["t7q9"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (q.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (q.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, q.shortM, {
@@ -174,7 +173,7 @@ window.QCUSTOM["t7q9"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (q.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (q.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, q.shortM, {
@@ -206,18 +205,18 @@ window.QCUSTOM["t7q9"] = function (k) {
       var c1x = 16, c1w = 152;
       S("rect", {
         x: c1x, y: topY, width: c1w, height: boxH, rx: 6,
-        fill: cur.id === "acl" ? "rgba(138,90,43,0.10)" : "var(--bg)",
+        fill: cur.id === "acl" ? "var(--svg-tint-brown)" : "var(--bg)",
         stroke: cur.id === "acl" ? BROWN : BP, "stroke-width": 1.4
       });
       T(c1x + 12, topY + 24, "① 召回期过滤门", 12, { fill: INK, "font-weight": "700" });
       T(c1x + 12, topY + 44, "时间/来源/权限元数据", 11.5, { fill: MUTE });
-      S("rect", { x: c1x + 12, y: topY + 66, width: c1w - 24, height: 54, rx: 4, fill: "rgba(100,116,139,0.08)", stroke: RULE });
+      S("rect", { x: c1x + 12, y: topY + 66, width: c1w - 24, height: 54, rx: 4, fill: "var(--svg-tint-neutral)", stroke: RULE });
       T(c1x + c1w / 2, topY + 88, cur.shortM, 12, { "text-anchor": "middle", fill: INK, "font-weight": "700" });
       T(c1x + c1w / 2, topY + 108, "召回前必检 ACL", 11.5, { "text-anchor": "middle", fill: MUTE });
 
       S("rect", {
         x: c1x + 12, y: topY + 138, width: c1w - 24, height: 58, rx: 4,
-        fill: cur.id === "acl" ? "rgba(138,90,43,0.18)" : "rgba(29,78,216,0.10)",
+        fill: cur.id === "acl" ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)",
         stroke: cur.id === "acl" ? BROWN : BP, "stroke-width": 1.2
       });
       T(c1x + c1w / 2, topY + 163, cur.id === "acl" ? "拦截越权召回" : "权限校验通过", 12, {
@@ -244,7 +243,7 @@ window.QCUSTOM["t7q9"] = function (k) {
         var bCol = blocked ? BROWN : (ok ? BP : (isFailKey ? BROWN : MUTE));
         S("rect", {
           x: c2x + 12, y: by, width: c2w - 24, height: 44, rx: 4,
-          fill: ok ? "rgba(29,78,216,0.10)" : (isFailKey || blocked ? "rgba(138,90,43,0.10)" : "rgba(100,116,139,0.06)"),
+          fill: ok ? "var(--svg-tint-blue)" : (isFailKey || blocked ? "var(--svg-tint-brown)" : "var(--svg-tint-neutral)"),
           stroke: bCol, "stroke-width": (ok || isFailKey || blocked) ? 1.4 : 0.9,
           "stroke-dasharray": (!ok && !blocked) ? "4 3" : "none"
         });
@@ -266,7 +265,7 @@ window.QCUSTOM["t7q9"] = function (k) {
 
       S("rect", {
         x: c3x + 12, y: topY + 64, width: c3w - 24, height: 64, rx: 4,
-        fill: cur.warn ? "rgba(138,90,43,0.10)" : "rgba(29,78,216,0.10)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(c3x + c3w / 2, topY + 86, "返回定位句柄", 11.5, { "text-anchor": "middle", fill: MUTE });
@@ -282,7 +281,7 @@ window.QCUSTOM["t7q9"] = function (k) {
       var rY = 342;
       S("rect", {
         x: 16, y: rY, width: W - 32, height: 88, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(28, rY + 23, cur.qText + " ｜ 定位返回：" + cur.ground, 12.5, { fill: mainCol, "font-weight": "700" });
@@ -302,7 +301,7 @@ window.QCUSTOM["t7q9"] = function (k) {
         var bCol = blocked ? BROWN : (ok ? BP : BROWN);
         S("rect", {
           x: 26, y: by, width: W - 52, height: 30, rx: 4,
-          fill: ok ? "rgba(29,78,216,0.10)" : "rgba(138,90,43,0.09)",
+          fill: ok ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
           stroke: bCol, "stroke-width": 1.1
         });
         T(34, by + 19, br.title.split("（")[0], 11.5, { fill: INK, "font-weight": "600" });
@@ -320,7 +319,7 @@ window.QCUSTOM["t7q9"] = function (k) {
       var rYm = 404;
       S("rect", {
         x: 16, y: rYm, width: W - 32, height: 102, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(26, rYm + 22, "核心防坑：不能只用 CLIP 放弃 OCR 索引", 11.5, { fill: mainCol, "font-weight": "700" });

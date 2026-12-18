@@ -96,7 +96,7 @@ window.QCUSTOM["t3q10"] = function (k) {
         fill: active ? colr : BG, stroke: active ? colr : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + btnW / 2, btnY + 20, mob ? item.mobName : item.name, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: btnY, width: btnW, height: btnH, rx: 6,
@@ -126,14 +126,14 @@ window.QCUSTOM["t3q10"] = function (k) {
     var popW = Math.max(8, (p.popups / 100) * barW);
     var autoW = (p.autoPass / 100) * barW;
 
-    svg.appendChild(k.S("rect", { x: barL, y: b1Y, width: barW, height: bH, rx: 4, fill: "rgba(0,0,0,0.04)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: barL, y: b1Y, width: barW, height: bH, rx: 4, fill: "var(--svg-track)", stroke: RULE, "stroke-width": 1 }));
     svg.appendChild(k.S("rect", { x: barL, y: b1Y, width: popW, height: bH, rx: 4, fill: colAccent }));
     if (autoW > 0) {
-      svg.appendChild(k.S("rect", { x: barL + barW - autoW, y: b1Y, width: autoW, height: bH, rx: 4, fill: "rgba(38,93,140,0.14)" }));
+      svg.appendChild(k.S("rect", { x: barL + barW - autoW, y: b1Y, width: autoW, height: bH, rx: 4, fill: "var(--svg-tint-blue-hi)" }));
       svg.appendChild(T(barL + barW - autoW / 2, b1Y + 17, mob ? "85 低危放行+抽檢" : "85 條低風險直通（事後審計 + 10% 抽樣複核）", 11.5, { "text-anchor": "middle", "font-weight": 600, fill: BP }));
     }
     svg.appendChild(T(popW > 95 ? barL + popW / 2 : barL + popW + 8, b1Y + 17, p.popups + " 次彈窗", 11.5, {
-      "text-anchor": popW > 95 ? "middle" : "start", "font-weight": 700, fill: popW > 95 ? "#fff" : colAccent
+      "text-anchor": popW > 95 ? "middle" : "start", "font-weight": 700, fill: popW > 95 ? "var(--on-accent)" : colAccent
     }));
     svg.appendChild(T(barL, b1Y + bH + 22, p.outcomeTitle, 11.5, { "font-weight": 700, fill: colAccent }));
     if (mob) {
@@ -145,7 +145,7 @@ window.QCUSTOM["t3q10"] = function (k) {
     // Middle Panel: 3-Option Structured Write-Back + Timeout Default Deny
     var mY = pY + pH + 12;
     var mH = mob ? 174 : 132;
-    svg.appendChild(k.S("rect", { x: padX, y: mY, width: W - padX * 2, height: mH, rx: 8, fill: "rgba(38,93,140,0.04)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: mY, width: W - padX * 2, height: mH, rx: 8, fill: "var(--svg-tint-blue)", stroke: RULE, "stroke-width": 1 }));
     svg.appendChild(T(padX + 12, mY + 21, mob ? "② 三選一結構化回寫（超時預設拒絕）" : "② 三選一結構化回寫事件（非「透過/否決」二選一，超時預設拒絕）", 11.5, { "font-weight": 700, fill: BP }));
 
     var opts = [
@@ -176,7 +176,7 @@ window.QCUSTOM["t3q10"] = function (k) {
     var botH = H - botY - 8;
     svg.appendChild(k.S("rect", {
       x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
-      fill: p.good ? "rgba(38,93,140,0.06)" : "rgba(138,90,43,0.08)",
+      fill: p.good ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
       stroke: colAccent, "stroke-width": 1.2
     }));
     if (mob) {

@@ -84,7 +84,6 @@ window.QCUSTOM["t2q9"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -139,7 +138,7 @@ window.QCUSTOM["t2q9"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -169,7 +168,7 @@ window.QCUSTOM["t2q9"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM, {
@@ -194,7 +193,7 @@ window.QCUSTOM["t2q9"] = function (k) {
       var halfW = (W - 32 - 36) / 2;
       // Left: Wrong naive extraction
       var lx = 16;
-      S("rect", { x: lx, y: topY, width: halfW, height: boxH, rx: 6, fill: "rgba(138,90,43,0.06)", stroke: BROWN, "stroke-width": 1.3 });
+      S("rect", { x: lx, y: topY, width: halfW, height: boxH, rx: 6, fill: "var(--svg-tint-brown)", stroke: BROWN, "stroke-width": 1.3 });
       T(lx + 14, topY + 24, "✗ " + cur.badTitle, 12.5, { fill: BROWN, "font-weight": "700" });
       cur.badLines.forEach(function (ln, li) {
         var ly = topY + 46 + li * 52;
@@ -209,7 +208,7 @@ window.QCUSTOM["t2q9"] = function (k) {
 
       // Right: Correct layout / structured pipeline
       var rx = lx + halfW + 36;
-      S("rect", { x: rx, y: topY, width: halfW, height: boxH, rx: 6, fill: "rgba(29,78,216,0.06)", stroke: BP, "stroke-width": 1.4 });
+      S("rect", { x: rx, y: topY, width: halfW, height: boxH, rx: 6, fill: "var(--svg-tint-blue)", stroke: BP, "stroke-width": 1.4 });
       T(rx + 14, topY + 24, "✓ " + cur.goodTitle, 12.5, { fill: BP, "font-weight": "700" });
       cur.goodLines.forEach(function (ln, li) {
         var ly = topY + 46 + li * 52;
@@ -220,7 +219,7 @@ window.QCUSTOM["t2q9"] = function (k) {
       var rY = 340;
       S("rect", {
         x: 16, y: rY, width: W - 32, height: 88, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(28, rY + 23, "正确链路：" + cur.route, 12.5, { fill: mainCol, "font-weight": "700" });
@@ -228,14 +227,14 @@ window.QCUSTOM["t2q9"] = function (k) {
       T(28, rY + 70, "隐蔽性警告：扫描 OCR 错字、断表头与读图猜数都不会降低答案流畅度，须靠结构化校验与抽样人工核对。", 11.5, { fill: MUTE });
     } else {
       var y1 = 126;
-      S("rect", { x: 16, y: y1, width: W - 32, height: 120, rx: 6, fill: "rgba(138,90,43,0.06)", stroke: BROWN, "stroke-width": 1.2 });
+      S("rect", { x: 16, y: y1, width: W - 32, height: 120, rx: 6, fill: "var(--svg-tint-brown)", stroke: BROWN, "stroke-width": 1.2 });
       T(26, y1 + 21, "✗ " + cur.badTitle, 12, { fill: BROWN, "font-weight": "700" });
       cur.badLines.forEach(function (ln, li) {
         T(26, y1 + 44 + li * 26, "· " + ln, 11.5, { fill: INK });
       });
 
       var y2 = 258;
-      S("rect", { x: 16, y: y2, width: W - 32, height: 124, rx: 6, fill: "rgba(29,78,216,0.06)", stroke: BP, "stroke-width": 1.3 });
+      S("rect", { x: 16, y: y2, width: W - 32, height: 124, rx: 6, fill: "var(--svg-tint-blue)", stroke: BP, "stroke-width": 1.3 });
       T(26, y2 + 21, "✓ " + cur.goodTitle, 12, { fill: BP, "font-weight": "700" });
       cur.goodLines.forEach(function (ln, li) {
         T(26, y2 + 44 + li * 26, "· " + ln, 11.5, { fill: INK, "font-weight": "600" });
@@ -244,7 +243,7 @@ window.QCUSTOM["t2q9"] = function (k) {
       var rYm = 398;
       S("rect", {
         x: 16, y: rYm, width: W - 32, height: 108, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(26, rYm + 22, "链路：" + cur.route.slice(0, 20), 11.5, { fill: mainCol, "font-weight": "700" });

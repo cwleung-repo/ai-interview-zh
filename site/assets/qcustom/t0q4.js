@@ -80,7 +80,6 @@ window.QCUSTOM["t0q4"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -135,7 +134,7 @@ window.QCUSTOM["t0q4"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -165,7 +164,7 @@ window.QCUSTOM["t0q4"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM, {
@@ -195,7 +194,7 @@ window.QCUSTOM["t0q4"] = function (k) {
       // HBM Box
       S("rect", {
         x: hbmX, y: hbmY, width: hbmW, height: 68, rx: 5,
-        fill: cur.id === "std" ? "rgba(138,90,43,0.12)" : "rgba(100,116,139,0.08)",
+        fill: cur.id === "std" ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-neutral)",
         stroke: cur.id === "std" ? BROWN : RULE, "stroke-width": cur.id === "std" ? 1.5 : 1.1
       });
       T(hbmX + 12, hbmY + 22, "HBM 高带宽显存（容量大·速度慢）", 12, { fill: cur.id === "std" ? BROWN : INK, "font-weight": "700" });
@@ -214,7 +213,7 @@ window.QCUSTOM["t0q4"] = function (k) {
       var srY = hbmY + 106;
       S("rect", {
         x: hbmX, y: srY, width: hbmW, height: 68, rx: 5,
-        fill: cur.id !== "std" ? "rgba(29,78,216,0.10)" : "rgba(100,116,139,0.06)",
+        fill: cur.id !== "std" ? "var(--svg-tint-blue)" : "var(--svg-tint-neutral)",
         stroke: cur.id !== "std" ? BP : RULE, "stroke-width": cur.id !== "std" ? 1.5 : 1
       });
       T(hbmX + 12, srY + 22, "片上 SRAM（容量小·快一个量级）", 12, { fill: cur.id !== "std" ? BP : INK, "font-weight": "700" });
@@ -232,14 +231,14 @@ window.QCUSTOM["t0q4"] = function (k) {
       ];
       cards.forEach(function (cd, ci) {
         var cy = pY + 42 + ci * 54;
-        S("rect", { x: rx, y: cy, width: rw, height: 44, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: ci === 0 ? mainCol : RULE });
+        S("rect", { x: rx, y: cy, width: rw, height: 44, rx: 4, fill: "var(--svg-tint-neutral)", stroke: ci === 0 ? mainCol : RULE });
         T(rx + 10, cy + 17, cd.k, 11.5, { fill: MUTE, "font-weight": "600" });
         T(rx + 10, cy + 35, cd.v, 11.5, { fill: ci === 0 ? mainCol : INK, "font-weight": "700" });
       });
     } else {
       S("rect", {
         x: 26, y: pY + 14, width: W - 52, height: 48, rx: 4,
-        fill: cur.id === "std" ? "rgba(138,90,43,0.12)" : "rgba(100,116,139,0.08)",
+        fill: cur.id === "std" ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-neutral)",
         stroke: cur.id === "std" ? BROWN : RULE
       });
       T(34, pY + 32, "HBM 显存：" + (cur.id === "std" ? "反复读写完整 T×T!" : "仅存 Q,K,V,O + 行统计 O(T)"), 11.5, {
@@ -254,7 +253,7 @@ window.QCUSTOM["t0q4"] = function (k) {
       ];
       mCards.forEach(function (cd, ci) {
         var cy = pY + 76 + ci * 56;
-        S("rect", { x: 26, y: cy, width: W - 52, height: 46, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: ci === 0 ? mainCol : RULE });
+        S("rect", { x: 26, y: cy, width: W - 52, height: 46, rx: 4, fill: "var(--svg-tint-neutral)", stroke: ci === 0 ? mainCol : RULE });
         T(34, cy + 18, cd.k, 11.5, { fill: MUTE, "font-weight": "600" });
         T(34, cy + 37, cd.v.slice(0, 24), 11.5, { fill: ci === 0 ? mainCol : INK, "font-weight": "700" });
       });
@@ -264,7 +263,7 @@ window.QCUSTOM["t0q4"] = function (k) {
     var rH = mob ? 108 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

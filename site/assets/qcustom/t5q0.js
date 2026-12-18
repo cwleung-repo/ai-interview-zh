@@ -89,7 +89,6 @@ window.QCUSTOM["t5q0"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -145,7 +144,7 @@ window.QCUSTOM["t5q0"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (st.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (st.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, st.shortM, {
@@ -175,7 +174,7 @@ window.QCUSTOM["t5q0"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (st.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (st.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, st.shortM, {
@@ -203,14 +202,14 @@ window.QCUSTOM["t5q0"] = function (k) {
       T(c1x + 12, topY + 23, "① Pairwise 对比与换位", 12, { fill: INK, "font-weight": "700" });
       T(c1x + 12, topY + 41, "真值：A 简明准确 > B 啰嗦", 11.5, { fill: MUTE });
 
-      S("rect", { x: c1x + 12, y: topY + 56, width: c1w - 24, height: 58, rx: 4, fill: "rgba(29,78,216,0.08)", stroke: BP, "stroke-width": 1.1 });
+      S("rect", { x: c1x + 12, y: topY + 56, width: c1w - 24, height: 58, rx: 4, fill: "var(--svg-tint-blue)", stroke: BP, "stroke-width": 1.1 });
       T(c1x + 20, topY + 76, "第 1 轮（B 在前 / A 在后）", 11.5, { fill: INK, "font-weight": "600" });
       T(c1x + 20, topY + 99, cur.order1, 12, { fill: cur.correct ? BP : BROWN, "font-weight": "700" });
 
       var hasSwap = sel >= 1;
       S("rect", {
         x: c1x + 12, y: topY + 128, width: c1w - 24, height: 64, rx: 4,
-        fill: hasSwap ? "rgba(29,78,216,0.08)" : "rgba(138,90,43,0.08)",
+        fill: hasSwap ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
         stroke: hasSwap ? BP : BROWN, "stroke-width": 1.1,
         "stroke-dasharray": hasSwap ? "none" : "4 3"
       });
@@ -232,7 +231,7 @@ window.QCUSTOM["t5q0"] = function (k) {
         var by = topY + 56 + bi * 50;
         S("rect", {
           x: c2x + 12, y: by, width: c2w - 24, height: 38, rx: 4,
-          fill: onBias ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.08)",
+          fill: onBias ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)",
           stroke: onBias ? BROWN : BP, "stroke-width": 1.1
         });
         T(c2x + 20, by + 23, bn, 11.5, { fill: INK, "font-weight": "600" });
@@ -252,7 +251,7 @@ window.QCUSTOM["t5q0"] = function (k) {
 
       S("rect", {
         x: c3x + 12, y: topY + 46, width: c3w - 24, height: 74, rx: 4,
-        fill: cur.correct ? "rgba(29,78,216,0.10)" : "rgba(138,90,43,0.12)",
+        fill: cur.correct ? "var(--svg-tint-blue)" : "var(--svg-tint-brown-hi)",
         stroke: cur.correct ? BP : BROWN, "stroke-width": 1.3
       });
       T(c3x + c3w / 2, topY + 70, cur.correct ? "方向正确（判 A 胜）" : "方向反转（误判 B）", 12, {
@@ -268,7 +267,7 @@ window.QCUSTOM["t5q0"] = function (k) {
       var rY = 342;
       S("rect", {
         x: 16, y: rY, width: W - 32, height: 88, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(28, rY + 23, "结论：" + cur.winner + "（评委模型换代或改 rubric 后必须重新做人工校准）", 12, { fill: mainCol, "font-weight": "700" });
@@ -284,7 +283,7 @@ window.QCUSTOM["t5q0"] = function (k) {
         var by = y1 + 34 + bi * 38;
         S("rect", {
           x: 26, y: by, width: W - 52, height: 30, rx: 4,
-          fill: onBias ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.08)",
+          fill: onBias ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)",
           stroke: onBias ? BROWN : BP, "stroke-width": 1.1
         });
         T(34, by + 19, BIAS_NAMES[bi], 11.5, { fill: INK, "font-weight": "600" });
@@ -302,7 +301,7 @@ window.QCUSTOM["t5q0"] = function (k) {
       var rYm = 398;
       S("rect", {
         x: 16, y: rYm, width: W - 32, height: 106, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(26, rYm + 22, "门禁资格：" + cur.gate, 12, { fill: mainCol, "font-weight": "700" });

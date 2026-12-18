@@ -61,7 +61,6 @@ window.QCUSTOM["t4q9"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -258,7 +257,7 @@ window.QCUSTOM["t4q9"] = function (k) {
       var col = on ? (sI.zero ? RED : BP) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (sI.zero ? "rgba(176,52,77,.08)" : "rgba(53,83,255,.08)") : "none";
+      c.box.style.fill = on ? (sI.zero ? "var(--svg-tint-red)" : "var(--svg-tint-blue)") : "none";
       c.t1.style.fill = on ? (sI.zero ? RED : BP) : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -312,7 +311,7 @@ window.QCUSTOM["t4q9"] = function (k) {
     for (var j = 0; j < G; j++) {
       var pass = j < bk.k;
       var rx = stripX0 + j * (cw + gap);
-      var fillC = st.zero ? "var(--bg-surface)" : (pass ? "rgba(53,83,255,.12)" : "rgba(138,90,43,.10)");
+      var fillC = st.zero ? "var(--bg-surface)" : (pass ? "var(--svg-tint-blue-hi)" : "var(--svg-tint-brown)");
       var strokeC = st.zero ? RED : (pass ? BP : BROWN);
       dg.appendChild(k.S("rect", {
         x: rx, y: stripY, width: cw, height: ch, rx: 3,

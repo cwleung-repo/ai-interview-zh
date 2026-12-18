@@ -80,7 +80,6 @@ window.QCUSTOM["t1q4"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -214,7 +213,7 @@ window.QCUSTOM["t1q4"] = function (k) {
       var col = on ? (i === 0 ? BP : (i === 1 ? RED : BROWN)) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 0 ? "rgba(53,83,255,.08)" : (i === 1 ? "rgba(176,52,77,.08)" : "rgba(138,90,43,.09)")) : "none";
+      c.box.style.fill = on ? (i === 0 ? "var(--svg-tint-blue)" : (i === 1 ? "var(--svg-tint-red)" : "var(--svg-tint-brown)")) : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -248,7 +247,7 @@ window.QCUSTOM["t1q4"] = function (k) {
       var isBreak = bi === ev.brokenAt;
       var bx = x0 + bi * (bW + gap);
       var colB = hit ? BP : (isBreak ? RED : MUTE);
-      var fillB = hit ? "rgba(53,83,255,.12)" : (isBreak ? "rgba(176,52,77,.10)" : "var(--bg-surface)");
+      var fillB = hit ? "var(--svg-tint-blue-hi)" : (isBreak ? "var(--svg-tint-red)" : "var(--bg-surface)");
 
       dg.appendChild(k.S("rect", {
         x: bx, y: bY, width: bW, height: bH, rx: 4,
@@ -279,7 +278,7 @@ window.QCUSTOM["t1q4"] = function (k) {
     var dx = x0 + 5 * (bW + gap);
     dg.appendChild(k.S("rect", {
       x: dx, y: bY, width: bW, height: bH, rx: 4,
-      fill: "rgba(138,90,43,.09)", stroke: BROWN, "stroke-width": 1.3
+      fill: "var(--svg-tint-brown)", stroke: BROWN, "stroke-width": 1.3
     }));
     dt(dx + bW / 2, bY + 22, "生成", 11.5, { "text-anchor": "middle", fill: BROWN, "font-weight": 700 });
     dt(dx + bW / 2, bY + 44, "Decode", mob ? 11.5 : 12, { "text-anchor": "middle", fill: INK, "font-weight": 700 });
@@ -316,7 +315,7 @@ window.QCUSTOM["t1q4"] = function (k) {
       : "0% 命中（全部重算 500 tok）";
     var inBar = sw > (mob ? 130 : 180);
     dt(inBar ? (barX0 + sw - 6) : (barX0 + sw + 8), barY + 15, bLbl, 11.5, {
-      "text-anchor": inBar ? "end" : "start", fill: inBar ? "#fff" : colMain, "font-weight": 700
+      "text-anchor": inBar ? "end" : "start", fill: inBar ? "var(--on-accent)" : colMain, "font-weight": 700
     });
 
     /* Pointed annotation pointing to the exact break block */

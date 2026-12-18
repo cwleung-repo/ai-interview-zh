@@ -86,7 +86,6 @@ window.QCUSTOM["t7q1"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -142,7 +141,7 @@ window.QCUSTOM["t7q1"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -172,7 +171,7 @@ window.QCUSTOM["t7q1"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortD, {
@@ -207,7 +206,7 @@ window.QCUSTOM["t7q1"] = function (k) {
       var sx1 = xOf(415), sx2 = xOf(475);
       S("rect", {
         x: sx1, y: tlTop + 34, width: sx2 - sx1, height: mob ? 148 : 138, rx: 4,
-        fill: "rgba(29,78,216,0.08)", stroke: BP, "stroke-width": 1, "stroke-dasharray": "4 3"
+        fill: "var(--svg-tint-blue)", stroke: BP, "stroke-width": 1, "stroke-dasharray": "4 3"
       });
       T((sx1 + sx2) / 2, tlTop + 26, "命中片段细看", 11.5, { "text-anchor": "middle", fill: BP, "font-weight": "700" });
     }
@@ -217,11 +216,11 @@ window.QCUSTOM["t7q1"] = function (k) {
     if (!mob) T(26, yVis + 4, "视觉采样帧", 12, { fill: INK, "font-weight": "700" });
     else T(28, yVis - 18, "① 视觉采样帧（竖条=抽帧，棕区=短促动作）", 11.5, { fill: INK, "font-weight": "700" });
 
-    S("rect", { x: axL, y: yVis - 12, width: axW, height: 24, rx: 3, fill: "rgba(100,116,139,0.10)" });
+    S("rect", { x: axL, y: yVis - 12, width: axW, height: 24, rx: 3, fill: "var(--svg-tint-neutral)" });
     // Two short key actions: 185s and 445s
     [185, 445].forEach(function (ts) {
       var kx = xOf(ts);
-      S("rect", { x: kx - 7, y: yVis - 14, width: 14, height: 28, rx: 2, fill: "rgba(138,90,43,0.22)", stroke: BROWN, "stroke-width": 1.2 });
+      S("rect", { x: kx - 7, y: yVis - 14, width: 14, height: 28, rx: 2, fill: "var(--svg-tint-brown-hi)", stroke: BROWN, "stroke-width": 1.2 });
     });
 
     // Sampled frames
@@ -239,7 +238,7 @@ window.QCUSTOM["t7q1"] = function (k) {
 
     S("rect", {
       x: axL, y: yAud - 12, width: axW, height: 24, rx: 3,
-      fill: cur.audioOn ? "rgba(29,78,216,0.10)" : "rgba(100,116,139,0.06)",
+      fill: cur.audioOn ? "var(--svg-tint-blue)" : "var(--svg-tint-neutral)",
       stroke: cur.audioOn ? BP : RULE, "stroke-width": 1,
       "stroke-dasharray": cur.audioOn ? "none" : "4 3"
     });
@@ -252,11 +251,11 @@ window.QCUSTOM["t7q1"] = function (k) {
       var ex = xOf(ev.s);
       S("rect", {
         x: ex - (mob ? 26 : 34), y: yAud - 10, width: mob ? 52 : 68, height: 20, rx: 3,
-        fill: cur.audioOn ? BP : "rgba(138,90,43,0.12)",
+        fill: cur.audioOn ? BP : "var(--svg-tint-brown-hi)",
         opacity: cur.audioOn ? "0.85" : "0.7"
       });
       T(ex, yAud + 4, ev.lbl, 11.5, {
-        "text-anchor": "middle", fill: cur.audioOn ? "#fff" : BROWN, "font-weight": "600"
+        "text-anchor": "middle", fill: cur.audioOn ? "var(--on-accent)" : BROWN, "font-weight": "600"
       });
     });
 
@@ -279,7 +278,7 @@ window.QCUSTOM["t7q1"] = function (k) {
     var rH = mob ? 96 : 86;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

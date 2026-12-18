@@ -77,7 +77,6 @@ window.QCUSTOM["t0q14"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -133,7 +132,7 @@ window.QCUSTOM["t0q14"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -163,7 +162,7 @@ window.QCUSTOM["t0q14"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM, {
@@ -191,25 +190,25 @@ window.QCUSTOM["t0q14"] = function (k) {
       // Top diagram: Branch structure (2 matrices vs 3 gated matrices)
       var cy = pY + 56;
       // Input x
-      S("rect", { x: 28, y: cy - 18, width: 58, height: 36, rx: 4, fill: "rgba(100,116,139,0.08)", stroke: RULE });
+      S("rect", { x: 28, y: cy - 18, width: 58, height: 36, rx: 4, fill: "var(--svg-tint-neutral)", stroke: RULE });
       T(57, cy + 4, "x (d)", 11.5, { "text-anchor": "middle", fill: INK, "font-weight": "700" });
 
       if (cur.mats === 2) {
         S("line", { x1: 86, y1: cy, x2: 144, y2: cy, stroke: BP, "stroke-width": 1.5 });
-        S("rect", { x: 146, y: cy - 20, width: 170, height: 40, rx: 4, fill: "rgba(29,78,216,0.10)", stroke: BP });
+        S("rect", { x: 146, y: cy - 20, width: 170, height: 40, rx: 4, fill: "var(--svg-tint-blue)", stroke: BP });
         T(231, cy + 4, "W_up (d×4d) → GELU", 11.5, { "text-anchor": "middle", fill: BP, "font-weight": "700" });
         S("line", { x1: 316, y1: cy, x2: 388, y2: cy, stroke: BP, "stroke-width": 1.5 });
-        S("rect", { x: 390, y: cy - 20, width: 148, height: 40, rx: 4, fill: "rgba(29,78,216,0.10)", stroke: BP });
+        S("rect", { x: 390, y: cy - 20, width: 148, height: 40, rx: 4, fill: "var(--svg-tint-blue)", stroke: BP });
         T(464, cy + 4, "W_down (4d×d)", 11.5, { "text-anchor": "middle", fill: BP, "font-weight": "700" });
       } else {
         var dimLbl = cur.dffMult > 3 ? "4d (過胖!)" : "8/3·d";
         // Upper gate branch
         S("line", { x1: 86, y1: cy, x2: 126, y2: cy - 22, stroke: mainCol, "stroke-width": 1.5 });
-        S("rect", { x: 128, y: cy - 40, width: 184, height: 34, rx: 4, fill: cur.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)", stroke: mainCol });
+        S("rect", { x: 128, y: cy - 40, width: 184, height: 34, rx: 4, fill: cur.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)", stroke: mainCol });
         T(220, cy - 19, "W_gate (d×" + dimLbl + ")→Swish", 11.5, { "text-anchor": "middle", fill: mainCol, "font-weight": "700" });
         // Lower linear branch
         S("line", { x1: 86, y1: cy, x2: 126, y2: cy + 22, stroke: BP, "stroke-width": 1.5 });
-        S("rect", { x: 128, y: cy + 6, width: 184, height: 34, rx: 4, fill: "rgba(29,78,216,0.08)", stroke: BP });
+        S("rect", { x: 128, y: cy + 6, width: 184, height: 34, rx: 4, fill: "var(--svg-tint-blue)", stroke: BP });
         T(220, cy + 27, "W_up (d×" + dimLbl + ") 線性", 11.5, { "text-anchor": "middle", fill: BP, "font-weight": "700" });
         // Element-wise multiply ⊙
         S("line", { x1: 312, y1: cy - 22, x2: 348, y2: cy, stroke: mainCol, "stroke-width": 1.5 });
@@ -218,18 +217,18 @@ window.QCUSTOM["t0q14"] = function (k) {
         T(362, cy + 5, "⊙", 14, { "text-anchor": "middle", fill: mainCol, "font-weight": "700" });
         // W_down
         S("line", { x1: 376, y1: cy, x2: 406, y2: cy, stroke: mainCol, "stroke-width": 1.5 });
-        S("rect", { x: 408, y: cy - 20, width: 146, height: 40, rx: 4, fill: "rgba(100,116,139,0.08)", stroke: mainCol });
+        S("rect", { x: 408, y: cy - 20, width: 146, height: 40, rx: 4, fill: "var(--svg-tint-neutral)", stroke: mainCol });
         T(481, cy + 4, "W_down (" + dimLbl + "×d)", 11.5, { "text-anchor": "middle", fill: INK, "font-weight": "700" });
       }
 
       // Parameter budget meter on right side of top area
-      S("rect", { x: 572, y: pY + 18, width: 120, height: 78, rx: 5, fill: cur.paramsD2 > 8 ? "rgba(138,90,43,0.14)" : "rgba(29,78,216,0.10)", stroke: mainCol, "stroke-width": 1.4 });
+      S("rect", { x: 572, y: pY + 18, width: 120, height: 78, rx: 5, fill: cur.paramsD2 > 8 ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)", stroke: mainCol, "stroke-width": 1.4 });
       T(632, pY + 40, "總引數量", 11.5, { "text-anchor": "middle", fill: MUTE });
       T(632, pY + 66, cur.paramsD2.toFixed(0) + " d² (" + ratio + "×)", 13.5, { "text-anchor": "middle", fill: mainCol, "font-weight": "700" });
       T(632, pY + 86, cur.mats + " 個投影矩陣", 11.5, { "text-anchor": "middle", fill: INK });
 
       // Bottom details inside panel
-      S("rect", { x: 28, y: pY + 116, width: W - 56, height: 82, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: RULE });
+      S("rect", { x: 28, y: pY + 116, width: W - 56, height: 82, rx: 4, fill: "var(--svg-tint-neutral)", stroke: RULE });
       T(38, pY + 139, "門控與梯度：" + cur.gate, 12, { fill: mainCol, "font-weight": "700" });
       T(38, pY + 163, "運算元與融合：" + cur.kernel, 11.5, { fill: INK, "font-weight": "600" });
       T(38, pY + 186, "為什麼用 Swish 而非 Sigmoid：Sigmoid 負半軸飽和梯度近 0 深層易堵，Swish 更平滑且負半軸有梯度。", 11.5, { fill: MUTE });
@@ -238,7 +237,7 @@ window.QCUSTOM["t0q14"] = function (k) {
         fill: mainCol, "font-weight": "700"
       });
       var mbw = W - 52;
-      S("rect", { x: 26, y: pY + 32, width: mbw, height: 18, rx: 3, fill: "rgba(100,116,139,0.12)" });
+      S("rect", { x: 26, y: pY + 32, width: mbw, height: 18, rx: 3, fill: "var(--svg-tint-neutral)" });
       S("rect", { x: 26, y: pY + 32, width: mbw * (cur.paramsD2 / 12), height: 18, rx: 3, fill: mainCol, opacity: "0.85" });
       T(26 + mbw * (8 / 12), pY + 64, "↑ 8d² 基線", 11.5, { "text-anchor": "middle", fill: MUTE });
 
@@ -249,7 +248,7 @@ window.QCUSTOM["t0q14"] = function (k) {
       ];
       mRows.forEach(function (r, ri) {
         var ry = pY + 78 + ri * 54;
-        S("rect", { x: 26, y: ry, width: W - 52, height: 46, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: ri === 0 ? mainCol : RULE });
+        S("rect", { x: 26, y: ry, width: W - 52, height: 46, rx: 4, fill: "var(--svg-tint-neutral)", stroke: ri === 0 ? mainCol : RULE });
         T(34, ry + 18, r.k, 11.5, { fill: MUTE, "font-weight": "600" });
         T(34, ry + 37, r.v.slice(0, 24), 11.5, { fill: ri === 0 ? mainCol : INK, "font-weight": "600" });
       });
@@ -259,7 +258,7 @@ window.QCUSTOM["t0q14"] = function (k) {
     var rH = mob ? 108 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

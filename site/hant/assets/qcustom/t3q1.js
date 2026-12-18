@@ -109,7 +109,7 @@ window.QCUSTOM["t3q1"] = function (k) {
         fill: active ? colr : BG, stroke: active ? colr : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + bw / 2, by + 20, mob ? item.mobName : item.name, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: by, width: bw, height: btnH, rx: 6,
@@ -146,7 +146,7 @@ window.QCUSTOM["t3q1"] = function (k) {
         if (bi > 0) {
           svg.appendChild(k.S("line", { x1: W / 2, y1: boxes[bi - 1].y + boxes[bi - 1].h, x2: W / 2, y2: b.y, stroke: colAccent, "stroke-width": 1.8 }));
         }
-        svg.appendChild(k.S("rect", { x: bx, y: b.y, width: bw, height: b.h, rx: 6, fill: bi === 2 ? "rgba(38,93,140,0.06)" : BG, stroke: bi === 0 ? colAccent : RULE, "stroke-width": bi === 0 ? 1.5 : 1.1 }));
+        svg.appendChild(k.S("rect", { x: bx, y: b.y, width: bw, height: b.h, rx: 6, fill: bi === 2 ? "var(--svg-tint-blue)" : BG, stroke: bi === 0 ? colAccent : RULE, "stroke-width": bi === 0 ? 1.5 : 1.1 }));
         svg.appendChild(T(bx + 10, b.y + 20, b.t, 11.5, { "font-weight": 700, fill: bi === 0 ? colAccent : INK }));
         svg.appendChild(T(bx + 10, b.y + 40, b.l1, 11.5, { fill: INK }));
         svg.appendChild(T(bx + 10, b.y + 58, b.l2, 11.5, { fill: MUTE }));
@@ -165,7 +165,7 @@ window.QCUSTOM["t3q1"] = function (k) {
       cards.forEach(function (cd, ci) {
         var cx = padX + 14 + ci * (cardW + cGap);
         svg.appendChild(k.S("rect", { x: cx, y: cardY, width: cardW, height: cardH, rx: 7, fill: BG }));
-        svg.appendChild(k.S("rect", { x: cx, y: cardY, width: cardW, height: cardH, rx: 7, fill: ci === 0 ? (c.good ? "rgba(38,93,140,0.08)" : "rgba(138,90,43,0.09)") : BG, stroke: ci === 0 ? colAccent : RULE, "stroke-width": ci === 0 ? 1.6 : 1.1 }));
+        svg.appendChild(k.S("rect", { x: cx, y: cardY, width: cardW, height: cardH, rx: 7, fill: ci === 0 ? (c.good ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)") : BG, stroke: ci === 0 ? colAccent : RULE, "stroke-width": ci === 0 ? 1.6 : 1.1 }));
         svg.appendChild(T(cx + 12, cardY + 24, cd.t, 12, { "font-weight": 700, fill: ci === 0 ? colAccent : BP }));
         svg.appendChild(T(cx + 12, cardY + 52, cd.a, 11.5, { "font-weight": 600, fill: INK }));
         svg.appendChild(T(cx + 12, cardY + 76, cd.b, 11.5, { fill: INK }));
@@ -174,14 +174,14 @@ window.QCUSTOM["t3q1"] = function (k) {
 
       // Exponential backoff visualization strip inside panel bottom
       var bY = cardY + cardH + 20, bH = 66;
-      svg.appendChild(k.S("rect", { x: padX + 14, y: bY, width: W - padX * 2 - 28, height: bH, rx: 6, fill: "rgba(38,93,140,0.04)", stroke: RULE, "stroke-width": 1 }));
+      svg.appendChild(k.S("rect", { x: padX + 14, y: bY, width: W - padX * 2 - 28, height: bH, rx: 6, fill: "var(--svg-tint-blue)", stroke: RULE, "stroke-width": 1 }));
       svg.appendChild(T(padX + 26, bY + 22, c.retries > 0 ? "指數退避 + 隨機抖動時間軸（示意：1s → 2s → 4s，總預算 7s）" : "零盲目重試：立即短路，節省等待延遲並防止打爆下游", 11.5, { "font-weight": 700, fill: colAccent }));
 
       if (c.retries > 0) {
         var steps = [{ lab: "嘗試 #1（失敗）", x: padX + 26, w: 120 }, { lab: "退避 1s±抖動 → #2", x: padX + 162, w: 148 }, { lab: "退避 2s±抖動 → #3", x: padX + 326, w: 148 }, { lab: "退避 4s → 降級/熔斷", x: padX + 490, w: 158 }];
         steps.forEach(function (st, si) {
           svg.appendChild(k.S("rect", { x: st.x, y: bY + 32, width: st.w, height: 24, rx: 4, fill: si === 3 ? BROWN : BP, "fill-opacity": si === 3 ? 0.85 : (0.45 + si * 0.22) }));
-          svg.appendChild(T(st.x + st.w / 2, bY + 48, st.lab, 11.5, { "text-anchor": "middle", "font-weight": 600, fill: "#fff" }));
+          svg.appendChild(T(st.x + st.w / 2, bY + 48, st.lab, 11.5, { "text-anchor": "middle", "font-weight": 600, fill: "var(--on-accent)" }));
         });
       } else {
         svg.appendChild(T(padX + 26, bY + 48, "Trace 記錄必含：工具名、引數摘要、耗時、狀態碼、重試次數與最終結果（用於區分模型選錯 vs 下游故障）。", 11.5, { fill: MUTE }));
@@ -193,7 +193,7 @@ window.QCUSTOM["t3q1"] = function (k) {
     var botH = H - botY - 8;
     svg.appendChild(k.S("rect", {
       x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
-      fill: c.good ? "rgba(38,93,140,0.06)" : "rgba(138,90,43,0.08)",
+      fill: c.good ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
       stroke: colAccent, "stroke-width": 1.2
     }));
     if (mob) {

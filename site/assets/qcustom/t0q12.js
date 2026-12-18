@@ -79,7 +79,6 @@ window.QCUSTOM["t0q12"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -137,7 +136,7 @@ window.QCUSTOM["t0q12"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -167,7 +166,7 @@ window.QCUSTOM["t0q12"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM, {
@@ -214,7 +213,7 @@ window.QCUSTOM["t0q12"] = function (k) {
     // Reference baseline U-curve (dashed gray) when showing mitigated/other modes
     if (sel !== 0) {
       var basePts = MODES[0].vals.map(function (v, i) { return xOf(i) + "," + yOf(v); }).join(" ");
-      S("polyline", { points: basePts, fill: "none", stroke: "rgba(100,116,139,0.40)", "stroke-width": 1.6, "stroke-dasharray": "4 4" });
+      S("polyline", { points: basePts, fill: "none", stroke: "var(--rule-strong)", "stroke-width": 1.6, "stroke-dasharray": "4 4" });
     }
 
     // Active curve
@@ -242,7 +241,7 @@ window.QCUSTOM["t0q12"] = function (k) {
     var rH = mob ? 108 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

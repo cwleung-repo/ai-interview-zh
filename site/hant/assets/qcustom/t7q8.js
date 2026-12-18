@@ -88,7 +88,6 @@ window.QCUSTOM["t7q8"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -149,7 +148,7 @@ window.QCUSTOM["t7q8"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -179,7 +178,7 @@ window.QCUSTOM["t7q8"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM, {
@@ -232,13 +231,13 @@ window.QCUSTOM["t7q8"] = function (k) {
 
       if (!mob) {
         // Ground truth strip
-        S("rect", { x: sx, y: pTop + 16, width: segW, height: 30, rx: 4, fill: "rgba(100,116,139,0.08)", stroke: RULE });
+        S("rect", { x: sx, y: pTop + 16, width: segW, height: 30, rx: 4, fill: "var(--svg-tint-neutral)", stroke: RULE });
         T(sx + segW / 2, pTop + 35, tr.trueRole + "：" + tr.txt.slice(0, 5), 11.5, { "text-anchor": "middle", fill: MUTE });
 
         // Stage 1: Cluster box
         S("rect", {
           x: sx, y: pTop + 68, width: segW, height: 42, rx: 4,
-          fill: clMiss ? "rgba(138,90,43,0.14)" : "rgba(29,78,216,0.08)",
+          fill: clMiss ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)",
           stroke: clMiss ? BROWN : BP, "stroke-width": 1.2,
           "stroke-dasharray": clMiss ? "4 3" : "none"
         });
@@ -254,7 +253,7 @@ window.QCUSTOM["t7q8"] = function (k) {
         // Stage 2: Mapped role
         S("rect", {
           x: sx, y: pTop + 144, width: segW, height: 42, rx: 4,
-          fill: roleOk ? "rgba(29,78,216,0.12)" : "rgba(138,90,43,0.16)",
+          fill: roleOk ? "var(--svg-tint-blue-hi)" : "var(--svg-tint-brown-hi)",
           stroke: roleOk ? BP : BROWN, "stroke-width": 1.5
         });
         T(sx + segW / 2, pTop + 169, rl + (roleOk ? " ✓" : " ✗"), 12, {
@@ -262,13 +261,13 @@ window.QCUSTOM["t7q8"] = function (k) {
         });
       } else {
         // Mobile compact 4-column strips
-        S("rect", { x: sx, y: pTop + 28, width: segW, height: 64, rx: 4, fill: clMiss ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.07)", stroke: clMiss ? BROWN : RULE });
+        S("rect", { x: sx, y: pTop + 28, width: segW, height: 64, rx: 4, fill: clMiss ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue)", stroke: clMiss ? BROWN : RULE });
         T(sx + segW / 2, pTop + 48, "真:" + tr.trueRole, 11.5, { "text-anchor": "middle", fill: MUTE });
         T(sx + segW / 2, pTop + 76, cl, 11.5, { "text-anchor": "middle", fill: clMiss ? BROWN : BP, "font-weight": "700" });
 
         S("rect", {
           x: sx, y: pTop + 124, width: segW, height: 42, rx: 4,
-          fill: roleOk ? "rgba(29,78,216,0.12)" : "rgba(138,90,43,0.16)",
+          fill: roleOk ? "var(--svg-tint-blue-hi)" : "var(--svg-tint-brown-hi)",
           stroke: roleOk ? BP : BROWN, "stroke-width": 1.4
         });
         T(sx + segW / 2, pTop + 149, rl + (roleOk ? "✓" : "✗"), 11.5, {
@@ -294,7 +293,7 @@ window.QCUSTOM["t7q8"] = function (k) {
     var rH = mob ? 108 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

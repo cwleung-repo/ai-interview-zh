@@ -67,7 +67,6 @@ window.QCUSTOM["t6q6"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -202,7 +201,7 @@ window.QCUSTOM["t6q6"] = function (k) {
       var col = on ? (i === 2 ? BP : (i === 1 ? BROWN : RED)) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 2 ? "rgba(53,83,255,.08)" : (i === 1 ? "rgba(138,90,43,.09)" : "rgba(176,52,77,.08)")) : "none";
+      c.box.style.fill = on ? (i === 2 ? "var(--svg-tint-blue)" : (i === 1 ? "var(--svg-tint-brown)" : "var(--svg-tint-red)")) : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -226,7 +225,7 @@ window.QCUSTOM["t6q6"] = function (k) {
     var gY = mob ? 136 : 126;
     dg.appendChild(k.S("rect", {
       x: x0, y: gY, width: wTot, height: mob ? 42 : 36, rx: 4,
-      fill: sel === 2 ? "rgba(53,83,255,.08)" : "rgba(176,52,77,.07)",
+      fill: sel === 2 ? "var(--svg-tint-blue)" : "var(--svg-tint-red)",
       stroke: colMain, "stroke-width": 1.3
     }));
     dt(x0 + wTot / 2, gY + (mob ? 25 : 22),
@@ -246,7 +245,7 @@ window.QCUSTOM["t6q6"] = function (k) {
       var sCol = ok ? BP : RED;
       dg.appendChild(k.S("rect", {
         x: x0, y: sy, width: wTot, height: sH, rx: 4,
-        fill: ok ? "rgba(53,83,255,.06)" : "rgba(176,52,77,.08)",
+        fill: ok ? "var(--svg-tint-blue)" : "var(--svg-tint-red)",
         stroke: sCol, "stroke-width": ok ? 1.2 : 1.5
       }));
       if (mob) {

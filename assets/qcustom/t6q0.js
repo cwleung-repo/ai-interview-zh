@@ -124,7 +124,7 @@ window.QCUSTOM["t6q0"] = function (k) {
         fill: active ? BP : BG, stroke: active ? BP : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + bw / 2, by + 20, mob ? item.mobLab : item.label, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: by, width: bw, height: btnH, rx: 6,
@@ -146,7 +146,7 @@ window.QCUSTOM["t6q0"] = function (k) {
     // Stage 1: Unified Token Stream (identical styling -> proves 0 privilege bits!)
     var s1Y = mob ? 132 : 102;
     var s1H = mob ? 98 : 88;
-    svg.appendChild(k.S("rect", { x: padX, y: s1Y, width: W - padX * 2, height: s1H, rx: 8, fill: "rgba(38,93,140,0.03)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: s1Y, width: W - padX * 2, height: s1H, rx: 8, fill: "var(--svg-tint-blue)", stroke: RULE, "stroke-width": 1 }));
     svg.appendChild(T(padX + 12, s1Y + 20, "① 模型上下文：同一条 Token 序列（无权限位区分）", 12, { "font-weight": 700, fill: INK }));
 
     var seqX = padX + 12, seqW = W - padX * 2 - 24, tokY = s1Y + 32, tokH = mob ? 48 : 38;
@@ -176,7 +176,7 @@ window.QCUSTOM["t6q0"] = function (k) {
     var s2H = mob ? 148 : 118;
     svg.appendChild(k.S("rect", {
       x: padX, y: s2Y, width: W - padX * 2, height: s2H, rx: 8,
-      fill: s.blocked ? "rgba(38,93,140,0.08)" : "rgba(138,90,43,0.06)",
+      fill: s.blocked ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
       stroke: s.blocked ? BP : BROWN, "stroke-width": 1.4
     }));
     svg.appendChild(T(padX + 12, s2Y + 21, "② 模型外执行闸门（已启用 " + s.gateActive + " / 5 道硬边界）", 12, { "font-weight": 700, fill: s.blocked ? BP : BROWN }));
@@ -192,7 +192,7 @@ window.QCUSTOM["t6q0"] = function (k) {
         var gy = s2Y + 34 + row * 34;
         var on = gi < s.gateActive;
         svg.appendChild(k.S("rect", { x: gx, y: gy, width: gw, height: 26, rx: 5, fill: on ? BP : BG, stroke: on ? BP : RULE, "stroke-width": 1.1 }));
-        svg.appendChild(T(gx + gw / 2, gy + 17, gname, 11.5, { "text-anchor": "middle", "font-weight": on ? 700 : 400, fill: on ? "#fff" : MUTE }));
+        svg.appendChild(T(gx + gw / 2, gy + 17, gname, 11.5, { "text-anchor": "middle", "font-weight": on ? 700 : 400, fill: on ? "var(--on-accent)" : MUTE }));
       });
     } else {
       var gwD = (seqW - 4 * 8) / 5;
@@ -201,7 +201,7 @@ window.QCUSTOM["t6q0"] = function (k) {
         var gy = s2Y + 36;
         var on = gi < s.gateActive;
         svg.appendChild(k.S("rect", { x: gx, y: gy, width: gwD, height: 30, rx: 5, fill: on ? BP : BG, stroke: on ? BP : RULE, "stroke-width": 1.2 }));
-        svg.appendChild(T(gx + gwD / 2, gy + 19, gname, 11.5, { "text-anchor": "middle", "font-weight": on ? 700 : 400, fill: on ? "#fff" : MUTE }));
+        svg.appendChild(T(gx + gwD / 2, gy + 19, gname, 11.5, { "text-anchor": "middle", "font-weight": on ? 700 : 400, fill: on ? "var(--on-accent)" : MUTE }));
       });
     }
 
@@ -213,7 +213,7 @@ window.QCUSTOM["t6q0"] = function (k) {
     // Bottom takeaway
     var botY = s2Y + s2H + 14;
     var botH = H - botY - 8;
-    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "rgba(38,93,140,0.04)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "var(--svg-tint-blue)", stroke: RULE, "stroke-width": 1 }));
     if (mob) {
       svg.appendChild(T(padX + 12, botY + 23, s.noteM[0], 11.5, { fill: INK }));
       svg.appendChild(T(padX + 12, botY + 45, s.noteM[1], 11.5, { fill: MUTE }));

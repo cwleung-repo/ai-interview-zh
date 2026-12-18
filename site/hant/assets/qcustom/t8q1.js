@@ -72,7 +72,6 @@ window.QCUSTOM["t8q1"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -232,7 +231,7 @@ window.QCUSTOM["t8q1"] = function (k) {
       var col = on ? (i === 2 ? RED : BP) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 2 ? "rgba(176,52,77,.08)" : "rgba(53,83,255,.08)") : "none";
+      c.box.style.fill = on ? (i === 2 ? "var(--svg-tint-red)" : "var(--svg-tint-blue)") : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -275,7 +274,7 @@ window.QCUSTOM["t8q1"] = function (k) {
         var fillC = isBad ? RED : (ti < 3 ? BP : BROWN);
         dg.appendChild(k.S("rect", { x: sx, y: ry, width: bw, height: bh, rx: 2, fill: fillC, opacity: 0.85 }));
         dt(sx + bw / 2, ry + 14, (tr.tok / 1000).toFixed(1) + "K", 11.5, {
-          "text-anchor": "middle", fill: "#fff", "font-weight": 700
+          "text-anchor": "middle", fill: "var(--on-accent)", "font-weight": 700
         });
       } else {
         dg.appendChild(k.S("rect", {
@@ -293,7 +292,7 @@ window.QCUSTOM["t8q1"] = function (k) {
     var pCol = isBad ? RED : BP;
     dg.appendChild(k.S("rect", {
       x: mob ? 10 : 16, y: pY, width: mob ? 340 : 688, height: 28, rx: 4,
-      fill: isBad ? "rgba(176,52,77,.07)" : "rgba(53,83,255,.06)", stroke: pCol, "stroke-width": 1.2
+      fill: isBad ? "var(--svg-tint-red)" : "var(--svg-tint-blue)", stroke: pCol, "stroke-width": 1.2
     }));
     dt(mob ? 18 : 26, pY + 18,
       isBad

@@ -8,9 +8,9 @@
 <meta name="description" content="設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？", "acceptedAnswer": {"@type": "Answer", "text": "線上評估記錄：每次請求的輸入、檢索結果、輸出、引用、延遲、token 成本、使用者回饋（點贊/點踩/改寫/追問）；按流量分層取樣做人工或 LLM 評審；A/B 以會話為單位分流，主指標是任務成功率，護欄指標是延遲、成本、安全違規率。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t5.html">評估與可觀測性</a></li>
 <li aria-current="page">第 9 / 10 題</li></ol></nav>
 <h1 class="q-title">設計線上評估：你會記錄什麼、取樣什麼、對什麼做 A/B？</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t5.html">評估與可觀測性</a>
-  <span class="iv-min">出現於 1 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">0 條原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t5.html">評估與可觀測性</a><span class="iv-min">出現於 1 家公司</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>線上評估記錄：每次請求的輸入、檢索結果、輸出、引用、延遲、token 成本、使用者回饋（點贊/點踩/改寫/追問）；按流量分層取樣做人工或 LLM 評審；A/B 以會話為單位分流，主指標是任務成功率，護欄指標是延遲、成本、安全違規率。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t5q8">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">出現公司與延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t5q7.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t5q9.html" rel="next" aria-label="下一題">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t5q8" aria-label="互動演示：設計線上評估:你會記錄什麼、取樣什麼、對什麼做 A/B?">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>線上評估記錄：每次請求的輸入、檢索結果、輸出、引用、延遲、token 成本、使用者回饋（點贊/點踩/改寫/追問）；按流量分層取樣做人工或 LLM 評審；A/B 以會話為單位分流，主指標是任務成功率，護欄指標是延遲、成本、安全違規率。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t5q8" class="iv-label">互動演示</h2>
+<section class="qviz qviz-custom" id="qviz-t5q8" data-kind="custom" data-q="t5q8" aria-label="互動演示：設計線上評估:你會記錄什麼、取樣什麼、對什麼做 A/B?">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,31 +62,32 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>分流單位</h3><p>按使用者或會話雜湊分流，保證同一使用者在實驗期內固定在一版；按請求隨機分流會讓同一會話在兩版之間跳變，指標被汙染。分流還要避開內部賬號與爬蟲，否則樣本里混進非目標流量。分桶比例要事先算好，否則小流量組永遠跑不出顯著性；同時記錄分流日誌，事後才能確認樣本確實按雜湊均勻落桶。</p><h3>主指標與護欄</h3><p>主指標要貼業務：任務成功率、解決率、轉化或留存；護欄指標先定好延遲、成本、安全違規率與投訴率。為了效果犧牲護欄的實驗，即使主指標漲也不該上。護欄要在實驗前寫死，事後補一條往往是找理由。主指標最好只有一個，多了等於沒有取捨；同時給護欄設硬閾值，觸線就停實驗，而不是等評審會討論。</p><h3>樣本量與週期</h3><p>上線前先算功效：要檢測多小的差異、指標方差多大、每天多少流量，決定跑幾天。週期要覆蓋周內波動，且不能在期間反覆 peek 後提前停，否則假陽性率飆升。樣本不夠時寧可不髮結論，也不要給一個沒方向的數字。序貫檢驗可以提前停，但規則必須先寫死；同時在實驗登記表裡寫清假設與預期方向，避免事後編故事。</p><h3>日誌與偏差</h3><p>線上日誌記錄輸入、檢索、輸出、引用、延遲、成本與回饋，但回饋本身有偏：只有強烈不滿的使用者會點踩。要用抽樣人工評審與隱式訊號（改寫、追問、複製）補足。回饋率極低時，任何比例變化都不該被當成訊號。隱式訊號也要防刷，重複點選不等於滿意；同時把回饋與請求日誌對齊時間戳，才能判斷是哪個版本引發的。</p><h3>實驗後的動作</h3><p>實驗結束要把失敗樣本回流評估集，並把結論寫進版本記錄；長期要看留存與信任類指標，短期指標漲、長期流失是常見的反向結局。結論要能回答「為什麼」，否則下一版還會重複同樣的賭注。實驗設計本身也要覆盤，很多結論錯在分流單位而不是模型；同時把實驗期間的外部事件記下來，大促或故障會讓指標整體偏移。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>分流單位</h3><p>按使用者或會話雜湊分流，保證同一使用者在實驗期內固定在一版；按請求隨機分流會讓同一會話在兩版之間跳變，指標被汙染。分流還要避開內部賬號與爬蟲，否則樣本里混進非目標流量。分桶比例要事先算好，否則小流量組永遠跑不出顯著性；同時記錄分流日誌，事後才能確認樣本確實按雜湊均勻落桶。</p><h3>主指標與護欄</h3><p>主指標要貼業務：任務成功率、解決率、轉化或留存；護欄指標先定好延遲、成本、安全違規率與投訴率。為了效果犧牲護欄的實驗，即使主指標漲也不該上。護欄要在實驗前寫死，事後補一條往往是找理由。主指標最好只有一個，多了等於沒有取捨；同時給護欄設硬閾值，觸線就停實驗，而不是等評審會討論。</p><h3>樣本量與週期</h3><p>上線前先算功效：要檢測多小的差異、指標方差多大、每天多少流量，決定跑幾天。週期要覆蓋周內波動，且不能在期間反覆 peek 後提前停，否則假陽性率飆升。樣本不夠時寧可不髮結論，也不要給一個沒方向的數字。序貫檢驗可以提前停，但規則必須先寫死；同時在實驗登記表裡寫清假設與預期方向，避免事後編故事。</p><h3>日誌與偏差</h3><p>線上日誌記錄輸入、檢索、輸出、引用、延遲、成本與回饋，但回饋本身有偏：只有強烈不滿的使用者會點踩。要用抽樣人工評審與隱式訊號（改寫、追問、複製）補足。回饋率極低時，任何比例變化都不該被當成訊號。隱式訊號也要防刷，重複點選不等於滿意；同時把回饋與請求日誌對齊時間戳，才能判斷是哪個版本引發的。</p><h3>實驗後的動作</h3><p>實驗結束要把失敗樣本回流評估集，並把結論寫進版本記錄；長期要看留存與信任類指標，短期指標漲、長期流失是常見的反向結局。結論要能回答「為什麼」，否則下一版還會重複同樣的賭注。實驗設計本身也要覆盤，很多結論錯在分流單位而不是模型；同時把實驗期間的外部事件記下來，大促或故障會讓指標整體偏移。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>分流要按使用者/會話雜湊，避免同一使用者在兩版之間跳變。</li><li>主指標要貼近業務（解決率、轉化、留存），而不是 token 相似度。</li><li>護欄指標先定，避免為了效果犧牲延遲/安全。</li><li>實驗週期要覆蓋周內波動，樣本量先算功效。</li></ul></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不能按請求隨機分流？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">同一使用者會在兩版間反覆橫跳，體驗不一致，會話上下文也被截斷；這時指標反映的是混合體驗，無法歸因到某一版。分流日誌要能驗證各組比例與使用者數是否接近。</p></div></details></li><li><p class="iv-follow-q"><strong>中途看到顯著能停嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">不能隨意停。反覆 peek 會大幅提高假陽性率；要麼預先固定樣本量，要麼用序貫檢驗方法並提前宣告停止規則。樣本量不夠時，顯著性只是噪聲的形狀。</p></div></details></li><li><p class="iv-follow-q"><strong>隱式訊號怎麼用？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">改寫、追問、複製、放棄等行為是弱訊號，需要按會話聚合、與基線對比並做因果校正；單獨使用容易把「問題難」誤判成「回答差」。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼不能按請求隨機分流？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">同一使用者會在兩版間反覆橫跳，體驗不一致，會話上下文也被截斷；這時指標反映的是混合體驗，無法歸因到某一版。分流日誌要能驗證各組比例與使用者數是否接近。</p></div></details></li><li><p class="iv-follow-q"><strong>中途看到顯著能停嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">不能隨意停。反覆 peek 會大幅提高假陽性率；要麼預先固定樣本量，要麼用序貫檢驗方法並提前宣告停止規則。樣本量不夠時，顯著性只是噪聲的形狀。</p></div></details></li><li><p class="iv-follow-q"><strong>隱式訊號怎麼用？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">改寫、追問、複製、放棄等行為是弱訊號，需要按會話聚合、與基線對比並做因果校正；單獨使用容易把「問題難」誤判成「回答差」。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 token 相似度或 BLEU 當成線上實驗主指標，與使用者是否解決問題無關。</p></li><li><p class="iv-wrong-a">看到指標顯著就立刻停止實驗並全量上線，這是假陽性最常見、代價也最大的來源。正確做法是先復現一次。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">把 token 相似度或 BLEU 當成線上實驗主指標，與使用者是否解決問題無關。</p></li><li><p class="iv-wrong-a">看到指標顯著就立刻停止實驗並全量上線，這是假陽性最常見、代價也最大的來源。正確做法是先復現一次。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<h2 id="refs-h" class="iv-label">出現公司與延伸</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a></p></div>
-<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
-<p class="iv-empty">源倉庫未附原文連結，可先用上方要點自查，再順著主題頁補齊相關知識點。</p></div>
+
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t5.html">評估與可觀測性</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t5q5.html"><span class="iv-rel-txt">什麼是基準汙染(benchmark contamination)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q6.html"><span class="iv-rel-txt">生產級 LLM 系統需要哪些可觀測性：traces、spans…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q7.html"><span class="iv-rel-txt">在生產中如何管理 prompt 版本和回滾？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q9.html"><span class="iv-rel-txt">如何評估一個 agent(相對於單次模型回答)？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t5q6.html"><span class="iv-rel-txt">生產級 LLM 系統需要哪些可觀測性：traces、spans…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q5.html"><span class="iv-rel-txt">什麼是基準汙染(benchmark contamination)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q4.html"><span class="iv-rel-txt">為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q3.html"><span class="iv-rel-txt">設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
-<a href="../q/t5q7.html" rel="prev"><span>← 上一題</span>在生產中如何管理 prompt 版本和回滾？</a>
-<a class="iv-pager-up" href="../topics/t5.html"><span>↑ 返回主題</span>評估與可觀測性</a>
-<a href="../q/t5q9.html" rel="next"><span>下一題 →</span>如何評估一個 agent(相對於單次模型回答)？</a>
+<a href="../q/t5q7.html" rel="prev"><span>← 上一題</span>在生產中如何管理 prompt 版本和回滾？</a><a class="iv-pager-up" href="../topics/t5.html"><span>↑ 返回主題</span>評估與可觀測性</a><a href="../q/t5q9.html" rel="next"><span>下一題 →</span>如何評估一個 agent(相對於單次模型回答)？</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
 <div class="iv-rail-card">
@@ -102,14 +100,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
   </div>
   <nav class="iv-rail-toc" aria-label="本頁目錄">
     <p class="iv-rail-title">本頁目錄</p>
-    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t5q8">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t5q8">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">出現公司與延伸</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t5q7.html" rel="prev" title="在生產中如何管理 prompt 版本和回滾?">← 上一題</a><a href="../q/t5q9.html" rel="next" title="如何評估一個 agent(相對於單次模型回答)?">下一題 →</a></div>
+  <div class="iv-rail-pager"><a href="../q/t5q7.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t5q9.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
 </div>
 </aside>
 </div>
@@ -126,7 +124,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

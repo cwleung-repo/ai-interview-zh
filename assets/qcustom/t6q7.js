@@ -100,7 +100,6 @@ window.QCUSTOM["t6q7"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -157,7 +156,7 @@ window.QCUSTOM["t6q7"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: accent, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -188,7 +187,7 @@ window.QCUSTOM["t6q7"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: accent, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortD, {
@@ -223,7 +222,7 @@ window.QCUSTOM["t6q7"] = function (k) {
         { y: topY + 190, label: "残差流激活", sub: "稠密叠加表示" }
       ];
       blobs.forEach(function (b) {
-        S("rect", { x: s1x + 12, y: b.y - 20, width: s1w - 24, height: 42, rx: 4, fill: "rgba(100,116,139,0.08)", stroke: RULE, "stroke-width": 1 });
+        S("rect", { x: s1x + 12, y: b.y - 20, width: s1w - 24, height: 42, rx: 4, fill: "var(--svg-tint-neutral)", stroke: RULE, "stroke-width": 1 });
         T(s1x + 20, b.y - 3, b.label, 11.5, { fill: INK, "font-weight": "600" });
         T(s1x + 20, b.y + 14, b.sub, 11.5, { fill: MUTE });
       });
@@ -267,7 +266,7 @@ window.QCUSTOM["t6q7"] = function (k) {
         T(s2x + 12, fy + 12, f.name, 11.5, { fill: f.active ? INK : MUTE, "font-weight": f.active ? "700" : "400" });
         T(s2x + s2w - 12, fy + 12, f.status, 11.5, { "text-anchor": "end", fill: f.color, "font-weight": f.active ? "700" : "400" });
         var barX = s2x + 12, barW = s2w - 24;
-        S("rect", { x: barX, y: fy + 20, width: barW, height: 14, rx: 3, fill: "rgba(100,116,139,0.12)" });
+        S("rect", { x: barX, y: fy + 20, width: barW, height: 14, rx: 3, fill: "var(--svg-tint-neutral)" });
         if (f.val > 0.01) {
           S("rect", { x: barX, y: fy + 20, width: Math.max(6, barW * f.val), height: 14, rx: 3, fill: f.color, opacity: f.active ? "0.85" : "0.35" });
         } else {
@@ -290,7 +289,7 @@ window.QCUSTOM["t6q7"] = function (k) {
 
       var b1x = s3x + 42, b2x = s3x + 116, barBW = 46;
       var h1 = cur.outBefore * mMaxH, h2 = cur.outAfter * mMaxH;
-      S("rect", { x: b1x, y: mBaseY - h1, width: barBW, height: h1, rx: 3, fill: "rgba(100,116,139,0.45)" });
+      S("rect", { x: b1x, y: mBaseY - h1, width: barBW, height: h1, rx: 3, fill: "var(--svg-bar-muted)" });
       T(b1x + barBW / 2, mBaseY - h1 - 6, Math.round(cur.outBefore * 100) + "%", 11.5, { "text-anchor": "middle", fill: MUTE, "font-weight": "600" });
       T(b1x + barBW / 2, mBaseY + 16, "干预前", 11.5, { "text-anchor": "middle", fill: MUTE });
 
@@ -307,7 +306,7 @@ window.QCUSTOM["t6q7"] = function (k) {
       var rY = 346;
       S("rect", {
         x: 16, y: rY, width: W - 32, height: 78, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(28, rY + 23, "判定：" + cur.gate + "（与红队、护栏互补，不能替代安全测试）", 12.5, { fill: mainCol, "font-weight": "700" });
@@ -339,7 +338,7 @@ window.QCUSTOM["t6q7"] = function (k) {
         T(26, fy + 11, f.name, 11.5, { fill: INK, "font-weight": "600" });
         T(W - 26, fy + 11, f.st, 11.5, { "text-anchor": "end", fill: f.col, "font-weight": "700" });
         var bw = W - 52;
-        S("rect", { x: 26, y: fy + 18, width: bw, height: 12, rx: 3, fill: "rgba(100,116,139,0.12)" });
+        S("rect", { x: 26, y: fy + 18, width: bw, height: 12, rx: 3, fill: "var(--svg-tint-neutral)" });
         if (f.val > 0.01) {
           S("rect", { x: 26, y: fy + 18, width: Math.max(6, bw * f.val), height: 12, rx: 3, fill: f.col, opacity: "0.85" });
         } else {
@@ -354,7 +353,7 @@ window.QCUSTOM["t6q7"] = function (k) {
 
       var barLeft = 78, barMaxW = W - 144;
       T(26, y2 + 52, "干预前", 11.5, { fill: MUTE });
-      S("rect", { x: barLeft, y: y2 + 40, width: barMaxW * cur.outBefore, height: 16, rx: 3, fill: "rgba(100,116,139,0.45)" });
+      S("rect", { x: barLeft, y: y2 + 40, width: barMaxW * cur.outBefore, height: 16, rx: 3, fill: "var(--svg-bar-muted)" });
       T(barLeft + barMaxW * cur.outBefore + 6, y2 + 52, Math.round(cur.outBefore * 100) + "%", 11.5, { fill: MUTE, "font-weight": "600" });
 
       T(26, y2 + 86, "干预后", 11.5, { fill: mainCol, "font-weight": "600" });
@@ -369,7 +368,7 @@ window.QCUSTOM["t6q7"] = function (k) {
       var rYm = 410;
       S("rect", {
         x: 16, y: rYm, width: W - 32, height: 84, rx: 5,
-        fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+        fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
         stroke: mainCol, "stroke-width": 1.2
       });
       T(26, rYm + 21, "判定：" + cur.gate, 12, { fill: mainCol, "font-weight": "700" });

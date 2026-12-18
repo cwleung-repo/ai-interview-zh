@@ -86,7 +86,6 @@ window.QCUSTOM["t0q3"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -142,7 +141,7 @@ window.QCUSTOM["t0q3"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, m.shortM, {
@@ -172,7 +171,7 @@ window.QCUSTOM["t0q3"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (m.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (m.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, m.shortM, {
@@ -203,13 +202,13 @@ window.QCUSTOM["t0q3"] = function (k) {
       var bL = 112, bW = 420;
       // MHA bar
       T(28, pY + 54, "传统 MHA", 11.5, { fill: cur.id === "mha" ? BROWN : MUTE, "font-weight": cur.id === "mha" ? "700" : "500" });
-      S("rect", { x: bL, y: pY + 41, width: bW, height: 18, rx: 3, fill: cur.id === "mha" ? BROWN : "rgba(100,116,139,0.35)" });
+      S("rect", { x: bL, y: pY + 41, width: bW, height: 18, rx: 3, fill: cur.id === "mha" ? BROWN : "var(--svg-bar-muted)" });
       T(bL + bW + 10, pY + 55, "32,768 维 (100%)", 11.5, { fill: cur.id === "mha" ? BROWN : MUTE, "font-weight": "700" });
 
       // MLA bar (512 latent + 64 decoupled RoPE -> visible scaled bar + exact callout)
       T(28, pY + 86, "MLA 缓存", 11.5, { fill: isMLA ? mainCol : MUTE, "font-weight": isMLA ? "700" : "500" });
-      S("rect", { x: bL, y: pY + 73, width: bW, height: 18, rx: 3, fill: "rgba(100,116,139,0.10)" });
-      S("rect", { x: bL, y: pY + 73, width: 10, height: 18, rx: 2, fill: isMLA ? BP : "rgba(100,116,139,0.5)" });
+      S("rect", { x: bL, y: pY + 73, width: bW, height: 18, rx: 3, fill: "var(--svg-tint-neutral)" });
+      S("rect", { x: bL, y: pY + 73, width: 10, height: 18, rx: 2, fill: isMLA ? BP : "var(--svg-bar-muted)" });
       S("rect", { x: bL + 11, y: pY + 73, width: 4, height: 18, rx: 1, fill: BROWN });
       T(bL + 24, pY + 87, "576 维 = 512 (latent c) + 64 (解耦 RoPE) ≈ 1.76%", 11.5, { fill: isMLA ? mainCol : MUTE, "font-weight": "700" });
 
@@ -222,7 +221,7 @@ window.QCUSTOM["t0q3"] = function (k) {
       var cw = (W - 56 - 16) / 3;
       cards.forEach(function (cd, ci) {
         var cx = 28 + ci * (cw + 8), cy = pY + 114;
-        S("rect", { x: cx, y: cy, width: cw, height: 84, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: ci === 0 ? mainCol : RULE });
+        S("rect", { x: cx, y: cy, width: cw, height: 84, rx: 4, fill: "var(--svg-tint-neutral)", stroke: ci === 0 ? mainCol : RULE });
         T(cx + 10, cy + 20, cd.k, 11.5, { fill: MUTE, "font-weight": "600" });
         T(cx + 10, cy + 44, cd.v.slice(0, 14), 11.5, { fill: ci === 0 ? mainCol : INK, "font-weight": "700" });
         if (cd.v.length > 14) T(cx + 10, cy + 64, cd.v.slice(14, 28), 11.5, { fill: ci === 0 ? mainCol : INK, "font-weight": "600" });
@@ -231,8 +230,8 @@ window.QCUSTOM["t0q3"] = function (k) {
       T(26, pY + 21, "每 Token 缓存维度（压缩 " + RATIO + "×）", 12, { fill: INK, "font-weight": "700" });
       T(26, pY + 46, "MHA: 32,768 维  →  MLA: 512 + 64 = 576 维", 11.5, { fill: isMLA ? BP : BROWN, "font-weight": "700" });
       var mbw = W - 52;
-      S("rect", { x: 26, y: pY + 56, width: mbw, height: 14, rx: 3, fill: cur.id === "mha" ? BROWN : "rgba(100,116,139,0.28)" });
-      S("rect", { x: 26, y: pY + 76, width: mbw, height: 14, rx: 3, fill: "rgba(100,116,139,0.10)" });
+      S("rect", { x: 26, y: pY + 56, width: mbw, height: 14, rx: 3, fill: cur.id === "mha" ? BROWN : "var(--svg-bar-muted)" });
+      S("rect", { x: 26, y: pY + 76, width: mbw, height: 14, rx: 3, fill: "var(--svg-tint-neutral)" });
       S("rect", { x: 26, y: pY + 76, width: 14, height: 14, rx: 2, fill: BP });
 
       var mRows = [
@@ -242,7 +241,7 @@ window.QCUSTOM["t0q3"] = function (k) {
       ];
       mRows.forEach(function (r, ri) {
         var ry = pY + 106 + ri * 46;
-        S("rect", { x: 26, y: ry, width: W - 52, height: 38, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: ri === 0 ? mainCol : RULE });
+        S("rect", { x: 26, y: ry, width: W - 52, height: 38, rx: 4, fill: "var(--svg-tint-neutral)", stroke: ri === 0 ? mainCol : RULE });
         T(34, ry + 15, r.k, 11.5, { fill: MUTE });
         T(34, ry + 31, r.v.slice(0, 23), 11.5, { fill: ri === 0 ? mainCol : INK, "font-weight": "700" });
       });
@@ -252,7 +251,7 @@ window.QCUSTOM["t0q3"] = function (k) {
     var rH = mob ? 108 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

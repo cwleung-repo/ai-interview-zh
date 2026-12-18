@@ -84,7 +84,6 @@ window.QCUSTOM["t3q7"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -139,7 +138,7 @@ window.QCUSTOM["t3q7"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (q.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (q.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, q.shortM, {
@@ -169,7 +168,7 @@ window.QCUSTOM["t3q7"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (q.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (q.warn ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, q.shortM, {
@@ -198,7 +197,7 @@ window.QCUSTOM["t3q7"] = function (k) {
 
       // 2x2 Decision Confusion Matrix on Left + Actionable Fix on Right
       var mx = 28, my = pY + 42, mw = 310, mh = 152;
-      S("rect", { x: mx, y: my, width: mw, height: mh, rx: 5, fill: "rgba(100,116,139,0.05)", stroke: RULE });
+      S("rect", { x: mx, y: my, width: mw, height: mh, rx: 5, fill: "var(--svg-tint-neutral)", stroke: RULE });
       T(mx + 12, my + 22, "二分類評測矩陣（切勿合併成一個總準確率）", 11.5, { fill: MUTE, "font-weight": "600" });
 
       var cells = [
@@ -211,7 +210,7 @@ window.QCUSTOM["t3q7"] = function (k) {
         var cCol = cl.on ? (cl.bad ? BROWN : BP) : RULE;
         S("rect", {
           x: cl.x, y: cl.y, width: 138, height: 46, rx: 4,
-          fill: cl.on ? (cl.bad ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: cl.on ? (cl.bad ? "var(--svg-tint-brown-hi)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: cCol, "stroke-width": cl.on ? 1.5 : 0.9
         });
         T(cl.x + 69, cl.y + 19, cl.t, 11.5, { "text-anchor": "middle", fill: cl.on ? cCol : MUTE, "font-weight": cl.on ? "700" : "400" });
@@ -227,7 +226,7 @@ window.QCUSTOM["t3q7"] = function (k) {
       ];
       details.forEach(function (d, di) {
         var dy = pY + 42 + di * 52;
-        S("rect", { x: rx, y: dy, width: rw, height: 44, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: d.hi ? mainCol : RULE });
+        S("rect", { x: rx, y: dy, width: rw, height: 44, rx: 4, fill: "var(--svg-tint-neutral)", stroke: d.hi ? mainCol : RULE });
         T(rx + 10, dy + 17, d.k, 11.5, { fill: MUTE, "font-weight": "600" });
         T(rx + 10, dy + 35, d.v, 11.5, { fill: d.hi ? mainCol : INK, "font-weight": "700" });
       });
@@ -241,7 +240,7 @@ window.QCUSTOM["t3q7"] = function (k) {
       ];
       mDetails.forEach(function (d, di) {
         var dy = pY + 34 + di * 54;
-        S("rect", { x: 26, y: dy, width: W - 52, height: 46, rx: 4, fill: "rgba(100,116,139,0.06)", stroke: di === 0 || di === 3 ? mainCol : RULE });
+        S("rect", { x: 26, y: dy, width: W - 52, height: 46, rx: 4, fill: "var(--svg-tint-neutral)", stroke: di === 0 || di === 3 ? mainCol : RULE });
         T(34, dy + 18, d.k, 11.5, { fill: MUTE, "font-weight": "600" });
         T(34, dy + 37, d.v.slice(0, 24), 11.5, { fill: di === 0 || di === 3 ? mainCol : INK, "font-weight": "700" });
       });
@@ -251,7 +250,7 @@ window.QCUSTOM["t3q7"] = function (k) {
     var rH = mob ? 108 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

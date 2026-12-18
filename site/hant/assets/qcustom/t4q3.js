@@ -52,7 +52,6 @@ window.QCUSTOM["t4q3"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "圖示設計：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -246,7 +245,7 @@ window.QCUSTOM["t4q3"] = function (k) {
       var on = i === sel;
       c.box.style.stroke = on ? BP : RULE;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? "rgba(53,83,255,.08)" : "none";
+      c.box.style.fill = on ? "var(--svg-tint-blue)" : "none";
       c.t1.style.fill = on ? BP : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -277,7 +276,7 @@ window.QCUSTOM["t4q3"] = function (k) {
     var bX = mob ? 196 : 272;
     dg.appendChild(k.S("rect", {
       x: bX, y: g.top, width: rThick, height: g.sq, rx: 2,
-      fill: "rgba(53,83,255,.14)", stroke: BP, "stroke-width": 1.6
+      fill: "var(--svg-tint-blue-hi)", stroke: BP, "stroke-width": 1.6
     }));
     dt(bX + rThick / 2, g.midY + 4, "B", mob ? 12.5 : 13.5, {
       "text-anchor": "middle", fill: BP, "font-weight": 700
@@ -294,7 +293,7 @@ window.QCUSTOM["t4q3"] = function (k) {
     var aY = g.midY - rThick / 2;
     dg.appendChild(k.S("rect", {
       x: aX, y: aY, width: aW, height: rThick, rx: 2,
-      fill: "rgba(53,83,255,.14)", stroke: BP, "stroke-width": 1.6
+      fill: "var(--svg-tint-blue-hi)", stroke: BP, "stroke-width": 1.6
     }));
     dt(aX + aW / 2, g.midY + 4, "A (" + rk.r + "×d)", 11.5, {
       "text-anchor": "middle", fill: BP, "font-weight": 700
@@ -340,7 +339,7 @@ window.QCUSTOM["t4q3"] = function (k) {
         var endX = ax.x0 + bw;
         var annAnchor = endX > (ax.x0 + (ax.x1 - ax.x0) * 0.58) ? "end" : "start";
         var annX = annAnchor === "end" ? (endX - 6) : (endX + 6);
-        var annFill = annAnchor === "end" ? "#fff" : BROWN;
+        var annFill = annAnchor === "end" ? "var(--on-accent)" : BROWN;
         if (annAnchor === "end" && bw < (mob ? 130 : 180)) {
           annAnchor = "end"; annX = ax.x1; annFill = BROWN;
         }

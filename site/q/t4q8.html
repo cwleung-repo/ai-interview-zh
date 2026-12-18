@@ -8,9 +8,9 @@
 <meta name="description" content="做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。再算用 LoRA 的情况。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。再算用 LoRA 的情况。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "微调后训练与对齐", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。再算用 LoRA 的情况。", "acceptedAnswer": {"@type": "Answer", "text": "bf16 全量微调 7B：权重 14 GB、梯度 14 GB、Adam 一阶二阶各 14 GB（bf16）或各 28 GB（fp32），合计 56 GB（bf16 状态）、84 GB（Adam 状态用 fp32）到约 112 GB（保留 fp32 主权重），还没算激活。LoRA r=16：权重 14 GB + 适配器参数与状态不到 0.2 GB，加上激活约 18–20 GB。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t4.html">微调后训练与对齐</a></li>
 <li aria-current="page">第 9 / 12 题</li></ol></nav>
 <h1 class="q-title q-long">做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。再算用 LoRA 的情况。</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t4.html">微调后训练与对齐</a>
-  <span class="iv-min">出现于 2 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">0 条原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展开全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">复制链接</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t4.html">微调后训练与对齐</a><span class="iv-min">出现于 2 家公司</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">先口述一遍，再展开深挖</span></summary><div class="iv-answer-body"><p>bf16 全量微调 7B：权重 14 GB、梯度 14 GB、Adam 一阶二阶各 14 GB（bf16）或各 28 GB（fp32），合计 56 GB（bf16 状态）、84 GB（Adam 状态用 fp32）到约 112 GB（保留 fp32 主权重），还没算激活。LoRA r=16：权重 14 GB + 适配器参数与状态不到 0.2 GB，加上激活约 18–20 GB。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目录 ▾</summary><ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t4q8">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单 + 公式</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">出现公司与延伸</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已复制" aria-label="复制本页链接" type="button">复制</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t4q7.html" rel="prev" aria-label="上一题">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t4q9.html" rel="next" aria-label="下一题">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t4q8" aria-label="交互演示：做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。再算用 LoRA 的情况。">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">参考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">点此收起可自测口述</span></summary><div class="iv-answer-body"><p>bf16 全量微调 7B：权重 14 GB、梯度 14 GB、Adam 一阶二阶各 14 GB（bf16）或各 28 GB（fp32），合计 56 GB（bf16 状态）、84 GB（Adam 状态用 fp32）到约 112 GB（保留 fp32 主权重），还没算激活。LoRA r=16：权重 14 GB + 适配器参数与状态不到 0.2 GB，加上激活约 18–20 GB。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t4q8" class="iv-label">交互演示</h2>
+<section class="qviz qviz-custom" id="qviz-t4q8" data-kind="custom" data-q="t4q8" aria-label="交互演示：做一下用 Adam 以 bf16 全量微调一个 7B 模型的 GPU 显存计算。再算用 LoRA 的情况。">
+
+<h2 class="iv-qviz-head">交互演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,33 +62,34 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展开完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>逐项拆解</h3><p>训练显存 = 权重 + 梯度 + 优化器状态 + 激活。bf16 下权重与梯度各 2 字节/参数，Adam 的 m/v 若用 bf16 各 2 字节，加权重与梯度合计 8 字节；默认混合精度下 m/v 为 fp32，加 fp32 主权重则为 16 字节，7B 就是 112 GB 量级。这还没算激活，所以全量微调通常要多卡或 ZeRO。</p><h3>全量与 LoRA</h3><p>LoRA 冻结基座，只需存权重（bf16 约 14 GB），梯度与优化器状态只覆盖适配器，参数少到可忽略，所以同样的卡能开更大 batch。省的是状态不是权重，这也是 LoRA 显存下限仍被基座卡住的原因。QLoRA 再把权重压到 4-bit，下限才真正降下来。激活之外，通信缓冲在多卡下也会吃掉几个 GB 的余量。</p><h3>激活与 checkpoint</h3><p>激活随层数、batch、序列长度线性增长，长上下文时常成为主要开销。gradient checkpointing 只存层边界、反向时重算，用约三成算力换数倍激活显存，是长序列训练的默认选项。开启后 batch 能开大，端到端吞吐未必下降。反过来，序列短、batch 小时激活占比很低，开 checkpointing 只是白慢。</p><h3>并行与分片</h3><p>单卡放不下就上 ZeRO：阶段一分片优化器状态，阶段二分片梯度，阶段三分片权重，通信量依次上升，可以逐级加，先看显存缺口再决定分到哪一级。再不够就模型并行或 offload 到 CPU 与 NVMe，代价是带宽受限、吞吐下降。分片越多，卡间带宽越成为瓶颈；多机时通信拓扑比算法选择更影响吞吐。</p><h3>别忽略的余量</h3><p>框架还有临时缓冲、通信桶与碎片化开销，实测常比理论值高出一两成；估显存要按最坏 batch 与最长序列算，并留出评估和保存 checkpoint 的峰值。OOM 往往发生在保存而不是前向。碎片化严重时重启进程比调 batch 更有效。显存估算最好用一次真实 step 的峰值校准，而不是纯理论推导。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展开要点清单 + 公式<span class="iv-sum-meta">4 条要点</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">详细解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>逐项拆解</h3><p>训练显存 = 权重 + 梯度 + 优化器状态 + 激活。bf16 下权重与梯度各 2 字节/参数，Adam 的 m/v 若用 bf16 各 2 字节，加权重与梯度合计 8 字节；默认混合精度下 m/v 为 fp32，加 fp32 主权重则为 16 字节，7B 就是 112 GB 量级。这还没算激活，所以全量微调通常要多卡或 ZeRO。</p><h3>全量与 LoRA</h3><p>LoRA 冻结基座，只需存权重（bf16 约 14 GB），梯度与优化器状态只覆盖适配器，参数少到可忽略，所以同样的卡能开更大 batch。省的是状态不是权重，这也是 LoRA 显存下限仍被基座卡住的原因。QLoRA 再把权重压到 4-bit，下限才真正降下来。激活之外，通信缓冲在多卡下也会吃掉几个 GB 的余量。</p><h3>激活与 checkpoint</h3><p>激活随层数、batch、序列长度线性增长，长上下文时常成为主要开销。gradient checkpointing 只存层边界、反向时重算，用约三成算力换数倍激活显存，是长序列训练的默认选项。开启后 batch 能开大，端到端吞吐未必下降。反过来，序列短、batch 小时激活占比很低，开 checkpointing 只是白慢。</p><h3>并行与分片</h3><p>单卡放不下就上 ZeRO：阶段一分片优化器状态，阶段二分片梯度，阶段三分片权重，通信量依次上升，可以逐级加，先看显存缺口再决定分到哪一级。再不够就模型并行或 offload 到 CPU 与 NVMe，代价是带宽受限、吞吐下降。分片越多，卡间带宽越成为瓶颈；多机时通信拓扑比算法选择更影响吞吐。</p><h3>别忽略的余量</h3><p>框架还有临时缓冲、通信桶与碎片化开销，实测常比理论值高出一两成；估显存要按最坏 batch 与最长序列算，并留出评估和保存 checkpoint 的峰值。OOM 往往发生在保存而不是前向。碎片化严重时重启进程比调 batch 更有效。显存估算最好用一次真实 step 的峰值校准，而不是纯理论推导。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要点清单 + 公式<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>公式：每参数字节 = 权重 2 + 梯度 2 + 优化器 2×状态精度；混合精度训练通常主权重还是 fp32，会再多 4 字节。</li><li>7B × 16 B/参数 ≈ 112 GB（fp32 master weights + Adam m/v），所以实际全量微调往往要 8×80 GB 或 ZeRO。</li><li>LoRA 只对适配器算梯度和优化器状态，冻结部分只需权重。</li><li>激活随 batch×seq 增长，gradient checkpointing 用算力换显存。</li></ul><pre><code>全量: 7e9 × (2+2+2+2) = 56 GB (bf16 states)
       7e9 × (2+2+4+4+4) ≈ 112 GB (fp32 master)
 LoRA: 14 GB + 适配器(&lt;0.2 GB) + 激活</code></pre></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么混合精度还要 fp32 主权重？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">bf16 尾数位少，直接累加小梯度会丢更新；保留 fp32 副本做参数更新再转回 bf16，能保住数值精度，代价是每参数多 4 字节。</p></div></details></li><li><p class="iv-follow-q"><strong>LoRA 显存为什么降不到很小？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">冻结的基座权重仍要常驻显存，7B bf16 就是约 14 GB；只有把基座量化到 4-bit（QLoRA）才能把这一块压到几 GB。</p></div></details></li><li><p class="iv-follow-q"><strong>gradient checkpointing 有什么代价？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">反向时要重算前向，训练慢约三成，且会打断部分融合 kernel；小模型上收益不明显，通常只在长序列或大 batch 时才开。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展开全部追问</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么混合精度还要 fp32 主权重？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">bf16 尾数位少，直接累加小梯度会丢更新；保留 fp32 副本做参数更新再转回 bf16，能保住数值精度，代价是每参数多 4 字节。</p></div></details></li><li><p class="iv-follow-q"><strong>LoRA 显存为什么降不到很小？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">冻结的基座权重仍要常驻显存，7B bf16 就是约 14 GB；只有把基座量化到 4-bit（QLoRA）才能把这一块压到几 GB。</p></div></details></li><li><p class="iv-follow-q"><strong>gradient checkpointing 有什么代价？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">反向时要重算前向，训练慢约三成，且会打断部分融合 kernel；小模型上收益不明显，通常只在长序列或大 batch 时才开。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常见错误说法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展开 2 条常见误区</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为 LoRA 的显存占用只有适配器那么小，忘了冻结的基座权重仍要常驻十几 GB。</p></li><li><p class="iv-wrong-a">按每参数 4 字节粗算全量微调显存，漏掉梯度与优化器状态，结果低估一半以上。实际全量微调还要加上激活与通信缓冲。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常见错误说法<span class="iv-label-count">2 条</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常见错误说法清单<span class="iv-sum-meta">2 条误区</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以为 LoRA 的显存占用只有适配器那么小，忘了冻结的基座权重仍要常驻十几 GB。</p></li><li><p class="iv-wrong-a">按每参数 4 字节粗算全量微调显存，漏掉梯度与优化器状态，结果低估一半以上。实际全量微调还要加上激活与通信缓冲。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">参考与延伸</h2>
+<h2 id="refs-h" class="iv-label">出现公司与延伸</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/huggingface.html">Hugging Face</a></p></div>
-<div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
-<p class="iv-empty">源仓库未附原文链接，可先用上方要点自查，再顺着主题页补齐相关知识点。</p></div>
+
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t4.html">微调后训练与对齐</a> 主题页刷同类题；动手推导时配合 <a href="../labs/finetune.html">微调显存预算</a>；全部实验见 <a href="../labs.html">交互实验</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t4q5.html"><span class="iv-rel-txt">比较 LoRA、prefix tuning…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q6.html"><span class="iv-rel-txt">什么是灾难性遗忘？微调时如何缓解？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q7.html"><span class="iv-rel-txt">提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q9.html"><span class="iv-rel-txt">什么是 RLVR(可验证奖励的 RL)？它在哪些方面优于学习式奖励模…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q10.html"><span class="iv-rel-txt">解释 RLHF 中的奖励黑客(reward hacking)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q11.html"><span class="iv-rel-txt">什么是蒸馏？如何用大模型构建一个强的小模型？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t4q6.html"><span class="iv-rel-txt">什么是灾难性遗忘？微调时如何缓解？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q10.html"><span class="iv-rel-txt">解释 RLHF 中的奖励黑客(reward hacking)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q5.html"><span class="iv-rel-txt">比较 LoRA、prefix tuning…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t4q11.html"><span class="iv-rel-txt">什么是蒸馏？如何用大模型构建一个强的小模型？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
-<a href="../q/t4q7.html" rel="prev"><span>← 上一题</span>提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。</a>
-<a class="iv-pager-up" href="../topics/t4.html"><span>↑ 返回主题</span>微调后训练与对齐</a>
-<a href="../q/t4q9.html" rel="next"><span>下一题 →</span>什么是 RLVR(可验证奖励的 RL)？它在哪些方面优于学习式奖励模…</a>
+<a href="../q/t4q7.html" rel="prev"><span>← 上一题</span>提示、RAG 还是微调：请给出你的决策框架，并附上成本与延迟。</a><a class="iv-pager-up" href="../topics/t4.html"><span>↑ 返回主题</span>微调后训练与对齐</a><a href="../q/t4q9.html" rel="next"><span>下一题 →</span>什么是 RLVR(可验证奖励的 RL)？它在哪些方面优于学习式奖励模…</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本页导览与学习工具">
 <div class="iv-rail-card">
@@ -104,14 +102,14 @@ LoRA: 14 GB + 适配器(&lt;0.2 GB) + 激活</code></pre></div></details>
   </div>
   <nav class="iv-rail-toc" aria-label="本页目录">
     <p class="iv-rail-title">本页目录</p>
-    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t4q8">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单 + 公式</a></li><li><a href="#followups">追问（3）</a></li><li><a href="#pitfalls">常见误区（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t4q8">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单 + 公式</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">出现公司与延伸</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展开全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展开全部答案（快捷键 Alt+E ）">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自测（快捷键 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t4q7.html" rel="prev" title="提示、RAG 还是微调:请给出你的决策框架,并附上成本与延迟。">← 上一题</a><a href="../q/t4q9.html" rel="next" title="什么是 RLVR(可验证奖励的 RL)?它在哪些方面优于学习式奖励模型?">下一题 →</a></div>
+  <div class="iv-rail-pager"><a href="../q/t4q7.html" rel="prev" title="上一题（快捷键 Alt+[ ）">← 上一题</a><a href="../q/t4q9.html" rel="next" title="下一题（快捷键 Alt+] ）">下一题 →</a></div>
 </div>
 </aside>
 </div>
@@ -128,7 +126,7 @@ LoRA: 14 GB + 适配器(&lt;0.2 GB) + 激活</code></pre></div></details>
 <p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

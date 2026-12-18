@@ -8,9 +8,9 @@
 <meta name="description" content="設計一個 LLM-as-judge 評估。它有哪些已知偏差？如何校正？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "設計一個 LLM-as-judge 評估。它有哪些已知偏差？如何校正？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "評估與可觀測性", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "設計一個 LLM-as-judge 評估。它有哪些已知偏差？如何校正？", "acceptedAnswer": {"@type": "Answer", "text": "LLM-as-judge 是用強模型按評分標準給輸出打分或做 pairwise 比較。已知偏差：位置偏置、長度偏置、自我偏好（偏好同族模型）、格式/諂媚偏置、以及標準模糊導致的方差。校正靠交換位置、長度歸一、多評委整合、給出細粒度 rubric 與參考答案、並用人工標註校準。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t5.html">評估與可觀測性</a></li>
 <li aria-current="page">第 1 / 10 題</li></ol></nav>
 <h1 class="q-title q-long">設計一個 LLM-as-judge 評估。它有哪些已知偏差？如何校正？</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t5.html">評估與可觀測性</a>
-  <span class="iv-min">出現於 3 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">1 條原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t5.html">評估與可觀測性</a><span class="iv-min">出現於 3 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 條原文答案</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>LLM-as-judge 是用強模型按評分標準給輸出打分或做 pairwise 比較。已知偏差：位置偏置、長度偏置、自我偏好（偏好同族模型）、格式/諂媚偏置、以及標準模糊導致的方差。校正靠交換位置、長度歸一、多評委整合、給出細粒度 rubric 與參考答案、並用人工標註校準。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t5q0">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t5q1.html" rel="next" aria-label="下一題">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t5q0" aria-label="互動演示：設計一個 LLM-as-judge 評估。它有哪些已知偏差?如何校正?">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>LLM-as-judge 是用強模型按評分標準給輸出打分或做 pairwise 比較。已知偏差：位置偏置、長度偏置、自我偏好（偏好同族模型）、格式/諂媚偏置、以及標準模糊導致的方差。校正靠交換位置、長度歸一、多評委整合、給出細粒度 rubric 與參考答案、並用人工標註校準。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t5q0" class="iv-label">互動演示</h2>
+<section class="qviz qviz-custom" id="qviz-t5q0" data-kind="custom" data-q="t5q0" aria-label="互動演示：設計一個 LLM-as-judge 評估。它有哪些已知偏差?如何校正?">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,19 +62,22 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>pairwise 優於打分</h3><p>絕對打分要模型自己定義量表，跨樣本不可比，同一段文字在不同批次裡可能得到不同分數。pairwise 只判斷相對好壞，方差更小、與人工一致性更高，代價是比較次數隨候選數平方增長。候選多時先分桶粗排、再在桶內做 pairwise，可把呼叫量壓回線性，跨桶用共享基線對齊。真正要盯的是與人工的一致率，而不是分數的絕對值。</p><h3>三類系統性偏差</h3><p>位置偏置讓評委偏好先出現的一方，長度偏置讓它把囉嗦當細緻，自我偏好讓它偏向同族模型的措辭。校正方式是交換位置取平均、長度分層比較，以及用不同家族的評委做整合。這些偏差不會互相抵消，疊加後可能把明顯更好的回答判輸。上線前要用一批帶已知優劣的對照樣本驗證評委方向是否正確。</p><h3>rubric 怎麼寫</h3><p>評分項要可觀察、可判定，比如「是否引用了給定文件」「數字是否與表格一致」，而不是「回答得好不好」。每檔給錨點示例，讓評委做的是識別而不是審美判斷，分歧才會下降。維度控制在五六個以內，太多會讓評委在各項之間自相矛盾。rubric 要隨任務迭代，但每次改動都要重新校準。</p><h3>校準與驗收</h3><p>用一批人工標註樣本算與評委的一致率或 Cohen&#x27;s kappa，低於閾值就不能上線當門禁。還要測魯棒性：被評輸出裡藏指令、超長截斷、空答案，都會讓評委給出離譜分數。評委模型換代也要重新校準，評分標準可能已經悄悄變了。最容易忽略的是空輸入，它常被評成「簡潔」；空答案與拒答要分開評，二者含義完全不同。</p><h3>成本與位置</h3><p>評委呼叫本身就是 token 開銷，離線評估要快取結果、按樣本雜湊複用，線上只能抽樣。評委適合做篩選與迴歸門禁，不適合作為唯一驗收，高風險場景仍需人工複核。把評委分當唯一指標，很快會演化出針對評委的最佳化。評委的輸出也要留存原文，否則分歧無法覆盤；快取命中率也應計入評委成本，否則預算會失真。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>pairwise 優於打分</h3><p>絕對打分要模型自己定義量表，跨樣本不可比，同一段文字在不同批次裡可能得到不同分數。pairwise 只判斷相對好壞，方差更小、與人工一致性更高，代價是比較次數隨候選數平方增長。候選多時先分桶粗排、再在桶內做 pairwise，可把呼叫量壓回線性，跨桶用共享基線對齊。真正要盯的是與人工的一致率，而不是分數的絕對值。</p><h3>三類系統性偏差</h3><p>位置偏置讓評委偏好先出現的一方，長度偏置讓它把囉嗦當細緻，自我偏好讓它偏向同族模型的措辭。校正方式是交換位置取平均、長度分層比較，以及用不同家族的評委做整合。這些偏差不會互相抵消，疊加後可能把明顯更好的回答判輸。上線前要用一批帶已知優劣的對照樣本驗證評委方向是否正確。</p><h3>rubric 怎麼寫</h3><p>評分項要可觀察、可判定，比如「是否引用了給定文件」「數字是否與表格一致」，而不是「回答得好不好」。每檔給錨點示例，讓評委做的是識別而不是審美判斷，分歧才會下降。維度控制在五六個以內，太多會讓評委在各項之間自相矛盾。rubric 要隨任務迭代，但每次改動都要重新校準。</p><h3>校準與驗收</h3><p>用一批人工標註樣本算與評委的一致率或 Cohen&#x27;s kappa，低於閾值就不能上線當門禁。還要測魯棒性：被評輸出裡藏指令、超長截斷、空答案，都會讓評委給出離譜分數。評委模型換代也要重新校準，評分標準可能已經悄悄變了。最容易忽略的是空輸入，它常被評成「簡潔」；空答案與拒答要分開評，二者含義完全不同。</p><h3>成本與位置</h3><p>評委呼叫本身就是 token 開銷，離線評估要快取結果、按樣本雜湊複用，線上只能抽樣。評委適合做篩選與迴歸門禁，不適合作為唯一驗收，高風險場景仍需人工複核。把評委分當唯一指標，很快會演化出針對評委的最佳化。評委的輸出也要留存原文，否則分歧無法覆盤；快取命中率也應計入評委成本，否則預算會失真。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>pairwise 比 absolute 打分更穩；必須隨機交換 A/B 位置並統計一致性。</li><li>rubric 要可觀察（“是否引用了給定文件”），避免“回答得好不好”這種主觀維度。</li><li>用 Cohen&#x27;s kappa / 與人工的一致率驗證評委，而不是假設它可信。</li><li>成本：評委呼叫也是 token，離線評估要快取；線上只能抽樣。</li></ul></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼評委會有自我偏好？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">評委在預訓練與對齊中見到的同族輸出更多，措辭與結構更「順眼」，於是把熟悉度誤當成品質。用不同家族的評委整合，或在 rubric 裡明確風格中性，能削掉一部分。</p></div></details></li><li><p class="iv-follow-q"><strong>pairwise 的結果怎麼彙總？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">用 Bradley-Terry 或 Elo 把兩兩勝負擬合成全域性排名，並給出置信區間；樣本少時排名不穩，需要保證每條對比被多次、換位地評。</p></div></details></li><li><p class="iv-follow-q"><strong>評委能不能替代人工評估？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">不能作為唯一依據。它能做高通量篩選與迴歸告警，但標準模糊、主觀維度以及對抗性輸出上仍需人工抽檢與仲裁，那正是評委最不可靠的地方。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼評委會有自我偏好？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">評委在預訓練與對齊中見到的同族輸出更多，措辭與結構更「順眼」，於是把熟悉度誤當成品質。用不同家族的評委整合，或在 rubric 裡明確風格中性，能削掉一部分。</p></div></details></li><li><p class="iv-follow-q"><strong>pairwise 的結果怎麼彙總？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">用 Bradley-Terry 或 Elo 把兩兩勝負擬合成全域性排名，並給出置信區間；樣本少時排名不穩，需要保證每條對比被多次、換位地評。</p></div></details></li><li><p class="iv-follow-q"><strong>評委能不能替代人工評估？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">不能作為唯一依據。它能做高通量篩選與迴歸告警，但標準模糊、主觀維度以及對抗性輸出上仍需人工抽檢與仲裁，那正是評委最不可靠的地方。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為換成更強的模型當評委就能消除偏差，實際位置、長度與自我偏好依然存在，只是幅度變化。</p></li><li><p class="iv-wrong-a">只跑一次 A/B 順序就下結論，不做位置交換與一致性統計，把噪聲當成了差距。結論往往在下一次復現時就翻轉。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">以為換成更強的模型當評委就能消除偏差，實際位置、長度與自我偏好依然存在，只是幅度變化。</p></li><li><p class="iv-wrong-a">只跑一次 A/B 順序就下結論，不做位置交換與一致性統計，把噪聲當成了差距。結論往往在下一次復現時就翻轉。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<h2 id="refs-h" class="iv-label">公司與原文</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/perplexity.html">Perplexity</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a><a class="iv-tag" href="../companies/didi.html">滴滴</a></p></div>
 <div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/llm-as-a-judge" target="_blank" rel="noopener">LLM 作為裁判(LLM as a Judge)</a><span class="iv-src">Outcome School</span></li></ul>
@@ -85,12 +85,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t5.html">評估與可觀測性</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t5q1.html"><span class="iv-rel-txt">當沒有標註真值、專家又很貴時，如何構建評估集？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q2.html"><span class="iv-rel-txt">在生產 RAG 系統中，如何檢測和度量幻覺？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q3.html"><span class="iv-rel-txt">設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
-<nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
-<span class="iv-pager-empty" aria-hidden="true"></span>
-<a class="iv-pager-up" href="../topics/t5.html"><span>↑ 返回主題</span>評估與可觀測性</a>
-<a href="../q/t5q1.html" rel="next"><span>下一題 →</span>當沒有標註真值、專家又很貴時，如何構建評估集？</a>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t5q2.html"><span class="iv-rel-txt">在生產 RAG 系統中，如何檢測和度量幻覺？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q3.html"><span class="iv-rel-txt">設計一個迴歸門禁，用來決定 prompt 或模型改動能否上線。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q4.html"><span class="iv-rel-txt">為什麼基準分數提升了，使用者卻說系統變差了？請列舉原因。</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t5q5.html"><span class="iv-rel-txt">什麼是基準汙染(benchmark contamination)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<nav class="iv-pager iv-q-pager is-2col" aria-label="同主題翻頁">
+<a class="iv-pager-up" href="../topics/t5.html"><span>↑ 返回主題</span>評估與可觀測性</a><a href="../q/t5q1.html" rel="next"><span>下一題 →</span>當沒有標註真值、專家又很貴時，如何構建評估集？</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
 <div class="iv-rail-card">
@@ -103,14 +102,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
   </div>
   <nav class="iv-rail-toc" aria-label="本頁目錄">
     <p class="iv-rail-title">本頁目錄</p>
-    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t5q0">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t5q0">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
   </div>
-  <div class="iv-rail-pager"><span class="iv-rail-dis">← 已是首題</span><a href="../q/t5q1.html" rel="next" title="當沒有標註真值、專家又很貴時,如何構建評估集?">下一題 →</a></div>
+  <div class="iv-rail-pager"><span class="iv-rail-dis">首題</span><a href="../q/t5q1.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
 </div>
 </aside>
 </div>
@@ -127,7 +126,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

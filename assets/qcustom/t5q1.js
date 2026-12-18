@@ -69,10 +69,10 @@ window.QCUSTOM["t5q1"] = function (k) {
   ];
 
   var STRATA = [
-    { name: "头部高频意图", fill: "rgba(100,116,139,0.45)", textCol: "var(--ink)" },
-    { name: "长尾多意图/边界", fill: "rgba(29,78,216,0.55)", textCol: "#fff" },
-    { name: "高危+应拒答负样本", fill: "rgba(138,90,43,0.75)", textCol: "#fff" },
-    { name: "私有盲测 Holdout", fill: "var(--blueprint)", textCol: "#fff" }
+    { name: "头部高频意图", fill: "var(--svg-bar-muted)", textCol: "var(--ink)" },
+    { name: "长尾多意图/边界", fill: "var(--svg-bar-blue-strong)", textCol: "var(--on-accent)" },
+    { name: "高危+应拒答负样本", fill: "var(--svg-bar-brown-strong)", textCol: "var(--on-accent)" },
+    { name: "私有盲测 Holdout", fill: "var(--blueprint)", textCol: "var(--on-accent)" }
   ];
 
   var INK = "var(--ink)", MUTE = "var(--ink-mute)", RULE = "var(--rule-soft)",
@@ -89,7 +89,6 @@ window.QCUSTOM["t5q1"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -147,7 +146,7 @@ window.QCUSTOM["t5q1"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: by, width: bwM, height: btnH, rx: 4,
-          fill: on ? (st.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (st.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwM / 2, by + 19, st.shortM, {
@@ -177,7 +176,7 @@ window.QCUSTOM["t5q1"] = function (k) {
         });
         g.appendChild(k.S("rect", {
           x: bx, y: btnY, width: bwD, height: btnH, rx: 4,
-          fill: on ? (st.warn ? "rgba(138,90,43,0.12)" : "rgba(29,78,216,0.12)") : "var(--bg)",
+          fill: on ? (st.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue-hi)") : "var(--bg)",
           stroke: stCol, "stroke-width": on ? 1.8 : 1
         }));
         var lbl = k.text(bx + bwD / 2, btnY + 20, st.shortM, {
@@ -227,7 +226,7 @@ window.QCUSTOM["t5q1"] = function (k) {
         var zeroWarn = cnt === 0;
         S("rect", {
           x: cx, y: cy, width: cw, height: 74, rx: 4,
-          fill: zeroWarn ? "rgba(138,90,43,0.08)" : "rgba(100,116,139,0.06)",
+          fill: zeroWarn ? "var(--svg-tint-brown)" : "var(--svg-tint-neutral)",
           stroke: zeroWarn ? BROWN : RULE, "stroke-width": zeroWarn ? 1.2 : 1,
           "stroke-dasharray": zeroWarn ? "4 3" : "none"
         });
@@ -260,7 +259,7 @@ window.QCUSTOM["t5q1"] = function (k) {
     var rH = mob ? 108 : 88;
     S("rect", {
       x: 16, y: rY, width: W - 32, height: rH, rx: 5,
-      fill: cur.warn ? "rgba(138,90,43,0.08)" : "rgba(29,78,216,0.07)",
+      fill: cur.warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: mainCol, "stroke-width": 1.2
     });
     if (!mob) {

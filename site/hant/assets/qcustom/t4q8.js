@@ -113,7 +113,7 @@ window.QCUSTOM["t4q8"] = function (k) {
       fill: ckptOn ? BP : BG, stroke: ckptOn ? BP : BROWN, "stroke-width": 1.4
     }));
     svg.appendChild(T(ckX + ckW / 2, ckY + 19, ckptOn ? "✓ Gradient Checkpointing（啟用 8 GB）" : "☐ 關閉 Checkpointing（啟用 24 GB）", 11.5, {
-      "text-anchor": "middle", "font-weight": 700, fill: ckptOn ? "#fff" : BROWN
+      "text-anchor": "middle", "font-weight": 700, fill: ckptOn ? "var(--on-accent)" : BROWN
     }));
     var ckHit = k.S("rect", {
       x: ckX, y: ckY, width: ckW, height: 30, rx: 6,
@@ -134,15 +134,15 @@ window.QCUSTOM["t4q8"] = function (k) {
     // Legend row
     var legY = mob ? 98 : 72;
     var legs = [
-      { col: BP, op: 1, lab: "權重" },
-      { col: BROWN, op: 0.95, lab: "梯度" },
-      { col: BROWN, op: 0.45, lab: "最佳化器 m/v/主權重" },
-      { col: BP, op: 0.30, lab: "啟用(示意)" }
+      { col: BP, op: 1, lab: "權重", mobLab: "權重" },
+      { col: BROWN, op: 0.95, lab: "梯度", mobLab: "梯度" },
+      { col: BROWN, op: 0.45, lab: "最佳化器 m/v/主權重", mobLab: "最佳化器" },
+      { col: BP, op: 0.30, lab: "啟用(示意)", mobLab: "啟用" }
     ];
     var lx = padX;
     legs.forEach(function (lg) {
       svg.appendChild(k.S("rect", { x: lx, y: legY - 10, width: 11, height: 11, rx: 2, fill: lg.col, "fill-opacity": lg.op }));
-      svg.appendChild(T(lx + 15, legY, mob && lg.lab.length > 4 ? "最佳化器" : lg.lab, 11.5, { fill: MUTE }));
+      svg.appendChild(T(lx + 15, legY, mob ? lg.mobLab : lg.lab, 11.5, { fill: MUTE }));
       lx += mob ? 78 : (lg.lab.length > 4 ? 142 : 66);
     });
 
@@ -176,7 +176,7 @@ window.QCUSTOM["t4q8"] = function (k) {
       var active = idx === cur;
 
       if (active) {
-        svg.appendChild(k.S("rect", { x: padX + 4, y: ry - 5, width: W - padX * 2 - 8, height: barH + 10, rx: 6, fill: "rgba(38,93,140,0.08)", stroke: BP, "stroke-width": 1.4 }));
+        svg.appendChild(k.S("rect", { x: padX + 4, y: ry - 5, width: W - padX * 2 - 8, height: barH + 10, rx: 6, fill: "var(--svg-tint-blue)", stroke: BP, "stroke-width": 1.4 }));
       }
 
       svg.appendChild(T(axL - 8, ry + 16, mob ? item.mobName : item.name, 11.5, {
@@ -205,7 +205,7 @@ window.QCUSTOM["t4q8"] = function (k) {
       svg.appendChild(T(labelInside ? xCur - 6 : xCur + 6, ry + 16, totalLabel, 11.5, {
         "text-anchor": labelInside ? "end" : "start",
         "font-weight": active ? 700 : 500,
-        fill: labelInside ? "#fff" : (active ? BP : INK)
+        fill: labelInside ? INK : (active ? BP : INK)
       }));
 
       var hit = k.S("rect", {
@@ -228,7 +228,7 @@ window.QCUSTOM["t4q8"] = function (k) {
     // Bottom takeaway
     var botY = chY + chH + 14;
     var botH = H - botY - 8;
-    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "rgba(38,93,140,0.05)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "var(--svg-tint-blue)", stroke: RULE, "stroke-width": 1 }));
     if (mob) {
       svg.appendChild(T(padX + 12, botY + 23, r.noteM[0], 11.5, { fill: INK }));
       svg.appendChild(T(padX + 12, botY + 45, r.noteM[1], 11.5, { fill: MUTE }));

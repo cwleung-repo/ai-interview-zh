@@ -8,9 +8,9 @@
 <meta name="description" content="估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。", "acceptedAnswer": {"@type": "Answer", "text": "70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
 <li aria-current="page">第 8 / 15 題</li></ol></nav>
 <h1 class="q-title q-long">估算服務一個 70B 模型所需的 GPU 視訊記憶體：權重、KV 快取、啟用值、碎片。</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t1.html">推理服務與 GPU 效能</a>
-  <span class="iv-min">出現於 2 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">2 條原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t1.html">推理服務與 GPU 效能</a><span class="iv-min">出現於 2 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">2 條原文答案</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t1q7">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單 + 公式</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t1q6.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t1q8.html" rel="next" aria-label="下一題">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t1q7" aria-label="互動演示：估算服務一個 70B 模型所需的 GPU 視訊記憶體:權重、KV 快取、啟用值、碎片。">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>70B 模型 bf16 權重約 140 GB；KV 快取按每 token 約 320 KB 算，32k 上下文單條 10 GB；啟用在 decode 時很小、prefill 時隨 batch×seq 增長；再加 5–10% 的碎片與 workspace。結論：短上下文、單條請求 2×80 GB 勉強；32k 上下文或要併發就得上 3–4 張 80 GB，或者做 KV 量化。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t1q7" class="iv-label">互動演示</h2>
+<section class="qviz qviz-custom" id="qviz-t1q7" data-kind="custom" data-q="t1q7" aria-label="互動演示：估算服務一個 70B 模型所需的 GPU 視訊記憶體:權重、KV 快取、啟用值、碎片。">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,20 +62,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>先算權重再算 KV</h3><p>權重是固定項，按引數量乘 dtype 位元組直接得到；KV 是可變項，等於每 token 位元組乘併發乘序列長度。規劃時先減掉權重和框架開銷，剩下的才是 KV 預算，再用它反推能支援的最大上下文與併發組合。先算 KV 再算卡數，順序反了就會反覆返工。</p><h3>並行會改變每一項</h3><p>TP 把權重按矩陣切到各卡，每卡約 1/TP，但 KV 按頭切，KV 頭數少於 TP 度時只能複製，視訊記憶體不會按比例下降。embedding 和 lm_head 在詞表大時也是大頭，tied embedding 能省一份；核算要按卡而不是按模型總量。忽略複製，就會出現“加了卡反而沒多裝”的怪現象。</p><h3>餘量不是可選項</h3><p>CUDA context、NCCL buffer、kernel workspace、分頁塊的碎片都要佔視訊記憶體，通常按總量留出固定比例；把 gpu_memory_utilization 設到極限，反而會在長請求到來時 OOM。餘量的意義是吸收流量方差，不是浪費，留得太緊會把容量問題推遲到最壞時刻爆發。</p><h3>算例往哪個方向走</h3><p>70B bf16 權重約 140 GB，兩張 80 GB 卡只剩二十幾 GB 給 KV、啟用和餘量，短上下文單條能跑，32k 一條就要十 GB，併發幾乎沒有空間。要支援長上下文或併發，就得三到四張卡，或者把 KV 量化、換更小的模型。這張賬要在選卡之前算，而不是上線後再補。</p><h3>失敗模式</h3><p>只按權重估容量，上線後被長請求打爆；按平均長度而不是 p99 長度規劃；加了 TP 卻發現 KV 頭被複制，視訊記憶體沒降；忘記啟用峰值，prefill 一段長 prompt 時瞬間 OOM。這些錯誤的共同點是用了平均值，而視訊記憶體約束由最壞情況決定。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單 + 公式<span class="iv-sum-meta">4 條要點</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>先算權重再算 KV</h3><p>權重是固定項，按引數量乘 dtype 位元組直接得到；KV 是可變項，等於每 token 位元組乘併發乘序列長度。規劃時先減掉權重和框架開銷，剩下的才是 KV 預算，再用它反推能支援的最大上下文與併發組合。先算 KV 再算卡數，順序反了就會反覆返工。</p><h3>並行會改變每一項</h3><p>TP 把權重按矩陣切到各卡，每卡約 1/TP，但 KV 按頭切，KV 頭數少於 TP 度時只能複製，視訊記憶體不會按比例下降。embedding 和 lm_head 在詞表大時也是大頭，tied embedding 能省一份；核算要按卡而不是按模型總量。忽略複製，就會出現“加了卡反而沒多裝”的怪現象。</p><h3>餘量不是可選項</h3><p>CUDA context、NCCL buffer、kernel workspace、分頁塊的碎片都要佔視訊記憶體，通常按總量留出固定比例；把 gpu_memory_utilization 設到極限，反而會在長請求到來時 OOM。餘量的意義是吸收流量方差，不是浪費，留得太緊會把容量問題推遲到最壞時刻爆發。</p><h3>算例往哪個方向走</h3><p>70B bf16 權重約 140 GB，兩張 80 GB 卡只剩二十幾 GB 給 KV、啟用和餘量，短上下文單條能跑，32k 一條就要十 GB，併發幾乎沒有空間。要支援長上下文或併發，就得三到四張卡，或者把 KV 量化、換更小的模型。這張賬要在選卡之前算，而不是上線後再補。</p><h3>失敗模式</h3><p>只按權重估容量，上線後被長請求打爆；按平均長度而不是 p99 長度規劃；加了 TP 卻發現 KV 頭被複制，視訊記憶體沒降；忘記啟用峰值，prefill 一段長 prompt 時瞬間 OOM。這些錯誤的共同點是用了平均值，而視訊記憶體約束由最壞情況決定。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單 + 公式<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>權重：70e9 × 2 B = 140 GB；INT8 減半、INT4 約 35 GB。</li><li>KV：2 × 80 層 × 8 KV 頭 × 128 × 2 B = 320 KB/token；32k × 32 併發 ≈ 320 GB——通常先卡在 KV 上；單條 32k 的總視訊記憶體約 170 GB（權重 140 + KV 10 + 啟用/餘量 20），已經超過 2×80 GB。</li><li>啟用：prefill 時約 batch × seq × hidden × 層數 × 幾倍，FlashAttention 後大幅下降。</li><li>框架開銷：CUDA context、NCCL buffer、碎片，按 5–10% 預留，否則會出現“算著夠卻 OOM”。</li></ul><pre><code>總視訊記憶體 ≈ 權重 + KV×併發 + 啟用峰值 + 10% 餘量
 140 GB + 10 GB×B + ~20 GB</code></pre></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 KV 往往比權重先成為瓶頸？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">權重是常數，KV 隨併發和長度線性增長；一旦開始接流量，KV 會持續逼近上限，而權重不會變，所以容量規劃的實際約束通常是 KV。</p></div></details></li><li><p class="iv-follow-q"><strong>TP=16 時 8 個 KV 頭會怎樣？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">頭數不夠分，多出來的卡只能複製同一份 KV，每卡視訊記憶體不降，相對收益變差；這時要麼減 TP，要麼換 KV 頭更多的模型，這也是很多部署報告裡視訊記憶體對不上的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>餘量留多少合適？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按框架和碎片實測，通常留固定比例並壓測最壞長度；餘量太小會在長請求上 OOM，太大則會浪費本可服務的併發，寧可保守一點。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>為什麼 KV 往往比權重先成為瓶頸？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">權重是常數，KV 隨併發和長度線性增長；一旦開始接流量，KV 會持續逼近上限，而權重不會變，所以容量規劃的實際約束通常是 KV。</p></div></details></li><li><p class="iv-follow-q"><strong>TP=16 時 8 個 KV 頭會怎樣？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">頭數不夠分，多出來的卡只能複製同一份 KV，每卡視訊記憶體不降，相對收益變差；這時要麼減 TP，要麼換 KV 頭更多的模型，這也是很多部署報告裡視訊記憶體對不上的原因。</p></div></details></li><li><p class="iv-follow-q"><strong>餘量留多少合適？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">按框架和碎片實測，通常留固定比例並壓測最壞長度；餘量太小會在長請求上 OOM，太大則會浪費本可服務的併發，寧可保守一點。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只按引數量就能估算推理視訊記憶體，KV 快取和啟用峰值都可以忽略不計，誤差其實很小，基本夠用。</p></li><li><p class="iv-wrong-a">加了張量並行，每卡視訊記憶體一定會按 TP 的比例下降，KV 頭不夠時也不會有什麼例外。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">只按引數量就能估算推理視訊記憶體，KV 快取和啟用峰值都可以忽略不計，誤差其實很小，基本夠用。</p></li><li><p class="iv-wrong-a">加了張量並行，每卡視訊記憶體一定會按 TP 的比例下降，KV 頭不夠時也不會有什麼例外。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<h2 id="refs-h" class="iv-label">公司與原文</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></p></div>
 <div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什麼是 LLM 中的 KV Cache？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/paged-attention-in-llms" target="_blank" rel="noopener">LLM 中的 Paged Attention</a><span class="iv-src">Outcome School</span></li></ul>
@@ -86,12 +86,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題；動手推導時配合 <a href="../labs/kv.html">KV 快取計算器</a>；全部實驗見 <a href="../labs.html">互動實驗</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q4.html"><span class="iv-rel-txt">解釋字首快取 / 提示快取(prompt caching)。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q5.html"><span class="iv-rel-txt">在推理服務中比較 FP16、BF16、FP8、INT8…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q6.html"><span class="iv-rel-txt">比較張量並行、流水線並行、資料並行、序列並行與專家並行。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q8.html"><span class="iv-rel-txt">什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q9.html"><span class="iv-rel-txt">做一下 roofline 計算：一張 H100 在 batch si…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q10.html"><span class="iv-rel-txt">什麼情況下你會選擇 vLLM、SGLang…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q5.html"><span class="iv-rel-txt">在推理服務中比較 FP16、BF16、FP8、INT8…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q9.html"><span class="iv-rel-txt">做一下 roofline 計算：一張 H100 在 batch si…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q4.html"><span class="iv-rel-txt">解釋字首快取 / 提示快取(prompt caching)。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q10.html"><span class="iv-rel-txt">什麼情況下你會選擇 vLLM、SGLang…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
-<a href="../q/t1q6.html" rel="prev"><span>← 上一題</span>比較張量並行、流水線並行、資料並行、序列並行與專家並行。…</a>
-<a class="iv-pager-up" href="../topics/t1.html"><span>↑ 返回主題</span>推理服務與 GPU 效能</a>
-<a href="../q/t1q8.html" rel="next"><span>下一題 →</span>什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？</a>
+<a href="../q/t1q6.html" rel="prev"><span>← 上一題</span>比較張量並行、流水線並行、資料並行、序列並行與專家並行。…</a><a class="iv-pager-up" href="../topics/t1.html"><span>↑ 返回主題</span>推理服務與 GPU 效能</a><a href="../q/t1q8.html" rel="next"><span>下一題 →</span>什麼是 TTFT、TPOT、ITL 和吞吐？它們之間如何相互權衡？</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
 <div class="iv-rail-card">
@@ -104,14 +103,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
   </div>
   <nav class="iv-rail-toc" aria-label="本頁目錄">
     <p class="iv-rail-title">本頁目錄</p>
-    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t1q7">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單 + 公式</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t1q7">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單 + 公式</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t1q6.html" rel="prev" title="比較張量並行、流水線並行、資料並行、序列並行與專家並行。什麼時候要把它們組合使用?">← 上一題</a><a href="../q/t1q8.html" rel="next" title="什麼是 TTFT、TPOT、ITL 和吞吐?它們之間如何相互權衡?">下一題 →</a></div>
+  <div class="iv-rail-pager"><a href="../q/t1q6.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t1q8.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
 </div>
 </aside>
 </div>
@@ -128,7 +127,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

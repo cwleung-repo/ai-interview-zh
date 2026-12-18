@@ -57,7 +57,6 @@ window.QCUSTOM["t6q4"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -191,7 +190,7 @@ window.QCUSTOM["t6q4"] = function (k) {
       var col = on ? (i === 0 ? BROWN : BP) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (i === 0 ? "rgba(138,90,43,.09)" : "rgba(53,83,255,.08)") : "none";
+      c.box.style.fill = on ? (i === 0 ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)") : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -223,7 +222,7 @@ window.QCUSTOM["t6q4"] = function (k) {
       var b = blocks[bi];
       var act = b.data.actor;
       var stroke = act === "ai" ? BP : (act === "human" ? BROWN : MUTE);
-      var fill = act === "ai" ? "rgba(53,83,255,.07)" : (act === "human" ? "rgba(138,90,43,.08)" : "var(--bg-surface)");
+      var fill = act === "ai" ? "var(--svg-tint-blue)" : (act === "human" ? "var(--svg-tint-brown)" : "var(--bg-surface)");
       var badge = act === "ai" ? "AI 按原则评判" : (act === "human" ? "人类参与" : "可选路径");
 
       dg.appendChild(k.S("rect", {

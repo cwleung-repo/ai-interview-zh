@@ -8,9 +8,9 @@
 <meta name="description" content="什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？", "inLanguage": "zh-Hant", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "推理服務與 GPU 效能", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面試題庫", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？", "acceptedAnswer": {"@type": "Answer", "text": "投機解碼用一個小 draft 模型先連續猜 k 個 token，再用目標模型一次前向並行驗證，按拒絕取樣規則接受字首。它不改變輸出分佈，因為驗證階段嚴格按目標模型的機率接受/拒絕；當 draft 命中率低、draft 本身太慢或目標模型已是算力受限（大 batch）時，收益會消失甚至變負。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t1.html">推理服務與 GPU 效能</a></li>
 <li aria-current="page">第 4 / 15 題</li></ol></nav>
 <h1 class="q-title q-long">什麼是投機解碼(speculative decoding)？為什麼它不會降低輸出品質？什麼情況下它沒有幫助？</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t1.html">推理服務與 GPU 效能</a>
-  <span class="iv-min">出現於 3 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">1 條原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展開全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">複製連結</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t1.html">推理服務與 GPU 效能</a><span class="iv-min">出現於 3 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">1 條原文答案</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">先口述一遍，再展開深挖</span></summary><div class="iv-answer-body"><p>投機解碼用一個小 draft 模型先連續猜 k 個 token，再用目標模型一次前向並行驗證，按拒絕取樣規則接受字首。它不改變輸出分佈，因為驗證階段嚴格按目標模型的機率接受/拒絕；當 draft 命中率低、draft 本身太慢或目標模型已是算力受限（大 batch）時，收益會消失甚至變負。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目錄 ▾</summary><ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t1q3">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展開全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已複製" aria-label="複製本頁連結" type="button">複製</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t1q2.html" rel="prev" aria-label="上一題">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t1q4.html" rel="next" aria-label="下一題">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t1q3" aria-label="互動演示：什麼是投機解碼(speculative decoding)?為什麼它不會降低輸出品質?什麼情況下它沒有幫助?">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">參考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">簡短答案</span><span class="iv-sum-hint">點此收起可自測口述</span></summary><div class="iv-answer-body"><p>投機解碼用一個小 draft 模型先連續猜 k 個 token，再用目標模型一次前向並行驗證，按拒絕取樣規則接受字首。它不改變輸出分佈，因為驗證階段嚴格按目標模型的機率接受/拒絕；當 draft 命中率低、draft 本身太慢或目標模型已是算力受限（大 batch）時，收益會消失甚至變負。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t1q3" class="iv-label">互動演示</h2>
+<section class="qviz qviz-custom" id="qviz-t1q3" data-kind="custom" data-q="t1q3" aria-label="互動演示：什麼是投機解碼(speculative decoding)?為什麼它不會降低輸出品質?什麼情況下它沒有幫助?">
+
+<h2 class="iv-qviz-head">互動演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,19 +62,22 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖動控制元件，圖上的量會重算；結論由你自己驗證。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展開完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>先猜後驗的結構</h3><p>draft 模型自迴歸地連續猜 k 個 token，目標模型把這 k 個候選連同已有上下文一次性前向，得到每個位置的真實分佈。驗證是並行的，k 個 token 的成本接近一次普通 decode，所以只要接受率高，就攤薄了多次序列取樣的開銷。猜得越準，省下的步數越多。</p><h3>為什麼不改分佈</h3><p>每個候選 token 按 min(1, p_target/p_draft) 的機率被接受；一旦拒絕，就從 max(0, p_target − p_draft) 歸一化後的分佈重新取樣。這樣接受的 token 與直接從目標分佈取樣等價，最終輸出的邊緣分佈嚴格不變。所以它是加速而不是近似，任何改變接受規則的簡化都會破壞這個性質。</p><h3>收益何時消失</h3><p>加速比取決於接受率、每次驗證的 token 數和驗證本身的開銷。大 batch 下 decode 已從頻寬受限轉為算力受限，投機要額外算 draft 與驗證，反而擠佔算力；draft 與目標分佈差異大、或任務高度不確定時，接受率低，收益也會歸零。所以它最適合低併發、對延遲敏感的互動場景。</p><h3>變體與工程形態</h3><p>Medusa 在目標模型上加多個預測頭，免去獨立 draft 模型；EAGLE 在特徵層做 draft，接受率更高；樹形驗證讓一次前向覆蓋多條候選路徑。共同點是 draft 必須與目標共享 tokenizer，否則 token 邊界對不上。共享詞表保證 token 邊界一致，但 draft 仍需自己的 embedding 與輸出頭，權重複用是額外設計選擇。</p><h3>失敗模式</h3><p>draft 與 target 的 tokenizer 或 chat 模板不一致，接受率極低卻看不出原因；temperature 大於 0 時驗證仍按貪心接受，分佈會偏移；只看平均接受率不看長尾，p99 可能因為連續拒絕而變差。上線前要用真實流量分佈測接受率，而不是用固定樣例。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展開要點清單<span class="iv-sum-meta">4 條要點</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">詳細解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 節詳解</span></summary><div class="iv-answer-body iv-prose"><h3>先猜後驗的結構</h3><p>draft 模型自迴歸地連續猜 k 個 token，目標模型把這 k 個候選連同已有上下文一次性前向，得到每個位置的真實分佈。驗證是並行的，k 個 token 的成本接近一次普通 decode，所以只要接受率高，就攤薄了多次序列取樣的開銷。猜得越準，省下的步數越多。</p><h3>為什麼不改分佈</h3><p>每個候選 token 按 min(1, p_target/p_draft) 的機率被接受；一旦拒絕，就從 max(0, p_target − p_draft) 歸一化後的分佈重新取樣。這樣接受的 token 與直接從目標分佈取樣等價，最終輸出的邊緣分佈嚴格不變。所以它是加速而不是近似，任何改變接受規則的簡化都會破壞這個性質。</p><h3>收益何時消失</h3><p>加速比取決於接受率、每次驗證的 token 數和驗證本身的開銷。大 batch 下 decode 已從頻寬受限轉為算力受限，投機要額外算 draft 與驗證，反而擠佔算力；draft 與目標分佈差異大、或任務高度不確定時，接受率低，收益也會歸零。所以它最適合低併發、對延遲敏感的互動場景。</p><h3>變體與工程形態</h3><p>Medusa 在目標模型上加多個預測頭，免去獨立 draft 模型；EAGLE 在特徵層做 draft，接受率更高；樹形驗證讓一次前向覆蓋多條候選路徑。共同點是 draft 必須與目標共享 tokenizer，否則 token 邊界對不上。共享詞表保證 token 邊界一致，但 draft 仍需自己的 embedding 與輸出頭，權重複用是額外設計選擇。</p><h3>失敗模式</h3><p>draft 與 target 的 tokenizer 或 chat 模板不一致，接受率極低卻看不出原因；temperature 大於 0 時驗證仍按貪心接受，分佈會偏移；只看平均接受率不看長尾，p99 可能因為連續拒絕而變差。上線前要用真實流量分佈測接受率，而不是用固定樣例。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要點清單<span class="iv-sum-meta">4 條要點</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>正確性來自 speculative sampling：對每個候選 token，以 min(1, p_target/p_draft) 接受，拒絕時從修正分佈重取樣。</li><li>加速比 ≈ 接受率 × 每次驗證的 token 數 / 驗證開銷；典型 1.5–3 倍。</li><li>不適合：高併發大 batch（decode 已變成算力受限）、draft 與目標分佈差異大、任務高度不確定（創意寫作）。</li><li>變體：Medusa/EAGLE 用額外頭或特徵預測，免去獨立 draft 模型；與量化、SGLang 的樹形驗證可疊加。</li></ul></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>投機解碼能保證分佈不變嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">能，前提是嚴格按接受機率 min(1,p/q) 並在拒絕時用修正分佈重取樣；任何簡化，比如直接取 draft 的 argmax，都會改變分佈。</p></div></details></li><li><p class="iv-follow-q"><strong>大 batch 下投機為什麼可能變慢？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">大 batch 時 decode 已接近算力受限，投機額外的前向不再免費，而是直接與正常請求爭搶算力，吞吐和延遲都可能變差。</p></div></details></li><li><p class="iv-follow-q"><strong>EAGLE 和 Medusa 的區別？</strong></p><details class="iv-answer iv-answer-small"><summary>展開參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">Medusa 在輸出層加預測頭，猜的是 token；EAGLE 在特徵層預測下一層隱藏狀態再解碼，資訊更豐富、接受率通常更高，但實現更復雜。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面試官追問<span class="iv-label-count">3 題</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展開全部追問</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>投機解碼能保證分佈不變嗎？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">能，前提是嚴格按接受機率 min(1,p/q) 並在拒絕時用修正分佈重取樣；任何簡化，比如直接取 draft 的 argmax，都會改變分佈。</p></div></details></li><li><p class="iv-follow-q"><strong>大 batch 下投機為什麼可能變慢？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">大 batch 時 decode 已接近算力受限，投機額外的前向不再免費，而是直接與正常請求爭搶算力，吞吐和延遲都可能變差。</p></div></details></li><li><p class="iv-follow-q"><strong>EAGLE 和 Medusa 的區別？</strong></p><details class="iv-answer iv-answer-small"><summary>參考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">Medusa 在輸出層加預測頭，猜的是 token；EAGLE 在特徵層預測下一層隱藏狀態再解碼，資訊更豐富、接受率通常更高，但實現更復雜。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常見錯誤說法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展開 2 條常見誤區</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">投機解碼屬於近似解碼，用輸出品質換取速度，所以開啟後整個輸出分佈都會出現明顯偏移。</p></li><li><p class="iv-wrong-a">任何場景下開啟投機解碼都能加速，大 batch 高併發時收益還會進一步變得更大。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常見錯誤說法<span class="iv-label-count">2 條</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常見錯誤說法清單<span class="iv-sum-meta">2 條誤區</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">投機解碼屬於近似解碼，用輸出品質換取速度，所以開啟後整個輸出分佈都會出現明顯偏移。</p></li><li><p class="iv-wrong-a">任何場景下開啟投機解碼都能加速，大 batch 高併發時收益還會進一步變得更大。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">參考與延伸</h2>
+<h2 id="refs-h" class="iv-label">公司與原文</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出現於公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a><a class="iv-tag" href="../companies/bytedance.html">位元組跳動</a></p></div>
 <div class="iv-ref-block"><h3 class="iv-ref-head">原文答案連結</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/speculative-decoding" target="_blank" rel="noopener">投機解碼</a><span class="iv-src">Outcome School</span></li></ul>
@@ -85,12 +85,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸練習</h3><p>回到 <a href="../topics/t1.html">推理服務與 GPU 效能</a> 主題頁刷同類題；想動手推導時，開啟 <a href="../labs.html">互動實驗</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q0.html"><span class="iv-rel-txt">解釋 prefill 和 decode 兩個階段。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q1.html"><span class="iv-rel-txt">什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q2.html"><span class="iv-rel-txt">PagedAttention 是如何工作的？它解決了 KV 快取的什…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q4.html"><span class="iv-rel-txt">解釋字首快取 / 提示快取(prompt caching)。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q5.html"><span class="iv-rel-txt">在推理服務中比較 FP16、BF16、FP8、INT8…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q6.html"><span class="iv-rel-txt">比較張量並行、流水線並行、資料並行、序列並行與專家並行。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主題的其他題</h2><ul><li><a href="../q/t1q1.html"><span class="iv-rel-txt">什麼是連續批處理(在途批處理)？它為什麼取代了靜態批處理？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q5.html"><span class="iv-rel-txt">在推理服務中比較 FP16、BF16、FP8、INT8…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q0.html"><span class="iv-rel-txt">解釋 prefill 和 decode 兩個階段。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t1q6.html"><span class="iv-rel-txt">比較張量並行、流水線並行、資料並行、序列並行與專家並行。…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主題翻頁">
-<a href="../q/t1q2.html" rel="prev"><span>← 上一題</span>PagedAttention 是如何工作的？它解決了 KV 快取的什…</a>
-<a class="iv-pager-up" href="../topics/t1.html"><span>↑ 返回主題</span>推理服務與 GPU 效能</a>
-<a href="../q/t1q4.html" rel="next"><span>下一題 →</span>解釋字首快取 / 提示快取(prompt caching)。…</a>
+<a href="../q/t1q2.html" rel="prev"><span>← 上一題</span>PagedAttention 是如何工作的？它解決了 KV 快取的什…</a><a class="iv-pager-up" href="../topics/t1.html"><span>↑ 返回主題</span>推理服務與 GPU 效能</a><a href="../q/t1q4.html" rel="next"><span>下一題 →</span>解釋字首快取 / 提示快取(prompt caching)。…</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本頁導覽與學習工具">
 <div class="iv-rail-card">
@@ -103,14 +102,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
   </div>
   <nav class="iv-rail-toc" aria-label="本頁目錄">
     <p class="iv-rail-title">本頁目錄</p>
-    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t1q3">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">追問（3）</a></li><li><a href="#pitfalls">常見誤區（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
+    <ol><li><a href="#answer">簡短答案</a></li><li><a href="#qviz-t1q3">互動演示</a></li><li><a href="#full-answer">完整回答（5 節）</a></li><li><a href="#key-points">要點清單</a></li><li><a href="#followups">面試官追問（3）</a></li><li><a href="#pitfalls">常見錯誤說法（2）</a></li><li><a href="#references">公司與原文</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展開全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展開全部答案（快捷鍵 Alt+E ）">展開全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自測（快捷鍵 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">複製本頁連結</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t1q2.html" rel="prev" title="PagedAttention 是如何工作的?它解決了 KV 快取的什麼碎片化問題?">← 上一題</a><a href="../q/t1q4.html" rel="next" title="解釋字首快取 / 提示快取(prompt caching)。何時該用它?什麼會使已快取的字首失效?">下一題 →</a></div>
+  <div class="iv-rail-pager"><a href="../q/t1q2.html" rel="prev" title="上一題（快捷鍵 Alt+[ ）">← 上一題</a><a href="../q/t1q4.html" rel="next" title="下一題（快捷鍵 Alt+] ）">下一題 →</a></div>
 </div>
 </aside>
 </div>
@@ -127,7 +126,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>構建於 2026-12-18 · 靜態站點，無追蹤指令碼。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

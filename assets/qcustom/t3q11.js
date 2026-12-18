@@ -119,7 +119,7 @@ window.QCUSTOM["t3q11"] = function (k) {
         fill: on ? md.col : BG, stroke: on ? md.col : RULE, "stroke-width": on ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + mW / 2, mY + 20, md.lab, 11.5, {
-        "text-anchor": "middle", "font-weight": on ? 700 : 500, fill: on ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": on ? 700 : 500, fill: on ? "var(--on-accent)" : INK
       }));
       var mHit = k.S("rect", {
         x: bx, y: mY, width: mW, height: mH, rx: 6,
@@ -192,7 +192,7 @@ window.QCUSTOM["t3q11"] = function (k) {
         fill: active ? col : BG, stroke: active ? col : RULE, "stroke-width": active ? 1.6 : 1
       }));
       svg.appendChild(T(x, cB + 24, mob ? "S" + it.s : it.lab, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
 
       // Node dot
@@ -228,7 +228,7 @@ window.QCUSTOM["t3q11"] = function (k) {
     var isBad = !rollback && cur >= 2;
     svg.appendChild(k.S("rect", {
       x: padX, y: botY, width: W - padX * 2, height: botH, rx: 8,
-      fill: isBad ? "rgba(138,90,43,0.08)" : "rgba(38,93,140,0.06)",
+      fill: isBad ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: isBad ? BROWN : BP, "stroke-width": 1.3
     }));
 

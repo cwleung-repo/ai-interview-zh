@@ -125,7 +125,7 @@ window.QCUSTOM["t2q6"] = function (k) {
         fill: active ? BP : BG, stroke: active ? BP : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + bw / 2, by + 20, mob ? item.mobLab : item.label, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: by, width: bw, height: btnH, rx: 6,
@@ -148,7 +148,7 @@ window.QCUSTOM["t2q6"] = function (k) {
     var panelY = mob ? 132 : 100;
     var leftW = mob ? (W - padX * 2) : 344;
     var leftH = mob ? 194 : 268;
-    svg.appendChild(k.S("rect", { x: padX, y: panelY, width: leftW, height: leftH, rx: 8, fill: "rgba(38,93,140,0.03)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: panelY, width: leftW, height: leftH, rx: 8, fill: "var(--svg-tint-blue)", stroke: RULE, "stroke-width": 1 }));
     svg.appendChild(T(padX + 12, panelY + 20, "向量夾角平面（原點 O → 單位圓，示意）", 11.5, { "font-weight": 600, fill: INK }));
 
     var ox = padX + (mob ? 34 : 44);
@@ -203,7 +203,7 @@ window.QCUSTOM["t2q6"] = function (k) {
     items.forEach(function (it) {
       svg.appendChild(T(bL, it.y, it.name, 11.5, { "font-weight": 600, fill: it.col }));
       svg.appendChild(T(bL + bMaxW, it.y, it.score.toFixed(2) + (c.rerankBoost > 0 ? "（原 " + it.raw.toFixed(2) + "）" : ""), 11.5, { "text-anchor": "end", "font-weight": 700, fill: it.col }));
-      svg.appendChild(k.S("rect", { x: bL, y: it.y + 6, width: bMaxW, height: 14, rx: 3, fill: "rgba(0,0,0,0.05)" }));
+      svg.appendChild(k.S("rect", { x: bL, y: it.y + 6, width: bMaxW, height: 14, rx: 3, fill: "var(--svg-track)" }));
       svg.appendChild(k.S("rect", { x: bL, y: it.y + 6, width: Math.max(4, it.score * bMaxW), height: 14, rx: 3, fill: it.col }));
     });
 
@@ -211,7 +211,7 @@ window.QCUSTOM["t2q6"] = function (k) {
     var vY = mob ? (ry + rH - 22) : (ry + 190);
     var vText = hitTop1 ? "Top-1 命中真答案（Δ = +" + delta.toFixed(2) + "）" : "Top-1 誤召回偽近鄰（Δ = " + delta.toFixed(2) + "）";
     if (!mob) {
-      svg.appendChild(k.S("rect", { x: bL, y: vY, width: bMaxW, height: 34, rx: 6, fill: hitTop1 ? "rgba(38,93,140,0.10)" : "rgba(138,90,43,0.12)", stroke: hitTop1 ? BP : BROWN, "stroke-width": 1.2 }));
+      svg.appendChild(k.S("rect", { x: bL, y: vY, width: bMaxW, height: 34, rx: 6, fill: hitTop1 ? "var(--svg-tint-blue)" : "var(--svg-tint-brown-hi)", stroke: hitTop1 ? BP : BROWN, "stroke-width": 1.2 }));
       svg.appendChild(T(bL + bMaxW / 2, vY + 21, vText, 12, { "text-anchor": "middle", "font-weight": 700, fill: hitTop1 ? BP : BROWN }));
       svg.appendChild(T(bL, vY + 56, "建議：" + c.fix, 11.5, { fill: MUTE }));
     } else {
@@ -221,7 +221,7 @@ window.QCUSTOM["t2q6"] = function (k) {
     // Bottom takeaway strip
     var botY = mob ? (ry + rH + 12) : (panelY + leftH + 14);
     var botH = H - botY - 8;
-    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "rgba(38,93,140,0.05)", stroke: RULE, "stroke-width": 1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7, fill: "var(--svg-tint-blue)", stroke: RULE, "stroke-width": 1 }));
     if (mob) {
       svg.appendChild(T(padX + 12, botY + 21, c.causeM[0], 11.5, { fill: INK }));
       svg.appendChild(T(padX + 12, botY + 41, c.causeM[1], 11.5, { fill: MUTE }));

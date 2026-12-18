@@ -115,7 +115,7 @@ window.QCUSTOM["t1q12"] = function (k) {
         fill: active ? colr : BG, stroke: active ? colr : RULE, "stroke-width": active ? 1.8 : 1.1
       }));
       svg.appendChild(T(bx + bw / 2, by + 20, mob ? item.mobName : item.name, 11.5, {
-        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: by, width: bw, height: btnH, rx: 6,
@@ -161,7 +161,7 @@ window.QCUSTOM["t1q12"] = function (k) {
       if (isCul) {
         svg.appendChild(k.S("rect", {
           x: padX + 4, y: ry - 4, width: W - padX * 2 - 8, height: 34, rx: 6,
-          fill: "rgba(138,90,43,0.09)", stroke: BROWN, "stroke-width": 1.3
+          fill: "var(--svg-tint-brown)", stroke: BROWN, "stroke-width": 1.3
         }));
       }
 
@@ -170,7 +170,7 @@ window.QCUSTOM["t1q12"] = function (k) {
       }));
 
       // Baseline bar (top slim bar)
-      svg.appendChild(k.S("rect", { x: axL, y: ry + 2, width: wBase, height: 10, rx: 2, fill: "rgba(0,0,0,0.18)" }));
+      svg.appendChild(k.S("rect", { x: axL, y: ry + 2, width: wBase, height: 10, rx: 2, fill: "var(--svg-bar-base)" }));
       // Current bar (bottom thicker bar)
       svg.appendChild(k.S("rect", { x: axL, y: ry + 14, width: wCur, height: 13, rx: 2, fill: isCul ? BROWN : BP }));
 
@@ -179,7 +179,7 @@ window.QCUSTOM["t1q12"] = function (k) {
       var inside = wCur > (mob ? 110 : 145);
       svg.appendChild(T(inside ? axL + wCur - 6 : axL + wCur + 6, ry + 24, mob && diff > 20 ? "+" + diff + "ms" : lab, 11.5, {
         "text-anchor": inside ? "end" : "start", "font-weight": isCul ? 700 : 400,
-        fill: inside ? "#fff" : (isCul ? BROWN : MUTE)
+        fill: inside ? "var(--on-accent)" : (isCul ? BROWN : MUTE)
       }));
     });
 
@@ -189,7 +189,7 @@ window.QCUSTOM["t1q12"] = function (k) {
     var isReg = c.culprit >= 0;
     svg.appendChild(k.S("rect", {
       x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
-      fill: isReg ? "rgba(138,90,43,0.08)" : "rgba(38,93,140,0.06)",
+      fill: isReg ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: isReg ? BROWN : BP, "stroke-width": 1.2
     }));
     if (mob) {

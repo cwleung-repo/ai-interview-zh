@@ -110,18 +110,18 @@ window.QCUSTOM["t2q3"] = function (k) {
 
       svg.appendChild(k.S("rect", {
         x: x, y: y, width: cellW, height: cellH, rx: 8,
-        fill: active ? baseCol : (item.ok ? "rgba(38,93,140,0.08)" : "rgba(138,90,43,0.09)"),
+        fill: active ? baseCol : (item.ok ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)"),
         stroke: active ? baseCol : (item.ok ? BP : RULE),
         "stroke-width": active ? 2.4 : 1.2
       }));
       svg.appendChild(T(x + cellW / 2, y + (mob ? 38 : 38), item.tag, mob ? 12 : 13.5, {
-        "text-anchor": "middle", "font-weight": 700, fill: active ? "#fff" : (item.ok ? BP : BROWN)
+        "text-anchor": "middle", "font-weight": 700, fill: active ? "var(--on-accent)" : (item.ok ? BP : BROWN)
       }));
       svg.appendChild(T(x + cellW / 2, y + (mob ? 62 : 62), item.sub, 11.5, {
-        "text-anchor": "middle", fill: active ? "rgba(255,255,255,0.92)" : MUTE
+        "text-anchor": "middle", fill: active ? "var(--on-accent-soft)" : MUTE
       }));
       svg.appendChild(T(x + cellW / 2, y + (mob ? 84 : 82), item.ok ? "持續監控" : (item.c === 0 ? "優先修檢索" : "優先修生成"), 11.5, {
-        "text-anchor": "middle", "font-weight": 600, fill: active ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": 600, fill: active ? "var(--on-accent)" : INK
       }));
 
       var hit = k.S("rect", {
@@ -153,7 +153,7 @@ window.QCUSTOM["t2q3"] = function (k) {
     var detH = H - detY - 8;
     svg.appendChild(k.S("rect", {
       x: padX, y: detY, width: W - padX * 2, height: detH, rx: 8,
-      fill: q.ok ? "rgba(38,93,140,0.06)" : "rgba(138,90,43,0.08)",
+      fill: q.ok ? "var(--svg-tint-blue)" : "var(--svg-tint-brown)",
       stroke: q.ok ? BP : BROWN, "stroke-width": 1.3
     }));
     svg.appendChild(T(padX + 12, detY + 24, q.tag + "  →  " + (mob ? q.fixLayer.slice(0, 16) : q.fixLayer), 12, {

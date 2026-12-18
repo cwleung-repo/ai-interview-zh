@@ -8,9 +8,9 @@
 <meta name="description" content="什么是 KV 缓存？在大规模场景下它对显存有什么影响？请推导公式。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/site.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qfig.css?v=ae00ac0be6">
-<link rel="stylesheet" href="../assets/qviz.css?v=ae00ac0be6">
+<link rel="stylesheet" href="../assets/site.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qfig.css?v=955a0154d0">
+<link rel="stylesheet" href="../assets/qviz.css?v=955a0154d0">
 <script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}
 r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "什么是 KV 缓存？在大规模场景下它对显存有什么影响？请推导公式。", "inLanguage": "zh-CN", "educationalLevel": "working", "learningResourceType": "Interview question", "about": "LLM 内部机制与架构", "isAccessibleForFree": true, "isPartOf": {"@type": "Course", "name": "AI 工程面试题库", "url": "https://github.com/ninetyhe-90/ai-engineering-interview-questions-company-wise-zh-cn"}, "hasPart": [{"@type": "Question", "name": "什么是 KV 缓存？在大规模场景下它对显存有什么影响？请推导公式。", "acceptedAnswer": {"@type": "Answer", "text": "KV 缓存把每层每个已生成 token 的 K、V 存下来，decode 时不再重算历史，只算新 token 的 Q。显存随 batch × 序列长度线性增长，是长上下文和高并发服务的第一大开销。"}}]}</script></head>
@@ -38,26 +38,23 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <li><a href="../topics/t0.html">LLM 内部机制与架构</a></li>
 <li aria-current="page">第 2 / 16 题</li></ol></nav>
 <h1 class="q-title">什么是 KV 缓存？在大规模场景下它对显存有什么影响？请推导公式。</h1>
-<div class="iv-q-meta-bar">
-  <a class="iv-q-topic-pill" href="../topics/t0.html">LLM 内部机制与架构</a>
-  <span class="iv-min">出现于 12 家公司</span>
-  <span class="iv-meta-dot" aria-hidden="true">·</span>
-  <span class="iv-min">2 条原文答案</span>
-</div>
-<div class="iv-q-mobile-bar" aria-label="快捷操作">
-  <button class="iv-mini-btn" data-action="expand-all" type="button">展开全部</button>
-  <button class="iv-mini-btn" data-action="collapse-all" type="button">收起全部</button>
-  <button class="iv-mini-btn" data-action="copy-link" type="button">复制链接</button>
-</div>
+<div class="iv-q-meta-bar"><a class="iv-q-topic-pill" href="../topics/t0.html">LLM 内部机制与架构</a><span class="iv-min">出现于 12 家公司</span><span class="iv-meta-dot" aria-hidden="true">·</span><span class="iv-min">2 条原文答案</span></div>
 </header>
 
-<section class="iv-answers" aria-labelledby="answer">
-<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">先口述一遍，再展开深挖</span></summary><div class="iv-answer-body"><p>KV 缓存把每层每个已生成 token 的 K、V 存下来，decode 时不再重算历史，只算新 token 的 Q。显存随 batch × 序列长度线性增长，是长上下文和高并发服务的第一大开销。</p></div></details>
+<div class="iv-q-mobile-bar" role="group" aria-label="快捷操作">
+  <details class="iv-mobile-toc"><summary class="iv-mini-btn">目录 ▾</summary><ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t0q1">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单 + 公式</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">公司与原文</a></li></ol></details>
+  <button class="iv-mini-btn" data-action="toggle-all" type="button">展开全部</button>
+  <button class="iv-mini-btn" data-action="copy-link" data-copied-label="已复制" aria-label="复制本页链接" type="button">复制</button>
+  <a class="iv-mini-btn iv-mini-nav" href="../q/t0q0.html" rel="prev" aria-label="上一题">←</a><a class="iv-mini-btn iv-mini-nav" href="../q/t0q2.html" rel="next" aria-label="下一题">→</a>
+</div>
 
-<section class="qviz qviz-custom" data-kind="custom" data-q="t0q1" aria-label="交互演示：什么是 KV 缓存?在大规模场景下它对显存有什么影响?请推导公式。">
+<section class="iv-answers" aria-labelledby="answers-h">
+<h2 id="answers-h" class="sr-only">参考答案</h2>
+<details class="iv-answer iv-answer-lead" id="answer" open><summary><span class="iv-lead-tag">简短答案</span><span class="iv-sum-hint">点此收起可自测口述</span></summary><div class="iv-answer-body"><p>KV 缓存把每层每个已生成 token 的 K、V 存下来，decode 时不再重算历史，只算新 token 的 Q。显存随 batch × 序列长度线性增长，是长上下文和高并发服务的第一大开销。</p></div></details>
 
-<p class="qviz-kicker">Interactive figure</p>
-<h2 id="qviz-t0q1" class="iv-label">交互演示</h2>
+<section class="qviz qviz-custom" id="qviz-t0q1" data-kind="custom" data-q="t0q1" aria-label="交互演示：什么是 KV 缓存?在大规模场景下它对显存有什么影响?请推导公式。">
+
+<h2 class="iv-qviz-head">交互演示 <span class="qviz-kicker">Interactive figure</span></h2>
 <p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
@@ -65,21 +62,24 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p class="qviz-note">拖动控件，图上的量会重算；结论由你自己验证。</p>
 </section>
 
-<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>展开完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>缓存的是 K 和 V</h3><p>因果注意力下，第 t 个 token 的 K、V 只由它自己和它之前的内容决定，与未来无关，所以生成新 token 时历史 K/V 可以原样复用，只需要为当前 token 算一份新的 Q、K、V。缓存 Q 没有意义，因为每一步的 Q 都不同，它只用于当步打分；KV 与具体前缀绑定，只有完全相同的前缀（如 system prompt）才能复用。</p><h3>一条长度与并发的乘积</h3><p>每 token 的 KV 字节数是模型结构的常数，与上下文长短无关；但总量等于这个常数乘以 batch、再乘以序列长度。这意味着容量规划的本质是约束 batch × S 的乘积：想支持 32k 上下文，就得把并发压到与 4k 时相同的显存预算下；反过来，提高并发最有效的手段往往是缩短上下文或压缩 KV。</p><h3>decode 的隐形税</h3><p>decode 每一步都要把全部历史 KV 从显存读进片上缓存，序列越长，每步读取量越大，TPOT 随时间线性上升。这就是长上下文对话“越聊越慢”的机制，也是 KV 量化、GQA、MLA 能直接改善交互体验的原因：它们压缩的正是每步必须搬动的字节数。</p><h3>和权重抢同一块显存</h3><p>权重是固定开销：70B bf16 约 140 GB，KV 则随并发与长度增长，两者抢同一块 HBM。剩下多少空间决定 batch 上限：每 token 约 320 KB，单条 32k 就要 10 GB，几条并发就能吃掉一张 80 GB 卡。PagedAttention 按块分配、按需增长，驱逐或抢占时先回收 KV 而不是权重；量化权重省的是固定开销，GQA/MLA 与 KV 量化省的是增长项。</p><h3>失败模式</h3><p>除了 OOM，还有两类常见错误：KV 的 dtype 与权重不一致，比如权重 bf16、KV fp16，会导致 kernel 走慢路径或精度异常；共享前缀的块表写错，把别的请求的 KV 当自己的读，输出里会混入无关内容。压测要用真实长度分布，否则平均长度会掩盖尾部风险。</p></div></details>
-<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>展开要点清单 + 公式<span class="iv-sum-meta">4 条要点</span></summary>
+<section class="iv-answers-detail" aria-labelledby="full-answer-h">
+<h2 id="full-answer-h" class="sr-only">详细解析</h2>
+<details class="iv-answer iv-answer-full" id="full-answer" data-toc-target="full-answer"><summary>完整回答<span class="iv-sum-meta">5 节详解</span></summary><div class="iv-answer-body iv-prose"><h3>缓存的是 K 和 V</h3><p>因果注意力下，第 t 个 token 的 K、V 只由它自己和它之前的内容决定，与未来无关，所以生成新 token 时历史 K/V 可以原样复用，只需要为当前 token 算一份新的 Q、K、V。缓存 Q 没有意义，因为每一步的 Q 都不同，它只用于当步打分；KV 与具体前缀绑定，只有完全相同的前缀（如 system prompt）才能复用。</p><h3>一条长度与并发的乘积</h3><p>每 token 的 KV 字节数是模型结构的常数，与上下文长短无关；但总量等于这个常数乘以 batch、再乘以序列长度。这意味着容量规划的本质是约束 batch × S 的乘积：想支持 32k 上下文，就得把并发压到与 4k 时相同的显存预算下；反过来，提高并发最有效的手段往往是缩短上下文或压缩 KV。</p><h3>decode 的隐形税</h3><p>decode 每一步都要把全部历史 KV 从显存读进片上缓存，序列越长，每步读取量越大，TPOT 随时间线性上升。这就是长上下文对话“越聊越慢”的机制，也是 KV 量化、GQA、MLA 能直接改善交互体验的原因：它们压缩的正是每步必须搬动的字节数。</p><h3>和权重抢同一块显存</h3><p>权重是固定开销：70B bf16 约 140 GB，KV 则随并发与长度增长，两者抢同一块 HBM。剩下多少空间决定 batch 上限：每 token 约 320 KB，单条 32k 就要 10 GB，几条并发就能吃掉一张 80 GB 卡。PagedAttention 按块分配、按需增长，驱逐或抢占时先回收 KV 而不是权重；量化权重省的是固定开销，GQA/MLA 与 KV 量化省的是增长项。</p><h3>失败模式</h3><p>除了 OOM，还有两类常见错误：KV 的 dtype 与权重不一致，比如权重 bf16、KV fp16，会导致 kernel 走慢路径或精度异常；共享前缀的块表写错，把别的请求的 KV 当自己的读，输出里会混入无关内容。压测要用真实长度分布，否则平均长度会掩盖尾部风险。</p></div></details>
+<details class="iv-answer iv-answer-points" id="key-points" data-toc-target="key-points"><summary>要点清单 + 公式<span class="iv-sum-meta">4 条要点</span></summary>
 <div class="iv-answer-body iv-prose"><ul><li>公式：bytes = 2 × L × H_kv × d_head × S × B × bytes_per_elem，其中 2 是 K 和 V，L 是层数，H_kv 是 KV 头数（GQA 后小于注意力头数）。</li><li>以 70B（80 层、8 个 KV 头、head_dim 128、bf16）为例：每 token 约 320 KB；单条 32k 上下文约 10 GB，并发 32 条就是 320 GB。</li><li>它把 decode 从 O(S²) 的重算变成 O(S) 的读取，代价是显存；于是有了 MQA/GQA、MLA、PagedAttention、KV 量化、前缀共享这一整套优化。</li><li>估算时要和权重一起算：70B 的 bf16 权重已经 140 GB，KV 往往是压垮并发的最后一根稻草。</li></ul><pre><code>per_token = 2 · L · H_kv · d_head · dtype_bytes
 70B: 2·80·8·128·2 = 327,680 B ≈ 0.31 MiB/token
 32k 上下文 ≈ 10 GiB / 条</code></pre></div></details>
 </section>
+</section>
 
-<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么不能缓存 Q？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">Q 只参与当前步的打分，每个新 token 都会产生新的 Q，历史 Q 不会再被用到；缓存它只增加显存，不省任何计算，也不能加速后续步骤。</p></div></details></li><li><p class="iv-follow-q"><strong>KV 占用怎么快速心算？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">2 × 层数 × KV 头数 × head_dim × 字节数，得到每 token 字节，再乘 batch 和序列长度。70B bf16 约 320 KB 每 token，32k 就是 10 GB 一条。</p></div></details></li><li><p class="iv-follow-q"><strong>KV 量化到多低比较稳？</strong></p><details class="iv-answer iv-answer-small"><summary>展开参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">FP8 通常几乎无损，INT8 需要 per-channel 或 per-token 的 scale；更低比特在长上下文上误差会累积，必须用任务级评测确认，不能只看困惑度。</p></div></details></li></ol></section>
+<section class="iv-section iv-q-section" id="followups" aria-labelledby="followups-h"><div class="iv-sec-head"><h2 id="followups-h" class="iv-label">面试官追问<span class="iv-label-count">3 题</span></h2><button class="iv-sec-toggle" data-action="toggle-followups" type="button">展开全部追问</button></div><ol class="iv-follow"><li><p class="iv-follow-q"><strong>为什么不能缓存 Q？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">Q 只参与当前步的打分，每个新 token 都会产生新的 Q，历史 Q 不会再被用到；缓存它只增加显存，不省任何计算，也不能加速后续步骤。</p></div></details></li><li><p class="iv-follow-q"><strong>KV 占用怎么快速心算？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">2 × 层数 × KV 头数 × head_dim × 字节数，得到每 token 字节，再乘 batch 和序列长度。70B bf16 约 320 KB 每 token，32k 就是 10 GB 一条。</p></div></details></li><li><p class="iv-follow-q"><strong>KV 量化到多低比较稳？</strong></p><details class="iv-answer iv-answer-small"><summary>参考回答</summary><div class="iv-answer-body"><p class="iv-follow-a">FP8 通常几乎无损，INT8 需要 per-channel 或 per-token 的 scale；更低比特在长上下文上误差会累积，必须用任务级评测确认，不能只看困惑度。</p></div></details></li></ol></section>
 
 <section class="iv-section iv-q-section" id="pitfalls" aria-labelledby="pitfalls-h">
-<h2 id="pitfalls-h" class="iv-label">常见错误说法</h2>
-<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>展开 2 条常见误区</summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">KV cache 缓存的是注意力权重矩阵，同一段 KV 可以跨不同 prompt 复用。</p></li><li><p class="iv-wrong-a">KV cache 只占显存、不影响生成速度，所以显存规划只算权重就够，KV 可以忽略。</p></li></ul></div></details></section>
+<h2 id="pitfalls-h" class="iv-label">常见错误说法<span class="iv-label-count">2 条</span></h2>
+<details class="iv-answer iv-answer-wrong" data-toc-target="pitfalls"><summary>常见错误说法清单<span class="iv-sum-meta">2 条误区</span></summary><div class="iv-answer-body"><ul class="iv-wrong"><li><p class="iv-wrong-a">KV cache 缓存的是注意力权重矩阵，同一段 KV 可以跨不同 prompt 复用。</p></li><li><p class="iv-wrong-a">KV cache 只占显存、不影响生成速度，所以显存规划只算权重就够，KV 可以忽略。</p></li></ul></div></details></section>
 
 <section class="iv-section iv-q-refs" id="references" aria-labelledby="refs-h">
-<h2 id="refs-h" class="iv-label">参考与延伸</h2>
+<h2 id="refs-h" class="iv-label">公司与原文</h2>
 <div class="iv-ref-block"><h3 class="iv-ref-head">出现于公司</h3><p class="iv-meta iv-company-row"><a class="iv-tag" href="../companies/openai.html">OpenAI</a><a class="iv-tag" href="../companies/xai.html">xAI</a><a class="iv-tag" href="../companies/mistral.html">Mistral AI</a><a class="iv-tag" href="../companies/amazon.html">Amazon</a><a class="iv-tag" href="../companies/apple.html">Apple</a><a class="iv-tag" href="../companies/nvidia.html">NVIDIA</a><a class="iv-tag" href="../companies/together.html">Together AI</a><a class="iv-tag" href="../companies/character-ai.html">Character.AI</a><a class="iv-tag" href="../companies/bytedance.html">字节跳动</a><a class="iv-tag" href="../companies/tencent.html">腾讯</a><a class="iv-tag" href="../companies/meituan.html">美团</a><a class="iv-tag" href="../companies/alibaba-taotian.html">阿里巴巴(淘天、阿里云)</a></p></div>
 <div class="iv-ref-block"><h3 class="iv-ref-head">原文答案链接</h3>
 <ul class="iv-answers-list"><li><a href="https://outcomeschool.com/blog/kv-cache-in-llms" target="_blank" rel="noopener">什么是 LLM 中的 KV Cache？</a><span class="iv-src">Outcome School</span></li><li><a href="https://outcomeschool.com/blog/kv-cache-compression" target="_blank" rel="noopener">KV Cache 压缩</a><span class="iv-src">Outcome School</span></li></ul>
@@ -87,12 +87,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <div class="iv-ref-block iv-taught-inline"><h3 class="iv-ref-head">延伸练习</h3><p>回到 <a href="../topics/t0.html">LLM 内部机制与架构</a> 主题页刷同类题；动手推导时配合 <a href="../labs/kv.html">KV 缓存计算器</a>；全部实验见 <a href="../labs.html">交互实验</a>。</p></div>
 </section>
 
-<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q0.html"><span class="iv-rel-txt">解释缩放点积注意力…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q2.html"><span class="iv-rel-txt">什么是多查询注意力(MQA)和分组查询注意力(GQA)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q3.html"><span class="iv-rel-txt">什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q4.html"><span class="iv-rel-txt">解释 FlashAttention。它并没有减少 FLOPs，为什么…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
+<section class="iv-related iv-q-related"><h2>同主题的其他题</h2><ul><li><a href="../q/t0q3.html"><span class="iv-rel-txt">什么是多头潜在注意力(MLA)？DeepSeek 为什么要引入它？</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q4.html"><span class="iv-rel-txt">解释 FlashAttention。它并没有减少 FLOPs，为什么…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q5.html"><span class="iv-rel-txt">字节对编码(Byte Pair Encoding)…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li><li><a href="../q/t0q6.html"><span class="iv-rel-txt">Transformer 中的位置编码是什么？它是如何演进的…</span><span class="iv-rel-arr" aria-hidden="true">→</span></a></li></ul></section>
 <nav class="iv-pager iv-q-pager" aria-label="同主题翻页">
-<a href="../q/t0q0.html" rel="prev"><span>← 上一题</span>解释缩放点积注意力…</a>
-<a class="iv-pager-up" href="../topics/t0.html"><span>↑ 返回主题</span>LLM 内部机制与架构</a>
-<a href="../q/t0q2.html" rel="next"><span>下一题 →</span>什么是多查询注意力(MQA)和分组查询注意力(GQA)…</a>
+<a href="../q/t0q0.html" rel="prev"><span>← 上一题</span>解释缩放点积注意力…</a><a class="iv-pager-up" href="../topics/t0.html"><span>↑ 返回主题</span>LLM 内部机制与架构</a><a href="../q/t0q2.html" rel="next"><span>下一题 →</span>什么是多查询注意力(MQA)和分组查询注意力(GQA)…</a>
 </nav>
+<span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
 </article>
 <aside class="iv-q-rail" aria-label="本页导览与学习工具">
 <div class="iv-rail-card">
@@ -105,14 +104,14 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
   </div>
   <nav class="iv-rail-toc" aria-label="本页目录">
     <p class="iv-rail-title">本页目录</p>
-    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t0q1">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单 + 公式</a></li><li><a href="#followups">追问（3）</a></li><li><a href="#pitfalls">常见误区（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
+    <ol><li><a href="#answer">简短答案</a></li><li><a href="#qviz-t0q1">交互演示</a></li><li><a href="#full-answer">完整回答（5 节）</a></li><li><a href="#key-points">要点清单 + 公式</a></li><li><a href="#followups">面试官追问（3）</a></li><li><a href="#pitfalls">常见错误说法（2）</a></li><li><a href="#references">公司与原文</a></li></ol>
   </nav>
   <div class="iv-rail-actions">
-    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button">展开全部</button>
-    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button">收起全部</button>
+    <button class="iv-rail-btn" id="expandAll" data-action="expand-all" type="button" title="展开全部答案（快捷键 Alt+E ）">展开全部</button>
+    <button class="iv-rail-btn" id="collapseAll" data-action="collapse-all" type="button" title="收起全部以自测（快捷键 Alt+C ）">收起全部</button>
     <button class="iv-rail-btn iv-rail-btn-full" id="copyLink" data-action="copy-link" type="button">复制本页链接</button>
   </div>
-  <div class="iv-rail-pager"><a href="../q/t0q0.html" rel="prev" title="解释缩放点积注意力(scaled dot-product attention),以及 1/sqrt(d_k) 缩放因子的作用。">← 上一题</a><a href="../q/t0q2.html" rel="next" title="什么是多查询注意力(MQA)和分组查询注意力(GQA)?它们分别牺牲了什么?">下一题 →</a></div>
+  <div class="iv-rail-pager"><a href="../q/t0q0.html" rel="prev" title="上一题（快捷键 Alt+[ ）">← 上一题</a><a href="../q/t0q2.html" rel="next" title="下一题（快捷键 Alt+] ）">下一题 →</a></div>
 </div>
 </aside>
 </div>
@@ -129,7 +128,7 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <p>构建于 2026-12-18 · 静态站点，无追踪脚本。</p>
 </footer>
 
-<script src="../assets/site.js?v=ae00ac0be6" defer></script>
-<script src="../assets/qviz.js?v=ae00ac0be6" defer></script>
+<script src="../assets/site.js?v=955a0154d0" defer></script>
+<script src="../assets/qviz.js?v=955a0154d0" defer></script>
 </body>
 </html>

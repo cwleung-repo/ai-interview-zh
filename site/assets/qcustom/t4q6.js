@@ -93,7 +93,7 @@ window.QCUSTOM["t4q6"] = function (k) {
         fill: on ? BP : BG, stroke: on ? BP : RULE, "stroke-width": on ? 1.8 : 1.2
       }));
       svg.appendChild(T(bx + bw / 2, by + 21, (on ? "✓ " : "+ ") + (mob ? t.mobName : t.name), 11.5, {
-        "text-anchor": "middle", "font-weight": on ? 700 : 500, fill: on ? "#fff" : INK
+        "text-anchor": "middle", "font-weight": on ? 700 : 500, fill: on ? "var(--on-accent)" : INK
       }));
       var hit = k.S("rect", {
         x: bx, y: by, width: bw, height: btnH, rx: 6,
@@ -134,9 +134,9 @@ window.QCUSTOM["t4q6"] = function (k) {
     function py(v) { return cB - v * cH; }
 
     // Horizontal retention zone bands (grounded in drift thresholds 0.36 / 0.66)
-    svg.appendChild(k.S("rect", { x: cL, y: py(1.0), width: cW, height: py(0.66) - py(1.0), fill: "rgba(138,90,43,0.11)" }));
-    svg.appendChild(k.S("rect", { x: cL, y: py(0.66), width: cW, height: py(0.36) - py(0.66), fill: "rgba(138,90,43,0.04)" }));
-    svg.appendChild(k.S("rect", { x: cL, y: py(0.36), width: cW, height: py(0.0) - py(0.36), fill: "rgba(38,93,140,0.06)" }));
+    svg.appendChild(k.S("rect", { x: cL, y: py(1.0), width: cW, height: py(0.66) - py(1.0), fill: "var(--svg-tint-brown)" }));
+    svg.appendChild(k.S("rect", { x: cL, y: py(0.66), width: cW, height: py(0.36) - py(0.66), fill: "var(--svg-tint-brown)" }));
+    svg.appendChild(k.S("rect", { x: cL, y: py(0.36), width: cW, height: py(0.0) - py(0.36), fill: "var(--svg-tint-blue)" }));
 
     // Threshold lines & right-aligned zone labels
     [0.36, 0.66].forEach(function (th) {
@@ -179,7 +179,7 @@ window.QCUSTOM["t4q6"] = function (k) {
     // Bottom takeaway
     var botY = pY + pH + 14;
     var botH = H - botY - 8;
-    svg.appendChild(k.S("rect", { x: padX, y: botY, width: pW, height: botH, rx: 7, fill: warn ? "rgba(138,90,43,0.08)" : "rgba(38,93,140,0.06)", stroke: warn ? BROWN : BP, "stroke-width": 1.1 }));
+    svg.appendChild(k.S("rect", { x: padX, y: botY, width: pW, height: botH, rx: 7, fill: warn ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)", stroke: warn ? BROWN : BP, "stroke-width": 1.1 }));
     if (mob) {
       svg.appendChild(T(padX + 12, botY + 23, "决定遗忘的是有效学习率与总更新量，", 11.5, { fill: INK }));
       svg.appendChild(T(padX + 12, botY + 45, "LoRA 并非免疫；需多能力生成探针监测。", 11.5, { fill: MUTE }));

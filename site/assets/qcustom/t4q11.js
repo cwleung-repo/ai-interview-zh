@@ -97,7 +97,6 @@ window.QCUSTOM["t4q11"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -289,7 +288,7 @@ window.QCUSTOM["t4q11"] = function (k) {
       var col = on ? (hotI ? RED : BP) : RULE;
       c.box.style.stroke = col;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? (hotI ? "rgba(176,52,77,.08)" : "rgba(53,83,255,.08)") : "none";
+      c.box.style.fill = on ? (hotI ? "var(--svg-tint-red)" : "var(--svg-tint-blue)") : "none";
       c.t1.style.fill = on ? col : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");

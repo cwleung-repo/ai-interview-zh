@@ -125,7 +125,6 @@ window.QCUSTOM["t9q8"] = function (k) {
     if (!cr) {
       cr = k.E("p", "qviz-credit", "图示设计：Gemini");
       cr.setAttribute("data-author", "gemini");
-      cr.style.cssText = "margin:6px 0 0;font-size:11.5px;color:var(--ink-mute);text-align:right;letter-spacing:.02em;";
       k.host.appendChild(cr);
     }
   }
@@ -265,7 +264,7 @@ window.QCUSTOM["t9q8"] = function (k) {
       var on = i === sel;
       c.box.style.stroke = on ? BP : RULE;
       c.box.setAttribute("stroke-width", on ? "1.8" : "1.1");
-      c.box.style.fill = on ? "rgba(53,83,255,.08)" : "none";
+      c.box.style.fill = on ? "var(--svg-tint-blue)" : "none";
       c.t1.style.fill = on ? BP : INK;
       c.t2.style.fill = on ? INK : MUTE;
       c.hit.setAttribute("aria-pressed", on ? "true" : "false");
@@ -308,7 +307,7 @@ window.QCUSTOM["t9q8"] = function (k) {
     var hasRes = tr.bufLen > 0;
     dg.appendChild(k.S("rect", {
       x: xL, y: rowYs[1], width: wBox, height: rowH, rx: 4,
-      fill: hasRes ? "rgba(138,90,43,.09)" : "var(--bg-surface)",
+      fill: hasRes ? "var(--svg-tint-brown)" : "var(--bg-surface)",
       stroke: hasRes ? BROWN : RULE, "stroke-width": hasRes ? 1.5 : 1.1,
       "stroke-dasharray": hasRes ? "4 2" : "none"
     }));
@@ -329,7 +328,7 @@ window.QCUSTOM["t9q8"] = function (k) {
     var hasEmit = tr.newEvents.length > 0;
     dg.appendChild(k.S("rect", {
       x: xL, y: rowYs[2], width: wBox, height: rowH, rx: 4,
-      fill: hasEmit ? "rgba(53,83,255,.07)" : "var(--bg-surface)",
+      fill: hasEmit ? "var(--svg-tint-blue)" : "var(--bg-surface)",
       stroke: hasEmit ? BP : RULE, "stroke-width": hasEmit ? 1.6 : 1.1
     }));
     dt(xL + 10, rowYs[2] + 19, "③ 本步派发结果（仅解析完整事件）", 12, {

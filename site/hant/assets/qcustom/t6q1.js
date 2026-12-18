@@ -126,7 +126,7 @@ window.QCUSTOM["t6q1"] = function (k) {
       var x = padX + rowLabW + item.c * (cellW + gap);
       var y = matY + colHdrH + item.r * (cellH + gap);
       var active = idx === cur;
-      var fillCol = item.lvl === 3 ? "rgba(138,90,43,0.18)" : (item.lvl === 2 ? "rgba(38,93,140,0.10)" : "rgba(38,93,140,0.03)");
+      var fillCol = item.lvl === 3 ? "var(--svg-tint-brown-hi)" : (item.lvl === 2 ? "var(--svg-tint-blue)" : "var(--svg-tint-blue)");
       var strokeCol = active ? BP : (item.lvl === 3 ? BROWN : RULE);
       var lvlStr = item.lvl === 3 ? "P0 高危" : (item.lvl === 2 ? "P1 中危" : "可控");
 
@@ -138,11 +138,11 @@ window.QCUSTOM["t6q1"] = function (k) {
       }));
       svg.appendChild(T(x + cellW / 2, y + 24, item.tag, 12, {
         "text-anchor": "middle", "font-weight": 700,
-        fill: active ? "#fff" : (item.lvl === 3 ? BROWN : INK)
+        fill: active ? "var(--on-accent)" : (item.lvl === 3 ? BROWN : INK)
       }));
       svg.appendChild(T(x + cellW / 2, y + 44, lvlStr, 11.5, {
         "text-anchor": "middle",
-        fill: active ? "rgba(255,255,255,0.9)" : MUTE
+        fill: active ? "var(--on-accent-soft)" : MUTE
       }));
 
       var hit = k.S("rect", {
@@ -175,7 +175,7 @@ window.QCUSTOM["t6q1"] = function (k) {
     var isCrit = cell.lvl === 3;
     svg.appendChild(k.S("rect", {
       x: padX, y: detY, width: W - padX * 2, height: detH, rx: 8,
-      fill: isCrit ? "rgba(138,90,43,0.08)" : "rgba(38,93,140,0.05)",
+      fill: isCrit ? "var(--svg-tint-brown)" : "var(--svg-tint-blue)",
       stroke: isCrit ? BROWN : BP, "stroke-width": 1.3
     }));
 
