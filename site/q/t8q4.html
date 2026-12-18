@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>两级：便宜的分类器/规则处理高流量与明确违规（色情、暴力、垃圾广告），LLM 处理语义复杂、需要解释的案例（仇恨、隐晦诱导、上下文相关）；LLM 输出结构化判定 + 理由 + 置信度，低置信度转人工，并保留申诉通道。</p></div></details>
 
-<section class="qviz" data-kind="guard" data-q="t8q4" aria-label="交互演示：设计一个结合分类器与 LLM 的内容审核系统。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t8q4" aria-label="交互演示：设计一个结合分类器与 LLM 的内容审核系统。">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t8q4" class="iv-label">交互演示</h2>
-<p class="qviz-sub">改层数与单层拦截率，看组合漏过率。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

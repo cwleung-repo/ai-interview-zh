@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>简短答案</summary><div class="iv-answer-body"><p>客服 agent = 意图识别 + 知识检索 + 工具调用（查单/退款/改地址）+ 策略引擎（能不能做、要不要审批）+ 人工升级。所有写操作幂等并可撤销，高风险动作强制人工确认，失败时带着完整上下文转人工，而不是让用户重述。</p></div></details>
 
-<section class="qviz" data-kind="agent" data-q="t8q2" aria-label="交互演示：设计一个能执行真实动作、并可升级到人工的客服 agent。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t8q2" aria-label="交互演示：设计一个能执行真实动作、并可升级到人工的客服 agent。">
 
 <p class="qviz-kicker">Interactive figure · 交互演示</p>
 <h2 id="qviz-t8q2" class="iv-label">交互演示</h2>
-<p class="qviz-sub">关掉检索、工具或校验，看成功率和延迟怎么塌。</p>
+<p class="qviz-sub">拖动控件，图上的量会重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>

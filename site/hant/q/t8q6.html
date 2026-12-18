@@ -50,11 +50,11 @@ r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-sc
 <h2 id="answer" class="iv-label">答案</h2>
 <details class="iv-answer" open><summary>簡短答案</summary><div class="iv-answer-body"><p>Text-to-SQL 的難點不在生成 SQL，而在 schema 選擇與語義歧義。流程：檢索相關表/列（數千張表先裁剪到幾十張）→ 生成候選 SQL → 語法/權限校驗 → 沙箱執行 → 結果自檢（為空/異常時改寫）→ 返回帶解釋的結果。</p></div></details>
 
-<section class="qviz" data-kind="retrieval" data-q="t8q6" aria-label="互動演示：為擁有數千張表的數倉設計一個 Text-to-SQL 系統。">
+<section class="qviz qviz-custom" data-kind="custom" data-q="t8q6" aria-label="互動演示：為擁有數千張表的數倉設計一個 Text-to-SQL 系統。">
 
 <p class="qviz-kicker">Interactive figure · 互動演示</p>
 <h2 id="qviz-t8q6" class="iv-label">互動演示</h2>
-<p class="qviz-sub">改 top-k 與混合檢索，看 recall@k 的上界。</p>
+<p class="qviz-sub">拖動控制元件，圖上的量會重算。</p>
 <div class="qviz-controls"></div>
 <div class="qviz-stage"></div>
 <div class="qviz-stats" role="status" aria-live="polite"></div>
