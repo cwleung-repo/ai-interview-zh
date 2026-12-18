@@ -1,375 +1,224 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: Speculative Decoding Exact Expected Tokens E[L] = (1 - α^(k+1))/(1 - α) & Net Speedup
+ *   across low-batch (bandwidth-bound) vs high-batch (compute-bound), grounded in t1.json["t1q3"].
+ * - Exact closed-form math (k=5 draft tokens, relative per-draft overhead c=0.05 low-batch vs c=0.25 high-batch):
+ *   Net Speedup = E[L] / (1 + k * c), proving why speedup vanishes at large batch or low acceptance α.
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t1q3"] = function (k) {
   "use strict";
   k.ctrls.innerHTML = "";
-
-  var K = 4;      // 草稿长度，仅作结构示意
-  var sel = 2;    // 0..K-1 = 第一个被拒候选；K = 全部接受
-  var mob = window.innerWidth <= 640;
-
-  var sub = k.host.querySelector(".qviz-sub");
-  if (sub) sub.textContent = "点候选格：把它设为第一个被拒位置；点 ＋1 格：k 个全部接受。";
-
-  function T(x, y, s, size, extra) {
-    var o = extra || {};
-    var t = k.text(x, y, s, o);
-    t.style.setProperty("font-size", size + "px", "important");
-    return t;
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "图示设计：Gemini"));
   }
 
-  var cards = [], badges = [], labels = [], hits = [];
-  var plusCard, plusNum, plusHint, outG, annG;
+  var INK = "var(--ink)";
+  var MUTE = "var(--ink-mute)";
+  var RULE = "var(--rule-soft)";
+  var BP = "var(--blueprint)";
+  var BROWN = "var(--lab-brown-1, #8a5a2b)";
+  var BG = "var(--bg)";
 
-  function draw() {
-    var NC = K + 1;
+  var K = 5; // draft tokens per verification step
+  var ALPHAS = [
+    { a: 0.45, tag: "α=0.45 分布失配", mobTag: "α=0.45", note: "草稿与目标分布差异大或任务发散，频繁回退。" },
+    { a: 0.70, tag: "α=0.70 常规对话", mobTag: "α=0.70", note: "中等接受率，低并发下开始产生稳定净加速。" },
+    { a: 0.85, tag: "α=0.85 代码/模板", mobTag: "α=0.85", note: "高度可预测文本，平均单次验证推进近 4 个 token。" },
+    { a: 0.94, tag: "α=0.94 极高吻合", mobTag: "α=0.94", note: "草稿几乎全中，再送 1 个 bonus token，逼近 5× 理论值。" }
+  ];
+
+  var cur = 2; // default α = 0.85
+  var highBatch = false; // false: c=0.05 (bandwidth-bound), true: c=0.25 (compute-bound)
+  var sub = k.host.querySelector(".qviz-sub");
+  if (sub) sub.textContent = "点选接受率 α 或切换「低并发 / 大 Batch」，算投机解码的精确期望产出与净加速比。";
+
+  function expTokens(a) {
+    if (Math.abs(1 - a) < 1e-6) return K + 1;
+    return (1 - Math.pow(a, K + 1)) / (1 - a);
+  }
+  function speedup(a, hi) {
+    var c = hi ? 0.25 : 0.05; // relative draft+verify cost per drafted token (示意常数)
+    return expTokens(a) / (1 + K * c);
+  }
+
+  function draw(focusSel) {
+    var mob = window.innerWidth <= 640;
     var W = mob ? 360 : 720;
-    var H = mob ? 468 : 426;
-    var x0 = mob ? 14 : 24;
-    var x1 = mob ? W - 14 : W - 24;
-    var gx0 = mob ? x0 : 152;          // 桌面左侧留出泳道标签
-    var gap = mob ? 6 : 12;
-    var cw = (x1 - gx0 - gap * (NC - 1)) / NC;
+    var H = mob ? 548 : 458;
+    var curA = ALPHAS[cur];
+    var eTok = expTokens(curA.a);
+    var spLow = speedup(curA.a, false);
+    var spHi = speedup(curA.a, true);
+    var spNow = highBatch ? spHi : spLow;
+    var gain = spNow > 1.05;
 
-    function cxs(i) { return gx0 + i * (cw + gap); }
-    function ccx(i) { return cxs(i) + cw / 2; }
-
-    var dY = mob ? 114 : 82;
-    var dH = mob ? 44 : 56;
-    var barY = mob ? 174 : 154;
-    var barH = mob ? 58 : 60;
-    var oY = mob ? 256 : 222;
-    var oH = mob ? 44 : 50;
-    var annY = mob ? 320 : 296;
-    var boxY = mob ? 352 : 314;
-    var boxH = mob ? 78 : 86;
-    var footY = mob ? 450 : 414;
-
-    var svg = k.svgBox("投机解码一轮：draft 串行猜 k 个候选，target 一次前向并行验证，按拒绝位置决定本轮产出");
+    var svg = k.svgBox("投机解码：接受率 α 与 Batch 决定的净加速比（k=5）");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("role", "group");
-    svg.setAttribute("aria-label", "投机解码一轮：上面 k 个候选由 draft 串行猜出，target 一次前向验证；点候选格把它设为第一个被拒位置，点 ＋1 格表示全部接受。Tab 聚焦、左右方向键切换、Enter 或空格选中。");
+    svg.setAttribute("data-author", "gemini");
+    svg.setAttribute("aria-label", "投机解码期望接受长度与低并发、大 Batch 净加速比曲线交互图");
 
-    /* 标题与说明 */
-    if (mob) {
-      svg.appendChild(T(x0, 26, "k 个候选，一次验证", 17, { fill: "var(--ink)", "font-weight": 700 }));
-      svg.appendChild(T(x0, 51, "接受前缀 + 1 个 token", 17, { fill: "var(--ink)", "font-weight": 700 }));
-      svg.appendChild(T(x0, 74, "一轮 = draft k 步 + target 1 次前向", 12, { fill: "var(--ink-mute)" }));
-      svg.appendChild(T(x0, 106, "draft 小模型 · k 步串行（k = 4 示意）", 12.5, { fill: "var(--ink)", "font-weight": 700 }));
-      svg.appendChild(T(x0, 248, "本轮产出：接受 + 1", 12.5, { fill: "var(--ink)", "font-weight": 700 }));
-    } else {
-      svg.appendChild(T(24, 28, "k 个候选，一次验证：接受前缀 + 1 个 token", 18, { fill: "var(--ink)", "font-weight": 700 }));
-      svg.appendChild(T(24, 50, "一轮 = draft 串行 k 步 + target 前向 1 次；接受前缀决定这一轮产出几个 token", 12.5, { fill: "var(--ink-mute)" }));
-      svg.appendChild(T(24, 108, "draft 小模型", 13, { fill: "var(--ink)", "font-weight": 700 }));
-      svg.appendChild(T(24, 128, "k 步串行（示意）", 11.5, { fill: "var(--ink-mute)" }));
-      svg.appendChild(T(24, 178, "target 模型", 13, { fill: "var(--ink)", "font-weight": 700 }));
-      svg.appendChild(T(24, 198, "1 次并行前向", 11.5, { fill: "var(--ink-mute)" }));
-      svg.appendChild(T(24, 238, "本轮产出", 13, { fill: "var(--ink)", "font-weight": 700 }));
-      svg.appendChild(T(24, 258, "接受 + 1", 11.5, { fill: "var(--ink-mute)" }));
+    function T(x, y, s, size, extra) {
+      var o = extra || {};
+      var t = k.text(x, y, s, o);
+      t.style.setProperty("font-size", size + "px", "important");
+      t.style.pointerEvents = "none";
+      return t;
     }
 
-    /* k 个候选：draft 串行猜出，点格子选择第一个拒绝点 */
-    cards = []; badges = []; labels = []; hits = [];
-    for (var i = 0; i < K; i++) {
-      var yy = dY;
-      var g = k.S("g", {});
-      svg.appendChild(g);
+    var padX = mob ? 12 : 24;
+    svg.appendChild(T(padX, 24, mob ? "投机解码：E[L] 与净加速比（k=5）" : "投机解码：精确加速比 E[L] / (1 + k·c) 与大 Batch 收益消失机制", mob ? 13 : 15, { "font-weight": 700, fill: INK }));
+    svg.appendChild(T(padX, 42, mob ? "k=5 步；低并发 c=0.05 vs 大批 c=0.25" : "固定草稿步长 k = 5；E[L] = (1 − α⁶)/(1 − α)；拒绝采样保证边缘分布严格无损", 11.5, { fill: MUTE }));
 
-      var r = k.S("rect", {
-        x: cxs(i), y: yy, width: cw, height: dH, rx: 6,
-        fill: "var(--bg-surface)", stroke: "var(--rule-soft)", "stroke-width": 1.2
-      });
-      g.appendChild(r);
-
-      var bcx = cxs(i) + (mob ? 13 : 16);
-      var bcy = yy + (mob ? 13 : 16);
-      var br = mob ? 7 : 8.5;
-      var b = k.S("circle", { cx: bcx, cy: bcy, r: br, fill: "var(--blueprint)", stroke: "none" });
-      g.appendChild(b);
-      g.appendChild(T(bcx, bcy + (mob ? 3 : 3.5), String(i + 1), mob ? 9 : 10, {
-        "text-anchor": "middle", fill: "#fff", "font-weight": 700
+    // Row 1: Batch regime toggle (2 buttons)
+    var mY = 54, mH = 30, gap = 8;
+    var mW = (W - padX * 2 - gap) / 2;
+    [
+      { hi: false, lab: mob ? "低并发带宽区 (c=0.05)" : "低并发交互（带宽受限，验证开销 c=0.05）", col: BP },
+      { hi: true, lab: mob ? "大Batch算力区 (c=0.25)" : "大 Batch 高并发（算力受限，挤占开销 c=0.25）", col: BROWN }
+    ].forEach(function (md, mi) {
+      var bx = padX + mi * (mW + gap);
+      var on = highBatch === md.hi;
+      svg.appendChild(k.S("rect", {
+        x: bx, y: mY, width: mW, height: mH, rx: 6,
+        fill: on ? md.col : BG, stroke: on ? md.col : RULE, "stroke-width": on ? 1.8 : 1.1
       }));
-
-      var lab = T(ccx(i) + (mob ? 6 : 8), yy + dH - (mob ? 11 : 14), "", mob ? 12 : 13, {
-        "text-anchor": "middle", fill: "var(--ink)", "font-weight": 700
-      });
-      g.appendChild(lab);
-
+      svg.appendChild(T(bx + mW / 2, mY + 19, md.lab, 11.5, {
+        "text-anchor": "middle", "font-weight": on ? 700 : 500, fill: on ? "#fff" : INK
+      }));
       var hit = k.S("rect", {
-        x: cxs(i), y: yy, width: cw, height: dH, rx: 6,
-        fill: "#000", "fill-opacity": "0.001", cursor: "pointer"
+        x: bx, y: mY, width: mW, height: mH, rx: 6,
+        fill: "transparent", tabindex: "0", role: "button",
+        "data-sel": "batch-" + mi,
+        "aria-pressed": on ? "true" : "false",
+        "aria-label": md.lab
       });
-      hit.setAttribute("data-sel", String(i));
-      hit.setAttribute("tabindex", "0");
-      hit.setAttribute("role", "button");
-      hit.setAttribute("aria-pressed", "false");
-      hit.setAttribute("aria-label", "第 " + (i + 1) + " 个候选：把它设为第一个被拒绝的位置");
-      g.appendChild(hit);
+      hit.style.cursor = "pointer";
+      hit.addEventListener("click", function () { highBatch = md.hi; draw("batch-" + mi); });
+      hit.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); highBatch = md.hi; draw("batch-" + mi); }
+        else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); highBatch = !highBatch; draw("batch-" + (highBatch ? 1 : 0)); }
+      });
+      svg.appendChild(hit);
+    });
 
-      cards.push(r); badges.push(b); labels.push(lab); hits.push(hit);
-      bind(hit, i);
+    // Row 2: 4 alpha buttons
+    var aY = 92, aH = 30, aW = (W - padX * 2 - gap * 3) / 4;
+    ALPHAS.forEach(function (item, idx) {
+      var bx = padX + idx * (aW + gap);
+      var active = idx === cur;
+      svg.appendChild(k.S("rect", {
+        x: bx, y: aY, width: aW, height: aH, rx: 6,
+        fill: active ? BP : BG, stroke: active ? BP : RULE, "stroke-width": active ? 1.8 : 1.1
+      }));
+      svg.appendChild(T(bx + aW / 2, aY + 19, mob ? item.mobTag : item.tag, 11.5, {
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+      }));
+      var hit = k.S("rect", {
+        x: bx, y: aY, width: aW, height: aH, rx: 6,
+        fill: "transparent", tabindex: "0", role: "button",
+        "data-sel": "a-" + idx,
+        "aria-pressed": active ? "true" : "false",
+        "aria-label": item.tag + "，净加速比 " + speedup(item.a, highBatch).toFixed(2) + " 倍"
+      });
+      hit.style.cursor = "pointer";
+      hit.addEventListener("click", function () { cur = idx; draw("a-" + idx); });
+      hit.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cur = idx; draw("a-" + idx); }
+        else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); cur = (idx + 1) % ALPHAS.length; draw("a-" + cur); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); cur = (idx + ALPHAS.length - 1) % ALPHAS.length; draw("a-" + cur); }
+      });
+      svg.appendChild(hit);
+    });
+
+    // Speedup curves plot: X = alpha in [0.3, 1.0], Y = speedup in [0, 5.0x]
+    var pY = 134, pH = mob ? 248 : 228;
+    svg.appendChild(k.S("rect", { x: padX, y: pY, width: W - padX * 2, height: pH, rx: 8, fill: BG, stroke: RULE, "stroke-width": 1 }));
+
+    var cL = padX + (mob ? 42 : 56), cR = W - padX - (mob ? 18 : 28);
+    var cT = pY + 26, cB = pY + pH - 36;
+    var cW = cR - cL, cH = cB - cT;
+    function px(a) { return cL + ((a - 0.30) / 0.70) * cW; }
+    function py(s) { return cB - (s / 5.0) * cH; }
+
+    // Grid Y: 0x, 1x (break-even!), 2x, 3x, 4x, 5x
+    [0, 1, 2, 3, 4, 5].forEach(function (v) {
+      svg.appendChild(k.S("line", {
+        x1: cL, y1: py(v), x2: cR, y2: py(v),
+        stroke: v === 1 ? BROWN : RULE, "stroke-width": v === 1 ? 1.4 : 1,
+        "stroke-dasharray": v === 0 ? "" : (v === 1 ? "5,3" : "3,3")
+      }));
+      svg.appendChild(T(cL - 6, py(v) + 4, v + "×", 11.5, { "text-anchor": "end", fill: v === 1 ? BROWN : MUTE, "font-weight": v === 1 ? 700 : 400 }));
+    });
+    svg.appendChild(T(cR - 4, py(1) + 14, mob ? "1.0× 平衡线" : "1.0× 盈亏平衡线（低于此反变慢）", 11.5, { "text-anchor": "end", fill: BROWN, "font-weight": 600 }));
+
+    // X ticks
+    [0.4, 0.6, 0.8, 1.0].forEach(function (v) {
+      svg.appendChild(T(px(v), cB + 16, v.toFixed(1), 11.5, { "text-anchor": v === 1.0 ? "end" : "middle", fill: MUTE }));
+    });
+    svg.appendChild(k.S("line", { x1: cL, y1: cT, x2: cL, y2: cB, stroke: INK, "stroke-width": 1.3 }));
+    svg.appendChild(k.S("line", { x1: cL, y1: cB, x2: cR, y2: cB, stroke: INK, "stroke-width": 1.3 }));
+    svg.appendChild(T(cL + 6, cT - 8, "净加速比（倍）", 11.5, { "font-weight": 600, fill: INK }));
+    svg.appendChild(T(cL + cW / 2, cB + 31, "单步接受率 α", 11.5, { "text-anchor": "middle", fill: INK }));
+
+    // Both curves (low-batch blue, high-batch brown)
+    var samples = [];
+    for (var s = 0.30; s <= 1.001; s += 0.035) samples.push(Math.min(1, s));
+    var dLow = samples.map(function (a, i) { return (i === 0 ? "M " : "L ") + px(a) + " " + py(speedup(a, false)); }).join(" ");
+    var dHi = samples.map(function (a, i) { return (i === 0 ? "M " : "L ") + px(a) + " " + py(speedup(a, true)); }).join(" ");
+    svg.appendChild(k.S("path", { d: dLow, fill: "none", stroke: BP, "stroke-width": highBatch ? 1.5 : 2.8, "stroke-dasharray": highBatch ? "5,3" : "" }));
+    svg.appendChild(k.S("path", { d: dHi, fill: "none", stroke: BROWN, "stroke-width": highBatch ? 2.8 : 1.5, "stroke-dasharray": highBatch ? "" : "5,3" }));
+
+    svg.appendChild(T(px(0.98), py(speedup(0.98, false)) - 8, "低并发", 11.5, { "text-anchor": "end", "font-weight": 700, fill: BP }));
+    svg.appendChild(T(px(0.98), py(speedup(0.98, true)) + 16, "大 Batch", 11.5, { "text-anchor": "end", "font-weight": 700, fill: BROWN }));
+
+    // Highlight selected point
+    var hx = px(curA.a), hy = py(spNow);
+    var hCol = highBatch ? BROWN : BP;
+    svg.appendChild(k.S("line", { x1: hx, y1: hy, x2: hx, y2: cB, stroke: hCol, "stroke-width": 1.2, "stroke-dasharray": "3,3" }));
+    svg.appendChild(k.S("circle", { cx: hx, cy: hy, r: 7, fill: hCol, stroke: BG, "stroke-width": 2 }));
+    var labLeft = curA.a > 0.75;
+    svg.appendChild(T(labLeft ? hx - 10 : hx + 10, hy - 10, spNow.toFixed(2) + "×（E[L]=" + eTok.toFixed(2) + "）", 11.5, {
+      "text-anchor": labLeft ? "end" : "start", "font-weight": 700, fill: hCol
+    }));
+
+    // Bottom takeaway strip
+    var botY = pY + pH + 14;
+    var botH = H - botY - 8;
+    svg.appendChild(k.S("rect", {
+      x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
+      fill: gain ? "rgba(38,93,140,0.06)" : "rgba(138,90,43,0.08)",
+      stroke: gain ? BP : BROWN, "stroke-width": 1.2
+    }));
+    if (mob) {
+      svg.appendChild(T(padX + 12, botY + 23, curA.note, 11.5, { fill: INK }));
+      svg.appendChild(T(padX + 12, botY + 47, highBatch ? "大 Batch 已卡算力，验证额外算力吞掉收益。" : "低并发卡带宽，一次前向验 k+1 个 token 赚足吞吐。", 11.5, { fill: MUTE }));
+      svg.appendChild(T(padX + 12, botY + 73, "注意：draft 与 target 必须共享 tokenizer 与模板。", 11.5, { "font-weight": 600, fill: BP }));
+    } else {
+      svg.appendChild(T(padX + 14, botY + 26, curA.tag + "：" + curA.note + (highBatch ? " 大 Batch 算力受限时收益明显收窄。" : " 低并发带宽受限时收益最大。"), 12, { fill: INK }));
+      svg.appendChild(T(padX + 14, botY + 50, "工程避坑：共享 tokenizer 与 chat 模板；T>0 必须用拒绝采样不能贪心，否则分布偏移。", 11.5, { fill: MUTE }));
     }
-
-    /* 第 k+1 格：全部接受时才出现的额外 token */
-    plusCard = k.S("rect", {
-      x: cxs(K), y: dY, width: cw, height: dH, rx: 6,
-      fill: "transparent", stroke: "var(--rule-soft)", "stroke-width": 1.1, "stroke-dasharray": "4 3"
-    });
-    svg.appendChild(plusCard);
-    plusNum = T(ccx(K), dY + (mob ? 20 : 30), "+1", mob ? 15 : 17, {
-      "text-anchor": "middle", fill: "var(--ink-mute)", "font-weight": 700
-    });
-    svg.appendChild(plusNum);
-    plusHint = T(ccx(K), dY + dH - (mob ? 6 : 8), "全接受", 10.5, {
-      "text-anchor": "middle", fill: "var(--ink-mute)"
-    });
-    svg.appendChild(plusHint);
-
-    var plusHit = k.S("rect", {
-      x: cxs(K), y: dY, width: cw, height: dH, rx: 6,
-      fill: "#000", "fill-opacity": "0.001", cursor: "pointer"
-    });
-    plusHit.setAttribute("data-sel", String(K));
-    plusHit.setAttribute("tabindex", "0");
-    plusHit.setAttribute("role", "button");
-    plusHit.setAttribute("aria-pressed", "false");
-    plusHit.setAttribute("aria-label", "全部接受：" + K + " 个候选全部接受，再由 target 采第 " + (K + 1) + " 个 token");
-    svg.appendChild(plusHit);
-    hits.push(plusHit);
-    bind(plusHit, K);
-
-    /* target：一条横贯 k 个候选的验证条，强调并行 */
-    var barX = cxs(0);
-    var barW = cw * K + gap * (K - 1);
-    svg.appendChild(k.S("rect", {
-      x: barX, y: barY, width: barW, height: barH, rx: 6,
-      fill: "rgba(53,83,255,.07)", stroke: "var(--blueprint)", "stroke-width": 1.4
-    }));
-    var bmid = barX + barW / 2;
-    var l1y = barY + (mob ? 17 : 19);
-    var l2y = barY + (mob ? 34 : 37);
-    var l3y = barY + (mob ? 51 : 55);
-    svg.appendChild(T(bmid, l1y, (mob ? "target 1 次前向验证 " : "1 次并行前向验证 ") + K + " 个候选", mob ? 11.5 : 13, {
-      "text-anchor": "middle", fill: "var(--blueprint)", "font-weight": 700
-    }));
-    svg.appendChild(T(bmid, l2y, mob ? "每个位置得到真实分布" : "每个位置都得到 target 的真实分布", mob ? 11 : 11.5, {
-      "text-anchor": "middle", fill: "var(--ink-mute)"
-    }));
-    svg.appendChild(T(bmid, l3y, "成本 ≈ 1 次普通 decode", mob ? 10.5 : 11.5, {
-      "text-anchor": "middle", fill: "var(--ink-mute)"
-    }));
-
-    /* 本轮产出的 token */
-    outG = k.S("g", {});
-    svg.appendChild(outG);
-
-    /* 拒绝点之后的去向 */
-    annG = k.S("g", {});
-    svg.appendChild(annG);
-
-    /* 规则：为什么分布不变 */
-    svg.appendChild(k.S("rect", {
-      x: x0, y: boxY, width: x1 - x0, height: boxH, rx: 4,
-      fill: "var(--bg-surface)", stroke: "var(--rule-soft)", "stroke-width": 1
-    }));
-    svg.appendChild(k.S("rect", {
-      x: x0, y: boxY, width: 3, height: boxH, fill: "var(--blueprint)", stroke: "none"
-    }));
-    var tx = x0 + 14;
-    svg.appendChild(T(tx, boxY + 18, "拒绝修正：输出分布严格不变", mob ? 12.5 : 13, {
-      fill: "var(--ink)", "font-weight": 700
-    }));
-    svg.appendChild(T(tx, boxY + (mob ? 38 : 39), "接受 min(1, p_target / p_draft)", mob ? 11.5 : 12.5, {
-      fill: "var(--ink-mute)"
-    }));
-    svg.appendChild(T(tx, boxY + (mob ? 55 : 58), "拒绝从 max(0, p_target − p_draft) 归一化重采样并停止", mob ? 11 : 12.5, {
-      fill: "var(--ink-mute)"
-    }));
-    svg.appendChild(T(tx, boxY + (mob ? 72 : 77), mob ? "所以接受的 token 分布与直接采样一致" : "所以接受的 token 与直接从 target 采样等价，边缘分布严格不变", mob ? 11 : 12.5, {
-      fill: "var(--ink-mute)"
-    }));
-
-    svg.appendChild(T(x0, footY, "只计 target 前向次数；draft 的 k 步与验证开销未计入", 11, {
-      fill: "var(--ink-mute)"
-    }));
 
     k.show(svg);
-    update();
+    k.clearStats();
+    k.addStat("单次验证期望产出 E[L]", eTok.toFixed(2) + " tokens（k=" + K + "，含 bonus）");
+    k.addStat("当前工况净加速比", spNow.toFixed(2) + "×（" + (highBatch ? "大 Batch" : "低并发") + "，" + (gain ? "净加速" : "无收益/倒挂") + "）");
+    k.addStat("输出分布保证", "严格无损（与原目标模型同分布）");
+    k.note.textContent = "点选接受率 α 或切换低并发 / 大 Batch：观察投机解码何时跑出 3×+ 加速，何时在大 Batch 算力区跌破 1×。";
 
-    /* ---- 交互 ---- */
-    function select(v) {
-      v = Math.max(0, Math.min(K, v));
-      if (v === sel) return;
-      sel = v;
-      update();
-    }
-
-    function bind(hit, id) {
-      hit.addEventListener("click", function (e) {
-        if (e && e.stopPropagation) e.stopPropagation();
-        select(id);
-      });
-      hit.addEventListener("focus", function () {
-        if (sel !== id) select(id);
-      });
-      hit.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
-          e.preventDefault();
-          select(id);
-          return;
-        }
-        var n = -1;
-        if (e.key === "ArrowLeft") n = id - 1;
-        else if (e.key === "ArrowRight") n = id + 1;
-        else if (e.key === "Home") n = 0;
-        else if (e.key === "End") n = K;
-        if (n >= 0 && n <= K) {
-          e.preventDefault();
-          select(n);
-          hits[n].focus();
-        }
-      });
-    }
-
-    function paintCard(i, st) {
-      var r = cards[i], b = badges[i], l = labels[i];
-      r.removeAttribute("stroke-dasharray");
-      r.style.opacity = "1";
-      b.style.opacity = "1";
-      if (st === "ok") {
-        r.style.fill = "rgba(53,83,255,.14)";
-        r.style.stroke = "var(--blueprint)";
-        r.style.strokeWidth = "1.6";
-        b.style.fill = "var(--blueprint)";
-        l.style.fill = "var(--blueprint)";
-      } else if (st === "rej") {
-        r.style.fill = "rgba(138,90,43,.16)";
-        r.style.stroke = "var(--lab-brown-1, #8a5a2b)";
-        r.style.strokeWidth = "2.2";
-        b.style.fill = "var(--lab-brown-1, #8a5a2b)";
-        l.style.fill = "var(--lab-brown-1, #8a5a2b)";
-      } else {
-        r.style.fill = "transparent";
-        r.style.stroke = "var(--ink-mute)";
-        r.style.strokeWidth = "1.1";
-        r.setAttribute("stroke-dasharray", "4 3");
-        r.style.opacity = ".55";
-        b.style.fill = "var(--ink-mute)";
-        b.style.opacity = ".6";
-        l.style.fill = "var(--ink-mute)";
-      }
-    }
-
-    function paintPlus(on) {
-      if (on) {
-        plusCard.removeAttribute("stroke-dasharray");
-        plusCard.style.fill = "rgba(53,83,255,.14)";
-        plusCard.style.stroke = "var(--blueprint)";
-        plusCard.style.strokeWidth = "1.8";
-        plusNum.style.fill = "var(--blueprint)";
-        plusHint.style.fill = "var(--blueprint)";
-      } else {
-        plusCard.style.fill = "transparent";
-        plusCard.style.stroke = "var(--rule-soft)";
-        plusCard.style.strokeWidth = "1.1";
-        plusCard.setAttribute("stroke-dasharray", "4 3");
-        plusNum.style.fill = "var(--ink-mute)";
-        plusHint.style.fill = "var(--ink-mute)";
-      }
-    }
-
-    function addChip(j, st) {
-      var x = cxs(j), cx = x + cw / 2;
-      if (st === "ok") {
-        outG.appendChild(k.S("rect", {
-          x: x, y: oY, width: cw, height: oH, rx: 6,
-          fill: "rgba(53,83,255,.14)", stroke: "var(--blueprint)", "stroke-width": 1.4
-        }));
-        outG.appendChild(T(cx, oY + oH / 2 + 4, "接受", mob ? 12 : 13, {
-          "text-anchor": "middle", fill: "var(--blueprint)", "font-weight": 700
-        }));
-      } else if (st === "corr") {
-        outG.appendChild(k.S("rect", {
-          x: x, y: oY, width: cw, height: oH, rx: 6,
-          fill: "rgba(138,90,43,.16)", stroke: "var(--lab-brown-1, #8a5a2b)", "stroke-width": 1.6
-        }));
-        outG.appendChild(T(cx, oY + oH / 2 - 4, "修正", mob ? 12 : 13, {
-          "text-anchor": "middle", fill: "var(--lab-brown-1, #8a5a2b)", "font-weight": 700
-        }));
-        outG.appendChild(T(cx, oY + oH / 2 + 13, "p−q", 10.5, {
-          "text-anchor": "middle", fill: "var(--lab-brown-1, #8a5a2b)"
-        }));
-      } else {
-        outG.appendChild(k.S("rect", {
-          x: x, y: oY, width: cw, height: oH, rx: 6,
-          fill: "rgba(53,83,255,.10)", stroke: "var(--blueprint)", "stroke-width": 1.2, "stroke-dasharray": "4 3"
-        }));
-        outG.appendChild(T(cx, oY + oH / 2 - 4, "额外", 11.5, {
-          "text-anchor": "middle", fill: "var(--blueprint)", "font-weight": 700
-        }));
-        outG.appendChild(T(cx, oY + oH / 2 + 11, "位置 " + (K + 1), 10.5, {
-          "text-anchor": "middle", fill: "var(--blueprint)"
-        }));
-      }
-    }
-
-    function addAnn(all, disc) {
-      var brown = "var(--lab-brown-1, #8a5a2b)";
-      if (all) {
-        if (mob) {
-          annG.appendChild(T(x0, annY, K + " 个候选全接受 → 位置 " + (K + 1), 12, { fill: "var(--blueprint)", "font-weight": 700 }));
-          annG.appendChild(T(x0, annY + 18, "由同一次 target 前向的分布再采 1 个", 11.5, { fill: "var(--blueprint)" }));
-        } else {
-          annG.appendChild(T(x0, annY, K + " 个候选全接受 → 第 " + (K + 1) + " 个 token 由同一次 target 前向的分布再采 1 个", 12.5, { fill: "var(--blueprint)", "font-weight": 700 }));
-        }
-      } else if (mob) {
-        annG.appendChild(T(x0, annY, "第 " + (sel + 1) + " 个候选被拒 → 修正分布重采样 1 个", 12, { fill: brown, "font-weight": 700 }));
-        annG.appendChild(T(x0, annY + 18, disc > 0 ? "后面 " + disc + " 个候选丢弃，下一轮重新猜" : "没有后续候选，下一轮重新猜", 11.5, { fill: brown }));
-      } else {
-        annG.appendChild(T(x0, annY, "第 " + (sel + 1) + " 个候选被拒 → 用修正分布重采样 1 个" +
-          (disc > 0 ? "；后面 " + disc + " 个候选丢弃，下一轮重新猜" : "；没有后续候选，下一轮重新猜"), 12.5, { fill: brown, "font-weight": 700 }));
-      }
-    }
-
-    function update() {
-      var all = sel === K;
-      var acc = all ? K : sel;
-      var commit = acc + 1;
-      var disc = all ? 0 : K - sel - 1;
-
-      for (var i = 0; i < K; i++) {
-        var st = (all || i < acc) ? "ok" : (i === acc ? "rej" : "drop");
-        paintCard(i, st);
-        labels[i].textContent = st === "ok" ? "接受" : st === "rej" ? "拒绝" : "丢弃";
-        hits[i].setAttribute("aria-pressed", sel === i ? "true" : "false");
-      }
-      paintPlus(all);
-      hits[K].setAttribute("aria-pressed", all ? "true" : "false");
-
-      while (outG.firstChild) outG.removeChild(outG.firstChild);
-      for (var j = 0; j < commit; j++) {
-        addChip(j, (j === acc && !all) ? "corr" : (j === acc && all ? "plus" : "ok"));
-      }
-
-      while (annG.firstChild) annG.removeChild(annG.firstChild);
-      addAnn(all, disc);
-
-      k.clearStats();
-      k.addStat("第一个拒绝", all ? "无（全接受）" : "第 " + (sel + 1) + " 个候选");
-      k.addStat("本轮产出", commit + " 个 token");
-      k.addStat("target 前向 / token", "1/" + commit + " ≈ " + (1 / commit).toFixed(2));
-      k.addStat("丢弃的候选", disc + " 个");
+    if (focusSel) {
+      var el = svg.querySelector('[data-sel="' + focusSel + '"]');
+      if (el) el.focus();
     }
   }
 
-  draw();
-  k.note.textContent = "示意 k = 4：每轮一次 target 前向最多产出 k+1 个 token。这里只比较 target 前向次数，未计 draft 的 k 步和验证开销——接受率低、draft 慢时收益变小甚至为负；大 batch 下 decode 已算力受限，额外的前向会挤占算力。";
-
-  var rt;
+  draw(null);
+  var lastMob = window.innerWidth <= 640;
   window.addEventListener("resize", function () {
-    clearTimeout(rt);
-    rt = setTimeout(function () {
-      var m = window.innerWidth <= 640;
-      if (m !== mob) { mob = m; draw(); }
-    }, 150);
+    var nowMob = window.innerWidth <= 640;
+    if (nowMob !== lastMob) { lastMob = nowMob; draw(null); }
   });
 };

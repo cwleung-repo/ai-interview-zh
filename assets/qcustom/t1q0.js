@@ -1,256 +1,239 @@
+/* Author: Gemini (second integrator)
+ * Design reference for future models:
+ * - Mechanism: Log-Log Roofline Model for LLM Prefill vs Decode (Bandwidth-Bound vs Compute-Bound)
+ *   grounded strictly in knowledge/full/t1.json["t1q0"] (两个阶段两张图 / roofline 决定方向 / batch 红利).
+ * - Exact roofline math on a disclosed reference fp16 GPU (Peak=1000 TFLOPs/s, BW=3.2 TB/s, knee I*=312.5 FLOPs/B):
+ *   effective perf = min(Peak, I * BW), compute utilization = min(1, I / I*).
+ * - Dual viewBox (360 mobile / 720 desktop), inline !important font sizes (>=11.5px), no sliders.
+ */
 window.QCUSTOM = window.QCUSTOM || {};
 window.QCUSTOM["t1q0"] = function (k) {
+  "use strict";
   k.ctrls.innerHTML = "";
+  k.host.setAttribute("data-author", "gemini");
+  if (!k.host.querySelector(".qviz-credit")) {
+    k.host.appendChild(k.E("p", "qviz-credit", "图示设计：Gemini"));
+  }
 
-  /* 常量：拐点 295 FLOP/Byte 是答案里 H100 bf16 的数值；AI_decode ≈ batch、
-     AI_prefill ∝ T 都是答案给的近似（忽略 KV 读取、kernel launch 开销与激活流量）。
-     decode 的 B 档 1 / 8 / 64 与两个轴的范围是示意，不是某次实测配置。 */
-  var RIDGE = 295;
-  var BS = [1, 8, 64];
-  var XMIN = 0.295, XMAX = 20000, YMIN = 0.001, YMAX = 1;
-  var SEL = 1;
-  var mob = window.innerWidth <= 640;
+  var INK = "var(--ink)";
+  var MUTE = "var(--ink-mute)";
+  var RULE = "var(--rule-soft)";
+  var BP = "var(--blueprint)";
+  var BROWN = "var(--lab-brown-1, #8a5a2b)";
+  var BG = "var(--bg)";
 
+  // Disclosed reference GPU constants (示意参考卡：Peak 1000 TFLOPs/s, BW 3.2 TB/s => knee I* = 312.5)
+  var PEAK = 1000;
+  var BW = 3.2; // TB/s -> I (FLOPs/B) * 3.2 = TFLOPs/s
+  var KNEE = PEAK / BW; // 312.5
+
+  var POINTS = [
+    {
+      label: "Decode B=1", mobLab: "Dec B=1", I: 1, stage: "Decode（GEMV）",
+      metric: "TPOT / ITL",
+      opt: "GQA / KV 量化 / 投机解码",
+      descD: "单请求每步读整份权重只算 1 个 token，算力几乎空转，完全被显存带宽卡死。",
+      descM: ["每步读整份权重仅算 1 token，", "算力几乎闲置，完全受带宽限制。"]
+    },
+    {
+      label: "Decode B=16", mobLab: "Dec B=16", I: 16, stage: "Decode（小批）",
+      metric: "吞吐 ↑ · TPOT 略升",
+      opt: "继续合批摊薄权重读取",
+      descD: "同一份权重摊给 16 条请求，算术强度涨 16×，仍处带宽区，加 batch 仍有显著红利。",
+      descM: ["同份权重摊给 16 请求，仍处带宽区，", "继续增大 batch 单位成本仍下降。"]
+    },
+    {
+      label: "Decode B=128", mobLab: "Dec B=128", I: 128, stage: "Decode（大批）",
+      metric: "逼近拐点 · 高吞吐",
+      opt: "控 KV 预算防长文 OOM",
+      descD: "算力利用率爬升至 41%，接近带宽/算力拐点；此时 KV 缓存读取占比显著抬头。",
+      descM: ["利用率达 41% 逼近拐点，", "此时长上下文 KV 带宽开始凸显。"]
+    },
+    {
+      label: "Decode B=512", mobLab: "Dec B=512", I: 512, stage: "Decode（过拐点）",
+      metric: "延迟 ↑ · 吞吐封顶",
+      opt: "换 FP8 / 切多卡降并发",
+      descD: "越过拐点进入算力受限区：继续加 batch 不再增吞吐，只会拉长每步 ITL 延迟。",
+      descM: ["越过拐点进入算力区：", "再加 batch 只增延迟不增吞吐。"]
+    },
+    {
+      label: "Prefill T=2048", mobLab: "Prefill 2k", I: 2048, stage: "Prefill（大 GEMM）",
+      metric: "TTFT（首字延迟）",
+      opt: "FP8 / FlashAttention / 大 Tile",
+      descD: "整段 prompt 一次性大矩阵乘，稳落算力上限区；优化方向与 Decode 完全相反。",
+      descM: ["整段 prompt 大矩阵乘打满算力；", "应上 FP8 与 FlashAttention 降 TTFT。"]
+    }
+  ];
+
+  var cur = 0;
   var sub = k.host.querySelector(".qviz-sub");
-  if (sub) sub.textContent = "点四个工作点：prefill 与 decode 各被哪条屋顶卡住；读数在图下面按拐点和 batch 算出来。";
+  if (sub) sub.textContent = "点选不同 Decode batch 与 Prefill 工况，在 Roofline 曲线上看瓶颈怎样跨过拐点。";
 
-  var G = { x0: 0, x1: 0, top: 0, base: 0, pw: 0, ph: 0 };
-  function lg(v, a, b) { return Math.log(v / a) / Math.log(b / a); }
-  function PX(ai) { return G.x0 + lg(ai, XMIN, XMAX) * G.pw; }
-  function PY(r) { return G.base - lg(r, YMIN, YMAX) * G.ph; }
-  function rel(ai) { return Math.min(1, ai / RIDGE); }
-  function pct(r) { var p = r * 100; return (p >= 1 ? p.toFixed(1) : p.toFixed(2)) + "%"; }
-  function gapTxt(b) { var v = RIDGE / b; return (v >= 10 ? Math.round(v) : v.toFixed(1)) + "×"; }
-
-  var el = { dot: [], halo: [], lab: [], hit: [] };
-
-  function draw() {
+  function draw(restoreFocus) {
+    var mob = window.innerWidth <= 640;
     var W = mob ? 360 : 720;
-    var H = mob ? 480 : 452;
-    var x0 = mob ? 58 : 66, x1 = mob ? 352 : 704;
-    var top = mob ? 100 : 84, base = mob ? 432 : 398;
-    G.x0 = x0; G.x1 = x1; G.top = top; G.base = base;
-    G.pw = x1 - x0; G.ph = base - top;
+    var H = mob ? 548 : 458;
+    var pt = POINTS[cur];
+    var perf = Math.min(PEAK, pt.I * BW);
+    var util = (perf / PEAK) * 100;
+    var isMem = pt.I < KNEE;
 
-    var svg = k.svgBox("roofline：算术强度把 prefill 放在算力屋顶、把 decode 放在带宽屋顶");
+    var svg = k.svgBox("Prefill 与 Decode 的 Roofline 瓶颈分界");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("role", "group");
-    svg.setAttribute("aria-label",
-      "Roofline 示意图。横轴算术强度（FLOPs / Byte），纵轴相对 token 吞吐（屋顶 = 1.00×）。" +
-      "decode 的三个 batch 档位都在左侧带宽受限区，贴着带宽屋顶往上；prefill 在右侧算力受限区，贴平屋顶。" +
-      "Tab 聚焦、左右方向键切换、Enter 选取。");
+    svg.setAttribute("data-author", "gemini");
+    svg.setAttribute("aria-label", "大模型推理 Prefill 与 Decode 在 Roofline 曲线上的算术强度交互图");
 
     function T(x, y, s, size, extra) {
       var o = extra || {};
-      if (o.pe !== false) o["pointer-events"] = "none";
       var t = k.text(x, y, s, o);
       t.style.setProperty("font-size", size + "px", "important");
+      t.style.pointerEvents = "none";
       return t;
     }
-    function push(node) { svg.appendChild(node); return node; }
-    function yTitle(size, s) {
-      var cy = (top + base) / 2;
-      return T(mob ? 12 : 13, cy, s, size, { "text-anchor": "middle", fill: "var(--ink-mute)",
-        transform: "rotate(-90 " + (mob ? 12 : 13) + " " + cy + ")" });
-    }
 
-    /* 屋顶以上不画：那是任何实现都达不到的区域，留白本身就是信息。 */
-    push(k.S("path", { d: "M" + x0 + " " + base + " L" + x0 + " " + PY(rel(XMIN)) +
-        " L" + PX(RIDGE) + " " + top + " L" + PX(RIDGE) + " " + base + " Z",
-      fill: "var(--blueprint)", "fill-opacity": "0.085", stroke: "none", "pointer-events": "none" }));
-    push(k.S("rect", { x: PX(RIDGE), y: top, width: x1 - PX(RIDGE), height: G.ph,
-      fill: "var(--lab-brown-1)", "fill-opacity": "0.055", stroke: "none", "pointer-events": "none" }));
+    var padX = mob ? 12 : 24;
+    svg.appendChild(T(padX, 24, mob ? "Roofline：Prefill 算力 vs Decode 带宽" : "Roofline 决定优化方向：Prefill 卡算力，Decode 卡显存带宽", mob ? 13 : 15, { "font-weight": 700, fill: INK }));
+    svg.appendChild(T(padX, 42, mob ? "参考卡：1000T / 3.2TB/s（拐点 I*=313）" : "参考卡（示意）：峰值 1000 TFLOPs/s，带宽 3.2 TB/s → 拐点 I* = 312.5 FLOPs/Byte（双对数坐标）", 11.5, { fill: MUTE }));
 
-    /* 网格 + 轴 */
-    [0.01, 0.1].forEach(function (r) {
-      push(k.S("line", { x1: x0, y1: PY(r), x2: x1, y2: PY(r), stroke: "var(--rule-soft)",
-        "stroke-width": 1, "pointer-events": "none" }));
-    });
-    [10, 100, 1000].forEach(function (v) {
-      push(k.S("line", { x1: PX(v), y1: top, x2: PX(v), y2: base, stroke: "var(--rule-soft)",
-        "stroke-width": 1, "pointer-events": "none" }));
-    });
-    push(k.S("line", { x1: x0, y1: top, x2: x0, y2: base, stroke: "var(--ink)", "stroke-width": 1.2, "pointer-events": "none" }));
-    push(k.S("line", { x1: x0, y1: base, x2: x1, y2: base, stroke: "var(--ink)", "stroke-width": 1.2, "pointer-events": "none" }));
-
-    /* 两条屋顶：斜线 = 带宽屋顶，平线 = 算力屋顶，相交处是拐点 */
-    push(k.S("line", { x1: x0, y1: base, x2: PX(RIDGE), y2: top, stroke: "var(--ink)", "stroke-width": 2.2, "pointer-events": "none" }));
-    push(k.S("line", { x1: PX(RIDGE), y1: top, x2: x1, y2: top, stroke: "var(--ink)", "stroke-width": 2.2, "pointer-events": "none" }));
-    push(k.S("line", { x1: x1, y1: top, x2: x1, y2: top + 6, stroke: "var(--ink)", "stroke-width": 1.2, "pointer-events": "none" }));
-    el.roofHi = push(k.S("line", { x1: PX(RIDGE), y1: top, x2: x1, y2: top, stroke: "var(--lab-brown-1)",
-      "stroke-width": 3.4, opacity: 0, "pointer-events": "none" }));
-
-    /* 拐点竖线 + 拐点标记 */
-    push(k.S("line", { x1: PX(RIDGE), y1: top, x2: PX(RIDGE), y2: base, stroke: "var(--lab-brown-1)",
-      "stroke-width": 1.3, "stroke-dasharray": "5 4", opacity: .85, "pointer-events": "none" }));
-    push(k.S("circle", { cx: PX(RIDGE), cy: top, r: 3.6, fill: "var(--lab-brown-1)", "pointer-events": "none" }));
-
-    /* 选中点的竖向投影线（先画，压不压字无所谓：文字后画就盖住它） */
-    el.vg = push(k.S("line", { x1: 0, y1: 0, x2: 0, y2: 0, stroke: "var(--blueprint)", "stroke-width": 1,
-      "stroke-dasharray": "4 4", opacity: 0, "pointer-events": "none" }));
-
-    /* 刻度 */
-    [[0.001, "0.1%"], [0.01, "1%"], [0.1, "10%"], [1, "100%"]].forEach(function (p) {
-      var yy = PY(p[0]);
-      push(k.S("line", { x1: x0 - 4, y1: yy, x2: x0, y2: yy, stroke: "var(--ink-mute)", "stroke-width": 1, "pointer-events": "none" }));
-      push(T(x0 - 7, yy + 4, p[1], mob ? 11 : 11.4, { "text-anchor": "end", fill: "var(--ink-mute)" }));
-    });
-    [[1, "1"], [10, "10"], [100, "100"], [1000, "1k"], [10000, "10k"]].forEach(function (p) {
-      var xx = PX(p[0]);
-      push(k.S("line", { x1: xx, y1: base, x2: xx, y2: base + 4, stroke: "var(--ink-mute)", "stroke-width": 1, "pointer-events": "none" }));
-      push(T(xx, base + 18, p[1], mob ? 11 : 11.4, { "text-anchor": "middle", fill: "var(--ink-mute)" }));
+    // 5 operating point selector buttons
+    var btnH = 32, gap = 6;
+    POINTS.forEach(function (item, idx) {
+      var bx, by, bw;
+      if (mob) {
+        var r = idx < 3 ? 0 : 1, c = idx < 3 ? idx : idx - 3, cols = r === 0 ? 3 : 2;
+        bw = (W - padX * 2 - gap * (cols - 1)) / cols;
+        bx = padX + c * (bw + gap);
+        by = 54 + r * (btnH + 6);
+      } else {
+        bw = (W - padX * 2 - gap * 4) / 5;
+        bx = padX + idx * (bw + gap);
+        by = 54;
+      }
+      var active = idx === cur;
+      var col = item.I < KNEE ? BROWN : BP;
+      svg.appendChild(k.S("rect", {
+        x: bx, y: by, width: bw, height: btnH, rx: 6,
+        fill: active ? col : BG, stroke: active ? col : RULE, "stroke-width": active ? 1.8 : 1.1
+      }));
+      svg.appendChild(T(bx + bw / 2, by + 20, mob ? item.mobLab : item.label, 11.5, {
+        "text-anchor": "middle", "font-weight": active ? 700 : 500, fill: active ? "#fff" : INK
+      }));
+      var hit = k.S("rect", {
+        x: bx, y: by, width: bw, height: btnH, rx: 6,
+        fill: "transparent", tabindex: "0", role: "button",
+        "data-idx": String(idx),
+        "aria-pressed": active ? "true" : "false",
+        "aria-label": item.label + "，算术强度 " + item.I + "，瓶颈：" + (item.I < KNEE ? "带宽受限" : "算力受限")
+      });
+      hit.style.cursor = "pointer";
+      hit.addEventListener("click", function () { cur = idx; draw(true); });
+      hit.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cur = idx; draw(true); }
+        else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); cur = (idx + 1) % POINTS.length; draw(true); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); cur = (idx + POINTS.length - 1) % POINTS.length; draw(true); }
+      });
+      svg.appendChild(hit);
     });
 
-    /* 标题与轴说明 */
+    // Log-log Roofline Plot: X in [1, 4096], Y in [1, 2000]
+    var pY = mob ? 132 : 100;
+    var pH = mob ? 276 : 262;
+    svg.appendChild(k.S("rect", { x: padX, y: pY, width: W - padX * 2, height: pH, rx: 8, fill: BG, stroke: RULE, "stroke-width": 1 }));
+
+    var cL = padX + (mob ? 48 : 64), cR = W - padX - (mob ? 18 : 28);
+    var cT = pY + 26, cB = pY + pH - 38;
+    var cW = cR - cL, cH = cB - cT;
+    var logXMin = 0, logXMax = Math.log10(4096);
+    var logYMin = 0, logYMax = Math.log10(2000);
+    function lx(v) { return cL + ((Math.log10(v) - logXMin) / (logXMax - logXMin)) * cW; }
+    function ly(v) { return cB - ((Math.log10(v) - logYMin) / (logYMax - logYMin)) * cH; }
+
+    // Background zone shading left/right of KNEE
+    var xKnee = lx(KNEE);
+    svg.appendChild(k.S("rect", { x: cL, y: cT, width: xKnee - cL, height: cB - cT, fill: "rgba(138,90,43,0.05)" }));
+    svg.appendChild(k.S("rect", { x: xKnee, y: cT, width: cR - xKnee, height: cB - cT, fill: "rgba(38,93,140,0.05)" }));
+
+    // Grid ticks X: 1, 10, 100, 1000
+    [1, 10, 100, 1000].forEach(function (v) {
+      var gx = lx(v);
+      svg.appendChild(k.S("line", { x1: gx, y1: cT, x2: gx, y2: cB, stroke: RULE, "stroke-width": 1, "stroke-dasharray": "3,3" }));
+      svg.appendChild(T(gx, cB + 15, String(v), 11.5, { "text-anchor": "middle", fill: MUTE }));
+    });
+    // Grid ticks Y: 1, 10, 100, 1000
+    [1, 10, 100, 1000].forEach(function (v) {
+      var gy = ly(v);
+      svg.appendChild(k.S("line", { x1: cL, y1: gy, x2: cR, y2: gy, stroke: RULE, "stroke-width": 1, "stroke-dasharray": "3,3" }));
+      svg.appendChild(T(cL - 6, gy + 4, v === 1000 ? "1k" : String(v), 11.5, { "text-anchor": "end", fill: MUTE }));
+    });
+
+    // Axes & titles
+    svg.appendChild(k.S("line", { x1: cL, y1: cT, x2: cL, y2: cB, stroke: INK, "stroke-width": 1.3 }));
+    svg.appendChild(k.S("line", { x1: cL, y1: cB, x2: cR, y2: cB, stroke: INK, "stroke-width": 1.3 }));
+    svg.appendChild(T(cL + 6, cT - 8, "有效算力 (TFLOPs/s)", 11.5, { "font-weight": 600, fill: INK }));
+    svg.appendChild(T(cL + cW / 2, cB + 31, "算术强度 I (FLOPs / Byte，对数轴)", 11.5, { "text-anchor": "middle", fill: INK }));
+
+    // Knee vertical dashed line
+    svg.appendChild(k.S("line", { x1: xKnee, y1: cT, x2: xKnee, y2: cB, stroke: INK, "stroke-width": 1.2, "stroke-dasharray": "4,3", "stroke-opacity": 0.6 }));
+    svg.appendChild(T(xKnee - 6, cB - 8, "带宽受限区", 11.5, { "text-anchor": "end", "font-weight": 700, fill: BROWN }));
+    svg.appendChild(T(xKnee + 6, cB - 8, "算力受限区", 11.5, { "font-weight": 700, fill: BP }));
+
+    // Roofline ceiling line: (1, 3.2) -> (KNEE, 1000) -> (4096, 1000)
+    var roofD = "M " + lx(1) + " " + ly(BW) + " L " + xKnee + " " + ly(PEAK) + " L " + lx(4096) + " " + ly(PEAK);
+    svg.appendChild(k.S("path", { d: roofD, fill: "none", stroke: INK, "stroke-width": 2.4 }));
+    svg.appendChild(T(xKnee, ly(PEAK) - 8, "拐点 I*≈313", 11.5, { "text-anchor": "middle", "font-weight": 600, fill: INK }));
+
+    // Plot all 5 operating points
+    POINTS.forEach(function (item, idx) {
+      var x = lx(item.I), y = ly(Math.min(PEAK, item.I * BW));
+      var active = idx === cur;
+      var col = item.I < KNEE ? BROWN : BP;
+      if (active) {
+        svg.appendChild(k.S("line", { x1: x, y1: y, x2: x, y2: cB, stroke: col, "stroke-width": 1.3, "stroke-dasharray": "3,3" }));
+      }
+      svg.appendChild(k.S("circle", { cx: x, cy: y, r: active ? 7.5 : 4.5, fill: active ? col : BG, stroke: col, "stroke-width": 2.2 }));
+      if (active) {
+        var labRight = idx < 3;
+        svg.appendChild(T(labRight ? x + 10 : x - 10, y + (idx >= 3 ? 18 : 4), item.mobLab + " (" + Math.round(Math.min(PEAK, item.I * BW)) + "T)", 11.5, {
+          "text-anchor": labRight ? "start" : "end", "font-weight": 700, fill: col
+        }));
+      }
+    });
+
+    // Bottom takeaway strip
+    var botY = pY + pH + 14;
+    var botH = H - botY - 8;
+    svg.appendChild(k.S("rect", {
+      x: padX, y: botY, width: W - padX * 2, height: botH, rx: 7,
+      fill: isMem ? "rgba(138,90,43,0.08)" : "rgba(38,93,140,0.06)",
+      stroke: isMem ? BROWN : BP, "stroke-width": 1.2
+    }));
     if (mob) {
-      push(T(14, 28, "一张卡，两条屋顶", 18, { fill: "var(--ink)", "font-weight": 700 }));
-      push(T(14, 54, "算术强度决定谁受限", 18, { fill: "var(--ink)", "font-weight": 700 }));
-      push(T(12, 78, "prefill 落算力屋顶，decode 落带宽屋顶", 11.8, { fill: "var(--ink-mute)" }));
-      push(yTitle(10.2, "相对 token 吞吐（屋顶 1.00×）"));
-      push(T(x0, base + 40, "算术强度 FLOPs / Byte（对数轴）", 10.8, { fill: "var(--ink-mute)" }));
+      svg.appendChild(T(padX + 12, botY + 23, pt.descM[0], 11.5, { fill: INK }));
+      svg.appendChild(T(padX + 12, botY + 45, pt.descM[1], 11.5, { fill: MUTE }));
+      svg.appendChild(T(padX + 12, botY + 69, "对应手段：" + pt.opt, 11.5, { "font-weight": 700, fill: isMem ? BROWN : BP }));
     } else {
-      push(T(16, 24, "一张卡、两条屋顶：算术强度决定谁受限", 18, { fill: "var(--ink)", "font-weight": 700 }));
-      push(T(16, 46, "prefill 一次乘完整段 prompt，AI ∝ T；decode 每步只算一个 token，却要读一遍权重，AI ≈ batch。",
-        12.6, { fill: "var(--ink-mute)" }));
-      push(T(16, 64, "斜线 = 带宽屋顶，平线 = 算力屋顶；两个阶段的性能数字不能互相推断。",
-        11.2, { fill: "var(--ink-mute)" }));
-      push(yTitle(10.8, "相对 token 吞吐（屋顶 = 1.00×）"));
-      push(T(x0, base + 40, "算术强度 = FLOPs / Byte（对数轴，越右越喂得饱算力）", 11.4, { fill: "var(--ink-mute)" }));
+      svg.appendChild(T(padX + 14, botY + 26, pt.label + "：" + pt.descD, 12, { fill: INK }));
+      svg.appendChild(T(padX + 14, botY + 49, "对应指标：" + pt.metric + " ｜ 正确优化手段：" + pt.opt, 11.5, { "font-weight": 600, fill: isMem ? BROWN : BP }));
     }
-
-    /* 区域命名 = 机制本身：左边带宽受限，右边算力受限，各自认领一种负载 */
-    if (mob) {
-      push(T(PX(RIDGE) + 4, top + 16, "算力受限区", 12.5, { fill: "var(--lab-brown-1)", "font-weight": 700 }));
-      push(T(PX(RIDGE) + 4, top + 33, "prefill · AI ∝ T", 10.8, { fill: "var(--ink)" }));
-      push(T(PX(RIDGE) + 4, top + 49, "T 越长越靠右", 10.5, { fill: "var(--ink-mute)" }));
-
-      push(T(126, 332, "带宽受限区", 12.5, { fill: "var(--blueprint)", "font-weight": 700 }));
-      push(T(126, 350, "AI ≈ batch", 11.2, { fill: "var(--ink)" }));
-      push(T(126, 366, "每步读一遍权重", 10.5, { fill: "var(--ink-mute)" }));
-
-      push(T(PX(RIDGE) + 4, base - 34, "拐点 ≈295", 11, { fill: "var(--lab-brown-1)", "font-weight": 700 }));
-      push(T(PX(RIDGE) + 4, base - 16, "越过只增延迟", 10.5, { fill: "var(--lab-brown-1)" }));
-    } else {
-      push(T(PX(RIDGE) + 12, top + 17, "算力受限区 · prefill", 12.5, { fill: "var(--lab-brown-1)", "font-weight": 700 }));
-      push(T(PX(RIDGE) + 12, top + 35, "AI ∝ T：prompt 越长越靠右，贴顶", 11.2, { fill: "var(--ink)" }));
-
-      push(T(240, 330, "decode · 带宽受限区", 12.5, { fill: "var(--blueprint)", "font-weight": 700 }));
-      push(T(240, 348, "AI ≈ batch：每步读一遍权重", 11.2, { fill: "var(--ink)" }));
-      push(T(240, 366, "加 batch 就摊薄单位成本", 11.2, { fill: "var(--blueprint)" }));
-
-      push(T(PX(RIDGE) + 12, base - 34, "拐点 ≈295 FLOP/Byte", 11.5, { fill: "var(--lab-brown-1)", "font-weight": 700 }));
-      push(T(PX(RIDGE) + 12, base - 16, "越过：tok/s 到顶，只增延迟", 10.8, { fill: "var(--lab-brown-1)" }));
-    }
-
-    /* 三个 decode 工作点：AI = batch，沿着带宽屋顶往上爬 */
-    BS.forEach(function (b, i) {
-      var dx = PX(b), dy = PY(rel(b));
-      el.halo[i] = push(k.S("circle", { cx: dx, cy: dy, r: 9, fill: "none", stroke: "var(--rule-strong)",
-        "stroke-width": 0.9, "pointer-events": "none" }));
-      el.dot[i] = push(k.S("circle", { cx: dx, cy: dy, r: 4.4, fill: "var(--blueprint)", "pointer-events": "none" }));
-      el.lab[i] = push(T(dx + 9, dy + 15, "B=" + b, 10.8, { "text-anchor": "start", fill: "var(--blueprint)", "font-weight": 600 }));
-    });
-
-    /* 命中区：点与 batch 标签一起可点；prefill 用屋顶下整条窄区 */
-    BS.forEach(function (b, i) {
-      var dx = PX(b), dy = PY(rel(b));
-      var r = push(k.S("rect", { x: dx - 10, y: dy - 12, width: 46, height: 36, fill: "#000",
-        "fill-opacity": 0.001, "pointer-events": "all", cursor: "pointer" }));
-      r.setAttribute("data-i", i);
-      r.setAttribute("tabindex", "0");
-      r.setAttribute("role", "button");
-      r.setAttribute("aria-label", "decode，batch = " + b + "：算术强度 " + b +
-        " FLOP/Byte，相对天花板 " + pct(b / RIDGE) + "，距拐点 " + gapTxt(b));
-      r.setAttribute("aria-pressed", "false");
-      el.hit[i] = push(r);
-    });
-    el.phit = push(k.S("rect", { x: PX(RIDGE) + 2, y: top, width: x1 - PX(RIDGE) - 2, height: mob ? 56 : 60,
-      fill: "#000", "fill-opacity": 0.001, "pointer-events": "all", cursor: "pointer" }));
-    el.phit.setAttribute("data-i", 3);
-    el.phit.setAttribute("tabindex", "0");
-    el.phit.setAttribute("role", "button");
-    el.phit.setAttribute("aria-label", "prefill：算术强度 O(T)，贴算力屋顶，相对天花板 100%，手段是更大 tile / FP8 / FlashAttention");
-    el.phit.setAttribute("aria-pressed", "false");
 
     k.show(svg);
-    bind();
-    update();
-  }
-
-  function bind() {
-    el.hit.concat([el.phit]).forEach(function (r, i) {
-      r.addEventListener("click", function (e) {
-        if (e && e.stopPropagation) e.stopPropagation();
-        setSel(i);
-      });
-      r.addEventListener("focus", function () { if (SEL !== i) setSel(i); });
-      r.addEventListener("keydown", function (e) {
-        var n = -1;
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSel(i); return; }
-        if (e.key === "ArrowLeft" || e.key === "ArrowRight") n = i + (e.key === "ArrowLeft" ? -1 : 1);
-        else if (e.key === "Home") n = 0;
-        else if (e.key === "End") n = 3;
-        if (n >= 0 && n <= 3) {
-          e.preventDefault();
-          setSel(n);
-          var t = n === 3 ? el.phit : el.hit[n];
-          if (t && t.focus) t.focus();
-        }
-      });
-    });
-  }
-
-  function setSel(i) { SEL = i; update(); }
-
-  function update() {
-    for (var i = 0; i < BS.length; i++) {
-      var on = SEL === i;
-      el.dot[i].setAttribute("r", on ? 5.7 : 4.4);
-      el.dot[i].setAttribute("opacity", on ? "1" : (SEL === 3 ? "0.5" : "0.85"));
-      el.halo[i].style.stroke = on ? "var(--blueprint)" : "var(--rule-strong)";
-      el.halo[i].style.strokeWidth = on ? "2" : "0.9";
-      el.halo[i].setAttribute("opacity", on ? "1" : (SEL === 3 ? "0.45" : "0.8"));
-      el.lab[i].style.opacity = on ? "1" : (SEL === 3 ? "0.45" : "0.8");
-      el.hit[i].setAttribute("aria-pressed", on ? "true" : "false");
-    }
-    var onP = SEL === 3;
-    el.phit.setAttribute("aria-pressed", onP ? "true" : "false");
-    el.roofHi.setAttribute("opacity", onP ? 1 : 0);
-
     k.clearStats();
-    if (onP) {
-      el.vg.setAttribute("opacity", 0);
-      k.addStat("选中", "prefill（整段 prompt 一次乘）");
-      k.addStat("算术强度", "≈ T（O(T)）");
-      k.addStat("相对天花板", "100% = 1.00×");
-      k.addStat("短板", "算力：FLOPs");
-      k.addStat("该用的手段", "更大 tile / FP8 / FlashAttention");
-      k.addStat("对照", "decode 要 B≈" + Math.round(RIDGE) + " 才追平");
-    } else {
-      var b = BS[SEL], dx = PX(b), dy = PY(rel(b)), r = b / RIDGE;
-      el.vg.setAttribute("x1", dx); el.vg.setAttribute("x2", dx);
-      el.vg.setAttribute("y1", dy); el.vg.setAttribute("y2", G.base);
-      el.vg.setAttribute("opacity", 0.45);
-      k.addStat("选中", "decode · B=" + b);
-      k.addStat("算术强度", b + " FLOP/Byte");
-      k.addStat("相对天花板", pct(r));
-      k.addStat("距拐点", gapTxt(b));
-      k.addStat("短板", "带宽：每步读一遍权重");
-      k.addStat("该用的手段", "GQA / KV 量化 / 投机解码");
+    k.addStat("算术强度 I / 拐点 I*", pt.I + " / " + KNEE.toFixed(0) + " FLOPs/B");
+    k.addStat("有效算力利用率", util.toFixed(1) + "%（" + perf.toFixed(1) + " / " + PEAK + " TFLOPs/s）");
+    k.addStat("当前瓶颈与抓手", (isMem ? "带宽受限 → " : "算力受限 → ") + pt.opt);
+    k.note.textContent = "点选 5 个工况：观察 Decode 靠增大 batch 爬坡摊薄权重读取，而跨过拐点或进入 Prefill 后必须改用算力侧优化。";
+
+    if (restoreFocus) {
+      var el = svg.querySelector('[data-idx="' + cur + '"]');
+      if (el) el.focus();
     }
   }
 
-  k.note.textContent = "点圆点，或 Tab 聚焦后用 ←/→ 切换。纵轴是相对 token 吞吐，按峰值归一化：屋顶 = min(1, AI / 295)，" +
-    "带宽屋顶的斜率就是 1/295。AI_decode ≈ batch、AI_prefill ∝ T 都是答案给的近似，忽略了 KV 读取、kernel launch 开销与激活流量；" +
-    "B 档 1 / 8 / 64 与两个轴的范围均为示意。拐点随模型大小、量化精度、显卡的算力带宽比移动，所以这些比例只在同一张卡上有意义。";
-
-  draw();
-  var rt;
+  draw(false);
+  var lastMob = window.innerWidth <= 640;
   window.addEventListener("resize", function () {
-    clearTimeout(rt);
-    rt = setTimeout(function () {
-      var m = window.innerWidth <= 640;
-      if (m !== mob) { mob = m; draw(); }
-    }, 150);
+    var nowMob = window.innerWidth <= 640;
+    if (nowMob !== lastMob) { lastMob = nowMob; draw(false); }
   });
 };
